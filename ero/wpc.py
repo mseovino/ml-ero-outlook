@@ -53,3 +53,27 @@ def build(years):
 def load():
     z = np.load(WPC_PATH)
     return {(int(v), int(d)): g for v, d, g in zip(z["valid"], z["day"], z["cat"])}, set(z["years"].tolist())
+
+
+def issued_for(init_date, cycle=C.WPC_CYCLE):
+    """{day: category grid} for WPC's issuance on init_date (fetched fresh from IEM; None if unavailable)."""
+    import datetime as dt
+    import io
+    nxt = init_date + dt.timedelta(days=1)
+    r = requests.get(IEM, params=dict(year1=init_date.year, month1=init_date.month, day1=init_date.day, hour1=0, minute1=0,
+                                      year2=nxt.year, month2=nxt.month, day2=nxt.day, hour2=0, minute2=0,
+                                      type="E", d=[1, 2, 3], geom="geom_layers"), timeout=300)
+    try:
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+    except zipfile.BadZipFile:
+        return None
+    out = {d: np.zeros((grid.NY, grid.NX), np.uint8) for d in C.LEAD_DAYS}
+    stem = next(n for n in z.namelist() if n.endswith(".shp"))[:-4]
+    rd = shapefile.Reader(shp=z.open(stem + ".shp"), dbf=z.open(stem + ".dbf"), shx=z.open(stem + ".shx"))
+    for sr in rd.iterShapeRecords():
+        rec = sr.record
+        if rec["CYCLE"] == cycle and rec["THRESHOLD"] in C.ERO_LEVELS and rec["DAY"] in out:
+            inside = contains_xy(make_valid(shape(sr.shape.__geo_interface__)), grid.LON2D, grid.LAT2D)
+            g = out[rec["DAY"]]
+            g[inside] = np.maximum(g[inside], C.ERO_LEVELS[rec["THRESHOLD"]])
+    return out  # a cycle with no polygons simply has no risk areas
