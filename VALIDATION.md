@@ -134,3 +134,21 @@ P(ML > WPC) >= 98% in every cell. Conclusions unchanged; the ML's margin is larg
 Known remaining issue: Stage IV counts melted snow/ice, so ST4 > FFG/ARI can fire under heavy frozen precipitation
 (e.g. 2026-01-25: every observed cell had GEFS minimum 2-m temperature <= 32F). Roughly 2-4% of observed cells
 (15-30% in Dec-Feb) are in sub-freezing air. This affects both WPC's and our truth and our v3 training labels.
+
+## 10. Rules for model changes after v1.0 (written 2026-10-07, before any of these experiments are run)
+
+The 2026 holdout was scored once (v1.0) and is no longer an unseen test. New versions are judged on the 2025 forward
+test (full UFVS and FFG-only truths, both reported) and then prospectively on live days from 2026-10-08 onward.
+
+**Forecast antecedent feature** (GEFS forecast QPF for the outlook's earlier days, used for Days 2-5). Adopted only if,
+on 2025 against v1.0 (Days 2-3) / the Days 1-5 model (Days 4-5), all of:
+1. BSS improves at each lead it is used for, P(better) >= 90% in a 14-day block bootstrap, under both truths.
+2. It improves in at least 8 of 12 months.
+3. No harm when GEFS was wrong: on days where GEFS's Day 1-2 QPF was badly off (ensemble-mean 24-h QPF vs Stage IV,
+   top 20% of days by domain-wide absolute error), the per-day Brier score is not worse (P(worse) < 70%).
+4. The 10 days it hurts most are listed and shown as maps for forecaster review before adoption.
+If 3 fails, a constrained version (feature used only where GEFS members agree) may be tried once under the same rules.
+
+**Frozen-precipitation mask** (labels and truth). Not a model change but a truth change, so it is applied to every
+system (ML, WPC, CSU) at once and all published numbers are re-scored. Its effect is reported separately so it cannot
+hide a model regression.

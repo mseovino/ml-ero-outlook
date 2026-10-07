@@ -38,6 +38,9 @@ PROFILES = {
         "aifsens_ep": ("data/ai/aifsens_ep_*.npz", 460, "--model aifsens_ep"),
         "ifsens_ep": ("data/ai/ifsens_ep_*.npz", 1360, "--model ifsens_ep"),
     },
+    "ptype": {
+        "ptype": ("data/processed/ptype/ptype_20[0-9][0-9][0-9][0-9][0-9][0-9].npz", 2105, "ptype.download_range"),
+    },
     "ext": {
         "v2_ext": ("data/gefs/gefsextx_202*.npz", 2105, "download-ext"),
         "v3ops_ext": ("data/gefs/gefs3ext_202*.npz", 2104, "--source operational"),
