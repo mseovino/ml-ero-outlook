@@ -1,0 +1,241 @@
+"""AI ensemble QPF: NOAA AIGEFS ("EAGLE", 31 members, Jun 2025+) and ECMWF AIFS ENS (51 members, Jul 2025+).
+
+Per 00Z cycle we keep 6-h precipitation buckets ending f18..f132 for every member, on the 0.5-degree CONUS grid,
+in data/ai/<model>_<YYYYMMDDHH>.npz as `mem_apcp` (members, hours, NY, NX) in mm. Same layout as the GEFS caches,
+so the existing QPF feature code applies unchanged.
+"""
+import datetime as dt
+import json
+import shutil
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import eccodes
+import numpy as np
+
+from . import config as C, grid
+from .gefs import _ECCODES_LOCK, _get, _parse_idx
+
+AI_DIR = C.DATA / "ai"
+AI_DIR.mkdir(parents=True, exist_ok=True)
+FHRS = list(range(18, 133, 6))
+MIN_FREE_GB = 150
+
+AIGEFS_BASE = "http://noaa-nws-graphcastgfs-pds.s3.amazonaws.com/EAGLE_ensemble"
+AIGEFS_MEMBERS = [f"mem{i:03d}" for i in range(0, 31)]
+ECMWF_BASE = "http://ecmwf-forecasts.s3.eu-central-1.amazonaws.com"
+
+
+def path(model, init):
+    return AI_DIR / f"{model}_{init:%Y%m%d%H}.npz"
+
+
+def _decode_global(msg):
+    """Decode any regular global lat/lon field (0.25, 0.4 or 0.5 deg; either longitude convention) and sample it at
+    the 0.5-degree CONUS grid points by nearest neighbour."""
+    with _ECCODES_LOCK:
+        h = eccodes.codes_new_from_message(msg)
+        try:
+            ni, nj = eccodes.codes_get(h, "Ni"), eccodes.codes_get(h, "Nj")
+            v = eccodes.codes_get_values(h).astype(np.float32)
+            if eccodes.codes_get(h, "bitmapPresent"):
+                v[v == eccodes.codes_get(h, "missingValue")] = np.nan
+            lat0 = eccodes.codes_get(h, "latitudeOfFirstGridPointInDegrees")
+            lon0 = eccodes.codes_get(h, "longitudeOfFirstGridPointInDegrees")
+            dlat = eccodes.codes_get(h, "jDirectionIncrementInDegrees")
+            dlon = eccodes.codes_get(h, "iDirectionIncrementInDegrees")
+        finally:
+            eccodes.codes_release(h)
+    f = v.reshape(nj, ni)
+    v[np.abs(v) > 1e10] = np.nan
+    north_first = lat0 > 0
+    iy = np.rint(((lat0 - grid.LATS) if north_first else (grid.LATS - lat0)) / dlat).astype(int)
+    ix = np.rint(((grid.LONS - lon0) % 360) / dlon).astype(int) % ni
+    return f[np.ix_(iy, ix)]
+
+
+def _check_disk():
+    if shutil.disk_usage(C.DATA).free / 1e9 < MIN_FREE_GB:
+        raise RuntimeError("disk free below limit; stopping")
+
+
+# ---------------- NOAA AIGEFS ----------------
+def _aigefs_url(init, mem, fhr):
+    return (f"{AIGEFS_BASE}/aigefs.{init:%Y%m%d}/{init:%H}/{mem}/model/atmos/grib2/"
+            f"aigefs.t{init:%H}z.sfc.f{fhr:03d}.grib2")
+
+
+def download_aigefs(init, workers=16):
+    out_path = path("aigefs", init)
+    if out_path.exists():
+        return out_path
+    _check_disk()
+
+    def one(job):
+        mem, f = job
+        url = _aigefs_url(init, mem, f)
+        try:
+            idx = _parse_idx(_get(url + ".idx").decode(), f)
+        except FileNotFoundError:
+            return job, None
+        off, end = idx[("APCP", "surface")]
+        return job, _decode_global(_get(url, headers={"Range": f"bytes={off}-{'' if end is None else end}"}))
+
+    with ThreadPoolExecutor(workers) as ex:
+        res = dict(ex.map(one, [(m, f) for m in AIGEFS_MEMBERS for f in FHRS]))
+    members = [m for m in AIGEFS_MEMBERS if all(res.get((m, f)) is not None for f in FHRS)]
+    if len(members) < 10:
+        raise RuntimeError(f"only {len(members)} complete AIGEFS members")
+    arr = np.stack([np.stack([res[(m, f)] for f in FHRS]) for m in members]).astype(np.float16)
+    _save(out_path, arr, members)
+    return out_path
+
+
+# ---------------- ECMWF AIFS ENS ----------------
+def _ecmwf_file(init, step, kind):
+    return (f"{ECMWF_BASE}/{init:%Y%m%d}/{init:%H}z/aifs-ens/0p25/enfo/"
+            f"{init:%Y%m%d%H}0000-{step}h-enfo-{kind}")
+
+
+def download_aifsens(init, workers=16):
+    """tp is accumulated from the start of the run (m): 6-h buckets = tp(step) - tp(step - 6)."""
+    out_path = path("aifsens", init)
+    if out_path.exists():
+        return out_path
+    _check_disk()
+    steps = [FHRS[0] - 6] + FHRS
+    jobs = []
+    for step in steps:
+        for kind in ("cf", "pf"):
+            base = _ecmwf_file(init, step, kind)
+            try:
+                lines = [json.loads(ln) for ln in _get(base + ".index").decode().splitlines() if '"tp"' in ln]
+            except FileNotFoundError:
+                continue
+            for r in lines:
+                if r.get("param") == "tp":
+                    jobs.append((base + ".grib2", int(r.get("number", 0)), step, r["_offset"], r["_length"]))
+
+    def one(job):
+        url, num, step, off, length = job
+        for k in range(8):  # ECMWF's bucket answers bursts with 503 "Slow Down": back off and retry
+            try:
+                return (num, step), _decode_global(_get(url, headers={"Range": f"bytes={off}-{off + length - 1}"}))
+            except Exception as e:
+                if "503" not in str(e) or k == 7:
+                    raise
+                time.sleep(min(60, 3 * 2 ** k))
+
+    with ThreadPoolExecutor(min(workers, 4)) as ex:
+        acc = dict(ex.map(one, jobs))
+    members = sorted({n for n, _ in acc})
+    members = [n for n in members if all((n, s) in acc for s in steps)]
+    if len(members) < 10:
+        raise RuntimeError(f"only {len(members)} complete AIFS ENS members")
+    arr = np.stack([np.stack([np.maximum(acc[(n, f)] - acc[(n, f - 6)], 0) * 1000 for f in FHRS]) for n in members])
+    _save(out_path, arr.astype(np.float16), [str(n) for n in members])
+    return out_path
+
+
+# ---------------- ECMWF ensemble products: 24-h exceedance probabilities ----------------
+EP_THRESH = ["tpg1", "tpg5", "tpg10", "tpg20", "tpg25", "tpg50", "tpg100"]  # mm in 24 h
+EP_WINDOWS = {1: "12-36", 2: "36-60", 3: "60-84", 4: "84-108", 5: "108-132"}
+
+
+def _ep_base(model, init):
+    sub = {"aifsens_ep": "aifs-ens/0p25", "ifsens_ep": "ifs/0p25"}[model]
+    if model == "ifsens_ep" and init < dt.datetime(2024, 2, 1):
+        sub = "0p4-beta"
+    return f"{ECMWF_BASE}/{init:%Y%m%d}/{init:%H}z/{sub}/enfo/{init:%Y%m%d%H}0000-240h-enfo-ep"
+
+
+_LAST_REQ = [0.0]
+_REQ_LOCK = threading.Lock()
+MIN_INTERVAL = 1.5  # seconds between ECMWF requests: their bucket throttles bursts with "SlowDown"
+
+
+def _get_slow(url, headers=None, grib=False):
+    """GET with pacing and patient retries. S3 sometimes answers a throttled request with an XML SlowDown body (and
+    status 200 or 503); with grib=True the payload must also be a complete GRIB message."""
+    for k in range(10):
+        with _REQ_LOCK:
+            wait = _LAST_REQ[0] + MIN_INTERVAL - time.time()
+            if wait > 0:
+                time.sleep(wait)
+            _LAST_REQ[0] = time.time()
+        try:
+            b = _get(url, headers=headers, retries=1)
+            if b"<Error>" in b[:400] or b[:5] == b"<?xml":
+                raise RuntimeError("SlowDown")
+            if grib and (b[:4] != b"GRIB" or b[-4:] != b"7777"):
+                raise RuntimeError("incomplete GRIB message")
+            return b
+        except FileNotFoundError:
+            raise
+        except Exception:
+            if k == 9:
+                raise
+            time.sleep(min(120, 5 * 2 ** k))
+
+
+def download_ep(model, init, workers=1):
+    """Probabilities (%) of 24-h precipitation >= 1/5/10/20/25/50/100 mm for ERO Days 1-5: (7, 5, NY, NX) uint8."""
+    out_path = path(model, init)
+    if out_path.exists():
+        return out_path
+    _check_disk()
+    base = _ep_base(model, init)
+    want = {(w, t): None for w in EP_WINDOWS.values() for t in EP_THRESH}
+    for ln in _get_slow(base + ".index").decode().splitlines():
+        r = json.loads(ln)
+        key = (r.get("step"), r.get("param"))
+        if key in want:
+            want[key] = (r["_offset"], r["_length"])
+    missing = [k for k, v in want.items() if v is None]
+    if missing:
+        raise RuntimeError(f"missing {len(missing)} products, e.g. {missing[:2]}")
+
+    def one(item):
+        (w, t), (off, ln) = item
+        return (w, t), _decode_global(_get_slow(base + ".grib2", headers={"Range": f"bytes={off}-{off + ln - 1}"}, grib=True))
+
+    with ThreadPoolExecutor(workers) as ex:
+        res = dict(ex.map(one, want.items()))
+    arr = np.stack([np.stack([res[(EP_WINDOWS[d], t)] for d in sorted(EP_WINDOWS)]) for t in EP_THRESH])
+    tmp = out_path.with_name(out_path.stem + ".partial.npz")
+    np.savez_compressed(tmp, prob=np.clip(np.nan_to_num(arr), 0, 100).astype(np.uint8), thresholds_mm=np.array([1, 5, 10, 20, 25, 50, 100]),
+                        days=np.array(sorted(EP_WINDOWS)))
+    tmp.replace(out_path)
+    return out_path
+
+
+def _save(out_path, arr, members):
+    tmp = out_path.with_name(out_path.stem + ".partial.npz")
+    np.savez_compressed(tmp, mem_apcp=arr, fhrs=np.array(FHRS), members=np.array(members))
+    tmp.replace(out_path)
+
+
+def download_range(model, start, end, workers=16):
+    fn = {"aigefs": download_aigefs, "aifsens": download_aifsens,
+          "aifsens_ep": lambda i, workers: download_ep("aifsens_ep", i),
+          "ifsens_ep": lambda i, workers: download_ep("ifsens_ep", i)}[model]
+    days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
+    for k, d in enumerate(days, 1):
+        init = dt.datetime(d.year, d.month, d.day, 0)
+        if path(model, init).exists():
+            continue
+        t0 = time.time()
+        try:
+            fn(init, workers=workers)
+            print(f"[{k}/{len(days)}] {model} {init:%Y-%m-%d} ok ({time.time() - t0:.0f}s)", flush=True)
+        except Exception as e:
+            print(f"[{k}/{len(days)}] {model} {init:%Y-%m-%d} FAILED: {e}", flush=True)
+
+
+def load(model, init):
+    p = path(model, init)
+    if not p.exists():
+        return None
+    with np.load(p) as z:
+        return z["mem_apcp"].astype(np.float32)

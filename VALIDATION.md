@@ -107,3 +107,30 @@ Period: 00Z cycles 2026-01-01 .. 2026-10-04 (days present in the UFVS archive).
 **All pass criteria met for Days 1, 2 and 3.** Warm season (May–Sep): 0.082 / 0.058 / 0.041 vs WPC 0.070 / 0.042 / 0.022.
 Reports: `output/verification_ufvs_HOLDOUT2026*.md`, `output/robustness_HOLDOUT2026.txt`.
 2026 is now used; later model versions are judged on the prospective live archive (section 7).
+
+## 9. Correction (2026-10-07): UFVS rasterization
+
+Two bugs in `ero/ufvs.py` were found while reviewing case days:
+1. The LSR, USGS and ST4 > 5-yr ARI layers are stored by WPC as bare MultiPoint geometries, not FeatureCollections, and
+   were silently skipped. All "UFVS" scores above were therefore effectively **ST4 > FFG only**. (The LSRFLASH and
+   USGS files on WPC's server are byte-identical; a layer with no observations holds a single (0, 0) placeholder.)
+2. The ST4 > FFG layer has two contour bands; the "0.00-0.50" band is the gaps between exceedance areas and was being
+   counted as observed (~13% extra area).
+
+Fixed: `ufvs_v2.npz` = full UFVS (all layers), `ufvs_ffg.npz` = ST4 > FFG only; the original build is kept as
+`ufvs.npz`. WPC's printed ERO-image fractional coverages match the FFG-only truth (MAE 0.010 MRGL, 0.021 SLGT; r
+0.96-0.98) far better than the full set (MAE 0.058/0.084), so the site's score boxes are FFG-only; WPC's own slides show
+both "FFG only" and "FFG, ARI, USGS, mPING, LSRs" versions. Re-scored (`scripts/rescore_truths.py`, 14-day block
+bootstrap):
+
+| BSS ML / WPC best-case | 2025 D1 | 2025 D2 | 2025 D3 | 2026 D1 | 2026 D2 | 2026 D3 |
+|---|---|---|---|---|---|---|
+| original truth | .105/.090 | .087/.062 | .063/.043 | .082/.068 | .058/.039 | .042/.019 |
+| ST4 > FFG only | .099/.086 | .082/.060 | .059/.042 | .072/.061 | .049/.034 | .035/.016 |
+| full UFVS | .108/.090 | .091/.062 | .066/.043 | .087/.072 | .063/.043 | .047/.024 |
+
+P(ML > WPC) >= 98% in every cell. Conclusions unchanged; the ML's margin is largest against the full UFVS.
+
+Known remaining issue: Stage IV counts melted snow/ice, so ST4 > FFG/ARI can fire under heavy frozen precipitation
+(e.g. 2026-01-25: every observed cell had GEFS minimum 2-m temperature <= 32F). Roughly 2-4% of observed cells
+(15-30% in Dec-Feb) are in sub-freezing air. This affects both WPC's and our truth and our v3 training labels.

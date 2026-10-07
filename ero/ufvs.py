@@ -5,9 +5,11 @@ ST4 > 5-yr ARI points, Flash and regular flood LSRs, and USGS flood observations
 ERO's 40-km rule, they give the same "truth" WPC uses to verify the ERO and CSU-MLP.
 """
 import datetime as dt
+import os
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import requests
@@ -20,7 +22,9 @@ BASE = "https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday"
 LAYERS = ["ST4gFFG", "ST4gARI", "LSRFLASH", "LSRREG", "USGS"]
 RAW_DIR = C.RAW / "ufvs"
 RAW_DIR.mkdir(parents=True, exist_ok=True)
-UFVS_PATH = C.PROCESSED / "ufvs.npz"
+# ufvs_v2.npz: all UFVS layers (point layers read, FFG gap bands excluded). ufvs_ffg.npz: ST4 > FFG only, which is what
+# WPC's ERO verification images score against. ufvs.npz: the original build (FFG incl. gap bands; point layers missed).
+UFVS_PATH = Path(os.environ.get("ERO_UFVS_PATH", C.PROCESSED / "ufvs_v2.npz"))
 
 
 def _url(layer, valid):
@@ -53,26 +57,43 @@ def download(start, end, workers=4):
     print(f"UFVS: {found}/{len(jobs)} layer-days available for {start}..{end}")
 
 
-def _rasterize_day(d):
+def _geometries(j):
+    """Yield (geometry dict, properties) from a GeoJSON file. The ST4 > FFG layer is a FeatureCollection; the point
+    layers (LSRs, USGS, ST4 > ARI) are bare MultiPoint geometries."""
+    if j.get("type") == "FeatureCollection":
+        for f in j.get("features", []):
+            if f.get("geometry"):
+                yield f["geometry"], f.get("properties") or {}
+    elif j.get("type") == "Feature":
+        if j.get("geometry"):
+            yield j["geometry"], j.get("properties") or {}
+    elif "coordinates" in j or j.get("type") == "GeometryCollection":
+        yield j, {}
+
+
+def _rasterize_day(d, layers=LAYERS):
     """(NY, NX) bool grid of UFVS observations within 40 km, or None if no layers exist for the day."""
     obs = np.zeros((grid.NY, grid.NX), bool)
     lat, lon = [], []
     any_layer = False
-    for layer in LAYERS:
+    for layer in layers:
         path = RAW_DIR / f"{layer}_{d:%Y%m%d}.geojson"
         if not path.exists():
             continue
         any_layer = True
-        for f in json.loads(path.read_text()).get("features", []):
-            g = f.get("geometry")
-            if not g:
-                continue
+        for g, props in _geometries(json.loads(path.read_text())):
             if g["type"] in ("Point", "MultiPoint"):
                 pts = [g["coordinates"]] if g["type"] == "Point" else g["coordinates"]
                 for x, y in pts:
+                    if x == 0 and y == 0:  # placeholder written when a layer has no observations
+                        continue
                     lon.append(x)
                     lat.append(y)
-            else:  # ST4 > FFG areas are already neighborhood polygons
+            else:
+                # ST4 > FFG neighborhoods are contour bands of a 0/1 field: only the "0.50-1.00" band is an
+                # exceedance; the "0.00-0.50" band marks the gaps between exceedance areas
+                if str(props.get("title", "0.50-1.00")).strip().startswith("0.00"):
+                    continue
                 obs |= contains_xy(make_valid(shape(g)), grid.LON2D, grid.LAT2D)
     if not any_layer:
         return None
@@ -81,15 +102,15 @@ def _rasterize_day(d):
     return obs
 
 
-def build(start, end):
+def build(start, end, layers=LAYERS, out=None):
     days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
     keys, grids = [], []
     for d in days:
-        g = _rasterize_day(d)
+        g = _rasterize_day(d, layers)
         if g is not None:
             keys.append(int(d.strftime("%Y%m%d")))
             grids.append(g)
-    np.savez_compressed(UFVS_PATH, dates=np.array(keys), obs=np.stack(grids).astype(np.uint8))
+    np.savez_compressed(out or UFVS_PATH, dates=np.array(keys), obs=np.stack(grids).astype(np.uint8))
     land = grid.land_mask()
     print(f"UFVS grids: {len(keys)} days, mean land coverage {np.stack(grids)[:, land].mean():.4f}")
 
