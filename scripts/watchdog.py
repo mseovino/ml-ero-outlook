@@ -31,6 +31,17 @@ SETS = {  # name: (glob, target count, command-line marker of the process that f
 }
 
 
+PROFILES = {
+    "ext": {
+        "v2_ext": ("data/gefs/gefsextx_202*.npz", 2105, "download-ext"),
+        "v3ops_ext": ("data/gefs/gefs3ext_202*.npz", 2104, "--source operational"),
+        "v3ref_ext": ("data/gefs/gefs3ext_20[01]*.npz", 3286, "--source reforecast"),
+    },
+}
+if len(sys.argv) > 1:
+    SETS = PROFILES[sys.argv[1]]
+
+
 def count(pattern):
     return len(glob.glob(str(ROOT / pattern)))
 

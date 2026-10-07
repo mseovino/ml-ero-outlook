@@ -15,6 +15,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 SETS = {"2025": C.PROCESSED / "v3" / "blend_clean_pred.parquet", "2026": C.OUTPUT / "sealed_2026" / "blend_pred_2026.parquet"}
 THR = np.array([0.05, 0.15, 0.40, 0.70])
 PP = {}
+PP_SIGMA = 2.5  # grid cells (~125 km), about the smoothing SPC uses for practically perfect fields
 
 
 def practically_perfect():
@@ -22,10 +23,10 @@ def practically_perfect():
     from scipy import ndimage as ndi
     from ero import ufvs
     land = grid.land_mask().astype(float)
-    norm = ndi.gaussian_filter(land, 1.0)
+    norm = ndi.gaussian_filter(land, PP_SIGMA)
     out = {}
     for d, g in ufvs.load().items():
-        pp = ndi.gaussian_filter(np.where(land > 0, g.astype(float), 0), 1.0) / np.maximum(norm, 1e-6)
+        pp = ndi.gaussian_filter(np.where(land > 0, g.astype(float), 0), PP_SIGMA) / np.maximum(norm, 1e-6)
         out[d] = float(pp[land > 0].max())
     return out
 

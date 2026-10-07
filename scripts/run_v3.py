@@ -97,11 +97,11 @@ def step_predict():
 
 
 def step_verify():
-    verify.run(truth="ufvs", path=train3.PRED_PATH, tag="_v3_test2025")
-    verify.run(truth="ufvs", path=train3.PRED_PATH, tag="_v3_test2025_warm", months=[5, 6, 7, 8, 9])
+    verify.run(truth="ufvs", path=train3.PRED_PATH, tag=f"_v3{train3.TAG}_test2025")
+    verify.run(truth="ufvs", path=train3.PRED_PATH, tag=f"_v3{train3.TAG}_test2025_warm", months=[5, 6, 7, 8, 9])
     r = subprocess.run([sys.executable, "-m", "scripts.robustness", str(train3.PRED_PATH)], cwd=C.ROOT,
                        capture_output=True, text=True)
-    (C.OUTPUT / "robustness_v3_test2025.txt").write_text(r.stdout + r.stderr, encoding="utf-8")
+    (C.OUTPUT / f"robustness_v3{train3.TAG}_test2025.txt").write_text(r.stdout + r.stderr, encoding="utf-8")
     check(r.returncode == 0, "robustness script succeeded")
 
 

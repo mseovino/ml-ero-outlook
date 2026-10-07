@@ -200,13 +200,17 @@ mon = ('<figure class="card wide"><figcaption><b>Month by month, 2025–2026</b>
 
 # ---------- 5. big days ----------
 big_rows = []
-for r in D["bigdays"]:
-    big_rows.append([r["period"], f"Day {r['day']}", esc(r["subset"]), r["n"], pct(r["pct_ml_better"]),
-                     f"{100 * r['rel_brier']:+.0f}%"])
-big = ('<figure class="card wide"><figcaption><b>On the days that matter</b><span class="sub">“Error vs WPC” is how much '
-       'smaller the ML’s Brier score was than WPC’s on those days (positive = ML better). It wins more often than not, '
-       'but not every day.</span></figcaption>'
-       + table(["Period", "Lead", "Days", "Count", "Days ML better", "Error vs WPC"], big_rows) + "</figure>")
+for r in sorted(D["bigdays"], key=lambda r: (r["subset"] != "Verified like a Moderate (PP ≥ 40%)", r["subset"], r["period"], r["day"])):
+    if r["subset"] == "All days":
+        continue
+    big_rows.append([esc(r["subset"]), r["period"], f"Day {r['day']}", r["n"], pct(r["pct_ml_better"]),
+                     f"{100 * r['rel_brier']:+.1f}%", pct(r["wpc_had_mdt"]), pct(r["ml_had_mdt"])])
+big = ('<figure class="card wide"><figcaption><b>On the days that matter</b><span class="sub">“Verified like a Moderate/High” '
+       'uses only what happened: UFVS observations smoothed (~125 km) into a practically-perfect field reaching 40% / 70%, '
+       'so days WPC under-called are included. “Brier gain” = how much lower the ML’s error was than WPC’s on those days. '
+       '“Had MDT+” = a Moderate or High anywhere on that day’s map.</span></figcaption>'
+       + table(["Days", "Period", "Lead", "Count", "Days ML better", "Brier gain vs WPC", "WPC had MDT+", "ML had MDT+"],
+               big_rows) + "</figure>")
 
 # ---------- 6. regions ----------
 def region_chart(day):
@@ -216,7 +220,8 @@ def region_chart(day):
     for r in rr:
         vals[(r["region"], "ML")] = r["bss_ml"]
         vals[(r["region"], "WPC")] = r["bss_wpc"]
-    vmax = max(0.05, max(v for v in vals.values()) * 1.15)
+    import math
+    vmax = max(0.08, math.ceil(max(v for v in vals.values()) * 1.1 / 0.04) * 0.04)  # ticks on 0.01/0.02 steps
     clipped = {k: max(v, 0) for k, v in vals.items()}
     return grouped_bars([o for o in order if (o, "ML") in vals], ["ML", "WPC"], clipped, vmax,
                         lambda v: f"{v:.2f}", f"Regional skill Day {day}", height=230)
