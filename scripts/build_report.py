@@ -10,6 +10,8 @@ OUT = C.OUTPUT / "report" / "ml_ero_performance.html"
 S = {"ML": "var(--s1)", "WPC": "var(--s2)", "CSU_UFVS": "var(--s3)", "CSU": "var(--s4)"}
 NAMES = {"ML": "ML blend", "WPC": "WPC ERO", "CSU_UFVS": "CSU-MLP 2022 UFVS", "CSU": "CSU-MLP 2022"}
 esc = html.escape
+REGION_NAMES = {"PCST": "Pacific Coast", "SW": "Southwest", "ROCK": "Rockies", "NGP": "Northern Plains",
+                "SGP": "Southern Plains", "MDWST": "Midwest", "SE": "Southeast", "NE": "Northeast"}
 
 
 def pct(x):
@@ -58,6 +60,10 @@ def table(headers, rows):
     return f'<div class="tbl"><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
 
 
+def takeaway(text):
+    return f'<p class="take"><span>What this shows</span>{text}</p>'
+
+
 def details(summary, inner):
     return f"<details><summary>{esc(summary)}</summary>{inner}</details>"
 
@@ -102,9 +108,16 @@ if D.get("site"):
                      f'{r.get("mean_bss_CSU", float("nan")):.3f}'])
     svg = grouped_bars([f"Day {d}" for d in (1, 2, 3)], ["ML", "CSU_UFVS", "CSU"], vals, 1.0, pct,
                        "Share of days better than WPC", ref=0.5, height=240)
+    mlv = [vals[(f"Day {d}", "ML")] for d in (1, 2, 3)]
+    csu_v = [vals[(f"Day {d}", k)] for d in (1, 2, 3) for k in ("CSU_UFVS", "CSU") if vals.get((f"Day {d}", k)) is not None]
+    take_csu = takeaway(
+        f"On the same days, the ML beats WPC {pct(min(mlv))}–{pct(max(mlv))} of the time, while both CSU-MLP versions "
+        f"beat WPC only {pct(min(csu_v))}–{pct(max(csu_v))} of the time. The 2022 UFVS retraining did not noticeably change "
+        f"CSU’s record against WPC. WPC’s Day 2–3 scores here come from its 21Z issuance, so if anything this comparison "
+        f"favors WPC over both models.")
     beat = (f'<figure class="card wide"><figcaption><b>Share of days each system scored better than WPC</b>'
             f'<span class="sub">Same sample of {D["site"][0]["n_days"]} random days, 2025–2026. Dashed line = a coin flip.</span>'
-            f'</figcaption>{legend(["ML", "CSU_UFVS", "CSU"])}{svg}'
+            f'</figcaption>{take_csu}{legend(["ML", "CSU_UFVS", "CSU"])}{svg}'
             + details("Show numbers", table(["Lead", "ML blend", "CSU 2022 UFVS", "CSU 2022", "Days",
                                              "Mean daily BSS WPC*", "CSU UFVS*", "CSU*"], rows)
                       + '<p class="note">* As printed on WPC’s verification images. WPC’s Day 2–3 images score its '
@@ -143,6 +156,22 @@ def reliability(day):
     return "".join(out)
 
 
+cal = [(NAMES[r["source"]], r["day"], r["cat"], r["obs"]) for r in D["rings"] if r["period"] == "2026" and r["cat"] in BANDS]
+cal += [(NAMES[r["source"]], r["day"], r["cat"], r["obs"]) for r in D.get("site_rings", []) if r["cat"] in BANDS
+        and r["source"] != "WPC"]
+low_cats = [c for c in cal if c[2] in ("MRGL", "SLGT")]
+outside = [c for c in low_cats if not BANDS[c[2]][0] <= c[3] <= BANDS[c[2]][1]]
+mdt = {}
+for name, day, cat, obs in cal:
+    if cat == "MDT":
+        mdt.setdefault(name, []).append(obs)
+take_rel = takeaway(
+    ("Marginal and Slight areas verify inside their official ranges for every system at every lead. " if not outside else
+     "Marginal and Slight areas verify inside their official ranges except "
+     + ", ".join(f"{n} Day {d} {c} ({pct(o)})" for n, d, c, o in outside) + ". ")
+    + "Moderate areas are rarer, so their numbers rest on few days: "
+    + "; ".join(f"{n} {pct(min(v))}" + (f"–{pct(max(v))}" if len(v) > 1 else "") for n, v in mdt.items())
+    + " against a 40–70% target.")
 rel_rows = []
 for r in D["rings"]:
     if r["period"] == "2026" and r["cat"] in BANDS:
@@ -152,7 +181,7 @@ for r in D.get("site_rings", []):
 rel = ('<figure class="card wide"><figcaption><b>Do the categories mean what they say?</b><span class="sub">Observed '
        'flooding inside each category vs its official range (shaded). Dots inside the band are well calibrated; right of '
        'it means the area was drawn too small, left means too big.</span></figcaption>'
-       + legend(["ML", "WPC", "CSU_UFVS", "CSU"]) + '<div class="tabs" role="tablist">'
+       + take_rel + legend(["ML", "WPC", "CSU_UFVS", "CSU"]) + '<div class="tabs" role="tablist">'
        + "".join(f'<button role="tab" id="rel{d}" aria-selected="{"true" if d == 1 else "false"}" data-day="{d}">Day {d}</button>'
                  for d in (1, 2, 3)) + "</div>"
        + "".join(f'<div class="relpane" data-day="{d}" {"" if d == 1 else "hidden"}>{reliability(d)}</div>' for d in (1, 2, 3))
@@ -187,12 +216,19 @@ def months_chart(day):
     return "".join(out)
 
 
+import statistics as _st
+warm = [r["bss_ml"] - r["bss_wpc"] for r in D["months"] if r["month"] % 100 in (5, 6, 7, 8, 9)]
+cool = [r["bss_ml"] - r["bss_wpc"] for r in D["months"] if r["month"] % 100 not in (5, 6, 7, 8, 9)]
+take_mon = takeaway(
+    f"The lead is steady rather than driven by a few months. It is largest in the cool season (average "
+    f"+{_st.mean(cool):.3f}) and smallest in May–September (+{_st.mean(warm):.3f}), when isolated convection keeps both "
+    f"outlooks’ skill low. The last point (October 2026) covers only a few days.")
 wins = {}
 for r in D["months"]:
     wins.setdefault(r["day"], []).append(r["bss_ml"] > r["bss_wpc"])
 mon = ('<figure class="card wide"><figcaption><b>Month by month, 2025–2026</b><span class="sub">Brier skill score per '
        'month (higher is better). ' + "; ".join(f"Day {d}: ML ahead in {sum(w)} of {len(w)} months" for d, w in sorted(wins.items()))
-       + '.</span></figcaption>' + legend(["ML", "WPC"]) + '<div class="tabs" role="tablist">'
+       + '.</span></figcaption>' + take_mon + legend(["ML", "WPC"]) + '<div class="tabs" role="tablist">'
        + "".join(f'<button role="tab" id="mon{d}" aria-selected="{"true" if d == 2 else "false"}" data-day="{d}">Day {d}</button>'
                  for d in (1, 2, 3)) + "</div><div class='scroll'>"
        + "".join(f'<div class="monpane" data-day="{d}" {"" if d == 2 else "hidden"}>{months_chart(d)}</div>' for d in (1, 2, 3))
@@ -205,11 +241,27 @@ for r in sorted(D["bigdays"], key=lambda r: (r["subset"] != "Verified like a Mod
         continue
     big_rows.append([esc(r["subset"]), r["period"], f"Day {r['day']}", r["n"], pct(r["pct_ml_better"]),
                      f"{100 * r['rel_brier']:+.1f}%", pct(r["wpc_had_mdt"]), pct(r["ml_had_mdt"])])
+def _bd(sub, per, day):
+    return next((r for r in D["bigdays"] if r["subset"] == sub and r["period"] == per and r["day"] == day), None)
+
+
+MOD = "Verified like a Moderate (PP \u2265 40%)"
+m26 = [_bd(MOD, "2026", d) for d in (1, 2, 3)]
+m25 = [_bd(MOD, "2025", d) for d in (1, 2, 3)]
+n_high = sum(r["n"] for r in D["bigdays"] if r["subset"].startswith("Verified like a High") and r["day"] == 1)
+take_big = takeaway(
+    f"About {m25[0]['n']} days a year verify like a Moderate, far more than WPC issues one. On those days the ML is better "
+    f"{pct(min(r['pct_ml_better'] for r in m25 + m26))}–{pct(max(r['pct_ml_better'] for r in m25 + m26))} of the time and "
+    f"had a Moderate on the map more often than WPC at every lead (Day 1, 2026: {pct(m26[0]['ml_had_mdt'])} vs "
+    f"{pct(m26[0]['wpc_had_mdt'])}), though it also draws Moderates more often overall. Day 1 in 2026 was a toss-up "
+    f"({pct(m26[0]['pct_ml_better'])}). Only {n_high} days verified like a High, too few to rank the two; the ML scored "
+    f"slightly worse than WPC on the 2026 Day 1 ones.")
 big = ('<figure class="card wide"><figcaption><b>On the days that matter</b><span class="sub">“Verified like a Moderate/High” '
        'uses only what happened: UFVS observations smoothed (~125 km) into a practically-perfect field reaching 40% / 70%, '
        'so days WPC under-called are included. “Brier gain” = how much lower the ML’s error was than WPC’s on those days. '
        '“Had MDT+” = a Moderate or High anywhere on that day’s map.</span></figcaption>'
-       + table(["Days", "Period", "Lead", "Count", "Days ML better", "Brier gain vs WPC", "WPC had MDT+", "ML had MDT+"],
+       + take_big + table(["Days", "Period", "Lead", "Count", "Days ML better", "Brier gain vs WPC", "WPC had MDT+",
+                           "ML had MDT+"],
                big_rows) + "</figure>")
 
 # ---------- 6. regions ----------
@@ -227,10 +279,17 @@ def region_chart(day):
                         lambda v: f"{v:.2f}", f"Regional skill Day {day}", height=230)
 
 
+ahead = {d: [r["region"] for r in D["regions"] if r["period"] == "2026" and r["day"] == d and r["bss_ml"] > r["bss_wpc"]]
+         for d in (1, 2, 3)}
+behind1 = [r["region"] for r in D["regions"] if r["period"] == "2026" and r["day"] == 1 and r["bss_ml"] <= r["bss_wpc"]]
+take_reg = takeaway(
+    f"The ML leads in {len(ahead[1])}, {len(ahead[2])} and {len(ahead[3])} of 8 regions for Days 1–3. Its biggest edge is in "
+    f"the West (Pacific Coast, Southwest, Rockies), where WPC’s skill is near zero"
+    + (f"; WPC is ahead at Day 1 in the {' and '.join(REGION_NAMES[b] for b in behind1)}." if behind1 else "."))
 reg_rows = [[r["region"], f"Day {r['day']}", f"{r['bss_ml']:.3f}", f"{r['bss_wpc']:.3f}"]
             for r in D["regions"] if r["period"] == "2026"]
 regs = ('<figure class="card wide"><figcaption><b>By region, 2026</b><span class="sub">Brier skill score in the '
-        'CSU-MLP regions (negative values drawn at zero; see numbers).</span></figcaption>' + legend(["ML", "WPC"])
+        'CSU-MLP regions (negative values drawn at zero; see numbers).</span></figcaption>' + take_reg + legend(["ML", "WPC"])
         + '<div class="tabs" role="tablist">'
         + "".join(f'<button role="tab" id="reg{d}" aria-selected="{"true" if d == 1 else "false"}" data-day="{d}">Day {d}</button>'
                   for d in (1, 2, 3)) + "</div>"
@@ -238,6 +297,15 @@ regs = ('<figure class="card wide"><figcaption><b>By region, 2026</b><span class
         + details("Show numbers", table(["Region", "Lead", "ML", "WPC (best-case)"], reg_rows)) + "</figure>")
 
 h26 = [hl[("2026", d)] for d in (1, 2, 3)]
+gap26 = [h["bss_ml"] - h["bss_wpc_best"] for h in h26]
+gap25 = [hl[("2025", d)]["bss_ml"] - hl[("2025", d)]["bss_wpc_best"] for d in (1, 2, 3)]
+iss26 = [h["bss_ml"] - h["bss_wpc_issued"] for h in h26]
+take_skill = takeaway(
+    f"The ML is ahead at every lead in both years, with a larger gap at Days 2–3 than at Day 1 "
+    f"(2026: +{gap26[0]:.3f}, +{gap26[1]:.3f}, +{gap26[2]:.3f} for Days 1–3; 2025: +{gap25[0]:.3f}, +{gap25[1]:.3f}, "
+    f"+{gap25[2]:.3f}). Against WPC’s outlook as actually issued, the gap is two to three times as large "
+    f"(2026: +{iss26[0]:.3f} to +{iss26[2]:.3f}). Day 1 is the closest race, as expected: forecasters have "
+    f"high-resolution guidance and observations the GEFS-based model does not.")
 lead_line = " · ".join(f"Day {d}: {h['bss_ml']:.3f} vs {h['bss_wpc_best']:.3f}" for d, h in zip((1, 2, 3), h26))
 
 page = f"""<title>ML ERO Scorecard</title>
@@ -296,6 +364,8 @@ table {{ border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-
 th, td {{ text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }}
 th {{ font-weight:600; color:var(--fg2); }}
 .note {{ font-size:12.5px; color:var(--muted); margin-top:6px; }}
+.take {{ font-size:14px; color:var(--fg); max-width:none; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }}
+.take span {{ display:block; font:500 11px/1.4 var(--mono); letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }}
 ul.caveats {{ margin:0; padding-left:20px; color:var(--fg2); display:grid; gap:6px; max-width:80ch; }}
 code {{ font-family:var(--mono); font-size:.9em; }}
 </style>
@@ -319,6 +389,7 @@ code {{ font-family:var(--mono); font-size:.9em; }}
 <p>Brier skill score against a smoothed local climatology. 0 = no better than climatology; higher is better.
 “WPC best-case” gives each WPC category the flood frequency it actually verified at, which flatters WPC.</p>
 {legend(["ML", "WPC"])}
+{take_skill}
 <div class="pair">{''.join(skill_cards)}</div>
 
 <h2>ML, WPC and CSU-MLP</h2>
