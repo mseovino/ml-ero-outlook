@@ -1,0 +1,15 @@
+numpy
+pandas
+scipy
+xarray
+eccodes
+cfgrib
+lightgbm
+scikit-learn
+matplotlib
+cartopy
+pyshp
+shapely
+requests
+pyarrow
+tabulate

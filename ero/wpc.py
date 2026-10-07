@@ -1,0 +1,55 @@
+"""WPC's issued Excessive Rainfall Outlooks (from the IEM archive), rasterized to our grid as a baseline."""
+import zipfile
+
+import numpy as np
+import requests
+import shapefile
+from shapely import contains_xy, make_valid
+from shapely.geometry import shape
+
+from . import config as C, grid
+
+IEM = "https://mesonet.agron.iastate.edu/cgi-bin/request/gis/outlooks.py"
+WPC_PATH = C.PROCESSED / "wpc_ero.npz"
+
+
+def download(years):
+    paths = []
+    for y in years:
+        path = C.RAW / f"wpc_ero_{y}.zip"
+        if not path.exists():
+            print(f"downloading WPC EROs {y}")
+            params = dict(year1=y, month1=1, day1=1, hour1=0, minute1=0,
+                          year2=y + 1, month2=1, day2=1, hour2=0, minute2=0,
+                          type="E", d=[1, 2, 3], geom="geom_layers")
+            r = requests.get(IEM, params=params, timeout=900)
+            r.raise_for_status()
+            path.write_bytes(r.content)
+        paths.append(path)
+    return paths
+
+
+def build(years):
+    """Grid of max ERO category (0 none .. 4 HIGH) for each (valid date, day) of the 08Z issuance."""
+    grids = {}
+    for path in download(years):
+        z = zipfile.ZipFile(path)
+        stem = next(n for n in z.namelist() if n.endswith(".shp"))[:-4]
+        r = shapefile.Reader(shp=z.open(stem + ".shp"), dbf=z.open(stem + ".dbf"), shx=z.open(stem + ".shx"))
+        for sr in r.iterShapeRecords():
+            rec = sr.record
+            if rec["CYCLE"] != C.WPC_CYCLE or rec["CATEGORY"] != "CATEGORICAL" or rec["THRESHOLD"] not in C.ERO_LEVELS:
+                continue
+            key = (int(rec["ISSUE"][:8]), int(rec["DAY"]))
+            g = grids.setdefault(key, np.zeros((grid.NY, grid.NX), np.uint8))
+            inside = contains_xy(make_valid(shape(sr.shape.__geo_interface__)), grid.LON2D, grid.LAT2D)
+            g[inside] = np.maximum(g[inside], C.ERO_LEVELS[rec["THRESHOLD"]])
+    keys = sorted(grids)
+    np.savez_compressed(WPC_PATH, valid=np.array([k[0] for k in keys]), day=np.array([k[1] for k in keys]),
+                        cat=np.stack([grids[k] for k in keys]), years=np.array(years))
+    print(f"WPC EROs: {len(keys)} (valid date, day) outlooks rasterized")
+
+
+def load():
+    z = np.load(WPC_PATH)
+    return {(int(v), int(d)): g for v, d, g in zip(z["valid"], z["day"], z["cat"])}, set(z["years"].tolist())

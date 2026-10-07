@@ -1,0 +1,82 @@
+﻿"""ERO-style maps: smoothed probabilities contoured at the official 5/15/40/70% category thresholds."""
+from functools import lru_cache
+
+import matplotlib
+
+matplotlib.use("Agg")
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import Patch
+from scipy import ndimage as ndi
+
+from . import config as C, grid
+
+COLORS = ["#8fd18f", "#f2e35e", "#e5534b", "#e043d1"]
+NAMES = ["Marginal (5%+)", "Slight (15%+)", "Moderate (40%+)", "High (70%+)"]
+ZOOM = 5  # 0.5 deg -> 0.1 deg for drawing
+PC = ccrs.PlateCarree()
+
+
+@lru_cache(1)
+def _fine():
+    lats = np.linspace(grid.LATS[0], grid.LATS[-1], (grid.NY - 1) * ZOOM + 1)
+    lons = np.linspace(grid.LONS[0], grid.LONS[-1], (grid.NX - 1) * ZOOM + 1)
+    return lons, lats, grid.fine_land_mask(lons, lats)
+
+
+def _upsample(field):
+    lons, lats, land = _fine()
+    f = ndi.zoom(field, ZOOM, order=1)[: len(lats), : len(lons)]
+    return lons, lats, np.where(land, f, np.nan)
+
+
+def _base(ax, title):
+    ax.set_extent([-121, -70, 23.5, 50], PC)
+    ax.add_feature(cfeature.STATES.with_scale("50m"), edgecolor="0.45", linewidth=0.4)
+    ax.add_feature(cfeature.COASTLINE.with_scale("50m"), linewidth=0.6)
+    ax.add_feature(cfeature.BORDERS.with_scale("50m"), linewidth=0.6)
+    ax.set_title(title, fontsize=11, loc="left")
+
+
+def _draw_categories(ax, field, levels):
+    lons, lats, f = _upsample(field)
+    ax.contourf(lons, lats, f, levels=levels, colors=COLORS, transform=PC, alpha=0.85, extend="neither")
+    ax.contour(lons, lats, f, levels=levels[:-1], colors="k", linewidths=0.6, transform=PC)
+
+
+def smooth_prob(prob):
+    land = grid.land_mask().astype(float)
+    num = ndi.gaussian_filter(np.where(land > 0, prob, 0), 1.0)
+    return np.where(land > 0, num / np.maximum(ndi.gaussian_filter(land, 1.0), 1e-6), prob)
+
+
+def ero_map(prob, title, path, reports=None, wpc_cat=None, obs_boxes=None, wpc_label="WPC issued (08Z)"):
+    """prob: (NY, NX) probability grid (already smoothed). wpc_cat: optional (NY, NX) WPC category grid.
+    obs_boxes: optional (lats, lons) of MRMS ARI/FFG exceedance boxes to overlay."""
+    proj = ccrs.LambertConformal(central_longitude=-96, standard_parallels=(33, 45))
+    n = 2 if wpc_cat is not None else 1
+    fig = plt.figure(figsize=(9.5 * n, 6.4))
+    panels = [("ML outlook", prob, [0.05, 0.15, 0.40, 0.70, 1.01])]
+    if wpc_cat is not None:
+        panels.append((wpc_label, wpc_cat.astype(float), [0.5, 1.5, 2.5, 3.5, 4.5]))
+    has_boxes = obs_boxes is not None and len(obs_boxes[0])
+    for k, (name, field, levels) in enumerate(panels):
+        ax = fig.add_subplot(1, n, k + 1, projection=proj)
+        _base(ax, f"{name}\n{title}")
+        _draw_categories(ax, field, levels)
+        if has_boxes:
+            ax.scatter(obs_boxes[1], obs_boxes[0], s=2, marker="s", c="#555555", transform=PC, zorder=4, linewidths=0)
+        if reports is not None and len(reports):
+            ax.scatter(reports.lon, reports.lat, s=7, c="#1f3fbf", transform=PC, zorder=5, label="flash flood reports")
+    handles = [Patch(color=c, label=l) for c, l in zip(COLORS, NAMES)]
+    if has_boxes:
+        handles.append(plt.Line2D([], [], ls="", marker="s", ms=4, color="#555555", label="MRMS ARI/FFG exceedance"))
+    if reports is not None and len(reports):
+        handles.append(plt.Line2D([], [], ls="", marker="o", ms=4, color="#1f3fbf", label="flash flood reports"))
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles), frameon=False, fontsize=9)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(path, dpi=130, bbox_inches="tight")
+    plt.close(fig)
+    return path
