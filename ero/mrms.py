@@ -5,6 +5,8 @@ max over 30-min..24-h windows ending at that time, so 3-hourly samples catch mos
 exceedance masks over the day, then count exceeding 1-km pixels in 0.1-degree (10x10) boxes.
 """
 import datetime as dt
+import json
+import os
 import gzip
 import time
 
@@ -161,6 +163,8 @@ def load_antecedent(d):
 # overlapping days (Jun 2024-Dec 2025). Earlier version (calibrate_regions.py) matched WPC MRGL/SLGT hit rates
 # rates in every region as CONUS-wide at MIN_PIXELS (post-2/11/2022 days, Flood+Flash Flood reports).
 REGION_MIN_PIXELS = {"PCST": 40, "SW": 80, "ROCK": 65, "NGP": 65, "SGP": 30, "MDWST": 50, "SE": 30, "NE": 50}
+if os.environ.get("ERO_MRMS_PIXELS_JSON"):  # experiment override
+    REGION_MIN_PIXELS = json.loads(open(os.environ["ERO_MRMS_PIXELS_JSON"]).read())
 
 
 def _box_thresholds():

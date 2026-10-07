@@ -4,6 +4,7 @@ A grid point is a "hit" for ERO day D (12Z D -> 12Z D+1) if a flash flood report
 lies within 40 km (25 mi) of it during that window - the same neighborhood definition the ERO uses.
 """
 import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -12,7 +13,8 @@ import requests
 from . import config as C, grid
 
 SE_DIR = "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/"
-LABELS_PATH = C.PROCESSED / "labels.npz"
+import os
+LABELS_PATH = Path(os.environ["ERO_LABELS_PATH"]) if os.environ.get("ERO_LABELS_PATH") else C.PROCESSED / "labels.npz"
 REPORTS_PATH = C.PROCESSED / "flash_flood_reports.parquet"
 
 

@@ -16,7 +16,9 @@ THRESHOLDS = [10, 20, 30, 40, 50, 65, 80, 100]
 z = np.load(L.LABELS_PATH)
 reports = {d: (g & L.REPORT) > 0 for d, g, h in zip(z["dates"], z["labels"], z["has_mrms"]) if h}
 U = ufvs.load()
-days = sorted(set(U) & set(reports))
+import os, json
+END = int(os.environ.get("CAL_END", "99999999"))
+days = sorted(d for d in set(U) & set(reports) if d <= END)
 land = grid.land_mask()
 reg = grid.region_of(grid.LAT2D, grid.LON2D)
 masks = {r: land & (reg == r) for r in grid.REGIONS}
@@ -51,3 +53,6 @@ for r, g in df.groupby("region"):
     g = g.assign(err=(np.log(g.ratio.clip(lower=1e-3))) ** 2)
     choice[r] = int(g.sort_values(["err", "csi"], ascending=[True, False]).iloc[0].t)
 print("\nREGION_MIN_PIXELS =", {r: choice[r] for r in grid.REGIONS})
+if os.environ.get("CAL_OUT"):
+    open(os.environ["CAL_OUT"], "w").write(json.dumps({r: choice[r] for r in grid.REGIONS}))
+    print("wrote", os.environ["CAL_OUT"])

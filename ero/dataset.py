@@ -8,8 +8,10 @@ import pyarrow.parquet as pq
 
 from . import config as C, features, gefs, grid, labels, mrms, wpc
 
-DATASET_PATH = C.PROCESSED / "dataset.parquet"
-CLIM_PATH = C.MODELS / "pwat_clim.npz"
+import os
+from pathlib import Path
+DATASET_PATH = Path(os.environ["ERO_DATASET_PATH"]) if os.environ.get("ERO_DATASET_PATH") else C.PROCESSED / "dataset.parquet"
+CLIM_PATH = Path(os.environ["ERO_CLIM_PATH"]) if os.environ.get("ERO_CLIM_PATH") else C.MODELS / "pwat_clim.npz"
 META = ["label", "wpc_cat", "init", "valid", "day", "iy", "ix"]
 
 
@@ -93,8 +95,10 @@ def build(start=None, end=None, workers=None, v2=True):
     end = min(end or C.TRAIN_END, C.TRAIN_END)
     cycles = cached_cycles(start, end, v2)
     print(f"{len(cycles)} cached cycles (through {end})")
+    clim_end = os.environ.get("ERO_CLIM_END")  # e.g. 20240531: keep a forward test year out of the climatology
+    clim_cycles = [c for c in cycles if not clim_end or int(c[0].strftime("%Y%m%d")) <= int(clim_end)]
     with ProcessPoolExecutor(workers) as pool:
-        clim = _climatology_parallel(cycles, pool)
+        clim = _climatology_parallel(clim_cycles, pool)
     np.savez_compressed(CLIM_PATH, **clim)
 
     writer = None
