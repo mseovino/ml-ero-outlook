@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from . import config as C, grid
 
-BASE = "https://noaa-gefs-pds.s3.amazonaws.com"
+BASE = "http://noaa-gefs-pds.s3.amazonaws.com"  # plain HTTP: public data, avoids SSL CPU cost
 
 MEAN_FIELDS = {
     "apcp": ("APCP", "surface"),

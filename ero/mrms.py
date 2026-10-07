@@ -14,7 +14,7 @@ import requests
 
 from . import config as C
 
-BASE = "https://noaa-mrms-pds.s3.amazonaws.com/CONUS"
+BASE = "http://noaa-mrms-pds.s3.amazonaws.com/CONUS"
 PRODUCTS = {
     "ari": ("FLASH_QPE_ARIMAX_00.00", 5.0),    # max recurrence interval (years) >= 5
     "ffg": ("FLASH_QPE_FFGMAX_00.00", 100.0),  # max QPE / flash flood guidance (%) >= 100

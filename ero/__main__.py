@@ -84,6 +84,16 @@ def main():
     p = sub.add_parser("download-antecedent")
     p.add_argument("--start", type=_date, required=True)
     p.add_argument("--end", type=_date, required=True)
+    p = sub.add_parser("download-v3")
+    p.add_argument("--source", choices=["operational", "reforecast"], required=True)
+    p.add_argument("--start", type=_date, required=True)
+    p.add_argument("--end", type=_date, required=True)
+    p.add_argument("--every", type=int, default=1)
+    p.add_argument("--workers", type=int, default=16)
+    p = sub.add_parser("download-stage4")
+    p.add_argument("--start", type=_date, required=True)
+    p.add_argument("--end", type=_date, required=True)
+    p.add_argument("--workers", type=int, default=4)
     p = sub.add_parser("download-mrms")
     p.add_argument("--start", type=_date, required=True)
     p.add_argument("--end", type=_date, required=True)
@@ -111,6 +121,12 @@ def main():
     elif args.cmd == "download-antecedent":
         from . import mrms
         mrms.antecedent_range(args.start, args.end)
+    elif args.cmd == "download-v3":
+        from . import gefs3
+        gefs3.download_range(args.start, args.end, args.source, workers=args.workers, every=args.every)
+    elif args.cmd == "download-stage4":
+        from . import stage4
+        stage4.download_range(args.start, args.end, workers=args.workers)
     elif args.cmd == "download-mrms":
         from . import mrms
         mrms.download_range(args.start, args.end, workers=args.workers)

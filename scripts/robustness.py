@@ -3,9 +3,11 @@ import numpy as np
 import pandas as pd
 
 from ero import verify
+import sys
+from pathlib import Path
 from ero.model import OOF_PATH
 
-df = pd.read_parquet(OOF_PATH)
+df = pd.read_parquet(Path(sys.argv[1]) if len(sys.argv) > 1 else OOF_PATH)
 df["prob_s"] = verify.smooth_oof(df)
 df = df[(df.wpc_cat >= 0) & (df.valid >= verify.ERO_DEFS_CHANGED)]
 df = verify._apply_ufvs_truth(df)

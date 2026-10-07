@@ -103,8 +103,8 @@ def _apply_ufvs_truth(df):
     return df
 
 
-def run(months=None, truth="labels"):
-    df = pd.read_parquet(OOF_PATH)
+def run(months=None, truth="labels", path=None, tag=""):
+    df = pd.read_parquet(path or OOF_PATH)
     df["prob_s"] = smooth_oof(df)
     df = df[(df.wpc_cat >= 0) & (df.valid >= ERO_DEFS_CHANGED)]
     if truth == "ufvs":
@@ -158,7 +158,7 @@ def run(months=None, truth="labels"):
                                   P_ML_better=p_better))
     axes[0].set_ylabel("observed frequency")
     fig.tight_layout()
-    fig.savefig(C.OUTPUT / ("reliability_ufvs.png" if truth == "ufvs" else "reliability.png"), dpi=120)
+    fig.savefig(C.OUTPUT / (("reliability_ufvs" if truth == "ufvs" else "reliability") + tag + ".png"), dpi=120)
 
     lines += ["\n## Is the difference real? (bootstrap over forecast days)\n",
               "BS_diff = Brier(ML smoothed) − Brier(WPC); negative means ML is better. Days are resampled with "
@@ -190,5 +190,5 @@ def run(months=None, truth="labels"):
               "(MRGL 5–15%, SLGT 15–40%, MDT 40–70%, HIGH >70%).\n",
               ct.to_markdown(index=False, floatfmt=".3f")]
     report = "\n".join(lines)
-    (C.OUTPUT / ("verification_ufvs.md" if truth == "ufvs" else "verification.md")).write_text(report, encoding="utf-8")
+    (C.OUTPUT / (("verification_ufvs" if truth == "ufvs" else "verification") + tag + ".md")).write_text(report, encoding="utf-8")
     print(report)
