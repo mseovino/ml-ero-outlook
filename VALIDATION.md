@@ -1,4 +1,4 @@
-# Validation protocol (DRAFT — for review before any 2026 scoring)
+# Validation protocol
 
 Purpose: decide whether the ML ERO is better than WPC's issued ERO **before** it is shared, using rules fixed in
 advance so the result cannot be tuned after the fact.
@@ -89,3 +89,21 @@ Warm season (May–Sep 2025): blend 0.072 / 0.049 / 0.029 vs WPC 0.064 / 0.038 /
 From the day the model is frozen, each daily run is saved to `output/live/<date>/` with the git commit, input
 cycle, and a SHA-256 of the forecast grids, written before the verifying day ends. These are scored monthly
 with the same code.
+
+## 8. 2026 holdout result (scored once, 2026-10-07, after protocol approval)
+
+Integrity: sealed predictions and both model files matched their SHA-256 in `output/sealed_2026/SEALED.json`.
+Period: 00Z cycles 2026-01-01 .. 2026-10-04 (days present in the UFVS archive).
+
+| 2026 | Day 1 | Day 2 | Day 3 |
+|---|---|---|---|
+| BSS ML blend | 0.082 | 0.058 | 0.042 |
+| BSS WPC (best-case recalibrated) | 0.068 | 0.039 | 0.019 |
+| (1) 30-day block bootstrap P(ML better) | 100% | 100% | 100% |
+| (2) months won | 9/10 | 9/10 | 9/10 |
+| (3) minus 10 biggest event days | 98% | 100% | 100% |
+| (4) MRGL / SLGT obs freq | 12.8% / 23.8% | 12.0% / 22.3% | 11.0% / 20.5% |
+
+**All pass criteria met for Days 1, 2 and 3.** Warm season (May–Sep): 0.082 / 0.058 / 0.041 vs WPC 0.070 / 0.042 / 0.022.
+Reports: `output/verification_ufvs_HOLDOUT2026*.md`, `output/robustness_HOLDOUT2026.txt`.
+2026 is now used; later model versions are judged on the prospective live archive (section 7).
