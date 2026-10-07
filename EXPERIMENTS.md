@@ -1,0 +1,38 @@
+# Experiment log
+
+All numbers: **2025 forward test** (models never saw 2025 in training, early stopping, label calibration or
+climatologies), scored against WPC UFVS observations, Brier skill score vs smoothed per-gridpoint monthly
+climatology. WPC = 08Z Day 1–3 ERO with each category given its best possible probability (recalibrated in-sample).
+Scored days: 2025 days present in the UFVS archive (~93%).
+
+| Model | Day 1 | Day 2 | Day 3 | Notes |
+|---|---|---|---|---|
+| WPC ERO (best-case calibration) | 0.090 | 0.062 | 0.043 | baseline |
+| v2 (31-member GEFS, MRMS labels), clean | 0.097 | 0.080 | 0.057 | labels calibrated Jun–Dec 2024 only |
+| v2 + v2 (different seed) | 0.099 | 0.081 | 0.059 | averaging alone helps little (corr 0.965) |
+| v3 (ctl + 5-member, Stage IV labels), 2002–2024 | 0.094 | 0.076 | 0.052 | reforecast + operational |
+| v3 trained 2021+ only | 0.092 | 0.074 | 0.052 | reforecast years add ~0.002 |
+| v2 + v3 (2021+ only) | 0.104 | 0.085 | 0.062 | |
+| **v2 + v3 blend (candidate)** | **0.105** | **0.087** | **0.063** | 50/50 fixed in advance |
+
+Candidate robustness (blend − WPC best-case Brier): 30-day block-bootstrap P(better) 99.6% / 100% / 100%;
+holds without the 10 biggest event days (98.9% / 100% / 99.95%); wins 10/12, 12/12, 10/12 months; better in both
+cool and warm seasons. Warm season BSS 0.072 / 0.049 / 0.029 vs WPC 0.064 / 0.038 / 0.017.
+
+## What we learned
+
+1. **Label definition is the biggest lever.** MRMS labels calibrated to UFVS coverage per region turned a model that
+   lost to WPC in the West into one that wins there.
+2. **Diversity beats more of the same.** v2 and v3 differ in labels (MRMS vs Stage IV) and features (31-member mean
+   vs control + 5 members); blending them beats either alone by ~0.006–0.008 BSS, about 3× what re-seeding gives.
+3. **Extra reforecast years help only slightly** on an average year (~0.002 BSS). They may matter more for rare
+   MDT/HIGH events, which one test year can't measure.
+4. **UFVS archive gaps skew toward big events** (missing days average WPC max category 2.6 vs 1.5). Scored with
+   our own labels, the blend's margin over WPC is larger on those days, so the gaps do not appear to favor the ML.
+5. **Day 1 is the closest race**, as expected: forecasters have CAMs and observations the GEFS-only model lacks.
+
+## Files
+
+- Predictions: `data/processed/v3/*_pred.parquet`; verification reports: `output/verification_ufvs_*_test2025*.md`;
+  robustness: `output/robustness_*_test2025.txt`; case maps: `output/case_blend2025_*.png`.
+- Sealed 2026 predictions (not scored): `output/sealed_2026/` (see `SEALED.json`).

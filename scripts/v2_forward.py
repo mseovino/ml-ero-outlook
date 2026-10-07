@@ -20,12 +20,14 @@ OUT = C.PROCESSED / "v3" / f"v2_forward{TAG}_pred.parquet"
 PARAMS = dict(objective="binary", learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.7,
               bagging_fraction=0.8, bagging_freq=1, lambda_l2=5.0, verbose=-1)
 NEG_KEEP = 0.2
+SEED = int(os.environ.get("ERO_SEED", "0"))
+PARAMS.update(seed=SEED, bagging_seed=SEED + 3, feature_fraction_seed=SEED + 7)
 
 
 def load(flt, sample):
     t = ds.dataset(DATASET_PATH).to_table(filter=flt).to_pandas()
     if sample:
-        rng = np.random.default_rng(0)
+        rng = np.random.default_rng(SEED)
         keep = (t.label == 1) | (rng.random(len(t)) < NEG_KEEP)
         t = t[keep]
         w = np.where(t.label == 1, 1.0, 1 / NEG_KEEP).astype(np.float32)
