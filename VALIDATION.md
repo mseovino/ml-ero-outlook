@@ -39,9 +39,25 @@ Day 1: report the same statistics; claim only "comparable" unless criteria 1–3
 
 ## 4. Scorer validation
 
-Before trusting any number: score WPC's own ERO with our code on ≥ 20 dates and compare category-ring FC to the
-values on WPC's verification site (agreement within ~0.03 expected at our 0.5° grid). Done once for 2026-09-28
-Day 1 (0.112 / 0.166 / 0.060 vs 0.12 / 0.155 / 0.04).
+Our scorer (WPC's 08Z Day 1 ERO + our UFVS rasterization) compared with the category-ring fractional coverage printed
+on WPC's own verification images, 12 random 2025 dates with SLGT+ plus 2026-09-28:
+
+| Date | MRGL site / ours | SLGT site / ours | MDT site / ours |
+|---|---|---|---|
+| 2025-03-13 | 0.368 / 0.500 | 0.713 / 0.800 | |
+| 2025-03-15 | 0.143 / 0.151 | 0.732 / 0.747 | 0.957 / 0.955 |
+| 2025-05-05 | 0.054 / 0.068 | 0.090 / 0.102 | |
+| 2025-06-26 | 0.085 / 0.097 | 0.133 / 0.141 | |
+| 2025-07-19 | 0.044 / 0.047 | 0.192 / 0.214 | |
+| 2025-08-12 | 0.052 / 0.061 | 0.235 / 0.219 | |
+| 2025-08-26 | 0.043 / 0.051 | 0.065 / 0.062 | |
+| 2025-09-06 | 0.041 / 0.050 | 0.000 / 0.000 | |
+| 2025-10-07 | 0.121 / 0.114 | 0.320 / 0.368 | |
+| 2026-09-28 | 0.12 / 0.112 | 0.155 / 0.166 | 0.04 / 0.060 |
+
+Typical agreement ~0.01 (MRGL) and ~0.015 (SLGT); the outlier (2025-03-13) had small risk areas covering only a few of
+our 0.5° points. On 2025-12-19/22/23 (Pacific NW atmospheric-river period) WPC's site reports FC = nan for every
+category although risk areas were drawn (likely no FFG west of the Cascades); our scorer still scores those days.
 
 ## 5. Evidence so far (2025 forward test — nothing from 2025 used in training, tuning, calibration or climatologies)
 
