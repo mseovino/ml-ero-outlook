@@ -24,7 +24,9 @@ MIN_FREE_GB = 150
 
 AIGEFS_BASE = "http://noaa-nws-graphcastgfs-pds.s3.amazonaws.com/EAGLE_ensemble"
 AIGEFS_MEMBERS = [f"mem{i:03d}" for i in range(0, 31)]
-ECMWF_BASE = "http://ecmwf-forecasts.s3.eu-central-1.amazonaws.com"
+# Google Cloud mirror of ECMWF open data: the AWS bucket throttles hard ("SlowDown") under sustained use
+ECMWF_BASE = "https://storage.googleapis.com/ecmwf-open-data"
+ECMWF_AWS = "http://ecmwf-forecasts.s3.eu-central-1.amazonaws.com"
 
 
 def path(model, init):
@@ -80,7 +82,14 @@ def download_aigefs(init, workers=16):
         except FileNotFoundError:
             return job, None
         off, end = idx[("APCP", "surface")]
-        return job, _decode_global(_get(url, headers={"Range": f"bytes={off}-{'' if end is None else end}"}))
+        try:
+            msg = _get(url, headers={"Range": f"bytes={off}-{'' if end is None else end}"}, retries=2)
+            if msg[:4] != b"GRIB":
+                raise ValueError("index offset is not a GRIB message")
+        except Exception:
+            # some cycles (e.g. early Apr 2026) have .idx offsets that don't match the file: walk the messages
+            msg = _scan_for_apcp(url, f)
+        return job, _decode_global(msg)
 
     with ThreadPoolExecutor(workers) as ex:
         res = dict(ex.map(one, [(m, f) for m in AIGEFS_MEMBERS for f in FHRS]))
@@ -90,6 +99,38 @@ def download_aigefs(init, workers=16):
     arr = np.stack([np.stack([res[(m, f)] for f in FHRS]) for m in members]).astype(np.float16)
     _save(out_path, arr, members)
     return out_path
+
+
+def _scan_for_apcp(url, fhr):
+    """Find the 6-h APCP bucket ending at fhr by walking GRIB2 message headers with small range requests."""
+    off = 0
+    for _ in range(60):
+        head = _get(url, headers={"Range": f"bytes={off}-{off + 15}"})
+        if head[:4] != b"GRIB":
+            break
+        n = int.from_bytes(head[8:16], "big")
+        if head[6] == 0:  # discipline 0 (meteorological): check category/number in section 4 (product definition)
+            first = _get(url, headers={"Range": f"bytes={off}-{off + 511}"})
+            pos = 16
+            while pos + 5 <= len(first):
+                sec_len, sec = int.from_bytes(first[pos:pos + 4], "big"), first[pos + 4]
+                if sec == 4:
+                    if first[pos + 9] == 1 and first[pos + 10] == 8:  # category 1 (moisture), number 8 (APCP)
+                        msg = _get(url, headers={"Range": f"bytes={off}-{off + n - 1}"})
+                        with _ECCODES_LOCK:
+                            h = eccodes.codes_new_from_message(msg)
+                            try:
+                                start, end = (eccodes.codes_get(h, "startStep"), eccodes.codes_get(h, "endStep"))
+                            finally:
+                                eccodes.codes_release(h)
+                        if (start, end) == (fhr - 6, fhr):
+                            return msg
+                    break
+                if sec_len <= 0:
+                    break
+                pos += sec_len
+        off += n
+    raise RuntimeError(f"APCP {fhr - 6}-{fhr} h not found in {url}")
 
 
 # ---------------- ECMWF AIFS ENS ----------------
@@ -145,14 +186,19 @@ EP_WINDOWS = {1: "12-36", 2: "36-60", 3: "60-84", 4: "84-108", 5: "108-132"}
 
 def _ep_base(model, init):
     sub = {"aifsens_ep": "aifs-ens/0p25", "ifsens_ep": "ifs/0p25"}[model]
+    base = ECMWF_BASE
     if model == "ifsens_ep" and init < dt.datetime(2024, 2, 1):
-        sub = "0p4-beta"
-    return f"{ECMWF_BASE}/{init:%Y%m%d}/{init:%H}z/{sub}/enfo/{init:%Y%m%d%H}0000-240h-enfo-ep"
+        sub, base = "0p4-beta", ECMWF_AWS  # the Google mirror doesn't carry the 0.4-degree beta files
+    return f"{base}/{init:%Y%m%d}/{init:%H}z/{sub}/enfo/{init:%Y%m%d%H}0000-240h-enfo-ep"
+
+
+class IndexMismatch(RuntimeError):
+    pass
 
 
 _LAST_REQ = [0.0]
 _REQ_LOCK = threading.Lock()
-MIN_INTERVAL = 1.5  # seconds between ECMWF requests: their bucket throttles bursts with "SlowDown"
+MIN_INTERVAL = 0.3  # seconds between ECMWF requests: their bucket throttles bursts with "SlowDown"
 
 
 def _get_slow(url, headers=None, grib=False):
@@ -169,9 +215,9 @@ def _get_slow(url, headers=None, grib=False):
             if b"<Error>" in b[:400] or b[:5] == b"<?xml":
                 raise RuntimeError("SlowDown")
             if grib and (b[:4] != b"GRIB" or b[-4:] != b"7777"):
-                raise RuntimeError("incomplete GRIB message")
+                raise IndexMismatch("index offsets don't match the GRIB file")
             return b
-        except FileNotFoundError:
+        except (FileNotFoundError, IndexMismatch):
             raise
         except Exception:
             if k == 9:
@@ -187,11 +233,18 @@ def download_ep(model, init, workers=1):
     _check_disk()
     base = _ep_base(model, init)
     want = {(w, t): None for w in EP_WINDOWS.values() for t in EP_THRESH}
-    for ln in _get_slow(base + ".index").decode().splitlines():
+    # Until ~mid-2026 the .index is several sub-indexes concatenated, each restarting at offset 0, while the .grib2
+    # is the matching sub-files concatenated in the same order: shift each segment by the sizes of those before it.
+    shift, seg_end = 0, 0
+    for k, ln in enumerate(_get_slow(base + ".index").decode().splitlines()):
         r = json.loads(ln)
+        if r["_offset"] == 0 and k > 0:
+            shift += seg_end
+            seg_end = 0
+        seg_end = max(seg_end, r["_offset"] + r["_length"])
         key = (r.get("step"), r.get("param"))
         if key in want:
-            want[key] = (r["_offset"], r["_length"])
+            want[key] = (r["_offset"] + shift, r["_length"])
     missing = [k for k, v in want.items() if v is None]
     if missing:
         raise RuntimeError(f"missing {len(missing)} products, e.g. {missing[:2]}")

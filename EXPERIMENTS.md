@@ -36,3 +36,19 @@ cool and warm seasons. Warm season BSS 0.072 / 0.049 / 0.029 vs WPC 0.064 / 0.03
 - Predictions: `data/processed/v3/*_pred.parquet`; verification reports: `output/verification_ufvs_*_test2025*.md`;
   robustness: `output/robustness_*_test2025.txt`; case maps: `output/case_blend2025_*.png`.
 - Sealed 2026 predictions (not scored): `output/sealed_2026/` (see `SEALED.json`).
+
+## Days 1-5 model (2026-10-07)
+
+v2 + v3 retrained with lead days 1-5 (GEFS extension to f132), 50/50 blend, 2025 forward test, full UFVS truth
+(`scripts/score_d15.py`, 14-day block bootstrap):
+
+| Day | BSS Days 1-5 model | WPC best-case | P(model > WPC) | v1.0 (Days 1-3 model) | P(new > v1.0) |
+|---|---|---|---|---|---|
+| 1 | 0.105 | 0.091 | 100% | 0.108 | 0% |
+| 2 | 0.088 | 0.062 | 100% | 0.091 | 0% |
+| 3 | 0.065 | 0.043 | 100% | 0.066 | 23% |
+| 4 | 0.049 | 0.021 | 100% | | |
+| 5 | 0.032 | 0.008 | 100% | | |
+
+Decision: keep v1.0 for Days 1-3 (the Days 1-5 model is slightly but consistently worse there); use the Days 1-5 model
+for Days 4-5 only. Caveat: the UFVS archive gaps (63 days, biased to big events) apply here too.
