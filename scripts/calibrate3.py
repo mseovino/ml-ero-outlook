@@ -5,18 +5,21 @@ models/labels3_scale.json, which run_v3.ps1 passes to labels3.build.
 """
 import datetime as dt
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from ero import config as C, grid, labels3, ufvs
 
-START, END = dt.date(2024, 6, 15), dt.date(2024, 12, 31)
+import os
+START = dt.date.fromisoformat(os.environ.get("CAL3_START", "2024-06-15"))
+END = dt.date.fromisoformat(os.environ.get("CAL3_END", "2024-12-31"))
 SCALES = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0, 2.5]
-OUT = C.MODELS / "labels3_scale.json"
+OUT = Path(os.environ.get("CAL3_OUT", C.MODELS / "labels3_scale.json"))
 
 U = ufvs.load()
-reps = labels3.report_grids([2024])
+reps = labels3.report_grids(range(START.year, END.year + 1))
 land = grid.land_mask()
 reg = grid.region_of(grid.LAT2D, grid.LON2D)
 masks = {r: land & (reg == r) for r in grid.REGIONS}

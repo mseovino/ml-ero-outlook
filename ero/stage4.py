@@ -20,7 +20,9 @@ BASE = "http://mesonet.agron.iastate.edu/archive/data"  # plain HTTP: avoids SSL
 OUT = C.PROCESSED / "stage4"
 OUT.mkdir(parents=True, exist_ok=True)
 GEO_PATH = OUT / "hrap_latlon.npz"
-ARI_PATH = OUT / "ari5_empirical.npz"
+import os
+from pathlib import Path
+ARI_PATH = Path(os.environ["ERO_ARI_PATH"]) if os.environ.get("ERO_ARI_PATH") else OUT / "ari5_empirical.npz"
 ARI_YEARS = 5  # recurrence interval (years)
 
 

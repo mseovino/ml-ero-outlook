@@ -9,7 +9,9 @@ import numpy as np
 
 from . import config as C, grid, labels, stage4
 
-LABELS3_PATH = C.PROCESSED / "labels3.npz"
+import os
+from pathlib import Path
+LABELS3_PATH = Path(os.environ["ERO_LABELS3_PATH"]) if os.environ.get("ERO_LABELS3_PATH") else C.PROCESSED / "labels3.npz"
 RATIO_DIR = C.PROCESSED / "stage4_ratio"
 RATIO_DIR.mkdir(parents=True, exist_ok=True)
 BOX = 0.1  # degrees; exceedance pixels are aggregated to boxes before the 40-km neighborhood

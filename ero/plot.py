@@ -52,7 +52,8 @@ def smooth_prob(prob):
     return np.where(land > 0, num / np.maximum(ndi.gaussian_filter(land, 1.0), 1e-6), prob)
 
 
-def ero_map(prob, title, path, reports=None, wpc_cat=None, obs_boxes=None, wpc_label="WPC issued (08Z)"):
+def ero_map(prob, title, path, reports=None, wpc_cat=None, obs_boxes=None, wpc_label="WPC issued (08Z)",
+            obs_label="MRMS ARI/FFG exceedance", obs_size=2):
     """prob: (NY, NX) probability grid (already smoothed). wpc_cat: optional (NY, NX) WPC category grid.
     obs_boxes: optional (lats, lons) of MRMS ARI/FFG exceedance boxes to overlay."""
     proj = ccrs.LambertConformal(central_longitude=-96, standard_parallels=(33, 45))
@@ -67,12 +68,13 @@ def ero_map(prob, title, path, reports=None, wpc_cat=None, obs_boxes=None, wpc_l
         _base(ax, f"{name}\n{title}")
         _draw_categories(ax, field, levels)
         if has_boxes:
-            ax.scatter(obs_boxes[1], obs_boxes[0], s=2, marker="s", c="#555555", transform=PC, zorder=4, linewidths=0)
+            ax.scatter(obs_boxes[1], obs_boxes[0], s=obs_size, marker="s", c="#333333", alpha=0.7, transform=PC, zorder=4,
+                       linewidths=0)
         if reports is not None and len(reports):
             ax.scatter(reports.lon, reports.lat, s=7, c="#1f3fbf", transform=PC, zorder=5, label="flash flood reports")
     handles = [Patch(color=c, label=l) for c, l in zip(COLORS, NAMES)]
     if has_boxes:
-        handles.append(plt.Line2D([], [], ls="", marker="s", ms=4, color="#555555", label="MRMS ARI/FFG exceedance"))
+        handles.append(plt.Line2D([], [], ls="", marker="s", ms=4, color="#333333", label=obs_label))
     if reports is not None and len(reports):
         handles.append(plt.Line2D([], [], ls="", marker="o", ms=4, color="#1f3fbf", label="flash flood reports"))
     fig.legend(handles=handles, loc="lower center", ncol=len(handles), frameon=False, fontsize=9)

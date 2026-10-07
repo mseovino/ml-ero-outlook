@@ -59,8 +59,9 @@ def load_clim3():
 _W = {}
 
 
-def _init(clim, neg_keep, seed):
-    _W.update(clim=clim, neg_keep=neg_keep, seed=seed, lab=labels3.load())
+def _init(clim, neg_keep, seed, need_labels=True):
+    _W.update(clim=clim, neg_keep=neg_keep, seed=seed, need_labels=need_labels,
+              lab=labels3.load() if need_labels else {})
     try:
         _W["wpc"], _W["wpc_years"] = wpc.load()
     except FileNotFoundError:
@@ -88,10 +89,12 @@ def _rows(item):
         vkey = int(valid.strftime("%Y%m%d"))
         lab = _W["lab"].get(vkey)
         if lab is None:
-            continue
+            if _W["need_labels"]:
+                continue
+            lab = np.full((grid.NY, grid.NX), -1, np.int8)  # unlabeled: prediction-only rows
         F = features3.day_features3(c, day, valid, _W["clim"], ante, e31)
         y = lab[iy, ix]
-        keep = (y == 1) | (rng.random(len(y)) < _W["neg_keep"])
+        keep = (y != 0) | (rng.random(len(y)) < _W["neg_keep"])
         df = pd.DataFrame({k: v[iy, ix][keep] for k, v in F.items()})
         df["label"] = y[keep]
         df["weight"] = np.where(y[keep] == 1, 1.0, 1.0 / _W["neg_keep"]).astype(np.float32)
@@ -108,12 +111,12 @@ def _rows(item):
     return pd.concat(frames) if frames else None
 
 
-def build(start, end, out_path, clim, neg_keep=1.0, workers=8, seed=0):
+def build(start, end, out_path, clim, neg_keep=1.0, workers=8, seed=0, need_labels=True):
     items = cycles3(start, end)
     print(f"{out_path.name}: {len(items)} cycles {start}..{end}, neg_keep={neg_keep}", flush=True)
     writer = None
     n = 0
-    with ProcessPoolExecutor(workers, initializer=_init, initargs=(clim, neg_keep, seed)) as pool:
+    with ProcessPoolExecutor(workers, initializer=_init, initargs=(clim, neg_keep, seed, need_labels)) as pool:
         for k, df in enumerate(pool.map(_rows, items, chunksize=4), 1):
             if df is None:
                 continue
