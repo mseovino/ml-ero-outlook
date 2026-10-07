@@ -17,7 +17,9 @@ import traceback
 
 import numpy as np
 
-from ero import config as C, dataset, features, gefs, grid, model, mrms, plot
+import lightgbm as lgb
+
+from ero import config as C, dataset, features, features3, gefs, gefs3, grid, model, mrms, plot, stage4
 
 LIVE = C.OUTPUT / "live"
 LIVE.mkdir(parents=True, exist_ok=True)
@@ -44,6 +46,19 @@ def main():
     ante = mrms.load_antecedent(init.date())
     bst, feats = model.load()
     clim = dataset.load_clim()
+    # v3 half of the blend: control member + 5-member QPF, Stage IV antecedent rain
+    gefs3.download_operational_cycle(init)
+    for k in (2, 3, 4):
+        stage4.process_day(init.date() - dt.timedelta(days=k))
+    with np.load(gefs3.cycle_path(init)) as z:
+        c3 = {k: z[k] for k in z.files}
+    with np.load(C.MODELS / "pwat_clim3_final.npz") as z:
+        clim3 = {"mean": z["mean"], "std": z["std"]}
+    v3_model = C.MODELS / "ero_v3_final.txt"
+    bst3 = lgb.Booster(model_file=str(v3_model))
+    feats3 = json.loads((C.MODELS / "features_v3_final.json").read_text())
+    ante3 = features3.antecedent_stage4(init.date())
+    e31 = c["mem_apcp"].astype(np.float32)
     tmp = LIVE / f".{init:%Y%m%d}.partial"
     tmp.mkdir(exist_ok=True)
     meta = dict(created_utc=dt.datetime.now(dt.timezone.utc).isoformat(), init=f"{init:%Y-%m-%d %HZ}",
@@ -51,13 +66,19 @@ def main():
                                           text=True).stdout.strip(),
                 git_dirty=bool(subprocess.run(["git", "status", "--porcelain"], cwd=C.ROOT, capture_output=True,
                                               text=True).stdout.strip()),
-                model_file=str(model.MODEL_PATH.name), model_sha256=sha(model.MODEL_PATH), grids={})
+                model_file=str(model.MODEL_PATH.name), model_sha256=sha(model.MODEL_PATH),
+                v3_model_file=v3_model.name, v3_model_sha256=sha(v3_model),
+                blend="0.5 * v2 + 0.5 * v3 (smoothed after blending)", grids={})
     for day in C.LEAD_DAYS:
         valid = init.date() + dt.timedelta(days=day - 1)
         F = features.day_features(c, day, valid, clim, ante)
         X = np.column_stack([F[f].ravel() for f in feats])
-        prob = plot.smooth_prob(bst.predict(X).reshape(grid.NY, grid.NX)).astype(np.float32)
-        np.savez_compressed(tmp / f"day{day}.npz", prob=prob, valid=f"{valid:%Y%m%d}")
+        p2 = bst.predict(X).reshape(grid.NY, grid.NX)
+        F3 = features3.day_features3(c3, day, valid, clim3, ante3, e31)
+        p3 = bst3.predict(np.column_stack([F3[f].ravel() for f in feats3])).reshape(grid.NY, grid.NX)
+        prob = plot.smooth_prob(0.5 * p2 + 0.5 * p3).astype(np.float32)
+        np.savez_compressed(tmp / f"day{day}.npz", prob=prob, p2=p2.astype(np.float32), p3=p3.astype(np.float32),
+                            valid=f"{valid:%Y%m%d}")
         meta["grids"][f"day{day}"] = dict(valid=f"{valid:%Y-%m-%d}", sha256=sha(prob.tobytes()),
                                           max_prob=float(prob[grid.land_mask()].max()))
         title = f"Day {day}: 12Z {valid:%a %b %d} - 12Z {valid + dt.timedelta(days=1):%a %b %d %Y}  (GEFS {init:%Y%m%d} 00Z)"
