@@ -17,9 +17,16 @@ MIN_RATIO = 0.4  # store boxes whose rain/ARI ratio is at least this (calibrated
 DEFAULT_SCALE = {r: 1.0 for r in grid.REGIONS}
 
 
+def _ratio_dir():
+    """Ratio cache tied to the exact ARI file it was computed from, so a rebuilt ARI never reuses stale ratios."""
+    d = RATIO_DIR / f"ari_{int(stage4.ARI_PATH.stat().st_mtime)}"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def _box_ratio(d):
     """Sparse (lat, lon, ratio) of 0.1-deg boxes: max over pixels of max(q24/ARI24, q6/ARI6) on ERO day d."""
-    path = RATIO_DIR / f"r_{d:%Y%m%d}.npz"
+    path = _ratio_dir() / f"r_{d:%Y%m%d}.npz"
     if path.exists():
         z = np.load(path)
         return z["lat"], z["lon"], z["ratio"]
@@ -52,7 +59,8 @@ def _ratio_job(d):
 
 def build_ratios(start, end, workers=10):
     days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
-    days = [d for d in days if not (RATIO_DIR / f"r_{d:%Y%m%d}.npz").exists() and stage4.day_path(d).exists()]
+    rdir = _ratio_dir()
+    days = [d for d in days if not (rdir / f"r_{d:%Y%m%d}.npz").exists() and stage4.day_path(d).exists()]
     with ProcessPoolExecutor(workers) as pool:
         for k, _ in enumerate(pool.map(_ratio_job, days, chunksize=8), 1):
             if k % 500 == 0:
@@ -80,21 +88,32 @@ def report_grids(years):
     return {d.date(): g for d, g in rep.groupby("valid")}
 
 
-def build(start, end, scale=None):
+def _label_day(args):
+    d, scale, rep_lat, rep_lon = args
+    st = st4_grid(d, scale)
+    if st is None:
+        return None
+    lab = st.astype(np.uint8) * 2
+    if len(rep_lat):
+        lab |= grid.points_within(rep_lat, rep_lon).astype(np.uint8)
+    return int(d.strftime("%Y%m%d")), lab
+
+
+def build(start, end, scale=None, workers=10):
     scale = scale or DEFAULT_SCALE
     reps = report_grids(range(start.year, end.year + 1))
+    days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
+    jobs = []
+    for d in days:
+        g = reps.get(d)
+        jobs.append((d, scale, g.lat.values if g is not None else np.array([]),
+                     g.lon.values if g is not None else np.array([])))
     dates, labs = [], []
-    d = start
-    while d <= end:
-        st = st4_grid(d, scale)
-        if st is not None:
-            lab = st.astype(np.uint8) * 2
-            g = reps.get(d)
-            if g is not None:
-                lab |= grid.points_within(g.lat.values, g.lon.values).astype(np.uint8)
-            dates.append(int(d.strftime("%Y%m%d")))
-            labs.append(lab)
-        d += dt.timedelta(days=1)
+    with ProcessPoolExecutor(workers) as pool:
+        for r in pool.map(_label_day, jobs, chunksize=16):
+            if r is not None:
+                dates.append(r[0])
+                labs.append(r[1])
     np.savez_compressed(LABELS3_PATH, dates=np.array(dates), labels=np.stack(labs), scale=str(scale))
     land = grid.land_mask()
     L = np.stack(labs)[:, land]

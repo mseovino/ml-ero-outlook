@@ -126,14 +126,16 @@ def load_day(d):
 
 def build_ari(start=dt.date(2002, 7, 1), end=C.TRAIN_END):
     """Empirical 5-yr ARI per pixel for 24-h and daily-max 6-h totals: the value exceeded on ~one day per
-    5 years (k-th largest daily value, k = n_years / 5), lightly smoothed. Training years only."""
+    5 years of *available* record (k-th largest daily value, k = years_with_data / 5), lightly smoothed.
+    Training years only. Works with partial (randomly sampled) Stage IV coverage."""
     from scipy import ndimage as ndi
     days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
+    days = [d for d in days if day_path(d).exists()]
     n_years = len(days) / 365.25
     k = max(1, int(round(n_years / ARI_YEARS)))
     top = {}
     count = None
-    for d in days:
+    for i, d in enumerate(days):
         x = load_day(d)
         if x is None:
             continue
@@ -142,14 +144,16 @@ def build_ari(start=dt.date(2002, 7, 1), end=C.TRAIN_END):
             top[name] = v if name not in top else np.sort(np.concatenate([top[name], v]), axis=0)[-k:]
         valid = np.isfinite(x[0])
         count = valid.astype(np.int32) if count is None else count + valid
+        if (i + 1) % 1000 == 0:
+            print(f"  ari {i + 1}/{len(days)}", flush=True)
     out = {"k": k, "n_years": n_years, "n_days": count}
     for name, t in top.items():
         thr = t[0].astype(np.float32)  # k-th largest
-        thr[count < 0.8 * len(days)] = np.nan  # pixels with too little record
-        out[name] = ndi.median_filter(np.nan_to_num(thr, nan=0), size=5).astype(np.float32)
-        out[name][~np.isfinite(thr)] = np.nan
+        thr[count < 0.8 * count.max()] = np.nan  # pixels with too little record
+        smooth = ndi.median_filter(np.nan_to_num(thr, nan=0), size=5).astype(np.float32)
+        out[name] = np.where(np.isfinite(thr), smooth, np.nan)
     np.savez_compressed(ARI_PATH, **out)
-    print(f"empirical {ARI_YEARS}-yr ARI from {n_years:.1f} years (k={k})")
+    print(f"empirical {ARI_YEARS}-yr ARI from {len(days)} days ({n_years:.1f} years of data, k={k})")
 
 
 def exceedance_points(d, scale=1.0):
