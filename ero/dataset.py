@@ -71,7 +71,7 @@ def _cycle_rows(item):
     for day in C.LEAD_DAYS:
         valid = init.date() + dt.timedelta(days=day - 1)
         vkey = int(valid.strftime("%Y%m%d"))
-        if vkey not in lab:
+        if vkey not in lab or not set(C.day_fhrs(day)) <= set(c["fhrs"].tolist()):
             continue
         F = features.day_features(c, day, valid, _W["clim"], ante)
         df = pd.DataFrame({name: v[iy, ix] for name, v in F.items()})

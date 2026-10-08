@@ -71,13 +71,18 @@ def _init(clim, neg_keep, seed, need_labels=True):
 
 def _rows(item):
     init, p = item
-    c = _load(p)
+    c = gefs3.load_ext(init, _load(p))
     e31 = None
     v2 = gefs.cycle_path(init)
     if v2.exists():
         try:
             with np.load(v2) as z:
                 e31 = z["mem_apcp"].astype(np.float32)
+            if gefs.ext_path(init).exists():
+                with np.load(gefs.ext_path(init)) as z:
+                    e31 = np.concatenate([e31, z["mem_apcp"].astype(np.float32)], axis=1)
+            if e31.shape[1] != len(c["fhrs"]):  # 31-member hours must line up with the v3 hours
+                e31 = None
         except Exception:
             e31 = None
     ante = features3.antecedent_stage4(init.date())
@@ -87,6 +92,8 @@ def _rows(item):
     for day in C.LEAD_DAYS:
         valid = init.date() + dt.timedelta(days=day - 1)
         vkey = int(valid.strftime("%Y%m%d"))
+        if not set(C.day_fhrs(day)) <= set(c["fhrs"].tolist()):
+            continue  # Days 4-5 need the extension cache
         lab = _W["lab"].get(vkey)
         if lab is None:
             if _W["need_labels"]:

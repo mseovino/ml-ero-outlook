@@ -12,11 +12,13 @@ import pandas as pd
 from . import config as C
 from .dataset3 import META
 
-EXP = C.PROCESSED / "v3"
+import os
+TAG = os.environ.get("ERO_V3_TAG", "")
+EXP = C.PROCESSED / f"v3{TAG}"
 EXP.mkdir(parents=True, exist_ok=True)
 TRAIN_PATH, VALID_PATH, TEST_PATH = EXP / "train.parquet", EXP / "valid.parquet", EXP / "test.parquet"
-MODEL_PATH = C.MODELS / "ero_v3_forward.txt"
-FEATS_PATH = C.MODELS / "features_v3.json"
+MODEL_PATH = C.MODELS / f"ero_v3_forward{TAG}.txt"
+FEATS_PATH = C.MODELS / f"features_v3{TAG}.json"
 PRED_PATH = EXP / "test_pred.parquet"
 
 PARAMS = dict(objective="binary", learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.7,

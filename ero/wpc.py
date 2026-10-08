@@ -13,15 +13,15 @@ IEM = "https://mesonet.agron.iastate.edu/cgi-bin/request/gis/outlooks.py"
 WPC_PATH = C.PROCESSED / "wpc_ero.npz"
 
 
-def download(years):
+def download(years, days=(1, 2, 3)):
     paths = []
     for y in years:
-        path = C.RAW / f"wpc_ero_{y}.zip"
+        path = C.RAW / (f"wpc_ero_{y}.zip" if tuple(days) == (1, 2, 3) else f"wpc_ero_{y}_d{min(days)}{max(days)}.zip")
         if not path.exists():
             print(f"downloading WPC EROs {y}")
             params = dict(year1=y, month1=1, day1=1, hour1=0, minute1=0,
                           year2=y + 1, month2=1, day2=1, hour2=0, minute2=0,
-                          type="E", d=[1, 2, 3], geom="geom_layers")
+                          type="E", d=list(days), geom="geom_layers")
             r = requests.get(IEM, params=params, timeout=900)
             r.raise_for_status()
             path.write_bytes(r.content)
@@ -29,10 +29,10 @@ def download(years):
     return paths
 
 
-def build(years):
+def build(years, days=(1, 2, 3), out=None):
     """Grid of max ERO category (0 none .. 4 HIGH) for each (valid date, day) of the 08Z issuance."""
     grids = {}
-    for path in download(years):
+    for path in download(years, days):
         z = zipfile.ZipFile(path)
         stem = next(n for n in z.namelist() if n.endswith(".shp"))[:-4]
         r = shapefile.Reader(shp=z.open(stem + ".shp"), dbf=z.open(stem + ".dbf"), shx=z.open(stem + ".shx"))
@@ -45,13 +45,17 @@ def build(years):
             inside = contains_xy(make_valid(shape(sr.shape.__geo_interface__)), grid.LON2D, grid.LAT2D)
             g[inside] = np.maximum(g[inside], C.ERO_LEVELS[rec["THRESHOLD"]])
     keys = sorted(grids)
-    np.savez_compressed(WPC_PATH, valid=np.array([k[0] for k in keys]), day=np.array([k[1] for k in keys]),
+    np.savez_compressed(out or WPC_PATH, valid=np.array([k[0] for k in keys]), day=np.array([k[1] for k in keys]),
                         cat=np.stack([grids[k] for k in keys]), years=np.array(years))
     print(f"WPC EROs: {len(keys)} (valid date, day) outlooks rasterized")
 
 
-def load():
-    z = np.load(WPC_PATH)
+WPC15_PATH = C.PROCESSED / "wpc_ero_d15.npz"
+
+
+def load(path=None):
+    import os
+    z = np.load(path or os.environ.get("ERO_WPC_PATH") or WPC_PATH)
     return {(int(v), int(d)): g for v, d, g in zip(z["valid"], z["day"], z["cat"])}, set(z["years"].tolist())
 
 

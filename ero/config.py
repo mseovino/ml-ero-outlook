@@ -18,7 +18,8 @@ LON_MIN, LON_MAX = -125.0, -66.0
 RES = 0.5
 
 # ERO days are 12Z-12Z. From a 00Z GEFS cycle, Day N covers f(12+24(N-1)) .. f(36+24(N-1)).
-LEAD_DAYS = (1, 2, 3)
+import os as _os
+LEAD_DAYS = tuple(int(x) for x in _os.environ.get("ERO_LEAD_DAYS", "1,2,3").split(","))
 FHRS = list(range(18, 85, 6))  # ends of the 6-h buckets needed for Days 1-3
 
 

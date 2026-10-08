@@ -115,7 +115,8 @@ def _fetch_ranges(url, wanted):
     return out
 
 
-def _assemble(res, path):
+def _assemble(res, path, fhrs=None):
+    FHRS = list(fhrs or C.FHRS)
     out = {"fhrs": np.array(FHRS)}
     for name in CTL_FIELDS:
         out[f"ctl_{name}"] = np.stack([res[(name, f)] for f in FHRS]).astype(np.float32)
@@ -128,8 +129,9 @@ def _assemble(res, path):
     return path
 
 
-def download_reforecast_cycle(init, workers=16):
-    path = cycle_path(init)
+def download_reforecast_cycle(init, workers=16, fhrs=None, path=None):
+    FHRS = list(fhrs or globals()["FHRS"])
+    path = path or cycle_path(init)
     if path.exists():
         return path
     check_disk()
@@ -170,12 +172,13 @@ def download_reforecast_cycle(init, workers=16):
 
     with ThreadPoolExecutor(max(1, workers // 8)) as ex:
         list(ex.map(run, jobs))
-    return _assemble(res, path)
+    return _assemble(res, path, FHRS)
 
 
-def download_operational_cycle(init, workers=16):
+def download_operational_cycle(init, workers=16, fhrs=None, path=None):
     """Control-member fields (pgrb2a + pgrb2b) and 5-member APCP from the operational GEFS."""
-    path = cycle_path(init)
+    FHRS = list(fhrs or globals()["FHRS"])
+    path = path or cycle_path(init)
     if path.exists():
         return path
     check_disk()
@@ -193,18 +196,44 @@ def download_operational_cycle(init, workers=16):
     with ThreadPoolExecutor(workers) as ex:
         for part in ex.map(lambda j: _fetch_ranges(*j), jobs):
             res.update(part)
-    return _assemble(res, path)
+    return _assemble(res, path, FHRS)
 
 
-def download_range(start, end, source, workers=16, every=1):
+EXT_FHRS = list(range(90, 133, 6))
+
+
+def ext_path(init):
+    return C.GEFS_CACHE / f"gefs3ext_{init:%Y%m%d%H}.npz"
+
+
+def load_ext(init, c):
+    """Merge the Days 4-5 extension (hours 90-132) into a loaded v3 cycle dict, if cached."""
+    p = ext_path(init)
+    if not p.exists():
+        return c
+    with np.load(p) as z:
+        e = {k: z[k] for k in z.files}
+    for k, v in e.items():
+        if k == "fhrs":
+            c[k] = np.concatenate([c[k], v])
+        elif k in c:
+            c[k] = np.concatenate([c[k], v], axis=1 if k == "mem5_apcp" else 0)
+    return c
+
+
+def download_range(start, end, source, workers=16, every=1, ext=False):
     """source: 'reforecast' or 'operational'. Skips cycles already cached; stops cleanly if the disk fills.
     every=2 takes every other day (consecutive days are highly correlated, so this keeps most information)."""
-    fn = download_reforecast_cycle if source == "reforecast" else download_operational_cycle
+    base = download_reforecast_cycle if source == "reforecast" else download_operational_cycle
+    fn = (lambda i, workers: base(i, workers=workers, fhrs=EXT_FHRS, path=ext_path(i))) if ext else base
+    target = ext_path if ext else cycle_path
     days = [start + dt.timedelta(days=k) for k in range(0, (end - start).days + 1, every)]
     for k, d in enumerate(days, 1):
         init = dt.datetime(d.year, d.month, d.day, 0)
-        if cycle_path(init).exists():
+        if target(init).exists():
             continue
+        if ext and not cycle_path(init).exists():
+            continue  # only extend cycles that exist in the base cache
         t0 = time.time()
         try:
             fn(init, workers=workers)

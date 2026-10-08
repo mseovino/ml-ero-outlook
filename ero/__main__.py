@@ -90,6 +90,14 @@ def main():
     p.add_argument("--end", type=_date, required=True)
     p.add_argument("--every", type=int, default=1)
     p.add_argument("--workers", type=int, default=16)
+    p.add_argument("--ext", action="store_true", help="Days 4-5 extension (forecast hours 90-132)")
+    p = sub.add_parser("download-ext")
+    p.add_argument("--start", type=_date, required=True)
+    p.add_argument("--end", type=_date, required=True)
+    p = sub.add_parser("download-ai")
+    p.add_argument("--model", choices=["aigefs", "aifsens_ep", "ifsens_ep"], required=True)
+    p.add_argument("--start", type=_date, required=True)
+    p.add_argument("--end", type=_date, required=True)
     p = sub.add_parser("download-stage4")
     p.add_argument("--start", type=_date, required=True)
     p.add_argument("--end", type=_date, required=True)
@@ -123,7 +131,13 @@ def main():
         mrms.antecedent_range(args.start, args.end)
     elif args.cmd == "download-v3":
         from . import gefs3
-        gefs3.download_range(args.start, args.end, args.source, workers=args.workers, every=args.every)
+        gefs3.download_range(args.start, args.end, args.source, workers=args.workers, every=args.every, ext=args.ext)
+    elif args.cmd == "download-ext":
+        from . import gefs
+        gefs.download_ext_range(args.start, args.end)
+    elif args.cmd == "download-ai":
+        from . import aiens
+        aiens.download_range(args.model, args.start, args.end)
     elif args.cmd == "download-stage4":
         from . import stage4
         stage4.download_range(args.start, args.end, workers=args.workers)
