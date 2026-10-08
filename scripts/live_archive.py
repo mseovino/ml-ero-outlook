@@ -107,6 +107,12 @@ def main():
         run_d45(init, tmp)
     except Exception as e:
         print(f"Days 4-5 failed: {e}")
+    try:  # v1.2 (experimental), only when switched on: create models/ENABLE_V12 to enable
+        from scripts.live_v12 import ENABLE, run as run_v12
+        if ENABLE.exists():
+            run_v12(init, tmp)
+    except Exception as e:
+        print(f"v1.2 failed: {e}")
     tmp.rename(out)
     print(f"archived {out}")
     try:  # extra maps at WPC's internal levels (5/15/25/40/55/70%), outside the archive; never blocks archiving
