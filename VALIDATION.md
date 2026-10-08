@@ -217,3 +217,21 @@ Re-scored on the filled, frozen-masked truth (BSS ML / WPC best; P(ML>WPC)):
 FFG-only masked: 2025 D1 .121/.108 (97%), D2 .104/.080, D3 .083/.062; 2026 D1 .087/.079 (94%), D2 .064/.050,
 D3 .048/.030. The ML's 2026 Day 1 lead is now "probable" rather than certain; Days 2-3 unchanged.
 Note: v1.1 (section 12) was fitted on the pre-fill truth and stays frozen for its prospective test.
+
+## 14. Fair-format check: the ML drawn as categories (2026-10-08)
+
+The ERO (and CSU on WPC's site) is scored as 4 category areas; the ML had been scored with continuous probabilities,
+which carry a built-in Brier-score advantage. `scripts/categorical_check.py` bins the ML at 5/15/40/70% and gives each
+category its observed frequency (the same best-case treatment as WPC). Masked full UFVS with recovered days:
+
+| BSS (days ML wins) | ML continuous | ML as categories, best-case | WPC best-case | P(ML-cat > WPC) |
+|---|---|---|---|---|
+| 2025 D1 | .126 | .122 (43%) | .109 | 97% |
+| 2025 D2 | .108 | .100 (60%) | .079 | 100% |
+| 2025 D3 | .084 | .075 (62%) | .060 | 100% |
+| 2026 D1 | .099 | .093 (42%) | .089 | 70% |
+| 2026 D2 | .074 | .069 (55%) | .058 | 98% |
+| 2026 D3 | .056 | .047 (59%) | .038 | 94% |
+
+Conclusion: most of the earlier "ML wins 62-75% of days" came from the continuous format. As a categorical first
+guess the ML is comparable to WPC at Day 1 and modestly better at Days 2-3. Headline claims use this format from now on.
