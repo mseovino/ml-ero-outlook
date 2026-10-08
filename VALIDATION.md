@@ -332,3 +332,14 @@ Each also as a 5x5 neighbourhood max where meaningful. Same method/split/truth/f
 by > 0.001 with P(worse) >= 80%; (3) held-back Jul-Oct 2026 mean BSS over Days 1-5 >= v1.2's; (4) reliability as
 section 17, plus the 55%+ bin on the held-back months not more overconfident than v1.2's. Reported, not required:
 the TC-affected-days subset. If it passes: candidate `models/stack_v14.json`, live only with the user's OK.
+
+## 20. Calibration tail rule — written 2026-10-08 17:00 EDT, before testing
+
+Problem: the isotonic map's top block can rest on a handful of cases (v1.2 and v1.4 Day 2: raw > ~0.95 -> 1.00).
+**Rule:** after fitting the isotonic map on the fit-period out-of-fold predictions, merge the top block into the one
+below it (pooled observed frequency) until the top block contains forecasts from at least **30 distinct valid days**;
+repeat for every lead. Logistic coefficients unchanged.
+**Adopt the capped map (per model) if**, on the held-back Jul-Oct 2026 months: (1) no lead's fair categorical BSS is
+worse than uncapped by more than 0.001; and (2) the 55%+ bin's |forecast - observed| is not larger than uncapped at
+any lead with >= 20 such cells. If adopted for v1.2, the capped v1.2 replaces the live v1.2 BEFORE its first live run
+(2026-10-09 07:15Z) — documented as a pre-live amendment, like v1.1's in section 12.
