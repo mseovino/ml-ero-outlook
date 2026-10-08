@@ -76,3 +76,10 @@ Split by GEFS 31-member agreement (share of members > 1 in, 5x5 neighbourhood ma
   forecasts verify ~25%; in the "disagree" group 40-70% forecasts verify 41-43% (Days 1-2). Top bins in the "agree"
   group remain somewhat overconfident.
 - Candidate for v1.2 (pre-register first): GEFS member agreement as a stacking input.
+
+## Frozen-precip proxy for pre-MRMS training years (2026-10-08) — `scripts/phase_proxy.py`
+
+Graded against MRMS frozen share (> 50%) on 76,412 heavy-rain cells (Stage IV >= 25 mm), Oct-May, 2021-2024.
+Chosen rule: frozen if GEFS control 2-m temperature weighted by when its Day 1 precipitation fell is <= +0.5 C:
+recall 87%, precision 83%, flags 9.1% of cells vs MRMS 8.7%. Adding 850-mb temperature raises recall but costs more
+precision. Use: mask 2002-2020 training labels with this rule; 2021+ uses MRMS directly.
