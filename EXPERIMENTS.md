@@ -132,3 +132,11 @@ AI inputs by a fixed amount, so GEFS placement dominates on such days (e.g. 2026
 Upper-half GEFS-AIGEFS disagreement, Days 1-3 (627 maps; AI wins 65%). Only clear signal: season — warm (May-Sep)
 AI wins 69% (n=461), cool (Oct-Apr) 52% (n=166). Day 1 57% / Day 2 71% / Day 3 66%. AI-AI agreement (67 vs 62%), GEFS
 confidence (67 vs 63%), AIGEFS spread, TC presence: small/no differences. West n=29 too small.
+
+## v1.3 (disagreement x season weighting) — did NOT pass section 18 (2026-10-08 13:50)
+
+Fit-period LOMO Days 1-3: v1.2 .0964 -> v1.3 .0970 (P better 82% < 90%); upper-half disagreement days .0681 -> .0678
+(no gain where intended); Days 4-5 slightly worse on the fit period; held-back mean .0769 -> .0775; reliability fine.
+Likely reason: the disagreement measure is one domain-wide number per map, while the useful disagreement is local
+(placement of a rain-shield edge). Next attempt (only as a single pre-registered test, ideally with more AI history):
+a cell-level AI-minus-GEFS difference and its interaction. v1.2 remains the experimental model.
