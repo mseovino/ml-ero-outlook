@@ -89,3 +89,55 @@ def predict_grid(m, init, day, v1_grid):
 
 def sha():
     return hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest()
+
+
+# ---------------- v1.2 inputs (VALIDATION.md section 17) ----------------
+V12_BASE = ["aifsens_ep_p25", "aifsens_ep_p50", "aifsens_ep_p100", "aigefs_p25", "aigefs_p50", "aigefs_mean",
+            "aigefs_std", "gefs_agree"]
+V12_FEATS = ["base"] + V12_BASE + [f + "_nmax" for f in V12_BASE] + ["aifsens_missing", "aigefs_missing", "gefs_missing"]
+V12_LINEAR = {"aigefs_mean", "aigefs_std", "aigefs_mean_nmax", "aigefs_std_nmax",
+              "aifsens_missing", "aigefs_missing", "gefs_missing"}  # in inches / indicators; others enter as logits
+
+
+def v12_fields(init, day):
+    """dict feature -> (NY, NX) for one 00Z init and lead day 1-5 (AI ensembles + GEFS 31-member agreement)."""
+    from . import gefs
+    day = int(day)
+    f = ai_fields(init, day)
+    out = {k: f[k] for k in ("aifsens_ep_p25", "aifsens_ep_p50", "aifsens_ep_p100", "aigefs_p25", "aigefs_p50",
+                             "aigefs_mean", "aifsens_missing", "aigefs_missing")}
+    nan = np.full((grid.NY, grid.NX), np.nan, np.float32)
+    p = ai_path("aigefs", init)
+    out["aigefs_std"] = nan
+    if p.exists():
+        with np.load(p) as z:
+            fh = list(z["fhrs"])
+            win = C.day_fhrs(day)
+            if all(h in fh for h in win):
+                q = np.nan_to_num(z["mem_apcp"][:, [fh.index(h) for h in win]].astype(np.float32)).sum(1)
+                out["aigefs_std"] = q.std(0) / 25.4
+    out["gefs_agree"] = nan
+    try:
+        c = gefs.load_cycle(init, ext=day >= 4)
+        fh = list(c["fhrs"])
+        win = C.day_fhrs(day)
+        if all(h in fh for h in win):
+            q = np.nan_to_num(c["mem_apcp"][:, [fh.index(h) for h in win]].astype(np.float32)).sum(1)
+            out["gefs_agree"] = (q > 25.4).mean(0)
+    except FileNotFoundError:
+        pass
+    out["gefs_missing"] = np.full((grid.NY, grid.NX), float(np.isnan(out["gefs_agree"]).all()), np.float32)
+    for k in V12_BASE:
+        if k + "_nmax" not in out:
+            out[k + "_nmax"] = np.where(np.isnan(out[k]), np.nan,
+                                        ndi.maximum_filter(np.nan_to_num(out[k], nan=-1), size=5, mode="nearest"))
+    return out
+
+
+def v12_design(base_prob, fields):
+    cols = []
+    for f in V12_FEATS:
+        x = base_prob if f == "base" else fields[f]
+        x = np.nan_to_num(np.asarray(x, np.float64), nan=0.0)
+        cols.append(x if f in V12_LINEAR else logit(x))
+    return np.column_stack(cols)
