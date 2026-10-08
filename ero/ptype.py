@@ -43,7 +43,10 @@ def _get(prod, t, session, offsets=(0,)):
                 pass
             time.sleep(min(30, 2 ** k))
         if r is not None and r.status_code == 200:
-            return _decode(gzip.decompress(r.content))
+            try:
+                return _decode(gzip.decompress(r.content))
+            except Exception:  # a few archived files are corrupt: treat as missing and try the next time offset
+                continue
     return None
 
 
@@ -53,6 +56,13 @@ def _boxsum(a):
 
 def process_day(d):
     """Returns (path, None) or (None, reason). Days with fewer than 20 usable hours are not written."""
+    try:
+        return _process_day(d)
+    except Exception as e:  # never let one bad day kill the whole run
+        return None, f"{type(e).__name__}: {e}"[:200]
+
+
+def _process_day(d):
     path = day_path(d)
     if path.exists():
         return path, None
