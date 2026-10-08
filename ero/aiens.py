@@ -68,7 +68,8 @@ def _aigefs_url(init, mem, fhr):
             f"aigefs.t{init:%H}z.sfc.f{fhr:03d}.grib2")
 
 
-def download_aigefs(init, workers=16):
+def download_aigefs(init, workers=16, fhrs=None):
+    fhrs = list(fhrs or FHRS)
     out_path = path("aigefs", init)
     if out_path.exists():
         return out_path
@@ -92,12 +93,12 @@ def download_aigefs(init, workers=16):
         return job, _decode_global(msg)
 
     with ThreadPoolExecutor(workers) as ex:
-        res = dict(ex.map(one, [(m, f) for m in AIGEFS_MEMBERS for f in FHRS]))
-    members = [m for m in AIGEFS_MEMBERS if all(res.get((m, f)) is not None for f in FHRS)]
+        res = dict(ex.map(one, [(m, f) for m in AIGEFS_MEMBERS for f in fhrs]))
+    members = [m for m in AIGEFS_MEMBERS if all(res.get((m, f)) is not None for f in fhrs)]
     if len(members) < 10:
         raise RuntimeError(f"only {len(members)} complete AIGEFS members")
-    arr = np.stack([np.stack([res[(m, f)] for f in FHRS]) for m in members]).astype(np.float16)
-    _save(out_path, arr, members)
+    arr = np.stack([np.stack([res[(m, f)] for f in fhrs]) for m in members]).astype(np.float16)
+    _save(out_path, arr, members, fhrs)
     return out_path
 
 
@@ -263,9 +264,9 @@ def download_ep(model, init, workers=1):
     return out_path
 
 
-def _save(out_path, arr, members):
+def _save(out_path, arr, members, fhrs=None):
     tmp = out_path.with_name(out_path.stem + ".partial.npz")
-    np.savez_compressed(tmp, mem_apcp=arr, fhrs=np.array(FHRS), members=np.array(members))
+    np.savez_compressed(tmp, mem_apcp=arr, fhrs=np.array(fhrs or FHRS), members=np.array(members))
     tmp.replace(out_path)
 
 
