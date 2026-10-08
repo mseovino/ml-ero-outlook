@@ -318,3 +318,17 @@ W x D, and W x D x {AIFS ENS p25 nmax, AIGEFS p25 nmax}. Same method (logistic +
 blocks); (2) no lead worse than v1.2 by more than 0.001 with P(worse) >= 80%; (3) held-back Jul-Oct 2026: mean BSS over
 Days 1-5 >= v1.2's; (4) reliability as section 17. If it passes it is saved as a candidate (`models/stack_v13.json`)
 and only goes live after the user's OK; v1.2's live test continues regardless.
+
+## 19. v1.4 (v1.2 + rainfall-rate / local-extremity inputs) — rules written 2026-10-08 16:20 EDT, before fitting
+
+Motivation: v1.2's AI inputs are 24-h totals, so it cannot tell a fast mover (rain spread over the day) from a slow,
+intense one, and it has no notion of what is extreme for the location (no FFG archive). Case: 2026-10-09 Day 2.
+**Added inputs (per cell, ERO day, all available before 08Z):** for AIGEFS (31 members) and GEFS (31 members):
+member-mean peak 6-h amount (in), P(peak 6-h > 1 in), P(peak 6-h > 2 in), concentration = mean(peak 6-h / 24-h total
+where total > 0.5 in); P(any 6-h > local Stage IV 5-yr 6-h ARI) and P(24-h > local 5-yr 24-h ARI) (ARI from the
+training years' Stage IV, `stage4.build_ari`); and observed 72-h antecedent rain (in) x AIGEFS P(peak 6-h > 1 in).
+Each also as a 5x5 neighbourhood max where meaningful. Same method/split/truth/format as sections 17-18.
+**Pass (vs v1.2):** (1) fit-period leave-one-month-out BSS better at Days 1-3 combined, P >= 90%; (2) no lead worse
+by > 0.001 with P(worse) >= 80%; (3) held-back Jul-Oct 2026 mean BSS over Days 1-5 >= v1.2's; (4) reliability as
+section 17, plus the 55%+ bin on the held-back months not more overconfident than v1.2's. Reported, not required:
+the TC-affected-days subset. If it passes: candidate `models/stack_v14.json`, live only with the user's OK.
