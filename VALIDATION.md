@@ -343,3 +343,9 @@ repeat for every lead. Logistic coefficients unchanged.
 worse than uncapped by more than 0.001; and (2) the 55%+ bin's |forecast - observed| is not larger than uncapped at
 any lead with >= 20 such cells. If adopted for v1.2, the capped v1.2 replaces the live v1.2 BEFORE its first live run
 (2026-10-09 07:15Z) — documented as a pre-live amendment, like v1.1's in section 12.
+**Outcome (2026-10-08 17:40 EDT):** v1.2 — check 2 fails at Days 1-3 (55%+ |fc-obs| D1 .001->.009, D2 .023->.025,
+D3 .011->.076), so the live v1.2 stays uncapped (`stack_v12.json` unchanged). v1.4 — both checks pass at every lead
+(held-back BSS equal or better; 55%+ |fc-obs| D1 .020->.015, D2 .062->.053, D3 .025->.003); capped map adopted as
+`models/stack_v14c.json` (sha256 2016bf0a17c2819d7e03ad6b4242754dec9d12ad907211b032763af13c7991e7), tops
+0.80/0.76/0.76/0.64/0.54 for Days 1-5. v1.4c is archived nightly next to v1.2 as an experimental product
+(`models/ENABLE_V14`) and scored, but v1.2 remains the live first guess.

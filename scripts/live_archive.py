@@ -116,6 +116,12 @@ def main():
             run_v12(init, tmp)
     except Exception as e:
         print(f"v1.2 failed: {e}")
+    try:  # v1.4 (experimental, capped calibration), only when switched on: models/ENABLE_V14
+        from scripts.apply_v14 import ENABLE as ENABLE14, main as run_v14
+        if ENABLE14.exists():
+            run_v14(f"{init:%Y%m%d}", out=tmp, live=True)
+    except Exception as e:
+        print(f"v1.4 failed: {e}")
     tmp.rename(out)
     print(f"archived {out}")
     try:  # extra maps at WPC's internal levels (5/15/25/40/55/70%), outside the archive; never blocks archiving

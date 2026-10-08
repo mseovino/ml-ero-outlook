@@ -159,3 +159,12 @@ Largest new weights (Day 2): AIGEFS mean peak 6-h amount +1.36/in; observed 72-h
 Applied to 00Z 2026-10-08 Day 2: 20 cells >= 70%, max 1.00 (v1.2: 1 cell, max 0.78). Cause of the 1.00: the isotonic
 map's top block (raw > ~0.96 -> 1.0, both v1.2 and v1.4) rests on a handful of fit-period cases. Not switched live.
 Next: pre-registered tail rule (merge isotonic top blocks supported by < N days), applied to v1.2 and v1.4.
+
+## Calibration tail rule (section 20) — v1.2 keeps uncapped, v1.4 adopts the cap (2026-10-08)
+
+v1.2: capping (tops 0.75/0.71/0.66/0.64/0.49) leaves held-back BSS unchanged but makes the held-back 55%+ bin less
+reliable at Days 1-3 (D3 |fc-obs| .011->.076) -> rule says keep uncapped. v1.4: tops 0.80/0.76/0.76/0.64/0.54,
+held-back BSS same or better at every lead, 55%+ bin more reliable at Days 1-3 -> `stack_v14c.json`.
+00Z 2026-10-08 Day 2 cells >=5/15/25/40/55/70%: v1.2 162/75/40/25/6/1 (max .78); v1.4c 164/71/45/32/25/22 (max .76).
+So the cap removes the 1.00 but v1.4c is still much broader in its high end than v1.2 on this case — the rate features
+(AIGEFS 6-h peaks x wet soils) push a wide area to the top block. Archived nightly as experimental, scored live.
