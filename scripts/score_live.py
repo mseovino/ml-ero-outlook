@@ -45,7 +45,7 @@ def main():
     rows = []
     for d in sorted(p for p in LIVE.iterdir() if p.is_dir() and p.name.isdigit()):
         init = dt.datetime.strptime(d.name, "%Y%m%d").date()
-        cats = None
+        cats, cats16 = None, None
         for day in (1, 2, 3, 4, 5):
             if (int(d.name), day) in done or not (d / f"day{day}.npz").exists():
                 continue
@@ -57,6 +57,7 @@ def main():
                 continue
             if cats is None:
                 cats = wpc.issued_for(init)
+                cats16 = wpc.issued_for(init, cycle=16)  # WPC's 16Z Day 1 update (covers 16Z-12Z; scored on 12Z-12Z obs)
             z = np.load(d / f"day{day}.npz")
             row = dict(init=int(d.name), day=day, valid=valid.isoformat())
             for tname, obs in zip(("full", "ffg"), t):
@@ -69,6 +70,8 @@ def main():
                     row[f"bs_v12_{tname}"] = np.mean((np.load(d / f"day{day}_v12.npz")["prob"][land] - y) ** 2)
                 if cats is not None:
                     row[f"bs_wpc_{tname}"] = np.mean((WPC_NOMINAL[cats[day][land]] - y) ** 2)
+                if day == 1 and cats16 is not None:
+                    row[f"bs_wpc16_{tname}"] = np.mean((WPC_NOMINAL[cats16[1][land]] - y) ** 2)
             rows.append(row)
     if rows:
         new = pd.DataFrame(rows)
