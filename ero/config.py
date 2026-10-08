@@ -25,7 +25,7 @@ FHRS = list(range(18, 85, 6))  # ends of the 6-h buckets needed for Days 1-3
 
 def day_fhrs(day: int) -> list[int]:
     """Forecast hours (6-h bucket ends) inside ERO Day `day` for a 00Z cycle."""
-    start = 12 + 24 * (day - 1)
+    start = 12 + 24 * (int(day) - 1)  # int(): numpy int8 lead days would overflow past 127 h
     return [start + 6, start + 12, start + 18, start + 24]
 
 

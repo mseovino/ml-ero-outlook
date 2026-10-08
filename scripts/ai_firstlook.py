@@ -27,10 +27,18 @@ OUT.mkdir(exist_ok=True)
 rng = np.random.default_rng(0)
 
 
+DAYS = tuple(int(x) for x in os.environ.get("AI_DAYS", "1,2,3").split(","))
+TRUTH = os.environ.get("AI_TRUTH", "ufvs_v2.npz")
+
+
 def load_base():
-    a = pd.read_parquet(C.PROCESSED / "v3" / "blend_clean_pred.parquet", columns=K + ["valid", "wpc_cat", "prob"])
-    b = pd.read_parquet(C.OUTPUT / "sealed_2026" / "blend_pred_2026.parquet", columns=K + ["valid", "wpc_cat", "prob"])
-    df = pd.concat([a, b], ignore_index=True)
+    if os.environ.get("AI_BASE") == "d15":  # Days 1-5 model, 2025 forward test only
+        df = pd.read_parquet(C.PROCESSED / "v3_d15" / "blend_pred.parquet", columns=K + ["valid", "wpc_cat", "prob"])
+        df = df[df.day.isin(DAYS)]
+    else:
+        a = pd.read_parquet(C.PROCESSED / "v3" / "blend_clean_pred.parquet", columns=K + ["valid", "wpc_cat", "prob"])
+        b = pd.read_parquet(C.OUTPUT / "sealed_2026" / "blend_pred_2026.parquet", columns=K + ["valid", "wpc_cat", "prob"])
+        df = pd.concat([a, b], ignore_index=True)
     df = df[(df.init >= START) & (df.init <= END) & (df.wpc_cat >= 0)].copy()
     df["p_v1"] = verify.smooth_oof(df)
     return df
@@ -38,6 +46,7 @@ def load_base():
 
 def ai_fields(init_int, day):
     """dict name -> (NY, NX) for one init/day; missing sources give NaN."""
+    day = int(day)  # numpy int8 lead days overflow when converted to forecast hours
     init = dt.datetime.strptime(str(init_int), "%Y%m%d")
     out = {}
     for m in ("aifsens_ep", "ifsens_ep"):
@@ -120,7 +129,7 @@ def boot(per, a, b, n=1000):
 
 def main():
     df = load_base()
-    z = np.load(C.PROCESSED / "ufvs_v2.npz")
+    z = np.load(C.PROCESSED / TRUTH)
     U = dict(zip(z["dates"].tolist(), z["obs"].astype(bool)))
     df = df[df.valid.isin(list(U))].copy()
     lab = np.empty(len(df), np.int8)
@@ -138,7 +147,7 @@ def main():
     df["wpc"] = df.groupby(["day", "wpc_cat"]).label.transform("mean")
     lines = ["# AI / multi-model ensemble first look (full UFVS; leave-one-month-out stacking)\n",
              f"\nSample: inits {START}..{END}, {df.valid.nunique()} valid days, Days 1-3.\n"]
-    for day in (1, 2, 3):
+    for day in DAYS:
         d = df[df.day == day].copy()
         d["p_ctrl"] = cv_predict(d, ["p_v1"])
         d["p_stack"] = cv_predict(d, ["p_v1"] + ai_cols)

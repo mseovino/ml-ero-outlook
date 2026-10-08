@@ -26,6 +26,7 @@ def logit(p):
 
 def ai_fields(init, day):
     """dict feature -> (NY, NX) grid for one 00Z init (datetime) and lead day; NaN where a source is missing."""
+    day = int(day)  # numpy int8 lead days overflow when converted to forecast hours
     nan = np.full((grid.NY, grid.NX), np.nan, np.float32)
     out = {}
     p = ai_path("aifsens_ep", init)

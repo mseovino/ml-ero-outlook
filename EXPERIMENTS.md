@@ -83,3 +83,10 @@ Graded against MRMS frozen share (> 50%) on 76,412 heavy-rain cells (Stage IV >=
 Chosen rule: frozen if GEFS control 2-m temperature weighted by when its Day 1 precipitation fell is <= +0.5 C:
 recall 87%, precision 83%, flags 9.1% of cells vs MRMS 8.7%. Adding 850-mb temperature raises recall but costs more
 precision. Use: mask 2002-2020 training labels with this rule; 2021+ uses MRMS directly.
+
+## AI ensembles at Days 4-5, first look (2026-10-08)
+
+Days 1-5 model (2025 forward test) stacked with AIFS ENS + AIGEFS, leave-one-month-out, Jul-Dec 2025 (177 days),
+masked full UFVS, continuous probabilities: Day 4 BSS 0.029 -> 0.053, Day 5 0.018 -> 0.034 (6/6 months, P 100%);
+WPC best-case 0.006 / -0.009. Small sample; a v1.2 candidate. Also fixed a numpy int8 overflow in day_fhrs that would
+have broken Day 5 forecast hours for int8 lead days (ero/config.py, ero/stack.py).
