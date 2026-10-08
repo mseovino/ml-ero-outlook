@@ -97,3 +97,12 @@ Florida peninsula (S of 30.75N, E of 83.5W), 2025-26, masked full UFVS. WPC MRGL
 SLGT 10-16% (rest ~28%); 49-67% of FL flood cells fall outside any WPC area (rest 24-39%), similar for the ML.
 ML SLGT verifies 19-31% in FL. Event rate FL 1.3% vs 1.9% elsewhere. Open question: does UFVS under-observe Florida
 flooding (high FFG, urban flooding not reported)? Forecasters perceive WPC as conservative over Florida.
+
+## Days 4-5 live (2026-10-08)
+
+Days 4-5 added to the nightly live archive (`scripts/live_d45.py`, called from live_archive; also scored by
+score_live, WPC Day 4-5 fetched from IEM). Fair-format 2025 forward test on the masked, recovered truth: Day 4 ML-cat
+.056 vs WPC best .039 (wins 64% of days, P 100%); Day 5 .033 vs .024 (64%, P 92%).
+Caveat found: the v3 Days 1-5 run used models/pwat_clim3.npz, which by then held the FINAL climatology (through 2025),
+so its 2025 test saw a PWAT normalization that includes 2025 (a predictor's monthly mean/std, not labels; expected
+effect tiny). The live Days 4-5 use the same file for consistency; the next retrain uses a strictly forward one.

@@ -66,12 +66,12 @@ def issued_for(init_date, cycle=C.WPC_CYCLE):
     nxt = init_date + dt.timedelta(days=1)
     r = requests.get(IEM, params=dict(year1=init_date.year, month1=init_date.month, day1=init_date.day, hour1=0, minute1=0,
                                       year2=nxt.year, month2=nxt.month, day2=nxt.day, hour2=0, minute2=0,
-                                      type="E", d=[1, 2, 3], geom="geom_layers"), timeout=300)
+                                      type="E", d=[1, 2, 3, 4, 5], geom="geom_layers"), timeout=300)
     try:
         z = zipfile.ZipFile(io.BytesIO(r.content))
     except zipfile.BadZipFile:
         return None
-    out = {d: np.zeros((grid.NY, grid.NX), np.uint8) for d in C.LEAD_DAYS}
+    out = {d: np.zeros((grid.NY, grid.NX), np.uint8) for d in (1, 2, 3, 4, 5)}
     stem = next(n for n in z.namelist() if n.endswith(".shp"))[:-4]
     rd = shapefile.Reader(shp=z.open(stem + ".shp"), dbf=z.open(stem + ".dbf"), shx=z.open(stem + ".shx"))
     for sr in rd.iterShapeRecords():

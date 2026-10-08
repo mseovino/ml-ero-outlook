@@ -46,7 +46,7 @@ def main():
     for d in sorted(p for p in LIVE.iterdir() if p.is_dir() and p.name.isdigit()):
         init = dt.datetime.strptime(d.name, "%Y%m%d").date()
         cats = None
-        for day in C.LEAD_DAYS:
+        for day in (1, 2, 3, 4, 5):
             if (int(d.name), day) in done or not (d / f"day{day}.npz").exists():
                 continue
             valid = init + dt.timedelta(days=day - 1)

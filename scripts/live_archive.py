@@ -102,6 +102,11 @@ def main():
         if "prob_v11" in extra:
             plot.ero_map(extra["prob_v11"], title.replace("Day", "v1.1 (experimental) Day", 1), tmp / f"day{day}_v11.png")
     (tmp / "meta.json").write_text(json.dumps(meta, indent=1))
+    try:  # Days 4-5 (experimental, Days 1-5 model); a failure here never blocks the Days 1-3 archive
+        from scripts.live_d45 import run as run_d45
+        run_d45(init, tmp)
+    except Exception as e:
+        print(f"Days 4-5 failed: {e}")
     tmp.rename(out)
     print(f"archived {out}")
     try:  # extra maps at WPC's internal levels (5/15/25/40/55/70%), outside the archive; never blocks archiving
