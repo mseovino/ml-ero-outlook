@@ -116,3 +116,13 @@ Diagnosis: the change bundled the label mask with Days 1-5 joint training; the D
 cost of Days 1-5 training (~0.002-0.003 vs v1.0), while Days 4-5 (like-for-like vs the old Days 1-5 model) are about
 even, so the mask itself looks roughly neutral. Next: masked labels with Days 1-3-only training vs v1.0 (clean ablation).
 v1.2 proceeds on the current base (v1.0 for Days 1-3, Days 1-5 model for Days 4-5).
+
+## GEFS vs AI ensembles when they disagree (2026-10-08) — `scripts/ai_vs_gefs_disagreement.py`
+
+Disagreement = 1 - spatial correlation of GEFS P(>1in) vs AIGEFS P(>1in) (5x5 nbhd max), per (init, lead), 694
+Days 1-3 / 597 Days 4-5 maps, Jul 2025-Oct 2026, each source isotonic-calibrated (LOMO), fair categorical BSS:
+Days 1-3: agree GEFS .031 / AIGEFS .032 / AIFS .039 (AIGEFS wins 51% of days); middle .018/.025/.023 (62%);
+strongly disagree .008/.019/.017 (70%). Days 4-5: all near zero, same lean (51-56%).
+=> When GEFS and the AI ensembles disagree, the AI ensembles verify better ~70% of the time at Days 1-3. v1.2 weights
+AI inputs by a fixed amount, so GEFS placement dominates on such days (e.g. 2026-10-09 Day 2, 25% edge at 32.5N vs AI
+~34N). v1.3 candidate: disagreement measure + its interaction with the AI inputs (pre-register first).
