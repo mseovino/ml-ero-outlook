@@ -8,6 +8,7 @@ Stacking: logistic regression, leave-one-month-out CV (out-of-fold predictions o
 probability alone (same CV) separates "recalibration" from "new information".
 """
 import datetime as dt
+import os
 
 import numpy as np
 import pandas as pd
@@ -19,7 +20,9 @@ from ero.aiens import path as ai_path
 
 K = ["init", "day", "iy", "ix"]
 START, END = 20250702, 20261006
-OUT = C.OUTPUT / "ai_firstlook"
+# sources to use (env AI_SOURCES); IFS ENS open data lands ~08:01Z, too late for an 08Z first guess
+SOURCES = os.environ.get("AI_SOURCES", "aifsens_ep,ifsens_ep,aigefs").split(",")
+OUT = C.OUTPUT / ("ai_firstlook" + os.environ.get("AI_TAG", ""))
 OUT.mkdir(exist_ok=True)
 rng = np.random.default_rng(0)
 
@@ -57,6 +60,13 @@ def ai_fields(init_int, day):
     else:
         for k in ("aigefs_p25", "aigefs_p50", "aigefs_mean"):
             out[k] = np.full((grid.NY, grid.NX), np.nan, np.float32)
+    if "gefs" in SOURCES:  # control: the same features from GEFS's own 31 members (already inside v1.0)
+        from ero import gefs
+        c = gefs.load_cycle(init, ext=False)
+        fh = list(c["fhrs"])
+        ii = [fh.index(f) for f in C.day_fhrs(day)]
+        q = np.nan_to_num(c["mem_apcp"][:, ii].astype(np.float32)).sum(1)
+        out["gefs_p25"], out["gefs_p50"], out["gefs_mean"] = (q > 25).mean(0), (q > 50).mean(0), q.mean(0) / 25.4
     for k in list(out):
         out[k + "_nmax"] = ndi.maximum_filter(np.nan_to_num(out[k], nan=-1), size=5, mode="nearest")
         out[k + "_nmax"] = np.where(np.isnan(out[k]), np.nan, out[k + "_nmax"])
@@ -118,6 +128,9 @@ def main():
         lab[idx] = U[v][df.iy.values[idx], df.ix.values[idx]]
     df["label"] = lab
     df, ai_cols = add_ai(df)
+    ai_cols = [c for c in ai_cols if c.split("_p")[0].split("_mean")[0] in SOURCES or
+               any(c.startswith(src + "_") for src in SOURCES)]
+    print("using", ai_cols, flush=True)
     print(f"rows {len(df):,}; days {df.valid.nunique()}; AI coverage: " + ", ".join(
         f"{c} {df[c].notna().mean():.0%}" for c in ai_cols if not c.endswith("_nmax") and c.endswith(("p25", "p50"))),
         flush=True)

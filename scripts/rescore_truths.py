@@ -14,7 +14,7 @@ from ero import config as C
 from scripts.report_data import SETS
 
 truth = sys.argv[1]
-os.environ["ERO_UFVS_PATH"] = str(C.PROCESSED / {"old": "ufvs.npz", "ffg": "ufvs_ffg.npz", "all": "ufvs_v2.npz"}[truth])
+os.environ["ERO_UFVS_PATH"] = str(C.PROCESSED / {"old": "ufvs.npz", "ffg": "ufvs_ffg.npz", "all": "ufvs_v2.npz", "ffg_m": "ufvs_ffg_masked.npz", "all_m": "ufvs_v2_masked.npz"}[truth])
 from ero import verify  # noqa: E402  (reads the env var at import)
 
 rng = np.random.default_rng(0)

@@ -39,7 +39,7 @@ PROFILES = {
         "ifsens_ep": ("data/ai/ifsens_ep_*.npz", 1360, "--model ifsens_ep"),
     },
     "ptype": {
-        "ptype": ("data/processed/ptype/ptype_20[0-9][0-9][0-9][0-9][0-9][0-9].npz", 2105, "ptype.download_range"),
+        "ptype": ("data/processed/ptype/ptype_20[0-9][0-9][0-9][0-9][0-9][0-9].npz", 2105, "ptype_run"),
     },
     "ext": {
         "v2_ext": ("data/gefs/gefsextx_202*.npz", 2105, "download-ext"),

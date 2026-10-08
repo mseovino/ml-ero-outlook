@@ -152,3 +152,21 @@ If 3 fails, a constrained version (feature used only where GEFS members agree) m
 **Frozen-precipitation mask** (labels and truth). Not a model change but a truth change, so it is applied to every
 system (ML, WPC, CSU) at once and all published numbers are re-scored. Its effect is reported separately so it cannot
 hide a model regression.
+
+## 11. Frozen-precipitation mask (2026-10-07)
+
+`scripts/frozen_mask.py`: ST4>FFG / ST4>ARI observations removed where MRMS shows the day's precipitation fell mostly
+frozen (PrecipFlag snow, or typed precipitation at RAP surface temp <= 0 C; > 50% of the 0.5-degree cell's typed
+precipitation). LSR/USGS kept. Removes 795 of 46,968 observed cells (1.7%), all Oct-May. Truths:
+`ufvs_v2_masked.npz` (primary from now on) and `ufvs_ffg_masked.npz`.
+
+| BSS ML / WPC best | 2025 D1 | 2025 D2 | 2025 D3 | 2026 D1 | 2026 D2 | 2026 D3 |
+|---|---|---|---|---|---|---|
+| full UFVS, masked | .111/.093 | .093/.064 | .067/.044 | .088/.074 | .063/.044 | .047/.025 |
+| FFG only, masked | .099/.088 | .083/.061 | .059/.043 | .072/.062 | .049/.035 | .035/.016 |
+
+P(ML > WPC) >= 97% everywhere; the ML-WPC gap is unchanged by the mask (both score slightly higher).
+
+Missing-day sensitivity (`scripts/missing_days_check.py`, image-digitized truth on 41 of the 51 missing 2025-26 days):
+adding them leaves the ranking unchanged (all days, Day 1: ML .124 vs WPC .112); on the missing (big-event-heavy)
+days alone the two are roughly even.
