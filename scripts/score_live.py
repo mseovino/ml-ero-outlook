@@ -1,6 +1,9 @@
 """Score archived live forecasts (output/live/<init>/) against UFVS and WPC's 08Z ERO once UFVS is posted.
 
-Appends one row per (init, day) to output/live/scores.csv (skips rows already scored). Safe to run repeatedly.
+Truths (VALIDATION.md sections 9, 11): full UFVS and ST4>FFG-only, both with the MRMS frozen-precipitation mask.
+Scores v1.0 (`prob`), v1.1 experimental (`prob_v11`, when archived) and WPC's 08Z outlook at nominal category
+probabilities. Appends one row per (init, day) to output/live/scores_v2.csv (rows already scored are skipped).
+The original output/live/scores.csv (unmasked, v1.0 only) is left as it was.
     python -m scripts.score_live
 """
 import datetime as dt
@@ -8,11 +11,29 @@ import datetime as dt
 import numpy as np
 import pandas as pd
 
-from ero import config as C, grid, ufvs, wpc
+from ero import config as C, grid, ptype, ufvs, wpc
 from ero.verify import WPC_NOMINAL
+from scripts.frozen_mask import FROZEN_SHARE, cell_frozen
 
 LIVE = C.OUTPUT / "live"
-SCORES = LIVE / "scores.csv"
+SCORES = LIVE / "scores_v2.csv"
+
+
+def truths(valid):
+    """(full_masked, ffg_masked) bool grids, or None if UFVS isn't posted yet."""
+    ufvs.download(valid, valid)
+    st4 = ufvs._rasterize_day(valid, ["ST4gFFG", "ST4gARI"])
+    if st4 is None:
+        return None
+    ffg = ufvs._rasterize_day(valid, ["ST4gFFG"])
+    rep = ufvs._rasterize_day(valid, ["LSRFLASH", "LSRREG", "USGS"])
+    zero = np.zeros((grid.NY, grid.NX), bool)
+    ffg = ffg if ffg is not None else zero
+    rep = rep if rep is not None else zero
+    ptype.process_day(valid)
+    fz = cell_frozen(valid)
+    frozen = fz > FROZEN_SHARE if fz is not None else zero
+    return (st4 & ~frozen) | rep, ffg & ~frozen
 
 
 def main():
@@ -24,37 +45,39 @@ def main():
     rows = []
     for d in sorted(p for p in LIVE.iterdir() if p.is_dir() and p.name.isdigit()):
         init = dt.datetime.strptime(d.name, "%Y%m%d").date()
-        todo = [day for day in C.LEAD_DAYS if (int(d.name), day) not in done]
-        if not todo:
-            continue
         cats = None
-        for day in todo:
+        for day in C.LEAD_DAYS:
+            if (int(d.name), day) in done or not (d / f"day{day}.npz").exists():
+                continue
             valid = init + dt.timedelta(days=day - 1)
             if valid >= dt.date.today() - dt.timedelta(days=1):
                 continue  # verifying period not complete / UFVS not posted yet
-            ufvs.download(valid, valid)
-            obs = ufvs._rasterize_day(valid)
-            if obs is None:
+            t = truths(valid)
+            if t is None:
                 continue
             if cats is None:
                 cats = wpc.issued_for(init)
-            prob = np.load(d / f"day{day}.npz")["prob"]
-            y = obs[land].astype(float)
-            p = prob[land]
-            row = dict(init=int(d.name), day=day, valid=valid.isoformat(), event_rate=y.mean(), bs_ml=np.mean((p - y) ** 2))
-            if cats is not None:
-                row["bs_wpc_nominal"] = np.mean((WPC_NOMINAL[cats[day][land]] - y) ** 2)
+            z = np.load(d / f"day{day}.npz")
+            row = dict(init=int(d.name), day=day, valid=valid.isoformat())
+            for tname, obs in zip(("full", "ffg"), t):
+                y = obs[land].astype(float)
+                row[f"rate_{tname}"] = y.mean()
+                row[f"bs_v10_{tname}"] = np.mean((z["prob"][land] - y) ** 2)
+                if "prob_v11" in z.files:
+                    row[f"bs_v11_{tname}"] = np.mean((z["prob_v11"][land] - y) ** 2)
+                if cats is not None:
+                    row[f"bs_wpc_{tname}"] = np.mean((WPC_NOMINAL[cats[day][land]] - y) ** 2)
             rows.append(row)
     if rows:
         new = pd.DataFrame(rows)
-        new.to_csv(SCORES, mode="a", header=not SCORES.exists(), index=False)
+        allr = pd.concat([pd.read_csv(SCORES), new]) if SCORES.exists() else new
+        allr.to_csv(SCORES, index=False)  # rewrite so columns stay aligned when v1.1 appears
         print(new.to_string(index=False))
     allr = pd.read_csv(SCORES) if SCORES.exists() else pd.DataFrame()
     if len(allr):
-        print("\nrunning totals by day (ML - WPC nominal Brier; negative = ML better):")
-        g = allr.groupby("day").agg(n=("bs_ml", "size"), bs_ml=("bs_ml", "mean"), bs_wpc=("bs_wpc_nominal", "mean"))
-        g["diff"] = g.bs_ml - g.bs_wpc
-        print(g.to_string())
+        print("\nrunning mean Brier by day (lower is better):")
+        cols = [c for c in allr if c.startswith("bs_")]
+        print(allr.groupby("day")[cols].mean().round(5).assign(n=allr.groupby("day").size()).to_string())
     else:
         print("nothing scoreable yet")
 

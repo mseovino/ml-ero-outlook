@@ -19,7 +19,7 @@ import numpy as np
 
 import lightgbm as lgb
 
-from ero import config as C, dataset, features, features3, gefs, gefs3, grid, model, mrms, plot, stage4
+from ero import aiens, config as C, dataset, features, features3, gefs, gefs3, grid, model, mrms, plot, stack, stage4
 
 LIVE = C.OUTPUT / "live"
 LIVE.mkdir(parents=True, exist_ok=True)
@@ -59,6 +59,16 @@ def main():
     feats3 = json.loads((C.MODELS / "features_v3_final.json").read_text())
     ante3 = features3.antecedent_stage4(init.date())
     e31 = c["mem_apcp"].astype(np.float32)
+    # v1.1 (experimental): AI ensembles available before 08Z. Failures never block the v1.0 archive.
+    ai_status = {}
+    for name, fn in (("aifsens_ep", lambda: aiens.download_ep("aifsens_ep", init)),
+                     ("aigefs", lambda: aiens.download_aigefs(init))):
+        try:
+            fn()
+            ai_status[name] = "ok"
+        except Exception as e:
+            ai_status[name] = f"FAILED: {e}"[:300]
+    stack_model = stack.load() if stack.MODEL_PATH.exists() else None
     tmp = LIVE / f".{init:%Y%m%d}.partial"
     tmp.mkdir(exist_ok=True)
     meta = dict(created_utc=dt.datetime.now(dt.timezone.utc).isoformat(), init=f"{init:%Y-%m-%d %HZ}",
@@ -68,7 +78,8 @@ def main():
                                               text=True).stdout.strip()),
                 model_file=str(model.MODEL_PATH.name), model_sha256=sha(model.MODEL_PATH),
                 v3_model_file=v3_model.name, v3_model_sha256=sha(v3_model),
-                blend="0.5 * v2 + 0.5 * v3 (smoothed after blending)", grids={})
+                blend="0.5 * v2 + 0.5 * v3 (smoothed after blending)", grids={},
+                v11_stack_sha256=stack.sha() if stack_model else None, ai_inputs=ai_status)
     for day in C.LEAD_DAYS:
         valid = init.date() + dt.timedelta(days=day - 1)
         F = features.day_features(c, day, valid, clim, ante)
@@ -77,12 +88,19 @@ def main():
         F3 = features3.day_features3(c3, day, valid, clim3, ante3, e31)
         p3 = bst3.predict(np.column_stack([F3[f].ravel() for f in feats3])).reshape(grid.NY, grid.NX)
         prob = plot.smooth_prob(0.5 * p2 + 0.5 * p3).astype(np.float32)
+        extra = {}
+        if stack_model and str(day) in stack_model["days"]:
+            p11, miss = stack.predict_grid(stack_model, init, day, prob)
+            extra["prob_v11"] = np.where(grid.land_mask(), p11, 0).astype(np.float32)
+            meta.setdefault("v11_missing", {})[f"day{day}"] = miss
         np.savez_compressed(tmp / f"day{day}.npz", prob=prob, p2=p2.astype(np.float32), p3=p3.astype(np.float32),
-                            valid=f"{valid:%Y%m%d}")
+                            valid=f"{valid:%Y%m%d}", **extra)
         meta["grids"][f"day{day}"] = dict(valid=f"{valid:%Y-%m-%d}", sha256=sha(prob.tobytes()),
                                           max_prob=float(prob[grid.land_mask()].max()))
         title = f"Day {day}: 12Z {valid:%a %b %d} - 12Z {valid + dt.timedelta(days=1):%a %b %d %Y}  (GEFS {init:%Y%m%d} 00Z)"
         plot.ero_map(prob, title, tmp / f"day{day}.png")
+        if "prob_v11" in extra:
+            plot.ero_map(extra["prob_v11"], title.replace("Day", "v1.1 (experimental) Day", 1), tmp / f"day{day}_v11.png")
     (tmp / "meta.json").write_text(json.dumps(meta, indent=1))
     tmp.rename(out)
     print(f"archived {out}")

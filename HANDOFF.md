@@ -15,8 +15,13 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
   0.032 vs 0.008 BSS, 2025); slightly worse than v1.0 at Days 1-3, so use it for Days 4-5 only. Not yet in the live
   archive.
 
+- **v1.1 (experimental)** = v1.0 + AIFS ENS + AIGEFS logistic stacking with isotonic calibration (`ero/stack.py`,
+  `models/stack_v11.json`, rules VALIDATION.md §12). Archived daily next to v1.0 from the 2026-10-08 run; judged
+  prospectively (>= 60 scored live days, `output/live/scores_v2.csv`). Scheduled tasks now run 03:15 (archive) and
+  04:15 (scoring) local so AIGEFS (~06:50Z) is complete.
+
 ## Verification truth (important)
-- UFVS from WPC GeoJSON: `data/processed/ufvs_v2.npz` = all layers (primary), `ufvs_ffg.npz` = ST4>FFG only (what WPC's
+- UFVS from WPC GeoJSON: `data/processed/ufvs_v2_masked.npz` = all layers with frozen-precip mask (primary since §11); `ufvs_v2.npz` = all layers unmasked, `ufvs_ffg.npz` = ST4>FFG only (what WPC's
   daily images print), `ufvs.npz` = old buggy build (kept for reference). Env `ERO_UFVS_PATH` selects one.
 - Validated: we reproduce WPC's bulk Marginal/Slight coverage within ~0.3 pts under both definitions
   (`scripts/check_bulk_fc.py`). Moderate/High do not match yet because **63 days are missing from WPC's public

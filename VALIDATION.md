@@ -170,3 +170,32 @@ P(ML > WPC) >= 97% everywhere; the ML-WPC gap is unchanged by the mask (both sco
 Missing-day sensitivity (`scripts/missing_days_check.py`, image-digitized truth on 41 of the 51 missing 2025-26 days):
 adding them leaves the ranking unchanged (all days, Day 1: ML .124 vs WPC .112); on the missing (big-event-heavy)
 days alone the two are roughly even.
+
+## 12. v1.1 (v1.0 + AI ensembles) — rules written 2026-10-07, before the model is fit
+
+**Model.** Per lead (Days 1-3), logistic stacking of: logit of the smoothed v1.0 probability; AIFS ENS 24-h
+exceedance probabilities (>25, >50, >100 mm) and AIGEFS member probabilities (>25, >50 mm) and member-mean QPF, each
+also as a 5x5-cell neighbourhood max; plus a missing-input indicator per source (missing values filled with 0).
+Only inputs available before 08Z are allowed (GEFS ~04:25Z, AIFS ENS ~05:55Z, AIGEFS ~06:50Z; the 00Z IFS ENS open
+data arrives ~08:01Z and is excluded).
+
+**Fit.** All labelled days with AI inputs, inits 2025-07-02 .. 2026-10-06, frozen-masked full UFVS labels. Coefficients
+frozen and saved with a hash before any live scoring.
+
+**Out-of-sample estimate (already seen, so not the test):** leave-one-month-out CV gave +0.015-0.017 BSS over
+recalibrated v1.0 at Days 1-3 (14-15/16 months), of which ~+0.005 also appears when stacking GEFS's own probabilities
+(method effect), so the AI information is ~+0.010-0.012.
+
+**The test is prospective.** v1.1, v1.0 and WPC's 08Z outlook are scored daily from inits 2026-10-08 onward against the
+masked full UFVS and masked FFG-only truths (the daily scoring task). Adoption requires, after >= 60 scored days:
+1. v1.1 BSS > v1.0 at each of Days 1-3, P >= 90% in a 14-day block bootstrap, under both truths;
+2. v1.1 not worse than v1.0 by more than 0.01 BSS in any of the 8 regions at Day 1;
+3. v1.1's category areas stay calibrated (observed coverage inside the official range for MRGL and SLGT).
+Until then v1.0 remains the reference; v1.1 is shown alongside it, labelled experimental.
+
+**Amendment (2026-10-07, before any live v1.1 forecast was made or scored).** The logistic stack was overconfident in
+its tail on held-out months (forecast 70%+ verified 66-68% at Days 1-2; 40-70% verified 41-43%). A final isotonic
+calibration map, fitted on the leave-one-month-out predictions only, is applied after the logistic model.
+Frozen model: `models/stack_v11.json`, sha256 5a101f429302a54b5ce8f5beca3ad70315dea86a428d879c46782a0c51fa623c
+(uncalibrated version kept as `stack_v11_uncalibrated.json`). LOMO BSS v1.0 -> v1.1: Day 1 0.098 -> 0.121,
+Day 2 0.075 -> 0.096, Day 3 0.055 -> 0.074 (calibration map in-sample; the prospective test is what counts).
