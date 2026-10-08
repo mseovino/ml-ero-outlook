@@ -141,3 +141,44 @@ def v12_design(base_prob, fields):
         x = np.nan_to_num(np.asarray(x, np.float64), nan=0.0)
         cols.append(x if f in V12_LINEAR else logit(x))
     return np.column_stack(cols)
+
+
+# ---------------- v1.2 add-ons (VALIDATION.md section 17 amendment) ----------------
+ADDON_A = ["ptype_t2w", "ptype_frozen", "ptype_fzl_agl_km"]
+ADDON_B = ["nhc_dist_km", "nhc_vmax_kt", "nhc_shield"]
+
+
+def ptype_fields(init, day):
+    """Add-on A: GEFS control precipitation-weighted 2-m temperature (C), frozen indicator (T2w <= +0.5 C) and the
+    freezing level above ground (km), for ERO day `day` of a 00Z init. NaN where the cycle or hours are missing."""
+    from . import gefs3
+    from .features import _z_std
+    day = int(day)
+    nan = np.full((grid.NY, grid.NX), np.nan, np.float32)
+    p = gefs3.cycle_path(init)
+    if not p.exists():
+        return {k: nan for k in ADDON_A}
+    with np.load(p) as z:
+        c = {k: z[k] for k in ("fhrs", "mem5_apcp", "ctl_t2m", "ctl_t850", "ctl_t700", "ctl_t500", "ctl_psfc")}
+    c = gefs3.load_ext(init, c) if day >= 4 else c
+    fh = list(c["fhrs"])
+    win = C.day_fhrs(day)
+    if not all(h in fh for h in win):
+        return {k: nan for k in ADDON_A}
+    ii = [fh.index(h) for h in win]
+    prev = [fh.index(h - 6) if h - 6 in fh else fh.index(h) for h in win]
+    w = np.nan_to_num(c["mem5_apcp"][0][ii].astype(np.float32)) + 1e-3
+    t2 = 0.5 * (c["ctl_t2m"][ii] + c["ctl_t2m"][prev]) - 273.15
+    t2w = (w * t2).sum(0) / w.sum(0)
+    t850, t700, t500 = (c[k][ii].astype(np.float32) for k in ("ctl_t850", "ctl_t700", "ctl_t500"))
+    elev = 44330.8 * (1 - (c["ctl_psfc"][ii].mean(0) / 101325.0) ** 0.190263)
+    fz = np.full(t850.shape, np.nan, np.float32)
+    for (p1, ta), (p2, tb) in zip([(850.0, t850), (700.0, t700)], [(700.0, t700), (500.0, t500)]):
+        hit = np.isnan(fz) & (ta >= 273.15) & (tb < 273.15)
+        frac = (ta - 273.15) / np.maximum(ta - tb, 1e-3)
+        fz = np.where(hit, _z_std(p1) + frac * (_z_std(p2) - _z_std(p1)), fz)
+    fz = np.where(np.isnan(fz) & (t500 >= 273.15), _z_std(500.0), fz)
+    fz = np.where(np.isnan(fz), elev, fz)  # whole column below freezing: freezing level at the ground
+    fzw = (w * np.maximum(fz - elev, 0)).sum(0) / w.sum(0) / 1000.0
+    return {"ptype_t2w": t2w.astype(np.float32), "ptype_frozen": (t2w <= 0.5).astype(np.float32),
+            "ptype_fzl_agl_km": fzw.astype(np.float32)}
