@@ -235,3 +235,15 @@ category its observed frequency (the same best-case treatment as WPC). Masked fu
 
 Conclusion: most of the earlier "ML wins 62-75% of days" came from the continuous format. As a categorical first
 guess the ML is comparable to WPC at Day 1 and modestly better at Days 2-3. Headline claims use this format from now on.
+
+## 15. Soundness checks (2026-10-08) — `scripts/sanity_checks.py`
+
+1. **Leakage audit (code review):** observation inputs end before the forecast period: MRMS 24/72-h QPE ending 00Z on
+   the run date (v2), Stage IV ERO-days ending 12Z the day before the run (v3). No WPC, label or UFVS-derived input in
+   any model's feature list.
+2. **Dumb baseline** (GEFS P(>1 in) nbhd + mean QPF, isotonic, leave-one-month-out; all systems as best-case
+   categories): far below both ML and WPC (2025 D1-3: .051/.044/.023 vs WPC .108/.078/.059 and ML .121/.099/.075;
+   2026 ~0). WPC is not a low bar, and the ML's skill is not just calibrated GEFS QPF.
+3. **Reports-only truth** (LSRs + USGS, no Stage IV): BSS is near zero for everyone against this sparse truth, but the
+   ranking is consistent with section 14: 2025 ML ahead at Days 1-3 (P 100%); 2026 roughly even (D1 WPC slightly
+   ahead, P(ML>WPC) 24%; D2 64%; D3 92%). The ML's standing does not depend on Stage IV-based verification.
