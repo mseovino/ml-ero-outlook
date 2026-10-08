@@ -7,8 +7,8 @@ from ero import config as C
 D = json.loads((C.OUTPUT / "report" / "report_data.json").read_text())
 OUT = C.OUTPUT / "report" / "ml_ero_performance.html"
 
-S = {"ML": "var(--s1)", "WPC": "var(--s2)", "CSU_UFVS": "var(--s3)", "CSU": "var(--s4)"}
-NAMES = {"ML": "ML blend", "WPC": "WPC ERO", "CSU_UFVS": "CSU-MLP 2022 UFVS", "CSU": "CSU-MLP 2022"}
+S = {"MLC": "var(--accent)", "ML": "var(--s1)", "WPC": "var(--s2)", "CSU_UFVS": "var(--s3)", "CSU": "var(--s4)"}
+NAMES = {"MLC": "ML as categories", "ML": "ML blend", "WPC": "WPC ERO", "CSU_UFVS": "CSU-MLP 2022 UFVS", "CSU": "CSU-MLP 2022"}
 esc = html.escape
 REGION_NAMES = {"PCST": "Pacific Coast", "SW": "Southwest", "ROCK": "Rockies", "NGP": "Northern Plains",
                 "SGP": "Southern Plains", "MDWST": "Midwest", "SE": "Southeast", "NE": "Northeast"}
@@ -71,21 +71,24 @@ def details(summary, inner):
 # ---------- 1. headline skill ----------
 hl = {(r["period"], r["day"]): r for r in D["headline"]}
 skill_cards = []
-for period, label in (("2026", "2026 holdout (Jan–Oct, sealed and scored once)"), ("2025", "2025 forward test")):
+for period, label in (("2026", "2026 (Jan–Oct; holdout, re-scored on corrected truth)"), ("2025", "2025 forward test")):
     vals = {}
     for d in (1, 2, 3):
         r = hl[(period, d)]
+        vals[(f"Day {d}", "MLC")] = r["bss_ml_cat"]
         vals[(f"Day {d}", "ML")] = r["bss_ml"]
         vals[(f"Day {d}", "WPC")] = r["bss_wpc_best"]
-    vmax = 0.12
-    svg = grouped_bars([f"Day {d}" for d in (1, 2, 3)], ["ML", "WPC"], vals, vmax, lambda v: f"{v:.3f}",
+    vmax = 0.14
+    svg = grouped_bars([f"Day {d}" for d in (1, 2, 3)], ["MLC", "ML", "WPC"], vals, vmax, lambda v: f"{v:.3f}",
                        f"Brier skill score {period}")
-    rows = [[f"Day {d}", f"{hl[(period, d)]['bss_ml']:.3f}", f"{hl[(period, d)]['bss_wpc_best']:.3f}",
-             f"{hl[(period, d)]['bss_wpc_issued']:.3f}", pct(hl[(period, d)]["pct_days_ml_better"]),
+    rows = [[f"Day {d}", f"{hl[(period, d)]['bss_ml_cat']:.3f}", f"{hl[(period, d)]['bss_ml']:.3f}",
+             f"{hl[(period, d)]['bss_wpc_best']:.3f}", f"{hl[(period, d)]['bss_wpc_issued']:.3f}",
+             pct(hl[(period, d)]["pct_days_mlcat_better"]), pct(hl[(period, d)]["p_mlcat_better"]),
              hl[(period, d)]["n_days"]] for d in (1, 2, 3)]
     skill_cards.append(f'<figure class="card"><figcaption><b>{esc(label)}</b></figcaption>{svg}'
-                       + details("Show numbers", table(["Lead", "ML", "WPC (best-case)", "WPC (as issued)",
-                                                        "Days ML better", "Days"], rows)) + "</figure>")
+                       + details("Show numbers", table(["Lead", "ML as categories", "ML continuous", "WPC (best-case)",
+                                                        "WPC (as issued)", "Days ML-cat better",
+                                                        "Confidence ML-cat > WPC", "Days"], rows)) + "</figure>")
 
 # ---------- 2. how often each beats WPC ----------
 beat = ""
@@ -94,7 +97,7 @@ if D.get("site"):
     rows = []
     ml_same = {}
     for r in D["site_ml"]:
-        ml_same.setdefault(r["day"], []).append((r["n"], r["pct_ml_better"]))
+        ml_same.setdefault(r["day"], []).append((r["n"], r["pct_mlcat_better"]))
     for r in D["site"]:
         d = r["day"]
         n_ml = sum(n for n, _ in ml_same.get(d, []))
@@ -261,7 +264,7 @@ take_big = takeaway(
        f"({h26['n']} days)." if h26 else "."))
 big = ('<figure class="card wide"><figcaption><b>On the days that matter</b><span class="sub">“Verified like a Moderate/High” '
        'uses only what happened: UFVS observations smoothed (~125 km) into a practically-perfect field reaching 40% / 70%, '
-       'so days WPC under-called are included. “Brier gain” = how much lower the ML’s error was than WPC’s on those days. '
+       'so days WPC under-called are included. The ML is drawn as categories here (fair format). “Brier gain” = how much lower the ML’s error was than WPC’s on those days. '
        '“Had MDT+” = a Moderate or High anywhere on that day’s map.</span></figcaption>'
        + take_big + table(["Days", "Period", "Lead", "Count", "Days ML better", "Brier gain vs WPC", "WPC had MDT+",
                            "ML had MDT+"],
@@ -309,12 +312,13 @@ h26 = [hl[("2026", d)] for d in (1, 2, 3)]
 gap26 = [h["bss_ml"] - h["bss_wpc_best"] for h in h26]
 gap25 = [hl[("2025", d)]["bss_ml"] - hl[("2025", d)]["bss_wpc_best"] for d in (1, 2, 3)]
 iss26 = [h["bss_ml"] - h["bss_wpc_issued"] for h in h26]
+gapc26 = [h["bss_ml_cat"] - h["bss_wpc_best"] for h in h26]
 take_skill = takeaway(
-    f"The ML is ahead at every lead in both years, with a larger gap at Days 2–3 than at Day 1 "
-    f"(2026: +{gap26[0]:.3f}, +{gap26[1]:.3f}, +{gap26[2]:.3f} for Days 1–3; 2025: +{gap25[0]:.3f}, +{gap25[1]:.3f}, "
-    f"+{gap25[2]:.3f}). Against WPC’s outlook as actually issued, the gap is two to three times as large "
-    f"(2026: +{iss26[0]:.3f} to +{iss26[2]:.3f}). Day 1 is the closest race, as expected: forecasters have "
-    f"high-resolution guidance and observations the GEFS-based model does not.")
+    f"Drawn as categories like the ERO (the fair comparison), the ML is ahead of WPC’s best-case categories by "
+    f"+{gapc26[0]:.3f}, +{gapc26[1]:.3f} and +{gapc26[2]:.3f} at Days 1–3 in 2026, but wins only "
+    f"{pct(h26[0]['pct_days_mlcat_better'])} of Day 1 days ({pct(h26[0]['p_mlcat_better'])} confidence the overall lead "
+    f"is real): Day 1 is comparable, Days 2–3 modestly better. Its continuous probabilities score higher still, partly "
+    f"because the Brier score rewards continuous probabilities over four categories.")
 lead_line = " · ".join(f"Day {d}: {h['bss_ml']:.3f} vs {h['bss_wpc_best']:.3f}" for d, h in zip((1, 2, 3), h26))
 
 page = f"""<title>ML ERO Scorecard</title>
@@ -382,16 +386,16 @@ code {{ font-family:var(--mono); font-size:.9em; }}
 <header>
   <span class="eyebrow">Excessive Rainfall Outlook · verification against WPC UFVS</span>
   <h1>Does the ML first guess beat the ERO?</h1>
-  <p>On a year it never saw (2026, sealed in advance; re-scored here on the corrected truth), the ML blend scored better than WPC’s issued
-  outlook at every lead, and better than WPC with its categories given their best possible probabilities.
-  It is not better every day: WPC wins roughly a third of days, including some big ones.</p>
+  <p>Drawn as categories the way the ERO is drawn, the ML first guess is comparable to WPC at Day 1 and modestly better
+  at Days 2–3, with its clearest edge in the West. Its full probabilities score higher, but part of that is the format:
+  the Brier score favors continuous probabilities over four categories.</p>
 </header>
 
 <section class="verdict" aria-label="Headline numbers">
-  <div class="v"><span class="k">Day 1 · 2026</span><span class="n">{h26[0]['bss_ml']:.3f} <small>vs {h26[0]['bss_wpc_best']:.3f}</small></span><span class="d">Brier skill, ML vs WPC best-case. ML better on {pct(h26[0]['pct_days_ml_better'])} of days.</span></div>
-  <div class="v"><span class="k">Day 2 · 2026</span><span class="n">{h26[1]['bss_ml']:.3f} <small>vs {h26[1]['bss_wpc_best']:.3f}</small></span><span class="d">ML better on {pct(h26[1]['pct_days_ml_better'])} of days.</span></div>
-  <div class="v"><span class="k">Day 3 · 2026</span><span class="n">{h26[2]['bss_ml']:.3f} <small>vs {h26[2]['bss_wpc_best']:.3f}</small></span><span class="d">ML better on {pct(h26[2]['pct_days_ml_better'])} of days.</span></div>
-  <div class="v"><span class="k">Is the lead real?</span><span class="n">D2–3: yes <small>D1: probably</small></span><span class="d">Block bootstrap on the corrected truth: ML better than WPC best-case with ≥99.9% confidence at Days 2–3, ~93% at Day 1 (2026). The original one-time holdout test passed 4/4 pre-registered criteria on the earlier truth.</span></div>
+  <div class="v"><span class="k">Day 1 · 2026</span><span class="n">{h26[0]['bss_ml_cat']:.3f} <small>vs {h26[0]['bss_wpc_best']:.3f}</small></span><span class="d">Brier skill, ML as categories vs WPC best-case. ML better on {pct(h26[0]['pct_days_mlcat_better'])} of days.</span></div>
+  <div class="v"><span class="k">Day 2 · 2026</span><span class="n">{h26[1]['bss_ml_cat']:.3f} <small>vs {h26[1]['bss_wpc_best']:.3f}</small></span><span class="d">ML better on {pct(h26[1]['pct_days_mlcat_better'])} of days.</span></div>
+  <div class="v"><span class="k">Day 3 · 2026</span><span class="n">{h26[2]['bss_ml_cat']:.3f} <small>vs {h26[2]['bss_wpc_best']:.3f}</small></span><span class="d">ML better on {pct(h26[2]['pct_days_mlcat_better'])} of days.</span></div>
+  <div class="v"><span class="k">Is the lead real?</span><span class="n">D2–3: mostly <small>D1: toss-up</small></span><span class="d">Block-bootstrap confidence that the categorical ML beats WPC best-case in 2026: {pct(h26[0]['p_mlcat_better'])}, {pct(h26[1]['p_mlcat_better'])}, {pct(h26[2]['p_mlcat_better'])} for Days 1–3.</span></div>
 </section>
 
 <h2>Overall skill</h2>
@@ -419,6 +423,7 @@ To compare across scorers, each system is measured by how often it beat WPC on t
   <li>Truth is WPC’s UFVS (Stage IV &gt; FFG, Stage IV &gt; 5-yr ARI, flood LSRs, USGS) on a 0.5° grid, with Stage IV observations removed where MRMS shows the day’s precipitation fell mostly as snow, sleet or freezing rain (1.5% of observed cells). Our scorer reproduces WPC’s own bulk Marginal and Slight coverage to within ~0.3 points under both of WPC’s observation definitions; scored against Stage IV &gt; FFG only, the ranking is the same.</li>
   <li>59 of the 63 days missing from WPC’s Day 1 UFVS files were recovered from the identical copies WPC publishes for Days 2–5 (checked byte-for-byte against Day 1 files on 30 other days, plus a Stage IV sanity check). Four days remain missing.</li>
   <li>The CSU-MLP comparison uses the scores printed on WPC’s verification images, and those images may score CSU and the ERO against different observation sets. Treat that section as indicative only; a proper comparison needs CSU’s probability grids. WPC’s Day 2–3 images also score its 21Z issuance, 12 hours fresher than the 00Z GEFS behind CSU and the ML.</li>
+  <li>Headline cards, the CSU comparison and the big-day table use the ML drawn as categories (the fair format). The month, region and calibration charts use its continuous probabilities, which flatter it somewhat.</li>
   <li>Moderate and High areas are rare; their numbers rest on few days.</li>
   <li>The ML follows GEFS. On tropical landfalls where GEFS is weak or misplaced (e.g. Isaias, Oct 2026: about 40 kt weaker and 100 n mi west of NHC), it inherits that error. NHC-track inputs are planned.</li>
 </ul>

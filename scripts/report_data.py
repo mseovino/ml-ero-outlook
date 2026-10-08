@@ -53,11 +53,24 @@ def main():
         df["e_wn"] = (verify.WPC_NOMINAL[df.wpc_cat.to_numpy()] - y) ** 2
         df["e_cl"] = (df.clim - y) ** 2
         for day, g in df.groupby("day"):
+            g = g.copy()
+            # fair format: the ML drawn as categories, each given its observed frequency (as WPC best-case is)
+            g["e_mc"] = (g.groupby("ml_cat").label.transform("mean") - g.label) ** 2
             bc = g.e_cl.mean()
-            daily = g.groupby("valid").agg(ml=("e_ml", "sum"), wr=("e_wr", "sum"))
+            daily = g.groupby("valid").agg(ml=("e_ml", "sum"), wr=("e_wr", "sum"), mc=("e_mc", "sum"), cl=("e_cl", "sum"))
+            days = daily.index.to_numpy()
+            bl = [days[i:i + 14] for i in range(0, len(days), 14)]
+            rng = np.random.default_rng(0)
+            wins = 0
+            for _ in range(1000):
+                b = daily.loc[np.concatenate([bl[i] for i in rng.integers(0, len(bl), len(bl))])]
+                wins += b.mc.sum() < b.wr.sum()
             res["headline"].append(dict(period=name, day=int(day), bss_ml=1 - g.e_ml.mean() / bc,
+                                        bss_ml_cat=1 - g.e_mc.mean() / bc,
                                         bss_wpc_best=1 - g.e_wr.mean() / bc, bss_wpc_issued=1 - g.e_wn.mean() / bc,
-                                        pct_days_ml_better=float((daily.ml < daily.wr).mean()), n_days=len(daily)))
+                                        pct_days_ml_better=float((daily.ml < daily.wr).mean()),
+                                        pct_days_mlcat_better=float((daily.mc < daily.wr).mean()),
+                                        p_mlcat_better=wins / 1000, n_days=len(daily)))
             m = g.assign(month=g.valid // 100).groupby("month").agg(ml=("e_ml", "mean"), wr=("e_wr", "mean"),
                                                                     cl=("e_cl", "mean"))
             for month, r in m.iterrows():
@@ -77,7 +90,7 @@ def main():
                 bc_r = g.e_cl[s].mean()
                 res["regions"].append(dict(period=name, day=int(day), region=r, bss_ml=1 - g.e_ml[s].mean() / bc_r,
                                            bss_wpc=1 - g.e_wr[s].mean() / bc_r))
-            per = g.groupby("valid").agg(ml=("e_ml", "sum"), wr=("e_wr", "sum"), n=("e_ml", "size"),
+            per = g.groupby("valid").agg(ml=("e_mc", "sum"), wr=("e_wr", "sum"), n=("e_ml", "size"),
                                          obs=("label", "mean"), wmax=("wpc_cat", "max"), mlmax=("ml_cat", "max"))
             per["pp"] = [PP.get(int(v), np.nan) for v in per.index]
             for lab, sel in (("All days", per.obs >= 0), ("WPC issued Moderate or High", per.wmax >= 3),
@@ -119,9 +132,13 @@ def main():
             df = load(path)
             df = df[df.valid.isin(days)]
             y = df.label.to_numpy().astype(float)
-            per = df.assign(ml=(df.prob_s - y) ** 2, wr=(df.recal - y) ** 2).groupby(["day", "valid"])[["ml", "wr"]].sum()
+            full = load(path)  # categorical ML gets its observed frequency per (day, category) from the full sample
+            rate = full.groupby(["day", "ml_cat"]).label.mean()
+            mc = np.array([rate.get((d, c), 0.0) for d, c in zip(df.day, df.ml_cat)])
+            per = df.assign(ml=(df.prob_s - y) ** 2, wr=(df.recal - y) ** 2, mc=(mc - y) ** 2)                 .groupby(["day", "valid"])[["ml", "wr", "mc"]].sum()
             for day, g in per.groupby(level="day"):
-                res["site_ml"].append(dict(period=name, day=int(day), n=len(g), pct_ml_better=float((g.ml < g.wr).mean())))
+                res["site_ml"].append(dict(period=name, day=int(day), n=len(g), pct_ml_better=float((g.ml < g.wr).mean()),
+                                           pct_mlcat_better=float((g.mc < g.wr).mean())))
     (OUT / "report_data.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(pd.DataFrame(res["headline"]).round(3).to_string(index=False))
     print(pd.DataFrame(res["bigdays"]).round(3).to_string(index=False))
