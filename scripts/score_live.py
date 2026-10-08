@@ -65,6 +65,8 @@ def main():
                 row[f"bs_v10_{tname}"] = np.mean((z["prob"][land] - y) ** 2)
                 if "prob_v11" in z.files:
                     row[f"bs_v11_{tname}"] = np.mean((z["prob_v11"][land] - y) ** 2)
+                if (d / f"day{day}_v12.npz").exists():
+                    row[f"bs_v12_{tname}"] = np.mean((np.load(d / f"day{day}_v12.npz")["prob"][land] - y) ** 2)
                 if cats is not None:
                     row[f"bs_wpc_{tname}"] = np.mean((WPC_NOMINAL[cats[day][land]] - y) ** 2)
             rows.append(row)
