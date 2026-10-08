@@ -199,3 +199,21 @@ calibration map, fitted on the leave-one-month-out predictions only, is applied 
 Frozen model: `models/stack_v11.json`, sha256 5a101f429302a54b5ce8f5beca3ad70315dea86a428d879c46782a0c51fa623c
 (uncalibrated version kept as `stack_v11_uncalibrated.json`). LOMO BSS v1.0 -> v1.1: Day 1 0.098 -> 0.121,
 Day 2 0.075 -> 0.096, Day 3 0.055 -> 0.074 (calibration map in-sample; the prospective test is what counts).
+
+## 13. Missing UFVS days recovered (2026-10-08)
+
+WPC publishes the same UFVS layers under vday2-5 names for each valid day. On 30 dates with vday1 files, the copies
+were byte-identical (vday2 30/30, vday3 29/30, vday4 29/29, vday5 28/30); bad copies (e.g. a north-south flipped grid
+on 2026-04-10 vday2) put ST4 exceedances over little Stage IV rain. `scripts/fill_ufvs_missing.py` takes the majority
+copy per layer and requires a Stage IV plausibility score >= 25 mm: 59 of the 63 missing days filled, 2 rejected
+(2025-05-07, 2025-11-03), 2 with no copies (2025-10-29/30). Provenance: data/raw/ufvs/filled_from_vday.json.
+Previous truth files kept as *_prefill.npz.
+
+Bulk FC vs WPC's chart (Day 1, 2025-10-07..2026-10-07): FFG-only MRGL 6.2/6.0, SLGT 21.2/20.8, MDT 42.9/45.5 (was
+39.9); all layers MRGL 9.8/10.1, SLGT 27.5/27.4, MDT 52.7/68.2 (open question: point-observation radius / mPING).
+
+Re-scored on the filled, frozen-masked truth (BSS ML / WPC best; P(ML>WPC)):
+2025: D1 .126/.109 (99.9%), D2 .108/.079, D3 .084/.060. 2026: D1 .099/.089 (93%), D2 .074/.058, D3 .056/.038.
+FFG-only masked: 2025 D1 .121/.108 (97%), D2 .104/.080, D3 .083/.062; 2026 D1 .087/.079 (94%), D2 .064/.050,
+D3 .048/.030. The ML's 2026 Day 1 lead is now "probable" rather than certain; Days 2-3 unchanged.
+Note: v1.1 (section 12) was fitted on the pre-fill truth and stays frozen for its prospective test.
