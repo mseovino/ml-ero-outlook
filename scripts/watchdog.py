@@ -41,7 +41,6 @@ PROFILES = {
     "12z": {
         "gefs_12z": ("data/gefs/gefs_20[0-9][0-9][0-9][0-9][0-9][0-9]12.npz", 645, "download_12z"),
         "gefs3_12z": ("data/gefs/gefs3_20[0-9][0-9][0-9][0-9][0-9][0-9]12.npz", 645, "download_12z"),
-        "aigefs_12z": ("data/ai/aigefs_20[0-9][0-9][0-9][0-9][0-9][0-9]12.npz", 494, "download_12z"),
     },
     "ptype": {
         "ptype": ("data/processed/ptype/ptype_20[0-9][0-9][0-9][0-9][0-9][0-9].npz", 2105, "ptype_run"),

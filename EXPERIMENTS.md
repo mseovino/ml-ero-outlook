@@ -106,3 +106,13 @@ score_live, WPC Day 4-5 fetched from IEM). Fair-format 2025 forward test on the 
 Caveat found: the v3 Days 1-5 run used models/pwat_clim3.npz, which by then held the FINAL climatology (through 2025),
 so its 2025 test saw a PWAT normalization that includes 2025 (a predictor's monthly mean/std, not labels; expected
 effect tiny). The live Days 4-5 use the same file for consistency; the next retrain uses a strictly forward one.
+
+## v1.0m retrain (masked labels + forward climatologies + Days 1-5) — NOT adopted (2026-10-08 07:14)
+
+Fair categorical BSS, 2025 forward test (current -> retrain): full masked UFVS D1 .1216->.1199, D2 .1000->.0982,
+D3 .0752->.0732, D4 .0557->.0560, D5 .0332->.0327; FFG-only masked D1 .1102->.1101, D2 .0934->.0906 (P worse 91%),
+D3 .0715->.0685 (91%), D4 .0551->.0541, D5 .0330->.0319. Fails section-16 rules 1-2.
+Diagnosis: the change bundled the label mask with Days 1-5 joint training; the Days 1-3 loss matches the earlier
+cost of Days 1-5 training (~0.002-0.003 vs v1.0), while Days 4-5 (like-for-like vs the old Days 1-5 model) are about
+even, so the mask itself looks roughly neutral. Next: masked labels with Days 1-3-only training vs v1.0 (clean ablation).
+v1.2 proceeds on the current base (v1.0 for Days 1-3, Days 1-5 model for Days 4-5).
