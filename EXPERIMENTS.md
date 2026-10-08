@@ -52,3 +52,17 @@ v2 + v3 retrained with lead days 1-5 (GEFS extension to f132), 50/50 blend, 2025
 
 Decision: keep v1.0 for Days 1-3 (the Days 1-5 model is slightly but consistently worse there); use the Days 1-5 model
 for Days 4-5 only. Caveat: the UFVS archive gaps (63 days, biased to big events) apply here too.
+
+## Forecast antecedent feature (2026-10-07) — NOT adopted
+
+GEFS 5-member forecast QPF for the outlook's earlier days (mean, member max/std, previous day, P>1in, nbhd max) added
+to v3; blended 50/50 with unchanged v2; 2025 forward test vs v1.0 (`scripts/eval_ante.py`, VALIDATION.md §10 rules).
+Full UFVS: Day 2 0.0910 -> 0.0920 (P 94%), Day 3 0.0660 -> 0.0674 (P 98%), 9/12 months, and it *helped* on the days
+GEFS's earlier-day QPF was worst. FFG-only: no change (P 51% / 40%, 6/12 months) -> fails rules 1-2. Gain too small
+and not robust to the truth definition. Output in output/ante_eval/.
+
+## UFVS from WPC "Verification Only" images (2026-10-07) — rejected as truth
+
+Digitizer `ero/ufvs_img.py` (Mercator fit < 0.5 px). Against GeoJSON truth on 40 days: IoU 0.80-0.84, SLGT ring FC
+error 0.03-0.05 per day (scorer-vs-WPC tolerance is ~0.01-0.02). Overlapping symbols and marker size limit it. Not used
+to fill the 63 missing days; usable at most as a rough sensitivity check.

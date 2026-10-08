@@ -33,15 +33,16 @@ def _get(prod, t, session, offsets=(0,)):
     for off in offsets:
         tt = t + dt.timedelta(minutes=off)
         url = f"{BASE}/{prod}/{tt:%Y%m%d}/MRMS_{prod}_{tt:%Y%m%d-%H%M%S}.grib2.gz"
-        for k in range(3):
+        r = None
+        for k in range(6):  # retry network errors and S3 throttling (503 "SlowDown") with backoff
             try:
                 r = session.get(url, timeout=60)
-                break
+                if r.status_code < 500:
+                    break
             except requests.RequestException:
-                time.sleep(2 ** k)
-        else:
-            continue
-        if r.status_code == 200:
+                pass
+            time.sleep(min(30, 2 ** k))
+        if r is not None and r.status_code == 200:
             return _decode(gzip.decompress(r.content))
     return None
 
