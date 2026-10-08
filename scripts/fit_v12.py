@@ -135,15 +135,15 @@ def main(tag):
     c2 = g13 > 0 and g45 > 0
     ok &= c2
     report.append(f"held-back mean gain: Days 1-3 {g13:+.4f}, Days 4-5 {g45:+.4f} [{'pass' if c2 else 'FAIL'}]")
-    report.append("VERDICT: " + ("FREEZE v1.2 (checks 1-3 pass)" if ok else "do NOT freeze; investigate"))
+    report.append("VERDICT: " + ("core passes checks 1-3 -> candidate saved (add-on tests next)" if ok else "core does NOT pass; investigate"))
     print("\n".join(report[-2:]), flush=True)
     (C.OUTPUT / f"v12_checks_{tag}.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
-    if ok:
-        path = C.MODELS / "stack_v12.json"
+    if ok:  # amendment: save as the core candidate; freezing waits for the add-on tests (VALIDATION.md section 17)
+        path = C.MODELS / "stack_v12_core.json"
         if path.exists():
             path.rename(path.with_name(f"stack_v12_prev_{dt.datetime.now():%Y%m%d%H%M}.json"))
         path.write_text(json.dumps(model, indent=1), encoding="utf-8")
-        print(f"frozen {path} sha256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
+        print(f"saved candidate {path} sha256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
 
 
 if __name__ == "__main__":

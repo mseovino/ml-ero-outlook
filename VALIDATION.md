@@ -278,3 +278,19 @@ the model is frozen. Truth: frozen-masked full UFVS with recovered days.
 3. category reliability: MRGL and SLGT verify inside their ranges; MDT verifies >= 35%.
 If 1-3 hold, refit on all data through 2026-10-06, freeze (hash recorded), and archive it nightly next to v1.0/v1.1.
 **Adoption** (replacing v1.0/v1.1 as the reference) only after >= 60 scored live days, same criteria as section 12.
+
+**Amendment to section 17 (2026-10-08 07:10 EDT, before any v1.2 fit has run): optional add-ons.**
+The section-17 fit now saves a candidate (`models/stack_v12_core.json`) instead of freezing. Two add-on feature
+groups are then tested, each against the core with the same data split, and kept only if it passes:
+- **A. Precipitation type / snow level:** GEFS control precipitation-weighted 2-m temperature for the day, a frozen
+  indicator (T2w <= +0.5 C, graded in EXPERIMENTS.md), and the freezing level above ground (km).
+  Keep A if, on the fit period (leave-one-month-out, categorical), (1) cool-season (Oct-Apr) BSS improves over the core
+  at Days 1-5 combined, and (2) no lead is worse than the core by more than 0.001 with P(worse) >= 80%.
+- **B. NHC official forecast track:** from the operational a-deck (OFCL, the 03Z/06Z advisory available before 08Z):
+  distance from each cell to the nearest forecast position valid in the ERO day (km), the forecast maximum wind at that
+  position, and a Gaussian rain-shield proxy (intensity x exp(-d^2 / (2 x 250 km)^2)). Atlantic and East Pacific.
+  Keep B if (1) on TC-affected days (any land cell within 500 km of a forecast position) BSS improves over the core
+  (or core + A) at Days 1-5 combined, and (2) on all other days no lead is worse by more than 0.001.
+  Because the sample holds only ~1.5 hurricane seasons, B is judged mainly on whether it helps without harming; a
+  pass is a "promising", not a proven, result.
+Final v1.2 = core + whichever add-ons pass; then the held-back Jul-Oct 2026 check and freezing as in section 17.
