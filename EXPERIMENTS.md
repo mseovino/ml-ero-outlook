@@ -90,3 +90,10 @@ Days 1-5 model (2025 forward test) stacked with AIFS ENS + AIGEFS, leave-one-mon
 masked full UFVS, continuous probabilities: Day 4 BSS 0.029 -> 0.053, Day 5 0.018 -> 0.034 (6/6 months, P 100%);
 WPC best-case 0.006 / -0.009. Small sample; a v1.2 candidate. Also fixed a numpy int8 overflow in day_fhrs that would
 have broken Day 5 forecast hours for int8 lead days (ero/config.py, ero/stack.py).
+
+## Florida check (2026-10-08) — `scripts/florida_check.py`
+
+Florida peninsula (S of 30.75N, E of 83.5W), 2025-26, masked full UFVS. WPC MRGL verifies 5-6% (rest of CONUS ~10%),
+SLGT 10-16% (rest ~28%); 49-67% of FL flood cells fall outside any WPC area (rest 24-39%), similar for the ML.
+ML SLGT verifies 19-31% in FL. Event rate FL 1.3% vs 1.9% elsewhere. Open question: does UFVS under-observe Florida
+flooding (high FFG, urban flooding not reported)? Forecasters perceive WPC as conservative over Florida.
