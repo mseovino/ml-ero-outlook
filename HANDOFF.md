@@ -3,8 +3,9 @@
 For a new Claude Code session (e.g. on the home PC): read this, README.md, VALIDATION.md and EXPERIMENTS.md first.
 
 ## Rules from the user (non-negotiable)
-- Never delete anything (rename/move aside instead), never push or publish anything online, don't fill the disk
-  (stop below ~150 GB free). Git commits are local only.
+- Never delete anything without the user's explicit OK (rename/move aside instead); don't fill the disk (stop below
+  ~150 GB free). Nothing goes online except code/docs pushed to the user's PRIVATE backup repo
+  https://github.com/mseovino/ml-ero-outlook (approved 2026-10-08; data/models/output stay local).
 - Check every long job (watchdogs in `scripts/watchdog.py`, monitors); never let a failure sit unnoticed.
 - Verification must be provably correct before any claim. Pre-register rules before experiments (VALIDATION.md §10).
 
