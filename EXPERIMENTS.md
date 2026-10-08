@@ -66,3 +66,13 @@ and not robust to the truth definition. Output in output/ante_eval/.
 Digitizer `ero/ufvs_img.py` (Mercator fit < 0.5 px). Against GeoJSON truth on 40 days: IoU 0.80-0.84, SLGT ring FC
 error 0.03-0.05 per day (scorer-vs-WPC tolerance is ~0.01-0.02). Overlapping symbols and marker size limit it. Not used
 to fill the 63 missing days; usable at most as a rough sensitivity check.
+
+## Underdispersion check (2026-10-07) — `scripts/dispersion_check.py`
+
+Split by GEFS 31-member agreement (share of members > 1 in, 5x5 neighbourhood max), masked full UFVS:
+- v1.0 is *under*-confident when members agree (> 70%): forecasts 15-40% verify 41-48%, forecasts 40-70% verify
+  82-83% at Days 1-3. When members disagree (<= 30%) its rare 40-70% forecasts verify only 7-29%.
+- v1.1-style stack (held-out months, before the isotonic step) removes most of this: in the "agree" group 15-40%
+  forecasts verify ~25%; in the "disagree" group 40-70% forecasts verify 41-43% (Days 1-2). Top bins in the "agree"
+  group remain somewhat overconfident.
+- Candidate for v1.2 (pre-register first): GEFS member agreement as a stacking input.
