@@ -304,3 +304,17 @@ all leads. Frozen: `models/stack_v12.json`, sha256 d43faef2e3b304862424c8b90d537
 Weights: frozen indicator negative (-0.14..-1.10), T2w positive, freezing level above ground negative -> beyond the
 snow/ice correction, A acts as a terrain/rain-efficiency adjustment (largest in the monsoon-season held-back months).
 Next: prospective live test (>= 60 scored days) under section 12 criteria; not yet in the nightly archive.
+
+## 18. v1.3 (v1.2 + disagreement-aware AI weighting) — rules written 2026-10-08 13:40 EDT, before fitting
+
+Motivation (EXPERIMENTS.md): when GEFS and the AI ensembles disagree, the AI verifies better ~70% of Days 1-3 in the
+warm season and ~50% in the cool season; v1.2 weights AI inputs by a fixed amount.
+**Change:** add to the v1.2 design (core + add-on A) a per-map disagreement scalar D = 1 - spatial correlation of GEFS
+P(>1 in) and AIGEFS P(>1 in) (5x5 nbhd max, land cells where either > 10%; D = 0 if undefined), a warm-season
+indicator W (valid month May-Sep), and interactions D x {base, AIFS ENS p25 nmax, AIGEFS p25 nmax, AIGEFS mean nmax},
+W x D, and W x D x {AIFS ENS p25 nmax, AIGEFS p25 nmax}. Same method (logistic + isotonic), same split
+(fit .. 2026-06-30, held back 2026-07-01 .. 10-06), same truth, fair categorical format.
+**Pass (vs v1.2, same split):** (1) fit-period leave-one-month-out BSS better at Days 1-3 combined, P >= 90% (14-day
+blocks); (2) no lead worse than v1.2 by more than 0.001 with P(worse) >= 80%; (3) held-back Jul-Oct 2026: mean BSS over
+Days 1-5 >= v1.2's; (4) reliability as section 17. If it passes it is saved as a candidate (`models/stack_v13.json`)
+and only goes live after the user's OK; v1.2's live test continues regardless.

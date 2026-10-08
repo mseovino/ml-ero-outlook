@@ -126,3 +126,9 @@ strongly disagree .008/.019/.017 (70%). Days 4-5: all near zero, same lean (51-5
 => When GEFS and the AI ensembles disagree, the AI ensembles verify better ~70% of the time at Days 1-3. v1.2 weights
 AI inputs by a fixed amount, so GEFS placement dominates on such days (e.g. 2026-10-09 Day 2, 25% edge at 32.5N vs AI
 ~34N). v1.3 candidate: disagreement measure + its interaction with the AI inputs (pre-register first).
+
+## When does GEFS beat the AI ensembles? (2026-10-08, exploratory) — `scripts/when_gefs_wins.py`
+
+Upper-half GEFS-AIGEFS disagreement, Days 1-3 (627 maps; AI wins 65%). Only clear signal: season — warm (May-Sep)
+AI wins 69% (n=461), cool (Oct-Apr) 52% (n=166). Day 1 57% / Day 2 71% / Day 3 66%. AI-AI agreement (67 vs 62%), GEFS
+confidence (67 vs 63%), AIGEFS spread, TC presence: small/no differences. West n=29 too small.
