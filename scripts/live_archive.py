@@ -71,7 +71,10 @@ def main():
     stack_model = stack.load() if stack.MODEL_PATH.exists() else None
     tmp = LIVE / f".{init:%Y%m%d}.partial"
     tmp.mkdir(exist_ok=True)
-    meta = dict(created_utc=dt.datetime.now(dt.timezone.utc).isoformat(), init=f"{init:%Y-%m-%d %HZ}",
+    now = dt.datetime.now(dt.timezone.utc)
+    # late = made after WPC's 08Z issuance of the same day (e.g. laptop asleep at the scheduled time); scored separately
+    late = now.replace(tzinfo=None) > init + dt.timedelta(hours=8)
+    meta = dict(created_utc=now.isoformat(), late_after_08z=bool(late), init=f"{init:%Y-%m-%d %HZ}",
                 git_commit=subprocess.run(["git", "rev-parse", "HEAD"], cwd=C.ROOT, capture_output=True,
                                           text=True).stdout.strip(),
                 git_dirty=bool(subprocess.run(["git", "status", "--porcelain"], cwd=C.ROOT, capture_output=True,

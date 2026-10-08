@@ -7,6 +7,7 @@ The original output/live/scores.csv (unmasked, v1.0 only) is left as it was.
     python -m scripts.score_live
 """
 import datetime as dt
+import json
 
 import numpy as np
 import pandas as pd
@@ -59,7 +60,8 @@ def main():
                 cats = wpc.issued_for(init)
                 cats16 = wpc.issued_for(init, cycle=16)  # WPC's 16Z Day 1 update (covers 16Z-12Z; scored on 12Z-12Z obs)
             z = np.load(d / f"day{day}.npz")
-            row = dict(init=int(d.name), day=day, valid=valid.isoformat())
+            meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {}
+            row = dict(init=int(d.name), day=day, valid=valid.isoformat(), late=bool(meta.get("late_after_08z", False)))
             for tname, obs in zip(("full", "ffg"), t):
                 y = obs[land].astype(float)
                 row[f"rate_{tname}"] = y.mean()
