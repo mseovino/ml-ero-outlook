@@ -168,3 +168,14 @@ held-back BSS same or better at every lead, 55%+ bin more reliable at Days 1-3 -
 00Z 2026-10-08 Day 2 cells >=5/15/25/40/55/70%: v1.2 162/75/40/25/6/1 (max .78); v1.4c 164/71/45/32/25/22 (max .76).
 So the cap removes the 1.00 but v1.4c is still much broader in its high end than v1.2 on this case — the rate features
 (AIGEFS 6-h peaks x wet soils) push a wide area to the top block. Archived nightly as experimental, scored live.
+
+## Why v1.4c is so high on the 2026-10-09 Day 2 (Isaias) — informal diagnostic (2026-10-08)
+
+Day 2 top block (raw >= .70 -> .76): 44 fit-period days, mostly Dec 2025 / Nov-Feb cool-season events; 1 TC day.
+Oct 8 cells >= 70% are pushed mainly by observed 72-h rain x AIGEFS P(peak 6-h > 1 in) (2.6 vs 0.5 typical of
+top-block training cells, +2.0 logit) while almost no AIGEFS member exceeds the local 6-h 5-yr ARI.
+Training support (Day 2, fit period): wet-soil x rate >= 2 occurred on 8 days, ALL Dec 8-25 2025 (observed .82);
+>= 1.5 together with ~no member over local 6-h ARI: 1 cell, did not verify. => v1.4c's Isaias top end is linear
+extrapolation from cool-season events; not trustworthy for fast-moving TCs. Fix candidates (need pre-registered
+rules): long-history TC calibration via the GEFS-only base; in TC cases do not exceed v1.2 (scripts/why_v14_d2.py,
+scripts/ante_rate_support.py).
