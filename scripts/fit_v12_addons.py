@@ -117,7 +117,7 @@ def main(tag):
     feats = stack.V12_FEATS + (["A_t2w", "A_frozen", "A_fzl_km"] if keepA else []) + \
         (["B_prox300", "B_vmax", "B_shield"] if keepB else [])
     # final: held-back check (section 17, check 2) + reliability (check 3), then refit on all and freeze
-    model = {"feats": feats, "variant": final, "base": tag, "addons": {"A": keepA, "B": keepB}, "days": {}}
+    model = {"feats": feats, "variant": final, "base": tag, "addons": {"A": bool(keepA), "B": bool(keepB)}, "days": {}}
     hold_gain, ok, rel_all = {}, True, {}
     for day in (1, 2, 3, 4, 5):
         d = (df.day == day).to_numpy()

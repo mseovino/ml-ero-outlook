@@ -294,3 +294,13 @@ groups are then tested, each against the core with the same data split, and kept
   Because the sample holds only ~1.5 hurricane seasons, B is judged mainly on whether it helps without harming; a
   pass is a "promising", not a proven, result.
 Final v1.2 = core + whichever add-ons pass; then the held-back Jul-Oct 2026 check and freezing as in section 17.
+
+**Section 17 outcome (2026-10-08 07:59).** Base: current models (v1.0m not adopted). Core passed checks 1-3.
+Add-on A (precip type / freezing level) KEPT: cool-season BSS 0.1024 -> 0.1096, no lead worse. Add-on B (NHC OFCL
+track) DROPPED: on 92 TC-affected days BSS 0.0691 -> 0.0678 on top of core+A (the AI ensembles already carry the track
+signal). Final v1.2 = core + A. Held-back Jul-Oct 2026 (fair categorical, base -> v1.2): D1 .1038 -> .1231,
+D2 .0770 -> .1017, D3 .0544 -> .0740, D4 .0351 -> .0553, D5 .0176 -> .0313; reliability inside the official ranges at
+all leads. Frozen: `models/stack_v12.json`, sha256 d43faef2e3b304862424c8b90d537f61470b19d1d09eefdd8379a20849019a77.
+Weights: frozen indicator negative (-0.14..-1.10), T2w positive, freezing level above ground negative -> beyond the
+snow/ice correction, A acts as a terrain/rain-efficiency adjustment (largest in the monsoon-season held-back months).
+Next: prospective live test (>= 60 scored days) under section 12 criteria; not yet in the nightly archive.
