@@ -6,6 +6,7 @@ Optional `e31` (31-member QPF from the operational v2 cache) adds full-ensemble 
 they are NaN for reforecast years so the model can learn to use them only when they exist.
 """
 import datetime as dt
+import os
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -117,6 +118,27 @@ def _qpf_features(m, prefix=""):
     return F
 
 
+FC_ANTE = os.environ.get("ERO_FC_ANTE", "0") == "1"
+FC_ANTE_KEYS = ["fcante_mean", "fcante_mean_max5", "fcante_memmax", "fcante_memstd", "fcante_prevday_mean",
+                "fcante_frac_gt25"]
+
+
+def _fc_antecedent(c, day):
+    """Rain the GEFS (5 members) forecasts for the outlook's earlier days (12Z init+0.5 d .. start of this day).
+    The member spread and agreement are included so the model can learn when to trust it. NaN for Day 1."""
+    if day == 1:
+        return {k: np.full((grid.NY, grid.NX), np.nan, np.float32) for k in FC_ANTE_KEYS}
+    fh = list(c["fhrs"])
+    m = np.nan_to_num(c["mem5_apcp"].astype(np.float32))
+    prior = [fh.index(f) for d in range(1, day) for f in C.day_fhrs(d)]
+    prev = [fh.index(f) for f in C.day_fhrs(day - 1)]
+    tot = m[:, prior].sum(1)  # (members, NY, NX) mm
+    out = {"fcante_mean": tot.mean(0), "fcante_memmax": tot.max(0), "fcante_memstd": tot.std(0),
+           "fcante_prevday_mean": m[:, prev].sum(1).mean(0), "fcante_frac_gt25": (tot > 25.4).mean(0)}
+    out["fcante_mean_max5"] = ndi.maximum_filter(out["fcante_mean"], size=5, mode="nearest")
+    return {k: out[k].astype(np.float32) for k in FC_ANTE_KEYS}  # fixed column order for the parquet writer
+
+
 def day_features3(c, day, valid_date, clim, ante=None, e31=None):
     fh = list(c["fhrs"])
     win = C.day_fhrs(day)
@@ -131,6 +153,10 @@ def day_features3(c, day, valid_date, clim, ante=None, e31=None):
     elif e31 is None:
         F.update({f"e31_{k}": np.full((grid.NY, grid.NX), np.nan, np.float32)
                   for k in _qpf_features(np.zeros((2, 4, grid.NY, grid.NX), np.float32))})
+
+    # --- forecast antecedent rain: GEFS QPF on the outlook's earlier days (experiment; ERO_FC_ANTE=1) ---
+    if FC_ANTE:
+        F.update(_fc_antecedent(c, day))
 
     # --- moisture ---
     pw = g("pwat")
