@@ -121,15 +121,16 @@ def cycle_path(init):
     return C.GEFS_CACHE / f"gefs_{init:%Y%m%d%H}.npz"
 
 
-def download_cycle(init, n_members=C.N_MEMBERS, workers=16, overwrite=False):
+def download_cycle(init, n_members=C.N_MEMBERS, workers=16, overwrite=False, fhrs=None, path=None):
     """Fetch one GEFS cycle and save it as a compressed npz. Returns the path."""
-    path = cycle_path(init)
+    fhrs = list(fhrs or C.FHRS)
+    path = path or cycle_path(init)
     if path.exists() and not overwrite:
         return path
     members = MEMBERS[:n_members]
-    tasks = [("geavg", f, MEAN_FIELDS) for f in C.FHRS]
-    tasks += [("gespr", f, SPREAD_FIELDS) for f in C.FHRS]
-    tasks += [(m, f, MEMBER_FIELDS) for m in members for f in C.FHRS]
+    tasks = [("geavg", f, MEAN_FIELDS) for f in fhrs]
+    tasks += [("gespr", f, SPREAD_FIELDS) for f in fhrs]
+    tasks += [(m, f, MEMBER_FIELDS) for m in members for f in fhrs]
 
     res = {}
     with ThreadPoolExecutor(workers) as ex:
@@ -137,13 +138,13 @@ def download_cycle(init, n_members=C.N_MEMBERS, workers=16, overwrite=False):
         for fu in as_completed(futs):
             res[futs[fu]] = fu.result()
 
-    out = {"fhrs": np.array(C.FHRS), "members": np.array(members)}
+    out = {"fhrs": np.array(fhrs), "members": np.array(members)}
     for name in MEAN_FIELDS:
-        out[f"mean_{name}"] = np.stack([res[("geavg", f)][name] for f in C.FHRS]).astype(np.float32)
+        out[f"mean_{name}"] = np.stack([res[("geavg", f)][name] for f in fhrs]).astype(np.float32)
     for name in SPREAD_FIELDS:
-        out[f"spr_{name}"] = np.stack([res[("gespr", f)][name] for f in C.FHRS]).astype(np.float32)
+        out[f"spr_{name}"] = np.stack([res[("gespr", f)][name] for f in fhrs]).astype(np.float32)
     out["mem_apcp"] = np.stack(
-        [np.stack([res[(m, f)]["apcp"] for f in C.FHRS]) for m in members]
+        [np.stack([res[(m, f)]["apcp"] for f in fhrs]) for m in members]
     ).astype(np.float16)
 
     tmp = path.with_name(path.stem + ".partial.npz")
@@ -190,8 +191,9 @@ def extras_path(init):
     return C.GEFS_CACHE / f"gefsx_{init:%Y%m%d%H}.npz"
 
 
-def download_extras(init, workers=16, overwrite=False):
-    path = extras_path(init)
+def download_extras(init, workers=16, overwrite=False, xfhrs=None, path=None):
+    xfhrs = list(xfhrs or EXTRA_FHRS)
+    path = path or extras_path(init)
     if path.exists() and not overwrite:
         return path
     def plan(f):
@@ -214,15 +216,15 @@ def download_extras(init, workers=16, overwrite=False):
         return {name: _decode(blob[o - start:e - start + 1]) for o, e, name in members}
 
     with ThreadPoolExecutor(workers) as ex:
-        plans = dict(zip(EXTRA_FHRS, ex.map(plan, EXTRA_FHRS)))
+        plans = dict(zip(xfhrs, ex.map(plan, xfhrs)))
         futs = {ex.submit(fetch_group, url, g): f for f, jobs in plans.items() for url, g in jobs}
         res = {}
         for fu in as_completed(futs):
             for name, arr in fu.result().items():
                 res[(futs[fu], name)] = arr
-    out = {"xfhrs": np.array(EXTRA_FHRS)}
+    out = {"xfhrs": np.array(xfhrs)}
     for n in EXTRA_FIELDS:
-        out[f"x_{n}"] = np.stack([res[(f, n)] for f in EXTRA_FHRS]).astype(np.float32)
+        out[f"x_{n}"] = np.stack([res[(f, n)] for f in xfhrs]).astype(np.float32)
     tmp = path.with_name(path.stem + ".partial.npz")
     np.savez_compressed(tmp, **out)
     tmp.replace(path)
@@ -243,12 +245,58 @@ def download_extras_range(start, end, workers=16):
             print(f"[{k}/{len(days)}] extras {init:%Y-%m-%d} FAILED: {e}", flush=True)
 
 
-def load_cycle(init):
-    """Main cycle fields merged with the v2 extras."""
+# --- Days 4-5 extension: forecast hours 90-132 in separate files (v1.0 caches untouched) ---
+EXT_FHRS = list(range(90, 133, 6))
+EXT_XFHRS = [90, 102, 114, 126]
+
+
+def ext_path(init):
+    return C.GEFS_CACHE / f"gefsext_{init:%Y%m%d%H}.npz"
+
+
+def extx_path(init):
+    return C.GEFS_CACHE / f"gefsextx_{init:%Y%m%d%H}.npz"
+
+
+def download_ext(init, workers=16):
+    download_cycle(init, workers=workers, fhrs=EXT_FHRS, path=ext_path(init))
+    download_extras(init, workers=workers, xfhrs=EXT_XFHRS, path=extx_path(init))
+
+
+def download_ext_range(start, end, workers=16):
+    days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
+    for k, d in enumerate(days, 1):
+        init = dt.datetime(d.year, d.month, d.day, 0)
+        if ext_path(init).exists() and extx_path(init).exists():
+            continue
+        t0 = time.time()
+        try:
+            download_ext(init, workers=workers)
+            print(f"[{k}/{len(days)}] ext {init:%Y-%m-%d} ok ({time.time() - t0:.0f}s)", flush=True)
+        except Exception as e:
+            print(f"[{k}/{len(days)}] ext {init:%Y-%m-%d} FAILED: {e}", flush=True)
+
+
+def _merge_time(c, extra, member_keys=("mem_apcp",)):
+    for k, v in extra.items():
+        if k in ("fhrs", "xfhrs") and k in c:
+            c[k] = np.concatenate([c[k], v])
+        elif k in c and getattr(v, "ndim", 0) >= 3:
+            c[k] = np.concatenate([c[k], v], axis=1 if k in member_keys else 0)
+    return c
+
+
+def load_cycle(init, ext=True):
+    """Main cycle fields merged with the v2 extras (and the Days 4-5 extension when cached)."""
     with np.load(cycle_path(init)) as z:
         c = {k: z[k] for k in z.files}
     with np.load(extras_path(init)) as z:
         c.update({k: z[k] for k in z.files})
+    if ext and ext_path(init).exists() and extx_path(init).exists():
+        with np.load(ext_path(init)) as z:
+            _merge_time(c, {k: z[k] for k in z.files if k != "members"})
+        with np.load(extx_path(init)) as z:
+            _merge_time(c, {k: z[k] for k in z.files})
     return c
 
 
