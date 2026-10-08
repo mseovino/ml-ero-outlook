@@ -6,6 +6,7 @@ ERO days stay the same calendar 12Z-12Z windows as the same-date 00Z run, so eve
 Writes output/v12_rerun/<date>_12z/.
 """
 import datetime as dt
+import os
 import sys
 import time
 
@@ -37,7 +38,8 @@ def inputs(init):
     gefs3.download_operational_cycle(init, fhrs=list(range(6, 91, 6)))
     gefs3.download_operational_cycle(init, fhrs=gefs3.EXT_FHRS, path=gefs3.ext_path(init))
     aiens.download_ep("aifsens_ep", init)
-    aiens.download_aigefs(init, fhrs=fh)
+    if os.environ.get("NO_AIGEFS") != "1":
+        aiens.download_aigefs(init, fhrs=fh)
 
 
 def main(date):
@@ -53,7 +55,7 @@ def main(date):
     else:
         raise SystemExit("12Z inputs never became available")
     from scripts import live_v12
-    out = C.OUTPUT / "v12_rerun" / f"{init:%Y%m%d}_12z"
+    out = C.OUTPUT / "v12_rerun" / (f"{init:%Y%m%d}_12z" + ("_noaigefs" if os.environ.get("NO_AIGEFS") == "1" else ""))
     out.mkdir(parents=True, exist_ok=True)
     live_v12.run(init, out)
     from ero import grid, plot
