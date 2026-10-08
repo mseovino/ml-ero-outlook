@@ -24,7 +24,7 @@ def cycles3(start, end):
     out = []
     for p in sorted(C.GEFS_CACHE.glob("gefs3_??????????.npz")):
         init = dt.datetime.strptime(p.stem[6:], "%Y%m%d%H")
-        if start <= init.date() <= end:
+        if init.hour == 0 and start <= init.date() <= end:  # 00Z only (12Z caches are for update-time versions)
             out.append((init, p))
     return out
 

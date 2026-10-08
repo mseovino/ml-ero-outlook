@@ -19,6 +19,8 @@ def cached_cycles(start=None, end=None, v2=True):
     out = []
     for p in sorted(C.GEFS_CACHE.glob("gefs_??????????.npz")):
         init = dt.datetime.strptime(p.stem[5:], "%Y%m%d%H")
+        if init.hour != 0:  # the training/test tables are 00Z-only; 12Z caches feed the update-time versions
+            continue
         if (start is None or init.date() >= start) and (end is None or init.date() <= end)                 and (not v2 or gefs.extras_path(init).exists()):
             out.append((init, p))
     return out
