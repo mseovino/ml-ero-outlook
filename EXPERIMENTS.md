@@ -140,3 +140,13 @@ Fit-period LOMO Days 1-3: v1.2 .0964 -> v1.3 .0970 (P better 82% < 90%); upper-h
 Likely reason: the disagreement measure is one domain-wide number per map, while the useful disagreement is local
 (placement of a rain-shield edge). Next attempt (only as a single pre-registered test, ideally with more AI history):
 a cell-level AI-minus-GEFS difference and its interaction. v1.2 remains the experimental model.
+
+## v1.2 high-probability bins (2026-10-08) — `scripts/high_bins_v12.py`
+
+Held-back Jul-Oct 2026 (forecast -> observed): Day 1 25-40% .30->.36, 40-55% .46->.47, 55-70% .60->.60 (344 cells /
+23 days), 70%+ .78->.76 (33 cells / 5 days). Day 2 40-55% .46->.51, 55-70% .64->.70 (7 days), 70%+ 4 cells / 1 day.
+Day 3 55-70% .58->.58 (11 days), 70%+ 6 cells / 3 days .67. Days 4-5: 55%+ almost never issued.
+=> Through 55-70% v1.2 is calibrated (mid bins slightly under-confident in the warm season). 70%+ is well supported
+only at Day 1; at Days 2-5 it rests on 12-19 fit-period days and is essentially untested out of sample (e.g. the
+2026-10-09 Day 2 Panhandle core at 70-78%). Track top-bin hit rates live; any top-end shrinkage needs its own
+pre-registered rule.
