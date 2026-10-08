@@ -4,7 +4,10 @@ Rows are (00Z cycle, ERO day, CONUS land point). Training tables keep every even
 non-event rows with a compensating weight; evaluation tables keep every row.
 """
 import datetime as dt
+import os
 from concurrent.futures import ProcessPoolExecutor
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -14,7 +17,7 @@ import pyarrow.parquet as pq
 from . import config as C, features3, gefs, gefs3, grid, labels3, wpc
 
 META = ["label", "weight", "wpc_cat", "init", "valid", "day", "iy", "ix"]
-CLIM3_PATH = C.MODELS / "pwat_clim3.npz"
+CLIM3_PATH = Path(os.environ["ERO_CLIM3_PATH"]) if os.environ.get("ERO_CLIM3_PATH") else C.MODELS / "pwat_clim3.npz"
 
 
 def cycles3(start, end):

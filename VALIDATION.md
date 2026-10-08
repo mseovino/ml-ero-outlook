@@ -247,3 +247,15 @@ guess the ML is comparable to WPC at Day 1 and modestly better at Days 2-3. Head
 3. **Reports-only truth** (LSRs + USGS, no Stage IV): BSS is near zero for everyone against this sparse truth, but the
    ranking is consistent with section 14: 2025 ML ahead at Days 1-3 (P 100%); 2026 roughly even (D1 WPC slightly
    ahead, P(ML>WPC) 24%; D2 64%; D3 92%). The ML's standing does not depend on Stage IV-based verification.
+
+## 16. Retrain on corrected labels ("v1.0m") — rules written 2026-10-08 04:55 EDT, before training
+
+What changes: training labels with the frozen-precipitation mask (`labels3_masked.npz`, `labels_2024cal_masked.npz`),
+a strictly forward PWAT climatology for v3 (fit years only; fixes the section-"Days 4-5" leak), Days 1-5 in one model.
+Everything else as v1.0 (same features, same LightGBM settings, same periods: fit 2002-07..2024-05, early stop
+2023-06..2024-05, test 2025). Comparison: 50/50 blend vs the current models on the 2025 forward test (Days 1-3 vs v1.0,
+Days 4-5 vs the current Days 1-5 model), fair categorical format (VALIDATION section 14), masked full UFVS and masked
+FFG-only truths, 14-day block bootstrap.
+Adopt if, under both truths: (1) no lead is worse by more than 0.002 BSS with P(worse) >= 90%; and (2) the mean BSS
+over Days 1-5 is not lower. (The mask is a correctness fix, so "not worse" is the bar, not "better".) Otherwise keep
+the current models and investigate.
