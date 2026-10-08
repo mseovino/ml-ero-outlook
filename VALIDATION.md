@@ -259,3 +259,22 @@ FFG-only truths, 14-day block bootstrap.
 Adopt if, under both truths: (1) no lead is worse by more than 0.002 BSS with P(worse) >= 90%; and (2) the mean BSS
 over Days 1-5 is not lower. (The mask is a correctness fix, so "not worse" is the bar, not "better".) Otherwise keep
 the current models and investigate.
+
+## 17. v1.2 (AI ensembles + GEFS member agreement, Days 1-5) — rules written 2026-10-08 07:00 EDT, before fitting
+
+**Base:** v1.0m (section 16) if it is adopted, else v1.0 (Days 1-3) + the Days 1-5 model (Days 4-5); base
+probabilities for 2026 come from the same forward models (trained through May 2024), never from models that saw 2026.
+**Inputs per lead (Days 1-5), all available before 08Z:** logit of the smoothed base probability; AIFS ENS 24-h
+exceedance probabilities > 25/50/100 mm; AIGEFS member probabilities > 25/50 mm, member-mean QPF and member spread
+(std of 24-h QPF); GEFS 31-member share > 1 in; each also as a 5x5-cell neighbourhood max; missing-source indicators.
+No region or season terms. **Method:** logistic regression per lead, then an isotonic map fitted on out-of-fold
+predictions (as v1.1).
+**Data:** 00Z inits 2025-07-02 .. 2026-06-30 for fitting/CV; **2026-07-01 .. 2026-10-06 held back, untouched** until
+the model is frozen. Truth: frozen-masked full UFVS with recovered days.
+**Checks before freezing (all in the fair categorical format, vs the base and vs v1.1 where it exists):**
+1. leave-one-month-out on the fit period: better than the base at each lead, P >= 90% (14-day blocks);
+2. the held-back Jul-Oct 2026 period: better than the base at Days 1-3 combined and Days 4-5 combined (point
+   estimates; this period is short, so it is a sanity check, not a significance test);
+3. category reliability: MRGL and SLGT verify inside their ranges; MDT verifies >= 35%.
+If 1-3 hold, refit on all data through 2026-10-06, freeze (hash recorded), and archive it nightly next to v1.0/v1.1.
+**Adoption** (replacing v1.0/v1.1 as the reference) only after >= 60 scored live days, same criteria as section 12.
