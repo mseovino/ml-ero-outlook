@@ -113,8 +113,8 @@ if D.get("site"):
     take_csu = takeaway(
         f"On the same days, the ML beats WPC {pct(min(mlv))}–{pct(max(mlv))} of the time, while both CSU-MLP versions "
         f"beat WPC only {pct(min(csu_v))}–{pct(max(csu_v))} of the time. The 2022 UFVS retraining did not noticeably change "
-        f"CSU’s record against WPC. WPC’s Day 2–3 scores here come from its 21Z issuance, so if anything this comparison "
-        f"favors WPC over both models.")
+        f"CSU’s record against WPC. Indicative only: WPC’s site may score CSU and its own outlook against different "
+        f"observation sets, and its Day 2–3 scores come from the fresher 21Z issuance.")
     beat = (f'<figure class="card wide"><figcaption><b>Share of days each system scored better than WPC</b>'
             f'<span class="sub">Same sample of {D["site"][0]["n_days"]} random days, 2025–2026. Dashed line = a coin flip.</span>'
             f'</figcaption>{take_csu}{legend(["ML", "CSU_UFVS", "CSU"])}{svg}'
@@ -249,13 +249,16 @@ MOD = "Verified like a Moderate (PP \u2265 40%)"
 m26 = [_bd(MOD, "2026", d) for d in (1, 2, 3)]
 m25 = [_bd(MOD, "2025", d) for d in (1, 2, 3)]
 n_high = sum(r["n"] for r in D["bigdays"] if r["subset"].startswith("Verified like a High") and r["day"] == 1)
+h26 = next((r for r in D["bigdays"] if r["subset"].startswith("Verified like a High") and r["period"] == "2026"
+            and r["day"] == 1), None)
 take_big = takeaway(
     f"About {m25[0]['n']} days a year verify like a Moderate, far more than WPC issues one. On those days the ML is better "
     f"{pct(min(r['pct_ml_better'] for r in m25 + m26))}–{pct(max(r['pct_ml_better'] for r in m25 + m26))} of the time and "
     f"had a Moderate on the map more often than WPC at every lead (Day 1, 2026: {pct(m26[0]['ml_had_mdt'])} vs "
     f"{pct(m26[0]['wpc_had_mdt'])}), though it also draws Moderates more often overall. Day 1 in 2026 was a toss-up "
-    f"({pct(m26[0]['pct_ml_better'])}). Only {n_high} days verified like a High, too few to rank the two; the ML scored "
-    f"slightly worse than WPC on the 2026 Day 1 ones.")
+    f"({pct(m26[0]['pct_ml_better'])}). Only {n_high} days verified like a High, too few to rank the two"
+    + (f"; on the 2026 Day 1 ones the ML’s error was {'lower' if h26['rel_brier'] > 0 else 'higher'} than WPC’s "
+       f"({h26['n']} days)." if h26 else "."))
 big = ('<figure class="card wide"><figcaption><b>On the days that matter</b><span class="sub">“Verified like a Moderate/High” '
        'uses only what happened: UFVS observations smoothed (~125 km) into a practically-perfect field reaching 40% / 70%, '
        'so days WPC under-called are included. “Brier gain” = how much lower the ML’s error was than WPC’s on those days. '
@@ -282,10 +285,16 @@ def region_chart(day):
 ahead = {d: [r["region"] for r in D["regions"] if r["period"] == "2026" and r["day"] == d and r["bss_ml"] > r["bss_wpc"]]
          for d in (1, 2, 3)}
 behind1 = [r["region"] for r in D["regions"] if r["period"] == "2026" and r["day"] == 1 and r["bss_ml"] <= r["bss_wpc"]]
+_gap = {}
+for r in D["regions"]:
+    if r["period"] == "2026":
+        _gap.setdefault(r["region"], []).append(r["bss_ml"] - r["bss_wpc"])
+_and = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+top_reg = sorted(_gap, key=lambda k: -sum(_gap[k]) / len(_gap[k]))[:2]
 take_reg = takeaway(
-    f"The ML leads in {len(ahead[1])}, {len(ahead[2])} and {len(ahead[3])} of 8 regions for Days 1–3. Its biggest edge is in "
-    f"the West (Pacific Coast, Southwest, Rockies), where WPC’s skill is near zero"
-    + (f"; WPC is ahead at Day 1 in the {' and '.join(REGION_NAMES[b] for b in behind1)}." if behind1 else "."))
+    f"The ML leads in {len(ahead[1])}, {len(ahead[2])} and {len(ahead[3])} of 8 regions for Days 1–3. Its biggest edge "
+    f"(averaged over Days 1–3) is in the {' and '.join(REGION_NAMES[r] for r in top_reg)}"
+    + (f"; WPC is ahead at Day 1 in the {_and([REGION_NAMES[b] for b in behind1])}." if behind1 else "."))
 reg_rows = [[r["region"], f"Day {r['day']}", f"{r['bss_ml']:.3f}", f"{r['bss_wpc']:.3f}"]
             for r in D["regions"] if r["period"] == "2026"]
 regs = ('<figure class="card wide"><figcaption><b>By region, 2026</b><span class="sub">Brier skill score in the '
@@ -373,7 +382,7 @@ code {{ font-family:var(--mono); font-size:.9em; }}
 <header>
   <span class="eyebrow">Excessive Rainfall Outlook · verification against WPC UFVS</span>
   <h1>Does the ML first guess beat the ERO?</h1>
-  <p>On a year it never saw (2026, sealed in advance and scored once), the ML blend scored better than WPC’s issued
+  <p>On a year it never saw (2026, sealed in advance; re-scored here on the corrected truth), the ML blend scored better than WPC’s issued
   outlook at every lead, and better than WPC with its categories given their best possible probabilities.
   It is not better every day: WPC wins roughly a third of days, including some big ones.</p>
 </header>
@@ -382,7 +391,7 @@ code {{ font-family:var(--mono); font-size:.9em; }}
   <div class="v"><span class="k">Day 1 · 2026</span><span class="n">{h26[0]['bss_ml']:.3f} <small>vs {h26[0]['bss_wpc_best']:.3f}</small></span><span class="d">Brier skill, ML vs WPC best-case. ML better on {pct(h26[0]['pct_days_ml_better'])} of days.</span></div>
   <div class="v"><span class="k">Day 2 · 2026</span><span class="n">{h26[1]['bss_ml']:.3f} <small>vs {h26[1]['bss_wpc_best']:.3f}</small></span><span class="d">ML better on {pct(h26[1]['pct_days_ml_better'])} of days.</span></div>
   <div class="v"><span class="k">Day 3 · 2026</span><span class="n">{h26[2]['bss_ml']:.3f} <small>vs {h26[2]['bss_wpc_best']:.3f}</small></span><span class="d">ML better on {pct(h26[2]['pct_days_ml_better'])} of days.</span></div>
-  <div class="v"><span class="k">Pass criteria</span><span class="n">4 / 4</span><span class="d">All pre-registered tests passed on Days 1–3 (block bootstrap, months, without top events, category calibration).</span></div>
+  <div class="v"><span class="k">Is the lead real?</span><span class="n">D2–3: yes <small>D1: probably</small></span><span class="d">Block bootstrap on the corrected truth: ML better than WPC best-case with ≥99.9% confidence at Days 2–3, ~93% at Day 1 (2026). The original one-time holdout test passed 4/4 pre-registered criteria on the earlier truth.</span></div>
 </section>
 
 <h2>Overall skill</h2>
@@ -407,13 +416,13 @@ To compare across scorers, each system is measured by how often it beat WPC on t
 
 <h2>What to keep in mind</h2>
 <ul class="caveats">
-  <li>Truth is WPC’s UFVS (Stage IV > FFG, Stage IV > 5-yr ARI, flood LSRs, USGS), rasterized on a 0.5° grid. Our scorer matches WPC’s published category coverage to about ±0.01–0.02.</li>
-  <li>About 7% of days are missing from the UFVS archive, and they skew toward big events. Scored with our own labels instead, the ML’s margin on those days is larger.</li>
-  <li>CSU-MLP and WPC columns from the verification site use WPC’s scorer; ML numbers use ours. WPC’s Day 2–3 images score its 21Z issuance, 12 hours fresher than the 00Z GEFS behind CSU and the ML.</li>
+  <li>Truth is WPC’s UFVS (Stage IV &gt; FFG, Stage IV &gt; 5-yr ARI, flood LSRs, USGS) on a 0.5° grid, with Stage IV observations removed where MRMS shows the day’s precipitation fell mostly as snow, sleet or freezing rain (1.5% of observed cells). Our scorer reproduces WPC’s own bulk Marginal and Slight coverage to within ~0.3 points under both of WPC’s observation definitions; scored against Stage IV &gt; FFG only, the ranking is the same.</li>
+  <li>59 of the 63 days missing from WPC’s Day 1 UFVS files were recovered from the identical copies WPC publishes for Days 2–5 (checked byte-for-byte against Day 1 files on 30 other days, plus a Stage IV sanity check). Four days remain missing.</li>
+  <li>The CSU-MLP comparison uses the scores printed on WPC’s verification images, and those images may score CSU and the ERO against different observation sets. Treat that section as indicative only; a proper comparison needs CSU’s probability grids. WPC’s Day 2–3 images also score its 21Z issuance, 12 hours fresher than the 00Z GEFS behind CSU and the ML.</li>
   <li>Moderate and High areas are rare; their numbers rest on few days.</li>
   <li>The ML follows GEFS. On tropical landfalls where GEFS is weak or misplaced (e.g. Isaias, Oct 2026: about 40 kt weaker and 100 n mi west of NHC), it inherits that error. NHC-track inputs are planned.</li>
 </ul>
-<p class="note">Models: v1.0 blend (50/50 of a 31-member GEFS model and a reforecast + Stage IV model). 2025 = forward test (trained through May 2024); 2026 = sealed holdout, Jan 1 – Oct 4.</p>
+<p class="note">Models: v1.0 blend (50/50 of a 31-member GEFS model and a reforecast + Stage IV model). 2025 = forward test (trained through May 2024); 2026 = holdout, Jan 1 – Oct 4 (scored once for v1.0; numbers here use the corrected truth).</p>
 </main>
 <script>
 for (const grp of ["rel", "mon", "reg"]) {{
