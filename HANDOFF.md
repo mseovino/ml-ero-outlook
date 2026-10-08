@@ -6,6 +6,8 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 - Never delete anything without the user's explicit OK (rename/move aside instead); don't fill the disk (stop below
   ~150 GB free). Nothing goes online except code/docs pushed to the user's PRIVATE backup repo
   https://github.com/mseovino/ml-ero-outlook (approved 2026-10-08; data/models/output stay local).
+- Disk: user authorized (2026-10-08) deleting superseded, regenerable data if free space nears 100 GB (act at
+  120 GB): v3_ante tables, dataset.parquet, then tables replaced by an adopted retrain. Log each deletion here.
 - Check every long job (watchdogs in `scripts/watchdog.py`, monitors); never let a failure sit unnoticed.
 - Verification must be provably correct before any claim. Pre-register rules before experiments (VALIDATION.md §10).
 
