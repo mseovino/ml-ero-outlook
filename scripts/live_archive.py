@@ -104,6 +104,11 @@ def main():
     (tmp / "meta.json").write_text(json.dumps(meta, indent=1))
     tmp.rename(out)
     print(f"archived {out}")
+    try:  # extra maps at WPC's internal levels (5/15/25/40/55/70%), outside the archive; never blocks archiving
+        from scripts.internal_maps import draw
+        draw(f"{init:%Y%m%d}")
+    except Exception as e:
+        print(f"internal-level maps failed: {e}")
 
 
 if __name__ == "__main__":
