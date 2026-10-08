@@ -150,3 +150,12 @@ Day 3 55-70% .58->.58 (11 days), 70%+ 6 cells / 3 days .67. Days 4-5: 55%+ almos
 only at Day 1; at Days 2-5 it rests on 12-19 fit-period days and is essentially untested out of sample (e.g. the
 2026-10-09 Day 2 Panhandle core at 70-78%). Track top-bin hit rates live; any top-end shrinkage needs its own
 pre-registered rule.
+
+## v1.4 (rates / local extremity) — passes section 19, candidate only; calibration-tail problem found (2026-10-08)
+
+Fit-period Days 1-3 .0964 -> .0979 (P 100%), no lead worse; held-back Jul-Oct 2026 D1 .1228->.1262, D2 .1022->.1058,
+D3 .0738->.0765, D4 .0550->.0554, D5 .0306->.0321; TC days .0694->.0706; held-back 55%+ bin not more overconfident.
+Largest new weights (Day 2): AIGEFS mean peak 6-h amount +1.36/in; observed 72-h rain x P(peak 6-h > 1 in) +0.95.
+Applied to 00Z 2026-10-08 Day 2: 20 cells >= 70%, max 1.00 (v1.2: 1 cell, max 0.78). Cause of the 1.00: the isotonic
+map's top block (raw > ~0.96 -> 1.0, both v1.2 and v1.4) rests on a handful of fit-period cases. Not switched live.
+Next: pre-registered tail rule (merge isotonic top blocks supported by < N days), applied to v1.2 and v1.4.
