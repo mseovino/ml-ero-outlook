@@ -1,17 +1,27 @@
 """Bare-bones local viewer: every model version's Days 1-5 for each 00Z init, at WPC's internal levels.
     python -m scripts.viewer            -> output/viewer/index.html (open in a browser; local only)
 Maps are re-rendered from the saved probability grids into output/viewer/<init>/ (cached; source files untouched).
+Once a day's 12Z-12Z window is over, observations are overlaid and each version gets a Brier score vs WPC's 08Z:
+provisional (latest UFVS posting, or an MRMS stand-in before it's posted; ero/provisional.py) until the official
+final score exists in output/live/scores_v2.csv, which then replaces it.
 """
 import datetime as dt
+import hashlib
 import json
 import re
+import traceback
 
 import numpy as np
+import pandas as pd
 
-from ero import config as C, grid, plot
+from ero import config as C, grid, plot, provisional, wpc
+from ero.verify import WPC_NOMINAL
 
 OUT = C.OUTPUT / "viewer"
 LIVE, RERUN, V14P = C.OUTPUT / "live", C.OUTPUT / "v12_rerun", C.OUTPUT / "v14_preview"
+FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full", "v1.2 (live)": "bs_v12_full",
+             "v1.4c (experimental)": "bs_v14_full"}
+_OBS = {}
 
 
 def sources(s, day):
@@ -33,10 +43,72 @@ def inits():
     return sorted(names, reverse=True)
 
 
-def render(s, L):
+def obs_for(valid):
+    if valid not in _OBS:
+        try:
+            _OBS[valid] = provisional.truth(valid)
+        except Exception:
+            traceback.print_exc()
+            _OBS[valid] = None
+    return _OBS[valid]
+
+
+def wpc_for(s):
+    f = OUT / s / "wpc08z.npz"
+    if f.exists():
+        with np.load(f) as z:
+            return {int(k): z[k] for k in z.files}
+    try:
+        cats = wpc.issued_for(dt.datetime.strptime(s, "%Y%m%d").date())
+    except Exception:
+        traceback.print_exc()
+        return None
+    if cats is not None:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(f, **{str(k): v for k, v in cats.items()})
+    return cats
+
+
+def final_scores():
+    f = LIVE / "scores_v2.csv"
+    if not f.exists():
+        return {}
+    d = pd.read_csv(f)
+    return {(int(r.init), int(r.day)): r for r in d.itertuples(index=False)} if len(d) else {}
+
+
+def _num(row, col):
+    v = getattr(row, col, np.nan) if row is not None else np.nan
+    return None if pd.isna(v) else round(float(v), 5)
+
+
+def render(s, L, finals):
     init = dt.datetime.strptime(s, "%Y%m%d")
-    rows = {}
+    rows, obsrow = {}, {}
+    wcats = None
     for day in (1, 2, 3, 4, 5):
+        v = init + dt.timedelta(days=day - 1)
+        when = f"Day {day}: 12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}"
+        t = obs_for(v.date())
+        fin = finals.get((int(s), day))
+        boxes, otag, y, bs_wpc = None, "", None, None
+        if t is not None:
+            obs = t["obs"]
+            y = obs[L].astype(float)
+            boxes = (grid.LAT2D[obs & L], grid.LON2D[obs & L])
+            otag = "_o" + hashlib.md5(obs.tobytes()).hexdigest()[:6]
+            wcats = wcats if wcats is not None else wpc_for(s)
+            if wcats is not None:
+                bs_wpc = float(np.mean((WPC_NOMINAL[wcats[day][L]] - y) ** 2))
+            png = OUT / s / f"observed_day{day}{otag}.png"
+            if not png.exists():
+                png.parent.mkdir(parents=True, exist_ok=True)
+                plot.ero_map(np.zeros(L.shape, np.float32), f"Observed ({t['source']}) {when}", png, internal=True,
+                             obs_boxes=boxes, obs_label=t["source"].split(" (")[0])
+            status = "final" if fin is not None else ("provisional" if not t["final"] else "final UFVS, not yet scored")
+            obsrow[day] = dict(png=f"{s}/{png.name}", src=t["source"], status=status,
+                               rate=round(100 * float(y.mean()), 1),
+                               wpc=None if bs_wpc is None else round(bs_wpc, 5), wpc_final=_num(fin, "bs_wpc_full"))
         for label, paths, key in sources(s, day):
             src = next((p for p in paths if p.exists()), None)
             if src is None:
@@ -46,41 +118,70 @@ def render(s, L):
                     continue
                 prob = z[key]
             tag = re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
-            png = OUT / s / f"{tag}_day{day}.png"
+            png = OUT / s / f"{tag}_day{day}{otag}.png"
             if not png.exists() or png.stat().st_mtime < src.stat().st_mtime:
                 png.parent.mkdir(parents=True, exist_ok=True)
-                v = init + dt.timedelta(days=day - 1)
                 note = "" if src.parent.parent == LIVE else " [re-run]"
-                plot.ero_map(np.where(L, prob, 0), f"{label}{note} Day {day}: 12Z {v:%a %b %d} - 12Z "
-                             f"{v + dt.timedelta(days=1):%a %b %d}", png, internal=True)
-            rows.setdefault(label, {})[day] = dict(png=f"{s}/{png.name}",
-                                                  max=round(float(prob[L].max()) * 100))
-    return rows
+                plot.ero_map(np.where(L, prob, 0), f"{label}{note} {when}", png, internal=True, obs_boxes=boxes,
+                             obs_label="observed")
+            cell = dict(png=f"{s}/{png.name}", max=round(float(prob[L].max()) * 100))
+            if y is not None:
+                cell["bs"] = round(float(np.mean((np.where(L, prob, 0)[L] - y) ** 2)), 5)
+                cell["wpc"] = None if bs_wpc is None else round(bs_wpc, 5)
+            col = FINAL_COL.get(label)
+            if col:
+                cell["bs_final"] = _num(fin, col)
+            rows.setdefault(label, {})[day] = cell
+    return dict(rows=rows, obs=obsrow)
 
 
-PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>ML ERO viewer</title>
+PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><title>ML ERO viewer</title>
 <style>
 body{font:14px system-ui,sans-serif;margin:16px;background:#fff;color:#222}
 table{border-collapse:collapse}td,th{padding:4px;vertical-align:top;text-align:center}
 th.v{text-align:left;white-space:nowrap}img{width:300px;cursor:zoom-in;border:1px solid #ddd}
 #big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center}
-#big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#666;font-size:12px}
+#big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#666;font-size:12px;max-width:300px;margin:auto}
 </style></head><body>
 <b>ML ERO viewer</b> &nbsp; init (00Z): <select id="sel"></select>
 <span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; v1.2 is the first guess; others experimental &middot;
 built BUILT</span>
+<div class="m" style="max-width:none;margin:6px 0">Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
+Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
+UFVS (valid + 5 days) and replace them. Brier over all CONUS land cells; WPC at nominal category probabilities.</div>
 <div id="grid"></div><div id="big" onclick="this.style.display='none'"><img id="bigimg"></div>
 <script>
 const D = DATA;
 const V = VERS;
 const sel = document.getElementById('sel');
 Object.keys(D).sort().reverse().forEach(s => sel.add(new Option(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6), s)));
+function vs(b, w, tag){
+  if (w == null) return tag+' Brier '+b.toFixed(4);
+  const k = w > 0 ? Math.round(100*(1-b/w)) : 0;
+  const col = k > 0 ? '#1a7f37' : (k < 0 ? '#b42318' : '#666');
+  return tag+' Brier '+b.toFixed(4)+' &middot; <b style="color:'+col+'">'+(k>=0 ? k+'% better' : (-k)+'% worse')+'</b> than WPC';
+}
+function sc(c, o){
+  if (c.bs_final != null) return vs(c.bs_final, o ? o.wpc_final : null, 'final');
+  if (c.bs != null) return vs(c.bs, c.wpc, 'prov.');
+  return '';
+}
 function show(s){
+  const R = D[s].rows, O = D[s].obs;
   let h = '<table><tr><th></th>' + [1,2,3,4,5].map(d => '<th>Day '+d+'</th>').join('') + '</tr>';
-  for (const v of V) { const days = D[s][v]; if (!days) continue;
+  if (Object.keys(O).length) {
+    h += '<tr><th class="v">Observed</th>';
+    for (const d of [1,2,3,4,5]) { const o = O[d];
+      h += o ? '<td><img src="'+o.png+'" onclick="big(this.src)"><div class="m"><b>'+o.status+'</b> &middot; '+o.src+
+               '<br>'+o.rate+'% of land cells &middot; WPC 08Z Brier '+(o.wpc_final ?? o.wpc ?? '-')+'</div></td>'
+             : '<td class="m">window not over</td>'; }
+    h += '</tr>';
+  }
+  for (const v of V) { const days = R[v]; if (!days) continue;
     h += '<tr><th class="v">'+v+'</th>';
     for (const d of [1,2,3,4,5]) { const c = days[d];
-      h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">max '+c.max+'%</div></td>' : '<td class="m">—</td>'; }
+      h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">max '+c.max+'%<br>'+sc(c, O[d])+'</div></td>'
+             : '<td class="m">-</td>'; }
     h += '</tr>';
   }
   document.getElementById('grid').innerHTML = h + '</table>';
@@ -92,14 +193,17 @@ sel.onchange = () => show(sel.value); if (sel.options.length) show(sel.value);
 
 def main(n=7):
     L = grid.land_mask()
+    finals = final_scores()
     data = {}
     for s in inits()[:n]:
-        rows = render(s, L)
-        if rows:
-            data[s] = rows
+        r = render(s, L, finals)
+        if r["rows"]:
+            data[s] = r
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ")
-    (OUT / "index.html").write_text(PAGE.replace("DATA", json.dumps(data)).replace("VERS", json.dumps([v for v, _, _ in sources("", 1)])).replace("BUILT", stamp), encoding="utf-8")
+    vers = json.dumps([v for v, _, _ in sources("", 1)])
+    (OUT / "index.html").write_text(PAGE.replace("DATA", json.dumps(data)).replace("VERS", vers).replace("BUILT", stamp),
+                                    encoding="utf-8")
     print(f"viewer: {len(data)} inits -> {OUT / 'index.html'}")
     return data
 

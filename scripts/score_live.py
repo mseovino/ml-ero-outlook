@@ -106,3 +106,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    try:  # refresh the local viewer so final scores replace provisional ones; never affects scoring
+        from scripts.viewer import main as build_viewer
+        build_viewer()
+    except Exception as e:
+        print(f"viewer failed: {e}")
