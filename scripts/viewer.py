@@ -199,7 +199,8 @@ def render(s, L, finals):
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><title>ML ERO viewer</title>
 <style>
 body{font:14px system-ui,sans-serif;margin:16px;background:#fff;color:#222}
-table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{padding:4px;vertical-align:top;text-align:center}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+table.rel td{font-size:13px;border-top:1px solid #eee}td,th{padding:4px;vertical-align:top;text-align:center}
 th.v{text-align:left;white-space:normal;width:130px;font-size:13px;overflow-wrap:anywhere}
 img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
 #big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center}
@@ -212,7 +213,7 @@ built BUILT</span>
 <div class="m" style="max-width:none;margin:6px 0">Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
 UFVS (valid + 5 days) and replace them. Brier over all CONUS land cells; WPC at nominal category probabilities.</div>
-<div id="grid"></div><div id="big" onclick="this.style.display='none'"><img id="bigimg"></div>
+<div id="grid"></div>RELTABLE<div id="big" onclick="this.style.display='none'"><img id="bigimg"></div>
 <script>
 const D = DATA;
 const V = VERS;
@@ -258,6 +259,66 @@ exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? 
 </script></body></html>"""
 
 
+REL_BINS = [(0.25, 0.40), (0.40, 0.55), (0.55, 0.70), (0.70, 1.01)]
+REL_VERS = ["v1.2 (live)", "v1.1", "v1.0 (Days 4-5: d15 model)", "v1.4c (experimental)"]
+
+
+def live_reliability(L):
+    """Running reliability of live runs only (no re-runs): forecast bins vs observed frequency, by region.
+    Truth = final UFVS where available, else the latest provisional posting / MRMS stand-in."""
+    grp = group_of(grid.LAT2D, grid.LON2D)
+    reg = np.where(grp == "WEST", "West", np.where(grp == "SE", "Southeast", "Rest"))
+    acc = {}
+    n_final = n_prov = 0
+    for s in inits():
+        init = dt.datetime.strptime(s, "%Y%m%d")
+        for day in (1, 2, 3, 4, 5):
+            v = (init + dt.timedelta(days=day - 1)).date()
+            t = obs_for(v)
+            if t is None:
+                continue
+            counted = False
+            for label, paths, key in sources(s, day):
+                if label not in REL_VERS or not paths[0].exists() or paths[0].parent.parent != LIVE:
+                    continue
+                with np.load(paths[0]) as z:
+                    if key not in z.files:
+                        continue
+                    p = z[key]
+                counted = True
+                for r in ("West", "Southeast", "Rest", "All"):
+                    R = L if r == "All" else L & (reg == r)
+                    for b, (lo, hi) in enumerate(REL_BINS):
+                        k = R & (p >= lo) & (p < hi)
+                        if k.any():
+                            a = acc.setdefault((label, r, b), [0, 0.0, 0, set()])
+                            a[0] += int(k.sum()); a[1] += float(p[k].sum()); a[2] += int(t["obs"][k].sum())
+                            a[3].add((s, day))
+            if counted:
+                n_final += t["final"]
+                n_prov += not t["final"]
+    head = "".join(f"<th>{int(lo*100)}-{int(min(hi,1)*100)}%</th>" for lo, hi in REL_BINS)
+    rows = []
+    for label in REL_VERS:
+        for r in ("All", "West", "Southeast", "Rest"):
+            cells = []
+            for b in range(len(REL_BINS)):
+                a = acc.get((label, r, b))
+                if not a:
+                    cells.append("<td class='m'>-</td>")
+                    continue
+                fc, ob = 100 * a[1] / a[0], 100 * a[2] / a[0]
+                col = "#b42318" if ob < fc - 10 else ("#1a7f37" if abs(ob - fc) <= 10 else "#1f4fbf")
+                cells.append(f"<td>fc {fc:.0f}% &middot; <b style='color:{col}'>obs {ob:.0f}%</b>"
+                             f"<div class='m'>{a[0]} cells, {len(a[3])} run-days</div></td>")
+            rows.append(f"<tr><th class='v'>{label.split(' (')[0]} &middot; {r}</th>{''.join(cells)}</tr>")
+    return (f"<h3 style='margin:18px 0 4px'>Live reliability (live runs only, all leads)</h3><div class='m' "
+            f"style='margin:0 0 6px'>Run-days scored: {n_final} on final UFVS, {n_prov} on provisional truth (latest "
+            f"UFVS posting or MRMS stand-in; no frozen mask). Red = verified more than 10 points below forecast "
+            f"(too hot), blue = more than 10 above (too cool), green = within 10. Few cells = noise.</div>"
+            f"<table class='rel'><tr><th class='v'></th>{head}</tr>{''.join(rows)}</table>")
+
+
 def main(n=7):
     L = grid.land_mask()
     finals = final_scores()
@@ -268,11 +329,16 @@ def main(n=7):
             data[s] = r
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ")
+    try:
+        rel = live_reliability(L)
+    except Exception:
+        traceback.print_exc()
+        rel = "<p class='m'>live reliability table failed to build (see log)</p>"
     names = [v for v, _, _ in sources("", 1)]
     names.insert(names.index("v1.2 (live)") + 1, AM_LABEL)
     names.insert(names.index(AM_LABEL) + 1, HY_LABEL)
     vers = json.dumps(names)
-    (OUT / "index.html").write_text(PAGE.replace("DATA", json.dumps(data)).replace("VERS", vers).replace("BUILT", stamp),
+    (OUT / "index.html").write_text(PAGE.replace("RELTABLE", rel).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("BUILT", stamp),
                                     encoding="utf-8")
     print(f"viewer: {len(data)} inits -> {OUT / 'index.html'}")
     return data
