@@ -24,13 +24,17 @@ FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full",
              "v1.4c (experimental)": "bs_v14_full"}
 _OBS = {}
 AM_LABEL = "v1.2 area-matched categories (experimental view)"
-HY_LABEL = "v1.2 hybrid: area-matched MRGL/SLGT, official MDT 40% / HIGH 70% (experimental view)"
+HY_LABEL = "v1.2 hybrid: area-matched MRGL/SLGT, then 25/40/55/70% as is (experimental view)"
+AUX = C.MODELS / "viewer_aux_v12.json"
+AM_NAMES = ["MRGL", "SLGT", "MDT", "HIGH"]
+HY_NAMES = ["MRGL", "SLGT", "25%", "MDT 40%", "55%", "HIGH 70%"]
 
 
 def cutoffs(day, hybrid=False):
+    """Area-matched cut-offs; hybrid = area-matched MRGL/SLGT, then the internal levels at face value (the ML
+    probability has the same meaning as WPC's percent levels)."""
     th = json.loads(AUX.read_text())["thresholds"][str(day)]
-    return th[:2] + [0.40, 0.70] if hybrid else th
-AUX = C.MODELS / "viewer_aux_v12.json"
+    return [th[0], min(th[1], 0.249), 0.25, 0.40, 0.55, 0.70] if hybrid else th
 
 
 def area_matched_map(prob, day, title, path, L, boxes=None, hybrid=False):
@@ -52,18 +56,18 @@ def area_matched_map(prob, day, title, path, L, boxes=None, hybrid=False):
     proj = ccrs.LambertConformal(central_longitude=-96, standard_parallels=(33, 45))
     fig = plt.figure(figsize=(9.5, 6.4))
     ax = fig.add_subplot(1, 1, 1, projection=proj)
-    plot._base(ax, f"{'v1.2 hybrid: area-matched MRGL/SLGT, MDT 40% / HIGH 70%' if hybrid else AM_LABEL}\n{title}")
-    plot._draw_categories(ax, cat, [0.5, 1.5, 2.5, 3.5, 4.5])
+    plot._base(ax, f"{'v1.2 hybrid: area-matched MRGL/SLGT, then 25/40/55/70% as is' if hybrid else AM_LABEL}\n{title}")
+    levels = [k + 0.5 for k in range(len(th) + 1)]
+    plot._draw_categories(ax, cat, levels, plot.INTERNAL_COLORS if hybrid else plot.COLORS)
     if low.any():
         lons, lats, f = plot._upsample(low.astype(float))
         ax.contourf(lons, lats, f, levels=[0.5, 1.5], colors="none", hatches=["////"], transform=plot.PC)
     if boxes is not None and len(boxes[0]):
         ax.scatter(boxes[1], boxes[0], s=2, marker="s", c="#333333", alpha=0.7, transform=plot.PC, zorder=4, linewidths=0)
-    cuts = ["MRGL", "SLGT", "MDT", "HIGH"]
     handles = [Patch(color=c, label=f"{n} (ML >= {t * 100:.0f}%)" if t <= 1 else f"{n} (not reachable)")
-               for c, n, t in zip(plot.COLORS, cuts, th)]
+               for c, n, t in zip(plot.INTERNAL_COLORS if hybrid else plot.COLORS, HY_NAMES if hybrid else AM_NAMES, th)]
     handles.append(Patch(facecolor="white", edgecolor="k", hatch="////", label="low support"))
-    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False, fontsize=8)
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles), frameon=False, fontsize=7)
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(path, dpi=130, bbox_inches="tight")
     plt.close(fig)
@@ -187,7 +191,7 @@ def render(s, L, finals):
                                          hybrid=hybrid)
                     th = cutoffs(day, hybrid)
                     top = sum(float(prob[L].max()) >= t for t in th)
-                    rows.setdefault(lab, {})[day] = dict(png=f"{s}/{png.name}", cat=["none", "MRGL", "SLGT", "MDT", "HIGH"][top],
+                    rows.setdefault(lab, {})[day] = dict(png=f"{s}/{png.name}", cat=(["none"] + (HY_NAMES if hybrid else AM_NAMES))[top],
                                                          cuts=[round(t * 100) for t in th])
     return dict(rows=rows, obs=obsrow)
 
