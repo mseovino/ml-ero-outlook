@@ -358,3 +358,21 @@ Live scoring therefore scores a valid day only once it is >= 5 days old, re-down
 earlier (old copy kept as *.prelim.geojson). The one row scored on provisional files (init 2026-10-07 Day 1) was
 removed and will be re-scored; backup in output/live/scores_v2.before_final_rule.csv. Backtests are unaffected
 (their files were downloaded long after they were final).
+
+## 22. Regional calibration for v1.2 (CSU-MLP regions) — rules written 2026-10-09, before fitting
+
+Motivation: one CONUS-wide isotonic map; West/East behave differently (sections in EXPERIMENTS.md, 2026-10-09).
+Regions (CSU-MLP figure): PCST lon < -117; ROCK/SW -117..-104 split at 38N; NGP/SGP -104..-95 split at 40N;
+MDWST -95..-80.5 north of 36.5N; NE east of -80.5 north of 36.5N; SE east of -95 south of 36.5N. Groups for
+calibration: WEST = PCST+ROCK+SW, PLAINS = NGP+SGP, MDWST, NE, SE. (`grid.region_of`, used for MRMS thresholds and
+the base model's region feature, is a rougher approximation and is left unchanged.)
+**Method (v1.2R):** v1.2 logistic unchanged. Per lead and group: isotonic map on the fit-period (Jul 2025 - Jun 2026)
+leave-one-month-out predictions of that group, with the section-20 tail rule (top block >= 30 distinct days); a group
+with < 40 distinct days having a positive label at that lead uses the CONUS map. Truth: masked full UFVS (unchanged).
+**Adopt (vs live v1.2) only if, on held-back Jul-Oct 2026:** (1) fair categorical BSS not worse than v1.2 by > 0.001
+at any lead and mean over Days 1-5 >= v1.2's; (2) in every group with >= 20 cells forecast >= 40%, |fc - obs| of the
+40%+ bin not larger than v1.2's; (3) the two goals, reported per lead and required not to get worse together:
+"early high end" = cells ML >= 40% that verified where WPC 08Z <= SLGT, and "high-end false alarms" = cells
+ML >= 40% that did not verify where WPC 08Z <= SLGT — v1.2R fails if early-high-end hits drop by > 10% while false
+alarms do not drop by more. Reported only: West / East 55%+ counts; the 2026-10-09 case.
+If adopted: candidate `models/stack_v12r.json`; live switch only with the user's OK.
