@@ -206,6 +206,7 @@ img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
 #big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#666;font-size:12px;margin:auto}
 </style></head><body>
 <b>ML ERO viewer</b> &nbsp; init (00Z): <select id="sel"></select>
+&nbsp; <label><input type="checkbox" id="exp"> show v1.4c and 12Z informal</label>
 <span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; v1.2 is the first guess; others experimental &middot;
 built BUILT</span>
 <div class="m" style="max-width:none;margin:6px 0">Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
@@ -215,6 +216,9 @@ UFVS (valid + 5 days) and replace them. Brier over all CONUS land cells; WPC at 
 <script>
 const D = DATA;
 const V = VERS;
+const HIDDEN = ["v1.4c (experimental)", "v1.2 12Z (informal)"];
+const exp = document.getElementById('exp');
+try { exp.checked = localStorage.getItem('ero_show_exp') === '1'; } catch (e) {}
 const sel = document.getElementById('sel');
 Object.keys(D).sort().reverse().forEach(s => sel.add(new Option(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6), s)));
 function vs(b, w, tag){
@@ -239,7 +243,7 @@ function show(s){
              : '<td class="m">window not over</td>'; }
     h += '</tr>';
   }
-  for (const v of V) { const days = R[v]; if (!days) continue;
+  for (const v of V) { const days = R[v]; if (!days || (!exp.checked && HIDDEN.includes(v))) continue;
     h += '<tr><th class="v">'+v+'</th>';
     for (const d of [1,2,3,4,5]) { const c = days[d];
       h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, re-drawn; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
@@ -250,6 +254,7 @@ function show(s){
 }
 function big(src){ document.getElementById('bigimg').src = src; document.getElementById('big').style.display = 'flex'; }
 sel.onchange = () => show(sel.value); if (sel.options.length) show(sel.value);
+exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? '1' : '0'); } catch (e) {} show(sel.value); };
 </script></body></html>"""
 
 
