@@ -232,3 +232,16 @@ What the regional split shows about v1.2 (held-back, 40%+ bin, fc vs obs):
   WEST under-confident D1 .52 vs .65 (15 d), D2 .45 vs .54 (8 d), about right D3 .46 vs .47 (4 d)
 => The skill gain comes mostly from cutting SE/NE false alarms; full per-region isotonic maps are too flat on
 one year of data. Next candidate (needs its own rules): one logit shift per region group and lead (keeps sharpness).
+
+## v1.2S regional logit shift (section 23) — does NOT pass; v1.2 stays (2026-10-09)
+
+Shifts (logit, shrunk): WEST +0.24..+0.29 (warmer), SE -0.25..-0.31, NE -0.14..-0.25, PLAINS -0.04..-0.09,
+MDWST +0.07..+0.09; nearly the same at every lead. Held-back BSS better at every lead (mean .0770 -> .0831, same mean
+as v1.2R by coincidence; per-lead values differ). Fails 40%+ reliability in several groups (mostly by .01-.04) and the
+early-high-end rule at Day 4 (hits 59 -> 31, false alarms 68 -> 37).
+Key: the held-back SE 40%+ bin stays badly overconfident (D1 .49 vs .19, D2 .45 vs .15) because the fit-period SE
+shift is mild — the SE problem is a summer (Jul-Oct) one and the fit period has one summer. The West is shifted
+WARMER by its own data.
+Note on method: two variants have now been tried on the same held-back months; further variants on them would make
+that period a tuning set rather than a test. Further regional/seasonal calibration waits for new data (live season
+or a fresh held-back period), with rules written first.
