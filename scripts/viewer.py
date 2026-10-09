@@ -16,12 +16,52 @@ import pandas as pd
 
 from ero import config as C, grid, plot, provisional, wpc
 from ero.verify import WPC_NOMINAL
+from scripts.fit_v12r import group_of
 
 OUT = C.OUTPUT / "viewer"
 LIVE, RERUN, V14P = C.OUTPUT / "live", C.OUTPUT / "v12_rerun", C.OUTPUT / "v14_preview"
 FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full", "v1.2 (live)": "bs_v12_full",
              "v1.4c (experimental)": "bs_v14_full"}
 _OBS = {}
+AM_LABEL = "v1.2 area-matched categories (experimental view)"
+AUX = C.MODELS / "viewer_aux_v12.json"
+
+
+def area_matched_map(prob, day, title, path, L, boxes=None):
+    """Categories at cut-offs that match WPC's historical category areas; hatching = low-support cells (>= 40% with
+    < min_days fit-period days in that region group and bin). Probabilities themselves are unchanged."""
+    import cartopy.crs as ccrs
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+    aux = json.loads(AUX.read_text())
+    th = aux["thresholds"][str(day)]
+    cat = np.zeros(prob.shape)
+    for t in th:
+        cat += (prob >= t) & L
+    grp = group_of(grid.LAT2D, grid.LON2D)
+    low = np.zeros(prob.shape, bool)
+    for b, (lo, hi) in enumerate(aux["bins"]):
+        for g, counts in aux["support"][str(day)].items():
+            low |= L & (grp == g) & (prob >= lo) & (prob < hi) & (counts[b] < aux["min_days"])
+    proj = ccrs.LambertConformal(central_longitude=-96, standard_parallels=(33, 45))
+    fig = plt.figure(figsize=(9.5, 6.4))
+    ax = fig.add_subplot(1, 1, 1, projection=proj)
+    plot._base(ax, f"{AM_LABEL}\n{title}")
+    plot._draw_categories(ax, cat, [0.5, 1.5, 2.5, 3.5, 4.5])
+    if low.any():
+        lons, lats, f = plot._upsample(low.astype(float))
+        ax.contourf(lons, lats, f, levels=[0.5, 1.5], colors="none", hatches=["////"], transform=plot.PC)
+    if boxes is not None and len(boxes[0]):
+        ax.scatter(boxes[1], boxes[0], s=2, marker="s", c="#333333", alpha=0.7, transform=plot.PC, zorder=4, linewidths=0)
+    cuts = ["MRGL", "SLGT", "MDT", "HIGH"]
+    handles = [Patch(color=c, label=f"{n} (ML >= {t * 100:.0f}%)" if t <= 1 else f"{n} (not reachable)")
+               for c, n, t in zip(plot.COLORS, cuts, th)]
+    handles.append(Patch(facecolor="white", edgecolor="k", hatch="////", label="low support"))
+    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False, fontsize=8)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(path, dpi=130, bbox_inches="tight")
+    plt.close(fig)
+    return int(cat.max()), int(low.sum())
 
 
 def sources(s, day):
@@ -132,6 +172,16 @@ def render(s, L, finals):
             if col:
                 cell["bs_final"] = _num(fin, col)
             rows.setdefault(label, {})[day] = cell
+            if label == "v1.2 (live)" and AUX.exists():
+                png = OUT / s / f"v12_area_matched_day{day}{otag}.png"
+                if not png.exists() or png.stat().st_mtime < max(src.stat().st_mtime, AUX.stat().st_mtime):
+                    note = "" if src.parent.parent == LIVE else " [re-run]"
+                    area_matched_map(np.where(L, prob, 0), day, f"{note.strip()} {when}".strip(), png, L, boxes)
+                th = json.loads(AUX.read_text())["thresholds"][str(day)]
+                top = sum(float(prob[L].max()) >= t for t in th)
+                rows.setdefault(AM_LABEL, {})[day] = dict(png=f"{s}/{png.name}",
+                                                          cat=["none", "MRGL", "SLGT", "MDT", "HIGH"][top],
+                                                          cuts=[round(t * 100) for t in th])
     return dict(rows=rows, obs=obsrow)
 
 
@@ -180,7 +230,7 @@ function show(s){
   for (const v of V) { const days = R[v]; if (!days) continue;
     h += '<tr><th class="v">'+v+'</th>';
     for (const d of [1,2,3,4,5]) { const c = days[d];
-      h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">max '+c.max+'%<br>'+sc(c, O[d])+'</div></td>'
+      h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, WPC-sized categories; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
              : '<td class="m">-</td>'; }
     h += '</tr>';
   }
@@ -201,7 +251,9 @@ def main(n=7):
             data[s] = r
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ")
-    vers = json.dumps([v for v, _, _ in sources("", 1)])
+    names = [v for v, _, _ in sources("", 1)]
+    names.insert(names.index("v1.2 (live)") + 1, AM_LABEL)
+    vers = json.dumps(names)
     (OUT / "index.html").write_text(PAGE.replace("DATA", json.dumps(data)).replace("VERS", vers).replace("BUILT", stamp),
                                     encoding="utf-8")
     print(f"viewer: {len(data)} inits -> {OUT / 'index.html'}")
