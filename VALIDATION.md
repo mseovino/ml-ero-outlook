@@ -349,3 +349,12 @@ D3 .011->.076), so the live v1.2 stays uncapped (`stack_v12.json` unchanged). v1
 `models/stack_v14c.json` (sha256 2016bf0a17c2819d7e03ad6b4242754dec9d12ad907211b032763af13c7991e7), tops
 0.80/0.76/0.76/0.64/0.54 for Days 1-5. v1.4c is archived nightly next to v1.2 as an experimental product
 (`models/ENABLE_V14`) and scored, but v1.2 remains the live first guess.
+
+## 21. Live scoring waits for final UFVS — 2026-10-09
+
+WPC's daybyday UFVS GeoJSONs first appear ~21Z the day after the 12Z-12Z window ends and are regenerated daily
+through about valid + 4 days (Last-Modified headers on Sep 15 - Oct 7 2026 files: always valid + 4 days, 20:45-21:55Z).
+Live scoring therefore scores a valid day only once it is >= 5 days old, re-downloading any cached file fetched
+earlier (old copy kept as *.prelim.geojson). The one row scored on provisional files (init 2026-10-07 Day 1) was
+removed and will be re-scored; backup in output/live/scores_v2.before_final_rule.csv. Backtests are unaffected
+(their files were downloaded long after they were final).

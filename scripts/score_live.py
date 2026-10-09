@@ -18,10 +18,23 @@ from scripts.frozen_mask import FROZEN_SHARE, cell_frozen
 
 LIVE = C.OUTPUT / "live"
 SCORES = LIVE / "scores_v2.csv"
+# WPC posts a day's UFVS files ~21Z the day after the 12Z-12Z window ends and regenerates them daily (late LSRs, USGS)
+# through about valid + 4 days ~21Z (Last-Modified headers, Sep-Oct 2026). Score only the settled version.
+FINAL_DAYS = 5
+
+
+def refresh_ufvs(valid):
+    """Re-download any cached UFVS file fetched before it was final (old copy kept as *.prelim.geojson)."""
+    final_after = dt.datetime.combine(valid + dt.timedelta(days=FINAL_DAYS), dt.time(0))
+    for layer in ufvs.LAYERS:
+        f = ufvs.RAW_DIR / f"{layer}_{valid:%Y%m%d}.geojson"
+        if f.exists() and dt.datetime.utcfromtimestamp(f.stat().st_mtime) < final_after:
+            f.replace(f.with_name(f.stem + ".prelim.geojson"))
 
 
 def truths(valid):
     """(full_masked, ffg_masked) bool grids, or None if UFVS isn't posted yet."""
+    refresh_ufvs(valid)
     ufvs.download(valid, valid)
     st4 = ufvs._rasterize_day(valid, ["ST4gFFG", "ST4gARI"])
     if st4 is None:
@@ -51,8 +64,8 @@ def main():
             if (int(d.name), day) in done or not (d / f"day{day}.npz").exists():
                 continue
             valid = init + dt.timedelta(days=day - 1)
-            if valid >= dt.date.today() - dt.timedelta(days=1):
-                continue  # verifying period not complete / UFVS not posted yet
+            if valid > dt.datetime.utcnow().date() - dt.timedelta(days=FINAL_DAYS):
+                continue  # UFVS not posted yet or still being revised
             t = truths(valid)
             if t is None:
                 continue
