@@ -199,10 +199,11 @@ def render(s, L, finals):
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><title>ML ERO viewer</title>
 <style>
 body{font:14px system-ui,sans-serif;margin:16px;background:#fff;color:#222}
-table{border-collapse:collapse}td,th{padding:4px;vertical-align:top;text-align:center}
-th.v{text-align:left;white-space:nowrap}img{width:300px;cursor:zoom-in;border:1px solid #ddd}
+table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{padding:4px;vertical-align:top;text-align:center}
+th.v{text-align:left;white-space:normal;width:130px;font-size:13px;overflow-wrap:anywhere}
+img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
 #big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center}
-#big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#666;font-size:12px;max-width:300px;margin:auto}
+#big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#666;font-size:12px;margin:auto}
 </style></head><body>
 <b>ML ERO viewer</b> &nbsp; init (00Z): <select id="sel"></select>
 <span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; v1.2 is the first guess; others experimental &middot;
@@ -229,7 +230,7 @@ function sc(c, o){
 }
 function show(s){
   const R = D[s].rows, O = D[s].obs;
-  let h = '<table><tr><th></th>' + [1,2,3,4,5].map(d => '<th>Day '+d+'</th>').join('') + '</tr>';
+  let h = '<table><tr><th class="v"></th>' + [1,2,3,4,5].map(d => '<th>Day '+d+'</th>').join('') + '</tr>';
   if (Object.keys(O).length) {
     h += '<tr><th class="v">Observed</th>';
     for (const d of [1,2,3,4,5]) { const o = O[d];
