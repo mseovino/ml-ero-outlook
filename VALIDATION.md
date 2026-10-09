@@ -376,3 +376,5 @@ at any lead and mean over Days 1-5 >= v1.2's; (2) in every group with >= 20 cell
 ML >= 40% that did not verify where WPC 08Z <= SLGT — v1.2R fails if early-high-end hits drop by > 10% while false
 alarms do not drop by more. Reported only: West / East 55%+ counts; the 2026-10-09 case.
 If adopted: candidate `models/stack_v12r.json`; live switch only with the user's OK.
+Clarification (2026-10-09, before fitting): "v1.2" in the held-back comparison means v1.2 refit on the fit period
+only (as in section 17); the live stack_v12.json was refit on all months and is not out of sample on Jul-Oct 2026.

@@ -217,3 +217,18 @@ Reports depend on population/gauge density, so the comparable number is reports/
 => TC cores: the high coverage is real impacts, not a truth artifact. Summer desert West: the truth is mostly
 rainfall-layer exceedance (or under-reported). Cool-season West: backed by reports. The Oct 11-12 Great Basin case
 falls in the sparse-report regime.
+Correction (2026-10-09): scripts/west_reliability.py and part 2 of scripts/reports_check.py used the live
+stack_v12.json, whose logistic was refit on all months incl. the held-back ones (calibration map was out of sample,
+the coefficients were not). Redone out of sample in scripts/fit_v12r.py.
+
+## v1.2R regional calibration (section 22) — does NOT pass; v1.2 stays (2026-10-09)
+
+Out of sample (both refit on the fit period). Held-back BSS better at every lead (D1 .1228->.1292, D2 .1020->.1076,
+D3 .0740->.0810, D4 .0551->.0603, D5 .0308->.0372; mean .0770->.0831), but fails: 40%+ reliability worse in MDWST
+D1 and PLAINS D3, and the early-high-end rule at Day 4 (hits 59 -> 0; regional maps flatten NE/SE/MDWST below 40%).
+What the regional split shows about v1.2 (held-back, 40%+ bin, fc vs obs):
+  SE overconfident: D1 .52 vs .22 (11 d), D2 .47 vs .24 (8 d), D3 .49 vs .05 (5 d)   <- matches the Florida misses
+  NE D1 overconfident .53 vs .44; PLAINS under-confident D1 .53 vs .63, D2 .48 vs .60
+  WEST under-confident D1 .52 vs .65 (15 d), D2 .45 vs .54 (8 d), about right D3 .46 vs .47 (4 d)
+=> The skill gain comes mostly from cutting SE/NE false alarms; full per-region isotonic maps are too flat on
+one year of data. Next candidate (needs its own rules): one logit shift per region group and lead (keeps sharpness).
