@@ -205,3 +205,15 @@ D1 MRGL .23 vs .12, SLGT .37 vs .28; D3 MRGL .25 vs .12, SLGT .42 vs .18 (MDT 12
 => In cool-season West setups the truth fires far above WPC's nominal ranges: either WPC is conservative there or
 the truth is lenient there (low local ARI thresholds, ST4 in complex terrain). Same pattern as TC cores: forecaster
 judgment and the coverage metric diverge in specific regimes. Next: reports-only (LSR/USGS) truth by region/season.
+
+## Reports-only truth (LSR + USGS within 40 km) vs full truth (2026-10-09, scripts/reports_check.py, reports_tc_days.py)
+
+Reports depend on population/gauge density, so the comparable number is reports/full.
+- WPC Day 1 categories: Jun-Sep West ratio .03-.10 vs East .12-.21 (desert monsoon: rainfall layers fire, few reports);
+  Oct-May West .25-.42 vs East .14-.19 (cool-season West, mostly populated CA, well backed by reports).
+- Frozen v1.2 held-back (Jul-Oct 2026) bins: West ratio .03-.09 vs East .13-.16.
+- Big TC days 2024-26, WPC Day 1 areas pooled: SLGT .27, MDT .34, HIGH .33 — about twice the non-TC ratio (~.17).
+  Reports in WPC MDT areas .25 vs HIGH .31.
+=> TC cores: the high coverage is real impacts, not a truth artifact. Summer desert West: the truth is mostly
+rainfall-layer exceedance (or under-reported). Cool-season West: backed by reports. The Oct 11-12 Great Basin case
+falls in the sparse-report regime.
