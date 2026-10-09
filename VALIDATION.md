@@ -378,3 +378,14 @@ alarms do not drop by more. Reported only: West / East 55%+ counts; the 2026-10-
 If adopted: candidate `models/stack_v12r.json`; live switch only with the user's OK.
 Clarification (2026-10-09, before fitting): "v1.2" in the held-back comparison means v1.2 refit on the fit period
 only (as in section 17); the live stack_v12.json was refit on all months and is not out of sample on Jul-Oct 2026.
+
+## 23. Regional logit shift for v1.2 (v1.2S) — rules written 2026-10-09, before fitting
+
+Motivation: section 22 showed regional biases (SE/NE too hot, PLAINS/WEST too cool at 40%+) but per-region isotonic
+maps were too flat. **Method:** v1.2 logistic and CONUS isotonic map unchanged; then per lead and region group
+(section-22 groups) p' = sigmoid(logit(p) + b). b = maximum-likelihood shift on the fit-period leave-one-month-out
+calibrated predictions of that group, shrunk by n/(n + 30) where n = distinct fit-period days with a positive label
+in the group at that lead, and clipped to [-1, 1]. 25 numbers in total. Same split, truth and comparison as
+section 22 (v1.2 refit on the fit period only). **Adopt only if** all three section-22 checks pass (held-back BSS per
+lead and mean; 40%+ reliability per group with >= 20 cells; early-high-end hits vs false alarms where WPC <= SLGT).
+If adopted: candidate `models/stack_v12s.json`; live switch only with the user's OK.
