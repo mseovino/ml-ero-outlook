@@ -24,17 +24,23 @@ FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full",
              "v1.4c (experimental)": "bs_v14_full"}
 _OBS = {}
 AM_LABEL = "v1.2 area-matched categories (experimental view)"
+HY_LABEL = "v1.2 hybrid: area-matched MRGL/SLGT, official MDT 40% / HIGH 70% (experimental view)"
+
+
+def cutoffs(day, hybrid=False):
+    th = json.loads(AUX.read_text())["thresholds"][str(day)]
+    return th[:2] + [0.40, 0.70] if hybrid else th
 AUX = C.MODELS / "viewer_aux_v12.json"
 
 
-def area_matched_map(prob, day, title, path, L, boxes=None):
+def area_matched_map(prob, day, title, path, L, boxes=None, hybrid=False):
     """Categories at cut-offs that match WPC's historical category areas; hatching = low-support cells (>= 40% with
     < min_days fit-period days in that region group and bin). Probabilities themselves are unchanged."""
     import cartopy.crs as ccrs
     import matplotlib.pyplot as plt
     from matplotlib.patches import Patch
     aux = json.loads(AUX.read_text())
-    th = aux["thresholds"][str(day)]
+    th = cutoffs(day, hybrid)
     cat = np.zeros(prob.shape)
     for t in th:
         cat += (prob >= t) & L
@@ -46,7 +52,7 @@ def area_matched_map(prob, day, title, path, L, boxes=None):
     proj = ccrs.LambertConformal(central_longitude=-96, standard_parallels=(33, 45))
     fig = plt.figure(figsize=(9.5, 6.4))
     ax = fig.add_subplot(1, 1, 1, projection=proj)
-    plot._base(ax, f"{AM_LABEL}\n{title}")
+    plot._base(ax, f"{'v1.2 hybrid: area-matched MRGL/SLGT, MDT 40% / HIGH 70%' if hybrid else AM_LABEL}\n{title}")
     plot._draw_categories(ax, cat, [0.5, 1.5, 2.5, 3.5, 4.5])
     if low.any():
         lons, lats, f = plot._upsample(low.astype(float))
@@ -173,15 +179,16 @@ def render(s, L, finals):
                 cell["bs_final"] = _num(fin, col)
             rows.setdefault(label, {})[day] = cell
             if label == "v1.2 (live)" and AUX.exists():
-                png = OUT / s / f"v12_area_matched_day{day}{otag}.png"
-                if not png.exists() or png.stat().st_mtime < max(src.stat().st_mtime, AUX.stat().st_mtime):
-                    note = "" if src.parent.parent == LIVE else " [re-run]"
-                    area_matched_map(np.where(L, prob, 0), day, f"{note.strip()} {when}".strip(), png, L, boxes)
-                th = json.loads(AUX.read_text())["thresholds"][str(day)]
-                top = sum(float(prob[L].max()) >= t for t in th)
-                rows.setdefault(AM_LABEL, {})[day] = dict(png=f"{s}/{png.name}",
-                                                          cat=["none", "MRGL", "SLGT", "MDT", "HIGH"][top],
-                                                          cuts=[round(t * 100) for t in th])
+                for hybrid, lab, stem in ((False, AM_LABEL, "v12_area_matched"), (True, HY_LABEL, "v12_hybrid")):
+                    png = OUT / s / f"{stem}_day{day}{otag}.png"
+                    if not png.exists() or png.stat().st_mtime < max(src.stat().st_mtime, AUX.stat().st_mtime):
+                        note = "" if src.parent.parent == LIVE else " [re-run]"
+                        area_matched_map(np.where(L, prob, 0), day, f"{note.strip()} {when}".strip(), png, L, boxes,
+                                         hybrid=hybrid)
+                    th = cutoffs(day, hybrid)
+                    top = sum(float(prob[L].max()) >= t for t in th)
+                    rows.setdefault(lab, {})[day] = dict(png=f"{s}/{png.name}", cat=["none", "MRGL", "SLGT", "MDT", "HIGH"][top],
+                                                         cuts=[round(t * 100) for t in th])
     return dict(rows=rows, obs=obsrow)
 
 
@@ -230,7 +237,7 @@ function show(s){
   for (const v of V) { const days = R[v]; if (!days) continue;
     h += '<tr><th class="v">'+v+'</th>';
     for (const d of [1,2,3,4,5]) { const c = days[d];
-      h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, WPC-sized categories; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
+      h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, re-drawn; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
              : '<td class="m">-</td>'; }
     h += '</tr>';
   }
@@ -253,6 +260,7 @@ def main(n=7):
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ")
     names = [v for v, _, _ in sources("", 1)]
     names.insert(names.index("v1.2 (live)") + 1, AM_LABEL)
+    names.insert(names.index(AM_LABEL) + 1, HY_LABEL)
     vers = json.dumps(names)
     (OUT / "index.html").write_text(PAGE.replace("DATA", json.dumps(data)).replace("VERS", vers).replace("BUILT", stamp),
                                     encoding="utf-8")
