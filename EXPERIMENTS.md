@@ -179,3 +179,29 @@ Training support (Day 2, fit period): wet-soil x rate >= 2 occurred on 8 days, A
 extrapolation from cool-season events; not trustworthy for fast-moving TCs. Fix candidates (need pre-registered
 rules): long-history TC calibration via the GEFS-only base; in TC cases do not exceed v1.2 (scripts/why_v14_d2.py,
 scripts/ante_rate_support.py).
+
+## Landfalling TCs: how much verifies? (2026-10-09, scripts/tc_coverage.py, scripts/tc_wpc_check.py)
+
+TC days 2021-2026 with the centre over/near CONUS land (HURDAT2 + 2026 b-decks); truth = masked UFVS (Jun 2024+)
+or the MRMS stand-in (2021-24). WPC 08Z Day 1 areas on the 31 bigger days: SLGT verified .24 pooled (3164 cells);
+MDT .67 pooled (775 cells; 14 of 26 days >= .70; UFVS-only .78 over 11 days); HIGH .93 (186 cells, all 11 days
+>= .70). Fast movers verified high too (Idalia 8/30 17.5 kt MDT .81; Beryl 7/8 16.4 kt MDT .85; Helene 9/26 25 kt
+MDT .82, HIGH .97; Milton 15.8 kt MDT .71). Exceptions: Claudette .19, Ian 9/28 .06 (MDT ring outside HIGH),
+Ian 9/30 .26, Nicholas .46, Francine .59.
+=> By the verification metric (exceedance within 40 km), TC cores often verify at >= 70% coverage even under a WPC
+MDT. The ML's 70%+ Isaias core is therefore not implausible as a coverage probability; the MDT-vs-HIGH call carries
+impact/decision meaning the metric does not measure. Hilary 2023 (EP) shows 0 verified (MRMS stand-in weak in the SW).
+
+## West vs East high-bin reliability, held-back Jul-Oct 2026 (2026-10-09, scripts/west_reliability.py)
+
+Frozen v1.2 / v1.4c on the held-back months (West = west of 105W). v1.2 West is UNDER-confident at Days 1-3:
+D1 25-40% fc .30 obs .44 (38 d), 40-55% .45 -> .57 (21 d); D2 25-40% .31 -> .42, 40-55% .46 -> .58 (12 d);
+D3 25-40% .32 -> .40 (24 d), 40-55% .44 -> .53 (6 d). East is close to calibrated (e.g. D1 40-55% .47 -> .47).
+55%+ in the West at Days 2-5: 0-6 cells, untested. Caveat: held-back = monsoon season; Oct cool-season West
+setups barely sampled. User's view (Oct 9): v1.2 too hot out west by Day 3 (57% vs WPC 25%).
+WPC's own 08Z categories, observed frequency (masked full UFVS), Jul 2025 - Oct 2026 (scripts/west_wpc_rates.py):
+Jun-Sep West ~ East (D1 SLGT .25 vs .27, MDT .46 vs .53). Oct-May the West verifies about twice as often:
+D1 MRGL .23 vs .12, SLGT .37 vs .28; D3 MRGL .25 vs .12, SLGT .42 vs .18 (MDT 12 cells, 1.00).
+=> In cool-season West setups the truth fires far above WPC's nominal ranges: either WPC is conservative there or
+the truth is lenient there (low local ARI thresholds, ST4 in complex terrain). Same pattern as TC cores: forecaster
+judgment and the coverage metric diverge in specific regimes. Next: reports-only (LSR/USGS) truth by region/season.
