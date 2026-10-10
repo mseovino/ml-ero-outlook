@@ -30,6 +30,26 @@ AM_NAMES = ["MRGL", "SLGT", "MDT", "HIGH"]
 HY_NAMES = ["MRGL", "SLGT", "25%", "MDT 40%", "55%", "HIGH 70%"]
 
 
+MIN_CELLS = 3  # smallest MDT/55%/HIGH patch drawn (WPC 2021-2026: 10th percentile ~4 cells; Isaias High 3 cells)
+
+
+def categories(prob, day, L, hybrid=False):
+    """Category grid at the view's cut-offs; MDT-and-above patches smaller than MIN_CELLS connected land cells are
+    drawn one level lower (WPC issues Moderate/High as areas, not single points)."""
+    from scipy import ndimage as ndi
+    th = cutoffs(day, hybrid)
+    cat = np.zeros(prob.shape, int)
+    for t in th:
+        cat += (prob >= t) & L
+    mdt = 4 if hybrid else 3
+    for k in range(len(th), mdt - 1, -1):
+        lab, n = ndi.label(cat >= k, structure=np.ones((3, 3)))
+        if n:
+            small = np.isin(lab, np.flatnonzero(np.bincount(lab.ravel())[1:] < MIN_CELLS) + 1)
+            cat[small & (cat >= k)] = k - 1
+    return cat
+
+
 def cutoffs(day, hybrid=False):
     """Area-matched cut-offs; hybrid = area-matched MRGL/SLGT, then the internal levels at face value (the ML
     probability has the same meaning as WPC's percent levels)."""
@@ -45,9 +65,7 @@ def area_matched_map(prob, day, title, path, L, boxes=None, hybrid=False):
     from matplotlib.patches import Patch
     aux = json.loads(AUX.read_text())
     th = cutoffs(day, hybrid)
-    cat = np.zeros(prob.shape)
-    for t in th:
-        cat += (prob >= t) & L
+    cat = categories(prob, day, L, hybrid).astype(float)
     grp = group_of(grid.LAT2D, grid.LON2D)
     low = np.zeros(prob.shape, bool)
     for b, (lo, hi) in enumerate(aux["bins"]):
@@ -190,7 +208,7 @@ def render(s, L, finals):
                         area_matched_map(np.where(L, prob, 0), day, f"{note.strip()} {when}".strip(), png, L, boxes,
                                          hybrid=hybrid)
                     th = cutoffs(day, hybrid)
-                    top = sum(float(prob[L].max()) >= t for t in th)
+                    top = int(categories(np.where(L, prob, 0), day, L, hybrid).max())
                     rows.setdefault(lab, {})[day] = dict(png=f"{s}/{png.name}", cat=(["none"] + (HY_NAMES if hybrid else AM_NAMES))[top],
                                                          cuts=[round(t * 100) for t in th])
     return dict(rows=rows, obs=obsrow)
