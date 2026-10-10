@@ -245,3 +245,18 @@ WARMER by its own data.
 Note on method: two variants have now been tried on the same held-back months; further variants on them would make
 that period a tuning set rather than a test. Further regional/seasonal calibration waits for new data (live season
 or a fresh held-back period), with rules written first.
+
+## FFG signal diagnostic before v1.5 (2026-10-10, ero/ffg.py, scripts/ffg_signal.py)
+
+WPC 5-km FFG mosaic (00Z of the init day; complete Oct 2024 onward, 364/364 fit-year days) -> 0.5 deg medians.
+v1.2 leave-one-month-out predictions on the fit year (held-back months untouched), split by terciles within region.
+- 6-h FFG level alone: weak (a few points). Rest: low FFG verifies ~2-5 pts above, high FFG ~2 below.
+- AIGEFS mean peak 6-h / 6-h FFG: strong. Low-ratio cells are over-forecast (Rest 25-40%: fc .29 obs .15; SE 15-25%:
+  .17 vs .10); high-ratio cells verify at or above forecast (Rest 40%+ .48 vs .48; West 25-40% .32 vs .43, 40%+ .57
+  vs .67).
+- West: almost all high West forecasts are high-ratio (3918 of ~4000 cells at 40%+) and under-forecast -> an FFG-ratio
+  input would make the West hotter on balance, consistent with the truth there (report caveat still applies).
+- SE 40%+ over-forecast is NOT explained: high-ratio SE cells at 40%+ verify .33 vs .52. FFG will not fix the
+  SE summer high end.
+=> v1.5 with FFG ratios should trim low-ratio false alarms (mostly in the 5-40% bins, Rest/SE) and warm high-ratio
+West cells; it does not address the SE top end.
