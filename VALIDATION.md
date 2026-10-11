@@ -415,3 +415,31 @@ Scripts: `scripts/audit_site.py`, `audit_bss.py`, `audit_site_20z.py`, `audit_ti
    rule (scripts/fill_ufvs_missing.recover_date). The viewer still shows the MRMS stand-in on such days (labelled).
 6. **Leakage:** antecedent Stage IV ends 12Z D-1, MRMS ends 00Z init, all model inputs 00Z, labels used only as
    targets, PWAT climatology from analyses only; stacking/calibration fit on out-of-fold predictions.
+
+## 25. v2.0 (hi-res Day 1 + FFG + AIFS Single) — rules written 2026-10-11, before any fitting
+
+**Stage A (long-history hi-res model, Day 1 only).** Inputs per 0.5-deg cell from the HRRR time-lagged set (18Z D-1,
+00Z, 06Z extended runs): 24-h totals, peak 1-h and 3-h rates (cell mean and cell max), hours over 1 in/h, run-to-run
+agreement (min/mean/max across the 3 runs), 5x5 neighbourhood maxima; observed antecedent Stage IV (24/72 h ending 12Z
+D-1); month; location. Labels: `labels_2024cal_masked` (MRMS/Stage IV labels calibrated to UFVS, frozen-masked).
+LightGBM, trained on valid days 2021-09-16 .. 2025-06-30 only; it then predicts Jul 2025 onward **forward** (never
+trained on the stack's fit or test months). FFG is not used in Stage A (archive starts Oct 2024).
+**Stage B (stack).** v1.2's design (core + add-on A) plus: Stage A probability (logit and 5x5 max); FFG ratios
+(HRRR peak 1-h / FFG 1-h, HRRR peak 3-h / FFG 3-h, HRRR 24-h / FFG 6-h, AIGEFS mean peak 6-h / FFG 6-h); AIFS Single
+Day 1 24-h total and peak 6-h, and their ratios to FFG 6-h. Days 2-3 get the same minus HRRR/Stage A (AIFS Single and
+AIGEFS ratios only). Same logistic + isotonic (with the section-20 tail rule) as v1.2; fit Jul 2025 - Jun 2026;
+truth = masked full UFVS.
+**Pass (vs v1.2, each lead Days 1-3; all must hold):**
+1. Fit-period leave-one-month-out fair categorical BSS better (Days 1-3 combined P >= 90%); no lead worse by > 0.001
+   with P(worse) >= 80%.
+2. Held-back Jul-Oct 2026 BSS mean >= v1.2's. (These months have informed earlier decisions and are reported as a
+   **reused** check; the real out-of-sample test is the shadow run, below.)
+3. Not overboard: 40%+ and 55%+ bins no more overconfident (|fc - obs| no larger) than v1.2's, CONUS and separately in
+   WEST and SE (bins with >= 20 cells); mean daily area >= 40% at most 1.25x v1.2's unless its 40%+ verifies at
+   least as well.
+4. Early-high-end rule as section 22 (hits ML >= 40% with WPC <= SLGT may not drop > 10% unless false alarms drop more).
+5. Big days (as scripts/big_days.py): on WPC MDT+ days and top-10% verified-coverage days, mean Brier not worse than
+   v1.2's (fit-period LOMO + held-back).
+6. Reported, not required: Isaias (2026-10-09) zone breakdown; West/SE reliability tables.
+**If all pass:** candidate `models/stack_v20.json`, run nightly in **shadow** next to v1.2 for >= 4 weeks (scored live,
+viewer row); live switch only with the user's OK. If any fails: v1.2 stays; findings recorded.
