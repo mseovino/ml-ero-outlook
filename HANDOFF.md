@@ -11,53 +11,52 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 - Check every long job (watchdogs in `scripts/watchdog.py`, monitors); never let a failure sit unnoticed.
 - Verification must be provably correct before any claim. Pre-register rules before experiments (VALIDATION.md §10).
 
-## Current model
-- **v1.0** (git tag) = 50/50 blend of v2 (31-member GEFS features) and v3 (GEFS control + 5 members, Stage IV
-  labels), Days 1-3. 2025 forward test and 2026 holdout both beat WPC (VALIDATION.md §5, §8, §9).
-- **Days 4-5**: Days 1-5 retrain (`data/processed/v3_d15`, `v2_forward_d15`) beats WPC Day 4-5 (0.049 vs 0.021,
-  0.032 vs 0.008 BSS, 2025); slightly worse than v1.0 at Days 1-3, so use it for Days 4-5 only. Not yet in the live
-  archive.
-
-- **v1.1 (experimental)** = v1.0 + AIFS ENS + AIGEFS logistic stacking with isotonic calibration (`ero/stack.py`,
-  `models/stack_v11.json`, rules VALIDATION.md §12). Archived daily next to v1.0 from the 2026-10-08 run; judged
-  prospectively (>= 60 scored live days, `output/live/scores_v2.csv`). Scheduled tasks now run 03:15 (archive) and
-  04:15 (scoring) local so AIGEFS (~06:50Z) is complete.
-
-- **v1.2 (experimental, live from the 2026-10-09 3:15 am run)** = forward-model base + AIFS ENS/AIGEFS + GEFS member
+## Current model (updated 2026-10-11)
+- **v1.2 = the live first guess** (since the 2026-10-09 run): forward-model base + AIFS ENS/AIGEFS + GEFS member
   agreement + precip-type add-on, Days 1-5 (`scripts/live_v12.py`, `models/stack_v12.json`, VALIDATION.md section 17).
-  Switched on by the file `models/ENABLE_V12`; delete/rename it to switch off.
+  Switch: `models/ENABLE_V12`.
+- Also archived nightly for comparison: v1.0 (GEFS-only blend; Days 4-5 = the Days 1-5 model), v1.1, v1.4c
+  (experimental, `models/ENABLE_V14`).
+- **v2.0 = shadow, not live** (VALIDATION.md sections 25-26): Stage A LightGBM on the HRRR time-lagged set (2-run:
+  18Z D-1 + 00Z, `models/v2a_hrrr_lgbm_2run.txt`) + Stage B stack with FFG ratios and AIFS Single, Days 1-3
+  (`scripts/live_v20.py`, `models/stack_v20_shadow_2run.json`, switch `models/ENABLE_V20`, variant `models/V20_VARIANT`).
+  Large backtest gains (Day 1 fair BSS .118 -> .144) but failed section 25 check 3 on 0.01-level differences;
+  path to live = >= 2-week shadow under the amended +-0.02 tolerance, user's OK. Open concern: much hotter out west
+  on the post-TC Rachel case (Oct 9-11) -> judge on WPC's verification for Oct 10-11.
+- Viewer: `output/viewer/index.html` (all versions, area-matched and hybrid category views with >= 3-cell rule and
+  low-support hatching, provisional verification, live reliability table). Rebuilt nightly, 6:30 pm, after scoring.
 
 ## Verification truth (important)
 - UFVS from WPC GeoJSON: `data/processed/ufvs_v2_masked.npz` = all layers with frozen-precip mask (primary since §11); `ufvs_v2.npz` = all layers unmasked, `ufvs_ffg.npz` = ST4>FFG only (what WPC's
   daily images print), `ufvs.npz` = old buggy build (kept for reference). Env `ERO_UFVS_PATH` selects one.
-- Validated: we reproduce WPC's bulk Marginal/Slight coverage within ~0.3 pts under both definitions
-  (`scripts/check_bulk_fc.py`). Moderate/High do not match yet because **63 days are missing from WPC's public
-  GeoJSON** (incl. 19 of 51 Day-1 MDT+ days in the last year); list in `output/ufvs_missing_dates.csv`. The user is
-  asking WPC's verification team for them. Fallback: rebuild UFVS from IEM LSRs + Stage IV/FFG + ARI.
+- Full audit 2026-10-11 (VALIDATION.md section 24): WPC's printed coverages and BSS reproduced, timing peak at
+  shift 0, independent re-implementation agrees, live/backtest/viewer pipelines agree. Missing vday1 days are
+  recovered from WPC's vday2-5 copies in backtests and live scoring (`scripts/fill_ufvs_missing.recover_date`).
+- Live scoring waits for final UFVS (valid + 5 days, section 21). MRMS stand-in = first looks only; it under-counts
+  (West Oct-May catches ~0.1x of UFVS cells).
 - Frozen precipitation: `ero/ptype.py` builds per-day MRMS frozen fraction (PrecipFlag snow + typed precip at surface
-  temp <= 0 C, weighted by MRMS Pass2 QPE), 0.1-degree boxes, 2021+. Next: mask cells that fell mostly frozen out of
-  truth and labels, re-score everything (ML, WPC, CSU) and report the mask's effect separately.
+  temp <= 0 C, weighted by MRMS Pass2 QPE), 0.1-degree boxes, 2021+. Applied (section 11).
 
-## Running / pending jobs (all resumable: they skip finished files)
-| Job | Command | Log |
+## Scheduled tasks (Windows Task Scheduler; laptop must be on, awake, online)
+| Task | Time (local) | What |
 |---|---|---|
-| MRMS precip type 2024-06-15..2026-10-06, then 2021-01-01..2024-06-14 | `ptype.download_range(start, end, workers=10)` | data/ptype_download2.log |
-| ECMWF IFS ENS exceedance probs (Google mirror; pre-Feb-2024 0.4-deg from AWS) | `python -m ero download-ai --model ifsens_ep ...` | data/ai4_ifsens_ep_*.log |
-| Forecast-antecedent experiment (v3 with `ERO_FC_ANTE=1`, tag `_ante`) | `ERO_FC_ANTE=1 ERO_V3_TAG=_ante python -m scripts.run_v3 --from tables` | data/run_ante.log |
-`resume_all.ps1` restarts the downloads and watchdogs. Done: AIGEFS 484/490 (6 not published), AIFS ENS 460/463.
+| ML ERO live archive | 3:15 am | all versions incl. v2.0 shadow -> output/live/<init>/ |
+| ML ERO live scoring | 4:15 am | final-UFVS scores -> output/live/scores_v2.csv, viewer rebuild |
+| ML ERO HREF capture | 4:45 am | HREF ffri/eas/lpmm/pmmn -> data/processed/href (no public archive exists) |
+| ML ERO viewer refresh | 6:30 pm | provisional verification after WPC's ~21Z posting |
 
-## Next steps (agreed order)
-1. Score the antecedent experiment: `python -m scripts.eval_ante` (applies VALIDATION.md §10 rules; writes
-   output/ante_eval/). Show the 10 worst-hurt days as maps for the user before adopting anything.
-2. Frozen mask on truth + labels (2021+ from MRMS; earlier training years need a model-based phase proxy, validated
-   against MRMS on 2021+). Add a West snow-level feature (freezing level minus terrain; `features3` already computes
-   an approximate freezing level `fz` and `elev`).
-3. Underdispersion check (reliability split by GEFS spread).
-4. AI/EPS stacking on top of the blend (AIGEFS members `data/ai/aigefs_*.npz`; AIFS/IFS ENS 24-h exceedance
-   probabilities `data/ai/*_ep_*.npz`, layout prob[threshold(1,5,10,20,25,50,100 mm), day 1-5, NY, NX]).
-5. NHC track/intensity features.
-6. Rebuild the scorecard (`scripts/report_data.py`, `scripts/build_report.py`) with corrected truth and Days 4-5;
-   republish the artifact (https://claude.ai/artifact/LrDWCbkdWu584uZqGZeV66).
+## Roadmap (agreed 2026-10-11)
+1. **v2.0 shadow** >= 2 weeks; judge the West (Oct 10-11 Rachel) on WPC's UFVS; then live with the user's OK.
+2. **v2.1 update versions**: Day 1 16Z/01Z (12Z/18Z HRRR + observed MRMS so far) and Days 2-5 2030Z (12Z GEFS + 12Z AI).
+   Needs the 12Z/18Z HRRR history (same pipeline, ~40-50 GB transfer). Rules first.
+3. **Model B, category guidance — a separate model** (user decision): Model A (v1.2/v2.x) never sees WPC's outlooks
+   and stays an independent probability forecast. Model B maps A's probabilities + a severity signal (NCEI Storm Events
+   2002-2025: damage/injuries/deaths/rescues) + WPC's earlier outlooks + WPC's learned habits to suggested categories
+   ("likely but not severe -> MDT, not HIGH"). Judged on verification and agreement with WPC's issuance.
+4. **Before sharing anything**: score on WPC's ~10-km grid; compare with CSU-MLP via WPC's printed site scores
+   (`data/raw/site_scores`); CSU's own pages (schumacher.atmos.colostate.edu/hilla/csu_mlp) for case maps.
+5. **Next summer**: Southeast warm-season recalibration with two summers of AI data (section 23 note: no more tuning
+   on the Jul-Oct 2026 held-back months). Optional: NWM soil saturation if FFG-based v2.x still errs on soils.
 
 ## Gotchas learned the hard way
 - ECMWF `.index` files before ~mid-2026 are several sub-indexes concatenated (offsets restart at 0): `aiens.download_ep`
