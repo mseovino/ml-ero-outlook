@@ -274,3 +274,14 @@ artifacts. West cool season: the two QPEs disagree (22%) but reports back those 
 HRRR feasibility (scripts/hrrr_sample.py): 18Z/00Z/06Z extended runs, hourly APCP by byte range: 24 MB and 25 s per
 ERO day -> 2021-26 ~44 GB / ~13 h sequential; 2014+ ~107 GB / ~30 h.
 HREF capture (scripts/href_capture.py) running nightly from 2026-10-11 (~3.5 MB per cycle after reduction).
+
+## Big days: v1.2 vs WPC 08Z, out of sample (2026-10-11, scripts/big_days.py, output/big_days.txt)
+
+v1.2 leave-one-month-out (fit year) + fit-period model on held-back months; masked full UFVS; WPC best-case = each
+category's observed frequency over all days (generous to WPC). Share of days ML Brier < WPC best-case:
+all days D1/D2/D3 71/74/78%; WPC MDT+ days 67% (n=61) / 79% (24) / 73% (11); top-10% verified-coverage days
+75/77/79%; days with ML >= 55% somewhere 73/71/76%.
+High-end verification: ML >= 40% cells 59/62/63% verified on WPC-MDT days vs WPC MDT+ 54/49/59%.
+Category disagreement on WPC-MDT days (where WPC said MDT, ML said): SLGT 60/53/58%, MDT 30/39/35%, HIGH 4/2/3%,
+MRGL or less 5-6%. Two-category disagreements are rare (<= ~6% of cells in any row). On WPC HIGH cells (Day 1):
+ML MDT 72%, HIGH 23%. The ML is hotter than WPC mainly at the MRGL/SLGT level outside WPC's areas, not inside its MDTs.
