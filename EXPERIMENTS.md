@@ -305,3 +305,13 @@ held-back D1 .123 -> .164, D2 .103 -> .116, D3 .074 -> .091. Big days: v2.0 bett
 D3 .24 -> .35 at similar forecast); West high bins slightly cooler at Day 1. Day 1 area >= 40% doubles (9.8 -> 19.1
 cells/day) at equal verification (.54 -> .55); early high-end hits Day 1 1656 -> 3410 with false alarms 1587 -> 3047.
 Fails check 3 on 0.01-level |fc - obs| differences (no tolerance written). v1.2 stays.
+
+## v2.0 shadow pipeline and first replays (2026-10-11)
+
+2-run variant primary (section 26). Live pipeline (scripts/live_v20.py): live Stage B inputs identical to backtest
+inputs (2026-10-05, 29 fields); live AIFS Single (ECMWF open data, tp in kg m-2) vs dynamical.org history max diff
+0.3 mm. Replays: Isaias Day 1 (00Z Oct 9) zones as v1.2 (core 71% vs 69% verified; Big Bend 62% vs 24%; inland 36%
+vs 55%), 70%+ cells 59% verified (v1.2 53%), CONUS Brier = WPC 08Z (.00695). West, same run: Day 2 S CA v2.0 max 70%,
+34 cells >= 40% / 23 >= 55% (v1.2 53%, 9 / 0); Day 3 Great Basin max 75%, 111 / 46 (v1.2 57%, 57 / 6); WPC 2030Z
+MDT 40%. Much hotter out west on this cool-season case; verification of Days 2-3 (valid Oct 10-11) will test it.
+Shadow switched on (models/ENABLE_V20); live switch held.
