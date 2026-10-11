@@ -389,3 +389,29 @@ in the group at that lead, and clipped to [-1, 1]. 25 numbers in total. Same spl
 section 22 (v1.2 refit on the fit period only). **Adopt only if** all three section-22 checks pass (held-back BSS per
 lead and mean; 40%+ reliability per group with >= 20 cells; early-high-end hits vs false alarms where WPC <= SLGT).
 If adopted: candidate `models/stack_v12s.json`; live switch only with the user's OK.
+
+## 24. Full verification audit — 2026-10-11
+
+Scripts: `scripts/audit_site.py`, `audit_bss.py`, `audit_site_20z.py`, `audit_timing.py`, `audit_independent.py`,
+`audit_pipelines.py` (outputs in output/audit/).
+1. **WPC's printed fractional coverage reproduced** (ST4 > FFG truth, category rings, 339 day-leads, Days 1-3):
+   MRGL MAE .010-.016 (r .95-.97), SLGT .021-.035 (r .94-.98), MDT .057 (n=13). Stored truth = fresh re-rasterization
+   from raw GeoJSON in 100% of cells. Day 2/3 images come from either the 09Z or the 21Z issuance (title shows which);
+   our 08Z matches the 09Z images (e.g. 2026-04-27 D2: .235/.094 vs .237/.103) and our 2030Z fetch matches the 21Z
+   ones (2025-11-20 D2 MDT .625 vs .672). Remaining outliers: thin coastal polygons the 0.5-deg grid can't resolve
+   (2026-02-16), and 11 days where WPC's image has no outlook drawn although WPC issued one (IEM re-fetch identical
+   to ours; e.g. 2025-12-21 MDT in N CA) — a WPC-side gap.
+2. **WPC's printed BSS reproduced** by scoring categories at their lower bounds (.05/.15/.40/.70) against a
+   climatology reference: r .92, MAE .035 (residual = their 2015-19 climatology on a 10-km grid vs ours). Our
+   comparisons give WPC its nominal values or (headline) best-case observed frequencies, both more favourable to WPC.
+3. **Timing:** shifting the truth by -2..+2 days, skill peaks at 0 for WPC and the ML at Days 1-3 (Day 1 BSS WPC
+   .115 / ML .132 at 0 vs <= .023 at +-1). No off-by-one.
+4. **Independent re-implementation** (Albers projection, true 40-km buffers): 0.3% of hit cells differ (edge
+   rounding); the stored FFG-masked truth matches exactly; the masked full truth to 0.3%.
+5. **Pipelines agree:** live-scoring truth = stored masked truths (0 differing cells, 12 days); viewer provisional =
+   stored truth on final days; live v1.2 re-run bit-for-bit identical (Oct 9 and 10, all leads). Brier/fair-BSS unit
+   checks pass. **Gap found and fixed:** days whose vday1 UFVS was never posted were recovered for the backtests
+   (section 13) but not in live scoring (would have been skipped forever) — score_live now applies the same recovery
+   rule (scripts/fill_ufvs_missing.recover_date). The viewer still shows the MRMS stand-in on such days (labelled).
+6. **Leakage:** antecedent Stage IV ends 12Z D-1, MRMS ends 00Z init, all model inputs 00Z, labels used only as
+   targets, PWAT climatology from analyses only; stacking/calibration fit on out-of-fold predictions.

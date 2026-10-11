@@ -37,6 +37,10 @@ def truths(valid):
     refresh_ufvs(valid)
     ufvs.download(valid, valid)
     st4 = ufvs._rasterize_day(valid, ["ST4gFFG", "ST4gARI"])
+    if st4 is None:  # vday1 never posted: same recovery rule as the backtests (VALIDATION.md section 13)
+        from scripts.fill_ufvs_missing import record, recover_date
+        record(valid, recover_date(valid))
+        st4 = ufvs._rasterize_day(valid, ["ST4gFFG", "ST4gARI"])
     if st4 is None:
         return None
     ffg = ufvs._rasterize_day(valid, ["ST4gFFG"])
