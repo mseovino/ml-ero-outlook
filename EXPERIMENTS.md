@@ -322,3 +322,16 @@ Stand-in (FLASH ARI/FFG, regional box thresholds) verified cells / UFVS masked f
 (Jun-Sep / Oct-May), SE .65/.74, Midwest .58/.62, Northeast .54/.31, West .40/.11 (overlap 23% / 8%). The stand-in
 under-counts everywhere and is nearly useless for the cool-season West. Viewer first looks now carry this caution;
 the 2026-10-10/11 Southwest first looks (3% / 6% verified) are not evidence about v2.0's western forecasts.
+
+## Model B diagnostic: what separates HIGH days and significant-impact days? (2026-10-11, scripts/modelb_diag.py)
+
+255 Day-1 08Z MDT+ days 2021-2025 (30 with HIGH); inside the MDT+ area: observed Stage IV (cell max) vs Atlas 14
+100-yr (ero/atlas14.py; WA/OR missing) and NCEI Storm Events "Flash Flood" entries (significant = >= 1 death/injury
+or >= $1M damage; 47 days). Medians HIGH vs MDT-only: max 24-h 10.0 vs 6.0 in; max ratio to 100-yr 1.02 vs 0.67;
+area 41 vs 20 cells; 16.5 vs 5 FF reports. Share of days significant: MDT with no cell >= 100-yr 10% (167 d),
+MDT with >= 100-yr 33% (58 d); HIGH 36% / 42%. By 100-yr hit and max 24-h amount: hit & 4-6 in 45% significant (11 d,
+0% HIGH), hit & 6-9 in 58% (24 d, 17% HIGH), hit & 9+ in 20% (40 d, 38% HIGH); no hit: 2-19%.
+Reading: (observed, hindsight) reaching 100-yr somewhere is a strong severity marker (3x); WPC's HIGHs track
+absolute magnitude (9+ in) more than local extremity; locally-extreme moderate-amount days were impactful but never
+HIGH. Caveats: Storm Events "Flash Flood" type only (tropical/river impacts often logged as other types -> 9+ in days
+likely under-counted); small samples; next step needs FORECAST probabilities of >= 100-yr, not observed.
