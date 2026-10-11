@@ -335,3 +335,14 @@ Reading: (observed, hindsight) reaching 100-yr somewhere is a strong severity ma
 absolute magnitude (9+ in) more than local extremity; locally-extreme moderate-amount days were impactful but never
 HIGH. Caveats: Storm Events "Flash Flood" type only (tropical/river impacts often logged as other types -> 9+ in days
 likely under-counted); small samples; next step needs FORECAST probabilities of >= 100-yr, not observed.
+
+## Model B diagnostic 2: hindsight "should-have-been" candidates (2026-10-11, scripts/modelb_diag2.py)
+
+1008 Day-1 08Z SLGT+ days 2021-2025 (SLGT 753, MDT 225, HIGH 30); top-category area, observed Stage IV vs Atlas 14
+100-yr, Storm Events Flash Flood + Flood. Medians SLGT / MDT / HIGH: max 24-h 4.8 / 6.0 / 9.8 in; ratio to 100-yr .63 /
+.66 / .98; reports 4 / 6 / 16; share of days with significant impacts 11% / 18% / 40%. Out-of-fold "looks like" scores
+(logistic on observed features): 17 of 225 MDT days scored at/above the median HIGH day (top: 2023-01-09 CA AR,
+25.6 in, 4 harmed, $10.5M; 2024-09-16 Carolinas 17 in; 2024-06-20 Midwest $36M; 2022-07-27 E Kentucky, 39 harmed;
+2024-04-09 Gulf Coast 14.9 in). 82 of 753 SLGT days at/above the median MDT day (top: 2025-07-03 Texas Hill Country,
+15 in, 117 harmed, $205M; 2021-01-27 CA, 16.6 in). Caveats: hindsight only (not forecastability); several candidates
+have 1-5 cell top areas (noisy); Storm Events attribution varies.
