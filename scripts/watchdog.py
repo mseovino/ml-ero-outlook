@@ -45,6 +45,11 @@ PROFILES = {
     "ptype": {
         "ptype": ("data/processed/ptype/ptype_20[0-9][0-9][0-9][0-9][0-9][0-9].npz", 2105, "ptype_run"),
     },
+    "v2data": {
+        "hrrr": ("data/processed/hrrr/hrrr_d1_20[0-9][0-9][0-9][0-9][0-9][0-9].npz", 1851, "hrrr_pull"),
+        "aifs_single": ("data/processed/aifs_single/aifs_20[0-9][0-9][0-9][0-9][0-9][0-9].npz", 918, "aifs_pull"),
+        "ffg": ("data/processed/ffg/ffg_20[0-9][0-9][0-9][0-9][0-9][0-9].npz", 730, "ffg_download"),
+    },
     "ext": {
         "v2_ext": ("data/gefs/gefsextx_202*.npz", 2105, "download-ext"),
         "v3ops_ext": ("data/gefs/gefs3ext_202*.npz", 2104, "--source operational"),
