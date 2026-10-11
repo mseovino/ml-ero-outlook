@@ -1,0 +1,125 @@
+"""Nightly HREF capture (NOMADS keeps ~2 days; there is no public archive). For a future version, not used by any model.
+
+For each 00Z/12Z cycle still on NOMADS and not yet captured: products ffri (P > FFG, P > 2/5/10/100-yr ARI), eas
+(neighbourhood P of 1-24 h QPF thresholds), lpmm and pmmn (probability-matched QPF), forecast hours 1-48.
+Every precipitation message is reduced to 0.5-degree cell mean and max (land and water) and saved to
+data/processed/href/href_<YYYYMMDDHH>.npz; raw GRIB is deleted after processing. Keys:
+"<product>|<shortName>|<stepRange>|<probability lower limit>|mean" (and "|max").
+    python -m scripts.href_capture
+"""
+import datetime as dt
+import time
+
+import eccodes
+import numpy as np
+import requests
+
+from ero import config as C, grid
+
+BASE = "https://nomads.ncep.noaa.gov/pub/data/nccf/com/href/prod/href.{d:%Y%m%d}/ensprod/href.t{h:02d}z.conus.{p}.f{f:02d}.grib2"
+PRODUCTS = ["ffri", "eas", "lpmm", "pmmn"]
+KEEP = {"tp", "ppffg"}
+OUT = C.PROCESSED / "href"
+OUT.mkdir(parents=True, exist_ok=True)
+_IDX = {}
+
+
+def _cells(h):
+    key = (eccodes.codes_get(h, "Ni"), eccodes.codes_get(h, "Nj"))
+    if key not in _IDX:
+        lats = eccodes.codes_get_array(h, "latitudes")
+        lons = eccodes.codes_get_array(h, "longitudes")
+        lons = np.where(lons > 180, lons - 360, lons)
+        iy = np.rint((grid.LATS[0] - lats) / C.RES).astype(int)
+        ix = np.rint((lons - grid.LONS[0]) / C.RES).astype(int)
+        ok = (iy >= 0) & (iy < grid.NY) & (ix >= 0) & (ix < grid.NX)
+        flat = np.where(ok, iy.clip(0, grid.NY - 1) * grid.NX + ix.clip(0, grid.NX - 1), -1)
+        order = np.argsort(flat, kind="stable")
+        _IDX[key] = (flat, order)
+    return _IDX[key]
+
+
+def _reduce(v, flat, order):
+    ok = flat[order] >= 0
+    cells, vals = flat[order][ok], v[order][ok]
+    good = np.isfinite(vals) & (vals < 9e20)
+    n = grid.NY * grid.NX
+    s = np.bincount(cells[good], vals[good], n)
+    c = np.bincount(cells[good], minlength=n)
+    mx = np.full(n, -np.inf)
+    np.maximum.at(mx, cells[good], vals[good])
+    mean = np.where(c > 0, s / np.maximum(c, 1), np.nan).astype(np.float32)
+    mx = np.where(c > 0, mx, np.nan).astype(np.float32)
+    return mean.reshape(grid.NY, grid.NX), mx.reshape(grid.NY, grid.NX)
+
+
+def _messages(buf):
+    """Split a GRIB2 byte string into messages (section 0 holds the total length, bytes 8-15)."""
+    i = 0
+    while True:
+        i = buf.find(b"GRIB", i)
+        if i < 0 or i + 16 > len(buf):
+            return
+        n = int.from_bytes(buf[i + 8:i + 16], "big")
+        yield buf[i:i + n]
+        i += n
+
+
+def capture(d, h, session):
+    out_p = OUT / f"href_{d:%Y%m%d}{h:02d}.npz"
+    if out_p.exists():
+        return "exists"
+    out, missing = {}, 0
+    for p in PRODUCTS:
+        for f in range(1, 49):
+            url = BASE.format(d=d, h=h, p=p, f=f)
+            r = None
+            for k in range(3):
+                try:
+                    r = session.get(url, timeout=120)
+                    break
+                except requests.RequestException:
+                    time.sleep(2 ** k)
+            if r is None or r.status_code != 200:
+                missing += 1
+                continue
+            for msg in _messages(r.content):
+                g = eccodes.codes_new_from_message(msg)
+                try:
+                    sn = eccodes.codes_get(g, "shortName")
+                    if sn not in KEEP:
+                        continue
+                    step = eccodes.codes_get(g, "stepRange")
+                    lo = (eccodes.codes_get(g, "scaledValueOfLowerLimit")
+                          if eccodes.codes_is_defined(g, "scaledValueOfLowerLimit") else "")
+                    flat, order = _cells(g)
+                    mean, mx = _reduce(eccodes.codes_get_values(g), flat, order)
+                    key = f"{p}|{sn}|{step}|{lo}"
+                    out[key + "|mean"], out[key + "|max"] = mean, mx
+                finally:
+                    eccodes.codes_release(g)
+    if not out:
+        return f"nothing captured ({missing} files missing)"
+    age = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.datetime(d.year, d.month, d.day, h)
+    if missing and age < dt.timedelta(hours=18):
+        return f"incomplete ({missing} files missing), cycle only {age} old - not saved, retry next run"
+    part = out_p.with_name(out_p.stem + ".partial.npz")
+    np.savez_compressed(part, **out)
+    part.replace(out_p)
+    return f"ok: {len(out) // 2} fields, {missing} files missing"
+
+
+def main():
+    s = requests.Session()
+    today = dt.datetime.now(dt.timezone.utc).date()
+    for d in (today - dt.timedelta(days=1), today):
+        for h in (0, 12):
+            try:
+                print(f"{d} {h:02d}Z: {capture(d, h, s)}", flush=True)
+            except Exception as e:
+                print(f"{d} {h:02d}Z: FAILED {e}", flush=True)
+    print("== HREF capture done", flush=True)
+
+
+if __name__ == "__main__":
+    main()
