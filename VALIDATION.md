@@ -450,3 +450,20 @@ better on 71-98% of days at every lead). Check 3 fails on four bins where |fc - 
 "no larger" criterion had no tolerance and fails on rounding-level differences, not on overconfidence. Per the
 pre-registration this is a fail; the rule is NOT being changed after seeing the result. Any amended criterion
 (e.g. overconfidence = fc - obs > 0.02) must be written first and judged on new data (a shadow run).
+
+## 26. v2.0 path to live — written 2026-10-11, after the section-25 result (user decision recorded)
+
+The section-25 fail is kept on record. User decision (2026-10-11): proceed toward live, with these conditions written
+before any further data is examined:
+1. **Amended criterion** (applies from here on, judged on new data only): a bin is "more overconfident" only if
+   fc - obs exceeds v1.2's fc - obs by more than 0.02 (bins with >= 20 cells). Checks 1, 2, 4, 5 of section 25 unchanged.
+2. **HRRR availability variants:** the 06Z HRRR hours needed post ~07:28Z. A 2-run variant (18Z D-1 + 00Z D, both
+   available by ~01:35Z) is trained the same way (Stage A and Stage B). If its fit-period LOMO Day 1 fair BSS is within
+   0.005 of the 3-run version, the 2-run version becomes the primary (no schedule change); otherwise the 3-run version
+   runs at ~07:35Z and the 2-run version is its fallback whenever an 06Z hour is missing.
+3. **Shadow run:** the chosen v2.0 runs nightly next to v1.2 (archived, scored, viewer) for >= 2 weeks, mainly to
+   prove the live pipeline reproduces the backtest pipeline (live AIFS Single from ECMWF open data checked against
+   the dynamical.org history on overlapping dates). Switch to live after that with the user's OK unless the shadow
+   shows a pipeline problem or a clear failure of the amended criterion.
+4. The model frozen for the shadow run: Stage B logistic refit on all Jul 2025 - Oct 2026 rows with fit-period maps
+   (as for v1.2), saved as `models/stack_v20_shadow.json`, sha256 recorded.
