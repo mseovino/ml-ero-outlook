@@ -53,6 +53,11 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
    and stays an independent probability forecast. Model B maps A's probabilities + a severity signal (NCEI Storm Events
    2002-2025: damage/injuries/deaths/rescues) + WPC's earlier outlooks + WPC's learned habits to suggested categories
    ("likely but not severe -> MDT, not HIGH"). Judged on verification and agreement with WPC's issuance.
+   Working definition from WPC practice (local notes: output/notes/wpc_ero_training_deck.md): HIGH needs both P >= 70%
+   and high confidence in >= 100-yr ARI rain (24 h generally, 6 h urban) -> needs 100-yr ARI grids (NOAA Atlas 14).
+6. **WPC's prototype verification site** (test_scripts/ero-verification): 2.5-km layers incl. PP under
+   verification/ero_verif_updated/geojson/<end>/<layer>_s<start>_e<end>.geojson. Validate against the current source
+   before using (it is a prototype); natural basis for scoring on WPC's grid.
 4. **Before sharing anything**: score on WPC's ~10-km grid; compare with CSU-MLP via WPC's printed site scores
    (`data/raw/site_scores`); CSU's own pages (schumacher.atmos.colostate.edu/hilla/csu_mlp) for case maps.
 5. **Next summer**: Southeast warm-season recalibration with two summers of AI data (section 23 note: no more tuning
