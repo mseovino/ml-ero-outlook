@@ -467,3 +467,7 @@ before any further data is examined:
    shows a pipeline problem or a clear failure of the amended criterion.
 4. The model frozen for the shadow run: Stage B logistic refit on all Jul 2025 - Oct 2026 rows with fit-period maps
    (as for v1.2), saved as `models/stack_v20_shadow.json`, sha256 recorded.
+**Section 26 variant decision (2026-10-11):** fit-period LOMO Day 1 fair BSS 3-run .1454, 2-run (18Z D-1 + 00Z HRRR)
+.1442 (difference .0012 < .005) -> the 2-run variant is primary (models/V20_VARIANT = 2run); no schedule change.
+2-run Stage B results (data/fit_v20_2run.log): Days 1-3 fit LOMO .0960 -> .1132 (D1 .1184 -> .1442), held-back
+(reused) .0998 -> .1225; same check-3 pattern as the 3-run (0.01-level).

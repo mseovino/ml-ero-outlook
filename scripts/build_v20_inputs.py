@@ -9,13 +9,17 @@ Missing sources give NaN (handled with indicators at fit time).
     python -m scripts.build_v20_inputs
 """
 import datetime as dt
+import os
 
 import numpy as np
 from scipy import ndimage as ndi
 
 from ero import config as C, ffg, grid
 
-OUT = C.PROCESSED / "v20_inputs"
+TAG = os.environ.get("V2A_TAG", "")  # "2run" = 18Z D-1 + 00Z HRRR only (VALIDATION.md section 26)
+SFX = f"_{TAG}" if TAG else ""
+HOURS = ("18", "00") if TAG == "2run" else ("18", "00", "06")
+OUT = C.PROCESSED / f"v20_inputs{SFX}"
 OUT.mkdir(parents=True, exist_ok=True)
 AIFS = C.PROCESSED / "aifs_single"
 WIN = {1: (18, 24, 30, 36), 2: (42, 48, 54, 60), 3: (66, 72, 78, 84)}
@@ -38,12 +42,14 @@ def aifs_to_grid(a, lat, lon):
     return np.where(c > 0, s / np.maximum(c, 1), np.nan).astype(np.float32)
 
 
-def hrrr_grids(d):
-    p = C.PROCESSED / "hrrr" / f"hrrr_d1_{d:%Y%m%d}.npz"
+def hrrr_grids(d, hrrr_dir=None, hours=None):
+    p = (hrrr_dir or C.PROCESSED / "hrrr") / f"hrrr_d1_{d:%Y%m%d}.npz"
+    hours = hours or HOURS
     if not p.exists():
         return None
     z = np.load(p)
-    runs = sorted({k[:10] for k in z.files if k.endswith("_mean")})
+    runs = sorted({k[:10] for k in z.files if k.endswith("_mean") and k[8:10] in hours
+                   and not np.isnan(z[k].astype(np.float32)).all(axis=(1, 2)).any()})  # skip runs with a wholly missing hour
     tot, pk1, pk3 = [], [], []
     for r in runs:
         m = np.nan_to_num(z[r + "_mean"].astype(np.float32))
@@ -54,7 +60,7 @@ def hrrr_grids(d):
     return np.mean(tot, 0), np.mean(pk1, 0), np.mean(pk3, 0)
 
 
-def one(init):
+def one(init, out_dir=None, hrrr_dir=None, v2a_dir=None, v14_dir=None, hours=None):
     s = f"{init:%Y%m%d}"
     out = {}
     f = ffg.load(init)
@@ -62,7 +68,7 @@ def one(init):
     f1, f3, f6 = (f[k] if f is not None else nan for k in ("ffg1", "ffg3", "ffg6"))
     ap = AIFS / f"aifs_{s}.npz"
     az = np.load(ap) if ap.exists() else None
-    v14p = C.PROCESSED / "v14_inputs" / f"{s}.npz"
+    v14p = (v14_dir or C.PROCESSED / "v14_inputs") / f"{s}.npz"
     v14 = np.load(v14p) if v14p.exists() else None
     for day in (1, 2, 3):
         F = {"ffg1": f1, "ffg3": f3, "ffg6": f6}
@@ -76,11 +82,11 @@ def one(init):
         F["r_aifs_pk6"] = F["aifs_pk6"] / f6
         F["r_ag_pk6"] = (v14[f"{day}_ag_peak6"] * 25.4 / f6) if v14 is not None else nan
         if day == 1:
-            pp = C.PROCESSED / "v2a" / f"p_{s}.npz"
+            pp = (v2a_dir or C.PROCESSED / f"v2a{SFX}") / f"p_{s}.npz"
             ph = np.load(pp)["p"] if pp.exists() else nan
             F["p_hrrr"] = ph
             F["p_hrrr_n5"] = ndi.maximum_filter(np.nan_to_num(ph), 5, mode="nearest") if pp.exists() else nan
-            h = hrrr_grids(init.date() if hasattr(init, "date") else init)
+            h = hrrr_grids(init.date() if hasattr(init, "date") else init, hrrr_dir, hours)
             if h is not None:
                 F["hrrr_tot"], F["hrrr_pk1"], F["hrrr_pk3"] = h
             else:
@@ -88,9 +94,11 @@ def one(init):
             F["r_hrrr_pk1"], F["r_hrrr_pk3"], F["r_hrrr_tot"] = F["hrrr_pk1"] / f1, F["hrrr_pk3"] / f3, F["hrrr_tot"] / f6
         for k, v in F.items():
             out[f"{day}_{k}"] = np.asarray(v, np.float32)
-    part = OUT / f"{s}.partial.npz"
+    od = out_dir or OUT
+    od.mkdir(parents=True, exist_ok=True)
+    part = od / f"{s}.partial.npz"
     np.savez_compressed(part, **out)
-    part.replace(OUT / f"{s}.npz")
+    part.replace(od / f"{s}.npz")
 
 
 def main(a=dt.date(2025, 7, 2), b=dt.date(2026, 10, 10)):

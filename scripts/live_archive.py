@@ -122,6 +122,12 @@ def main():
             run_v14(f"{init:%Y%m%d}", out=tmp, live=True)
     except Exception as e:
         print(f"v1.4 failed: {e}")
+    try:  # v2.0 shadow (VALIDATION.md section 26), only when switched on: models/ENABLE_V20
+        if (C.MODELS / "ENABLE_V20").exists():
+            from scripts.live_v20 import run as run_v20
+            run_v20(init, tmp)
+    except Exception as e:
+        print(f"v2.0 failed: {e}")
     tmp.rename(out)
     print(f"archived {out}")
     try:  # extra maps at WPC's internal levels (5/15/25/40/55/70%), outside the archive; never blocks archiving

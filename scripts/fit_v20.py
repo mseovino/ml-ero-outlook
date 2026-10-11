@@ -4,6 +4,7 @@
 """
 import hashlib
 import json
+import os
 
 import numpy as np
 import pandas as pd
@@ -16,6 +17,9 @@ from scripts.fit_v12_addons import addon_matrix, bss, p_worse
 from scripts.fit_v12r import group_of
 
 THR = np.array([0.05, 0.15, 0.40, 0.70])
+TAG = os.environ.get("V2A_TAG", "")
+SFX = f"_{TAG}" if TAG else ""
+SHADOW = os.environ.get("V20_SHADOW") == "1"  # section 26: save the shadow model regardless of the section-25 verdict
 NAMES = ["lp_hrrr", "lp_hrrr_n5", "l_hrrr_tot", "l_hrrr_pk1", "l_hrrr_pk3", "r_hrrr_pk1", "r_hrrr_pk3", "r_hrrr_tot",
          "l_aifs_tot", "l_aifs_pk6", "r_aifs_pk6", "r_ag_pk6", "l_ffg6", "miss_hrrr", "miss_aifs", "miss_ffg"]
 
@@ -25,10 +29,33 @@ def _logit(p):
     return np.log(p / (1 - p))
 
 
+def columns(g, day, n):
+    """The Stage B extra columns from a getter g(name) -> array of n values (backtest rows or a flattened live grid).
+    Shared by the backtest (v20_matrix) and live (scripts/live_v20.py) so both use identical transforms."""
+    nan = np.full(n, np.nan, np.float32)
+    get = lambda k: g(k) if g(k) is not None else nan
+    col = {"l_aifs_tot": np.log1p(get("aifs_tot") / 25.4), "l_aifs_pk6": np.log1p(get("aifs_pk6") / 25.4),
+           "r_aifs_pk6": np.clip(get("r_aifs_pk6"), 0, 5), "r_ag_pk6": np.clip(get("r_ag_pk6"), 0, 5),
+           "l_ffg6": np.log1p(get("ffg6") / 25.4)}
+    if day == 1:
+        col.update({"lp_hrrr": _logit(get("p_hrrr")), "lp_hrrr_n5": _logit(get("p_hrrr_n5")),
+                    "l_hrrr_tot": np.log1p(get("hrrr_tot") / 25.4), "l_hrrr_pk1": np.log1p(get("hrrr_pk1") / 25.4),
+                    "l_hrrr_pk3": np.log1p(get("hrrr_pk3") / 25.4), "r_hrrr_pk1": np.clip(get("r_hrrr_pk1"), 0, 5),
+                    "r_hrrr_pk3": np.clip(get("r_hrrr_pk3"), 0, 5), "r_hrrr_tot": np.clip(get("r_hrrr_tot"), 0, 5)})
+    M = np.zeros((n, len(NAMES)), np.float32)
+    if day == 1:
+        M[:, NAMES.index("miss_hrrr")] = ~np.isfinite(get("p_hrrr"))
+    M[:, NAMES.index("miss_aifs")] = ~np.isfinite(get("aifs_tot"))
+    M[:, NAMES.index("miss_ffg")] = ~np.isfinite(get("ffg6"))
+    for k, v in col.items():
+        M[:, NAMES.index(k)] = np.nan_to_num(v, nan=0.0, posinf=5.0, neginf=0.0)
+    return M
+
+
 def v20_matrix(df):
     M = np.zeros((len(df), len(NAMES)), np.float32)
     for init, idx in df.groupby("init").indices.items():
-        p = C.PROCESSED / "v20_inputs" / f"{init}.npz"
+        p = C.PROCESSED / f"v20_inputs{SFX}" / f"{init}.npz"
         if not p.exists():
             M[idx, NAMES.index("miss_hrrr")] = M[idx, NAMES.index("miss_aifs")] = M[idx, NAMES.index("miss_ffg")] = 1
             continue
@@ -37,20 +64,8 @@ def v20_matrix(df):
         for day, j in sub.groupby("day").indices.items():
             rows, day = idx[j], int(day)
             iy, ix = df.iy.values[rows], df.ix.values[rows]
-            g = lambda k: f[f"{day}_{k}"][iy, ix] if f"{day}_{k}" in f.files else np.full(len(rows), np.nan)
-            col = {"l_aifs_tot": np.log1p(g("aifs_tot") / 25.4), "l_aifs_pk6": np.log1p(g("aifs_pk6") / 25.4),
-                   "r_aifs_pk6": np.clip(g("r_aifs_pk6"), 0, 5), "r_ag_pk6": np.clip(g("r_ag_pk6"), 0, 5),
-                   "l_ffg6": np.log1p(g("ffg6") / 25.4)}
-            if day == 1:
-                col.update({"lp_hrrr": _logit(g("p_hrrr")), "lp_hrrr_n5": _logit(g("p_hrrr_n5")),
-                            "l_hrrr_tot": np.log1p(g("hrrr_tot") / 25.4), "l_hrrr_pk1": np.log1p(g("hrrr_pk1") / 25.4),
-                            "l_hrrr_pk3": np.log1p(g("hrrr_pk3") / 25.4), "r_hrrr_pk1": np.clip(g("r_hrrr_pk1"), 0, 5),
-                            "r_hrrr_pk3": np.clip(g("r_hrrr_pk3"), 0, 5), "r_hrrr_tot": np.clip(g("r_hrrr_tot"), 0, 5)})
-                M[rows, NAMES.index("miss_hrrr")] = ~np.isfinite(g("p_hrrr"))
-            M[rows, NAMES.index("miss_aifs")] = ~np.isfinite(g("aifs_tot"))
-            M[rows, NAMES.index("miss_ffg")] = ~np.isfinite(g("ffg6"))
-            for k, v in col.items():
-                M[rows, NAMES.index(k)] = np.nan_to_num(v, nan=0.0, posinf=5.0, neginf=0.0)
+            g = lambda k: f[f"{day}_{k}"][iy, ix] if f"{day}_{k}" in f.files else None
+            M[rows] = columns(g, day, len(rows))
     return M
 
 
@@ -170,8 +185,8 @@ def main():
     lines.append("VERDICT: " + ("v2.0 passes -> candidate saved for shadow running (not live)" if ok else "v2.0 does NOT pass; v1.2 stays"))
     text = "\n".join(lines)
     print(text, flush=True)
-    (C.OUTPUT / "v20_checks.txt").write_text(text + "\n", encoding="utf-8")
-    if ok:
+    (C.OUTPUT / f"v20_checks{SFX}.txt").write_text(text + "\n", encoding="utf-8")
+    if ok or SHADOW:
         model = {"feats": stack.V12_FEATS + ["A_t2w", "A_frozen", "A_fzl_km"] + NAMES, "base": "v10",
                  "variant": "v2.0: v1.2 + Stage A HRRR + FFG ratios + AIFS Single", "days": {}}
         for day in (1, 2, 3):
@@ -179,7 +194,7 @@ def main():
             lr = fit(X20[dd], y[dd])
             model["days"][str(day)] = {"intercept": float(lr.intercept_[0]), "coef": [float(c) for c in lr.coef_[0]],
                                        **maps[str(day)]}
-        p = C.MODELS / "stack_v20.json"
+        p = C.MODELS / (f"stack_v20{SFX}.json" if ok else f"stack_v20_shadow{SFX}.json")
         p.write_text(json.dumps(model, indent=1), encoding="utf-8")
         print(f"saved {p} sha256 {hashlib.sha256(p.read_bytes()).hexdigest()}")
 

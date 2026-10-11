@@ -1,0 +1,134 @@
+"""Live v2.0 for one 00Z init (shadow; VALIDATION.md section 26). Writes day{1,2,3}_v20.npz + maps + meta_v20.json.
+
+Steps: HRRR time-lagged set (18Z D-1, 00Z D, 06Z D if fully posted) -> data/processed/hrrr_live; FFG 00Z mosaic;
+AIFS Single from ECMWF open data; AIGEFS rate inputs (v1.4 builder, live folder); Stage A probability; Stage B inputs
+(same builder and transforms as the backtest); Stage B stack. Variant: "3run" (uses 06Z; falls back to the 2-run
+models if any 06Z hour is missing) or "2run" (18Z + 00Z only). Every step's outcome is recorded in the meta file.
+    python -m scripts.live_v20 --init 2026-10-09 --out output/v20_shadow/20261009 [--variant 2run]
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+from pathlib import Path
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+from scipy import ndimage as ndi
+
+from ero import aifs_single, config as C, features3, ffg, grid, plot, stack
+from scripts import build_v20_inputs as B20
+from scripts.fit_v20 import columns
+from scripts.live_v12 import addon_A
+from scripts.predict_base_2026 import PLAN, _init_worker, one as base_rows
+
+HRRR_LIVE = C.PROCESSED / "hrrr_live"
+V14_LIVE = C.PROCESSED / "v14_live"
+VARIANT_FILE = C.MODELS / "V20_VARIANT"  # contains "2run" or "3run"; written once section 26 decides
+
+
+def models(tag):
+    sfx = "_2run" if tag == "2run" else ""
+    mb = C.MODELS / f"stack_v20_shadow{sfx}.json"
+    ma = C.MODELS / f"v2a_hrrr_lgbm{sfx}.txt"
+    return json.loads(mb.read_text()), lgb.Booster(model_file=str(ma)), mb, ma
+
+
+def fetch_hrrr(d):
+    """Hourly HRRR for the Day 1 window into HRRR_LIVE (re-fetched each run; returns per-run missing hours)."""
+    from scripts import hrrr_pull
+    HRRR_LIVE.mkdir(parents=True, exist_ok=True)
+    saved = hrrr_pull.OUT
+    hrrr_pull.OUT = HRRR_LIVE
+    try:
+        p = hrrr_pull.out_path(d)
+        if p.exists():
+            p.unlink()  # live copy is always rebuilt (an earlier attempt may have run before 06Z posted)
+        hrrr_pull.one_day(d)
+    finally:
+        hrrr_pull.OUT = saved
+    z = np.load(HRRR_LIVE / f"hrrr_d1_{d:%Y%m%d}.npz")
+    return {k[8:10]: int(np.isnan(z[k].astype(np.float32)).all(axis=(1, 2)).sum()) for k in z.files if k.endswith("_mean")}
+
+
+def stage_a(d, booster, hours):
+    from scripts.fit_v2a import day_features
+    rows = day_features(d, hours=hours, hrrr_dir=HRRR_LIVE)
+    feats = booster.feature_name()
+    p = booster.predict(rows[feats])
+    g = np.zeros((grid.NY, grid.NX), np.float32)
+    g[rows.iy.values, rows.ix.values] = p
+    return g
+
+
+def run(init, out, variant=None):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    variant = variant or (VARIANT_FILE.read_text().strip() if VARIANT_FILE.exists() else "3run")
+    d = init.date()
+    s = f"{init:%Y%m%d}"
+    meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d %HZ}",
+            "variant_requested": variant}
+    miss = fetch_hrrr(d)
+    meta["hrrr_missing_hours_by_run"] = miss
+    use = "3run" if variant == "3run" and miss.get("06", 24) == 0 and miss.get("00", 24) == 0 and miss.get("18", 24) == 0 \
+        else "2run"
+    if miss.get("00", 24) or miss.get("18", 24):
+        meta["warning"] = "18Z/00Z HRRR incomplete; Stage A inputs degraded"
+    meta["variant_used"] = use
+    hours = ("18", "00", "06") if use == "3run" else ("18", "00")
+    mb, booster, mb_path, ma_path = models(use)
+    meta["models"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (mb_path, ma_path)}
+    meta["ffg"] = "ok" if ffg.process_day(d) else "missing"
+    try:
+        aifs_single.download(init)
+        meta["aifs_single"] = "ok"
+    except Exception as e:
+        meta["aifs_single"] = f"missing ({str(e)[:80]})"
+    from scripts import build_v14_inputs as B14
+    B14._init()
+    B14.OUT = V14_LIVE
+    V14_LIVE.mkdir(exist_ok=True)
+    B14.one(init)
+    pa = stage_a(d, booster, hours)
+    sfx = "_2run" if use == "2run" else ""
+    pdir = C.PROCESSED / f"v2a_live{sfx}"
+    pdir.mkdir(exist_ok=True)
+    np.savez_compressed(pdir / f"p_{s}.npz", p=pa)
+    idir = C.PROCESSED / f"v20_inputs_live{sfx}"
+    B20.one(init, out_dir=idir, hrrr_dir=HRRR_LIVE, v2a_dir=pdir, v14_dir=V14_LIVE, hours=hours)
+    f = np.load(idir / f"{s}.npz")
+    _init_worker(PLAN[mb["base"]])
+    rows = base_rows(init)
+    L = grid.land_mask()
+    maxes = {}
+    for day in (1, 2, 3):
+        r = rows[rows.day == day]
+        base = np.zeros((grid.NY, grid.NX), np.float32)
+        base[r.iy.values, r.ix.values] = r.prob.values
+        base = plot.smooth_prob(base)
+        fl = stack.v12_fields(init, day)
+        X12 = np.hstack([stack.v12_design(base.ravel(), {k: v.ravel() for k, v in fl.items()}),
+                         addon_A(init, day).reshape(-1, 3)])
+        g = lambda k: f[f"{day}_{k}"].ravel() if f"{day}_{k}" in f.files else None
+        X = np.hstack([X12, columns(g, day, grid.NY * grid.NX)])
+        p = np.where(L, stack.predict(mb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+        np.savez_compressed(out / f"day{day}_v20.npz", prob=p)
+        v = init + dt.timedelta(days=day - 1)
+        plot.ero_map(p, f"v2.0 (shadow, {use}) Day {day}: 12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}",
+                     out / f"day{day}_v20.png", internal=True)
+        maxes[day] = round(float(p[L].max()), 3)
+    meta["max_prob"] = maxes
+    (out / "meta_v20.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(f"v2.0 ({use}) written to {out}: " + ", ".join(f"day{k} max {v:.2f}" for k, v in maxes.items()), flush=True)
+    return meta
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--init", type=dt.date.fromisoformat, required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--variant", choices=["2run", "3run"])
+    a = ap.parse_args()
+    run(dt.datetime.combine(a.init, dt.time(0)), a.out, a.variant)
