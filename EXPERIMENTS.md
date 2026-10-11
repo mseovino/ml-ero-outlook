@@ -315,3 +315,10 @@ vs 55%), 70%+ cells 59% verified (v1.2 53%), CONUS Brier = WPC 08Z (.00695). Wes
 34 cells >= 40% / 23 >= 55% (v1.2 53%, 9 / 0); Day 3 Great Basin max 75%, 111 / 46 (v1.2 57%, 57 / 6); WPC 2030Z
 MDT 40%. Much hotter out west on this cool-season case; verification of Days 2-3 (valid Oct 10-11) will test it.
 Shadow switched on (models/ENABLE_V20); live switch held.
+
+## MRMS stand-in vs WPC UFVS by region (2026-10-11, scripts/standin_vs_ufvs.py)
+
+Stand-in (FLASH ARI/FFG, regional box thresholds) verified cells / UFVS masked full cells, Jun 2024+: Plains .80/.75
+(Jun-Sep / Oct-May), SE .65/.74, Midwest .58/.62, Northeast .54/.31, West .40/.11 (overlap 23% / 8%). The stand-in
+under-counts everywhere and is nearly useless for the cool-season West. Viewer first looks now carry this caution;
+the 2026-10-10/11 Southwest first looks (3% / 6% verified) are not evidence about v2.0's western forecasts.

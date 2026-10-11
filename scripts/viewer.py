@@ -231,7 +231,7 @@ img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
 built BUILT</span>
 <div class="m" style="max-width:none;margin:6px 0">Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
-UFVS (valid + 5 days) and replace them. Brier over all CONUS land cells; WPC at nominal category probabilities.</div>
+UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div>
 <div id="grid"></div>RELTABLE<div id="big" onclick="this.style.display='none'"><img id="bigimg"></div>
 <script>
 const D = DATA;
