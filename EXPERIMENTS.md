@@ -285,3 +285,12 @@ High-end verification: ML >= 40% cells 59/62/63% verified on WPC-MDT days vs WPC
 Category disagreement on WPC-MDT days (where WPC said MDT, ML said): SLGT 60/53/58%, MDT 30/39/35%, HIGH 4/2/3%,
 MRGL or less 5-6%. Two-category disagreements are rare (<= ~6% of cells in any row). On WPC HIGH cells (Day 1):
 ML MDT 72%, HIGH 23%. The ML is hotter than WPC mainly at the MRGL/SLGT level outside WPC's areas, not inside its MDTs.
+
+## v2.0 data pulled and checked (2026-10-11 overnight, scripts/hrrr_pull.py, aifs_pull.py, v2data_qc.py)
+
+HRRR time-lagged Day 1 set (18Z D-1, 00Z, 06Z extended runs; hourly APCP, 0.5-deg mean/max): 1851 days
+2021-09-16..2026-10-10, 0 of 133,272 hourly fields missing; 24-h total vs Stage IV r .725 same window vs .275/.207
+for the day before/after. AIFS Single 00Z (dynamical.org): 923 inits 2024-04-01..2026-10-10; lead convention
+confirmed as rain over the preceding 6 h (r .806 vs .716 'following', better on 95% of days). FFG mosaic: 730 days
+2024-10-11..2026-10-10. Events: Helene 2024-09-26 Stage IV 229 mm, HRRR 212-225, AIFS 196; Isaias 2026-10-09
+Stage IV 179, HRRR 147-187, AIFS 121. Disk ~2 GB. Watchdog fixed (it declared done at 98% while a job still ran).

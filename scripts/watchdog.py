@@ -105,7 +105,7 @@ def main():
                 grew = True
             complete = n >= target * 0.98
             alive = marker in procs
-            done &= complete or not alive
+            done &= not alive  # done only once the filling process has exited (98% of target is not "done")
             status.append(f"{k} {n}/{target}{'' if alive else ' (no process)'}")
             if not complete and alive and now - last[k][1] > STALL_MIN * 60:
                 problems.append(f"{k} stalled at {n} for {STALL_MIN}+ min")
