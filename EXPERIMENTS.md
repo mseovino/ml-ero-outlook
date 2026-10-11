@@ -294,3 +294,14 @@ for the day before/after. AIFS Single 00Z (dynamical.org): 923 inits 2024-04-01.
 confirmed as rain over the preceding 6 h (r .806 vs .716 'following', better on 95% of days). FFG mosaic: 730 days
 2024-10-11..2026-10-10. Events: Helene 2024-09-26 Stage IV 229 mm, HRRR 212-225, AIFS 196; Isaias 2026-10-09
 Stage IV 179, HRRR 147-187, AIFS 121. Disk ~2 GB. Watchdog fixed (it declared done at 98% while a job still ran).
+
+## v2.0 (Stage A HRRR + FFG ratios + AIFS Single) — fails section 25 on check 3 only (2026-10-11)
+
+Stage A (LightGBM on the HRRR time-lagged set, 2021-09-16..2025-06-30, labels_2024cal_masked): 4.8 M rows / 1384 days,
+725 rounds; top inputs peak 1-h rate (mean/max/5x5), peak 3-h, 24-h total 5x5, longitude, latitude, 72-h antecedent.
+Stage B results (output/v20_checks.txt): fair BSS D1 .118 -> .145, D2 .094 -> .106, D3 .075 -> .089 (fit LOMO);
+held-back D1 .123 -> .164, D2 .103 -> .116, D3 .074 -> .091. Big days: v2.0 better on 90%/98% (D1 MDT+/top-10%),
+71%/95% (D2), 91%/92% (D3) of days. Southeast overconfidence much reduced (D1 40%+ obs .38 -> .45, D2 .29 -> .40,
+D3 .24 -> .35 at similar forecast); West high bins slightly cooler at Day 1. Day 1 area >= 40% doubles (9.8 -> 19.1
+cells/day) at equal verification (.54 -> .55); early high-end hits Day 1 1656 -> 3410 with false alarms 1587 -> 3047.
+Fails check 3 on 0.01-level |fc - obs| differences (no tolerance written). v1.2 stays.

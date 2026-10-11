@@ -443,3 +443,10 @@ truth = masked full UFVS.
 6. Reported, not required: Isaias (2026-10-09) zone breakdown; West/SE reliability tables.
 **If all pass:** candidate `models/stack_v20.json`, run nightly in **shadow** next to v1.2 for >= 4 weeks (scored live,
 viewer row); live switch only with the user's OK. If any fails: v1.2 stays; findings recorded.
+**Outcome (2026-10-11): v2.0 does NOT pass section 25; v1.2 stays.** Checks 1, 2, 4 and 5 pass by wide margins (fit LOMO
+BSS Days 1-3 .0960 -> .1136, P 100%, D1 .1184 -> .1454; held-back (reused) .0998 -> .1238, D1 .1226 -> .1644; big days
+better on 71-98% of days at every lead). Check 3 fails on four bins where |fc - obs| grew by 0.01 (e.g. Day 1 CONUS
+40%+: fc .54 obs .54 -> fc .54 obs .55; Day 2 55%+: .68/.68 -> .65/.64; Day 3 40%+: .52/.52 -> .54/.54) — i.e. the
+"no larger" criterion had no tolerance and fails on rounding-level differences, not on overconfidence. Per the
+pre-registration this is a fail; the rule is NOT being changed after seeing the result. Any amended criterion
+(e.g. overconfidence = fc - obs > 0.02) must be written first and judged on new data (a shadow run).
