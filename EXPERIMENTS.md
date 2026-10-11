@@ -260,3 +260,17 @@ v1.2 leave-one-month-out predictions on the fit year (held-back months untouched
   SE summer high end.
 => v1.5 with FFG ratios should trim low-ratio false alarms (mostly in the 5-40% bins, Rest/SE) and warm high-ratio
 West cells; it does not address the SE top end.
+
+## Is the West truth inflated? Stage IV hits vs MRMS FLASH, by region (2026-10-11, scripts/west_truth_check.py)
+
+561 UFVS days (Jun 2024+) with MRMS FLASH day files; Stage IV layers (ST4 > FFG or > 5-yr ARI, frozen-masked) vs MRMS
+FLASH ARI >= 5 yr or QPE/FFG >= 100% (>= 5 exceeding 1-km pixels per 0.1-deg box, 40 km).
+Share of Stage IV hit cells also flagged by MRMS: Rest 87% / 82% (Jun-Sep / Oct-May), Southeast 85% / 80%,
+West 83% / 22%. MRMS-flagged cells that are Stage IV hits: West summer only 21% (MRMS flags 4x more cells).
+Reading, with the reports check (2026-10-09): West summer hits are confirmed by an independent analysis (83%) and
+the UFVS is if anything more conservative than MRMS there -> low report ratios reflect sparse population, not
+artifacts. West cool season: the two QPEs disagree (22%) but reports back those hits at higher rates than the East
+(mostly California ARs) -> no clear evidence of inflation either. Not settled for Great Basin cool-season events.
+HRRR feasibility (scripts/hrrr_sample.py): 18Z/00Z/06Z extended runs, hourly APCP by byte range: 24 MB and 25 s per
+ERO day -> 2021-26 ~44 GB / ~13 h sequential; 2014+ ~107 GB / ~30 h.
+HREF capture (scripts/href_capture.py) running nightly from 2026-10-11 (~3.5 MB per cycle after reduction).
