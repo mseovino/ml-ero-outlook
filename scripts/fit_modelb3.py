@@ -34,17 +34,19 @@ IY, IX = np.nonzero(L)
 SRC = C.PROCESSED / "sev5_inputs"
 SRCQ = C.PROCESSED / "sev5q_inputs"
 VARIANT = os.environ.get("MODELB_V03_VARIANT", "")
+KM = float(os.environ.get("MODELB_TARGET_KM", "40"))  # target radius (v0.4 candidate: 100 km)
 assert VARIANT in ("", "c", "d", "e"), VARIANT
 MODEL = os.environ.get("MODELB_V03_MODEL", "lr")  # "lr" or "lgbm" (section 30b amendment 2 (f))
 SEED = int(os.environ.get("MODELB_V03_SEED", "7"))  # negative-subsample seed ((g): 101, 202)
 DAYS = tuple(int(x) for x in os.environ.get("MODELB_V03_DAYS", "1,2,3,4,5").split(","))
 assert MODEL in ("lr", "lgbm"), MODEL
-TAG = f"v03{VARIANT}" + ("_lgbm" if MODEL == "lgbm" else "") + (f"_s{SEED}" if SEED != 7 else "")
+TAG = ("v04" if KM != 40 else "v03") + f"{VARIANT}" + (f"_r{int(KM)}" if KM != 40 else "") + ("_lgbm" if MODEL == "lgbm" else "") + (f"_s{SEED}" if SEED != 7 else "")
 LGB_PARAMS = dict(objective="binary", learning_rate=0.05, num_leaves=15, min_data_in_leaf=2000, feature_fraction=0.8,
                   bagging_fraction=0.8, bagging_freq=1, verbose=-1, seed=SEED)
 LGB_ROUNDS = 300
 OPS_START = 20210101
 TGT = C.PROCESSED / "modelb_target_ari100_2002_2025.npz"
+RAWHITS = C.PROCESSED / "modelb_rawhits_2002_2025.npz"  # scripts/modelb_rawhits.py
 NAMES = ["g5_p50_24", "g5_p100_24", "g5_p50_6", "g5_p100_6", "g5_rmax24", "g5_rmax6", "g5_mean24_in", "g5_rmax24_n5",
          "g5_rmax6_n5"]
 COLS = NAMES + ["g5_missing", "a14_missing", "month_sin", "month_cos"] + (["src_reforecast"] if VARIANT in ("c", "e") else [])
@@ -56,8 +58,22 @@ FAMOUS = {"Nashville": [20100501, 20100502], "Colorado Front Range": [20130911, 
           "Harvey": [20170826, 20170827, 20170828], "Ellicott City 2018": [20180527], "Florence": [20180914, 20180915]}
 
 
+def targets_from_raw(km):
+    """Target at radius km derived from the raw hit cells (exact same hit definition as targets())."""
+    z = np.load(RAWHITS)
+    out = {int(v): np.zeros((grid.NY, grid.NX), bool) for v in z["valid"]}
+    hv, hc = z["hit_valid"], z["hit_cell"]
+    for v in np.unique(hv):
+        k = hc[hv == v]
+        iy, ix = np.unravel_index(k, (grid.NY, grid.NX))
+        out[int(v)] = grid.points_within(grid.LAT2D[iy, ix], grid.LON2D[iy, ix], km=km) & L
+    return out
+
+
 def targets():
     """{valid: bool (NY, NX)} for every day with Stage IV, 2002-07-01..2025-12-31 (cached)."""
+    if KM != 40:
+        return targets_from_raw(KM)
     if TGT.exists():
         z = np.load(TGT)
         out = {int(v): np.zeros((grid.NY, grid.NX), bool) for v in z["valid"]}
@@ -284,7 +300,7 @@ def main():
         stab_ok = bool(cnt) and good / cnt >= 0.75
         auc_ok = auc >= (0.85 if day <= 2 else 0.80)
         allok = auc_ok and rel_ok and ops_ok and stab_ok and tau is not None
-        verdict[day] = allok
+        verdict[day] = bool(allok)
         lines.append(f"   checks: AUC {'PASS' if auc_ok else 'FAIL'}; pooled reliability {'PASS' if rel_ok else 'FAIL'}; "
                      f"operational reliability {'PASS' if ops_ok else 'FAIL'}; stability {'PASS' if stab_ok else 'FAIL'}; "
                      f"tau {'defined' if tau is not None else 'undefined'} -> Day {day} {'PASS' if allok else 'FAIL'}")
@@ -329,7 +345,7 @@ def main():
         model["days"][str(day)] = {**fitted, "seed": SEED, "model": MODEL,
                                    "calib_x": [float(x) for x in iso.X_thresholds_],
                                    "calib_y": [float(x) for x in iso.y_thresholds_], "tau": tau, "wpc_high_rate": wpc_rate,
-                                   "loyo_auc": auc, "brier_ops_2021_2024": brier_ops, "pass": verdict[day]}
+                                   "loyo_auc": float(auc), "brier_ops_2021_2024": brier_ops, "pass": bool(verdict[day])}
         print("\n".join(lines[-60:]), flush=True)
     ok = all(verdict.get(d, False) for d in (1, 2, 3) if d in DAYS)
     lines.append(f"\nVERDICT {TAG}: {'PASS' if ok else 'FAIL'} (Days 1-3: {verdict})")

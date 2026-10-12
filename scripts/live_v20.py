@@ -28,6 +28,18 @@ V14_LIVE = C.PROCESSED / "v14_live"
 VARIANT_FILE = C.MODELS / "V20_VARIANT"  # contains "2run" or "3run"; written once section 26 decides
 
 
+def load_v20l():
+    """v2.0L shadow (VALIDATION.md section 31a): same inputs as v2.0 2-run, LightGBM stack. Switch models/ENABLE_V20L."""
+    mp = C.MODELS / "stack_v20l_shadow_2run.json"
+    m = json.loads(mp.read_text())
+    boosters = {}
+    for d, w in m["days"].items():
+        fp = C.MODELS / w["lgbm_file"]
+        assert hashlib.sha256(fp.read_bytes()).hexdigest() == w["lgbm_sha256"], fp
+        boosters[d] = lgb.Booster(model_file=str(fp))
+    return m, boosters, hashlib.sha256(mp.read_bytes()).hexdigest()
+
+
 def models(tag):
     sfx = "_2run" if tag == "2run" else ""
     mb = C.MODELS / f"stack_v20_shadow{sfx}.json"
@@ -103,6 +115,16 @@ def run(init, out, variant=None):
     rows = base_rows(init)
     L = grid.land_mask()
     maxes = {}
+    v20l, maxes_l = None, {}
+    if (C.MODELS / "ENABLE_V20L").exists():
+        try:
+            if use != "2run":
+                raise RuntimeError("v2.0L is trained on 2-run inputs only")
+            v20l = load_v20l()
+            meta["v20l_model_sha256"] = v20l[2]
+        except Exception as e:
+            meta["v20l"] = f"skipped ({str(e)[:100]})"
+            v20l = None
     for day in (1, 2, 3):
         r = rows[rows.day == day]
         base = np.zeros((grid.NY, grid.NX), np.float32)
@@ -119,6 +141,20 @@ def run(init, out, variant=None):
         plot.ero_map(p, f"v2.0 (shadow, {use}) Day {day}: 12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}",
                      out / f"day{day}_v20.png", internal=True)
         maxes[day] = round(float(p[L].max()), 3)
+        if v20l is not None:
+            try:  # never affects the v2.0 output above
+                w = v20l[0]["days"][str(day)]
+                pl = np.interp(v20l[1][str(day)].predict(X), w["calib_x"], w["calib_y"]).reshape(grid.NY, grid.NX)
+                pl = np.where(L, pl, 0).astype(np.float32)
+                np.savez_compressed(out / f"day{day}_v20l.npz", prob=pl)
+                plot.ero_map(pl, f"v2.0L (shadow) Day {day}: 12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}",
+                             out / f"day{day}_v20l.png", internal=True)
+                maxes_l[day] = round(float(pl[L].max()), 3)
+            except Exception as e:
+                meta["v20l"] = f"failed day {day} ({str(e)[:100]})"
+                v20l = None
+    if maxes_l:
+        meta["v20l_max_prob"] = maxes_l
     meta["max_prob"] = maxes
     (out / "meta_v20.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"v2.0 ({use}) written to {out}: " + ", ".join(f"day{k} max {v:.2f}" for k, v in maxes.items()), flush=True)

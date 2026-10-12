@@ -634,3 +634,47 @@ Days 4-5 for v1.2) with block-bootstrap P(better) >= 90%, no lead worse by > 0.0
 held-back point estimate not worse. Otherwise the frozen choice stands (and is now a compared choice).
 **Not tonight (cost):** v2.0 Stage A hyperparameters (each config needs Stage A retraining + forward predictions +
 Stage B rebuild, several hours each) — proposed for v2.1.
+
+**Section 31 outcome, v1.2 (2026-10-12 ~04:30Z; output/stack_alternatives.txt).** Baseline reproduces the recorded
+v1.2 (held-back D1-3 .1222/.1018/.0739 vs .1231/.1017/.0740 in section 17; the 0.001-level differences are the
+negative-subsample draw). LR C=0.1 and C=10: no finding (|gain| <= .0003). **LightGBM stack: FINDING for Days 1-3**
+(fit LOMO .0957 -> .0994, +.0037, P(better) 100%, no lead worse; held-back .0995 -> .1049); Days 4-5 no finding
+(fit LOMO .0422 -> .0384, both leads worse; held-back .0424 -> .0446 — mixed).
+
+### 31a. v1.2L shadow (user OK 2026-10-12 ~04Z: "Go ahead with the 1.2 shadow run change")
+v1.2L = v1.2 inputs + LightGBM stack Days 1-3 (section 31 settings), frozen v1.2 logistic for Days 4-5 (the per-lead
+split was chosen after seeing section 31, so it is a selection the shadow must confirm). Frozen by v1.2's procedure
+(scripts/fit_v12l.py: fit-period LOMO -> isotonic; final refit on all rows through 2026-10-06). Runs nightly next to
+v1.2 (scripts/live_v12l.py, switch models/ENABLE_V12L), scored (bs_v12l), viewer row "v1.2L (shadow)". Live v1.2 is
+unchanged. **Go-live criteria (judged on new data only):** >= 2 weeks (target 4) of final-UFVS-scored days; Days 1-3
+mean Brier (and fair categorical BSS) not worse than v1.2's; no 40%+/55%+ bin more overconfident than v1.2's by
+> 0.02 (fc - obs, bins >= 20 cells, CONUS); live/backtest parity check passes; then the user's OK.
+
+**Section 31 outcome, v2.0 2-run (2026-10-12).** Baseline fit LOMO D1-3 .1428/.1057/.0889 (section 26 recorded D1
+.1442; subsample-level difference). LR C=0.1 and C=10: +.0008 each (P 100%) but below the .002 bar and held-back
+mixed -> no finding. **LightGBM stack: FINDING** (fit LOMO .1127 -> .1177, +.0050, P(better) 99%, no lead worse;
+held-back .1219 -> .1227; Day 1 held-back .1600 -> .1572 slightly worse, Days 2-3 better).
+
+### 31b. Shadows built and checked (2026-10-12 ~04-05Z, user OK: "Go ahead with the 1.2 shadow run change ...
+run any shadow run changes for 2.0 as well")
+- **v1.2L** frozen (scripts/fit_v12l.py; models/stack_v12l.json sha256 119728f5...; Days 1-3 fit LOMO .0990, held-back
+  .1040). Parity: live script Days 4-5 identical to archived live v1.2 (Oct 11 init, max diff 0); Days 1-3 live vs
+  backtest pipeline on a held-back init (Oct 1) max diff 2.8e-8. One Day-4 cell (v1.2's own unchanged logistic path)
+  differs by 0.013 (mean 5e-6): an isotonic step-edge in v1.2 itself, pre-existing, logged. Switch models/ENABLE_V12L;
+  backfilled output/v12l_shadow/2026100{9,10,11}.
+- **v2.0L** frozen (scripts/fit_v20l.py; models/stack_v20l_shadow_2run.json sha256 24085aff...; fit LOMO .1167,
+  held-back .1224). Computed inside scripts/live_v20.py from the identical v2.0 inputs, guarded so it cannot alter v2.0:
+  v2.0 rerun for Oct 9/10/11 identical to the archived v2.0 (max diff 0); v2.0L backfilled only for those dates.
+  Switch models/ENABLE_V20L. Go-live criteria for v2.0L: as section 31a, relative to v2.0 and to v1.2.
+- Both are hotter than their parents at the top end on the Oct 9-11 inits (e.g. Oct 11 Day 2 max v1.2 .36 vs v1.2L
+  .63; v2.0 .43 vs v2.0L .60); the overconfidence criterion in 31a is what the shadow must clear.
+
+### 30c. Model B v0.4 rule (written 2026-10-12 ~05Z, before any v0.4 run)
+v0.3c showed that a cell-level "100-yr within 40 km" probability from 5 GEFS members never reaches the WPC HIGH-area
+rate (tau undefined at Days 1-3; max calibrated values ~.15-.20 vs .22-.26 needed). WPC's criterion is about the
+AREA. **v0.4 = target "Stage IV >= Atlas 14 100-yr within 100 km"** (radius chosen from WPC HIGH-area rates computed
+2026-10-12 — 40 km .24, 100 km .41, 150 km .53 of HIGH cells; base rate .0021 at 100 km — not from any model result),
+derived from the raw-hit cache (verified: rebuilding 40 km from it matches the existing target on all 8324 days).
+Inputs: the section-30b selected input variant (or, if none passes, the one with the best operational Brier). Same
+LOYO evaluation, checks and tau definition (WPC HIGH-area rate at 100 km). Then (f) LightGBM and (g) seeds apply to
+the best of v0.3/v0.4 as written in 30b.

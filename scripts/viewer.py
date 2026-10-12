@@ -21,7 +21,8 @@ from scripts.fit_v12r import group_of
 OUT = C.OUTPUT / "viewer"
 LIVE, RERUN, V14P = C.OUTPUT / "live", C.OUTPUT / "v12_rerun", C.OUTPUT / "v14_preview"
 FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full", "v1.2 (live)": "bs_v12_full",
-             "v1.4c (experimental)": "bs_v14_full", "v2.0 (shadow)": "bs_v20_full"}
+             "v1.4c (experimental)": "bs_v14_full", "v2.0 (shadow)": "bs_v20_full",
+             "v1.2L (shadow)": "bs_v12l_full", "v2.0L (shadow)": "bs_v20l_full"}
 _OBS = {}
 AM_LABEL = "v1.2 area-matched categories (experimental view)"
 HY_LABEL = "v1.2 hybrid: area-matched MRGL/SLGT, then 25/40/55/70% as is (experimental view)"
@@ -101,6 +102,8 @@ def sources(s, day):
         ("v1.2 12Z (informal)", [RERUN / f"{s}_12z" / f"day{day}_v12.npz"], "prob"),
         ("v1.4c (experimental)", [LIVE / s / f"day{day}_v14.npz", V14P / s / f"day{day}.npz"], "prob"),
         ("v2.0 (shadow)", [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
+        ("v1.2L (shadow)", [LIVE / s / f"day{day}_v12l.npz", C.OUTPUT / "v12l_shadow" / s / f"day{day}_v12l.npz"], "prob"),
+        ("v2.0L (shadow)", [LIVE / s / f"day{day}_v20l.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20l.npz"], "prob"),
     ]
 
 
@@ -279,7 +282,7 @@ exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? 
 
 
 REL_BINS = [(0.25, 0.40), (0.40, 0.55), (0.55, 0.70), (0.70, 1.01)]
-REL_VERS = ["v1.2 (live)", "v2.0 (shadow)", "v1.1", "v1.0 (Days 4-5: d15 model)", "v1.4c (experimental)"]
+REL_VERS = ["v1.2 (live)", "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)", "v1.1", "v1.0 (Days 4-5: d15 model)", "v1.4c (experimental)"]
 
 
 def live_reliability(L):
