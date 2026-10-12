@@ -386,3 +386,31 @@ for 8501 inits (2002-2019 reforecast + 2021-2026 operational). Observed 100-yr t
 the upper tail; exceedance-frequency ratios 1.2-2.8 (obs 100-yr rate actually lower in 2015-19, ratio 0.81). Gate 0b
 (transfer, reforecast-trained -> operational 2021-24): AUC .949/.945/.928 (excellent) but under-forecast 1.4-1.8x at
 Days 1-2 (fail), Day 3 pass. Systematic offset, not noise; fix needs a new pre-registered rule.
+
+## Overnight 2026-10-12: live-model review (VALIDATION.md section 31) and shadows
+
+Prompted by the user ("how do we know there isn't something better?"). Stage B stacks re-fit with only the model
+swapped (scripts/stack_alternatives.py, paired: identical subsample, folds, calibration). v1.2 (Days 1-3 fit LOMO
+.0957): LR C=0.1 .0957, C=10 .0958, **LightGBM .0994 (FINDING; held-back .0995 -> .1049)**; Days 4-5 LightGBM worse
+(fit .0422 -> .0384). v2.0 2-run (fit LOMO .1127): C=0.1 .1136, C=10 .1135 (no finding), **LightGBM .1177 (FINDING;
+held-back .1219 -> .1227, Day 1 held-back slightly worse)**. Baseline-reproduction differences vs. recorded scores
+are ~.001 (negative-subsample draw) — about the size of the finding bar, which is why P(better) is required too.
+User OK -> shadows: v1.2L (LightGBM Days 1-3 + frozen v1.2 Days 4-5) and v2.0L (LightGBM on v2.0 2-run inputs);
+frozen, parity-checked (v1.2L Days 4-5 = live v1.2 exactly; Days 1-3 live vs backtest 3e-8; v2.0 unchanged by the
+v2.0L hook, max diff 0), enabled from the 2026-10-12 3:15 am archive, backfilled Oct 9-11. Both run hotter at the top
+than their parents on Oct 9-11 (e.g. Oct 11 Day 2: v1.2 .36 vs v1.2L .63) — the shadow decides.
+
+## Overnight 2026-10-12: Model B v0.3c/d/e and v0.4 (VALIDATION.md sections 30b, 30c)
+
+All with ~22 years (2002-2019 reforecast + 2021-2024 operational, leave-one-year-out). v0.3c (source flag), v0.3d
+(quantile-mapped reforecast QPF), v0.3e (both): calibration now good (pooled and operational 2021-24 bins in range;
+Day 1 stability 17-18/22 years vs v0.2's wild swings) but **tau undefined at Days 1-3** — cell-level P(100-yr within
+40 km) from 5 GEFS members tops out ~.15-.20, below the .22-.26 rate inside WPC HIGH areas. Selection score
+(operational Brier) c/d/e within 0.04% -> simplest (c) by the pre-declared rule. Quantile mapping per member did not
+equalize ensemble-max features (Gate 0 D5 ratio 2.76 -> 1.89). v0.4c (target radius 100 km): best calibrated so far
+(Day 1 bins .030/.030, .071/.071, .202/.200; 22/22 years stable) — a reliable "chance of 100-yr within 100 km"
+product — but WPC HIGH-area rates also rise (D1 .51, D2 .43) and tau is undefined at Days 1-2; **Day 3 passes all
+checks** (WPC Day-3 HIGH rate .186, tau .144): Harvey, Florence, SC 2015, Nashville (2nd day), Colorado (2nd day) reach
+tau at Day 3. 2025 (fourth look) runs ~2x hot in mid bins for every variant; 2025 inputs and observed rates are normal
+(checked), so it is a low-predictability year like 2019, not a data problem. Conclusion so far: GEFS alone cannot
+express WPC's day-of HIGH confidence; Days 1-2 need hi-res (HRRR) severity inputs on top of this base.
