@@ -507,3 +507,10 @@ Same inputs, split (fit 2021-2024, test 2025), tau definition (smallest severity
 reach a target rate >= 0.40) and reports as section 27. **Pass:** 2025 AUC vs the 100-yr target >= 0.85 at Days 1-2
 and >= 0.80 at Day 3; 2025 reliability within a factor 1.5 in bins with >= 200 cells; tau defined at Days 1-3.
 2025 being a second look is recorded; the decisive test is the live shadow run.
+**Outcome v0.1 (2026-10-11): does NOT pass** (reliability and tau). Discrimination is strong: 2025 AUC vs the 100-yr
+target D1 .944, D2 .918, D3 .902, D4 .888, D5 .880; vs significant Storm Events impacts (validation) .928 / .884 / .870 /
+.848 / .837. But badly over-confident (2025 D1 cells at 40-100% verified 6.5%, 15-40% verified 4%), and tau (target
+rate >= 0.40) is reached only at D1 (.926, never in 2025) and D5; undefined at D2-3. WPC's 2025 HIGH days score high
+relative to other days (max severity in MDT+ area .30-.56 except 2025-04-03 .09); hindsight candidates mostly low
+(2022-07-27 Kentucky .018; 2023-01-09 California .59). No further variants on 2025 without the user's input on how
+HIGH eligibility should be defined (see EXPERIMENTS.md).

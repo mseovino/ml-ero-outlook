@@ -346,3 +346,13 @@ likely under-counted); small samples; next step needs FORECAST probabilities of 
 2024-04-09 Gulf Coast 14.9 in). 82 of 753 SLGT days at/above the median MDT day (top: 2025-07-03 Texas Hill Country,
 15 in, 117 harmed, $205M; 2021-01-27 CA, 16.6 in). Caveats: hindsight only (not forecastability); several candidates
 have 1-5 cell top areas (noisy); Storm Events attribution varies.
+
+## Model B v0 / v0.1 (2026-10-11, scripts/build_sev_inputs.py, fit_modelb.py; VALIDATION.md sections 27-28)
+
+v0 (target: significant Storm Events impacts within 40 km, 0.02% of cell-days): 2025 AUC D1 .78, D2 .76, D3-5 ~.5;
+fails. v0.1 (target: observed Stage IV >= Atlas 14 100-yr within 40 km, 0.05% of cell-days; standardized inputs):
+2025 AUC D1 .94 / D2 .92 / D3 .90 / D4 .89 / D5 .88 (vs impacts .93 / .88 / .87 / .85 / .84) — strong ranking —
+but over-confident ~5-10x at the top and no tau at D2-3; fails. Next design choice for the user: define HIGH
+eligibility by (a) calibrated probability of >= 100-yr rain above a threshold (needs isotonic calibration; 40% may be
+unreachable for a 0.05%-frequency event), or (b) severity rank: top X% of cell-days with X matched to WPC's long-run
+HIGH frequency (same idea as the area-matched categories).
