@@ -356,3 +356,12 @@ but over-confident ~5-10x at the top and no tau at D2-3; fails. Next design choi
 eligibility by (a) calibrated probability of >= 100-yr rain above a threshold (needs isotonic calibration; 40% may be
 unreachable for a 0.05%-frequency event), or (b) severity rank: top X% of cell-days with X matched to WPC's long-run
 HIGH frequency (same idea as the area-matched categories).
+
+## Model B v0.2 (2026-10-11, scripts/fit_modelb.py, modelb_loyo_rel.py; VALIDATION.md section 29)
+
+User decision: HIGH on merit, no frequency quota. v0.2 = isotonic calibration on leave-one-year-out predictions; tau =
+smallest calibrated severity whose 2021-24 cells hit 100-yr at least as often as cells inside WPC's own HIGH areas
+(D1 25.6%, D2 22.3%, D3 8.5%). 2025: AUC .944 / .918 / .901 (pass), tau defined D1-3 (pass), reliability 2-6x hot
+(fail). 3 of 5 WPC 2025 Day-1 HIGH days reach tau. Leave-one-year-out reliability swings 0.4x-2.9x by year (both
+directions): too few independent 100-yr storms in 4 years to calibrate the top end. Model sha256 a0dce26d...
+(models/modelb_v02.json, not used anywhere).

@@ -5,7 +5,9 @@ death/injury or >= $1M damage, 12Z-12Z). Inputs: data/processed/sev_inputs (Days
 Per lead: logistic regression (all positives + 10% of negatives, reweighted). tau = smallest severity probability whose
 fit-period cells reach a significant-impact rate >= 0.40. Reports on 2025: AUC, reliability, WPC HIGH days and the
 hindsight candidates (output/modelb_diag2.csv), false-alarm days.
-    python -m scripts.fit_modelb      -> output/modelb_checks.txt, models/modelb_v0.json
+    python -m scripts.fit_modelb      -> output/modelb_checks_<target>_v02.txt, models/modelb_v02.json
+v0.2 (section 29): isotonic calibration on leave-one-year-out predictions; tau = calibrated severity whose fit cells
+reach the 100-yr rate seen inside WPC HIGH areas 2021-2024 (no frequency matching).
 """
 import datetime as dt
 import glob
@@ -16,6 +18,7 @@ import os
 
 import numpy as np
 import pandas as pd
+from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -106,17 +109,31 @@ def main():
         Xf = np.concatenate([r[1] for r in fit_rows]); yf = np.concatenate([r[2] for r in fit_rows])
         keep = yf | (rng.random(len(yf)) < 0.10)
         w = np.where(yf[keep], 1.0, 10.0)
-        lr = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=3000))
+        def mk():
+            return make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=3000))
+        yrs = np.concatenate([np.full(len(r[2]), r[0] // 10000) for r in fit_rows])
+        oof = np.zeros(len(yf))
+        for yr in np.unique(yrs):  # leave-one-year-out raw predictions for calibration (section 29)
+            tr = keep & (yrs != yr)
+            m_ = mk().fit(Xf[tr], yf[tr], logisticregression__sample_weight=np.where(yf[tr], 1.0, 10.0))
+            oof[yrs == yr] = m_.predict_proba(Xf[yrs == yr])[:, 1]
+        iso = IsotonicRegression(y_min=0, y_max=1, out_of_bounds="clip").fit(oof, yf)
+        lr = mk()
         lr.fit(Xf[keep], yf[keep], logisticregression__sample_weight=w)
-        pf = lr.predict_proba(Xf)[:, 1]
+        pf = iso.predict(oof)
+        hi_mask = np.concatenate([(W[(v, day)][IY, IX] >= 4) if (v, day) in W else np.zeros(len(IY), bool)
+                                  for v, _, _ in fit_rows])
+        wpc_rate = float(yf[hi_mask].mean()) if hi_mask.any() else float("nan")
         tau = None
-        for t in np.quantile(pf[pf > 0], np.linspace(0.90, 0.99999, 400)):
+        for t in np.unique(pf[pf > 0]):  # exact values: rounding could lift tau above the level it was chosen from
             sel = pf >= t
-            if sel.sum() >= 50 and yf[sel].mean() >= 0.40:
+            if sel.sum() >= 50 and yf[sel].mean() >= wpc_rate:
                 tau = float(t)
                 break
+        lines.append(f"Day {day}: target rate inside WPC Day-{day} HIGH areas 2021-2024 = {wpc_rate:.3f} "
+                     f"({int(hi_mask.sum())} cells)")
         Xt = np.concatenate([r[1] for r in test_rows]); yt = np.concatenate([r[2] for r in test_rows])
-        pt = lr.predict_proba(Xt)[:, 1]
+        pt = iso.predict(lr.predict_proba(Xt)[:, 1])
         auc = roc_auc_score(yt, pt) if yt.any() else float("nan")
         if imp is not None:
             yi = np.concatenate([imp[v][IY, IX] if v in imp else np.zeros(len(IY), bool) for v, _, _ in test_rows])
@@ -131,7 +148,7 @@ def main():
         if tau is not None:
             fa, hitd = 0, 0
             for v, X, y in test_rows:
-                p = lr.predict_proba(X)[:, 1] >= tau
+                p = iso.predict(lr.predict_proba(X)[:, 1]) >= tau
                 if p.any():
                     if y[p].any():
                         hitd += 1
@@ -140,11 +157,11 @@ def main():
             whigh = sum(1 for (v, d), c in W.items() if d == day and TEST[0] <= v <= TEST[1] and (c[L] >= 4).any())
             lines.append(f"   2025 days with any cell >= tau: {hitd + fa} ({hitd} with a significant impact under it, "
                          f"{fa} false-alarm days); WPC Day-{day} HIGH days in 2025: {whigh}")
-            P = {v: lr.predict_proba(X)[:, 1] for v, X, _ in rows}
+            P = {v: iso.predict(lr.predict_proba(X)[:, 1]) for v, X, _ in rows}
             for (v, d), c in sorted(W.items()):
                 if d == day and TEST[0] <= v <= TEST[1] and (c[L] >= 4).any() and v in P:
                     A = (c[IY, IX] >= 3)
-                    lines.append(f"   WPC HIGH {v}: max severity in MDT+ area {P[v][A].max():.3f} ({'>= tau' if P[v][A].max() >= tau else 'below tau'})")
+                    lines.append(f"   WPC HIGH {v}: max severity in MDT+ area {P[v][A].max():.4f} ({'>= tau' if P[v][A].max() >= tau else 'below tau'})")
             for r in cand.itertuples():
                 v = int(r.valid)
                 if v in P and (v, 1) in W:
@@ -152,15 +169,17 @@ def main():
                     if A.any():
                         tag = "test" if v >= TEST[0] else "in-sample"
                         lines.append(f"   hindsight {r.top}->{'HIGH' if r.top == 'MDT' else 'MDT'} {v} ({tag}): max severity "
-                                     f"{P[v][A].max():.3f} ({'>= tau' if P[v][A].max() >= tau else 'below tau'})")
+                                     f"{P[v][A].max():.4f} ({'>= tau' if P[v][A].max() >= tau else 'below tau'})")
         sc, lg = lr.named_steps["standardscaler"], lr.named_steps["logisticregression"]
         model["days"][str(day)] = {"cols": cols, "mean": [float(x) for x in sc.mean_], "scale": [float(x) for x in sc.scale_],
                                    "intercept": float(lg.intercept_[0]), "coef": [float(x) for x in lg.coef_[0]],
-                                   "tau": tau, "auc_2025": auc, "target": TARGET}
+                                   "tau": tau, "auc_2025": auc, "target": TARGET,
+                                   "calib_x": [float(x) for x in iso.X_thresholds_],
+                                   "calib_y": [float(x) for x in iso.y_thresholds_], "wpc_high_rate": wpc_rate}
         print("\n".join(lines[-40:]), flush=True)
     text = "\n".join(lines)
-    (C.OUTPUT / f"modelb_checks_{TARGET}.txt").write_text(text + "\n", encoding="utf-8")
-    p = C.MODELS / ("modelb_v01.json" if TARGET == "ari100" else "modelb_v0.json")
+    (C.OUTPUT / f"modelb_checks_{TARGET}_v02.txt").write_text(text + "\n", encoding="utf-8")
+    p = C.MODELS / ("modelb_v02.json" if TARGET == "ari100" else "modelb_v0.json")
     p.write_text(json.dumps(model, indent=1), encoding="utf-8")
     print(f"saved {p} sha256 {hashlib.sha256(p.read_bytes()).hexdigest()}")
 

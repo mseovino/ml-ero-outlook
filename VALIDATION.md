@@ -514,3 +514,30 @@ rate >= 0.40) is reached only at D1 (.926, never in 2025) and D5; undefined at D
 relative to other days (max severity in MDT+ area .30-.56 except 2025-04-03 .09); hindsight candidates mostly low
 (2022-07-27 Kentucky .018; 2023-01-09 California .59). No further variants on 2025 without the user's input on how
 HIGH eligibility should be defined (see EXPERIMENTS.md).
+
+## 29. Model B v0.2 — rules written 2026-10-11 after user decision (no quota; 2025 = third look)
+
+User: "if there should be a high risk there should be a high risk. Not because of some high risk quota." Changes from
+v0.1: (1) severity probability calibrated with isotonic regression on leave-one-year-out (2021-2024) predictions;
+(2) tau per lead = the smallest calibrated severity probability whose fit-period cells (2021-2024) have a 100-yr-target
+rate >= the rate observed inside WPC's own Day-d HIGH areas over 2021-2024 ("as dangerous as a typical WPC HIGH"),
+requiring >= 50 such cells; no frequency matching. HIGH eligibility = severity >= tau AND Model A >= 0.70 AND >= 3
+connected land cells. Same inputs, target, split and reports as section 28. **Pass:** 2025 AUC >= 0.85 (D1-2), >= 0.80
+(D3); 2025 reliability within a factor 1.5 in bins with >= 200 cells; tau defined at Days 1-3. Third look at 2025
+recorded; the decisive test is the live shadow run.
+
+**Outcome v0.2 (2026-10-11): does NOT pass** (reliability). AUC passes (D1 .944, D2 .918, D3 .901) and tau is defined
+at Days 1-3 (D1 .173, D2 .125, D3 .052; WPC HIGH-area 100-yr rates 2021-2024: D1 .256, D2 .223, D3 .085), but 2025 is
+over-forecast 2-6x in bins with >= 200 cells (D1 .05-.15: fc .071 obs .034; D2 .02-.05: .034/.012; D3 .02-.05:
+.030/.005). Implementation fix during the run: candidate tau values were first rounded to 4 decimals, which could
+lift tau above the calibrated level it was chosen from (Day 1 tau .1727 > top level .17266); the rule says "smallest
+calibrated severity", so the run was stopped and repeated with exact values (partial log kept:
+output/modelb_v02_run_rounding_bug.log). With exact tau, 3 of 5 WPC 2025 Day-1 HIGH days reach tau in their MDT+ area
+(Feb 15, Apr 4, Apr 5; not Apr 3, Dec 24); 10 2025 days have some cell >= tau (Model A >= 70% and 3-cell rule not
+applied in this count), 1 with observed 100-yr rain under it.
+Diagnostic (scripts/modelb_loyo_rel.py, output/modelb_v02_loyo.log): leave-one-year-out reliability 2021-2025 shows the
+mid/top bins swing by year in BOTH directions — Day 1 .05-.15 bin obs/fc: 2021 2.9x (cold), 2022 0.4x, 2023 1.2x, 2024
+1.3x, 2025 0.5x; Days 2-3 similar (2021/2023 cold, 2022/2025 hot). Cause: cell-level 100-yr exceedance (0.05% of
+cell-days) comes from a handful of storm systems per year, so 4 fit years cannot pin down calibration at the top.
+Recalibration on 2025 would only chase noise. Next lever: more years of the same model (GEFSv12 reforecast 2002-2019,
+5 members, with Stage IV) — not pursued without the user's OK.
