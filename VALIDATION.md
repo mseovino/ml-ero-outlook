@@ -576,3 +576,12 @@ What matters is whether the reforecast-learned relationship holds for operationa
 factor 1.5 in every bin with >= 200 cells, and operational AUC >= 0.85 (D1-2) / >= 0.80 (D3). If 0b passes, the
 section 30 fit proceeds as written (pooled 2002-2024, no correction); if it fails, stop and report — no input
 correction is attempted without a new pre-registered rule. 2025 is not used in Gate 0b.
+
+**Gate 0b outcome (2026-10-12 ~04Z): FAIL at Days 1-2, PASS at Day 3** (output/modelb_v03_gate0b.log). Reforecast-
+trained model on operational 2021-2024: AUC D1 .949, D2 .945, D3 .928 (higher than within the reforecast: .920 /
+.913 / .899). Reliability: D1 .02-.05 fc .031 obs .043 (1.39x ok), .05-.15 fc .074 obs .132 (1.78x OUT); D2 .02-.05
+.028/.050 (1.79x OUT), .05-.15 .072/.108 (1.50x OUT); D3 .029/.037 and .077/.093 (ok). The error is one-directional
+(operational outcomes 1.2-1.8x more frequent than forecast), consistent with the reforecast's wetter QPF: the same
+feature values mean more in operational GEFS. Unlike v0.2's year-to-year swings this is a systematic offset.
+Per the rule, stopped; no correction attempted. Candidate next step (needs its own rule): pooled 2002-2024 fit with
+a source indicator (reforecast/operational), or quantile-mapping reforecast QPF to operational per lead.

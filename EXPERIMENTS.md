@@ -377,3 +377,12 @@ files: 3x3 kernel [.15,.70,.15]^2 then subsample — tuned on 2026-10-09 (Isaias
 Pilot 2005-08-25..31 (Katrina): 7/7 ok, ~0.45 MB/day; Day 1-2 pattern correlation with Stage IV .88/.84.
 Design note for v0.3: live/2021+ severity inputs must be rebuilt from the same 5 members (gec00, gep01-04) so history
 and live use identical features; AIGEFS/HRRR have no history this far back (Day 1 HRRR to be stacked later).
+
+## Model B v0.3 gates (2026-10-12, scripts/fit_modelb3.py; VALIDATION.md sections 30, 30a)
+
+Reforecast pull complete: 6385/6386 days 2002-07..2019-12 (2006-09-15 p01 missing on AWS), 2.9 GB. 5-member inputs
+for 8501 inits (2002-2019 reforecast + 2021-2026 operational). Observed 100-yr target 2002-2025: 0.044% of cell-days,
+95-160 days/yr with some hit (stable; partial 2002/2009). Gate 0 FAIL: reforecast 15-17% wetter in mean QPF, 2-6% in
+the upper tail; exceedance-frequency ratios 1.2-2.8 (obs 100-yr rate actually lower in 2015-19, ratio 0.81). Gate 0b
+(transfer, reforecast-trained -> operational 2021-24): AUC .949/.945/.928 (excellent) but under-forecast 1.4-1.8x at
+Days 1-2 (fail), Day 3 pass. Systematic offset, not noise; fix needs a new pre-registered rule.
