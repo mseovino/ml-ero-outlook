@@ -35,7 +35,14 @@ SRC = C.PROCESSED / "sev5_inputs"
 SRCQ = C.PROCESSED / "sev5q_inputs"
 VARIANT = os.environ.get("MODELB_V03_VARIANT", "")
 assert VARIANT in ("", "c", "d", "e"), VARIANT
-TAG = f"v03{VARIANT}"
+MODEL = os.environ.get("MODELB_V03_MODEL", "lr")  # "lr" or "lgbm" (section 30b amendment 2 (f))
+SEED = int(os.environ.get("MODELB_V03_SEED", "7"))  # negative-subsample seed ((g): 101, 202)
+DAYS = tuple(int(x) for x in os.environ.get("MODELB_V03_DAYS", "1,2,3,4,5").split(","))
+assert MODEL in ("lr", "lgbm"), MODEL
+TAG = f"v03{VARIANT}" + ("_lgbm" if MODEL == "lgbm" else "") + (f"_s{SEED}" if SEED != 7 else "")
+LGB_PARAMS = dict(objective="binary", learning_rate=0.05, num_leaves=15, min_data_in_leaf=2000, feature_fraction=0.8,
+                  bagging_fraction=0.8, bagging_freq=1, verbose=-1, seed=SEED)
+LGB_ROUNDS = 300
 OPS_START = 20210101
 TGT = C.PROCESSED / "modelb_target_ari100_2002_2025.npz"
 NAMES = ["g5_p50_24", "g5_p100_24", "g5_p50_6", "g5_p100_6", "g5_rmax24", "g5_rmax6", "g5_mean24_in", "g5_rmax24_n5",
@@ -179,6 +186,21 @@ def mk():
     return make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=3000))
 
 
+def fit_m(Xa, ya):
+    """Fit the configured model on rows with the x10 negative weight (negatives were subsampled at 10%)."""
+    w = np.where(ya, 1.0, 10.0)
+    if MODEL == "lgbm":
+        import lightgbm as lgb
+        mono = [1] * len(NAMES) + [0] * (Xa.shape[1] - len(NAMES))
+        return lgb.train({**LGB_PARAMS, "monotone_constraints": mono}, lgb.Dataset(Xa, ya.astype(np.float32), weight=w),
+                         LGB_ROUNDS)
+    return mk().fit(Xa, ya, logisticregression__sample_weight=w)
+
+
+def pred_m(m, Xa):
+    return m.predict(Xa) if MODEL == "lgbm" else m.predict_proba(Xa)[:, 1]
+
+
 def main():
     if sys.argv[1:] == ["gate0"]:
         gate0()
@@ -193,8 +215,8 @@ def main():
     lines = [f"Model B {TAG} (VALIDATION.md sections 30/30b); inputs {COLS}"] + gate0()
     model = {"rule": "VALIDATION.md sections 30/30b", "variant": TAG, "cols": COLS, "days": {}}
     verdict = {}
-    rng = np.random.default_rng(7)
-    for day in (1, 2, 3, 4, 5):
+    rng = np.random.default_rng(SEED)
+    for day in DAYS:
         v, X, y = table(day, tgt)
         yr = v // 10000
         keep = y | (rng.random(len(y)) < 0.10)
@@ -202,8 +224,7 @@ def main():
         raw = np.full(len(y), np.nan)
         for k in fit_years:
             tr = keep & (yr <= 2024) & (yr != k)
-            m_ = mk().fit(X[tr], y[tr], logisticregression__sample_weight=np.where(y[tr], 1.0, 10.0))
-            raw[yr == k] = m_.predict_proba(X[yr == k])[:, 1]
+            raw[yr == k] = pred_m(fit_m(X[tr], y[tr]), X[yr == k])
         cal = np.full(len(y), np.nan)
         hist = yr <= 2024
         for k in fit_years:
@@ -224,6 +245,8 @@ def main():
                 lines.append(f"   pooled {lo:.2f}-{min(hi, 1):.2f}: fc {ph[s].mean():.3f} obs {yh[s].mean():.3f} (n={s.sum()}){flag}")
         ops_ok = True
         opsm = (yr >= 2021) & (yr <= 2024)
+        brier_ops = float(np.mean((cal[opsm] - y[opsm]) ** 2))
+        lines.append(f"   operational 2021-24 LOYO Brier {brier_ops:.4e} (selection score, section 30b)")
         for lo, hi in ((.02, .05), (.05, .15), (.15, .4), (.4, 1.01)):
             s = opsm & (cal >= lo) & (cal < hi)
             if s.sum():
@@ -275,11 +298,11 @@ def main():
             lines.append(f"   {name}: {'; '.join(vals) if vals else 'no data'}")
         # final model (2002-2024) and 2025 (fourth look)
         tr = keep & hist
-        lr = mk().fit(X[tr], y[tr], logisticregression__sample_weight=np.where(y[tr], 1.0, 10.0))
+        lr = fit_m(X[tr], y[tr])
         iso = IsotonicRegression(y_min=0, y_max=1, out_of_bounds="clip").fit(raw[hist], y[hist])
         t5 = (v >= TEST[0]) & (v <= TEST[1])
         if t5.any():
-            p5 = iso.predict(lr.predict_proba(X[t5])[:, 1]); y5 = y[t5]
+            p5 = iso.predict(pred_m(lr, X[t5])); y5 = y[t5]
             lines.append(f"   2025 (fourth look): AUC {roc_auc_score(y5, p5):.3f}")
             for lo, hi in ((.02, .05), (.05, .15), (.15, 1.01)):
                 s = (p5 >= lo) & (p5 < hi)
@@ -296,14 +319,19 @@ def main():
                         A = c[IY, IX] >= 3
                         mx = p5[s][A].max() if s.any() and A.any() else float("nan")
                         lines.append(f"      WPC HIGH {vv}: max severity in MDT+ area {mx:.4f} ({'>= tau' if mx >= tau else 'below tau'})")
-        sc, lg = lr.named_steps["standardscaler"], lr.named_steps["logisticregression"]
-        model["days"][str(day)] = {"mean": [float(x) for x in sc.mean_], "scale": [float(x) for x in sc.scale_],
-                                   "intercept": float(lg.intercept_[0]), "coef": [float(x) for x in lg.coef_[0]],
+        if MODEL == "lgbm":
+            lr.save_model(str(C.MODELS / f"modelb_{TAG}_day{day}.txt"))
+            fitted = {"lgbm_file": f"modelb_{TAG}_day{day}.txt"}
+        else:
+            sc, lg = lr.named_steps["standardscaler"], lr.named_steps["logisticregression"]
+            fitted = {"mean": [float(x) for x in sc.mean_], "scale": [float(x) for x in sc.scale_],
+                      "intercept": float(lg.intercept_[0]), "coef": [float(x) for x in lg.coef_[0]]}
+        model["days"][str(day)] = {**fitted, "seed": SEED, "model": MODEL,
                                    "calib_x": [float(x) for x in iso.X_thresholds_],
                                    "calib_y": [float(x) for x in iso.y_thresholds_], "tau": tau, "wpc_high_rate": wpc_rate,
-                                   "loyo_auc": auc}
+                                   "loyo_auc": auc, "brier_ops_2021_2024": brier_ops, "pass": verdict[day]}
         print("\n".join(lines[-60:]), flush=True)
-    ok = all(verdict.get(d, False) for d in (1, 2, 3))
+    ok = all(verdict.get(d, False) for d in (1, 2, 3) if d in DAYS)
     lines.append(f"\nVERDICT {TAG}: {'PASS' if ok else 'FAIL'} (Days 1-3: {verdict})")
     print(lines[-1], flush=True)
     (C.OUTPUT / f"modelb_{TAG}_checks.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

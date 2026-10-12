@@ -607,3 +607,30 @@ better?"):** do NOT stop at the first pass — run all three variants (c, d, e) 
 variants that pass all checks, select by **operational-years (2021-2024) LOYO Brier score averaged over Days 1-3**
 (what live uses); if within 1% of the best, prefer the simpler (c < d < e). If none passes, report all three. The
 selected variant still has had its choice made on 2002-2024; the untouched test is the live shadow run.
+**30b amendment 2 (2026-10-12, before any c/d/e result; user asked what else was "first pass and move on"):**
+(f) **Model family:** after c/d/e, the input variant with the best operational-years Brier (pass or not) is also fit
+with LightGBM in place of the logistic regression (same LOYO + isotonic evaluation, same checks; params fixed now:
+binary, learning_rate 0.05, num_leaves 15, min_data_in_leaf 2000, 300 rounds, feature_fraction 0.8, bagging 0.8/1,
+monotone non-decreasing in the 9 QPF features). It joins the selection set (simplicity order c < d < e < LightGBM).
+(g) **Subsample stability:** the selected configuration is refit with negative-subsample seeds 101 and 202
+(Days 1-3). If any other candidate within the seed range (max - min of the selected one's operational Brier) of the
+selected one is simpler, the simpler one is selected instead.
+Backlog (not tonight): v2.0 Stage A hyperparameters never compared (do as part of v2.1, so the shadow is not reset);
+v2.0's section-26 tolerance was added after seeing results — the go-live review must say so; viewer MIN_CELLS = 3 is
+a judgment call.
+
+## 31. Live-model "stopped because it worked" review — rules written 2026-10-12 ~04Z, before any run (user request)
+
+Purpose: test choices in v1.2 / v2.0 that were set once and never compared. **Nothing live or in shadow changes
+tonight;** a finding becomes a proposal for the user (and would still need the held-back check and a shadow run).
+**Candidates (Stage B stacks, same inputs, same calibration as the frozen models: v1.2 isotonic, v2.0 capped map):**
+(i) logistic C = 0.1 and C = 10 (current: 1.0); (ii) LightGBM stack (binary, learning_rate 0.05, num_leaves 15,
+min_data_in_leaf 2000, 300 rounds, feature_fraction 0.8, bagging 0.8/1, no monotone constraints; same negative
+subsample and weights as the logistic fit). v1.2 inputs: Days 1-5; v2.0 inputs: Days 1-3.
+**Evaluation:** fit-period (Jul 2025 - Jun 2026) leave-one-month-out fair categorical BSS, exactly as sections 17/25
+(scripts/fit_v12.py `fit` replaced, everything else reused); held-back Jul-Oct 2026 reported (reused data).
+**A finding** = a candidate better than the frozen configuration by >= 0.002 BSS on the lead group (Days 1-3; and
+Days 4-5 for v1.2) with block-bootstrap P(better) >= 90%, no lead worse by > 0.001 with P(worse) >= 80%, and the
+held-back point estimate not worse. Otherwise the frozen choice stands (and is now a compared choice).
+**Not tonight (cost):** v2.0 Stage A hyperparameters (each config needs Stage A retraining + forward predictions +
+Stage B rebuild, several hours each) — proposed for v2.1.
