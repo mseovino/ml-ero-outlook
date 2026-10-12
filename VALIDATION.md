@@ -494,3 +494,16 @@ days with any cell severity >= tau and no significant impact (false-alarm days).
 Jul 2025, so the full category rule is evaluated live in shadow; the severity layer is evaluated on 2025 alone.
 **Adopt into the viewer (shadow row "Model B v0")** if the 2025 severity AUC > 0.80 and false-alarm days <= 2x WPC's
 2025 HIGH-day count; otherwise report and revise with new rules.
+**Outcome v0 (2026-10-11): does NOT pass.** 2025 AUC D1 .779, D2 .761, D3-5 .45-.53; severely miscalibrated (2025
+cells at 40-100% verified 1.4-1.6%); no tau reachable. Target too rare/noisy (significant Storm Events within 40 km:
+0.02% of cell-days) and inputs were not standardized.
+
+## 28. Model B v0.1 — rules written 2026-10-11, after the v0 failure (2025 is now a second look)
+
+Changes only: (1) target = observed Stage IV reaching the local Atlas 14 100-yr amount (24-h cell max >= A24 or
+6-h cell max >= A6) within 40 km — WPC's own HIGH criterion, spatially complete; Storm Events significant impacts become
+a reported validation (AUC of the severity probability against them); (2) inputs standardized (scaler + logistic).
+Same inputs, split (fit 2021-2024, test 2025), tau definition (smallest severity probability whose fit-period cells
+reach a target rate >= 0.40) and reports as section 27. **Pass:** 2025 AUC vs the 100-yr target >= 0.85 at Days 1-2
+and >= 0.80 at Day 3; 2025 reliability within a factor 1.5 in bins with >= 200 cells; tau defined at Days 1-3.
+2025 being a second look is recorded; the decisive test is the live shadow run.
