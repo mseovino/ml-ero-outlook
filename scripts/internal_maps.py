@@ -22,7 +22,7 @@ def draw(init):
         day, _, ver = f.stem[3:].partition("_")  # day1.npz, day1_v12.npz, day1_v14.npz
         day = int(day)
         z = np.load(f)
-        label = {"": "", "v12": "v1.2 ", "v14": "v1.4c (experimental) ", "v12l": "v1.2L (shadow) ", "v20l": "v2.0L (shadow) "}.get(ver, ver + " ")
+        label = {"": "", "v12": "v1.2 ", "v14": "v1.4c (experimental) ", "v12l": "v1.2L (shadow) ", "v20l": "v2.0L (shadow) ", "modelb": "Model B (shadow) "}.get(ver, ver + " ")
         valid = d0 + dt.timedelta(days=day - 1)
         when = f"12Z {valid:%a %b %d} - 12Z {valid + dt.timedelta(days=1):%a %b %d %Y}  (GEFS {init} 00Z)"
         sfx = f"_{ver}" if ver else ""

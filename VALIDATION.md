@@ -704,3 +704,28 @@ sha256 c3e8c410...) is the best single fit (selection score D1 2.8537e-3; only o
 HIGH of 2025-12-24, verified). Result for the user: a calibrated "chance of >= 100-yr rain within 100 km" product
 (Days 1-5) is achieved, with an absolute HIGH-eligibility bar that is robust at Days 1 and 3 but not yet at Day 2.
 Not adopted, not in shadow (no robust pass); decision on next steps is the user's.
+
+## 32. Model B v0.5 (bagging) + Model B shadow — rules written 2026-10-12 17:20 EDT, before any v0.5 run
+
+User: "whatever you think, go ahead". **Why:** section 30d showed the Day-2 verdict flips with the negative-
+subsample draw (2/6 passes); averaging several fits is the standard remedy for that kind of variance.
+**v0.5 = v0.4 LightGBM (100-km target, same params) bagged:** 5 members, each with its own 10% negative subsample and
+LightGBM seed; prediction = mean of the 5 raw probabilities; LOYO and isotonic exactly as section 30. Inputs c and d
+both run. **Robustness built in:** each variant is run twice with disjoint member seeds (bag A: base seed 1, bag B:
+base seed 2). **Pass (per variant):** bag A AND bag B each pass all section-30b checks at Days 1, 2 and 3. Selection
+between passing variants: operational Brier (bag A, Days 1-3 mean), 1% tie -> simpler (c < d). If neither passes,
+v0.4d (default seed) remains the best single fit.
+**Model B shadow (built now, judged on new days only; no live use):** per 00Z init, Days 1-3:
+severity = selected model (v0.5 if it passes, else v0.4d default) P(>= 100-yr within 100 km);
+categories = v1.2 (live) probabilities as usual, except HIGH (>= 70%) is kept only where severity >= that day's tau
+AND the HIGH area is >= 3 connected land cells; elsewhere a v1.2 >= 70% cell is shown as MDT. A HIGH may also be
+suggested where severity >= tau, v1.2 >= 40% and the area has >= 3 connected cells (WPC practice: "high confidence in
+>= 100-yr" with MDT-level coverage). Day 2 HIGH eligibility is OFF unless the selected model passed Day 2 robustly.
+Output day{N}_modelb.npz (severity, category) + map; viewer rows; scored like the others.
+**Section 32 shadow built (2026-10-12 evening).** scripts/live_modelb.py; config models/modelb_shadow.json (v0.4d
+default fit, HIGH eligible Days 1 and 3; Day 2 off); switch models/ENABLE_MODELB; archive hook after v1.2; scored
+(bs_modelb); viewer row "Model B (shadow): v1.2 + HIGH gate"; backfilled output/modelb_shadow/2026100{9..12}.
+Input parity: live design vs training table for a 2024 init, Days 1-3, max diff 0. First cases: Oct 9 Day 1 (Isaias,
+FL Panhandle) v1.2 had 15 cells >= 70%; severity max .30 < tau .41 -> gated to MDT; Stage IV: no cell in that area
+had 100-yr within 100 km (max 24-h cell max 10.1 in). Oct 9 Day 3 (valid Oct 11) upgraded 10 cells to HIGH in
+central Nevada (v1.2 .57, severity .24 vs tau .13) — post-TC Rachel; to be judged when Stage IV/UFVS post.

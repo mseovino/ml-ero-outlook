@@ -22,7 +22,8 @@ OUT = C.OUTPUT / "viewer"
 LIVE, RERUN, V14P = C.OUTPUT / "live", C.OUTPUT / "v12_rerun", C.OUTPUT / "v14_preview"
 FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full", "v1.2 (live)": "bs_v12_full",
              "v1.4c (experimental)": "bs_v14_full", "v2.0 (shadow)": "bs_v20_full",
-             "v1.2L (shadow)": "bs_v12l_full", "v2.0L (shadow)": "bs_v20l_full"}
+             "v1.2L (shadow)": "bs_v12l_full", "v2.0L (shadow)": "bs_v20l_full",
+             "Model B (shadow): v1.2 + HIGH gate": "bs_modelb_full"}
 _OBS = {}
 AM_LABEL = "v1.2 area-matched categories (experimental view)"
 HY_LABEL = "v1.2 hybrid: area-matched MRGL/SLGT, then 25/40/55/70% as is (experimental view)"
@@ -104,6 +105,8 @@ def sources(s, day):
         ("v2.0 (shadow)", [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
         ("v1.2L (shadow)", [LIVE / s / f"day{day}_v12l.npz", C.OUTPUT / "v12l_shadow" / s / f"day{day}_v12l.npz"], "prob"),
         ("v2.0L (shadow)", [LIVE / s / f"day{day}_v20l.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20l.npz"], "prob"),
+        ("Model B (shadow): v1.2 + HIGH gate", [LIVE / s / f"day{day}_modelb.npz",
+                                                 C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
     ]
 
 

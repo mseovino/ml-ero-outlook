@@ -1,0 +1,148 @@
+"""Model B SHADOW (VALIDATION.md section 32): v1.2 categories with a merit-based HIGH gate, Days 1-3.
+
+severity = P(Stage IV >= Atlas 14 100-yr within 100 km) from the configured Model B fit (GEFS 5-member inputs,
+scripts/build_sev5_inputs.py; LightGBM member(s) averaged, isotonic map). Categories = live v1.2 at 5/15/40/70%, except:
+HIGH only where severity >= that lead's tau, v1.2 >= 40% and the HIGH patch has >= 3 connected land cells (8-neighbour,
+as the viewer); a v1.2 >= 70% cell that fails the gate is shown as MDT. Leads without a robust tau get no HIGH.
+Config: models/modelb_shadow.json {"model": "<fit json>", "high_days": [...]}; switch models/ENABLE_MODELB.
+Writes day{N}_modelb.npz (prob = category-consistent display probability, severity, cat, tau), maps, meta_modelb.json.
+Needs day{N}_v12.npz in the same folder (run after v1.2).
+    python -m scripts.live_modelb --init YYYY-MM-DD --out DIR [--v12 DIR]
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage as ndi
+
+from ero import atlas14, config as C, grid, plot
+
+CONFIG = C.MODELS / "modelb_shadow.json"
+ENABLE = C.MODELS / "ENABLE_MODELB"
+THR = [0.05, 0.15, 0.40, 0.70]
+MIN_CELLS = 3
+NAMES = ["g5_p50_24", "g5_p100_24", "g5_p50_6", "g5_p100_6", "g5_rmax24", "g5_rmax6", "g5_mean24_in", "g5_rmax24_n5",
+         "g5_rmax6_n5"]  # = scripts/fit_modelb3.NAMES
+
+
+def design(init, day, cols):
+    """Rows for land cells (grid.land_mask order), built exactly as scripts/fit_modelb3.table."""
+    from scripts import build_sev5_inputs as S5, build_sev_inputs as B
+    if not B._A:
+        B._init()
+    d = init.date()
+    p = S5.OUT / f"{d:%Y%m%d}.npz"
+    if not p.exists():
+        S5.one(d)
+    z = np.load(p)
+    L = grid.land_mask()
+    iy, ix = np.nonzero(L)
+    X = np.column_stack([z[f"{day}_{n}"][iy, ix] for n in NAMES])
+    miss = ~np.isfinite(X[:, NAMES.index("g5_p50_24")]) | np.isnan(X).all(1)
+    X = np.clip(np.nan_to_num(X, nan=0.0, posinf=5.0), 0, 5)
+    valid = d + dt.timedelta(days=day - 1)
+    m = valid.month
+    a14 = atlas14.load()
+    extra = [miss, a14["a14_missing"][iy, ix].astype(bool), np.full(len(iy), np.sin(2 * np.pi * m / 12)),
+             np.full(len(iy), np.cos(2 * np.pi * m / 12))]
+    if "src_reforecast" in cols:
+        extra.append(np.zeros(len(iy)))  # live = operational GEFS
+    X = np.hstack([X, np.column_stack(extra)]).astype(np.float32)
+    assert X.shape[1] == len(cols), (X.shape, len(cols))
+    return X, iy, ix
+
+
+def severity(m, day, X):
+    import lightgbm as lgb
+    w = m["days"][str(day)]
+    files = w.get("lgbm_files") or [w["lgbm_file"]]
+    raw = np.mean([lgb.Booster(model_file=str(C.MODELS / f)).predict(X) for f in files], axis=0)
+    return np.interp(raw, w["calib_x"], w["calib_y"]), w.get("tau")
+
+
+def gate(pa, sev, tau, eligible):
+    """(display prob, category, high mask, n gated-down cells, n upgraded cells)."""
+    L = grid.land_mask()
+    cat = np.searchsorted(THR, pa, side="right")
+    high = np.zeros(pa.shape, bool)
+    if eligible and tau is not None:
+        cand = L & (sev >= tau) & (pa >= 0.40)
+        lab, n = ndi.label(cand, structure=np.ones((3, 3)))
+        if n:
+            sizes = np.bincount(lab.ravel())
+            high = np.isin(lab, np.flatnonzero(sizes[1:] >= MIN_CELLS) + 1)
+    gated = (cat == 4) & ~high
+    upgraded = high & (cat < 4)
+    cat = np.where(high, 4, np.where(cat == 4, 3, cat))
+    prob = np.where(high, np.maximum(pa, 0.70), np.where(pa >= 0.70, 0.699, pa)).astype(np.float32)
+    return prob, cat.astype(np.int8), high, int((gated & L).sum()), int((upgraded & L).sum())
+
+
+def sev_map(sev, tau, title, path):
+    import matplotlib.pyplot as plt
+    proj = plot.ccrs.LambertConformal(central_longitude=-96, standard_parallels=(33, 45))
+    fig = plt.figure(figsize=(9.5, 6.4))
+    ax = fig.add_subplot(1, 1, 1, projection=proj)
+    plot._base(ax, title)
+    lons, lats, f = plot._upsample(sev)
+    levels = [0.05, 0.15, 0.30, 0.50, 1.01]
+    ax.contourf(lons, lats, f, levels=levels, colors=["#c6dbef", "#6baed6", "#2171b5", "#08306b"], transform=plot.PC,
+                alpha=0.85)
+    if tau is not None:
+        ax.contour(lons, lats, f, levels=[tau], colors="m", linewidths=1.6, transform=plot.PC)
+    ax.text(0.01, 0.01, "P(>= 100-yr rain within 100 km): 5/15/30/50%" + (f"; magenta = HIGH bar ({tau:.2f})" if tau else
+            "; no robust HIGH bar at this lead"), transform=ax.transAxes, fontsize=8)
+    fig.savefig(path, dpi=90, bbox_inches="tight")
+    plt.close(fig)
+
+
+def run(init, out, v12_dir=None):
+    out = Path(out)
+    cfg = json.loads(CONFIG.read_text())
+    mpath = C.MODELS / cfg["model"]
+    m = json.loads(mpath.read_text())
+    v12_dir = Path(v12_dir or out)
+    L = grid.land_mask()
+    meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d %HZ}",
+            "model": cfg["model"], "model_sha256": hashlib.sha256(mpath.read_bytes()).hexdigest(),
+            "high_days": cfg["high_days"], "days": {}}
+    for day in (1, 2, 3):
+        pv = v12_dir / f"day{day}_v12.npz"
+        if not pv.exists():
+            meta["days"][str(day)] = "no v1.2 grid"
+            continue
+        pa = np.load(pv)["prob"]
+        X, iy, ix = design(init, day, m["cols"])
+        s, tau = severity(m, day, X)
+        sev = np.zeros((grid.NY, grid.NX), np.float32)
+        sev[iy, ix] = s
+        elig = day in cfg["high_days"]
+        prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
+        np.savez_compressed(out / f"day{day}_modelb.npz", prob=prob, severity=sev, cat=cat,
+                            tau=np.float32(tau if tau is not None else np.nan))
+        v = init + dt.timedelta(days=day - 1)
+        when = f"12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}"
+        plot.ero_map(prob, f"Model B (shadow) Day {day}: v1.2 + HIGH gate  {when}", out / f"day{day}_modelb.png")
+        sev_map(sev, tau if elig else None, f"Model B severity Day {day}  {when}", out / f"day{day}_modelb_sev.png")
+        meta["days"][str(day)] = {"tau": tau, "high_eligible": elig, "max_severity": round(float(sev[L].max()), 3),
+                                  "cells_sev_ge_tau": int((L & (sev >= (tau if tau is not None else 9))).sum()),
+                                  "v12_high_cells": int((L & (pa >= 0.70)).sum()), "modelb_high_cells": int(high.sum()),
+                                  "gated_down": n_gated, "upgraded": n_up}
+    (out / "meta_modelb.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print("Model B written to " + str(out) + ": " + "; ".join(
+        f"day{k} sev max {v['max_severity']:.2f} HIGH {v['modelb_high_cells']} (v1.2 {v['v12_high_cells']})"
+        for k, v in meta["days"].items() if isinstance(v, dict)))
+    return meta
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--init", type=dt.date.fromisoformat, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--v12", type=Path, default=None)
+    a = ap.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    run(dt.datetime.combine(a.init, dt.time(0)), a.out, a.v12)

@@ -38,9 +38,10 @@ KM = float(os.environ.get("MODELB_TARGET_KM", "40"))  # target radius (v0.4 cand
 assert VARIANT in ("", "c", "d", "e"), VARIANT
 MODEL = os.environ.get("MODELB_V03_MODEL", "lr")  # "lr" or "lgbm" (section 30b amendment 2 (f))
 SEED = int(os.environ.get("MODELB_V03_SEED", "7"))  # negative-subsample seed ((g): 101, 202)
+BAG = int(os.environ.get("MODELB_V03_BAG", "1"))  # section 32: members per bag (SEED = base seed)
 DAYS = tuple(int(x) for x in os.environ.get("MODELB_V03_DAYS", "1,2,3,4,5").split(","))
 assert MODEL in ("lr", "lgbm"), MODEL
-TAG = ("v04" if KM != 40 else "v03") + f"{VARIANT}" + (f"_r{int(KM)}" if KM != 40 else "") + ("_lgbm" if MODEL == "lgbm" else "") + (f"_s{SEED}" if SEED != 7 else "")
+TAG = ("v04" if KM != 40 else "v03") + f"{VARIANT}" + (f"_r{int(KM)}" if KM != 40 else "") + ("_lgbm" if MODEL == "lgbm" else "") + (f"_s{SEED}" if SEED != 7 else "") + (f"_bag{BAG}" if BAG > 1 else "")
 LGB_PARAMS = dict(objective="binary", learning_rate=0.05, num_leaves=15, min_data_in_leaf=2000, feature_fraction=0.8,
                   bagging_fraction=0.8, bagging_freq=1, verbose=-1, seed=SEED)
 LGB_ROUNDS = 300
@@ -202,13 +203,13 @@ def mk():
     return make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=3000))
 
 
-def fit_m(Xa, ya):
+def fit_m(Xa, ya, seed=None):
     """Fit the configured model on rows with the x10 negative weight (negatives were subsampled at 10%)."""
     w = np.where(ya, 1.0, 10.0)
     if MODEL == "lgbm":
         import lightgbm as lgb
         mono = [1] * len(NAMES) + [0] * (Xa.shape[1] - len(NAMES))
-        return lgb.train({**LGB_PARAMS, "monotone_constraints": mono}, lgb.Dataset(Xa, ya.astype(np.float32), weight=w),
+        return lgb.train({**LGB_PARAMS, "monotone_constraints": mono, **({"seed": seed} if seed is not None else {})}, lgb.Dataset(Xa, ya.astype(np.float32), weight=w),
                          LGB_ROUNDS)
     return mk().fit(Xa, ya, logisticregression__sample_weight=w)
 
@@ -235,12 +236,22 @@ def main():
     for day in DAYS:
         v, X, y = table(day, tgt)
         yr = v // 10000
-        keep = y | (rng.random(len(y)) < 0.10)
+        if BAG == 1:
+            keeps = [(y | (rng.random(len(y)) < 0.10), None)]
+        else:  # section 32: each member its own negative subsample and LightGBM seed
+            assert MODEL == "lgbm"
+            keeps = [(y | (np.random.default_rng(SEED * 1000 + b).random(len(y)) < 0.10), SEED * 1000 + b) for b in range(BAG)]
+        keep = keeps[0][0]
+
+        def fitb(mask):
+            return [fit_m(X[kp & mask], y[kp & mask], seed=sd) for kp, sd in keeps]
+
+        def predb(ms, Xa):
+            return np.mean([pred_m(m, Xa) for m in ms], axis=0)
         fit_years = [k for k in np.unique(yr) if k <= 2024]
         raw = np.full(len(y), np.nan)
         for k in fit_years:
-            tr = keep & (yr <= 2024) & (yr != k)
-            raw[yr == k] = pred_m(fit_m(X[tr], y[tr]), X[yr == k])
+            raw[yr == k] = predb(fitb((yr <= 2024) & (yr != k)), X[yr == k])
         cal = np.full(len(y), np.nan)
         hist = yr <= 2024
         for k in fit_years:
@@ -313,12 +324,11 @@ def main():
                                 f" obs100 {'yes' if y[s].any() else 'no'}")
             lines.append(f"   {name}: {'; '.join(vals) if vals else 'no data'}")
         # final model (2002-2024) and 2025 (fourth look)
-        tr = keep & hist
-        lr = fit_m(X[tr], y[tr])
+        lr = fitb(hist)
         iso = IsotonicRegression(y_min=0, y_max=1, out_of_bounds="clip").fit(raw[hist], y[hist])
         t5 = (v >= TEST[0]) & (v <= TEST[1])
         if t5.any():
-            p5 = iso.predict(pred_m(lr, X[t5])); y5 = y[t5]
+            p5 = iso.predict(predb(lr, X[t5])); y5 = y[t5]
             lines.append(f"   2025 (fourth look): AUC {roc_auc_score(y5, p5):.3f}")
             for lo, hi in ((.02, .05), (.05, .15), (.15, 1.01)):
                 s = (p5 >= lo) & (p5 < hi)
@@ -336,10 +346,14 @@ def main():
                         mx = p5[s][A].max() if s.any() and A.any() else float("nan")
                         lines.append(f"      WPC HIGH {vv}: max severity in MDT+ area {mx:.4f} ({'>= tau' if mx >= tau else 'below tau'})")
         if MODEL == "lgbm":
-            lr.save_model(str(C.MODELS / f"modelb_{TAG}_day{day}.txt"))
-            fitted = {"lgbm_file": f"modelb_{TAG}_day{day}.txt"}
+            files = []
+            for b, m_ in enumerate(lr):
+                fn = f"modelb_{TAG}_day{day}" + (f"_m{b}" if len(lr) > 1 else "") + ".txt"
+                m_.save_model(str(C.MODELS / fn))
+                files.append(fn)
+            fitted = {"lgbm_file": files[0]} if len(files) == 1 else {"lgbm_files": files}
         else:
-            sc, lg = lr.named_steps["standardscaler"], lr.named_steps["logisticregression"]
+            sc, lg = lr[0].named_steps["standardscaler"], lr[0].named_steps["logisticregression"]
             fitted = {"mean": [float(x) for x in sc.mean_], "scale": [float(x) for x in sc.scale_],
                       "intercept": float(lg.intercept_[0]), "coef": [float(x) for x in lg.coef_[0]]}
         model["days"][str(day)] = {**fitted, "seed": SEED, "model": MODEL,

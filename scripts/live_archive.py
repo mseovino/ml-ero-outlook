@@ -134,6 +134,12 @@ def main():
             run_v12l(init, tmp)
     except Exception as e:
         print(f"v1.2L failed: {e}")
+    try:  # Model B shadow (VALIDATION.md section 32), after v1.2; only when switched on: models/ENABLE_MODELB
+        if (C.MODELS / "ENABLE_MODELB").exists():
+            from scripts.live_modelb import run as run_modelb
+            run_modelb(init, tmp)
+    except Exception as e:
+        print(f"Model B failed: {e}")
     tmp.rename(out)
     print(f"archived {out}")
     try:  # extra maps at WPC's internal levels (5/15/25/40/55/70%), outside the archive; never blocks archiving
