@@ -78,12 +78,22 @@ def main():
     ap.add_argument("valid", type=dt.date.fromisoformat)
     ap.add_argument("--until", type=dt.datetime.fromisoformat, default=None)
     ap.add_argument("--zone", nargs=2, action="append", default=[])
+    ap.add_argument("--truth", choices=["mrms", "ufvs"], default="mrms")
     a = ap.parse_args()
-    until = a.until or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
-    obs, end, n = mrms_obs(a.valid, until)
-    full = end >= dt.datetime.combine(a.valid, dt.time(12)) + dt.timedelta(days=1)
-    print(f"valid {a.valid} 12Z: MRMS stand-in through {end:%m-%d %H:%MZ} ({'full window' if full else 'PARTIAL'}), "
-          f"{n} files, verified land cells {obs.sum()} ({obs[L].mean() * 100:.1f}%)")
+    if a.truth == "ufvs":
+        from ero import provisional
+        obs, posted = provisional._ufvs(a.valid)
+        if obs is None:
+            raise SystemExit("UFVS not posted")
+        obs = obs & L
+        print(f"valid {a.valid} 12Z: WPC UFVS provisional (posted {posted}), no frozen mask, verified land cells "
+              f"{obs.sum()} ({obs[L].mean() * 100:.1f}%)")
+    else:
+        until = a.until or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+        obs, end, n = mrms_obs(a.valid, until)
+        full = end >= dt.datetime.combine(a.valid, dt.time(12)) + dt.timedelta(days=1)
+        print(f"valid {a.valid} 12Z: MRMS stand-in through {end:%m-%d %H:%MZ} ({'full window' if full else 'PARTIAL'}), "
+              f"{n} files, verified land cells {obs.sum()} ({obs[L].mean() * 100:.1f}%)")
     F = forecasts(a.valid)
     y = obs[L].astype(float)
     for day in (1, 2, 3):
