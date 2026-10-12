@@ -414,3 +414,11 @@ checks** (WPC Day-3 HIGH rate .186, tau .144): Harvey, Florence, SC 2015, Nashvi
 tau at Day 3. 2025 (fourth look) runs ~2x hot in mid bins for every variant; 2025 inputs and observed rates are normal
 (checked), so it is a low-predictability year like 2019, not a data problem. Conclusion so far: GEFS alone cannot
 express WPC's day-of HIGH confidence; Days 1-2 need hi-res (HRRR) severity inputs on top of this base.
+
+## Model B v0.4 LightGBM + seed robustness (2026-10-12 early morning; VALIDATION.md 30d)
+
+LightGBM on the 100-km target fixed the calibration ceiling: tau defined at Day 1 (the logistic never got confident
+enough). Six fits (inputs c/d x 3 seeds): Day 1 pass 6/6, Day 3 pass 6/6, Day 2 pass 2/6 (top end unstable).
+Day 3 reaches tau for Florence (.57/.45), SC 2015 (.73), Harvey, Nashville, Colorado, Louisiana, Ellicott City 2016;
+Day 1 is conservative (2025: only WPC's Dec 24 HIGH reaches tau, and it verified). 2025 top bins ~4-5x hot again
+(low-predictability year; inputs checked normal). Stopped per rule; summary to user.

@@ -694,3 +694,13 @@ passing only if it passes Days 1-3 with its default seed AND its Day-1/Day-3 pas
 If v0.4d LightGBM passes Days 1-3, run (i) for it too. Selection between passing ones by operational Brier, then
 simplicity (c < d). If nothing passes: stop and report (Model B goes to the user as "Day 1 and Day 3 achievable,
 Day 2 not yet").
+
+**30d outcome (2026-10-12 ~07Z): no configuration passes Days 1-3 robustly -> stop (per rule).** LightGBM, 100 km
+target, six fits (inputs c and d x seeds 7/101/202): **Day 1 passes 6/6** (all bins in range incl. .40+, e.g. d
+default fc .546 obs .518; 21-22/22 years; tau .30-.43 depending on the draw); **Day 3 passes 6/6** (tau ~.13);
+**Day 2 passes 2/6** (c-s101, d-default; the others: tau undefined or the .40+ bin out of range — Day 2's top end
+rests on ~100-600 cells and flips with the negative subsample). v0.4d default (models/modelb_v04d_r100_lgbm.json,
+sha256 c3e8c410...) is the best single fit (selection score D1 2.8537e-3; only one 2025 Day-1 day >= tau: WPC's own
+HIGH of 2025-12-24, verified). Result for the user: a calibrated "chance of >= 100-yr rain within 100 km" product
+(Days 1-5) is achieved, with an absolute HIGH-eligibility bar that is robust at Days 1 and 3 but not yet at Day 2.
+Not adopted, not in shadow (no robust pass); decision on next steps is the user's.
