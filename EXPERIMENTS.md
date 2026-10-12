@@ -365,3 +365,15 @@ smallest calibrated severity whose 2021-24 cells hit 100-yr at least as often as
 (fail). 3 of 5 WPC 2025 Day-1 HIGH days reach tau. Leave-one-year-out reliability swings 0.4x-2.9x by year (both
 directions): too few independent 100-yr storms in 4 years to calibrate the top end. Model sha256 a0dce26d...
 (models/modelb_v02.json, not used anywhere).
+
+## GEFSv12 reforecast ingest for Model B (2026-10-11, scripts/refcst_pull.py; user OK 2026-10-11)
+
+Why: v0.2's calibration swings 0.4x-2.9x by year (too few 100-yr storms in 4 years). Reforecast 2002-07..2019-12
+(5 members c00/p01-p04, 00Z, 6-h buckets ending f18..f132, Days 1-5) from noaa-gefs-retrospective, paired with
+Stage IV (IEM 6-h/24-h products; Jan-Sep 2009 exist only as 1-h files there -> those days are skipped rather than
+mixing products). 0.25 -> 0.5 deg conversion chosen to reproduce NCEP's own 0.5-deg operational GEFS from its 0.25-deg
+files: 3x3 kernel [.15,.70,.15]^2 then subsample — tuned on 2026-10-09 (Isaias), checked on 2026-07-15: MAE .015 mm,
+>25 mm bias -0.18/-0.19 mm, p99.9 ratio .998/.992 (plain subsample: MAE .047-.050, heavy-rain bias +0.75/+2.2 mm).
+Pilot 2005-08-25..31 (Katrina): 7/7 ok, ~0.45 MB/day; Day 1-2 pattern correlation with Stage IV .88/.84.
+Design note for v0.3: live/2021+ severity inputs must be rebuilt from the same 5 members (gec00, gep01-04) so history
+and live use identical features; AIGEFS/HRRR have no history this far back (Day 1 HRRR to be stacked later).
