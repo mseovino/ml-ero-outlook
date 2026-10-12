@@ -678,3 +678,19 @@ derived from the raw-hit cache (verified: rebuilding 40 km from it matches the e
 Inputs: the section-30b selected input variant (or, if none passes, the one with the best operational Brier). Same
 LOYO evaluation, checks and tau definition (WPC HIGH-area rate at 100 km). Then (f) LightGBM and (g) seeds apply to
 the best of v0.3/v0.4 as written in 30b.
+
+**30b/30c outcomes (2026-10-12 ~05:30Z).** v0.3c/d/e all FAIL (tau undefined Days 1-3); selection scores
+(operational Brier, Days 1-3 mean) c 5.0812e-4, d 5.0803e-4, e 5.0811e-4 -> within 1% -> c. v0.4c (logistic,
+100 km): Day 3 PASS, Days 1-2 FAIL (tau undefined; WPC HIGH-area rates D1 .510, D2 .432). (f) v0.4c LightGBM:
+**Day 1 PASS** (all bins in range incl. .40+ fc .561 obs .407; 22/22 years; tau .435), **Day 2 FAIL** (tau undefined;
+the 158 cells >= .40 are all operational-year cells and verify at .070), **Day 3 PASS** (tau .129). (g) not
+triggered (no passing configuration).
+
+### 30d. Rule (written 2026-10-12 ~05:35Z, before running): v0.4d LightGBM + seed robustness
+The Day-2 top bin (all operational-year cells) suggests a source-flag interaction learned by the trees. (h) Run v0.4d
+(quantile-mapped inputs, no flag) with LightGBM, same everything else. (i) Refit v0.4c LightGBM with seeds 101 and 202
+(Days 1-3) to see whether its Day 1/3 passes survive a different negative subsample. A configuration counts as
+passing only if it passes Days 1-3 with its default seed AND its Day-1/Day-3 passes hold for both other seeds.
+If v0.4d LightGBM passes Days 1-3, run (i) for it too. Selection between passing ones by operational Brier, then
+simplicity (c < d). If nothing passes: stop and report (Model B goes to the user as "Day 1 and Day 3 achievable,
+Day 2 not yet").
