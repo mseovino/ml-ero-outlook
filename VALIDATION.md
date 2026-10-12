@@ -471,3 +471,26 @@ before any further data is examined:
 .1442 (difference .0012 < .005) -> the 2-run variant is primary (models/V20_VARIANT = 2run); no schedule change.
 2-run Stage B results (data/fit_v20_2run.log): Days 1-3 fit LOMO .0960 -> .1132 (D1 .1184 -> .1442), held-back
 (reused) .0998 -> .1225; same check-3 pattern as the 3-run (0.01-level).
+
+## 27. Model B v0 (category guidance with a severity layer) — rules written 2026-10-11, before fitting
+
+Purpose (user): practical WPC-style categories that still surface high-end events at Days 1-3+ and on the day. Model A
+(v1.2 / v2.x) is untouched and never sees WPC outlooks (memory: model-a-b-separation).
+**Severity inputs** (`scripts/build_sev_inputs.py`), per 00Z init 2021-01-01 .. 2026-10-10, Days 1-5, 0.5-deg cell,
+against NOAA Atlas 14 100-yr amounts (`ero/atlas14.py`; WA/OR missing -> flagged): from GEFS 31 members — share of
+members with 24-h >= 50% / 100% of the 100-yr 24-h amount and with peak 6-h >= 50% / 100% of the 100-yr 6-h amount,
+max-member ratios, member-mean 24-h (in); from AIGEFS 31 members (Jun 2025+, else missing flag) the same; Day 1 from
+the HRRR 2-run set (18Z D-1 + 00Z): 24-h and peak 6-h cell-mean ratios and an hourly-cell-max 24-h ratio; 5x5
+neighbourhood maxima of the main ratios.
+**Severity model:** logistic regression (inputs above + missing flags), target = a significant flash flood within
+40 km that ERO day (NCEI Storm Events "Flash Flood" or "Flood", >= 1 death/injury or >= $1M damage, 12Z-12Z),
+per lead. Fit on valid days 2021-01-01 .. 2024-12-31; test 2025 only (Storm Events 2026 not yet available).
+**Category rule (v0):** MRGL/SLGT/MDT from Model A as in the viewer's hybrid view; HIGH only where Model A >= 0.70 AND
+severity probability >= tau AND >= 3 connected land cells. tau per lead = the smallest value whose cells reached a
+significant-impact rate >= 0.40 (WPC HIGH-day rate, section 25 diagnostic) on 2021-2024.
+**Reported on 2025 (out of sample):** severity model AUC and reliability vs climatology; for WPC's 2025 HIGH days and
+the hindsight candidates (output/modelb_diag2.csv) — whether severity >= tau in their area at Days 1-3; number of
+days with any cell severity >= tau and no significant impact (false-alarm days). Model A's history only exists from
+Jul 2025, so the full category rule is evaluated live in shadow; the severity layer is evaluated on 2025 alone.
+**Adopt into the viewer (shadow row "Model B v0")** if the 2025 severity AUC > 0.80 and false-alarm days <= 2x WPC's
+2025 HIGH-day count; otherwise report and revise with new rules.
