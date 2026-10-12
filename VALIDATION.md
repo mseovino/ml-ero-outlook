@@ -585,3 +585,25 @@ trained model on operational 2021-2024: AUC D1 .949, D2 .945, D3 .928 (higher th
 feature values mean more in operational GEFS. Unlike v0.2's year-to-year swings this is a systematic offset.
 Per the rule, stopped; no correction attempted. Candidate next step (needs its own rule): pooled 2002-2024 fit with
 a source indicator (reforecast/operational), or quantile-mapping reforecast QPF to operational per lead.
+
+### 30b. Overnight chain (written 2026-10-12 ~04:30Z, before any of these runs; user OK to proceed while away)
+
+Run in order; stop at the first variant that passes; if all fail, stop and report (no further variants tonight).
+- **v0.3c:** section 30 pooled 2002-2024 fit + one input `src_reforecast` (1 for reforecast inits, 0 for operational).
+  Live forecasts always use 0.
+- **v0.3d:** no indicator; reforecast member 6-h QPF quantile-mapped to operational, per lead day (1-5) and season
+  (DJF/MAM/JJA/SON), pooled over Atlas-14-covered land cells; reference distributions reforecast 2002-2019 vs
+  operational 2021-2024 (2025 excluded); 1000 quantiles, values above the top quantile scaled by the top-quantile
+  ratio; zeros stay zero. Features rebuilt from mapped QPF (data/processed/sev5q_inputs); operational unchanged.
+- **v0.3e:** v0.3d inputs + the v0.3c indicator.
+**Evaluation (each variant):** section 30 LOYO over 2002-2024 (Jan-Sep 2009 dropped). **Pass (Days 1-3)** = all of:
+(1) pooled LOYO AUC >= 0.85 (D1-2) / 0.80 (D3); (2) pooled LOYO reliability within 1.5x in every bin with >= 200
+cells; (3) **operational years 2021-2024 LOYO reliability within 1.5x in every bin with >= 200 cells** (what live
+uses; added because of Gate 0b); (4) stability: >= 0.05 bin obs/fc within 0.5-2.0 in >= 75% of years with >= 100
+cells; (5) tau (section 29 definition) defined. Days 4-5 reported only. 2025 reported (fourth look, not decisive).
+A passing variant becomes "Model B v0.3" for a shadow run only (no live use without the user's OK).
+**30b amendment (2026-10-12, before any c/d/e run; prompted by the user asking "how do we know there isn't something
+better?"):** do NOT stop at the first pass — run all three variants (c, d, e) through the identical evaluation. Among
+variants that pass all checks, select by **operational-years (2021-2024) LOYO Brier score averaged over Days 1-3**
+(what live uses); if within 1% of the best, prefer the simpler (c < d < e). If none passes, report all three. The
+selected variant still has had its choice made on 2002-2024; the untouched test is the live shadow run.

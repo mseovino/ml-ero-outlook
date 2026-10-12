@@ -9,10 +9,13 @@ predictions; 2025 scored with it (fourth look). Gate 0 and the pass checks are i
     python -m scripts.fit_modelb3 gate0     -> data-consistency check only
     python -m scripts.fit_modelb3 gate0b    -> transfer test (section 30a): reforecast-trained model on 2021-2024 ops
     python -m scripts.fit_modelb3           -> output/modelb_v03_checks.txt, models/modelb_v03.json
+Variants (section 30b, env MODELB_V03_VARIANT): c = + src_reforecast input; d = reforecast inputs from quantile-mapped
+QPF (data/processed/sev5q_inputs, build_sev5q_inputs.py); e = d + src_reforecast. Outputs get suffix _v03<variant>.
 """
 import datetime as dt
 import hashlib
 import json
+import os
 import sys
 
 import numpy as np
@@ -29,10 +32,15 @@ A14 = atlas14.load()
 COVER = L & np.isfinite(A14["ari100_24h"])
 IY, IX = np.nonzero(L)
 SRC = C.PROCESSED / "sev5_inputs"
+SRCQ = C.PROCESSED / "sev5q_inputs"
+VARIANT = os.environ.get("MODELB_V03_VARIANT", "")
+assert VARIANT in ("", "c", "d", "e"), VARIANT
+TAG = f"v03{VARIANT}"
+OPS_START = 20210101
 TGT = C.PROCESSED / "modelb_target_ari100_2002_2025.npz"
 NAMES = ["g5_p50_24", "g5_p100_24", "g5_p50_6", "g5_p100_6", "g5_rmax24", "g5_rmax6", "g5_mean24_in", "g5_rmax24_n5",
          "g5_rmax6_n5"]
-COLS = NAMES + ["g5_missing", "a14_missing", "month_sin", "month_cos"]
+COLS = NAMES + ["g5_missing", "a14_missing", "month_sin", "month_cos"] + (["src_reforecast"] if VARIANT in ("c", "e") else [])
 FINAL_FIT_END, TEST = 20241231, (20250101, 20251231)
 # fixed before any v0.3 result was seen (section 30 report list): valid dates (12Z start)
 FAMOUS = {"Nashville": [20100501, 20100502], "Colorado Front Range": [20130911, 20130912],
@@ -67,9 +75,21 @@ def targets():
     return out
 
 
+def files():
+    """Input files for this variant: reforecast inits from the quantile-mapped set for d/e, else sev5_inputs."""
+    out = []
+    for f in sorted(SRC.glob("*.npz")):
+        if VARIANT in ("d", "e") and int(f.stem) < OPS_START:
+            f = SRCQ / f.name
+            if not f.exists():
+                continue
+        out.append(f)
+    return out
+
+
 def table(day, tgt):
     vs, Xs, ys = [], [], []
-    for f in sorted(SRC.glob("*.npz")):
+    for f in files():
         init = dt.datetime.strptime(f.stem, "%Y%m%d").date()
         valid = int(f"{init + dt.timedelta(days=day - 1):%Y%m%d}")
         if valid not in tgt or valid > TEST[1]:
@@ -79,8 +99,11 @@ def table(day, tgt):
         miss = ~np.isfinite(X[:, NAMES.index("g5_p50_24")]) | np.isnan(X).all(1)
         X = np.clip(np.nan_to_num(X, nan=0.0, posinf=5.0), 0, 5)
         m = (valid // 100) % 100
-        extra = np.column_stack([miss, A14["a14_missing"][IY, IX].astype(bool), np.full(len(IY), np.sin(2 * np.pi * m / 12)),
-                                 np.full(len(IY), np.cos(2 * np.pi * m / 12))])
+        cols = [miss, A14["a14_missing"][IY, IX].astype(bool), np.full(len(IY), np.sin(2 * np.pi * m / 12)),
+                np.full(len(IY), np.cos(2 * np.pi * m / 12))]
+        if VARIANT in ("c", "e"):
+            cols.append(np.full(len(IY), float(int(f.stem) < OPS_START)))
+        extra = np.column_stack(cols)
         vs.append(np.full(len(IY), valid, np.int32)); Xs.append(np.hstack([X, extra]).astype(np.float32))
         ys.append(tgt[valid][IY, IX])
     return np.concatenate(vs), np.concatenate(Xs), np.concatenate(ys)
@@ -92,7 +115,7 @@ def gate0():
     cy, cx = np.nonzero(COVER)
     for day in (1, 2, 3, 4, 5):
         acc = {}
-        for f in sorted(SRC.glob("*.npz")):
+        for f in files():
             y = int(f.stem[:4])
             per = "refcst" if 2015 <= y <= 2019 else "ops" if 2021 <= y <= 2025 else None
             if per is None:
@@ -167,8 +190,9 @@ def main():
     W = None
     wz = np.load(C.PROCESSED / "wpc_ero_d15.npz")
     W = {(int(v), int(d)): c for v, d, c in zip(wz["valid"], wz["day"], wz["cat"])}
-    lines = gate0()
-    model = {"rule": "VALIDATION.md section 30", "cols": COLS, "days": {}}
+    lines = [f"Model B {TAG} (VALIDATION.md sections 30/30b); inputs {COLS}"] + gate0()
+    model = {"rule": "VALIDATION.md sections 30/30b", "variant": TAG, "cols": COLS, "days": {}}
+    verdict = {}
     rng = np.random.default_rng(7)
     for day in (1, 2, 3, 4, 5):
         v, X, y = table(day, tgt)
@@ -198,6 +222,16 @@ def main():
                 flag = "" if s.sum() < 200 else (" ok" if 1 / 1.5 <= r <= 1.5 else " OUT")
                 rel_ok &= flag != " OUT"
                 lines.append(f"   pooled {lo:.2f}-{min(hi, 1):.2f}: fc {ph[s].mean():.3f} obs {yh[s].mean():.3f} (n={s.sum()}){flag}")
+        ops_ok = True
+        opsm = (yr >= 2021) & (yr <= 2024)
+        for lo, hi in ((.02, .05), (.05, .15), (.15, .4), (.4, 1.01)):
+            s = opsm & (cal >= lo) & (cal < hi)
+            if s.sum():
+                r = y[s].mean() / cal[s].mean()
+                flag = "" if s.sum() < 200 else (" ok" if 1 / 1.5 <= r <= 1.5 else " OUT")
+                ops_ok &= flag != " OUT"
+                lines.append(f"   operational 2021-24 LOYO {lo:.2f}-{min(hi, 1):.2f}: fc {cal[s].mean():.3f} obs {y[s].mean():.3f} "
+                             f"(n={s.sum()}){flag}")
         per, good, cnt = [], 0, 0
         for k in fit_years:
             s = (yr == k) & (cal >= 0.05)
@@ -224,8 +258,13 @@ def main():
                 tau = float(t)
                 break
         lines.append(f"   WPC Day-{day} HIGH-area 100-yr rate 2021-2024: {wpc_rate:.3f} ({int(hi_mask.sum())} cells); tau {tau}")
-        lines.append(f"   checks: AUC {'PASS' if auc >= (0.85 if day <= 2 else 0.80) else 'FAIL'}; reliability "
-                     f"{'PASS' if rel_ok else 'FAIL'}; tau {'defined' if tau is not None else 'undefined'}")
+        stab_ok = bool(cnt) and good / cnt >= 0.75
+        auc_ok = auc >= (0.85 if day <= 2 else 0.80)
+        allok = auc_ok and rel_ok and ops_ok and stab_ok and tau is not None
+        verdict[day] = allok
+        lines.append(f"   checks: AUC {'PASS' if auc_ok else 'FAIL'}; pooled reliability {'PASS' if rel_ok else 'FAIL'}; "
+                     f"operational reliability {'PASS' if ops_ok else 'FAIL'}; stability {'PASS' if stab_ok else 'FAIL'}; "
+                     f"tau {'defined' if tau is not None else 'undefined'} -> Day {day} {'PASS' if allok else 'FAIL'}")
         for name, dates in FAMOUS.items():
             vals = []
             for vv in dates:
@@ -264,8 +303,11 @@ def main():
                                    "calib_y": [float(x) for x in iso.y_thresholds_], "tau": tau, "wpc_high_rate": wpc_rate,
                                    "loyo_auc": auc}
         print("\n".join(lines[-60:]), flush=True)
-    (C.OUTPUT / "modelb_v03_checks.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    p = C.MODELS / "modelb_v03.json"
+    ok = all(verdict.get(d, False) for d in (1, 2, 3))
+    lines.append(f"\nVERDICT {TAG}: {'PASS' if ok else 'FAIL'} (Days 1-3: {verdict})")
+    print(lines[-1], flush=True)
+    (C.OUTPUT / f"modelb_{TAG}_checks.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    p = C.MODELS / f"modelb_{TAG}.json"
     p.write_text(json.dumps(model, indent=1), encoding="utf-8")
     print(f"saved {p} sha256 {hashlib.sha256(p.read_bytes()).hexdigest()}")
 
