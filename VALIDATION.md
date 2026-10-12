@@ -541,3 +541,38 @@ mid/top bins swing by year in BOTH directions — Day 1 .05-.15 bin obs/fc: 2021
 cell-days) comes from a handful of storm systems per year, so 4 fit years cannot pin down calibration at the top.
 Recalibration on 2025 would only chase noise. Next lever: more years of the same model (GEFSv12 reforecast 2002-2019,
 5 members, with Stage IV) — not pursued without the user's OK.
+
+## 30. Model B v0.3 — rules written 2026-10-11, before any v0.3 inputs were computed
+
+Purpose: fix v0.2's unstable calibration with ~20 years of the same model. **Inputs** (per lead Days 1-5): GEFS
+5-member features (members c00/p01-p04 = gec00/gep01-04) with the section 27 definitions (p50/p100 24 h and 6 h,
+rmax24, rmax6, mean24, 5x5 maxima of rmax24/rmax6) + missing flag + a14_missing + season. History = GEFSv12
+reforecast 2002-07..2019-12 (scripts/refcst_pull.py); 2021+ = operational GEFS, same 5 members. No AIGEFS/HRRR (no
+history; Day 1 HRRR may be stacked later as a separate pre-registered step). **Target** as section 28. Stage IV days
+missing at IEM (Jan-Sep 2009) are dropped. **Method** as section 29 (logistic + isotonic on leave-one-year-out
+predictions). **Evaluation:** leave-one-year-out over every year 2003-2024 (each year predicted by a model and
+calibration that never saw it); 2025 reported separately (fourth look; not decisive).
+**Gate 0 (data consistency, checked before fitting):** per-cell-day frequency of member-max 24-h >= 100-yr and of
+p50_24 >= 0.4 in reforecast 2015-2019 vs operational 2021-2025 (land cells, Atlas 14 covered) within a factor 1.3;
+otherwise stop and report.
+**Pass (Days 1-3):** (1) pooled LOYO AUC >= 0.85 (D1-2), >= 0.80 (D3); (2) pooled LOYO reliability within a factor
+1.5 in every bin with >= 200 cells; (3) stability: in the >= 0.05 bin, observed/forecast within 0.5-2.0 in at least
+75% of years that have >= 100 cells in that bin; (4) tau (section 29 definition, WPC HIGH areas 2021-2024, using LOYO
+predictions) defined at Days 1-3.
+
+**Gate 0 outcome (2026-10-12 ~04Z): FAIL** (output/modelb_v03_gate0.txt). Reforecast 2015-19 vs operational 2021-25
+frequency ratios: rmax24 >= 1: D1 1.25, D2 1.64, D3 1.21, D4 2.08, D5 2.76; p50_24 >= 0.4: 1.30 / 1.27 / 1.33 / 1.58 /
+1.65. Diagnostic (output/modelb_v03_gate0_diag.txt): observed 100-yr rate was LOWER in 2015-19 (ratio 0.81), so the
+difference is the model, not the weather: reforecast member-mean 24-h QPF is 15-17% higher at every lead, rmax24
+quantiles q99/q99.9/q99.99 only 2-6% higher (13% at D5 q99.99); the gate thresholds sit beyond q99.99 where small
+shifts multiply frequencies. Regrid ruled out (validated against NCEP's own 0.5-deg files, mean bias ~0).
+Per the rule, v0.3 fitting stopped here.
+
+### 30a. Amendment (written 2026-10-12 before running): Gate 0b transfer test
+
+What matters is whether the reforecast-learned relationship holds for operational GEFS. **Gate 0b:** per lead Days
+1-3, fit the section 30 model on reforecast years only (2002-2019; isotonic on leave-one-year-out predictions within
+2002-2019), apply it unchanged to operational 2021-2024 (never seen). **Pass:** operational reliability within a
+factor 1.5 in every bin with >= 200 cells, and operational AUC >= 0.85 (D1-2) / >= 0.80 (D3). If 0b passes, the
+section 30 fit proceeds as written (pooled 2002-2024, no correction); if it fails, stop and report — no input
+correction is attempted without a new pre-registered rule. 2025 is not used in Gate 0b.
