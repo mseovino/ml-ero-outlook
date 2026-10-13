@@ -438,3 +438,12 @@ low / mid / high severity — D1 42/49/50%, D2 44/36/58%, D3 38/38/55%; 55%+ cel
 D3 65/60/83%. Low severity does not bust MDTs (they verify near 40%); high severity marks the over-performers.
 Suggests severity as an upgrade signal (upper-MDT/HIGH) more than a downgrade one. Not a rule; revisit after the
 evaluation period.
+
+## HREF capture key bug fixed (2026-10-13)
+
+scripts/href_capture.py keyed probability fields by scaledValueOfLowerLimit, which is 0 for HREF's
+"probability above upper limit" messages, so eas thresholds (0.1/0.25/0.5/1/2 in) and ffri ARI levels (2/5/10/100-yr)
+overwrote each other (only the last kept). ppffg (P > FFG) was unaffected (distinct step ranges; verified identical
+for all 158 fields of 00Z Oct 13). Fixed key: threshold from the upper limit when probabilityType == 1 (674 fields per
+cycle vs 332). Re-captured 00Z/12Z Oct 12 and 00Z Oct 13 to href_<cycle>_fix.npz (old files kept); 00Z/12Z Oct 11 and
+earlier are no longer on NOMADS -> those keep only ppffg + one eas/ARI level per window.

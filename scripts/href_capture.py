@@ -4,7 +4,13 @@ For each 00Z/12Z cycle still on NOMADS and not yet captured: products ffri (P > 
 (neighbourhood P of 1-24 h QPF thresholds), lpmm and pmmn (probability-matched QPF), forecast hours 1-48.
 Every precipitation message is reduced to 0.5-degree cell mean and max (land and water) and saved to
 data/processed/href/href_<YYYYMMDDHH>.npz; raw GRIB is deleted after processing. Keys:
-"<product>|<shortName>|<stepRange>|<probability lower limit>|mean" (and "|max").
+"<product>|<shortName>|<stepRange>|<threshold>|mean" (and "|max"). <threshold> = the GRIB scaled value of the
+probability limit, scale factor 3: for HREF's "probability above upper limit" messages (probabilityType 1) that is
+scaledValueOfUpperLimit (eas tp: mm x 1000, e.g. 25400 = 25.4 mm; ffri tp: ARI years x 1000; ffri ppffg: FFG
+duration h x 1000), otherwise scaledValueOfLowerLimit.
+Fixed 2026-10-13: before that the key used only the lower limit (always 0 for HREF), so eas thresholds and ffri ARI
+levels overwrote each other (only the last survived); ppffg was unaffected (distinct step ranges). Cycles still on
+NOMADS at the fix were re-captured to href_<cycle>_fix.npz (the old files are kept).
     python -m scripts.href_capture
 """
 import datetime as dt
@@ -65,8 +71,8 @@ def _messages(buf):
         i += n
 
 
-def capture(d, h, session):
-    out_p = OUT / f"href_{d:%Y%m%d}{h:02d}.npz"
+def capture(d, h, session, suffix=""):
+    out_p = OUT / f"href_{d:%Y%m%d}{h:02d}{suffix}.npz"
     if out_p.exists():
         return "exists"
     out, missing = {}, 0
@@ -90,8 +96,11 @@ def capture(d, h, session):
                     if sn not in KEEP:
                         continue
                     step = eccodes.codes_get(g, "stepRange")
-                    lo = (eccodes.codes_get(g, "scaledValueOfLowerLimit")
-                          if eccodes.codes_is_defined(g, "scaledValueOfLowerLimit") else "")
+                    def _gv(k):
+                        return eccodes.codes_get(g, k) if eccodes.codes_is_defined(g, k) else None
+                    ptype = _gv("probabilityType")
+                    lo = _gv("scaledValueOfUpperLimit") if ptype == 1 else _gv("scaledValueOfLowerLimit")
+                    lo = "" if lo is None else lo
                     flat, order = _cells(g)
                     mean, mx = _reduce(eccodes.codes_get_values(g), flat, order)
                     key = f"{p}|{sn}|{step}|{lo}"
