@@ -1,4 +1,5 @@
-"""Bare-bones local viewer: every model version's Days 1-5 for each 00Z init, at WPC's internal levels.
+"""Local viewer: the FIRST GUESS (v1.2 + Model B HIGH gate) on top, then observations, the Model B severity behind the
+HIGH decisions, and the challengers in shadow; older/experimental versions behind "show other versions".
     python -m scripts.viewer            -> output/viewer/index.html (open in a browser; local only)
 Maps are re-rendered from the saved probability grids into output/viewer/<init>/ (cached; source files untouched).
 Once a day's 12Z-12Z window is over, observations are overlaid and each version gets a Brier score vs WPC's 08Z:
@@ -23,7 +24,10 @@ LIVE, RERUN, V14P = C.OUTPUT / "live", C.OUTPUT / "v12_rerun", C.OUTPUT / "v14_p
 FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full", "v1.2 (live)": "bs_v12_full",
              "v1.4c (experimental)": "bs_v14_full", "v2.0 (shadow)": "bs_v20_full",
              "v1.2L (shadow)": "bs_v12l_full", "v2.0L (shadow)": "bs_v20l_full",
-             "Model B (shadow): v1.2 + HIGH gate": "bs_modelb_full"}
+             "First guess (v1.2 + Model B HIGH gate)": "bs_modelb_full"}
+FG = "First guess (v1.2 + Model B HIGH gate)"
+SEV = "Why / why not HIGH: Model B severity (Days 1-3)"
+OTHERS = ["v1.2 (live)", "v1.0 (Days 4-5: d15 model)", "v1.1", "v1.2 12Z (informal)", "v1.4c (experimental)"]
 _OBS = {}
 AM_LABEL = "v1.2 area-matched categories (experimental view)"
 HY_LABEL = "v1.2 hybrid: area-matched MRGL/SLGT, then 25/40/55/70% as is (experimental view)"
@@ -97,17 +101,24 @@ def area_matched_map(prob, day, title, path, L, boxes=None, hybrid=False):
 def sources(s, day):
     """(version label, npz path, key) candidates for one init/day, first existing path wins per version."""
     return [
-        ("v1.0 (Days 4-5: d15 model)", [LIVE / s / f"day{day}.npz"], "prob"),
-        ("v1.1", [LIVE / s / f"day{day}.npz"], "prob_v11"),
-        ("v1.2 (live)", [LIVE / s / f"day{day}_v12.npz", RERUN / s / f"day{day}_v12.npz"], "prob"),
-        ("v1.2 12Z (informal)", [RERUN / f"{s}_12z" / f"day{day}_v12.npz"], "prob"),
-        ("v1.4c (experimental)", [LIVE / s / f"day{day}_v14.npz", V14P / s / f"day{day}.npz"], "prob"),
+        (FG, [LIVE / s / f"day{day}_modelb.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
         ("v2.0 (shadow)", [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
         ("v1.2L (shadow)", [LIVE / s / f"day{day}_v12l.npz", C.OUTPUT / "v12l_shadow" / s / f"day{day}_v12l.npz"], "prob"),
         ("v2.0L (shadow)", [LIVE / s / f"day{day}_v20l.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20l.npz"], "prob"),
-        ("Model B (shadow): v1.2 + HIGH gate", [LIVE / s / f"day{day}_modelb.npz",
-                                                 C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
+        ("v1.2 (live)", [LIVE / s / f"day{day}_v12.npz", RERUN / s / f"day{day}_v12.npz"], "prob"),
+        ("v1.0 (Days 4-5: d15 model)", [LIVE / s / f"day{day}.npz"], "prob"),
+        ("v1.1", [LIVE / s / f"day{day}.npz"], "prob_v11"),
+        ("v1.2 12Z (informal)", [RERUN / f"{s}_12z" / f"day{day}_v12.npz"], "prob"),
+        ("v1.4c (experimental)", [LIVE / s / f"day{day}_v14.npz", V14P / s / f"day{day}.npz"], "prob"),
     ]
+
+
+def modelb_meta(src):
+    f = src.parent / "meta_modelb.json"
+    try:
+        return json.loads(f.read_text()) if f.exists() else None
+    except Exception:
+        return None
 
 
 def inits():
@@ -206,6 +217,26 @@ def render(s, L, finals):
             col = FINAL_COL.get(label)
             if col:
                 cell["bs_final"] = _num(fin, col)
+            if label == FG:
+                mm = modelb_meta(src)
+                info = (mm or {}).get("days", {}).get(str(day))
+                if isinstance(info, dict):
+                    bits = []
+                    if info.get("gated_down"):
+                        bits.append(f"HIGH removed on {info['gated_down']} cells (below the bar)")
+                    if info.get("upgraded"):
+                        bits.append(f"HIGH added on {info['upgraded']} cells (severity over the bar)")
+                    cell["note"] = "; ".join(bits) if bits else ("no HIGH change by Model B" if info.get("high_eligible")
+                                                              else "HIGH not decided by Model B at this lead (capped at MDT)")
+                    sevpng = src.parent / f"day{day}_modelb_sev.png"
+                    if sevpng.exists():
+                        dst = OUT / s / f"modelb_sev_day{day}.png"
+                        if not dst.exists() or dst.stat().st_mtime < sevpng.stat().st_mtime:
+                            dst.write_bytes(sevpng.read_bytes())
+                        tau = info.get("tau")
+                        rows.setdefault(SEV, {})[day] = dict(png=f"{s}/{dst.name}", sev=dict(
+                            max=info.get("max_severity"), tau=tau if info.get("high_eligible") else None,
+                            n=info.get("cells_sev_ge_tau")))
             rows.setdefault(label, {})[day] = cell
             if label == "v1.2 (live)" and AUX.exists():
                 for hybrid, lab, stem in ((False, AM_LABEL, "v12_area_matched"), (True, HY_LABEL, "v12_hybrid")):
@@ -232,9 +263,9 @@ img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
 #big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#666;font-size:12px;margin:auto}
 </style></head><body>
 <b>ML ERO viewer</b> &nbsp; init (00Z): <select id="sel"></select>
-&nbsp; <label><input type="checkbox" id="exp"> show v1.4c and 12Z informal</label>
-<span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; v1.2 is the first guess; others experimental &middot;
-built BUILT</span>
+&nbsp; <label><input type="checkbox" id="exp"> show other versions</label>
+<span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; <b>First guess</b> = v1.2 with Model B deciding HIGH
+(Days 1 and 3; Days 2, 4, 5 capped at MDT) &middot; challengers run in shadow &middot; built BUILT</span>
 <div class="m" style="max-width:none;margin:6px 0">Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
 UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div>
@@ -242,7 +273,7 @@ UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches
 <script>
 const D = DATA;
 const V = VERS;
-const HIDDEN = ["v1.4c (experimental)", "v1.2 12Z (informal)"];
+const HIDDEN = OTHERS;
 const exp = document.getElementById('exp');
 try { exp.checked = localStorage.getItem('ero_show_exp') === '1'; } catch (e) {}
 const sel = document.getElementById('sel');
@@ -261,6 +292,8 @@ function sc(c, o){
 function show(s){
   const R = D[s].rows, O = D[s].obs;
   let h = '<table><tr><th class="v"></th>' + [1,2,3,4,5].map(d => '<th>Day '+d+'</th>').join('') + '</tr>';
+  const FIRST = V[0];  // the first guess always on top, then observations
+  h += vrow(FIRST, R, O);
   if (Object.keys(O).length) {
     h += '<tr><th class="v">Observed</th>';
     for (const d of [1,2,3,4,5]) { const o = O[d];
@@ -269,14 +302,18 @@ function show(s){
              : '<td class="m">window not over</td>'; }
     h += '</tr>';
   }
-  for (const v of V) { const days = R[v]; if (!days || (!exp.checked && HIDDEN.includes(v))) continue;
-    h += '<tr><th class="v">'+v+'</th>';
+  for (const v of V.slice(1)) h += vrow(v, R, O);
+  document.getElementById('grid').innerHTML = h + '</table>';
+}
+function vrow(v, R, O){
+  let h = ''; const days = R[v]; if (!days || (!exp.checked && HIDDEN.includes(v))) return '';
+    h += '<tr><th class="v">'+(v == V[0] ? '<span style="font-size:15px">'+v+'</span>' : v)+'</th>';
     for (const d of [1,2,3,4,5]) { const c = days[d];
-      h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, re-drawn; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
+      h += c && c.sev ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">chance of 100-yr rain within 100 km: max '+(c.sev.max == null ? '-' : Math.round(100*c.sev.max)+'%')+'<br>'+(c.sev.tau == null ? 'no HIGH decision at this lead' : 'HIGH bar '+Math.round(100*c.sev.tau)+'% &middot; '+c.sev.n+' cells over it')+'</div></td>'
+         : c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.note ? '<b>'+c.note+'</b><br>' : '')+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, re-drawn; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
              : '<td class="m">-</td>'; }
     h += '</tr>';
-  }
-  document.getElementById('grid').innerHTML = h + '</table>';
+  return h;
 }
 function big(src){ document.getElementById('bigimg').src = src; document.getElementById('big').style.display = 'flex'; }
 sel.onchange = () => show(sel.value); if (sel.options.length) show(sel.value);
@@ -285,7 +322,7 @@ exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? 
 
 
 REL_BINS = [(0.25, 0.40), (0.40, 0.55), (0.55, 0.70), (0.70, 1.01)]
-REL_VERS = ["v1.2 (live)", "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)", "v1.1", "v1.0 (Days 4-5: d15 model)", "v1.4c (experimental)"]
+REL_VERS = [FG, "v1.2 (live)", "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)"]
 
 
 def live_reliability(L):
@@ -362,8 +399,9 @@ def main(n=7):
     names = [v for v, _, _ in sources("", 1)]
     names.insert(names.index("v1.2 (live)") + 1, AM_LABEL)
     names.insert(names.index(AM_LABEL) + 1, HY_LABEL)
+    names.insert(names.index(FG) + 1, SEV)
     vers = json.dumps(names)
-    (OUT / "index.html").write_text(PAGE.replace("RELTABLE", rel).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("BUILT", stamp),
+    (OUT / "index.html").write_text(PAGE.replace("RELTABLE", rel).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("OTHERS", json.dumps(OTHERS + [AM_LABEL, HY_LABEL])).replace("BUILT", stamp),
                                     encoding="utf-8")
     print(f"viewer: {len(data)} inits -> {OUT / 'index.html'}")
     return data

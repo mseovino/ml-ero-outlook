@@ -1,4 +1,5 @@
-"""Model B SHADOW (VALIDATION.md section 32): v1.2 categories with a merit-based HIGH gate, Days 1-3.
+"""Model B SHADOW = the FIRST GUESS (VALIDATION.md section 32): v1.2 categories with a merit-based HIGH gate, Days 1-5
+(Days 4-5 have no severity model: v1.2 with HIGH capped at MDT).
 
 severity = P(Stage IV >= Atlas 14 100-yr within 100 km) from the configured Model B fit (GEFS 5-member inputs,
 scripts/build_sev5_inputs.py; LightGBM member(s) averaged, isotonic map). Categories = live v1.2 at 5/15/40/70%, except:
@@ -77,7 +78,7 @@ def gate(pa, sev, tau, eligible):
     gated = (cat == 4) & ~high
     upgraded = high & (cat < 4)
     cat = np.where(high, 4, np.where(cat == 4, 3, cat))
-    prob = np.where(high, np.maximum(pa, 0.70), np.where(pa >= 0.70, 0.699, pa)).astype(np.float32)
+    prob = np.where(high, np.maximum(pa, 0.70), np.where(pa >= 0.70, 0.69, pa)).astype(np.float32)
     return prob, cat.astype(np.int8), high, int((gated & L).sum()), int((upgraded & L).sum())
 
 
@@ -109,31 +110,36 @@ def run(init, out, v12_dir=None):
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d %HZ}",
             "model": cfg["model"], "model_sha256": hashlib.sha256(mpath.read_bytes()).hexdigest(),
             "high_days": cfg["high_days"], "days": {}}
-    for day in (1, 2, 3):
+    for day in (1, 2, 3, 4, 5):
         pv = v12_dir / f"day{day}_v12.npz"
         if not pv.exists():
             meta["days"][str(day)] = "no v1.2 grid"
             continue
         pa = np.load(pv)["prob"]
-        X, iy, ix = design(init, day, m["cols"])
-        s, tau = severity(m, day, X)
-        sev = np.zeros((grid.NY, grid.NX), np.float32)
-        sev[iy, ix] = s
-        elig = day in cfg["high_days"]
+        sev = np.full((grid.NY, grid.NX), np.nan, np.float32)
+        tau = None
+        if str(day) in m["days"]:
+            X, iy, ix = design(init, day, m["cols"])
+            s, tau = severity(m, day, X)
+            sev[:] = 0
+            sev[iy, ix] = s
+        elig = day in cfg["high_days"] and str(day) in m["days"]
         prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
         np.savez_compressed(out / f"day{day}_modelb.npz", prob=prob, severity=sev, cat=cat,
                             tau=np.float32(tau if tau is not None else np.nan))
         v = init + dt.timedelta(days=day - 1)
         when = f"12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}"
         plot.ero_map(prob, f"Model B (shadow) Day {day}: v1.2 + HIGH gate  {when}", out / f"day{day}_modelb.png")
-        sev_map(sev, tau if elig else None, f"Model B severity Day {day}  {when}", out / f"day{day}_modelb_sev.png")
-        meta["days"][str(day)] = {"tau": tau, "high_eligible": elig, "max_severity": round(float(sev[L].max()), 3),
-                                  "cells_sev_ge_tau": int((L & (sev >= (tau if tau is not None else 9))).sum()),
+        if str(day) in m["days"]:
+            sev_map(sev, tau if elig else None, f"Model B severity Day {day}  {when}", out / f"day{day}_modelb_sev.png")
+        meta["days"][str(day)] = {"tau": tau, "high_eligible": elig,
+                                  "max_severity": None if np.isnan(sev).all() else round(float(np.nanmax(sev[L])), 3),
+                                  "cells_sev_ge_tau": int((L & (np.nan_to_num(sev) >= (tau if tau is not None and elig else 9))).sum()),
                                   "v12_high_cells": int((L & (pa >= 0.70)).sum()), "modelb_high_cells": int(high.sum()),
                                   "gated_down": n_gated, "upgraded": n_up}
     (out / "meta_modelb.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print("Model B written to " + str(out) + ": " + "; ".join(
-        f"day{k} sev max {v['max_severity']:.2f} HIGH {v['modelb_high_cells']} (v1.2 {v['v12_high_cells']})"
+        f"day{k} sev max {v['max_severity'] if v['max_severity'] is not None else '-'} HIGH {v['modelb_high_cells']} (v1.2 {v['v12_high_cells']})"
         for k, v in meta["days"].items() if isinstance(v, dict)))
     return meta
 

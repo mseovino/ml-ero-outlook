@@ -11,6 +11,15 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 - Check every long job (watchdogs in `scripts/watchdog.py`, monitors); never let a failure sit unnoticed.
 - Verification must be provably correct before any claim. Pre-register rules before experiments (VALIDATION.md §10).
 
+## First guess (user's goal, 2026-10-12): a field to look at, put down, then tweak
+- **First guess = v1.2 (live) categories + Model B HIGH gate** (`scripts/live_modelb.py`, archive hook, switch
+  `models/ENABLE_MODELB`, config `models/modelb_shadow.json`): HIGH only where Model B's P(>= 100-yr within 100 km)
+  >= that lead's bar, v1.2 >= 40% and >= 3 connected cells (Days 1 and 3); Days 2, 4, 5 capped at MDT (gated cells shown
+  at 69%). Viewer: first-guess row on top with notes when Model B removed/added HIGH; severity maps in "Why / why not
+  HIGH"; challengers v2.0, v1.2L, v2.0L in shadow; older versions behind "show other versions".
+- Evaluation phase (no new models) ~3-4 weeks: decisions ~Oct 26 (v2.0 vs v1.2 base) and ~Nov 9 (v1.2L/v2.0L,
+  Model B HIGH calls). Next capability step after that: v2.1 (12Z/18Z HRRR updates + hi-res Day 2).
+
 ## Current model (updated 2026-10-11)
 - **v1.2 = the live first guess** (since the 2026-10-09 run): forward-model base + AIFS ENS/AIGEFS + GEFS member
   agreement + precip-type add-on, Days 1-5 (`scripts/live_v12.py`, `models/stack_v12.json`, VALIDATION.md section 17).

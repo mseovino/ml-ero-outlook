@@ -735,3 +735,7 @@ PASS; c bag B: PASS D1-3; d bag A: D1 PASS, D2 FAIL (tau undefined: top cells ve
 D3 PASS; d bag B: D1 PASS, D2 FAIL, D3 PASS. Across all ten LightGBM 100-km fits tonight (6 single + 4 bagged):
 **Day 3 passes 10/10, Day 1 9/10, Day 2 3/10.** Bagging did not settle Day 2: it sits at the edge of what 5-member
 GEFS can support (and WPC's own Day-2 HIGH sample is only 148 cells). Next lever for Day 2 is hi-res input (v2.1 era).
+**First guess definition (2026-10-12, user: "a first guess field ... look at and put down, then tweak").** The Model
+B shadow is the first-guess product: v1.2 categories with the HIGH gate; extended to Days 4-5 (no severity model:
+HIGH capped at MDT); cells whose HIGH is removed are shown at 69% (was .699, which rounded to "70%" in the viewer).
+Days 1-3 categories unchanged by the extension (checked bit-for-bit on Oct 9-12). Viewer reorganized around it.
