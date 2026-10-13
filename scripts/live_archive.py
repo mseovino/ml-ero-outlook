@@ -148,6 +148,12 @@ def main():
         print(f"Model B (v2.0 base) failed: {e}")
     tmp.rename(out)
     print(f"archived {out}")
+    try:  # archive every WPC issuance (08Z, 16Z, 20Z, 01Z) for yesterday and today, for later fair comparisons
+        from ero.wpc import archive_cycles
+        for dd in (init.date() - dt.timedelta(days=1), init.date()):
+            print(f"WPC cycles {dd}: {archive_cycles(dd)}")
+    except Exception as e:
+        print(f"WPC cycle archive failed: {e}")
     try:  # extra maps at WPC's internal levels (5/15/25/40/55/70%), outside the archive; never blocks archiving
         from scripts.internal_maps import draw
         draw(f"{init:%Y%m%d}")

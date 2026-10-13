@@ -459,3 +459,15 @@ guess: v2.0 base + Model B HIGH gate (weighted CSI .331 vs current v1.2-based .2
 Requiring the previous run to have >= 25% / 40% within 100 km (Days 2-4) cut MDT FAR .41 -> .29 but halved Day-3
 detection (MDT .30 -> .16, 25% .52 -> .21); weighted CSI -8%. Signals for real events often first appear in a single
 run; persistence filtering trades away the early detection the user wants.
+
+## System-based (object) scorecard (2026-10-13; scripts/system_scorecard.py -> output/systems.csv)
+
+User idea: score each weather system separately. Systems = connected (60 km buffer) union of first guess Day 1 >= 5%,
+WPC 08Z Day 1 >= MRGL and observed practically perfect >= 5%. 1055 systems / 347 days (2025-26 out-of-sample). Day 1
+peak category right: first guess 38% vs WPC 34%; too high 37% vs 12%; too low 24% vs 54%; system Brier better on 59%.
+Observed MDT systems (194): first guess had MDT at Day 1 86% / Day 3 43% / Day 5 5% vs WPC 18% / 3% / 0%. HIGH
+systems (23): neither (<= 9%). Day 1 systems only WPC drew: 21 (14 verified nothing); only the first guess drew: 261
+(141 nothing, 69 MRGL, 46 SLGT, 5 MDT). Significant systems (SLGT+ observed), first guess Brier better: West 83%,
+Plains 81%, SE 81%, NE 74%, Midwest 73%. Improvement target identified: the one-category overshoot on systems that
+verify MRGL or nothing, and small extra MRGL-only areas. Also: WPC's 16Z/20Z/01Z issuances are now archived nightly
+(ero/wpc.py archive_cycles -> data/processed/wpc_cycles/) for future fair comparisons with our own update runs.

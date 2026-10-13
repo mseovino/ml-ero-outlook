@@ -59,6 +59,43 @@ def load(path=None):
     return {(int(v), int(d)): g for v, d, g in zip(z["valid"], z["day"], z["cat"])}, set(z["years"].tolist())
 
 
+def issued_all(init_date):
+    """{(cycle, day): category grid} for every WPC issuance (08Z, 16Z, 20Z, 01Z, ... as IEM has them) dated init_date."""
+    import datetime as dt
+    import io
+    nxt = init_date + dt.timedelta(days=1)
+    r = requests.get(IEM, params=dict(year1=init_date.year, month1=init_date.month, day1=init_date.day, hour1=0, minute1=0,
+                                      year2=nxt.year, month2=nxt.month, day2=nxt.day, hour2=0, minute2=0,
+                                      type="E", d=[1, 2, 3, 4, 5], geom="geom_layers"), timeout=300)
+    try:
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+    except zipfile.BadZipFile:
+        return None
+    stem = next(n for n in z.namelist() if n.endswith(".shp"))[:-4]
+    rd = shapefile.Reader(shp=z.open(stem + ".shp"), dbf=z.open(stem + ".dbf"), shx=z.open(stem + ".shx"))
+    out = {}
+    for sr in rd.iterShapeRecords():
+        rec = sr.record
+        key = (int(rec["CYCLE"]), int(rec["DAY"]))
+        g = out.setdefault(key, np.zeros((grid.NY, grid.NX), np.uint8))
+        if rec["THRESHOLD"] in C.ERO_LEVELS:
+            inside = contains_xy(make_valid(shape(sr.shape.__geo_interface__)), grid.LON2D, grid.LAT2D)
+            g[inside] = np.maximum(g[inside], C.ERO_LEVELS[rec["THRESHOLD"]])
+    return out
+
+
+def archive_cycles(init_date):
+    """Save every issuance of init_date to data/processed/wpc_cycles/wpc_<YYYYMMDD>.npz (keys c<cycle>_d<day>)."""
+    d = C.PROCESSED / "wpc_cycles"
+    d.mkdir(parents=True, exist_ok=True)
+    got = issued_all(init_date)
+    if not got:
+        return None
+    p = d / f"wpc_{init_date:%Y%m%d}.npz"
+    np.savez_compressed(p, **{f"c{c:02d}_d{day}": g for (c, day), g in got.items()})
+    return sorted({c for c, _ in got})
+
+
 def issued_for(init_date, cycle=C.WPC_CYCLE):
     """{day: category grid} for WPC's issuance on init_date (fetched fresh from IEM; None if unavailable)."""
     import datetime as dt
