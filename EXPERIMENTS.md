@@ -429,3 +429,12 @@ Day 1 is conservative (2025: only WPC's Dec 24 HIGH reaches tau, and it verified
 the operational top bin — the source-flag problem again); Day 2 in 1 of 4. Verdict FAIL (rule: both bags must pass
 Days 1-3). Tally over all ten 100-km LightGBM fits: D1 9/10, D2 3/10, D3 10/10. Model B shadow (v0.4d, HIGH gate on
 Days 1 and 3) runs nightly from 2026-10-13.
+
+## Diagnostic: does Model B severity separate good and bad Moderates? (2026-10-13)
+
+User idea: low severity could talk MDTs down too. v1.2 out-of-sample predictions (Jul 2025-Oct 2026; LOMO + held-back)
+split by Model B v0.4d severity terciles (Model B trained through 2024, so out-of-sample). v1.2 40-55% cells verify:
+low / mid / high severity — D1 42/49/50%, D2 44/36/58%, D3 38/38/55%; 55%+ cells: D1 55/57/78%, D2 72/83/83%,
+D3 65/60/83%. Low severity does not bust MDTs (they verify near 40%); high severity marks the over-performers.
+Suggests severity as an upgrade signal (upper-MDT/HIGH) more than a downgrade one. Not a rule; revisit after the
+evaluation period.
