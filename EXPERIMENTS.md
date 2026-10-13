@@ -487,3 +487,10 @@ SE FFG-ratio emphasis; West deferred until verification there is trustworthy.
 
 Remove first-guess groups (60 km buffer) with < 15 cells and peak < 25%. Day 1 MRGL FAR .29 -> .17, POD .83 -> .74,
 CSI .63 -> .65; system overshoot 38% -> 23%, peak category right 38% -> 47%; weighted event CSI .331 -> .334.
+
+## Northeast fix (storm motion / CAPE / PWAT / duration inputs) — not adopted (2026-10-13; VALIDATION.md 34)
+
+Cell-level fair BSS up (v2.0i +.0015/+.0031, v2.0Li +.0061/+.0040 fit/held-back), NE system overshoot down a little
+(29% -> 26-27%), but v2.0i failed the regional-drop guard on 2 of 35 NE systems and v2.0Li lost 2% weighted event CSI
+(more overshoot elsewhere). First guess unchanged. NE case of 2026-10-13 (BTV/ALB/GYX: stable CAD airmass, low rates,
+dry soils, no flooding) logged locally as a live test.

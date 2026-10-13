@@ -811,3 +811,9 @@ system scorecard. **Adopt a candidate as the first-guess base only if all hold:*
 drops vs the current first guess; (2) weighted event CSI (Days 1-3) >= 0.99 x current; (3) fair BSS Days 1-3 not worse
 than v2.0 by > 0.001 with P(worse) >= 80%; (4) no region's Day-1 peak-right rate on systems observed SLGT+ drops by
 > 5 points. If both pass: higher weighted CSI, then simpler (v2.0i < v2.0Li). Otherwise nothing changes.
+**Section 34 outcome (2026-10-13 ~17:15 EDT): no candidate passes; first guess unchanged** (output/ne_fix.txt).
+Fair BSS Days 1-3 (fit LOMO / held-back): v2.0 .1134/.1221 -> v2.0i .1149/.1253 (P(worse) 0%) -> v2.0Li .1195/.1262
+(P(worse) 0%/2%). Systems Day 1 (current first guess's footprints): NE overshoot 29.1% -> 26.4% (v2.0i) / 27.3%
+(v2.0Li); overall 22.6% -> 23.5% / 28.6%. v2.0i fails (4): NE peak-right on SLGT+ systems 51% -> 46% (n=35, = 2
+systems). v2.0Li fails (2): weighted CSI .3338 -> .3268. Note: the small-area rule (33b) had already cut NE overshoot
+from 52% to 29%. The ingredients clearly improve cell-level skill; proposed: v2.0i as a shadow (not first guess).
