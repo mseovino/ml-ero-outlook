@@ -7,6 +7,8 @@ HIGH only where severity >= that lead's tau, v1.2 >= 40% and the HIGH patch has 
 as the viewer); a v1.2 >= 70% cell that fails the gate is shown as MDT. Leads without a robust tau get no HIGH.
 Config: models/modelb_shadow.json {"model": "<fit json>", "high_days": [...]}; switch models/ENABLE_MODELB.
 Writes day{N}_modelb.npz (prob = category-consistent display probability, severity, cat, tau), maps, meta_modelb.json.
+base="v20" (2026-10-13, user OK): the same gate on v2.0 (Days 1-3; Days 4-5 from v1.2) -> day{N}_modelb20.npz,
+meta_modelb20.json ("First guess B").
 Needs day{N}_v12.npz in the same folder (run after v1.2).
     python -m scripts.live_modelb --init YYYY-MM-DD --out DIR [--v12 DIR]
 """
@@ -100,18 +102,21 @@ def sev_map(sev, tau, title, path):
     plt.close(fig)
 
 
-def run(init, out, v12_dir=None):
+def run(init, out, v12_dir=None, base="v12", v20_dir=None):
     out = Path(out)
     cfg = json.loads(CONFIG.read_text())
     mpath = C.MODELS / cfg["model"]
     m = json.loads(mpath.read_text())
     v12_dir = Path(v12_dir or out)
+    v20_dir = Path(v20_dir or out)
+    sfx = "" if base == "v12" else "20"
+    blabel = "v1.2" if base == "v12" else "v2.0 (Days 4-5: v1.2)"
     L = grid.land_mask()
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d %HZ}",
             "model": cfg["model"], "model_sha256": hashlib.sha256(mpath.read_bytes()).hexdigest(),
             "high_days": cfg["high_days"], "days": {}}
     for day in (1, 2, 3, 4, 5):
-        pv = v12_dir / f"day{day}_v12.npz"
+        pv = v20_dir / f"day{day}_v20.npz" if base == "v20" and day <= 3 else v12_dir / f"day{day}_v12.npz"
         if not pv.exists():
             meta["days"][str(day)] = "no v1.2 grid"
             continue
@@ -125,21 +130,23 @@ def run(init, out, v12_dir=None):
             sev[iy, ix] = s
         elig = day in cfg["high_days"] and str(day) in m["days"]
         prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
-        np.savez_compressed(out / f"day{day}_modelb.npz", prob=prob, severity=sev, cat=cat,
+        np.savez_compressed(out / f"day{day}_modelb{sfx}.npz", prob=prob, severity=sev, cat=cat, base=pv.name,
                             tau=np.float32(tau if tau is not None else np.nan))
         v = init + dt.timedelta(days=day - 1)
         when = f"12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}"
-        plot.ero_map(prob, f"Model B (shadow) Day {day}: v1.2 + HIGH gate  {when}", out / f"day{day}_modelb.png")
-        if str(day) in m["days"]:
+        plot.ero_map(prob, f"First guess{' B' if sfx else ''} Day {day}: {pv.stem.split('_')[1]} + Model B HIGH gate  {when}",
+                     out / f"day{day}_modelb{sfx}.png")
+        if str(day) in m["days"] and not sfx:  # same severity for both bases; drawn once
             sev_map(sev, tau if elig else None, f"Model B severity Day {day}  {when}", out / f"day{day}_modelb_sev.png")
         meta["days"][str(day)] = {"tau": tau, "high_eligible": elig,
                                   "max_severity": None if np.isnan(sev).all() else round(float(np.nanmax(sev[L])), 3),
                                   "cells_sev_ge_tau": int((L & (np.nan_to_num(sev) >= (tau if tau is not None and elig else 9))).sum()),
-                                  "v12_high_cells": int((L & (pa >= 0.70)).sum()), "modelb_high_cells": int(high.sum()),
+                                  "base_high_cells": int((L & (pa >= 0.70)).sum()), "modelb_high_cells": int(high.sum()),
                                   "gated_down": n_gated, "upgraded": n_up}
-    (out / "meta_modelb.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    print("Model B written to " + str(out) + ": " + "; ".join(
-        f"day{k} sev max {v['max_severity'] if v['max_severity'] is not None else '-'} HIGH {v['modelb_high_cells']} (v1.2 {v['v12_high_cells']})"
+    meta["base"] = blabel
+    (out / f"meta_modelb{sfx}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(f"Model B ({blabel}) written to " + str(out) + ": " + "; ".join(
+        f"day{k} sev max {v['max_severity'] if v['max_severity'] is not None else '-'} HIGH {v['modelb_high_cells']} (base 70%+: {v["base_high_cells"]})"
         for k, v in meta["days"].items() if isinstance(v, dict)))
     return meta
 
@@ -149,6 +156,8 @@ if __name__ == "__main__":
     ap.add_argument("--init", type=dt.date.fromisoformat, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--v12", type=Path, default=None)
+    ap.add_argument("--v20", type=Path, default=None)
+    ap.add_argument("--base", choices=["v12", "v20"], default="v12")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    run(dt.datetime.combine(a.init, dt.time(0)), a.out, a.v12)
+    run(dt.datetime.combine(a.init, dt.time(0)), a.out, a.v12, a.base, a.v20)

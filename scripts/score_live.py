@@ -87,6 +87,8 @@ def main():
                     row[f"bs_v11_{tname}"] = np.mean((z["prob_v11"][land] - y) ** 2)
                 if (d / f"day{day}_v20.npz").exists():
                     row[f"bs_v20_{tname}"] = np.mean((np.load(d / f"day{day}_v20.npz")["prob"][land] - y) ** 2)
+                if (d / f"day{day}_modelb20.npz").exists():
+                    row[f"bs_modelb20_{tname}"] = np.mean((np.load(d / f"day{day}_modelb20.npz")["prob"][land] - y) ** 2)
                 if (d / f"day{day}_modelb.npz").exists():
                     row[f"bs_modelb_{tname}"] = np.mean((np.load(d / f"day{day}_modelb.npz")["prob"][land] - y) ** 2)
                 if (d / f"day{day}_v20l.npz").exists():

@@ -24,8 +24,10 @@ LIVE, RERUN, V14P = C.OUTPUT / "live", C.OUTPUT / "v12_rerun", C.OUTPUT / "v14_p
 FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full", "v1.2 (live)": "bs_v12_full",
              "v1.4c (experimental)": "bs_v14_full", "v2.0 (shadow)": "bs_v20_full",
              "v1.2L (shadow)": "bs_v12l_full", "v2.0L (shadow)": "bs_v20l_full",
-             "First guess (v1.2 + Model B HIGH gate)": "bs_modelb_full"}
+             "First guess (v1.2 + Model B HIGH gate)": "bs_modelb_full",
+             "First guess B (v2.0 base + Model B HIGH gate)": "bs_modelb20_full"}
 FG = "First guess (v1.2 + Model B HIGH gate)"
+FG20 = "First guess B (v2.0 base + Model B HIGH gate)"
 SEV = "Why / why not HIGH: Model B severity (Days 1-3)"
 OTHERS = ["v1.2 (live)", "v1.0 (Days 4-5: d15 model)", "v1.1", "v1.2 12Z (informal)", "v1.4c (experimental)"]
 _OBS = {}
@@ -102,6 +104,7 @@ def sources(s, day):
     """(version label, npz path, key) candidates for one init/day, first existing path wins per version."""
     return [
         (FG, [LIVE / s / f"day{day}_modelb.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
+        (FG20, [LIVE / s / f"day{day}_modelb20.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb20.npz"], "prob"),
         ("v2.0 (shadow)", [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
         ("v1.2L (shadow)", [LIVE / s / f"day{day}_v12l.npz", C.OUTPUT / "v12l_shadow" / s / f"day{day}_v12l.npz"], "prob"),
         ("v2.0L (shadow)", [LIVE / s / f"day{day}_v20l.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20l.npz"], "prob"),
@@ -113,8 +116,8 @@ def sources(s, day):
     ]
 
 
-def modelb_meta(src):
-    f = src.parent / "meta_modelb.json"
+def modelb_meta(src, sfx=""):
+    f = src.parent / f"meta_modelb{sfx}.json"
     try:
         return json.loads(f.read_text()) if f.exists() else None
     except Exception:
@@ -210,15 +213,15 @@ def render(s, L, finals):
                 note = "" if src.parent.parent == LIVE else " [re-run]"
                 plot.ero_map(np.where(L, prob, 0), f"{label}{note} {when}", png, internal=True, obs_boxes=boxes,
                              obs_label="observed")
-            cell = dict(png=f"{s}/{png.name}", max=round(float(prob[L].max()) * 100))
+            cell = dict(png=f"{s}/{png.name}", max=int(np.floor(float(prob[L].max()) * 100 + 1e-6)))
             if y is not None:
                 cell["bs"] = round(float(np.mean((np.where(L, prob, 0)[L] - y) ** 2)), 5)
                 cell["wpc"] = None if bs_wpc is None else round(bs_wpc, 5)
             col = FINAL_COL.get(label)
             if col:
                 cell["bs_final"] = _num(fin, col)
-            if label == FG:
-                mm = modelb_meta(src)
+            if label in (FG, FG20):
+                mm = modelb_meta(src, "20" if label == FG20 else "")
                 info = (mm or {}).get("days", {}).get(str(day))
                 if isinstance(info, dict):
                     bits = []
@@ -265,7 +268,8 @@ img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
 <b>ML ERO viewer</b> &nbsp; init (00Z): <select id="sel"></select>
 &nbsp; <label><input type="checkbox" id="exp"> show other versions</label>
 <span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; <b>First guess</b> = v1.2 with Model B deciding HIGH
-(Days 1 and 3; Days 2, 4, 5 capped at MDT) &middot; challengers run in shadow &middot; built BUILT</span>
+(Days 1 and 3; Days 2, 4, 5 capped at MDT); <b>First guess B</b> = same on v2.0 (FFG-aware; Days 4-5 from v1.2)
+&middot; challengers run in shadow &middot; built BUILT</span>
 <div class="m" style="max-width:none;margin:6px 0">Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
 UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div>
@@ -322,7 +326,7 @@ exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? 
 
 
 REL_BINS = [(0.25, 0.40), (0.40, 0.55), (0.55, 0.70), (0.70, 1.01)]
-REL_VERS = [FG, "v1.2 (live)", "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)"]
+REL_VERS = [FG, FG20, "v1.2 (live)", "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)"]
 
 
 def live_reliability(L):
@@ -399,7 +403,7 @@ def main(n=7):
     names = [v for v, _, _ in sources("", 1)]
     names.insert(names.index("v1.2 (live)") + 1, AM_LABEL)
     names.insert(names.index(AM_LABEL) + 1, HY_LABEL)
-    names.insert(names.index(FG) + 1, SEV)
+    names.insert(names.index(FG20) + 1, SEV)
     vers = json.dumps(names)
     (OUT / "index.html").write_text(PAGE.replace("RELTABLE", rel).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("OTHERS", json.dumps(OTHERS + [AM_LABEL, HY_LABEL])).replace("BUILT", stamp),
                                     encoding="utf-8")

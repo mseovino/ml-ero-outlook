@@ -140,6 +140,12 @@ def main():
             run_modelb(init, tmp)
     except Exception as e:
         print(f"Model B failed: {e}")
+    try:  # First guess B: same gate on v2.0 (Days 1-3), needs day{N}_v20.npz from the v2.0 shadow above
+        if (C.MODELS / "ENABLE_MODELB").exists() and (tmp / "day1_v20.npz").exists():
+            from scripts.live_modelb import run as run_modelb
+            run_modelb(init, tmp, base="v20")
+    except Exception as e:
+        print(f"Model B (v2.0 base) failed: {e}")
     tmp.rename(out)
     print(f"archived {out}")
     try:  # extra maps at WPC's internal levels (5/15/25/40/55/70%), outside the archive; never blocks archiving

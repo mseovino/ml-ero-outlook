@@ -739,3 +739,8 @@ GEFS can support (and WPC's own Day-2 HIGH sample is only 148 cells). Next lever
 B shadow is the first-guess product: v1.2 categories with the HIGH gate; extended to Days 4-5 (no severity model:
 HIGH capped at MDT); cells whose HIGH is removed are shown at 69% (was .699, which rounded to "70%" in the viewer).
 Days 1-3 categories unchanged by the extension (checked bit-for-bit on Oct 9-12). Viewer reorganized around it.
+**First guess B (2026-10-13, user OK).** Same Model B HIGH gate applied to v2.0 (FFG-aware; Days 1-3, Days 4-5 from
+v1.2): day{N}_modelb20.npz, scored as bs_modelb20, viewer row "First guess B". Runs nightly next to the v1.2-based
+first guess; backfilled Oct 9-13. Which becomes THE first guess is decided at the ~Oct 26 checkpoint by the scores.
+Reason (user discussion): v1.2 has no flash-flood-guidance input (e.g. Plains Oct 14: high-confidence 1-2 in rain over
+dry soils, FFG 6 h ~4 in).
