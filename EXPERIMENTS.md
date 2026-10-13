@@ -447,3 +447,9 @@ overwrote each other (only the last kept). ppffg (P > FFG) was unaffected (disti
 for all 158 fields of 00Z Oct 13). Fixed key: threshold from the upper limit when probabilityType == 1 (674 fields per
 cycle vs 332). Re-captured 00Z/12Z Oct 12 and 00Z Oct 13 to href_<cycle>_fix.npz (old files kept); 00Z/12Z Oct 11 and
 earlier are no longer on NOMADS -> those keep only ppffg + one eas/ARI level per window.
+
+## Early-detection scorecard (2026-10-13; scripts/early_detect.py, VALIDATION.md section 33)
+
+Event-level POD/FAR/CSI by level (5/15/25/40/70%) and lead vs WPC, observed = practically perfect UFVS. ML catches far
+more events early (MDT by Day 3: 30% vs WPC 3%; SLGT by Day 5: 42% vs 8%) at ~2-3x WPC's false-alarm ratio. Best first
+guess: v2.0 base + Model B HIGH gate (weighted CSI .331 vs current v1.2-based .295, WPC .203). MDT-merit rule: no gain.

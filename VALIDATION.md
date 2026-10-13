@@ -744,3 +744,31 @@ v1.2): day{N}_modelb20.npz, scored as bs_modelb20, viewer row "First guess B". R
 first guess; backfilled Oct 9-13. Which becomes THE first guess is decided at the ~Oct 26 checkpoint by the scores.
 Reason (user discussion): v1.2 has no flash-flood-guidance input (e.g. Plains Oct 14: high-confidence 1-2 in rain over
 dry soils, FFG 6 h ~4 in).
+
+## 33. Early-detection scorecard — written 2026-10-13 evening, before any of it was computed
+
+User goal: "capturing something earlier than WPC does, AND being confident AND accurate about it" at every level
+(MRGL 5%, SLGT 15%, 25%, MDT 40%, HIGH 70%; MDT/HIGH matter most), with severity still deciding how high to go.
+Cell-level Brier does not measure this, so this event-level scorecard is the basis for choosing ONE first guess.
+**Observed events:** practically perfect field = UFVS (masked full) smoothed with a 2.5-cell Gaussian (scripts/
+report_data.py); for level L, connected (8-neighbour) land areas with PP >= L and >= 3 cells.
+**Forecast areas:** cells >= L (WPC: category >= the level; WPC has no public 25% level -> n/a), patches >= 3 cells.
+**Per valid day, level and lead (Days 1-5):** an observed event is DETECTED if any forecast cell >= L lies within
+100 km of it; a forecast area is a FALSE ALARM if no observed PP >= L lies within 100 km. POD, FAR, CSI (by area
+counts). **Early detection:** per observed event, the earliest lead detected (and the earliest lead from which it is
+detected at every shorter lead = "held"); compared with WPC.
+**Sample:** out-of-sample 2025-26 (inits 2025-07-02 .. 2026-10-06; v1.2's fit-period leave-one-month-out + held-back
+predictions; Model B v0.4d severity is out-of-sample from 2025). **Candidates:** v1.2 (Days 1-5), v2.0, v1.2L, v2.0L
+(Days 1-3), blend4 = mean of the four (Days 1-3; Days 4-5 = v1.2), each with the Model B HIGH gate (Days 1, 3; others
+capped), plus one MDT-merit variant on the best base: MDT needs >= 55% or (>= 40% and severity >= 0.025; the cut is
+taken from the 2026-10-13 diagnostic on the same data, so this variant is optimistic). WPC D1-5 (08Z) for comparison.
+**Selection:** weighted event CSI over Days 1-3 (weights 5%:1, 15%:1, 25%:1, 40%:2, 70%:2; levels with < 10 observed
+events reported but not weighted); within 1% -> simpler (single model < blend; no MDT rule < MDT rule). Reported in
+full; the user decides which becomes the first guess.
+**Section 33 outcome (2026-10-13 13:40 EDT; output/early_detect.txt).** Weighted event CSI, Days 1-3: FG-v20 .331
+(best), FG-blend4 .322, FG-v20l .322, FG-v12l .301, FG-v12 .295, WPC .203; FG-v20 + MDT merit .328 (no gain -> not
+used). Early detection vs WPC (observed PP events, 2025-26 out-of-sample): SLGT POD D1/D3/D5 .79/.67/.42 (v2.0; D5
+v1.2) vs WPC .45/.25/.08, FAR ~.31-.33 vs .11-.17; MDT POD D1/D3/D4 .71/.30/.16 vs WPC .16/.03/.01, FAR ~.40-.43 vs
+.18-.33; MDT events detected by Day 3: v2.0 30% vs WPC 3%. HIGH-level PP events (21): nobody detects (<= 10%).
+Recommendation to the user: First guess = FG-v20 ("First guess B"); next test = run-to-run consistency rule for
+Days 2-5 to cut false alarms (the "confident" part).
