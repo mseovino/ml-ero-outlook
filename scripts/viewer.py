@@ -278,7 +278,30 @@ def render(s, L, finals):
                     top = int(categories(np.where(L, prob, 0), day, L, hybrid).max())
                     rows.setdefault(lab, {})[day] = dict(png=f"{s}/{png.name}", cat=(["none"] + (HY_NAMES if hybrid else AM_NAMES))[top],
                                                          cuts=[round(t * 100) for t in th])
-    return dict(rows=rows, obs=obsrow)
+    # weather systems per day (scripts/systems.py): first guess vs WPC 08Z vs verification (when the day is over)
+    sysrows = {}
+    try:
+        from scripts import systems as SY
+        wc = wcats if wcats is not None else wpc_for(s)
+        for day in (1, 2, 3, 4, 5):
+            paths = next(pp for lab, pp, _ in sources(s, day) if lab == FG20)
+            src = next((p for p in paths if p.exists()), None)
+            fg = np.load(src)["prob"] if src is not None else None
+            t = obs_for((init + dt.timedelta(days=day - 1)).date())
+            ob = (t["obs"] & L) if t is not None else None
+            pp = SY.practically_perfect(ob) if ob is not None else None
+            rows_d = SY.describe(fg=fg, wpc=wc[day] if wc is not None else None, pp=pp, obs=ob)
+            if t is not None and "MRMS" in t["source"]:
+                for r in rows_d:  # stand-in under-counts (West ~0.1x Oct-May): verdicts are not meaningful yet
+                    r["obs"] += " &mdash; <b>MRMS stand-in, runs low; wait for UFVS</b>"
+                    r["fg_v"] = r["wpc_v"] = ""
+            elif t is not None and not t["final"]:
+                for r in rows_d:
+                    r["obs"] += " (provisional UFVS)"
+            sysrows[day] = rows_d
+    except Exception:
+        traceback.print_exc()
+    return dict(rows=rows, obs=obsrow, sys=sysrows)
 
 
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><title>ML ERO viewer</title>
@@ -298,7 +321,7 @@ img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
 <div class="m" style="max-width:none;margin:6px 0">Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
 UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div>
-<div id="grid"></div>RELTABLE<div id="big" onclick="this.style.display='none'"><img id="bigimg"></div>
+<div id="grid"></div><div id="sys"></div>RELTABLE<div id="big" onclick="this.style.display='none'"><img id="bigimg"></div>
 <script>
 const D = DATA;
 const V = VERS;
@@ -333,6 +356,17 @@ function show(s){
   }
   for (const v of V.slice(1)) h += vrow(v, R, O);
   document.getElementById('grid').innerHTML = h + '</table>';
+  showSys(s);
+}
+function vd(t){ if (!t) return ''; const c = t == 'right' ? '#1a7f37' : (t.includes('high') || t == 'nothing verified' ? '#b42318' : '#1f4fbf');
+  return ' <span style="color:'+c+';font-size:12px">'+t+'</span>'; }
+function showSys(s){
+  const S = D[s].sys || {}; let h = '<h3 style="margin:18px 0 4px">Weather systems</h3><div class="m" style="margin:0 0 6px;max-width:none">Each day split into systems (connected areas of the first guess, WPC 08Z or verification). Verdicts compare each peak category with the verified peak (practically perfect). Red = too high or nothing verified, blue = too low or missed.</div>';
+  h += '<table class="rel"><tr><th class="v">Day</th><th>Where</th><th>First guess peak</th><th>WPC 08Z peak</th><th>Verified</th></tr>';
+  for (const d of [1,2,3,4,5]) { const L = S[d] || [];
+    L.forEach((r, i) => { h += '<tr><th class="v">'+(i ? '' : 'Day '+d)+'</th><td style="text-align:left">'+r.where+' <span class="m">('+r.cells+' cells)</span></td><td>'+(r.fg||'-')+vd(r.fg_v)+'</td><td>'+(r.wpc||'-')+vd(r.wpc_v)+'</td><td style="text-align:left">'+(r.obs||'<span class="m">pending</span>')+'</td></tr>'; });
+  }
+  document.getElementById('sys').innerHTML = h + '</table>';
 }
 function vrow(v, R, O){
   let h = ''; const days = R[v]; if (!days || (!exp.checked && HIDDEN.includes(v))) return '';
