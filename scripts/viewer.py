@@ -117,6 +117,26 @@ def sources(s, day):
     ]
 
 
+def new_areas(s, day, prob, L):
+    """First-guess cells >= 25% (or >= 40%) with no >= 25% (>= 40%) within 100 km in the previous day's run for the
+    same valid day (lead day + 1). None when there is no previous run to compare (Day 5, or file missing)."""
+    if day >= 5:
+        return None, None
+    prev_s = (dt.datetime.strptime(s, "%Y%m%d") - dt.timedelta(days=1)).strftime("%Y%m%d")
+    paths = next(pp for lab, pp, _ in sources(prev_s, day + 1) if lab == FG20)
+    src = next((p for p in paths if p.exists()), None)
+    if src is None:
+        return None, None
+    with np.load(src) as z:
+        prev = z["prob"]
+    new = np.zeros(prob.shape, bool)
+    for lv in (0.25, 0.40):
+        sup = prev >= lv
+        near = grid.points_within(grid.LAT2D[sup], grid.LON2D[sup], km=100) if sup.any() else np.zeros(prob.shape, bool)
+        new |= L & (prob >= lv) & ~near
+    return new, src
+
+
 def modelb_meta(src, sfx=""):
     f = src.parent / f"meta_modelb{sfx}.json"
     try:
@@ -208,13 +228,18 @@ def render(s, L, finals):
                     continue
                 prob = z[key]
             tag = re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
-            png = OUT / s / f"{tag}_day{day}{otag}.png"
-            if not png.exists() or png.stat().st_mtime < src.stat().st_mtime:
+            hatch, prev_src = new_areas(s, day, np.where(L, prob, 0), L) if label == FG20 else (None, None)
+            png = OUT / s / f"{tag}_day{day}{otag}{'_h' if label == FG20 else ''}.png"
+            newest = max(src.stat().st_mtime, prev_src.stat().st_mtime if prev_src is not None else 0)
+            if not png.exists() or png.stat().st_mtime < newest:
                 png.parent.mkdir(parents=True, exist_ok=True)
                 note = "" if src.parent.parent == LIVE else " [re-run]"
                 plot.ero_map(np.where(L, prob, 0), f"{label}{note} {when}", png, internal=True, obs_boxes=boxes,
-                             obs_label="observed")
+                             obs_label="observed", hatch=hatch,
+                             hatch_label="new this run (no 25%/MDT nearby in yesterday's run)")
             cell = dict(png=f"{s}/{png.name}", max=int(np.floor(float(prob[L].max()) * 100 + 1e-6)))
+            if hatch is not None:
+                cell["newcells"] = int(hatch.sum())
             if y is not None:
                 cell["bs"] = round(float(np.mean((np.where(L, prob, 0)[L] - y) ** 2)), 5)
                 cell["wpc"] = None if bs_wpc is None else round(bs_wpc, 5)
@@ -314,7 +339,7 @@ function vrow(v, R, O){
     h += '<tr><th class="v">'+(v == V[0] ? '<span style="font-size:15px">'+v+'</span>' : v)+'</th>';
     for (const d of [1,2,3,4,5]) { const c = days[d];
       h += c && c.sev ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">chance of 100-yr rain within 100 km: max '+(c.sev.max == null ? '-' : Math.round(100*c.sev.max)+'%')+'<br>'+(c.sev.tau == null ? 'no HIGH decision at this lead' : 'HIGH bar '+Math.round(100*c.sev.tau)+'% &middot; '+c.sev.n+' cells over it')+'</div></td>'
-         : c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.note ? '<b>'+c.note+'</b><br>' : '')+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, re-drawn; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
+         : c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.note ? '<b>'+c.note+'</b><br>' : '')+(c.newcells != null ? (c.newcells ? 'hatched: '+c.newcells+' cells new this run<br>' : 'no new 25%/MDT areas vs yesterday<br>') : '')+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, re-drawn; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
              : '<td class="m">-</td>'; }
     h += '</tr>';
   return h;

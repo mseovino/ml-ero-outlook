@@ -57,9 +57,10 @@ def smooth_prob(prob):
 
 
 def ero_map(prob, title, path, reports=None, wpc_cat=None, obs_boxes=None, wpc_label="WPC issued (08Z)",
-            obs_label="MRMS ARI/FFG exceedance", obs_size=2, internal=False):
+            obs_label="MRMS ARI/FFG exceedance", obs_size=2, internal=False, hatch=None, hatch_label=None):
     """prob: (NY, NX) probability grid (already smoothed). wpc_cat: optional (NY, NX) WPC category grid.
-    obs_boxes: optional (lats, lons) of MRMS ARI/FFG exceedance boxes to overlay."""
+    obs_boxes: optional (lats, lons) of MRMS ARI/FFG exceedance boxes to overlay.
+    hatch: optional (NY, NX) bool mask hatched on the ML panel (e.g. first-guess areas that are new this run)."""
     proj = ccrs.LambertConformal(central_longitude=-96, standard_parallels=(33, 45))
     n = 2 if wpc_cat is not None else 1
     fig = plt.figure(figsize=(9.5 * n, 6.4))
@@ -72,12 +73,17 @@ def ero_map(prob, title, path, reports=None, wpc_cat=None, obs_boxes=None, wpc_l
         ax = fig.add_subplot(1, n, k + 1, projection=proj)
         _base(ax, f"{name}\n{title}")
         _draw_categories(ax, field, levels, ml_colors if k == 0 else None)
+        if k == 0 and hatch is not None and hatch.any():
+            lons, lats, f = _upsample(hatch.astype(float))
+            ax.contourf(lons, lats, f, levels=[0.5, 1.5], colors="none", hatches=["////"], transform=PC, zorder=3)
         if has_boxes:
             ax.scatter(obs_boxes[1], obs_boxes[0], s=obs_size, marker="s", c="#333333", alpha=0.7, transform=PC, zorder=4,
                        linewidths=0)
         if reports is not None and len(reports):
             ax.scatter(reports.lon, reports.lat, s=7, c="#1f3fbf", transform=PC, zorder=5, label="flash flood reports")
     handles = [Patch(color=c, label=l) for c, l in (zip(INTERNAL_COLORS, INTERNAL_NAMES) if internal else zip(COLORS, NAMES))]
+    if hatch is not None and hatch.any():
+        handles.append(Patch(facecolor="white", edgecolor="k", hatch="////", label=hatch_label or "hatched"))
     if has_boxes:
         handles.append(plt.Line2D([], [], ls="", marker="s", ms=4, color="#333333", label=obs_label))
     if reports is not None and len(reports):
