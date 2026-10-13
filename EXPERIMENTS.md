@@ -471,3 +471,14 @@ systems (23): neither (<= 9%). Day 1 systems only WPC drew: 21 (14 verified noth
 Plains 81%, SE 81%, NE 74%, Midwest 73%. Improvement target identified: the one-category overshoot on systems that
 verify MRGL or nothing, and small extra MRGL-only areas. Also: WPC's 16Z/20Z/01Z issuances are now archived nightly
 (ero/wpc.py archive_cycles -> data/processed/wpc_cycles/) for future fair comparisons with our own update runs.
+
+## Overshoot breakdown (2026-10-13; output/overshoot_breakdown.txt from output/systems.csv)
+
+Day 1, first-guess peak above the verified (practically perfect) peak on 37% of systems (WPC 12%). 56% of overshoots
+are systems where nothing verified (142 drawn MRGL, 66 SLGT, 6 MDT); 24% are verified-SLGT systems drawn MDT (92);
+17% verified MRGL drawn SLGT. Size: < 15 cells overshoot 59% vs 200+ cells 25% (small isolated areas = 34% of all
+overshoots). Region rate (share): NE 52% (14%), SE 44% (29%), West 41% (37%), Plains 25% (11%), Midwest 22% (9%).
+Season: SON 43%, MAM 39%, JJA 35%, DJF 22%; worst cells NE-JJA 58%, West-MAM 63%, SE-SON 53%. Day 3 same ordering
+(NE 43%). Caveats: West verification under-detects; peak comparison (forecast cell max vs smoothed observed max) is
+slightly biased toward "overshoot". Candidate tests: small-isolated-area rule; NE storm-motion/instability inputs;
+SE FFG-ratio emphasis; West deferred until verification there is trustworthy.
