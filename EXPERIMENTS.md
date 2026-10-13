@@ -422,3 +422,10 @@ enough). Six fits (inputs c/d x 3 seeds): Day 1 pass 6/6, Day 3 pass 6/6, Day 2 
 Day 3 reaches tau for Florence (.57/.45), SC 2015 (.73), Harvey, Nashville, Colorado, Louisiana, Ellicott City 2016;
 Day 1 is conservative (2025: only WPC's Dec 24 HIGH reaches tau, and it verified). 2025 top bins ~4-5x hot again
 (low-predictability year; inputs checked normal). Stopped per rule; summary to user.
+
+## Model B v0.5 bagging (2026-10-12 evening; VALIDATION.md section 32)
+
+5-member bags, inputs c and d, two independent bags each. Day 3 passes in all 4; Day 1 in 3 of 4 (c bag A failed on
+the operational top bin — the source-flag problem again); Day 2 in 1 of 4. Verdict FAIL (rule: both bags must pass
+Days 1-3). Tally over all ten 100-km LightGBM fits: D1 9/10, D2 3/10, D3 10/10. Model B shadow (v0.4d, HIGH gate on
+Days 1 and 3) runs nightly from 2026-10-13.

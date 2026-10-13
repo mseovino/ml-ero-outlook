@@ -729,3 +729,9 @@ Input parity: live design vs training table for a 2024 init, Days 1-3, max diff 
 FL Panhandle) v1.2 had 15 cells >= 70%; severity max .30 < tau .41 -> gated to MDT; Stage IV: no cell in that area
 had 100-yr within 100 km (max 24-h cell max 10.1 in). Oct 9 Day 3 (valid Oct 11) upgraded 10 cells to HIGH in
 central Nevada (v1.2 .57, severity .24 vs tau .13) — post-TC Rachel; to be judged when Stage IV/UFVS post.
+**Section 32 v0.5 outcome (2026-10-12 22:00 EDT): does NOT pass; shadow stays on v0.4d (Day 2 HIGH off).**
+Bagged (5 members) LightGBM, 100-km target. c bag A: D1 FAIL (operational .40+ bin fc .574 obs .340), D2 FAIL, D3
+PASS; c bag B: PASS D1-3; d bag A: D1 PASS, D2 FAIL (tau undefined: top cells verify .413 vs WPC Day-2 rate .432),
+D3 PASS; d bag B: D1 PASS, D2 FAIL, D3 PASS. Across all ten LightGBM 100-km fits tonight (6 single + 4 bagged):
+**Day 3 passes 10/10, Day 1 9/10, Day 2 3/10.** Bagging did not settle Day 2: it sits at the edge of what 5-member
+GEFS can support (and WPC's own Day-2 HIGH sample is only 148 cells). Next lever for Day 2 is hi-res input (v2.1 era).
