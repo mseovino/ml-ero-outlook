@@ -25,8 +25,29 @@ def window_done(valid):
     return _now() >= dt.datetime.combine(valid + dt.timedelta(days=1), dt.time(13))
 
 
+def _copy_url(layer, valid, k):
+    return ufvs._url(layer, valid).replace("_vday1_", f"_vday{k}_")
+
+
+def _from_copies(layer, valid):
+    """WPC sometimes posts a day's layers only under later-lead names (vday2-5). Those copies are normally
+    byte-identical (scripts/check_vday_copies.py); look-only rule: use them only if every available copy agrees."""
+    import hashlib
+    got = {}
+    for k in (2, 3, 4, 5):
+        r = requests.get(_copy_url(layer, valid, k), timeout=60)
+        if r.status_code == 200:
+            got[k] = r
+        elif r.status_code != 404:
+            r.raise_for_status()
+    if not got or len({hashlib.sha256(r.content).hexdigest() for r in got.values()}) != 1:
+        return None, sorted(got)
+    return got[min(got)], sorted(got)
+
+
 def _ufvs(valid):
-    """(obs grid, posted time) from the latest UFVS posting, or (None, None) if nothing is posted yet."""
+    """(obs grid, posted time) from the latest UFVS posting, or (None, None) if nothing is posted yet.
+    Falls back to identical vday2-5 copies when the vday1 file is missing (marked in .from_copies)."""
     PRELIM_UFVS.mkdir(parents=True, exist_ok=True)
     posted = None
     for layer in ufvs.LAYERS:
@@ -36,6 +57,13 @@ def _ufvs(valid):
                                 < dt.timedelta(hours=REFETCH_HOURS))
         if not fresh:
             r = requests.get(ufvs._url(layer, valid), timeout=60)
+            if r.status_code == 404:
+                rc, ks = _from_copies(layer, valid)
+                if rc is not None:
+                    r = rc
+                    f.with_suffix(".from_copies").write_text(",".join(f"vday{k}" for k in ks))
+            elif r.status_code == 200:
+                f.with_suffix(".from_copies").unlink(missing_ok=True)
             if r.status_code == 200:
                 f.write_bytes(r.content)
                 lm = r.headers.get("Last-Modified")
@@ -87,6 +115,9 @@ def truth(valid):
     if obs is not None:
         final = _now() > dt.datetime.combine(valid + dt.timedelta(days=FINAL_DAYS), dt.time(0))
         src = "UFVS final" if final else f"UFVS provisional (posted {posted:%b %d %H:%MZ})" if posted else "UFVS provisional"
+        cp = sorted({c for c in (PRELIM_UFVS.glob(f"*_{valid:%Y%m%d}.from_copies"))})
+        if cp:
+            src += f" [from WPC's {cp[0].read_text()} copies]"
         return dict(obs=obs, source=src, final=final)
     obs = _mrms(valid)
     if obs is None:
