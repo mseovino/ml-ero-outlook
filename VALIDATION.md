@@ -796,3 +796,18 @@ weighted CSI .3309 -> .3338. MRGL D1 POD .83 -> .74, FAR .29 -> .17 (WPC .72/.14
 52%). Systems Day 1: overshoot 37.9% -> 22.6%, peak right 37.8% -> 46.9%, mean system Brier .09072 -> .09042; Day 3
 overshoot 26.7% -> 18.8%. Levels >= 25% unaffected by construction. Applied in scripts/live_modelb.py after the HIGH
 gate (identical to the tested rule, checked); backfill Oct 9-13 regenerated.
+
+## 34. Northeast fix: storm-motion / instability / duration inputs — written 2026-10-13 evening, before building
+Motivation: system scorecard (Day 1 overshoot NE 52%, worst NE-JJA 58%) and the WPC D1 forecaster's reasoning on
+2026-10-13 ("progressive motions and limited instability"). **Inputs added to the v2.0 2-run Stage B matrix, per lead
+Days 1-3, from the GEFS 0.5-deg ensemble mean of the same 00Z cycle:** cloud-layer wind speed (vector mean of
+700/500/300 hPa winds, averaged over the day's 18Z and 06Z samples), 850-hPa wind speed (mean of the day's four 6-h
+times), Corfidi-type magnitude |V_cloud - V_850|, day-max CAPE (GEFS 180-0 mb), day-mean PWAT, peakiness = max 6-h /
+24-h member-mean QPF (0 when 24-h < 1 mm), rain-to-motion = log1p(24-h member-mean QPF mm / max(cloud-layer speed,
+3 m/s)). **Candidates:** v2.0i = v2.0 logistic stack + these (capped map, as v2.0); v2.0Li = LightGBM stack + these
+(section-31 settings). **Evaluation (out-of-sample as sections 25/33):** fair categorical BSS (fit-period LOMO + held-
+back) vs v2.0; then each as first-guess base (Model B HIGH gate + small-area rule) in the event scorecard and the
+system scorecard. **Adopt a candidate as the first-guess base only if all hold:** (1) NE Day-1 system overshoot rate
+drops vs the current first guess; (2) weighted event CSI (Days 1-3) >= 0.99 x current; (3) fair BSS Days 1-3 not worse
+than v2.0 by > 0.001 with P(worse) >= 80%; (4) no region's Day-1 peak-right rate on systems observed SLGT+ drops by
+> 5 points. If both pass: higher weighted CSI, then simpler (v2.0i < v2.0Li). Otherwise nothing changes.
