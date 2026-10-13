@@ -19,7 +19,7 @@ Two models with separate jobs, combined into one map:
 **HIGH is earned, not drawn by coverage alone:** a cell is HIGH only where Model B's severity clears an absolute bar
 for that lead (anchored to how often WPC's own past HIGH areas got 100-yr rain), Model A is ≥ 40%, and the area has
 ≥ 3 connected cells. HIGH decisions are made at Days 1 and 3 (the Day 2 bar is not yet robust); other leads cap at MDT.
-In the viewer, 25%/MDT areas that are **new this run** (not supported in the previous run within 100 km) are hatched.
+Isolated small areas (< 15 cells, never reaching 25%) are removed — they rarely verified. In the viewer, 25%/MDT areas that are **new this run** (not supported in the previous run within 100 km) are hatched.
 
 Model A never uses WPC's outlooks as input; WPC is only the comparison.
 

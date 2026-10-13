@@ -84,6 +84,21 @@ def gate(pa, sev, tau, eligible):
     return prob, cat.astype(np.int8), high, int((gated & L).sum()), int((upgraded & L).sum())
 
 
+def small_rule(p, min_cells=15, max_peak=0.25, buf_km=60.0):
+    """Remove isolated first-guess areas: groups of >= 5% cells (60 km buffer) with < 15 cells and a peak < 25%."""
+    m = (p >= 0.05) & grid.land_mask()
+    if not m.any():
+        return p
+    b = grid.points_within(grid.LAT2D[m], grid.LON2D[m], km=buf_km) & grid.land_mask()
+    lab, n = ndi.label(b, structure=np.ones((3, 3)))
+    out = p.copy()
+    for k in range(1, n + 1):
+        g = (lab == k) & m
+        if g.sum() < min_cells and p[g].max() < max_peak:
+            out[g] = np.minimum(out[g], 0.049)
+    return out.astype(p.dtype)
+
+
 def sev_map(sev, tau, title, path):
     import matplotlib.pyplot as plt
     proj = plot.ccrs.LambertConformal(central_longitude=-96, standard_parallels=(33, 45))
@@ -130,6 +145,10 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             sev[iy, ix] = s
         elig = day in cfg["high_days"] and str(day) in m["days"]
         prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
+        n_small = int(((prob >= 0.05) & L).sum())
+        prob = small_rule(prob)  # VALIDATION.md section 33b (adopted 2026-10-13)
+        n_small -= int(((prob >= 0.05) & L).sum())
+        cat = np.where(cat == 4, 4, np.searchsorted(THR, prob, side="right")).astype(np.int8)
         np.savez_compressed(out / f"day{day}_modelb{sfx}.npz", prob=prob, severity=sev, cat=cat, base=pv.name,
                             tau=np.float32(tau if tau is not None else np.nan))
         v = init + dt.timedelta(days=day - 1)
@@ -142,7 +161,7 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
                                   "max_severity": None if np.isnan(sev).all() else round(float(np.nanmax(sev[L])), 3),
                                   "cells_sev_ge_tau": int((L & (np.nan_to_num(sev) >= (tau if tau is not None and elig else 9))).sum()),
                                   "base_high_cells": int((L & (pa >= 0.70)).sum()), "modelb_high_cells": int(high.sum()),
-                                  "gated_down": n_gated, "upgraded": n_up}
+                                  "gated_down": n_gated, "upgraded": n_up, "small_areas_removed_cells": n_small}
     meta["base"] = blabel
     (out / f"meta_modelb{sfx}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"Model B ({blabel}) written to " + str(out) + ": " + "; ".join(

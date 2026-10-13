@@ -784,3 +784,15 @@ false-alarm ratio averaged over Days 2-4 drops. Reported with POD changes and th
 real early events first appear in one run without nearby support from the previous run, so a persistence filter
 removes real detections with the noise. First guess unchanged (FGB). Possible display-only alternative (no scoring
 effect): hatch >= 25% areas that are new this run.
+
+### 33b. Small-isolated-area rule — written 2026-10-13 evening, before running (user OK)
+**Rule (all leads):** group the first guess's >= 5% cells with a 60 km buffer (as the system definition); any group
+with < 15 cells whose peak is < 25% is removed (set below 5%). Thresholds come from the overshoot breakdown on the same
+2025-26 data (systems < 15 cells overshoot 59%), so the result is optimistic. **Scored** with the section-33 event
+scorecard and the system scorecard (fixed footprints). **Adopt** if MRGL event CSI (Days 1-3 mean) improves AND the
+weighted event CSI (Days 1-3) is within 1% or better; report POD/FAR, system overshoot, peak-right and system Brier.
+**33b outcome (2026-10-13 evening): ADOPT** (output/early_detect_smallarea.txt). MRGL event CSI (Days 1-3) .614 -> .634;
+weighted CSI .3309 -> .3338. MRGL D1 POD .83 -> .74, FAR .29 -> .17 (WPC .72/.14); detected by Day 5 72% -> 64% (WPC
+52%). Systems Day 1: overshoot 37.9% -> 22.6%, peak right 37.8% -> 46.9%, mean system Brier .09072 -> .09042; Day 3
+overshoot 26.7% -> 18.8%. Levels >= 25% unaffected by construction. Applied in scripts/live_modelb.py after the HIGH
+gate (identical to the tested rule, checked); backfill Oct 9-13 regenerated.

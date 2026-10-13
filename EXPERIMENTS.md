@@ -482,3 +482,8 @@ Season: SON 43%, MAM 39%, JJA 35%, DJF 22%; worst cells NE-JJA 58%, West-MAM 63%
 (NE 43%). Caveats: West verification under-detects; peak comparison (forecast cell max vs smoothed observed max) is
 slightly biased toward "overshoot". Candidate tests: small-isolated-area rule; NE storm-motion/instability inputs;
 SE FFG-ratio emphasis; West deferred until verification there is trustworthy.
+
+## Small-isolated-area rule for the first guess — adopted (2026-10-13; VALIDATION.md 33b)
+
+Remove first-guess groups (60 km buffer) with < 15 cells and peak < 25%. Day 1 MRGL FAR .29 -> .17, POD .83 -> .74,
+CSI .63 -> .65; system overshoot 38% -> 23%, peak category right 38% -> 47%; weighted event CSI .331 -> .334.
