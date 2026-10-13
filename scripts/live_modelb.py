@@ -134,7 +134,7 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
                             tau=np.float32(tau if tau is not None else np.nan))
         v = init + dt.timedelta(days=day - 1)
         when = f"12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}"
-        plot.ero_map(prob, f"First guess{' B' if sfx else ''} Day {day}: {pv.stem.split('_')[1]} + Model B HIGH gate  {when}",
+        plot.ero_map(prob, f"{'First guess' if sfx else 'Old first guess (v1.2 base)'} Day {day}: {pv.stem.split('_')[1]} + Model B HIGH gate  {when}",
                      out / f"day{day}_modelb{sfx}.png")
         if str(day) in m["days"] and not sfx:  # same severity for both bases; drawn once
             sev_map(sev, tau if elig else None, f"Model B severity Day {day}  {when}", out / f"day{day}_modelb_sev.png")

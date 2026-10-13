@@ -772,3 +772,10 @@ v1.2) vs WPC .45/.25/.08, FAR ~.31-.33 vs .11-.17; MDT POD D1/D3/D4 .71/.30/.16 
 .18-.33; MDT events detected by Day 3: v2.0 30% vs WPC 3%. HIGH-level PP events (21): nobody detects (<= 10%).
 Recommendation to the user: First guess = FG-v20 ("First guess B"); next test = run-to-run consistency rule for
 Days 2-5 to cut false alarms (the "confident" part).
+
+### 33a. Run-to-run consistency rule — written 2026-10-13 ~14:00 EDT, before running (user OK)
+First guess = "FGB": v2.0 base + Model B HIGH gate for Days 1-3, v1.2-based for Days 4-5 (as in the viewer).
+**Rule (Days 2-4; Day 5 has no earlier run, Day 1 unchanged):** a cell >= 40% at lead d is lowered to 39% unless the
+previous day's run (lead d+1, same valid day) had >= 40% within 100 km; then the same for 25% (lowered to 24%).
+**Adopt** if the weighted event CSI (Days 1-3, section 33 weights) is within 1% of FGB's or better AND the MDT (40%)
+false-alarm ratio averaged over Days 2-4 drops. Reported with POD changes and the detection/hold statistics.

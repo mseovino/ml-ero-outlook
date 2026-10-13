@@ -12,7 +12,8 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 - Verification must be provably correct before any claim. Pre-register rules before experiments (VALIDATION.md §10).
 
 ## First guess (user's goal, 2026-10-12): a field to look at, put down, then tweak
-- **First guess = v1.2 (live) categories + Model B HIGH gate** (`scripts/live_modelb.py`, archive hook, switch
+- **(since 2026-10-13, early-detection scorecard, VALIDATION.md section 33) THE first guess = v2.0 base (Days 1-3; Days 4-5 v1.2) + Model B HIGH gate** (`day{N}_modelb20.npz`). The v1.2-based version below is now "Old first guess" behind the viewer toggle.
+- First guess (v1.2 base, old) = v1.2 (live) categories + Model B HIGH gate (`scripts/live_modelb.py`, archive hook, switch
   `models/ENABLE_MODELB`, config `models/modelb_shadow.json`): HIGH only where Model B's P(>= 100-yr within 100 km)
   >= that lead's bar, v1.2 >= 40% and >= 3 connected cells (Days 1 and 3); Days 2, 4, 5 capped at MDT (gated cells shown
   at 69%). Viewer: first-guess row on top with notes when Model B removed/added HIGH; severity maps in "Why / why not

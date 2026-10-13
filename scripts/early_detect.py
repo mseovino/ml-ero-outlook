@@ -94,7 +94,7 @@ def gate(p, sev, day, merit=False):
     return prob
 
 
-def phase_b():
+def phase_b(run_default=True):
     from scripts.report_data import PP_SIGMA as S
     assert S == PP_SIGMA
     z = np.load(CACHE)
@@ -152,7 +152,7 @@ def phase_b():
                     f = fc[d]
                     grids = dict(f[0]) if f else {}
                     if extra and f:
-                        grids.update(extra(f, d))
+                        grids.update(extra(f, d, fc))
                     if (v, d) in W and WPC_CAT[lv] is not None:
                         grids["WPC"] = (W[(v, d)] >= WPC_CAT[lv]).astype(np.float32)
                     for c in cands:
@@ -180,7 +180,8 @@ def phase_b():
                                 break
                         first.setdefault((c, lv), []).append((max(leads) if leads else 0, held))
 
-    run(cands)
+    if run_default:
+        run(cands)
     return stats, first, cands, rows_by_v, run
 
 
@@ -224,7 +225,7 @@ def main():
     # MDT-merit variant on the best base (section 33)
     b = best.replace("FG-", "")
 
-    def extra(f, d):
+    def extra(f, d, fc=None):
         _, sev, base = f
         return {f"{best}+MDTmerit": gate(base[b], sev, d, merit=True)} if b in base else {}
     stats2, first2 = {}, {}

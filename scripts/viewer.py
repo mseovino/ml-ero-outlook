@@ -24,12 +24,13 @@ LIVE, RERUN, V14P = C.OUTPUT / "live", C.OUTPUT / "v12_rerun", C.OUTPUT / "v14_p
 FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full", "v1.2 (live)": "bs_v12_full",
              "v1.4c (experimental)": "bs_v14_full", "v2.0 (shadow)": "bs_v20_full",
              "v1.2L (shadow)": "bs_v12l_full", "v2.0L (shadow)": "bs_v20l_full",
-             "First guess (v1.2 + Model B HIGH gate)": "bs_modelb_full",
-             "First guess B (v2.0 base + Model B HIGH gate)": "bs_modelb20_full"}
-FG = "First guess (v1.2 + Model B HIGH gate)"
-FG20 = "First guess B (v2.0 base + Model B HIGH gate)"
+             "Old first guess (v1.2 base)": "bs_modelb_full",
+             "First guess (v2.0 base + Model B HIGH gate)": "bs_modelb20_full"}
+FG = "Old first guess (v1.2 base)"
+FG20 = "First guess (v2.0 base + Model B HIGH gate)"  # THE first guess since 2026-10-13 (VALIDATION.md section 33)
 SEV = "Why / why not HIGH: Model B severity (Days 1-3)"
-OTHERS = ["v1.2 (live)", "v1.0 (Days 4-5: d15 model)", "v1.1", "v1.2 12Z (informal)", "v1.4c (experimental)"]
+OTHERS = [FG, "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)", "v1.2 (live)", "v1.0 (Days 4-5: d15 model)", "v1.1",
+          "v1.2 12Z (informal)", "v1.4c (experimental)"]
 _OBS = {}
 AM_LABEL = "v1.2 area-matched categories (experimental view)"
 HY_LABEL = "v1.2 hybrid: area-matched MRGL/SLGT, then 25/40/55/70% as is (experimental view)"
@@ -103,8 +104,8 @@ def area_matched_map(prob, day, title, path, L, boxes=None, hybrid=False):
 def sources(s, day):
     """(version label, npz path, key) candidates for one init/day, first existing path wins per version."""
     return [
-        (FG, [LIVE / s / f"day{day}_modelb.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
         (FG20, [LIVE / s / f"day{day}_modelb20.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb20.npz"], "prob"),
+        (FG, [LIVE / s / f"day{day}_modelb.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
         ("v2.0 (shadow)", [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
         ("v1.2L (shadow)", [LIVE / s / f"day{day}_v12l.npz", C.OUTPUT / "v12l_shadow" / s / f"day{day}_v12l.npz"], "prob"),
         ("v2.0L (shadow)", [LIVE / s / f"day{day}_v20l.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20l.npz"], "prob"),
@@ -267,9 +268,8 @@ img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
 </style></head><body>
 <b>ML ERO viewer</b> &nbsp; init (00Z): <select id="sel"></select>
 &nbsp; <label><input type="checkbox" id="exp"> show other versions</label>
-<span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; <b>First guess</b> = v1.2 with Model B deciding HIGH
-(Days 1 and 3; Days 2, 4, 5 capped at MDT); <b>First guess B</b> = same on v2.0 (FFG-aware; Days 4-5 from v1.2)
-&middot; challengers run in shadow &middot; built BUILT</span>
+<span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; <b>First guess</b> = v2.0 (FFG/HRRR-aware; Days 4-5 from v1.2) with Model B deciding HIGH
+(Days 1 and 3; Days 2, 4, 5 capped at MDT); chosen by the early-detection scorecard &middot; other versions behind the toggle &middot; built BUILT</span>
 <div class="m" style="max-width:none;margin:6px 0">Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
 UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div>
@@ -326,7 +326,7 @@ exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? 
 
 
 REL_BINS = [(0.25, 0.40), (0.40, 0.55), (0.55, 0.70), (0.70, 1.01)]
-REL_VERS = [FG, FG20, "v1.2 (live)", "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)"]
+REL_VERS = [FG20, FG, "v2.0 (shadow)", "v1.2 (live)"]
 
 
 def live_reliability(L):
