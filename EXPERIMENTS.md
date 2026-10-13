@@ -453,3 +453,9 @@ earlier are no longer on NOMADS -> those keep only ppffg + one eas/ARI level per
 Event-level POD/FAR/CSI by level (5/15/25/40/70%) and lead vs WPC, observed = practically perfect UFVS. ML catches far
 more events early (MDT by Day 3: 30% vs WPC 3%; SLGT by Day 5: 42% vs 8%) at ~2-3x WPC's false-alarm ratio. Best first
 guess: v2.0 base + Model B HIGH gate (weighted CSI .331 vs current v1.2-based .295, WPC .203). MDT-merit rule: no gain.
+
+## Run-to-run consistency rule for the first guess (2026-10-13; VALIDATION.md 33a) — rejected
+
+Requiring the previous run to have >= 25% / 40% within 100 km (Days 2-4) cut MDT FAR .41 -> .29 but halved Day-3
+detection (MDT .30 -> .16, 25% .52 -> .21); weighted CSI -8%. Signals for real events often first appear in a single
+run; persistence filtering trades away the early detection the user wants.

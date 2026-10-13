@@ -779,3 +779,8 @@ First guess = "FGB": v2.0 base + Model B HIGH gate for Days 1-3, v1.2-based for 
 previous day's run (lead d+1, same valid day) had >= 40% within 100 km; then the same for 25% (lowered to 24%).
 **Adopt** if the weighted event CSI (Days 1-3, section 33 weights) is within 1% of FGB's or better AND the MDT (40%)
 false-alarm ratio averaged over Days 2-4 drops. Reported with POD changes and the detection/hold statistics.
+**33a outcome (2026-10-13 ~14:40 EDT): do NOT adopt** (output/early_detect_consistency.txt). MDT FAR Days 2-4 .411 ->
+.293, but POD fell (MDT D2 .37 -> .30, D3 .30 -> .16; 25% D3 .52 -> .21) and weighted CSI .3309 -> .3049 (-8%). Many
+real early events first appear in one run without nearby support from the previous run, so a persistence filter
+removes real detections with the noise. First guess unchanged (FGB). Possible display-only alternative (no scoring
+effect): hatch >= 25% areas that are new this run.
