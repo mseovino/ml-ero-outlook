@@ -1,0 +1,117 @@
+Northeast low-rate analogs (Day 1 unless noted; out-of-sample v2.0 / v1.2 vs masked UFVS cell labels).
+
+A. Cells where v2.0 said 12-40% (n=65101), split by HRRR peak 1-h rate / FFG 1-h:
+   rate/FFG1 0.00-0.25                                        cells   7482 days  341: v2.0 0.175  v1.2 0.221  observed 0.172
+   rate/FFG1 0.25-0.50                                        cells  22790 days  370: v2.0 0.199  v1.2 0.204  observed 0.202
+   rate/FFG1 0.50-0.75                                        cells  19802 days  353: v2.0 0.222  v1.2 0.187  observed 0.229
+   rate/FFG1 0.75-1.00                                        cells  10277 days  322: v2.0 0.244  v1.2 0.174  observed 0.254
+   rate/FFG1 1.00-9.00                                        cells   4731 days  273: v2.0 0.274  v1.2 0.154  observed 0.287
+   ... split by Stage A HRRR probability:
+   p_hrrr 0.00-0.05                                           cells   9142 days  366: v2.0 0.177  v1.2 0.196  observed 0.186
+   p_hrrr 0.05-0.10                                           cells  18632 days  364: v2.0 0.189  v1.2 0.181  observed 0.187
+   p_hrrr 0.10-0.20                                           cells  25141 days  351: v2.0 0.222  v1.2 0.191  observed 0.226
+   p_hrrr 0.20-0.40                                           cells  11186 days  329: v2.0 0.271  v1.2 0.210  observed 0.286
+   p_hrrr 0.40-1.01                                           cells   1000 days  179: v2.0 0.309  v1.2 0.218  observed 0.311
+   ... split by GEFS max CAPE (J/kg):
+   CAPE 0-250                                                 cells  13786 days  327: v2.0 0.214  v1.2 0.180  observed 0.221
+   CAPE 250-500                                               cells  10374 days  296: v2.0 0.213  v1.2 0.173  observed 0.210
+   CAPE 500-1000                                              cells  16828 days  311: v2.0 0.214  v1.2 0.184  observed 0.223
+   CAPE 1000-2000                                             cells  16748 days  266: v2.0 0.215  v1.2 0.204  observed 0.218
+   CAPE 2000-100000                                           cells   7365 days  147: v2.0 0.230  v1.2 0.235  observed 0.237
+
+B. Analogs of 2026-10-13 N New England (v2.0 >= 12%, Stage A < 10%, peak 1-h < 0.5 FFG1, peak 3-h < 0.35 FFG3, CAPE < 500, HRRR total >= 20 mm):
+   all regions                                                cells   2913 days  212: v2.0 0.220  v1.2 0.240  observed 0.251
+   region MDWST                                               cells    479 days   56: v2.0 0.195  v1.2 0.185  observed 0.161
+   region NE                                                  cells    525 days   60: v2.0 0.214  v1.2 0.212  observed 0.120
+   region PLAINS                                              cells    218 days   39: v2.0 0.178  v1.2 0.178  observed 0.225
+   region SE                                                  cells    352 days   44: v2.0 0.209  v1.2 0.220  observed 0.114
+   region WEST                                                cells   1339 days  104: v2.0 0.242  v1.2 0.286  observed 0.375
+   Oct-Apr                                                    cells   1994 days  116: v2.0 0.220  v1.2 0.248  observed 0.243
+   May-Sep                                                    cells    919 days   96: v2.0 0.222  v1.2 0.222  observed 0.269
+   NE analog days (valid: cells, mean v2.0, observed fraction):
+      20250707:   1 cells, v2.0 0.18, observed 0.00
+      20250731:  12 cells, v2.0 0.19, observed 0.00
+      20250806:   2 cells, v2.0 0.20, observed 1.00
+      20250819:   1 cells, v2.0 0.14, observed 0.00
+      20250825:   2 cells, v2.0 0.22, observed 0.00
+      20250906:   7 cells, v2.0 0.25, observed 0.29
+      20250916:   4 cells, v2.0 0.16, observed 0.00
+      20250925:  18 cells, v2.0 0.17, observed 0.33
+      20251007:  48 cells, v2.0 0.17, observed 0.06
+      20251008:   3 cells, v2.0 0.17, observed 0.00
+      20251012:   1 cells, v2.0 0.13, observed 0.00
+      20251013:   1 cells, v2.0 0.12, observed 1.00
+      20251019:   6 cells, v2.0 0.14, observed 0.00
+      20251020:  23 cells, v2.0 0.36, observed 0.22
+      20251022:   1 cells, v2.0 0.16, observed 0.00
+      20251031:  14 cells, v2.0 0.23, observed 0.00
+      20251110:   1 cells, v2.0 0.16, observed 0.00
+      20251218:  11 cells, v2.0 0.18, observed 0.00
+      20251219:  20 cells, v2.0 0.19, observed 0.45
+      20251229:   7 cells, v2.0 0.16, observed 0.00
+      20260110:   8 cells, v2.0 0.14, observed 0.00
+      20260125:   1 cells, v2.0 0.14, observed 0.00
+      20260219:   1 cells, v2.0 0.13, observed 0.00
+      20260305:   2 cells, v2.0 0.16, observed 0.00
+      20260311:  15 cells, v2.0 0.21, observed 0.20
+      20260316:  78 cells, v2.0 0.29, observed 0.12
+      20260326:   6 cells, v2.0 0.16, observed 0.00
+      20260331:   6 cells, v2.0 0.14, observed 0.00
+      20260404:   4 cells, v2.0 0.16, observed 0.00
+      20260414:   2 cells, v2.0 0.15, observed 0.00
+      20260418:   2 cells, v2.0 0.17, observed 0.00
+      20260429:  22 cells, v2.0 0.15, observed 0.00
+      20260430:  14 cells, v2.0 0.18, observed 0.00
+      20260506:  20 cells, v2.0 0.23, observed 0.00
+      20260521:   1 cells, v2.0 0.21, observed 0.00
+      20260522:  15 cells, v2.0 0.16, observed 0.07
+      20260523:   6 cells, v2.0 0.27, observed 0.00
+      20260524:   2 cells, v2.0 0.15, observed 0.00
+      20260529:  14 cells, v2.0 0.25, observed 0.00
+      20260606:   3 cells, v2.0 0.18, observed 0.00
+      20260614:  31 cells, v2.0 0.23, observed 0.10
+      20260618:  23 cells, v2.0 0.22, observed 0.39
+      20260622:  13 cells, v2.0 0.19, observed 0.00
+      20260623:   1 cells, v2.0 0.26, observed 0.00
+      20260626:   1 cells, v2.0 0.12, observed 0.00
+      20260707:   1 cells, v2.0 0.13, observed 0.00
+      20260709:   1 cells, v2.0 0.14, observed 0.00
+      20260721:   2 cells, v2.0 0.22, observed 1.00
+      20260728:   1 cells, v2.0 0.43, observed 0.00
+      20260729:   1 cells, v2.0 0.37, observed 1.00
+      20260802:   3 cells, v2.0 0.20, observed 0.00
+      20260803:   5 cells, v2.0 0.18, observed 0.20
+      20260816:   4 cells, v2.0 0.20, observed 0.00
+      20260823:   2 cells, v2.0 0.19, observed 0.00
+      20260903:   1 cells, v2.0 0.18, observed 1.00
+      20260921:   1 cells, v2.0 0.14, observed 0.00
+      20260922:   1 cells, v2.0 0.16, observed 0.00
+      20260926:  12 cells, v2.0 0.20, observed 0.17
+      20260927:  15 cells, v2.0 0.20, observed 0.20
+      20260928:   1 cells, v2.0 0.13, observed 0.00
+   same but NO rate conditions (v2.0>=12%, tot>=20mm, CAPE<500) cells  10555 days  323: v2.0 0.312  v1.2 0.255  observed 0.341
+      ... of which NOT low-rate                               cells   7642 days  304: v2.0 0.347  v1.2 0.261  observed 0.376
+
+C. Day 2, v2.0 12-40% (n=64717): split by AIFS / AIGEFS peak 6-h over FFG 6-h and CAPE
+   AIGEFS pk6/FFG6 0.00-0.25                                  cells  62084 days  363: v2.0 0.211  v1.2 0.190  observed 0.216
+   AIGEFS pk6/FFG6 0.25-0.50                                  cells   1563 days  118: v2.0 0.279  v1.2 0.256  observed 0.356
+   AIGEFS pk6/FFG6 0.50-1.00                                  cells     18 days    6: v2.0 0.321  v1.2 0.219  observed 0.333
+   AIGEFS pk6/FFG6 1.00-9.00                                  cells      1 days    1: v2.0 0.395  v1.2 0.061  observed 1.000
+   AIFS pk6/FFG6 0.00-0.25                                    cells  63790 days  368: v2.0 0.212  v1.2 0.192  observed 0.219
+   AIFS pk6/FFG6 0.25-0.50                                    cells    916 days  110: v2.0 0.288  v1.2 0.177  observed 0.310
+   AIFS pk6/FFG6 0.50-1.00                                    cells     10 days    3: v2.0 0.308  v1.2 0.146  observed 0.300
+   AIFS pk6/FFG6 1.00-9.00                                    n=0
+   both < 0.5 FFG6 and CAPE < 500                             cells  23270 days  337: v2.0 0.211  v1.2 0.181  observed 0.217
+      ... NE                                                  cells   3427 days  139: v2.0 0.210  v1.2 0.180  observed 0.151
+
+C. Day 3, v2.0 12-40% (n=68686): split by AIFS / AIGEFS peak 6-h over FFG 6-h and CAPE
+   AIGEFS pk6/FFG6 0.00-0.25                                  cells  66632 days  367: v2.0 0.189  v1.2 0.168  observed 0.196
+   AIGEFS pk6/FFG6 0.25-0.50                                  cells   1367 days  101: v2.0 0.252  v1.2 0.223  observed 0.315
+   AIGEFS pk6/FFG6 0.50-1.00                                  cells      9 days    6: v2.0 0.280  v1.2 0.146  observed 0.222
+   AIGEFS pk6/FFG6 1.00-9.00                                  n=0
+   AIFS pk6/FFG6 0.00-0.25                                    cells  67813 days  372: v2.0 0.189  v1.2 0.169  observed 0.197
+   AIFS pk6/FFG6 0.25-0.50                                    cells    870 days   96: v2.0 0.262  v1.2 0.155  observed 0.268
+   AIFS pk6/FFG6 0.50-1.00                                    cells      3 days    1: v2.0 0.310  v1.2 0.162  observed 0.000
+   AIFS pk6/FFG6 1.00-9.00                                    n=0
+   both < 0.5 FFG6 and CAPE < 500                             cells  24932 days  345: v2.0 0.189  v1.2 0.160  observed 0.198
+      ... NE                                                  cells   3751 days  151: v2.0 0.181  v1.2 0.152  observed 0.138

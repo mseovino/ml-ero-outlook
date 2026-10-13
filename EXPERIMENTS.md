@@ -494,3 +494,21 @@ Cell-level fair BSS up (v2.0i +.0015/+.0031, v2.0Li +.0061/+.0040 fit/held-back)
 (29% -> 26-27%), but v2.0i failed the regional-drop guard on 2 of 35 NE systems and v2.0Li lost 2% weighted event CSI
 (more overshoot elsewhere). First guess unchanged. NE case of 2026-10-13 (BTV/ALB/GYX: stable CAD airmass, low rates,
 dry soils, no flooding) logged locally as a live test.
+
+## Northeast low-rate analogs (2026-10-13, informal; scripts/ne_analogs.py -> output/ne_analogs.txt)
+
+Why the first guess said ~25% in N New England on 2026-10-13 Day 1. Today's NE cells: HRRR total ~36 mm, peak 1-h
+~0.29 x FFG1, peak 3-h ~0.21 x FFG3, Stage A p_hrrr ~3%, GEFS max CAPE ~180, v2.0 18-26%.
+- Nationally v2.0 is calibrated conditional on rate/FFG, Stage A and CAPE (v2.0 12-40% cells with rate < .25 FFG1:
+  fc .175 obs .172). The stack already uses the rate signal; low-rate cells at that level verify ~18% CONUS-wide.
+- The calibration hides a regional split. Day 1, v2.0 >= 12%, Stage A < 10%, rate < .5 FFG1, 3-h < .35 FFG3
+  (day-block bootstrap 90% CI): NE fc .187 obs .109 [.090-.129] (147 d; 40% of days any hit); SE .184 / .117;
+  MDWST .178 / .160; PLAINS .174 / .176; WEST .194 / .257 (under). NE fit period .191 / .093, held-back .178 / .143
+  [.103-.188] (gap smaller, not significant alone). NE not-low-rate cells calibrated (.273 / .269).
+  Days 2-3 (AI peak 6-h < .5 FFG6, CAPE < 500), NE: .210 / .151 and .181 / .138.
+- => A calibrated value for today's NE cells is ~10-14%, not 25% (and not 5%: 40% of NE analog days had a hit).
+- GEFS 0-10 cm soil moisture does not split NE analogs (dry/mid/wet tercile obs .099/.126/.108) and reads 0.33
+  (mid-wet) today despite the drought: the top layer is wet from the first rain. A dryness signal would need a long
+  window (e.g. 30-60 day Stage IV percent of normal), not built.
+- Constraint: sections 22/23 already used the held-back months twice for regional calibration; any regime x region
+  correction needs rules first and a fresh test (live season).
