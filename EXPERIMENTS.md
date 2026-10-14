@@ -537,3 +537,11 @@ WPC's area, FFW .14-.16 vs .18-.20. Share of warned cells inside MDT+: D1 ours .
 Consistency: only ~22% of our D2/D3 MDT+ lies in WPC's eventual D1 MDT+; on days WPC D1 has a MDT our D2 MDT is smaller
 (median ratio .73) -> the excess is MDTs on days WPC never draws one. => UFVS-trained probabilities are right per cell
 but our MDT is far broader than where offices warn; next: impact (FFW) merit for MDT in Model B (section 37).
+
+## WPC-habit style trade-off (2026-10-14, scripts/habit_tradeoff.py -> output/habit_tradeoff.txt; user decision aid)
+
+Cap cells >= 15% (Days 1-3) at c where H1 = P(WPC >= MRGL) < X (section-38 habit model, LOMO), 403 days. Cap .14:
+X .5 gap 1334 -> 1134 (-15%), SLGT+ 126 -> 121 cells/day/lead, Brier +.05% / +.10% (v2w / official), fair BSS .1102 ->
+.1096; X .7 gap -27%, SLGT+ 111, Brier +.19% / +.34%, fBSS .1078; X .8 gap -40%, SLGT+ 100, Brier +.37% / +.63%, fBSS
+.1058. Cap .05 costs ~3x the Brier. Demoted cells verify ~.19-.20 (v2w) at every X, and the remaining gap cells still
+verify ~.27 -> the gap is mostly day-specific forecaster judgment, not predictable habit. Recommendation: off, or X .5.
