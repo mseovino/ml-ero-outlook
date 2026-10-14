@@ -958,3 +958,6 @@ previous init's AIGEFS exist; three input variants: TRUE, MISSING (simulated out
 r_ag_pk6 NaN), FALLBACK. **Adopt (live, in the shared v1.2-field builder) if:** (1) Brier(FALLBACK) < Brier(MISSING)
 with day-block (14-day) bootstrap P(worse) < 20%; (2) fair categorical BSS(FALLBACK) >= fair BSS(MISSING) - 0.001.
 Reported: share of the MISSING-vs-TRUE Brier gap closed, cells >= 40% per day vs TRUE, mean |p - p_TRUE|.
+**Section 39 deviation (2026-10-14, before any result was seen):** the stored v2.0 inputs stop at Day 3, so there is no
+previous-init Day-4 r_ag_pk6; for Day 3 the fallback uses the previous init's Day-4 v1.2 AIGEFS fields and leaves
+r_ag_pk6 missing (0), as in a live outage. Days 1-2 as written. (A first run stopped at Day 3 on this gap.)

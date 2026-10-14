@@ -50,8 +50,9 @@ def main():
             continue
         cur, old, vold = np.load(pc), np.load(pp), np.load(vp)
         d2 = int(day) + 1
-        if f"{d2}_aigefs_mean" not in old.files or f"{d2}_r_ag_pk6" not in vold.files:
+        if f"{d2}_aigefs_mean" not in old.files:
             continue
+        has_r = f"{d2}_r_ag_pk6" in vold.files  # v2.0 inputs stop at Day 3: Day 3 falls back on the v1.2 fields only
         iy, ix = df.iy.values[rows], df.ix.values[rows]
         ok = (cur[f"{day}_aigefs_missing"][iy, ix] == 0) & (old[f"{d2}_aigefs_missing"][iy, ix] == 0)
         rows, iy, ix = rows[ok], iy[ok], ix[ok]
@@ -64,7 +65,7 @@ def main():
         XM[rows, jf["aigefs_missing"]] = col("aigefs_missing", np.ones(len(rows)))
         XF[rows, jf["aigefs_missing"]] = col("aigefs_missing", np.zeros(len(rows)))
         XM[rows, jr] = 0.0  # columns(): clip(NaN) -> nan_to_num 0
-        XF[rows, jr] = np.clip(np.nan_to_num(vold[f"{d2}_r_ag_pk6"][iy, ix], nan=0.0), 0, 5)
+        XF[rows, jr] = np.clip(np.nan_to_num(vold[f"{d2}_r_ag_pk6"][iy, ix], nan=0.0), 0, 5) if has_r else 0.0
     lines.append(f"eligible held-back rows {elig.sum()} on {df[elig].valid.nunique()} valid days")
     P = {k: np.full(len(df), np.nan) for k in ("TRUE", "MISSING", "FALLBACK")}
     fit_v20.fit = lr_fit(1.0)
