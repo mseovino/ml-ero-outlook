@@ -924,3 +924,20 @@ impact rate needs tau A/B Day 1 .415/.485, Day 2 .310/.445, Day 3 .360/.510. Hel
 .177; Day-1 40% hits 188 -> 119 / 77; peak-right PLAINS 62% -> 52/51%, NE 53% -> 47/41%. Reading: at WPC's precision our
 MDT must be WPC-sized or smaller and then detects far fewer events -> WPC places MDTs better per area; our breadth is
 how our model buys its detection. A first run (10:31) crashed before any result (builds() needed ERO_TRUTH); fixed.
+
+## 38. WPC-habit layer in Model B (idea 1) — written 2026-10-14 (time in the commit), before fitting
+Model A stays WPC-free. Model B learns WPC's historical drawing habits; no current WPC issuance is used at run time.
+**Habit models (per lead, Days 1-3; LightGBM, 15 leaves, 200 rounds, lr 0.05):** on cells with our base >= 5%, labels =
+WPC 08Z category at that lead for that valid day: H1 = P(WPC >= MRGL), H2 = P(WPC >= SLGT). Inputs: logit base, 5x5
+neighbourhood max of base, 7x7 share of cells >= 15%, log1p(CONUS cells >= 40% that day), region group (categorical),
+month sin/cos, log1p(FFG6), GEFS day-max CAPE, PWAT, peak fraction, cloud-layer speed; Day 1: Stage A, HRRR peak
+1-h/FFG1, 3-h/FFG3; Days 2-3: AIFS / AIGEFS peak 6-h/FFG6. Fitted leave-one-month-out over Jul 2025 - Oct 2026.
+**Trims (base = deployed first guess: v2.0 + R-east + 36c West map, out of sample):** (T1) cells >= 15% with H1 < t1_d
+-> 0.14; (T2) cells >= 40% with H2 < t2_d -> 0.39 (Model B HIGH candidates exempt). t1_d (t2_d) = the largest value
+on the grid 0.00..0.95 (step 0.01) for which the fit-period (Jul 2025 - Jun 2026) cells that would be demoted verify
+(truth v2w) below 0.15 (0.40) — demote only what our own truth says was over-forecast. Applied unchanged to held-back.
+**Candidates:** T1 only; T1 + T2. **Adopt if all hold:** (1) weighted event CSI Days 1-3 on v2w >= 0.99 x current;
+(2) 40%-level event POD Days 1-3 (v2w) drops by <= 5% (relative); (3) the "philosophy gap" (Day-1 first-guess cells
+>= 25% where WPC 08Z had no risk area) drops by >= 25% (cells); (4) no region's Day-1 peak-right on systems observed
+SLGT+ drops by more than max(5 points, 2 systems). If both pass: higher weighted CSI; tie (< 0.0005) -> T1 only.
+Reported: official-truth scores, MDT and SLGT cells/day vs WPC, FFW impact rates, FL and WEST separately.
