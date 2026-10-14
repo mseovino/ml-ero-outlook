@@ -1,0 +1,19 @@
+Impact preference: POD on UFVS-verified cells, impact-backed (FFW or reports) vs coverage-only.
+
+== Day 1: UFVS-verified cells 31015, impact-backed 39%
+   MRGL+  POD impact-backed ours 0.87 WPC 0.86 | coverage-only ours 0.77 WPC 0.71 | preference (impact/coverage) ours 1.13x, WPC 1.21x
+   SLGT+  POD impact-backed ours 0.63 WPC 0.48 | coverage-only ours 0.47 WPC 0.25 | preference (impact/coverage) ours 1.35x, WPC 1.90x
+   MDT+   POD impact-backed ours 0.20 WPC 0.06 | coverage-only ours 0.10 WPC 0.02 | preference (impact/coverage) ours 2.02x, WPC 3.79x
+   UFVS hits inside WPC SLGT+: 10562, impact-backed 55% | inside our SLGT+ but not WPC's: 7315, impact-backed 34%
+
+== Day 2: UFVS-verified cells 30490, impact-backed 39%
+   MRGL+  POD impact-backed ours 0.85 WPC 0.79 | coverage-only ours 0.75 WPC 0.63 | preference (impact/coverage) ours 1.13x, WPC 1.24x
+   SLGT+  POD impact-backed ours 0.56 WPC 0.34 | coverage-only ours 0.41 WPC 0.17 | preference (impact/coverage) ours 1.36x, WPC 1.99x
+   MDT+   POD impact-backed ours 0.09 WPC 0.03 | coverage-only ours 0.05 WPC 0.01 | preference (impact/coverage) ours 1.91x, WPC 3.28x
+   UFVS hits inside WPC SLGT+: 7125, impact-backed 56% | inside our SLGT+ but not WPC's: 8201, impact-backed 39%
+
+== Day 3: UFVS-verified cells 30211, impact-backed 39%
+   MRGL+  POD impact-backed ours 0.82 WPC 0.72 | coverage-only ours 0.71 WPC 0.57 | preference (impact/coverage) ours 1.16x, WPC 1.26x
+   SLGT+  POD impact-backed ours 0.47 WPC 0.22 | coverage-only ours 0.34 WPC 0.11 | preference (impact/coverage) ours 1.38x, WPC 2.06x
+   MDT+   POD impact-backed ours 0.08 WPC 0.02 | coverage-only ours 0.04 WPC 0.01 | preference (impact/coverage) ours 2.05x, WPC 3.29x
+   UFVS hits inside WPC SLGT+: 4645, impact-backed 57% | inside our SLGT+ but not WPC's: 8061, impact-backed 42%
