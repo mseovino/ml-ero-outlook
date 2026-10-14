@@ -912,3 +912,9 @@ HIGH cells (gate passed) are exempt. Base = the deployed first guess (v2.0 + R-e
 POD Days 1-3 on official UFVS drops by <= 10% (relative); (4) no region's Day-1 peak-right on systems observed SLGT+
 drops by more than max(5 points, 2 systems). If both pass: B unless A's held-back MDT impact rate gain is >= 0.03
 larger. Reported: FL separately, MDT cells/day vs WPC, FFW-only and reports-only rates.
+**Section 36c outcome (rerun; report 2026-10-14 10:57 EDT): PASS, adopted and deployed** (output/truth_v2w_cool.txt).
+On v2w: weighted CSI .3258 -> .3290; fair BSS .1084 -> .1094 (P(worse) 0%); Day-1 systems overshoot 24.5% -> 22.8%
+(West 32.0 -> 27.0), peak right 47.1 -> 48.3; West peak-right on SLGT+ systems 57% -> 55% (within 2 systems); West
+Oct-May unverified >= 25% cells 1586 -> 1276. Official: CSI .3329 = .3329, fair BSS .1187 -> .1164. Deployed by
+scripts/deploy_s36c.py ("seasonal" WEST Oct-May maps in models/lowrate_cal.json). Replays Day 1: 2026-10-14 NW CO max
+.37 -> .32, cells >= 25% 15 -> 2, >= 15% 24 -> 15; 2026-10-13 N New England .26 -> .18; Oklahoma unchanged.

@@ -1,0 +1,30 @@
+Section 36c: cool-season West low-rate map on truth v2w (VALIDATION.md section 36c).
+Day 1 WEST Oct-May regime: cells 6079, days 114, obs v2w 0.069, v2.0 0.131, corrected (LOMO) 0.084; full-data map -0.50,1.06
+Day 2 WEST Oct-May regime: cells 9077, days 106, obs v2w 0.124, v2.0 0.190, corrected (LOMO) 0.138; full-data map -0.19,1.26
+Day 3 WEST Oct-May regime: cells 9259, days 104, obs v2w 0.121, v2.0 0.186, corrected (LOMO) 0.135; full-data map -0.24,1.20
+West Oct-May Day 1 on v2w: obs 0.0060; current 0.0099, cand 0.0087
+fair BSS Days 1-3 on v2w: current 0.1084 -> cand 0.1094 (+0.0010, P(worse) 0%)
+West Oct-May Day 1 on official: obs 0.0117; current 0.0099, cand 0.0087
+fair BSS Days 1-3 on official: current 0.1187 -> cand 0.1164 (-0.0023, P(worse) 100%)
+weighted event CSI Days 1-3 on v2w: current 0.3258, cand 0.3290; Day-1 40%/70% hits current 176/1, cand 176/1
+weighted event CSI Days 1-3 on official: current 0.3329, cand 0.3329; Day-1 40%/70% hits current 188/1, cand 188/1
+
+Systems (Day 1, 1059, v2w): overshoot all / WEST / NE / SE; peak right
+   current      : 24.5% / 32.0% / 23.6% / 26.1%; peak right 47.1%
+   cand         : 22.8% / 27.0% / 23.6% / 26.1%; peak right 48.3%
+Peak right on systems observed SLGT+ by region (current / cand):
+   MDWST   n=101: 64% / 64%
+   NE      n= 34: 53% / 53%
+   PLAINS  n= 97: 62% / 62%
+   SE      n=110: 54% / 54%
+   WEST    n=152: 57% / 55%
+West Oct-May Day-1 first guess >= 25% not verifying within 40 km (cells): current 1586, cand 1276
+Philosophy gap (Day 1 first guess >= 25% where WPC 08Z had no risk area; cells (verified within 40 km, v2w)):
+   MDWST  : current 114 (30%), cand 114 (30%)
+   NE     : current 139 (29%), cand 139 (29%)
+   PLAINS : current 191 (34%), cand 191 (34%)
+   SE     : current 69 (13%), cand 69 (13%)
+   WEST   : current 771 (25%), cand 617 (28%)
+cand: (1) fair BSS True; (2) weighted CSI 0.3258 -> 0.3290 True; (3) West peak-right True; (4) West cool FA True -> PASS
+
+VERDICT: adopt the cool-season West map (section 36c)
