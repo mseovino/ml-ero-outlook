@@ -941,3 +941,9 @@ on the grid 0.00..0.95 (step 0.01) for which the fit-period (Jul 2025 - Jun 2026
 >= 25% where WPC 08Z had no risk area) drops by >= 25% (cells); (4) no region's Day-1 peak-right on systems observed
 SLGT+ drops by more than max(5 points, 2 systems). If both pass: higher weighted CSI; tie (< 0.0005) -> T1 only.
 Reported: official-truth scores, MDT and SLGT cells/day vs WPC, FFW impact rates, FL and WEST separately.
+**Section 38 outcome (report 2026-10-14 11:45 EDT): no candidate passes (rule 3)** (output/habit_layer.txt). Habit
+models calibrated (Day 1 WPC MRGL+ rate .773 vs mean H1 .763; SLGT+ .241 vs .226). Thresholds bind early: t1 Day 1-3
+= .18/.34/.26 (fit-period demoted cells 157/985/630 verify .146/.142/.146 on v2w), t2 = .20/.02/.00. Effects tiny: gap
+1130 -> 1114 cells (fails >= 25%), v2w CSI .3290 -> .3293 / .3300, POD unchanged. Key finding: Day-1 first-guess cells
+>= 25% where WPC 08Z had no risk area verify 29% (v2w) — as a class, "our 25% vs WPC nothing" is not over-forecast by
+the truth; closing it is a style choice with a skill cost (user decision; trade-off table proposed).

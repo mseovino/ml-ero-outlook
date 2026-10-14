@@ -1,0 +1,41 @@
+Section 38: WPC-habit layer in Model B (VALIDATION.md section 38).
+Day 1 H1: rows 145819, WPC rate 0.773, mean H 0.763
+Day 1 H2: rows 145819, WPC rate 0.241, mean H 0.226
+Day 2 H1: rows 155170, WPC rate 0.693, mean H 0.676
+Day 2 H2: rows 155170, WPC rate 0.163, mean H 0.141
+Day 3 H1: rows 158677, WPC rate 0.631, mean H 0.610
+Day 3 H2: rows 158677, WPC rate 0.111, mean H 0.093
+Day 1 t1 = 0.18: fit-period demoted cells 157 verify (v2w) 0.146 of eligible 36816 (0.268)
+Day 1 t2 = 0.20: fit-period demoted cells 322 verify (v2w) 0.388 of eligible 5117 (0.481)
+Day 2 t1 = 0.34: fit-period demoted cells 985 verify (v2w) 0.142 of eligible 35198 (0.240)
+Day 2 t2 = 0.02: fit-period demoted cells 14 verify (v2w) 0.357 of eligible 2269 (0.481)
+Day 3 t1 = 0.26: fit-period demoted cells 630 verify (v2w) 0.146 of eligible 30247 (0.231)
+Day 3 t2 = 0.00: fit-period demoted cells 0 verify (v2w) nan of eligible 1999 (0.486)
+current SLGT+: cells/day/lead  126.3 (WPC  67.7); v2w 0.259, official 0.270, FFW 0.155; FL 1573 cells, WEST 31412
+current MDT+ : cells/day/lead   11.5 (WPC   2.9); v2w 0.504, official 0.536, FFW 0.306; FL 59 cells, WEST 3913
+T1     SLGT+: cells/day/lead  124.8 (WPC  67.7); v2w 0.261, official 0.271, FFW 0.157; FL 1568 cells, WEST 30691
+T1     MDT+ : cells/day/lead   11.5 (WPC   2.9); v2w 0.504, official 0.537, FFW 0.306; FL 59 cells, WEST 3891
+T1+T2  SLGT+: cells/day/lead  124.8 (WPC  67.7); v2w 0.261, official 0.271, FFW 0.157; FL 1568 cells, WEST 30691
+T1+T2  MDT+ : cells/day/lead   11.3 (WPC   2.9); v2w 0.507, official 0.537, FFW 0.312; FL 59 cells, WEST 3640
+v2w      current: weighted CSI 0.3290; 40% event POD Days 1-3 0.447; Day-1 40%/70% hits 176/1
+v2w      T1    : weighted CSI 0.3293; 40% event POD Days 1-3 0.447; Day-1 40%/70% hits 176/1
+v2w      T1+T2 : weighted CSI 0.3300; 40% event POD Days 1-3 0.445; Day-1 40%/70% hits 175/1
+official current: weighted CSI 0.3329; 40% event POD Days 1-3 0.452; Day-1 40%/70% hits 188/1
+official T1    : weighted CSI 0.3329; 40% event POD Days 1-3 0.452; Day-1 40%/70% hits 188/1
+official T1+T2 : weighted CSI 0.3327; 40% event POD Days 1-3 0.447; Day-1 40%/70% hits 184/1
+Philosophy gap (Day-1 first guess >= 25% where WPC 08Z had no risk area): current 1130 cells (29% verified v2w), T1 1114 cells (29% verified v2w), T1+T2 1114 cells (29% verified v2w)
+
+Systems (Day 1, 1050, v2w): overshoot all / WEST / NE / SE / PLAINS; undershoot all; peak right
+   current: 23.0% / 27.6% / 23.6% / 26.1% / 14.2%; 29.2%; 47.8%
+   T1    : 23.0% / 27.6% / 23.6% / 26.1% / 14.2%; 29.2%; 47.8%
+   T1+T2 : 22.7% / 27.0% / 23.6% / 26.1% / 13.6%; 29.4%; 47.9%
+Peak right on systems observed SLGT+ by region (current / T1 / T1+T2):
+   MDWST   n=101: 64% / 64% / 64%
+   NE      n= 34: 53% / 53% / 50%
+   PLAINS  n= 99: 61% / 61% / 62%
+   SE      n=110: 54% / 54% / 54%
+   WEST    n=150: 56% / 56% / 57%
+T1: (1) CSI 0.3290 -> 0.3293 True; (2) 40% POD 0.447 -> 0.447 True; (3) gap 1130 -> 1114 False; (4) peak-right True -> FAIL
+T1+T2: (1) CSI 0.3290 -> 0.3300 True; (2) 40% POD 0.447 -> 0.445 True; (3) gap 1130 -> 1114 False; (4) peak-right True -> FAIL
+
+VERDICT: no candidate passes; first guess unchanged (section 38)
