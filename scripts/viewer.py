@@ -164,7 +164,14 @@ def obs_for(valid):
 
 
 def wpc_for(s):
+    """WPC 08Z categories for init s (cached). Nothing is cached before 09Z on s; a cache written before then (e.g. by
+    the 03:15 EDT run, when the 08Z issuance did not exist yet) is ignored and refetched."""
     f = OUT / s / "wpc08z.npz"
+    ready = dt.datetime.strptime(s, "%Y%m%d").replace(tzinfo=dt.timezone.utc) + dt.timedelta(hours=9)
+    if dt.datetime.now(dt.timezone.utc) < ready:
+        return None
+    if f.exists() and dt.datetime.fromtimestamp(f.stat().st_mtime, dt.timezone.utc) < ready:
+        f.unlink()
     if f.exists():
         with np.load(f) as z:
             return {int(k): z[k] for k in z.files}
@@ -314,7 +321,8 @@ img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
 #big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center}
 #big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#666;font-size:12px;margin:auto}
 </style></head><body>
-<b>ML ERO viewer</b> &nbsp; init (00Z): <select id="sel"></select>
+<b>ML ERO viewer</b> &nbsp; <select id="mode"><option value="run">by run (init 00Z)</option><option value="valid">by valid day (Day 5 &rarr; Day 1)</option></select>
+<select id="sel"></select>
 &nbsp; <label><input type="checkbox" id="exp"> show other versions</label>
 <span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; <b>First guess</b> = v2.0 (FFG/HRRR-aware; Days 4-5 from v1.2) with Model B deciding HIGH
 (Days 1 and 3; Days 2, 4, 5 capped at MDT); chosen by the early-detection scorecard &middot; other versions behind the toggle &middot; built BUILT</span>
@@ -379,8 +387,35 @@ function vrow(v, R, O){
   return h;
 }
 function big(src){ document.getElementById('bigimg').src = src; document.getElementById('big').style.display = 'flex'; }
-sel.onchange = () => show(sel.value); if (sel.options.length) show(sel.value);
-exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? '1' : '0'); } catch (e) {} show(sel.value); };
+const P = PROGDATA;
+const mode = document.getElementById('mode');
+function fmt(s){ return s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6); }
+function fill(){
+  sel.innerHTML = '';
+  const keys = mode.value == 'valid' ? Object.keys(P) : Object.keys(D);
+  keys.sort().reverse().forEach(s => sel.add(new Option((mode.value == 'valid' ? 'valid ' : '')+fmt(s), s)));
+}
+function showValid(v){
+  const R = P[v]; const L = [5,4,3,2,1];
+  let h = '<table><tr><th class="v">valid 12Z '+fmt(v)+'</th>' + L.map(d => '<th>Day '+d+'</th>').join('') + '<th>Verification</th></tr>';
+  h += '<tr><th class="v"><span style="font-size:15px">First guess</span></th>';
+  for (const d of L) { const c = R.fg[d];
+    h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">run '+fmt(c.run)+'<br>max '+c.max+'% &middot; cells &ge;15/40/55%: '+c.n15+' / '+c.n40+' / '+c.n55+'</div></td>' : '<td class="m">-</td>'; }
+  const o = R.obs;
+  h += o ? '<td rowspan="2"><img src="'+o.png+'" onclick="big(this.src)"><div class="m"><b>'+o.status+'</b> &middot; '+o.src+'<br>'+o.rate+'% of land cells</div></td>' : '<td rowspan="2" class="m">window not over</td>';
+  h += '</tr><tr><th class="v">WPC 08Z (categories)</th>';
+  for (const d of L) { const c = R.wpc[d];
+    h += c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">highest '+c.top+' &middot; cells SLGT+/MDT+: '+c.n15+' / '+c.n40+'</div></td>' : '<td class="m">-</td>'; }
+  h += '</tr></table><div class="m" style="max-width:none;margin:6px 0">Same valid day at every lead. First-guess cells counted at 15/40/55%; WPC drawn at category lower bounds (MRGL 5, SLGT 15, MDT 40, HIGH 70%) in the same colours; the 25% contour of WPC\'s internal graphic is not in the archive.</div>';
+  document.getElementById('grid').innerHTML = h;
+  document.getElementById('sys').innerHTML = '';
+}
+function go(){ if (!sel.value) return; mode.value == 'valid' ? showValid(sel.value) : show(sel.value); }
+try { mode.value = localStorage.getItem('ero_mode') || 'run'; } catch (e) {}
+fill();
+mode.onchange = () => { try { localStorage.setItem('ero_mode', mode.value); } catch (e) {} fill(); go(); };
+sel.onchange = go; go();
+exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? '1' : '0'); } catch (e) {} go(); };
 </script></body></html>"""
 
 
@@ -444,6 +479,60 @@ def live_reliability(L):
             f"<table class='rel'><tr><th class='v'></th>{head}</tr>{''.join(rows)}</table>")
 
 
+WPC_LOW = np.array([0.0, 0.05, 0.15, 0.40, 0.70], np.float32)  # category lower bounds -> same colours as our maps
+
+
+def _stats(prob, L):
+    p = np.where(L, prob, 0)
+    return dict(max=int(np.floor(float(p.max()) * 100 + 1e-6)), n15=int((p >= 0.15).sum()), n40=int((p >= 0.40).sum()),
+                n55=int((p >= 0.55).sum()))
+
+
+def progression(data, L):
+    """By valid day: first guess and WPC 08Z at Days 5..1 for the same valid day, plus verification (2026-10-14)."""
+    out = {}
+    valids = sorted({(dt.datetime.strptime(s, "%Y%m%d") + dt.timedelta(days=d - 1)).strftime("%Y%m%d")
+                     for s in data for d in (1, 2, 3, 4, 5)}, reverse=True)
+    for v in valids:
+        vd = dt.datetime.strptime(v, "%Y%m%d")
+        rec = {"fg": {}, "wpc": {}, "obs": None}
+        for d in (5, 4, 3, 2, 1):
+            s = (vd - dt.timedelta(days=d - 1)).strftime("%Y%m%d")
+            paths = next(pp for lab, pp, _ in sources(s, d) if lab == FG20)
+            src = next((p for p in paths if p.exists()), None)
+            if src is not None:
+                with np.load(src) as z:
+                    prob = z["prob"]
+                cell = data.get(s, {}).get("rows", {}).get(FG20, {}).get(d)
+                png = cell["png"] if cell else None
+                if png is None:  # run outside the main window: draw it once
+                    f = OUT / s / f"first_guess_day{d}_prog.png"
+                    if not f.exists() or f.stat().st_mtime < src.stat().st_mtime:
+                        f.parent.mkdir(parents=True, exist_ok=True)
+                        plot.ero_map(np.where(L, prob, 0), f"{FG20} Day {d} (run {s}) valid 12Z {vd:%a %b %d}", f, internal=True)
+                    png = f"{s}/{f.name}"
+                rec["fg"][d] = dict(png=png, run=s, **_stats(prob, L))
+            now = dt.datetime.now(dt.timezone.utc)
+            issued = s < f"{now:%Y%m%d}" or (s == f"{now:%Y%m%d}" and now.hour >= 9)  # never cache a not-yet-issued 08Z
+            wc = wpc_for(s) if (OUT / s / "wpc08z.npz").exists() or issued else None
+            if wc is not None and d in wc and wc[d] is not None:
+                cat = wc[d]
+                f = OUT / s / f"wpc08z_day{d}.png"
+                if not f.exists():
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    plot.ero_map(np.where(L, WPC_LOW[np.clip(cat, 0, 4)], 0), f"WPC 08Z Day {d} (categories) valid 12Z {vd:%a %b %d}",
+                                 f, internal=True)
+                c = cat * L
+                rec["wpc"][d] = dict(png=f"{s}/{f.name}", top=["none", "MRGL", "SLGT", "MDT", "HIGH"][int(c.max())],
+                                     n15=int((c >= 2).sum()), n40=int((c >= 3).sum()))
+        o = data.get(v, {}).get("obs", {}).get(1)
+        if o:
+            rec["obs"] = o
+        if rec["fg"] or rec["wpc"]:
+            out[v] = rec
+    return out
+
+
 def main(n=7):
     L = grid.land_mask()
     finals = final_scores()
@@ -452,6 +541,11 @@ def main(n=7):
         r = render(s, L, finals)
         if r["rows"]:
             data[s] = r
+    try:
+        prog = progression(data, L)
+    except Exception:
+        traceback.print_exc()
+        prog = {}
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ")
     try:
@@ -464,7 +558,7 @@ def main(n=7):
     names.insert(names.index(AM_LABEL) + 1, HY_LABEL)
     names.insert(names.index(FG20) + 1, SEV)
     vers = json.dumps(names)
-    (OUT / "index.html").write_text(PAGE.replace("RELTABLE", rel).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("OTHERS", json.dumps(OTHERS + [AM_LABEL, HY_LABEL])).replace("BUILT", stamp),
+    (OUT / "index.html").write_text(PAGE.replace("RELTABLE", rel).replace("PROGDATA", json.dumps(prog)).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("OTHERS", json.dumps(OTHERS + [AM_LABEL, HY_LABEL])).replace("BUILT", stamp),
                                     encoding="utf-8")
     print(f"viewer: {len(data)} inits -> {OUT / 'index.html'}")
     return data
