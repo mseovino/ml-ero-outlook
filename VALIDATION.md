@@ -817,3 +817,22 @@ Fair BSS Days 1-3 (fit LOMO / held-back): v2.0 .1134/.1221 -> v2.0i .1149/.1253 
 (v2.0Li); overall 22.6% -> 23.5% / 28.6%. v2.0i fails (4): NE peak-right on SLGT+ systems 51% -> 46% (n=35, = 2
 systems). v2.0Li fails (2): weighted CSI .3338 -> .3268. Note: the small-area rule (33b) had already cut NE overshoot
 from 52% to 29%. The ingredients clearly improve cell-level skill; proposed: v2.0i as a shadow (not first guess).
+
+## 35. Low-rate regional recalibration of the first-guess base — written 2026-10-14 ~08:30 EDT, before fitting
+Motivation: output/ne_analogs.txt (EXPERIMENTS 2026-10-13): Day-1 low-rate cells (v2.0 12-40%) verify ~11% in the NE
+and SE vs v2.0 ~19%, while the Plains are calibrated and the West verifies more. User goal (2026-10-14): a first guess
+that is less hot overall, beats WPC at Days 2-3, and still goes MDT/HIGH on robust Day-1 setups.
+**Regime (fixed):** Day 1: Stage A p_hrrr < 0.10 and HRRR peak 1-h < 0.5 x FFG1 and peak 3-h < 0.35 x FFG3; Days 2-3:
+AIGEFS and AIFS peak 6-h < 0.5 x FFG6 and GEFS day-max CAPE < 500 J/kg. Missing inputs -> not in regime (unchanged).
+Only cells with v2.0 >= 5% are fitted/corrected. **Map:** per lead and region group (fit_v12r.group_of), Platt
+p' = sigmoid(a + b logit p) fitted on regime cells; a and b shrunk toward (0, 1) by n_days / (n_days + 30).
+**Candidates:** R-east = NE, SE, MDWST only and p' = min(p, mapped) (can only lower); R-all = all five groups, may raise.
+**Out-of-sample:** leave-one-month-out over all months Jul 2025 - Oct 2026 (each month corrected by maps fitted on
+the other months), applied to the cached out-of-sample v2.0; first guess = corrected v2.0 + Model B HIGH gate +
+small-area rule, as now. (Sections 22/23 used the held-back months for regional calibration; this test therefore does
+not treat Jul-Oct 2026 as an untouched hold-back, and live verification from 2026-10-14 is the confirmation.)
+**Adopt if all hold:** (1) NE Day-1 system overshoot drops vs the current first guess; (2) weighted event CSI Days 1-3
+>= current (no 1% allowance: the map must not cost event skill); (3) fair categorical BSS Days 1-3 not worse than v2.0
+by > 0.001 with P(worse) >= 80%; (4) no region's Day-1 peak-right on systems observed SLGT+ drops by more than
+max(5 points, 2 systems); (5) Day-1 event hits at the 40% and 70% levels each >= current minus max(1, 2%).
+If both pass: higher weighted CSI; tie (< 0.0005) -> R-east. Otherwise nothing changes.
