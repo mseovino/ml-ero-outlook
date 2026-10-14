@@ -23,7 +23,11 @@ COOL = (10, 11, 12, 1, 2, 3, 4, 5)
 
 
 def builds(jobs, truth):
+    """First-guess builds in parallel, one per (name, cache path). Refuses colliding inputs (the 36c bug): names and
+    paths must be distinct, and candidates whose cached v2.0 arrays differ must not share a file."""
     from scripts.lowrate_cal import run_cand
+    names, paths = [n for n, _ in jobs], [str(p) for _, p in jobs]
+    assert len(set(names)) == len(names) and len(set(paths)) == len(paths), f"colliding build inputs: {jobs}"
     old = os.environ["ERO_TRUTH"]
     os.environ["ERO_TRUTH"] = truth  # inherited by the spawned workers
     try:
