@@ -79,8 +79,8 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 - NOAA AIGEFS `.idx` offsets are wrong for 2026-04-01..16: `aiens._scan_for_apcp` walks the GRIB headers instead.
 - PowerShell `*>` writes UTF-16 logs; the watchdog decodes them.
 - Write files with `encoding="utf-8"` (Windows cp1252 default breaks on symbols).
-- Scheduled tasks "ML ERO live archive" (02:30) and "ML ERO live scoring" (03:30) run on the laptop; re-create them on
-  a new machine (`scripts/live_archive.py`, `scripts/score_live.py`).
+- Scheduled tasks (see the table above: 03:15 archive, 04:15 scoring, 04:45 HREF, 18:30 viewer) run on the laptop; re-create them on
+  a new machine (`scripts/live_archive.py`, `scripts/score_live.py`, `scripts/href_capture.py`, `scripts/viewer.py`).
 
 ## Session log 2026-10-14 (kept current because the app hung/restarted several times; read this first)
 - LIVE from the 2026-10-15 03:15 run: low-rate map R-east (section 36b) + cool-season West map (36c) in
@@ -99,3 +99,5 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 - 14:29 EDT: claude.exe hung and was closed by Windows; since then .git/index and .git/COMMIT_EDITMSG are held by the
   kernel (PID 4) -> commits fail. Section 39 outcome text sits uncommitted in VALIDATION.md. After a reboot: commit it
   (git add VALIDATION.md && git add -f output/aigefs_fallback.txt && commit/push).
+- 14:45 EDT: git works again (commit b3928db: section 39 outcome + this log). Impact layer dry-run on a scratch copy of
+  the Oct 14 run OK (Day 1 max .57, OK-focused; NW CO and the MO-OH Valley corridor drop out) -> nightly hook safe.
