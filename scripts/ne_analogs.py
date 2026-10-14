@@ -15,7 +15,7 @@ from scripts.fit_v12r import group_of
 
 REPORT = C.OUTPUT / "ne_analogs.txt"
 V20 = ["p_hrrr", "hrrr_tot", "hrrr_pk1", "r_hrrr_pk1", "r_hrrr_pk3", "r_hrrr_tot", "r_aifs_pk6", "r_ag_pk6", "ffg6"]
-ING = ["cape_max", "corfidi", "peak_frac", "pwat_mean"]
+ING = ["cape_max", "corfidi", "peak_frac", "pwat_mean", "cl_speed"]
 
 
 def frame():
