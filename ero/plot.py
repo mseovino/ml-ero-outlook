@@ -57,7 +57,8 @@ def smooth_prob(prob):
 
 
 def ero_map(prob, title, path, reports=None, wpc_cat=None, obs_boxes=None, wpc_label="WPC issued (08Z)",
-            obs_label="MRMS ARI/FFG exceedance", obs_size=2, internal=False, hatch=None, hatch_label=None):
+            obs_label="MRMS ARI/FFG exceedance", obs_size=2, internal=False, hatch=None, hatch_label=None,
+            panel_label="ML outlook", categorical=False):
     """prob: (NY, NX) probability grid (already smoothed). wpc_cat: optional (NY, NX) WPC category grid.
     obs_boxes: optional (lats, lons) of MRMS ARI/FFG exceedance boxes to overlay.
     hatch: optional (NY, NX) bool mask hatched on the ML panel (e.g. first-guess areas that are new this run)."""
@@ -65,7 +66,10 @@ def ero_map(prob, title, path, reports=None, wpc_cat=None, obs_boxes=None, wpc_l
     n = 2 if wpc_cat is not None else 1
     fig = plt.figure(figsize=(9.5 * n, 6.4))
     ml_levels, ml_colors = (INTERNAL_LEVELS, INTERNAL_COLORS) if internal else ([0.05, 0.15, 0.40, 0.70, 1.01], COLORS)
-    panels = [("ML outlook", prob, ml_levels)]
+    cat_colors = [INTERNAL_COLORS[i] for i in (0, 1, 3, 5)]  # MRGL/SLGT/MDT/HIGH in the internal palette's colours
+    if categorical:  # prob holds categories 0-4: contour between whole categories (no false 25%/55% bands)
+        ml_levels, ml_colors = [0.5, 1.5, 2.5, 3.5, 4.5], cat_colors
+    panels = [(panel_label, prob, ml_levels)]
     if wpc_cat is not None:
         panels.append((wpc_label, wpc_cat.astype(float), [0.5, 1.5, 2.5, 3.5, 4.5]))
     has_boxes = obs_boxes is not None and len(obs_boxes[0])
@@ -81,7 +85,8 @@ def ero_map(prob, title, path, reports=None, wpc_cat=None, obs_boxes=None, wpc_l
                        linewidths=0)
         if reports is not None and len(reports):
             ax.scatter(reports.lon, reports.lat, s=7, c="#1f3fbf", transform=PC, zorder=5, label="flash flood reports")
-    handles = [Patch(color=c, label=l) for c, l in (zip(INTERNAL_COLORS, INTERNAL_NAMES) if internal else zip(COLORS, NAMES))]
+    handles = [Patch(color=c, label=l) for c, l in (zip(cat_colors, ["MRGL", "SLGT", "MDT", "HIGH"]) if categorical else
+                                                      zip(INTERNAL_COLORS, INTERNAL_NAMES) if internal else zip(COLORS, NAMES))]
     if hatch is not None and hatch.any():
         handles.append(Patch(facecolor="white", edgecolor="k", hatch="////", label=hatch_label or "hatched"))
     if has_boxes:

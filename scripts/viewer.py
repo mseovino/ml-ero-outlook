@@ -509,7 +509,8 @@ def progression(data, L):
                     f = OUT / s / f"first_guess_day{d}_prog.png"
                     if not f.exists() or f.stat().st_mtime < src.stat().st_mtime:
                         f.parent.mkdir(parents=True, exist_ok=True)
-                        plot.ero_map(np.where(L, prob, 0), f"{FG20} Day {d} (run {s}) valid 12Z {vd:%a %b %d}", f, internal=True)
+                        plot.ero_map(np.where(L, prob, 0), f"{FG20} Day {d} (run {s}) valid 12Z {vd:%a %b %d}", f, internal=True,
+                                     panel_label="First guess")
                     png = f"{s}/{f.name}"
                 rec["fg"][d] = dict(png=png, run=s, **_stats(prob, L))
             now = dt.datetime.now(dt.timezone.utc)
@@ -517,12 +518,12 @@ def progression(data, L):
             wc = wpc_for(s) if (OUT / s / "wpc08z.npz").exists() or issued else None
             if wc is not None and d in wc and wc[d] is not None:
                 cat = wc[d]
-                f = OUT / s / f"wpc08z_day{d}.png"
-                if not f.exists():
-                    f.parent.mkdir(parents=True, exist_ok=True)
-                    plot.ero_map(np.where(L, WPC_LOW[np.clip(cat, 0, 4)], 0), f"WPC 08Z Day {d} (categories) valid 12Z {vd:%a %b %d}",
-                                 f, internal=True)
                 c = cat * L
+                f = OUT / s / f"wpc08z_cat_day{d}_{hashlib.md5(np.ascontiguousarray(c).tobytes()).hexdigest()[:6]}.png"
+                if not f.exists():  # name carries the grid's fingerprint: a changed outlook is always redrawn
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    plot.ero_map(np.where(L, np.clip(cat, 0, 4), 0).astype(np.float32), f"WPC 08Z Day {d} (categories) valid 12Z {vd:%a %b %d}",
+                                 f, internal=True, panel_label="WPC 08Z", categorical=True)
                 rec["wpc"][d] = dict(png=f"{s}/{f.name}", top=["none", "MRGL", "SLGT", "MDT", "HIGH"][int(c.max())],
                                      n15=int((c >= 2).sum()), n40=int((c >= 3).sum()))
         o = data.get(v, {}).get("obs", {}).get(1)
