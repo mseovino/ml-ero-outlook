@@ -86,7 +86,7 @@ def main():
                 ok1[k] = not (bss(T1) < bss(T0) - 0.001 and pw >= 0.8)
     paths = {}
     for k, v in P.items():
-        paths[k] = C.PROCESSED / f"early_detect_preds_s36c_{k[0]}.npz"
+        paths[k] = C.PROCESSED / f"early_detect_preds_s36c_{k}.npz"
         np.savez_compressed(paths[k], **{**{q: z[q] for q in z.files}, "p_v20": v})
     jobs = [(k, paths[k]) for k in P]
     res = builds(jobs, "ufvs_v2w_masked")

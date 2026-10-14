@@ -887,3 +887,7 @@ only (p' = min(p, mapped)). Current = deployed R-east. **Adopt if all hold (v2w)
 > 0.001 with P(worse) >= 80%; (2) weighted event CSI Days 1-3 >= current; (3) West Day-1 peak-right on systems observed
 SLGT+ does not drop by more than max(5 points, 2 systems); (4) West Oct-May unverified >= 25% first-guess cells drop.
 Official-truth scores reported. If it fails, nothing changes.
+**Section 36c first run (report 2026-10-14 10:2x EDT) INVALID:** current and candidate caches were written to the same
+file (name from the key's first letter: "current"/"cand"), so both first-guess builds scored the candidate (identical
+event/system numbers). The fair-BSS lines (computed from arrays) are valid: v2w .1084 -> .1094 (P(worse) 0%), official
+.1187 -> .1164. Kept as output/truth_v2w_cool_INVALID.txt; rerun with distinct files, rules unchanged.
