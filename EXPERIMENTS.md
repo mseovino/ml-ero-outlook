@@ -545,3 +545,13 @@ X .5 gap 1334 -> 1134 (-15%), SLGT+ 126 -> 121 cells/day/lead, Brier +.05% / +.1
 .1096; X .7 gap -27%, SLGT+ 111, Brier +.19% / +.34%, fBSS .1078; X .8 gap -40%, SLGT+ 100, Brier +.37% / +.63%, fBSS
 .1058. Cap .05 costs ~3x the Brier. Demoted cells verify ~.19-.20 (v2w) at every X, and the remaining gap cells still
 verify ~.27 -> the gap is mostly day-specific forecaster judgment, not predictable habit. Recommendation: off, or X .5.
+
+## Impacts over coverage — confirmed (2026-10-14, scripts/philosophy_test.py -> output/philosophy_test.txt)
+
+403 valid days, Days 1-3 pooled, category-resolution skill (independent of nominal probabilities), ours (v2.0 first-
+guess base) vs WPC 08Z: official UFVS .147 vs .096 (WPC 0.66x); v2w .138 vs .097 (0.70x); FFW or reports .099 vs .086
+(0.87x); FFW only .086 vs .082 (0.96x; Day 1 1.01x). SLGT+ POD/precision: UFVS ours .47/.26 vs WPC .24/.27; FFW
+.49/.15 vs .32/.19. MDT+: UFVS .09/.53 vs .02/.53; FFW .09/.30 vs .03/.43. => WPC's standing rises from 0.66x to ~1x
+when the truth moves from coverage to impacts: WPC draws for impacts (precise, small), we for coverage (more
+detection). Caveat: FFWs are not fully independent of WPC (EROs/MPDs inform WFOs) and carry office culture.
+Implication: trimming can't buy WPC's impact precision cheaply (sections 37-38); show an impact layer alongside.
