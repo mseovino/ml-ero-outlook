@@ -961,3 +961,7 @@ Reported: share of the MISSING-vs-TRUE Brier gap closed, cells >= 40% per day vs
 **Section 39 deviation (2026-10-14, before any result was seen):** the stored v2.0 inputs stop at Day 3, so there is no
 previous-init Day-4 r_ag_pk6; for Day 3 the fallback uses the previous init's Day-4 v1.2 AIGEFS fields and leaves
 r_ag_pk6 missing (0), as in a live outage. Days 1-2 as written. (A first run stopped at Day 3 on this gap.)
+**Section 39 outcome (2026-10-14): fallback NOT adopted** (output/aigefs_fallback.txt). 967,293 held-back rows, 96 days.
+Brier TRUE .026387 / MISSING .026400 / FALLBACK .026422; fair BSS .1186 / .1181 / .1167; cells >= 40% per day 44.1 /
+54.2 / 45.9; P(FALLBACK worse than MISSING) 64%. The missing-indicator design already handles outages (Brier +0.05%);
+yesterday's AIGEFS is worse than none. On average an outage ENLARGES the MDT (+23%); the Oct 14 shrink was case-specific.

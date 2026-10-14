@@ -81,3 +81,21 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 - Write files with `encoding="utf-8"` (Windows cp1252 default breaks on symbols).
 - Scheduled tasks "ML ERO live archive" (02:30) and "ML ERO live scoring" (03:30) run on the laptop; re-create them on
   a new machine (`scripts/live_archive.py`, `scripts/score_live.py`).
+
+## Session log 2026-10-14 (kept current because the app hung/restarted several times; read this first)
+- LIVE from the 2026-10-15 03:15 run: low-rate map R-east (section 36b) + cool-season West map (36c) in
+  models/lowrate_cal.json ("live": true), applied in scripts/live_modelb.lowrate to v2.0 Days 1-3.
+- Truth v2w (West Oct-May without ST4 > ARI-only hits; user decision) = internal truth option ERO_TRUTH=ufvs_v2w_masked.
+- Not adopted: 36 (national refit), 37 (impact gate), 38 (WPC-habit layer), 39 (AIGEFS fallback). Trade-off table for the
+  habit trim: output/habit_tradeoff.txt (user leaning: off or X=.5; undecided).
+- Findings: WPC 0.66x our skill on UFVS, ~1x on FFW (output/philosophy_test.txt); WPC prefers impact-backed hits 2-4x
+  (output/impact_preference.txt); our MDT 3-13x WPC's area (output/ffw_yardsticks.txt).
+- Viewer: by-valid-day progression (Day 5 -> Day 1, first guess + WPC 08Z categories + verification).
+- Open plan (agreed with user): (1) impact layer in the viewer, display only (output/impact_layer.txt exists — check
+  status); (2) AIGEFS fallback = section 39, done, not adopted; (3) after verification (Oct 13 tonight, Oct 14 tomorrow
+  ~21Z): re-score OK ring vs core, S MO-WV corridor, N New England, NW CO, Days 2-3 top end; Oct 15 W TX; (4) inputs:
+  30-60 day Stage IV dryness, snow fraction (data/processed/terrain_hyps.npz ready); (5) park "train on impacts".
+- Case notes: output/case_log.md (local, not in git).
+- 14:29 EDT: claude.exe hung and was closed by Windows; since then .git/index and .git/COMMIT_EDITMSG are held by the
+  kernel (PID 4) -> commits fail. Section 39 outcome text sits uncommitted in VALIDATION.md. After a reboot: commit it
+  (git add VALIDATION.md && git add -f output/aigefs_fallback.txt && commit/push).

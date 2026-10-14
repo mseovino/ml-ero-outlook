@@ -1,0 +1,12 @@
+Section 39: AIGEFS-missing fallback (held-back Jul-Oct 2026, Days 1-3, official masked UFVS).
+eligible held-back rows 967293 on 96 valid days
+TRUE    : Brier 0.026387; fair BSS 0.1186; cells >= 40% per day 44.07; mean |p - p_TRUE| 0.0000
+MISSING : Brier 0.026400; fair BSS 0.1181; cells >= 40% per day 54.16; mean |p - p_TRUE| 0.0064
+FALLBACK: Brier 0.026422; fair BSS 0.1167; cells >= 40% per day 45.89; mean |p - p_TRUE| 0.0026
+share of the MISSING-vs-TRUE Brier gap closed by FALLBACK: -187%; P(FALLBACK worse than MISSING) 64%
+   Day 1: Brier TRUE 0.025010 MISSING 0.025014 FALLBACK 0.025020; cells >= 40%/day TRUE 24.9 MISSING 29.6 FALLBACK 25.6
+   Day 2: Brier TRUE 0.026664 MISSING 0.026696 FALLBACK 0.026729; cells >= 40%/day TRUE 10.9 MISSING 13.6 FALLBACK 11.7
+   Day 3: Brier TRUE 0.027515 MISSING 0.027515 FALLBACK 0.027545; cells >= 40%/day TRUE 8.2 MISSING 10.9 FALLBACK 8.6
+(1) Brier better than MISSING with P(worse) < 20%: False; (2) fair BSS not worse: False
+
+VERDICT: fallback not adopted (section 39)
