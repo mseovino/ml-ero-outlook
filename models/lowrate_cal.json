@@ -1,13 +1,11 @@
 {
- "candidate": "R-all",
+ "candidate": "R-east",
  "groups": [
   "NE",
   "SE",
-  "MDWST",
-  "PLAINS",
-  "WEST"
+  "MDWST"
  ],
- "lower_only": false,
+ "lower_only": true,
  "maps": {
   "1_NE": [
    -0.7502902464420095,
@@ -70,5 +68,9 @@
    1.0600042109827117
   ]
  },
- "K": 30
+ "K": 30,
+ "truth": "ufvs_v2_masked",
+ "section": "36b",
+ "deployed_utc": "2026-10-14T13:35:36.323088+00:00",
+ "live": true
 }

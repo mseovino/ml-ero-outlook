@@ -871,3 +871,19 @@ both truths). Current = the section-35 first guess on official-truth maps (R-all
 36's four, scored on v2w.** If both pass: higher weighted CSI; tie (< 0.0005) -> (b). Official-truth event scores
 reported (correctly this time). If neither passes, the live first guess stays as it is (section 35 maps not deployed,
 since their West map was fitted on the superseded truth).
+**Section 36b outcome (2026-10-14 ~09:50 EDT): both pass; adopt (b) R-east (higher weighted CSI)** (output/truth_v2w_maps.txt).
+On v2w vs the section-35 R-all: weighted CSI .3244 -> (a) .3249 / (b) .3258; fair BSS .1075 -> .1076 / .1084 (P(worse)
+1%); Day-1 40%/70% hits 176/1 -> 175/1 / 176/1. Official: CSI .3350 -> .3312 / .3329, fair BSS .1198 -> .1176 / .1187.
+Caveats: (b) leaves the West as plain v2.0, so its West "improvement" is only relative to R-all's West raise; vs the
+plain v2.0 that was live, R-east is -.0009 weighted CSI on official (section 35) and +.0011 fair BSS. (a)'s West map
+(all months) barely lowers the West: summer West low-rate cells verify often and offset the cool season.
+**Deployed 2026-10-14 ~09:55 EDT** (scripts/deploy_v2w.py): models/lowrate_cal.json R-east, live: true. Replays Day 1:
+2026-10-13 N New England max .26 -> .18 (cells >= 15%: 16 -> 6); 2026-10-14 NW CO unchanged (.37).
+
+## 36c. Cool-season West low-rate map on truth v2w — written 2026-10-14 ~09:57 EDT, before fitting
+**Candidate:** the deployed R-east plus, for region WEST and valid months Oct-May only, the section-35 Platt map on the
+same low-rate regime, fitted leave-one-month-out on v2w labels (Oct-May West regime cells only), shrunk as before, lower
+only (p' = min(p, mapped)). Current = deployed R-east. **Adopt if all hold (v2w):** (1) fair BSS Days 1-3 not worse by
+> 0.001 with P(worse) >= 80%; (2) weighted event CSI Days 1-3 >= current; (3) West Day-1 peak-right on systems observed
+SLGT+ does not drop by more than max(5 points, 2 systems); (4) West Oct-May unverified >= 25% first-guess cells drop.
+Official-truth scores reported. If it fails, nothing changes.
