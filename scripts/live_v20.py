@@ -42,7 +42,8 @@ def load_v20l():
 
 def models(tag):
     sfx = "_2run" if tag == "2run" else ""
-    mb = C.MODELS / f"stack_v20_shadow{sfx}.json"
+    sel = C.MODELS / "V20_STACK"  # section 36: names the stack to use (e.g. stack_v20_v2w_2run.json) for the 2-run variant
+    mb = C.MODELS / (sel.read_text().strip() if tag == "2run" and sel.exists() else f"stack_v20_shadow{sfx}.json")
     ma = C.MODELS / f"v2a_hrrr_lgbm{sfx}.txt"
     return json.loads(mb.read_text()), lgb.Booster(model_file=str(ma)), mb, ma
 
