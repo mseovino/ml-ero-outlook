@@ -918,3 +918,9 @@ On v2w: weighted CSI .3258 -> .3290; fair BSS .1084 -> .1094 (P(worse) 0%); Day-
 Oct-May unverified >= 25% cells 1586 -> 1276. Official: CSI .3329 = .3329, fair BSS .1187 -> .1164. Deployed by
 scripts/deploy_s36c.py ("seasonal" WEST Oct-May maps in models/lowrate_cal.json). Replays Day 1: 2026-10-14 NW CO max
 .37 -> .32, cells >= 25% 15 -> 2, >= 15% 24 -> 15; 2026-10-13 N New England .26 -> .18; Oklahoma unchanged.
+**Section 37 outcome (report 2026-10-14 10:58 EDT): no candidate passes** (output/impact_gate.txt). Matching WPC's MDT
+impact rate needs tau A/B Day 1 .415/.485, Day 2 .310/.445, Day 3 .360/.510. Held-back MDT impact .425 -> A .515 / B
+.559 (WPC .41-.49), MDT+ cells/day 15.7 -> 8.2 / 4.2; weighted CSI .3329 -> .3158 / .2834; 40% event POD .458 -> .318 /
+.177; Day-1 40% hits 188 -> 119 / 77; peak-right PLAINS 62% -> 52/51%, NE 53% -> 47/41%. Reading: at WPC's precision our
+MDT must be WPC-sized or smaller and then detects far fewer events -> WPC places MDTs better per area; our breadth is
+how our model buys its detection. A first run (10:31) crashed before any result (builds() needed ERO_TRUTH); fixed.
