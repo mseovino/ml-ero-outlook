@@ -117,6 +117,41 @@ def sev_map(sev, tau, title, path):
     plt.close(fig)
 
 
+LOWRATE = C.MODELS / "lowrate_cal.json"
+
+
+def lowrate(init, day, pa):
+    """Section 35/36 low-rate regional map on the live v2.0 grid (only when models/lowrate_cal.json has "live": true).
+    Inputs missing -> cell not in the regime -> unchanged. Returns (prob, info)."""
+    if not LOWRATE.exists():
+        return pa, "no map file"
+    cfg = json.loads(LOWRATE.read_text())
+    if not cfg.get("live"):
+        return pa, "map not live"
+    from scripts.fit_v12r import group_of
+    from scripts.lowrate_cal import apply_map, regime
+    from scripts.ne_fix import OUT_DIR as INGR, build_one
+    ii = int(f"{init:%Y%m%d}")
+    vp = C.PROCESSED / "v20_inputs_live_2run" / f"{ii}.npz"
+    if not vp.exists():
+        return pa, "no live v2.0 inputs"
+    v = np.load(vp)
+    g = {k: (v[f"{day}_{k}"] if f"{day}_{k}" in v.files else np.full(pa.shape, np.nan)) for k in
+         ("p_hrrr", "r_hrrr_pk1", "r_hrrr_pk3", "r_ag_pk6", "r_aifs_pk6")}
+    if day >= 2:
+        if not (INGR / f"{ii}.npz").exists():
+            build_one(ii)
+        g["cape_max"] = np.load(INGR / f"{ii}.npz")[f"{day}_cape_max"] if (INGR / f"{ii}.npz").exists()             else np.full(pa.shape, np.nan)
+    m = regime(day, g) & (pa >= 0.05)
+    grp = group_of(grid.LAT2D, grid.LON2D)
+    out = pa.copy()
+    for reg in cfg["groups"]:
+        a, b = cfg["maps"][f"{day}_{reg}"]
+        mm = m & (grp == reg)
+        out[mm] = apply_map(pa[mm], a, b, cfg["lower_only"])
+    return out.astype(np.float32), f"{cfg['candidate']}: {int(m.sum())} regime cells, max {float(pa.max()):.2f}->{float(out.max()):.2f}"
+
+
 def run(init, out, v12_dir=None, base="v12", v20_dir=None):
     out = Path(out)
     cfg = json.loads(CONFIG.read_text())
@@ -136,6 +171,9 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             meta["days"][str(day)] = "no v1.2 grid"
             continue
         pa = np.load(pv)["prob"]
+        lr_info = None
+        if base == "v20" and day <= 3:
+            pa, lr_info = lowrate(init, day, pa)
         sev = np.full((grid.NY, grid.NX), np.nan, np.float32)
         tau = None
         if str(day) in m["days"]:
@@ -161,7 +199,8 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
                                   "max_severity": None if np.isnan(sev).all() else round(float(np.nanmax(sev[L])), 3),
                                   "cells_sev_ge_tau": int((L & (np.nan_to_num(sev) >= (tau if tau is not None and elig else 9))).sum()),
                                   "base_high_cells": int((L & (pa >= 0.70)).sum()), "modelb_high_cells": int(high.sum()),
-                                  "gated_down": n_gated, "upgraded": n_up, "small_areas_removed_cells": n_small}
+                                  "gated_down": n_gated, "upgraded": n_up, "small_areas_removed_cells": n_small,
+                                  "lowrate_map": lr_info}
     meta["base"] = blabel
     (out / f"meta_modelb{sfx}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"Model B ({blabel}) written to " + str(out) + ": " + "; ".join(
