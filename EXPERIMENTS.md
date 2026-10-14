@@ -526,3 +526,14 @@ high terrain not testable without a DEM). => Outside the West, the truth is FFG/
 cool-season interior West it is mostly ARI-only hits that neither reports nor MRMS confirm. The ERO's own definition
 is rainfall exceeding FFG. Truth-definition change for the West cool season = user decision (labels are frozen,
 VALIDATION.md table).
+
+## Impact yardstick: flash flood warnings (2026-10-14; scripts/build_ffw_truth.py, scripts/ffw_yardsticks.py)
+
+IEM storm-based FF.W polygons 2021-09..2026-10 (24,319) -> 0.5-deg cell verifies on an ERO day if a polygon valid in
+the window intersects the cell. 352 valid days Jul 2025 - Oct 2026, ours (v2.0 Days 1-3, v1.2 Days 4-5, out of sample)
+vs WPC 08Z. MDT+ cells/day ours 22.6 / 10.4 / 8.5 / 3.8 (D1-D4) vs WPC 5.4 / 3.1 / 1.5 / 0.3; masked-UFVS hit rate
+ours .53/.52/.53/.50 vs WPC .53/.48/.59/.38; FFW rate ours .32/.28/.28/.19 vs WPC .44/.38/.46/.34. SLGT+ ours 1.5-2.6x
+WPC's area, FFW .14-.16 vs .18-.20. Share of warned cells inside MDT+: D1 ours .15 vs WPC .05, D3 .05 vs .01.
+Consistency: only ~22% of our D2/D3 MDT+ lies in WPC's eventual D1 MDT+; on days WPC D1 has a MDT our D2 MDT is smaller
+(median ratio .73) -> the excess is MDTs on days WPC never draws one. => UFVS-trained probabilities are right per cell
+but our MDT is far broader than where offices warn; next: impact (FFW) merit for MDT in Model B (section 37).

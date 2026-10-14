@@ -1,0 +1,28 @@
+Yardsticks (measurement only). Valid days 352 (20250702..20261004) with our forecasts at every lead available, WPC 08Z Days 1-3, FFW truth and masked UFVS.
+Columns: cells/day, then fraction of those cells with a flash flood warning (FFW) / masked-UFVS hit.
+
+lead level  days | ours cells/day   FFW  UFVS | WPC cells/day   FFW  UFVS
+D1   SLGT+   352 |          162.7  0.16  0.28 |         104.8  0.20  0.28
+D1   MDT+    352 |           22.6  0.32  0.53 |           5.4  0.44  0.53
+D2   SLGT+   350 |          159.1  0.15  0.26 |          75.1  0.19  0.27
+D2   MDT+    350 |           10.4  0.28  0.52 |           3.1  0.38  0.48
+D3   SLGT+   348 |          137.0  0.14  0.25 |          52.9  0.18  0.25
+D3   MDT+    348 |            8.5  0.28  0.53 |           1.5  0.46  0.59
+D4   SLGT+   331 |          114.3  0.13  0.22 |          37.7  0.17  0.25
+D4   MDT+    331 |            3.8  0.19  0.50 |           0.3  0.34  0.38
+D5   SLGT+   306 |           83.0  0.12  0.20 |          18.5  0.13  0.21
+D5   MDT+    306 |            1.1  0.06  0.55 |           0.0  0.00  0.00
+
+Share of FFW-warned cells inside the area (POD vs FFW):
+   D1 SLGT+ : ours 0.56, WPC 0.45
+   D1 MDT+  : ours 0.15, WPC 0.05
+   D2 SLGT+ : ours 0.49, WPC 0.31
+   D2 MDT+  : ours 0.06, WPC 0.03
+   D3 SLGT+ : ours 0.41, WPC 0.20
+   D3 MDT+  : ours 0.05, WPC 0.01
+
+Our Day 2/3 vs WPC's eventual Day 1 (same valid day): cells/day ours, WPC D1, overlap share of ours, of WPC D1; and on days WPC D1 has the level, ours / WPC D1 area ratio (median)
+   D2 SLGT+ : ours 158.2, WPC D1 104.3; overlap 0.44 of ours, 0.67 of WPC D1; median area ratio 1.42 (n=274)
+   D2 MDT+  : ours  10.3, WPC D1   5.4; overlap 0.22 of ours, 0.42 of WPC D1; median area ratio 0.73 (n=58)
+   D3 SLGT+ : ours 135.4, WPC D1 103.9; overlap 0.45 of ours, 0.58 of WPC D1; median area ratio 1.25 (n=273)
+   D3 MDT+  : ours   8.4, WPC D1   5.4; overlap 0.21 of ours, 0.32 of WPC D1; median area ratio 0.60 (n=58)
