@@ -32,7 +32,15 @@ def builds(jobs, truth):
     os.environ["ERO_TRUTH"] = truth  # inherited by the spawned workers
     try:
         with ProcessPoolExecutor(len(jobs)) as ex:
-            return {r[0]: r[1:] for r in ex.map(run_cand, jobs)}
+            res = {r[0]: r[1:] for r in ex.map(run_cand, jobs)}
+        arr = {n: np.load(p)["p_v20"] for n, p in jobs}
+        for i, (a, _) in enumerate(jobs):
+            for b, _ in jobs[i + 1:]:
+                if not np.array_equal(arr[a], arr[b], equal_nan=True):
+                    same = all(np.array_equal(res[a][2][v], res[b][2].get(v)) for v in res[a][2]
+                               if res[a][2][v] is not None and res[b][2].get(v) is not None)
+                    assert not same, f"builds {a} and {b} differ in input but gave identical Day-1 first guesses"
+        return res
     finally:
         os.environ["ERO_TRUTH"] = old
 
