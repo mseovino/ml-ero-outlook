@@ -149,6 +149,12 @@ def lowrate(init, day, pa):
         a, b = cfg["maps"][f"{day}_{reg}"]
         mm = m & (grp == reg)
         out[mm] = apply_map(pa[mm], a, b, cfg["lower_only"])
+    month = (init + dt.timedelta(days=day - 1)).month
+    for reg, sc in cfg.get("seasonal", {}).items():  # section 36c: e.g. WEST Oct-May, lower only
+        if month in sc["months"] and f"{day}" in sc["maps"]:
+            a, b = sc["maps"][f"{day}"]
+            mm = m & (grp == reg)
+            out[mm] = apply_map(out[mm], a, b, True)
     return out.astype(np.float32), f"{cfg['candidate']}: {int(m.sum())} regime cells, max {float(pa.max()):.2f}->{float(out.max()):.2f}"
 
 
