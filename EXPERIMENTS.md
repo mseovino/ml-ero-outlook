@@ -512,3 +512,17 @@ Why the first guess said ~25% in N New England on 2026-10-13 Day 1. Today's NE c
   window (e.g. 30-60 day Stage IV percent of normal), not built.
 - Constraint: sections 22/23 already used the held-back months twice for regional calibration; any regime x region
   correction needs rules first and a fresh test (live season).
+
+## Cool-season West truth: how much is Stage IV > 5-yr ARI only? (2026-10-14, scripts/west_ari_check.py, informal)
+
+Day-1 verified cells (masked UFVS) split by layer: share backed by reports (LSR/USGS) / ST4 > FFG / ARI-only (no FFG
+exceedance, no report). Oct-May: NE .24/.82/.04, SE .11/.83/.08, MDWST .39/.76/.02, PLAINS .09/.88/.08, WEST .23/.37/.49;
+interior West (36-44N, 104-115W) .07/.28/.67. Jun-Sep ARI-only: 18-29% East, 51% West (63% interior; summer West hits are
+MRMS-confirmed, 83%; cool-season only 22%, see 2026-10-11). Interior West Oct-May, v2.0 12-25%: obs .173 full vs .075
+without ARI-only; v2.0 25%+: .265 vs .095; today-like (Stage A < 10%, CAPE < 100; 18 days): v2.0 .211, obs .299 full,
+.120 without ARI-only. Snow check (GEFS-control cell-mean ptype at verified cells): ARI-only hits are no colder than FFG
+or report hits (freezing level ~1.0 km AGL, frozen flag 2%) -> no evidence of unmasked snow at 0.5-deg scale (sub-cell
+high terrain not testable without a DEM). => Outside the West, the truth is FFG/report-driven in the cool season; in the
+cool-season interior West it is mostly ARI-only hits that neither reports nor MRMS confirm. The ERO's own definition
+is rainfall exceeding FFG. Truth-definition change for the West cool season = user decision (labels are frozen,
+VALIDATION.md table).

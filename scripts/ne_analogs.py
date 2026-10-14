@@ -21,6 +21,7 @@ ING = ["cape_max", "corfidi", "peak_frac", "pwat_mean"]
 def frame():
     z = np.load(C.PROCESSED / "early_detect_preds.npz")
     df = pd.DataFrame({k: z[k] for k in ("init", "day", "valid", "iy", "ix", "label", "p_v12", "p_v20", "p_v20l")})
+    df["k"] = np.arange(len(df))  # row in the prediction cache
     df = df[(df.day <= 3) & np.isfinite(df.p_v20)].reset_index(drop=True)
     A = {k: np.full(len(df), np.nan, np.float32) for k in V20 + ING}
     for init, idx in df.groupby("init").indices.items():
