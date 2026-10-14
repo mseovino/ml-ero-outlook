@@ -947,3 +947,14 @@ models calibrated (Day 1 WPC MRGL+ rate .773 vs mean H1 .763; SLGT+ .241 vs .226
 1130 -> 1114 cells (fails >= 25%), v2w CSI .3290 -> .3293 / .3300, POD unchanged. Key finding: Day-1 first-guess cells
 >= 25% where WPC 08Z had no risk area verify 29% (v2w) — as a class, "our 25% vs WPC nothing" is not over-forecast by
 the truth; closing it is a style choice with a skill cost (user decision; trade-off table proposed).
+
+## 39. AIGEFS-missing fallback — written 2026-10-14 (time in the commit), before testing
+Motivation: NOAA never posted the 00Z 2026-10-14 AIGEFS; the missing indicator shrank the Day-1 first-guess MDT (Oct 13
+AIGEFS restored: 40 -> 51 cells >= 40%). **Fallback:** when an init's AIGEFS is missing, use the previous 00Z init's
+AIGEFS inputs for lead day+1 (same valid day): v1.2 fields aigefs_p25/p50/mean/std and their _nmax, v2.0 r_ag_pk6,
+with aigefs_missing = 0; Day 5 (no day 6 the day before) stays missing. **Test (held-back Jul-Oct 2026, Days 1-3,
+v2.0 stack fitted on the fit period with its capped map, official masked UFVS):** rows where both the init's and the
+previous init's AIGEFS exist; three input variants: TRUE, MISSING (simulated outage: AIGEFS fields NaN, indicator 1,
+r_ag_pk6 NaN), FALLBACK. **Adopt (live, in the shared v1.2-field builder) if:** (1) Brier(FALLBACK) < Brier(MISSING)
+with day-block (14-day) bootstrap P(worse) < 20%; (2) fair categorical BSS(FALLBACK) >= fair BSS(MISSING) - 0.001.
+Reported: share of the MISSING-vs-TRUE Brier gap closed, cells >= 40% per day vs TRUE, mean |p - p_TRUE|.
