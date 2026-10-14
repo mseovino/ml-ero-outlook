@@ -851,13 +851,13 @@ P(worse) >= 80%; (2) weighted event CSI Days 1-3 >= current; (3) no non-West reg
 observed SLGT+ drops by more than max(5 points, 2 systems); (4) West Oct-May Day-1 first-guess area >= 25% that does
 not verify (cell count, 40 km) drops. Reported, not a rule: the same scores on official masked UFVS, and the
 "philosophy gap" — first-guess cells >= 25% where WPC 08Z had no risk area, count and verified fraction, by region.
-**Section 35 outcome (2026-10-14 ~08:25 EDT): R-all passes, R-east fails (2); adopt R-all** (output/lowrate_cal.txt).
+**Section 35 outcome (2026-10-14 08:08 EDT, report file and commit 26f0dd3): R-all passes, R-east fails (2); adopt R-all** (output/lowrate_cal.txt).
 Fair BSS Days 1-3 (all months, LOMO): v2.0 .1161 -> R-east .1172 / R-all .1183 (P(worse) 0%); held-back .1221 ->
 .1230 / .1231. Weighted event CSI .3338 -> R-east .3329 (fails, no allowance) / R-all .3350. Day-1 regime cells
 obs vs fc: NE .069 vs .105 -> .073; SE .073 vs .097 -> .075; WEST .141 vs .107 -> .138 (R-all). Systems Day 1: NE
 overshoot 29.1% -> 22.7% (both); West 24.3% -> 26.0% (R-all). Day-1 40%/70% hits 188/1 -> 189/1. Not yet live:
 section 36 refits the maps on truth v2w before deployment (its West map is fitted on the official truth here).
-**Section 36 outcome (2026-10-14 ~08:48 EDT): refit NOT adopted (fails 2)** (output/truth_v2w.txt). On v2w: fair BSS
+**Section 36 outcome (2026-10-14 08:50 EDT, report file; commit 1912103 08:51): refit NOT adopted (fails 2)** (output/truth_v2w.txt). On v2w: fair BSS
 .1075 -> .1075 (P(worse) 55%); weighted event CSI .3244 -> .3221 (fails, no allowance); Day-1 system overshoot 24.8% ->
 22.5% (West 33.1 -> 27.3, NE 23.6 -> 20.9), peak right 47.0 -> 48.0; West Oct-May unverified >= 25% cells 1823 -> 1053;
 WPC-no-risk >= 25% cells West 915 (23% verified) -> 499 (30%). Official truth fair BSS .1198 -> .1144 (P(worse) 100%).
@@ -871,16 +871,16 @@ both truths). Current = the section-35 first guess on official-truth maps (R-all
 36's four, scored on v2w.** If both pass: higher weighted CSI; tie (< 0.0005) -> (b). Official-truth event scores
 reported (correctly this time). If neither passes, the live first guess stays as it is (section 35 maps not deployed,
 since their West map was fitted on the superseded truth).
-**Section 36b outcome (2026-10-14 ~09:50 EDT): both pass; adopt (b) R-east (higher weighted CSI)** (output/truth_v2w_maps.txt).
+**Section 36b outcome (2026-10-14 09:34 EDT, report file): both pass; adopt (b) R-east (higher weighted CSI)** (output/truth_v2w_maps.txt).
 On v2w vs the section-35 R-all: weighted CSI .3244 -> (a) .3249 / (b) .3258; fair BSS .1075 -> .1076 / .1084 (P(worse)
 1%); Day-1 40%/70% hits 176/1 -> 175/1 / 176/1. Official: CSI .3350 -> .3312 / .3329, fair BSS .1198 -> .1176 / .1187.
 Caveats: (b) leaves the West as plain v2.0, so its West "improvement" is only relative to R-all's West raise; vs the
 plain v2.0 that was live, R-east is -.0009 weighted CSI on official (section 35) and +.0011 fair BSS. (a)'s West map
 (all months) barely lowers the West: summer West low-rate cells verify often and offset the cool season.
-**Deployed 2026-10-14 ~09:55 EDT** (scripts/deploy_v2w.py): models/lowrate_cal.json R-east, live: true. Replays Day 1:
+**Deployed 2026-10-14 09:35 EDT** (scripts/deploy_v2w.py): models/lowrate_cal.json R-east, live: true. Replays Day 1:
 2026-10-13 N New England max .26 -> .18 (cells >= 15%: 16 -> 6); 2026-10-14 NW CO unchanged (.37).
 
-## 36c. Cool-season West low-rate map on truth v2w — written 2026-10-14 ~09:57 EDT, before fitting
+## 36c. Cool-season West low-rate map on truth v2w — written 2026-10-14 09:36 EDT (commit 3681595), before fitting
 **Candidate:** the deployed R-east plus, for region WEST and valid months Oct-May only, the section-35 Platt map on the
 same low-rate regime, fitted leave-one-month-out on v2w labels (Oct-May West regime cells only), shrunk as before, lower
 only (p' = min(p, mapped)). Current = deployed R-east. **Adopt if all hold (v2w):** (1) fair BSS Days 1-3 not worse by
