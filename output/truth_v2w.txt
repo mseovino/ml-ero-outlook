@@ -1,0 +1,29 @@
+Section 36: v2.0 refit on truth v2w (VALIDATION.md section 36).
+labels: v2w positives 144394 vs official 151210 (rows 6653173)
+section 35 map (R-all) applied to current (official-truth maps) and candidate (v2w maps): True
+fair BSS Days 1-3 on v2w: current 0.1075 -> refit 0.1075 (-0.0000, P(worse) 55%); D1 0.1395->0.1402, D2 0.1016->0.1014, D3 0.0808->0.0800
+   West Oct-May Day 1 on v2w: obs 0.0060, current mean 0.0108, refit 0.0075
+fair BSS Days 1-3 on official: current 0.1198 -> refit 0.1144 (-0.0053, P(worse) 100%); D1 0.1516->0.1468, D2 0.1145->0.1082, D3 0.0924->0.0875
+   West Oct-May Day 1 on official: obs 0.0117, current mean 0.0108, refit 0.0075
+weighted event CSI Days 1-3 on v2w: current 0.3244 -> refit 0.3221
+weighted event CSI Days 1-3 on official: current 0.3244 -> refit 0.3221
+
+Systems (Day 1, 1059, v2w): overshoot all / WEST / NE; peak right
+   current : 24.8% / 33.1% / 23.6%; peak right 47.0%
+   refit   : 22.5% / 27.3% / 20.9%; peak right 48.0%
+Peak right on systems observed SLGT+ by region (current / refit):
+   MDWST   n=101: 64% / 63%
+   NE      n= 34: 53% / 50%
+   PLAINS  n= 97: 62% / 61%
+   SE      n=110: 54% / 54%
+   WEST    n=152: 57% / 61%
+West Oct-May Day-1 first guess >= 25% not verifying within 40 km (cells): current 1823 -> refit 1053
+Philosophy gap (Day 1 first guess >= 25% where WPC 08Z had no risk area; cells, verified within 40 km on v2w):
+   MDWST  : current 114 (30% verified) -> refit 102 (25%)
+   NE     : current 139 (29% verified) -> refit 117 (29%)
+   PLAINS : current 187 (33% verified) -> refit 189 (38%)
+   SE     : current 69 (13% verified) -> refit 53 (15%)
+   WEST   : current 915 (23% verified) -> refit 499 (30%)
+(1) fair BSS not worse True; (2) weighted CSI False; (3) non-West peak-right True; (4) West cool FA drops True
+
+VERDICT: refit not adopted; first-guess base unchanged (section 36)
