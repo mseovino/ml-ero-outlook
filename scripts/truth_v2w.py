@@ -39,7 +39,7 @@ def main():
     from scripts.early_detect_smallarea import small_rule
     from scripts.fit_v12_addons import addon_matrix, bss, p_worse
     from scripts.fit_v12r import group_of
-    from scripts.lowrate_cal import EAST, corrected
+    from scripts.lowrate_cal import CANDS, corrected
     from scripts.ne_analogs import frame
     from scripts.report_data import PP_SIGMA
     from scripts.stack_alternatives import lr_fit
@@ -64,15 +64,17 @@ def main():
     print("refit done", flush=True)
     # section 35 map, if adopted
     mp = C.MODELS / "lowrate_cal.json"
-    use_map = mp.exists() and json.loads(mp.read_text()).get("candidate") == "R-east"
+    name = json.loads(mp.read_text()).get("candidate") if mp.exists() else None
+    use_map = name in CANDS
     cur = z["p_v20"].astype(float)
     cand = pw.copy()
     if use_map:
-        fr = frame()
-        cur = corrected(fr, len(cur), base=cur, cands={"R-east": EAST})["R-east"]
-        fr["p_v20"] = pw[fr.k.values]
-        cand = corrected(fr, len(pw), base=pw, cands={"R-east": EAST})["R-east"]
-    lines.append(f"section 35 map R-east applied to both current and candidate: {use_map}")
+        regs = {name: CANDS[name]}
+        fr = frame()  # official labels and cached v2.0: the adopted section-35 first guess (out of sample)
+        cur = corrected(fr, len(cur), base=cur, cands=regs)[name]
+        fr["p_v20"], fr["label"] = pw[fr.k.values], y[fr.k.values]  # refit predictions, v2w labels
+        cand = corrected(fr, len(pw), base=pw, cands=regs)[name]
+    lines.append(f"section 35 map ({name}) applied to current (official-truth maps) and candidate (v2w maps): {use_map}")
     grp = group_of(grid.LAT2D, grid.LON2D)[df.iy, df.ix]
     west_cool = (grp == "WEST") & np.isin((df.valid // 100 % 100).to_numpy(), COOL)
     for nm, lab in (("v2w", y), ("official", y_off)):

@@ -851,3 +851,9 @@ P(worse) >= 80%; (2) weighted event CSI Days 1-3 >= current; (3) no non-West reg
 observed SLGT+ drops by more than max(5 points, 2 systems); (4) West Oct-May Day-1 first-guess area >= 25% that does
 not verify (cell count, 40 km) drops. Reported, not a rule: the same scores on official masked UFVS, and the
 "philosophy gap" — first-guess cells >= 25% where WPC 08Z had no risk area, count and verified fraction, by region.
+**Section 35 outcome (2026-10-14 ~08:25 EDT): R-all passes, R-east fails (2); adopt R-all** (output/lowrate_cal.txt).
+Fair BSS Days 1-3 (all months, LOMO): v2.0 .1161 -> R-east .1172 / R-all .1183 (P(worse) 0%); held-back .1221 ->
+.1230 / .1231. Weighted event CSI .3338 -> R-east .3329 (fails, no allowance) / R-all .3350. Day-1 regime cells
+obs vs fc: NE .069 vs .105 -> .073; SE .073 vs .097 -> .075; WEST .141 vs .107 -> .138 (R-all). Systems Day 1: NE
+overshoot 29.1% -> 22.7% (both); West 24.3% -> 26.0% (R-all). Day-1 40%/70% hits 188/1 -> 189/1. Not yet live:
+section 36 refits the maps on truth v2w before deployment (its West map is fitted on the official truth here).

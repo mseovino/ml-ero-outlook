@@ -1,0 +1,31 @@
+Section 35: low-rate regional recalibration of the first-guess base (VALIDATION.md section 35).
+Full-data maps (a, b) per lead/region: 1_NE -0.75,0.84; 1_SE -0.76,0.78; 1_MDWST -0.22,0.95; 1_PLAINS -0.03,1.00; 1_WEST +0.39,1.05; 2_NE -0.32,1.10; 2_SE -0.49,0.82; 2_MDWST -0.23,0.87; 2_PLAINS +0.02,1.03; 2_WEST +0.40,1.09; 3_NE -0.15,1.13; 3_SE -0.58,0.74; 3_MDWST -0.28,0.87; 3_PLAINS -0.02,0.99; 3_WEST +0.36,1.06
+   D1 regime NE     cells   7004: obs 0.069 | v2.0 0.105 | R-east 0.073 | R-all 0.073
+   D1 regime SE     cells   8919: obs 0.073 | v2.0 0.097 | R-east 0.075 | R-all 0.075
+   D1 regime MDWST  cells  16893: obs 0.091 | v2.0 0.102 | R-east 0.092 | R-all 0.092
+   D1 regime PLAINS cells  18965: obs 0.097 | v2.0 0.100 | R-east 0.100 | R-all 0.098
+   D1 regime WEST   cells  21750: obs 0.141 | v2.0 0.107 | R-east 0.107 | R-all 0.138
+all months: fair BSS Days 1-3 v2.0 0.1161 -> R-east 0.1172 (+0.0011, P(worse) 0%); D1 0.1484->0.1497, D2 0.1097->0.1110, D3 0.0895->0.0900
+all months: fair BSS Days 1-3 v2.0 0.1161 -> R-all 0.1183 (+0.0022, P(worse) 0%); D1 0.1484->0.1502, D2 0.1097->0.1130, D3 0.0895->0.0908
+fit period: fair BSS Days 1-3 v2.0 0.1134 -> R-east 0.1146 (+0.0012, P(worse) 0%); D1 0.1427->0.1443, D2 0.1070->0.1084, D3 0.0897->0.0904
+fit period: fair BSS Days 1-3 v2.0 0.1134 -> R-all 0.1163 (+0.0028, P(worse) 0%); D1 0.1427->0.1450, D2 0.1070->0.1114, D3 0.0897->0.0916
+held-back: fair BSS Days 1-3 v2.0 0.1221 -> R-east 0.1230 (+0.0009, P(worse) 0%); D1 0.1598->0.1605, D2 0.1157->0.1173, D3 0.0903->0.0908
+held-back: fair BSS Days 1-3 v2.0 0.1221 -> R-all 0.1231 (+0.0010, P(worse) 4%); D1 0.1598->0.1604, D2 0.1157->0.1175, D3 0.0903->0.0908
+current: weighted CSI 0.3338; Day-1 hits 40% 188, 70% 1; Day-1 FAR 15% 0.33
+R-east: weighted CSI 0.3329; Day-1 hits 40% 188, 70% 1; Day-1 FAR 15% 0.32
+R-all: weighted CSI 0.3350; Day-1 hits 40% 189, 70% 1; Day-1 FAR 15% 0.34
+
+Systems (Day 1, 1055): overshoot all / NE / SE / WEST; peak right
+   current : 22.6% / 29.1% / 26.5% / 24.3%; peak right 46.9%
+   R-east  : 21.8% / 22.7% / 26.2% / 24.3%; peak right 47.1%
+   R-all   : 22.4% / 22.7% / 26.2% / 26.0%; peak right 46.9%
+Peak right on systems observed SLGT+ by region (current / R-east / R-all):
+   MDWST   n= 99: 65% / 65% / 65%
+   NE      n= 35: 51% / 51% / 51%
+   PLAINS  n= 97: 62% / 62% / 62%
+   SE      n=111: 55% / 54% / 54%
+   WEST    n=171: 54% / 54% / 55%
+R-east: (1) NE overshoot drops True; (2) weighted CSI 0.3338 -> 0.3329 False; (3) fair BSS not worse True; (4) regional peak-right True; (5) Day-1 40%/70% hits True -> FAIL
+R-all: (1) NE overshoot drops True; (2) weighted CSI 0.3338 -> 0.3350 True; (3) fair BSS not worse True; (4) regional peak-right True; (5) Day-1 40%/70% hits True -> PASS
+
+VERDICT: adopt R-all in the first guess (section 35)
