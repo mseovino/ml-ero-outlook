@@ -836,3 +836,18 @@ not treat Jul-Oct 2026 as an untouched hold-back, and live verification from 202
 by > 0.001 with P(worse) >= 80%; (4) no region's Day-1 peak-right on systems observed SLGT+ drops by more than
 max(5 points, 2 systems); (5) Day-1 event hits at the 40% and 70% levels each >= current minus max(1, 2%).
 If both pass: higher weighted CSI; tie (< 0.0005) -> R-east. Otherwise nothing changes.
+
+## 36. Truth v2w (cool-season West without ARI-only hits) and the v2.0 refit — written 2026-10-14 ~09:15 EDT, before fitting
+**Truth decision (user, 2026-10-14):** in region group WEST, valid months Oct-May, a masked-UFVS hit counts only if it
+is also ST4 > FFG (masked) or in the reports layers (LSR flash/regular, USGS); scripts/build_truth_v2w.py ->
+ufvs_v2w_masked.npz (drops 2,506 of 14,292 West verified cell-days; CONUS 53,696 -> 51,190). This replaces the frozen
+label definition for training and for the primary internal scores; official masked UFVS scores stay reported alongside.
+**Refit:** the v2.0 Stage B stack (logistic, capped map), same design, folds and seeds as sections 25/33, on v2w labels.
+Stage A (HRRR), the v1.0 base and Model B are not refit (noted limitation). If section 35 adopts a map, the candidate
+is refit + that map with the maps refit leave-one-month-out on the refit's predictions; otherwise the refit alone.
+First guess = candidate base + Model B HIGH gate + small-area rule.
+**Adopt if all hold (scored on v2w):** (1) fair BSS Days 1-3 not worse than the current first-guess base by > 0.001 with
+P(worse) >= 80%; (2) weighted event CSI Days 1-3 >= current; (3) no non-West region's Day-1 peak-right on systems
+observed SLGT+ drops by more than max(5 points, 2 systems); (4) West Oct-May Day-1 first-guess area >= 25% that does
+not verify (cell count, 40 km) drops. Reported, not a rule: the same scores on official masked UFVS, and the
+"philosophy gap" — first-guess cells >= 25% where WPC 08Z had no risk area, count and verified fraction, by region.
