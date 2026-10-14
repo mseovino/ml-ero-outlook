@@ -28,7 +28,7 @@ def builds(jobs, truth):
     from scripts.lowrate_cal import run_cand
     names, paths = [n for n, _ in jobs], [str(p) for _, p in jobs]
     assert len(set(names)) == len(names) and len(set(paths)) == len(paths), f"colliding build inputs: {jobs}"
-    old = os.environ["ERO_TRUTH"]
+    old = os.environ.get("ERO_TRUTH")
     os.environ["ERO_TRUTH"] = truth  # inherited by the spawned workers
     try:
         with ProcessPoolExecutor(len(jobs)) as ex:
@@ -45,7 +45,10 @@ def builds(jobs, truth):
                     assert not same, f"builds {a} and {b} differ in Day-1 input but gave identical Day-1 first guesses"
         return res
     finally:
-        os.environ["ERO_TRUTH"] = old
+        if old is None:
+            os.environ.pop("ERO_TRUTH", None)
+        else:
+            os.environ["ERO_TRUTH"] = old
 
 
 def main():
