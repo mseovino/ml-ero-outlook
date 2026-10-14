@@ -6,7 +6,8 @@ Rules in VALIDATION.md section 36. Scored on v2w (rules) and on official masked 
 import os
 
 os.environ.setdefault("V2A_TAG", "2run")
-os.environ["ERO_TRUTH"] = "ufvs_v2w_masked"  # before any ero import: labels and internal scores on v2w
+if __name__ == "__main__":  # parent only (workers inherit the pool's value; forcing it here was the section-36 bug)
+    os.environ["ERO_TRUTH"] = "ufvs_v2w_masked"  # before any ero import: labels and internal scores on v2w
 
 import json
 from concurrent.futures import ProcessPoolExecutor

@@ -857,14 +857,14 @@ Fair BSS Days 1-3 (all months, LOMO): v2.0 .1161 -> R-east .1172 / R-all .1183 (
 obs vs fc: NE .069 vs .105 -> .073; SE .073 vs .097 -> .075; WEST .141 vs .107 -> .138 (R-all). Systems Day 1: NE
 overshoot 29.1% -> 22.7% (both); West 24.3% -> 26.0% (R-all). Day-1 40%/70% hits 188/1 -> 189/1. Not yet live:
 section 36 refits the maps on truth v2w before deployment (its West map is fitted on the official truth here).
-**Section 36 outcome (2026-10-14 ~08:55 EDT): refit NOT adopted (fails 2)** (output/truth_v2w.txt). On v2w: fair BSS
+**Section 36 outcome (2026-10-14 ~08:48 EDT): refit NOT adopted (fails 2)** (output/truth_v2w.txt). On v2w: fair BSS
 .1075 -> .1075 (P(worse) 55%); weighted event CSI .3244 -> .3221 (fails, no allowance); Day-1 system overshoot 24.8% ->
 22.5% (West 33.1 -> 27.3, NE 23.6 -> 20.9), peak right 47.0 -> 48.0; West Oct-May unverified >= 25% cells 1823 -> 1053;
 WPC-no-risk >= 25% cells West 915 (23% verified) -> 499 (30%). Official truth fair BSS .1198 -> .1144 (P(worse) 100%).
 Bug: the two "official" event-CSI lines are NOT official (worker processes re-imported the script, which forced
 ERO_TRUTH = v2w); rules used v2w as intended, so the verdict stands; fixed before 36b.
 
-## 36b. Low-rate maps on truth v2w over the unchanged v2.0 — written 2026-10-14 after the section 36 outcome, before fitting
+## 36b. Low-rate maps on truth v2w over the unchanged v2.0 — written 2026-10-14 08:51 EDT (commit 1912103), before fitting
 The national refit shifted skill outside the West. **Candidates:** (a) cached v2.0 (unchanged stack) + R-all maps refit
 leave-one-month-out with v2w labels; (b) cached v2.0 + R-east maps (East groups, lower only; East labels identical in
 both truths). Current = the section-35 first guess on official-truth maps (R-all), as in section 36. **Rules: section
