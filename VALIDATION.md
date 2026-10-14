@@ -818,7 +818,7 @@ Fair BSS Days 1-3 (fit LOMO / held-back): v2.0 .1134/.1221 -> v2.0i .1149/.1253 
 systems). v2.0Li fails (2): weighted CSI .3338 -> .3268. Note: the small-area rule (33b) had already cut NE overshoot
 from 52% to 29%. The ingredients clearly improve cell-level skill; proposed: v2.0i as a shadow (not first guess).
 
-## 35. Low-rate regional recalibration of the first-guess base — written 2026-10-14 ~08:30 EDT, before fitting
+## 35. Low-rate regional recalibration of the first-guess base — written 2026-10-14 07:47 EDT (commit 51877c1), before fitting
 Motivation: output/ne_analogs.txt (EXPERIMENTS 2026-10-13): Day-1 low-rate cells (v2.0 12-40%) verify ~11% in the NE
 and SE vs v2.0 ~19%, while the Plains are calibrated and the West verifies more. User goal (2026-10-14): a first guess
 that is less hot overall, beats WPC at Days 2-3, and still goes MDT/HIGH on robust Day-1 setups.
@@ -837,7 +837,7 @@ by > 0.001 with P(worse) >= 80%; (4) no region's Day-1 peak-right on systems obs
 max(5 points, 2 systems); (5) Day-1 event hits at the 40% and 70% levels each >= current minus max(1, 2%).
 If both pass: higher weighted CSI; tie (< 0.0005) -> R-east. Otherwise nothing changes.
 
-## 36. Truth v2w (cool-season West without ARI-only hits) and the v2.0 refit — written 2026-10-14 ~09:15 EDT, before fitting
+## 36. Truth v2w (cool-season West without ARI-only hits) and the v2.0 refit — written 2026-10-14 07:58 EDT (commit e5a514f), before fitting
 **Truth decision (user, 2026-10-14):** in region group WEST, valid months Oct-May, a masked-UFVS hit counts only if it
 is also ST4 > FFG (masked) or in the reports layers (LSR flash/regular, USGS); scripts/build_truth_v2w.py ->
 ufvs_v2w_masked.npz (drops 2,506 of 14,292 West verified cell-days; CONUS 53,696 -> 51,190). This replaces the frozen

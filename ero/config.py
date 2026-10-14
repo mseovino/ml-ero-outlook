@@ -20,6 +20,9 @@ RES = 0.5
 # ERO days are 12Z-12Z. From a 00Z GEFS cycle, Day N covers f(12+24(N-1)) .. f(36+24(N-1)).
 import os as _os
 LEAD_DAYS = tuple(int(x) for x in _os.environ.get("ERO_LEAD_DAYS", "1,2,3").split(","))
+# internal truth for labels and internal scores (VALIDATION.md section 36): ufvs_v2_masked (official masked UFVS) or
+# ufvs_v2w_masked (cool-season West without ST4 > ARI-only hits)
+TRUTH = _os.environ.get("ERO_TRUTH", "ufvs_v2_masked")
 FHRS = list(range(18, 85, 6))  # ends of the 6-h buckets needed for Days 1-3
 
 

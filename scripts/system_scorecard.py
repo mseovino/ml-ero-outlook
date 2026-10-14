@@ -60,7 +60,7 @@ def fg_grid(f):
 
 def main():
     stats, first, cands, rows_by_v, run = E.phase_b(run_default=False)
-    u = np.load(C.PROCESSED / "ufvs_v2_masked.npz")
+    u = np.load(C.PROCESSED / f"{C.TRUTH}.npz")
     U = dict(zip(u["dates"].tolist(), u["obs"].astype(bool)))
     wz = np.load(C.PROCESSED / "wpc_ero_d15.npz")
     W = {(int(v), int(d)): c for v, d, c in zip(wz["valid"], wz["day"], wz["cat"])}

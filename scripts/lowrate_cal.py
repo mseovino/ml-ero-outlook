@@ -53,11 +53,13 @@ def apply_map(p, a, b, lower_only):
     return np.minimum(p, q) if lower_only else q
 
 
-def corrected(df, n_cache):
-    """{cand: full-length cache array} with LOMO-corrected v2.0 (other rows unchanged)."""
+def corrected(df, n_cache, base=None, cands=None):
+    """{cand: full-length cache array} with LOMO-corrected v2.0 (other rows unchanged). base: full-length v2.0
+    (default: the cached one); df.p_v20 must hold the same values on its rows."""
     from scripts.early_detect import CACHE
-    base = np.load(CACHE)["p_v20"].astype(float)
-    out = {c: base.copy() for c in CANDS}
+    base = (np.load(CACHE)["p_v20"] if base is None else base).astype(float)
+    cands = cands or CANDS
+    out = {c: base.copy() for c in cands}
     month = (df.valid // 100).to_numpy()
     for day in (1, 2, 3):
         d = df[(df.day == day) & (df.p_v20 >= 0.05)]
@@ -69,7 +71,7 @@ def corrected(df, n_cache):
             for mm in np.unique(mo):
                 tr, te = mo != mm, mo == mm
                 a, b = fit_map(q.p_v20.values[tr], q.label.values[tr], q.valid.values[tr])
-                for c, regs in CANDS.items():
+                for c, regs in cands.items():
                     if reg in regs:
                         out[c][q.k.values[te]] = apply_map(q.p_v20.values[te], a, b, c == "R-east")
     assert all(len(v) == n_cache for v in out.values())
@@ -160,7 +162,7 @@ def main():
     # systems on the current first guess's footprints
     from scipy import ndimage as ndi
     from scripts.report_data import PP_SIGMA
-    u = np.load(C.PROCESSED / "ufvs_v2_masked.npz")
+    u = np.load(C.PROCESSED / f"{C.TRUTH}.npz")
     U = dict(zip(u["dates"].tolist(), u["obs"].astype(bool)))
     wz = np.load(C.PROCESSED / "wpc_ero_d15.npz")
     W = {(int(v), int(d)): c for v, d, c in zip(wz["valid"], wz["day"], wz["cat"])}

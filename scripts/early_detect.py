@@ -98,7 +98,7 @@ def phase_b(run_default=True):
     from scripts.report_data import PP_SIGMA as S
     assert S == PP_SIGMA
     z = np.load(CACHE)
-    u = np.load(C.PROCESSED / "ufvs_v2_masked.npz")
+    u = np.load(C.PROCESSED / f"{C.TRUTH}.npz")
     U = dict(zip(u["dates"].tolist(), u["obs"].astype(bool)))
     norm = ndi.gaussian_filter(L.astype(float), PP_SIGMA)
     wz = np.load(C.PROCESSED / "wpc_ero_d15.npz")

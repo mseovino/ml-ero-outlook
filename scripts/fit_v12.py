@@ -40,7 +40,7 @@ def load(tag):
     df = pd.concat([base_2025(tag), pd.read_parquet(C.PROCESSED / f"base_2026_{tag}.parquet")], ignore_index=True)
     df = df[(df.init >= 20250702) & (df.init <= 20261006) & (df.wpc_cat >= 0)].copy()
     df["p_base"] = verify.smooth_oof(df)
-    z = np.load(C.PROCESSED / "ufvs_v2_masked.npz")
+    z = np.load(C.PROCESSED / f"{C.TRUTH}.npz")
     U = dict(zip(z["dates"].tolist(), z["obs"].astype(bool)))
     df = df[df.valid.isin(list(U))].copy()
     lab = np.empty(len(df), np.int8)
