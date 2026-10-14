@@ -1,0 +1,4 @@
+Impact layer: out-of-sample (leave one month out) reliability, culture-neutral, cells with first-guess base >= 15%.
+Day 1 (rows 55175, impact rate 0.189): 0.00-0.10: n 12031 fc 0.07 obs 0.10 | 0.10-0.20: n 23286 fc 0.15 obs 0.14 | 0.20-0.30: n 11663 fc 0.24 obs 0.24 | 0.30-0.45: n 6114 fc 0.36 obs 0.34 | 0.45-0.60: n 1613 fc 0.51 obs 0.47 | 0.60-1.01: n 468 fc 0.70 obs 0.60
+Day 2 (rows 52670, impact rate 0.171): 0.00-0.10: n 12179 fc 0.07 obs 0.10 | 0.10-0.20: n 25014 fc 0.15 obs 0.15 | 0.20-0.30: n 11079 fc 0.24 obs 0.23 | 0.30-0.45: n 3514 fc 0.35 obs 0.31 | 0.45-0.60: n 624 fc 0.51 obs 0.39 | 0.60-1.01: n 260 fc 0.67 obs 0.57
+Day 3 (rows 44845, impact rate 0.167): 0.00-0.10: n 10346 fc 0.07 obs 0.11 | 0.10-0.20: n 21626 fc 0.15 obs 0.15 | 0.20-0.30: n 9842 fc 0.24 obs 0.22 | 0.30-0.45: n 2317 fc 0.35 obs 0.31 | 0.45-0.60: n 490 fc 0.51 obs 0.42 | 0.60-1.01: n 224 fc 0.68 obs 0.56

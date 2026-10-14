@@ -555,3 +555,11 @@ guess base) vs WPC 08Z: official UFVS .147 vs .096 (WPC 0.66x); v2w .138 vs .097
 when the truth moves from coverage to impacts: WPC draws for impacts (precise, small), we for coverage (more
 detection). Caveat: FFWs are not fully independent of WPC (EROs/MPDs inform WFOs) and carry office culture.
 Implication: trimming can't buy WPC's impact precision cheaply (sections 37-38); show an impact layer alongside.
+
+## Impact layer in the viewer (2026-10-14, display only; scripts/impact_layer.py)
+
+Section-37 impact model (FFW or reports), culture-neutral, refit on all months on the deployed first-guess base; shown
+only where the first guess is >= 15%. Out of sample (LOMO) reliability: Day 1 bins .07/.15/.24/.36/.51/.70 -> obs
+.10/.14/.24/.34/.47/.60; Days 2-3 top bins hot (.51 -> .39-.42, .67-.68 -> .56-.57). Live after the first guess
+(models/ENABLE_IMPACT); backfilled for 2026-10-11..14 in output/impact_shadow/. Oct 14 Day 1: OK/N TX core 40-55%,
+W TX 15-25%, NW CO < 5% (first guess 15-32%), N New England none.

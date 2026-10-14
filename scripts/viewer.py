@@ -29,6 +29,7 @@ FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full",
 FG = "Old first guess (v1.2 base)"
 FG20 = "First guess (v2.0 base + Model B HIGH gate)"  # THE first guess since 2026-10-13 (VALIDATION.md section 33)
 SEV = "Why / why not HIGH: Model B severity (Days 1-3)"
+IMPACT = "Impact layer (display only): chance of an FFW or flash flood report, culture-neutral"  # scripts/impact_layer.py
 OTHERS = [FG, "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)", "v1.2 (live)", "v1.0 (Days 4-5: d15 model)", "v1.1",
           "v1.2 12Z (informal)", "v1.4c (experimental)"]
 _OBS = {}
@@ -105,6 +106,7 @@ def sources(s, day):
     """(version label, npz path, key) candidates for one init/day, first existing path wins per version."""
     return [
         (FG20, [LIVE / s / f"day{day}_modelb20.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb20.npz"], "prob"),
+        (IMPACT, [LIVE / s / f"day{day}_impact.npz", C.OUTPUT / "impact_shadow" / s / f"day{day}_impact.npz"], "prob"),
         (FG, [LIVE / s / f"day{day}_modelb.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
         ("v2.0 (shadow)", [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
         ("v1.2L (shadow)", [LIVE / s / f"day{day}_v12l.npz", C.OUTPUT / "v12l_shadow" / s / f"day{day}_v12l.npz"], "prob"),
@@ -247,7 +249,9 @@ def render(s, L, finals):
             cell = dict(png=f"{s}/{png.name}", max=int(np.floor(float(prob[L].max()) * 100 + 1e-6)))
             if hatch is not None:
                 cell["newcells"] = int(hatch.sum())
-            if y is not None:
+            if label == IMPACT:  # a different quantity: no Brier vs the coverage truth
+                cell["note"] = "shown where the first guess is >= 15%; out of sample the top end runs ~10 points hot at Days 2-3"
+            elif y is not None:
                 cell["bs"] = round(float(np.mean((np.where(L, prob, 0)[L] - y) ** 2)), 5)
                 cell["wpc"] = None if bs_wpc is None else round(bs_wpc, 5)
             col = FINAL_COL.get(label)

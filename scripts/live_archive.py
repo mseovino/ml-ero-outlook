@@ -146,6 +146,12 @@ def main():
             run_modelb(init, tmp, base="v20")
     except Exception as e:
         print(f"Model B (v2.0 base) failed: {e}")
+    try:  # impact layer (display only; scripts/impact_layer.py), after the first guess; switch models/ENABLE_IMPACT
+        if (C.MODELS / "ENABLE_IMPACT").exists() and (tmp / "day1_v20.npz").exists():
+            from scripts.impact_layer import run as run_impact
+            run_impact(init, tmp)
+    except Exception as e:
+        print(f"impact layer failed: {e}")
     tmp.rename(out)
     print(f"archived {out}")
     try:  # archive every WPC issuance (08Z, 16Z, 20Z, 01Z) for yesterday and today, for later fair comparisons
