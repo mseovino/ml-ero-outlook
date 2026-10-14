@@ -891,3 +891,24 @@ Official-truth scores reported. If it fails, nothing changes.
 file (name from the key's first letter: "current"/"cand"), so both first-guess builds scored the candidate (identical
 event/system numbers). The fair-BSS lines (computed from arrays) are valid: v2w .1084 -> .1094 (P(worse) 0%), official
 .1187 -> .1164. Kept as output/truth_v2w_cool_INVALID.txt; rerun with distinct files, rules unchanged.
+
+## 37. Impact merit for MDT (Model B) — written 2026-10-14 (time in the commit), before fitting
+Motivation: output/ffw_yardsticks.txt — our MDT+ is 3-13x WPC's area; per-cell UFVS hit rate equal (~.53), FFW rate
+.28-.32 vs WPC .38-.46. User (2026-10-14): first guess, not practically perfect; some UFVS cost acceptable. Warning
+culture differs by region (official-truth cells warned: NE 46%, SE ex-FL 40%, MDWST 36%, PLAINS 29%, FL 24%, WEST 17%).
+**Impact truth:** cell verifies if an NWS FF.W polygon valid in the 12Z-12Z window intersects it
+(data/processed/ffw_truth.npz) OR the UFVS reports layers (LSR flash/regular, USGS) hit it. Not WPC-derived.
+**Impact model (per lead, Days 1-3):** logistic regression on cells with v2.0 >= 15%: [logit v2.0, log1p(FFG6), GEFS
+day-max CAPE (log1p/8), PWAT/50, peak fraction, cloud-layer speed/20, Day 1 only: logit Stage A, HRRR peak 1-h/FFG1,
+peak 3-h/FFG3; Days 2-3: AIFS and AIGEFS peak 6-h/FFG6 (missing -> 0 + indicator)] + region-group indicators; fitted
+leave-one-month-out (all months Jul 2025 - Oct 2026) on the impact truth. **Candidates:** A = predictions as fitted
+(region terms as fitted, office culture included); B = predictions with every cell's region terms set to the
+cell-weighted national average (culture-neutral). **Gate:** a first-guess cell >= 40% (Days 1-3) keeps its value only
+if P(impact) >= tau_d, else it is set to 0.39; tau_d is the smallest value making our gated MDT's impact rate >= WPC's
+MDT impact rate at that lead over the fit period (Jul 2025 - Jun 2026), applied unchanged to the held-back months.
+HIGH cells (gate passed) are exempt. Base = the deployed first guess (v2.0 + R-east + HIGH gate + small-area rule).
+**Adopt a candidate if all hold:** (1) held-back (Jul-Oct 2026) MDT impact rate rises by >= 0.05 at Days 1-3 pooled;
+(2) weighted event CSI Days 1-3 on official masked UFVS >= 0.98 x current (allowance per user); (3) 40%-level event
+POD Days 1-3 on official UFVS drops by <= 10% (relative); (4) no region's Day-1 peak-right on systems observed SLGT+
+drops by more than max(5 points, 2 systems). If both pass: B unless A's held-back MDT impact rate gain is >= 0.03
+larger. Reported: FL separately, MDT cells/day vs WPC, FFW-only and reports-only rates.
