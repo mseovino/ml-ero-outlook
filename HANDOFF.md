@@ -101,3 +101,25 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
   (git add VALIDATION.md && git add -f output/aigefs_fallback.txt && commit/push).
 - 14:45 EDT: git works again (commit b3928db: section 39 outcome + this log). Impact layer dry-run on a scratch copy of
   the Oct 14 run OK (Day 1 max .57, OK-focused; NW CO and the MO-OH Valley corridor drop out) -> nightly hook safe.
+
+## Session log 2026-10-15 (read first)
+- LIVE in the first guess from the 2026-10-16 03:15 run (Days 1-3): R-east low-rate maps (36b) + cool-season West map
+  (36c) [models/lowrate_cal.json] + doctrine gate G-conv (42) [models/doctrine_gate.json, scripts/live_modelb.doctrine]
+  + Model B HIGH gate + small-area rule. Impact layer display only. Dryness shadow (40b) live as a viewer row
+  [models/ENABLE_V20D, stack_v20_dry_2run.json, day{N}_v20d / day{N}_modelb20d]; enters the first guess only after >= 21
+  live days not worse on the two-truth scorecard (standing standard). Check the first 2026-10-16 run's meta files
+  (meta_modelb20.json: lowrate_map, doctrine_gate; meta_v20.json: v20d_max_prob) and the viewer rows.
+- Not adopted today: 40 (dryness+snow on v2w refit; confounded), 41 (low-impact cap, too small), 43 (WPC-weighted truth
+  collapses categories); impact-calibrated category view withdrawn (MDT on 20/373 days). 40b failed its own rule by
+  .0007 = noise (bootstrap SD .0026) -> shadow.
+- Standing evaluation standard (VALIDATION.md, before section 44): impact-primary, detection protected, coverage cost
+  <= 3%. Use it for every new test.
+- Findings: office-scale categories ~one level hot vs WPC (output/office_scale.txt); 45% of our SLGT+ objects unmatched
+  vs 15% WPC; WPC ~30-50 km east bias, ours smaller (output/displacement.txt); WPC's UFVS LSRFLASH == USGS files.
+- Viewer: sticky bar, prev/next, slider, arrow keys, M toggles run/valid-day view; two-truth scorecard; progression view.
+- New data: data/raw/nws_cwa (CWA bounds), data/raw/watch_iem (flood watches), data/raw/ffw_iem(+_live), dryness
+  (data/processed/st4_cell_daily.npz, dryness/), snowfrac/, terrain_hyps.npz.
+- Pending: Oct 14 provisional UFVS (~21Z Oct 15) and the W TX Oct 15 re-score (after 12Z Oct 16; ring vs core, impact
+  layer vs first guess, our 26-35 MDT cells vs WPC's 13). Ideas not started: HREF Day-1 input (needs history), PW
+  standardized anomaly, training index (Corfidi angle + inflow), IEM LSR typetext for flash vs flood.
+- Case notes: output/case_log.md (local). WPC training material summaries: output/notes/wpc_ero_training_deck.md (local).
