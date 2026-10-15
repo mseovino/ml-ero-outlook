@@ -1073,3 +1073,16 @@ POD .293 = .293; Day-1 system overshoot 23.0% -> 22.7%, peak right 47.8% -> 48.1
 (live: true), after the low-rate maps, before the HIGH gate. Replays Day 1: 2026-10-14 NW CO cells >= 15% 15 -> 1
 (one cell with CAPE or rate above the thresholds stays .32); 2026-10-13 N New England unchanged (CAPE ~180, non-zero);
 OK, the MO-WV corridor and W TX unchanged.
+
+## Standing evaluation standard for first-guess changes (from section 44 on) — written 2026-10-15 (time in the commit)
+User decision (2026-10-15): impacts matter more than coverage; some coverage cost is acceptable; early detection must
+be protected. Applies to every test pre-registered after this entry unless it states otherwise; sections <= 43 keep
+their own rules and verdicts. **Primary (at least one must improve, point estimate):** (a) fair BSS Days 1-3 on the
+impact truth (FFW or UFVS reports); (b) office-scale calibration gap = sum over MRGL/SLGT/MDT, Days 1-3, of |our CWA
+LSR rate - WPC 08Z's CWA LSR rate for the same category| (scripts/office_scale.py method). **Guards (all must hold):**
+(G1 detection) 40%-level event POD Days 1-3 (v2w) >= 0.97 x current and Day 2-3 40% event hits >= 0.95 x current;
+(G2 coverage cost) weighted event CSI Days 1-3 (v2w) >= 0.97 x current and official fair BSS not worse by > 0.005;
+(G3 impacts) impact-truth fair BSS not worse by > 0.001 with P(worse) >= 80%; (G4 regions) no region's Day-1
+peak-right on systems observed SLGT+ drops by more than max(5 points, 2 systems); (G5 monsoon) WEST Jun-Sep
+15%-level event POD Days 1-3 (v2w) >= 0.95 x current. Post-hoc variants additionally need >= 21 live days not worse on
+the two-truth scorecard before entering the first guess.
