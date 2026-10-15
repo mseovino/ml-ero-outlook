@@ -144,6 +144,11 @@ def main():
         if (C.MODELS / "ENABLE_MODELB").exists() and (tmp / "day1_v20.npz").exists():
             from scripts.live_modelb import run as run_modelb
             run_modelb(init, tmp, base="v20")
+            if (tmp / "day1_v20d.npz").exists():  # section 40b shadow (dryness); never affects the first guess above
+                try:
+                    run_modelb(init, tmp, base="v20d")
+                except Exception as e:
+                    print(f"dryness shadow first guess failed: {e}")
     except Exception as e:
         print(f"Model B (v2.0 base) failed: {e}")
     try:  # impact layer (display only; scripts/impact_layer.py), after the first guess; switch models/ENABLE_IMPACT

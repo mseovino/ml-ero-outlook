@@ -1091,3 +1091,9 @@ Reproduction exact (max |diff| 0). +D vs deployed: fair BSS v2w .1094 -> .1107, 
 .0823 (all P(worse) 0%); 40% event POD v2w .447 -> .487, official .452 -> .497; weighted CSI v2w .3290 -> .3283 (rule 1
 needs >= current), official .3329 -> .3338; Day-1 system overshoot 23.0% -> 24.1%, peak right 47.8% -> 47.4%
 (PLAINS 61 -> 59, SE 54 -> 52). Verdict stands under its own rules (not re-judged under the newer standard).
+**Section 40b shadow (2026-10-15, user OK):** models/stack_v20_dry_2run.json (scripts/fit_v20d.py; official labels, as
+the live v2.0, + d30/d60/d_missing), live from the 2026-10-16 03:15 run (switch models/ENABLE_V20D): scripts/live_v20.py
+writes day{N}_v20d.npz (dryness from scripts/build_dryness.dryness_for), scripts/live_modelb.py --base v20d builds
+day{N}_modelb20d.npz with the same maps/gates; viewer row "First guess + dryness (shadow, section 40b)". End-to-end
+test on the 2026-10-15 run: v2.0 reproduced to 3e-8; Day 1 max .85 -> .82 (26 = 26 cells >= 40%). Enters the first
+guess only after >= 21 live days not worse on the two-truth scorecard (standing standard).

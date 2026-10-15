@@ -126,6 +126,17 @@ def run(init, out, variant=None):
         except Exception as e:
             meta["v20l"] = f"skipped ({str(e)[:100]})"
             v20l = None
+    v20d, maxes_d = None, {}
+    if (C.MODELS / "ENABLE_V20D").exists() and use == "2run":
+        try:  # section 40b shadow: v2.0 + dryness; never affects the v2.0 output
+            from scripts.build_dryness import dryness_for
+            mdp = C.MODELS / "stack_v20_dry_2run.json"
+            dg = dryness_for(init)
+            v20d = (json.loads(mdp.read_text()), np.column_stack([dg["d30"].ravel(), dg["d60"].ravel(), dg["d_missing"].ravel()]))
+            meta["v20d_model_sha256"] = hashlib.sha256(mdp.read_bytes()).hexdigest()
+        except Exception as e:
+            meta["v20d"] = f"skipped ({str(e)[:100]})"
+            v20d = None
     for day in (1, 2, 3):
         r = rows[rows.day == day]
         base = np.zeros((grid.NY, grid.NX), np.float32)
@@ -138,6 +149,14 @@ def run(init, out, variant=None):
         X = np.hstack([X12, columns(g, day, grid.NY * grid.NX)])
         p = np.where(L, stack.predict(mb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
         np.savez_compressed(out / f"day{day}_v20.npz", prob=p)
+        if v20d is not None:
+            try:
+                pd_ = np.where(L, stack.predict(v20d[0], day, np.hstack([X, v20d[1]])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                np.savez_compressed(out / f"day{day}_v20d.npz", prob=pd_)
+                maxes_d[day] = round(float(pd_[L].max()), 3)
+            except Exception as e:
+                meta["v20d"] = f"failed day {day} ({str(e)[:100]})"
+                v20d = None
         v = init + dt.timedelta(days=day - 1)
         plot.ero_map(p, f"v2.0 (shadow, {use}) Day {day}: 12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}",
                      out / f"day{day}_v20.png", internal=True)
@@ -157,6 +176,8 @@ def run(init, out, variant=None):
     if maxes_l:
         meta["v20l_max_prob"] = maxes_l
     meta["max_prob"] = maxes
+    if maxes_d:
+        meta["v20d_max_prob"] = maxes_d
     (out / "meta_v20.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"v2.0 ({use}) written to {out}: " + ", ".join(f"day{k} max {v:.2f}" for k, v in maxes.items()), flush=True)
     return meta
