@@ -1,0 +1,22 @@
+Displacement of SLGT+ objects vs the observed practically-perfect object (truth v2w, >= 15%), Days 1-3.
+dx/dy = forecast centroid minus observed centroid (km; + = forecast east / north of observed).
+
+== first guess
+   Day 1: objects 451, matched 245 (54%); median dx +6 km, dy -2 km; NE 31% NW 16% SE 22% SW 31%; median area ratio 0.76
+   Day 2: objects 386, matched 218 (56%); median dx +9 km, dy -6 km; NE 29% NW 18% SE 24% SW 28%; median area ratio 0.70
+   Day 3: objects 373, matched 194 (52%); median dx +23 km, dy +3 km; NE 26% NW 25% SE 27% SW 23%; median area ratio 0.67
+      MDWST   n= 106: median dx +12 dy +37 km; area ratio 0.87
+      NE      n=  51: median dx -34 dy +8 km; area ratio 0.73
+      PLAINS  n= 199: median dx +40 dy +12 km; area ratio 0.69
+      SE      n= 111: median dx -18 dy -35 km; area ratio 0.66
+      WEST    n= 190: median dx +17 dy -13 km; area ratio 0.70
+
+== WPC 08Z
+   Day 1: objects 443, matched 363 (82%); median dx +28 km, dy -3 km; NE 31% NW 18% SE 28% SW 23%; median area ratio 0.77
+   Day 2: objects 301, matched 252 (84%); median dx +47 km, dy -2 km; NE 31% NW 18% SE 29% SW 21%; median area ratio 0.73
+   Day 3: objects 213, matched 184 (86%); median dx +43 km, dy -7 km; NE 30% NW 18% SE 25% SW 26%; median area ratio 0.68
+      MDWST   n= 202: median dx +12 dy +3 km; area ratio 0.79
+      NE      n=  74: median dx +93 dy +10 km; area ratio 0.43
+      PLAINS  n= 187: median dx +28 dy +41 km; area ratio 0.76
+      SE      n= 147: median dx +27 dy -5 km; area ratio 0.91
+      WEST    n= 189: median dx +38 dy -65 km; area ratio 0.66

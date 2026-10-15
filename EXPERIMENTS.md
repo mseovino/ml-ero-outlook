@@ -563,3 +563,15 @@ only where the first guess is >= 15%. Out of sample (LOMO) reliability: Day 1 bi
 .10/.14/.24/.34/.47/.60; Days 2-3 top bins hot (.51 -> .39-.42, .67-.68 -> .56-.57). Live after the first guess
 (models/ENABLE_IMPACT); backfilled for 2026-10-11..14 in output/impact_shadow/. Oct 14 Day 1: OK/N TX core 40-55%,
 W TX 15-25%, NW CO < 5% (first guess 15-32%), N New England none.
+
+## Office-scale categories and displacement (2026-10-15; scripts/office_scale.py, scripts/displacement.py)
+
+Office scale (NWS CWA boundaries w_16ap26, UFVS LSR points, IEM flood watches; 384 days, 115 CWAs; category = highest
+in the CWA): Day 1 LSR / watch rate, ours (deployed first guess, out of sample, before the HIGH gate) vs WPC 08Z:
+MRGL 4%/6% vs 6%/7%; SLGT 10%/18% vs 17%/42%; MDT 21%/41% vs 39%/96% (Days 2-3 alike). By our CWA peak probability:
+.40-.55 -> 20%/40% (= WPC SLGT), .70+ -> 38%/57% (~ WPC MDT on LSRs). => at the office/impact scale our categories run
+about one level hot. Caveats: watch rates partly circular for WPC (watches coordinated with the ERO); LSR layer may be
+incomplete (absolute rates below the decks' statements). Displacement (SLGT+ objects >= 5 cells vs PP v2w >= 15%):
+WPC Day 1-3 median +28/+47/+43 km east (NE region +93 km), as WPC's own verification found; ours +6/+9/+23 km.
+Matched objects are similar in size (forecast/observed area ~0.7-0.77 for both), but only 52-56% of our SLGT+ objects
+match any verified object within 300 km vs 82-86% of WPC's -> our excess is extra areas where nothing verifies.
