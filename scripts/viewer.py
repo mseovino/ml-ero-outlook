@@ -558,6 +558,12 @@ def main(n=7):
     except Exception:
         traceback.print_exc()
         rel = "<p class='m'>live reliability table failed to build (see log)</p>"
+    try:  # two-truth scorecard (scripts/live_twotruth.py): coverage vs impacts, first guess / impact layer / WPC
+        from scripts.live_twotruth import table as twotruth
+        rel += twotruth(obs_for, wpc_for)
+    except Exception:
+        traceback.print_exc()
+        rel += "<p class='m'>two-truth scorecard failed to build (see log)</p>"
     names = [v for v, _, _ in sources("", 1)]
     names.insert(names.index("v1.2 (live)") + 1, AM_LABEL)
     names.insert(names.index(AM_LABEL) + 1, HY_LABEL)
