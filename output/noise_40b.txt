@@ -1,0 +1,3 @@
+Section 40b noise check (truth v2w): 354 valid days; weighted CSI current 0.3290, +D 0.3283, diff -0.0007
+14-day block bootstrap of the difference: 90% interval [-0.0053, +0.0032], P(+D worse) 63%, standard deviation 0.0026
+Standing-standard G5 (WEST Jun-Sep 15% event POD, v2w): current 0.293 (n=563), +D 0.286 (n=563) -> pass

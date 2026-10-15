@@ -1097,3 +1097,7 @@ writes day{N}_v20d.npz (dryness from scripts/build_dryness.dryness_for), scripts
 day{N}_modelb20d.npz with the same maps/gates; viewer row "First guess + dryness (shadow, section 40b)". End-to-end
 test on the 2026-10-15 run: v2.0 reproduced to 3e-8; Day 1 max .85 -> .82 (26 = 26 cells >= 40%). Enters the first
 guess only after >= 21 live days not worse on the two-truth scorecard (standing standard).
+**Section 40b noise check (2026-10-15 ~14:00 EDT, user OK; output/noise_40b.txt):** weighted event CSI difference
+(+D - current, v2w) 14-day block bootstrap 90% interval [-0.0053, +0.0032], SD 0.0026, P(+D worse) 63% -> the -0.0007
+that failed 40b's rule 1 is noise (~0.3 SD). Standing-standard G5: WEST Jun-Sep 15% POD .293 -> .286 (pass). Under the
+standing standard +D passes all guards; as a post-hoc variant it follows the shadow path (live from 2026-10-16).
