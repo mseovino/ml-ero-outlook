@@ -1047,3 +1047,8 @@ peak right 47.8% -> 48.2%; capped cells: impact rate .044, v2w coverage .169. Re
 NW CO 10/14 14 of 15 cells >= 15% capped (one non-regime cell at .32 stays); N New England 10/13 none capped (impact
 layer .07 > .05); OK and the S MO-WV corridor untouched. Section 40 note: the 38.7% "snow missing" were Day 4-5 rows
 of the shared table (not used); Days 1-3 complete -> the snow test stands.
+**Section 43 amendment (2026-10-15, before any section-43 result):** WPC's daybyday UFVS files ALL_LSRFLASH_* and
+ALL_USGS_* are byte-identical on all 840 days we hold and on WPC's server (checked 2025-07-01: same 69-byte file, md5
+734aa2da). Flash vs regular-flood LSRs cannot be distinguished from this feed, so variant W-flash is withdrawn; section
+43 runs W-eq only (WPC's configuration). The selection rule reduces to W-eq's own pass/fail. Also invalidates the
+"flash" column of output/office_scale.txt (any-LSR and watch columns unaffected).

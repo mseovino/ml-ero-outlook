@@ -575,3 +575,5 @@ incomplete (absolute rates below the decks' statements). Displacement (SLGT+ obj
 WPC Day 1-3 median +28/+47/+43 km east (NE region +93 km), as WPC's own verification found; ours +6/+9/+23 km.
 Matched objects are similar in size (forecast/observed area ~0.7-0.77 for both), but only 52-56% of our SLGT+ objects
 match any verified object within 300 km vs 82-86% of WPC's -> our excess is extra areas where nothing verifies.
+Correction (2026-10-15): the office-scale "flash" column is not meaningful — WPC's UFVS LSRFLASH and USGS layers are
+byte-identical (all 840 days, confirmed on WPC's server); flash vs flood LSRs would need IEM's LSR archive (typetext).
