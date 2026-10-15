@@ -984,3 +984,21 @@ current; (2) 40%-level event POD Days 1-3 >= 0.98 x current; (3) fair BSS not wo
 (4) no region's Day-1 peak-right on systems observed SLGT+ drops by more than max(5 points, 2 systems). Reported:
 official-truth scores, the two-truth (impact) view, NE low-rate cool-season and West Oct-May reliability, case replays
 (2026-10-13 N New England, 2026-10-14 NW CO / OK).
+
+## 41. Low-impact marginal cap — written 2026-10-15 (time in the commit), before building
+Motivation (user, 2026-10-15): on minor-impact low-rate days (2026-10-13 N New England: some ST4 > FFG, no alerts or
+reports; 2026-10-14 NW CO: one flood LSR, an advisory, a debris flow) the first guess should print a MRGL (< 15%),
+not SLGT; SLGT+ needs evidence of more than isolated impacts. **Rule:** a first-guess cell >= 15% (Days 1-3) is set to
+0.14 if it is in the low-rate regime AND the impact layer (culture-neutral P(FFW or report), scripts/impact_layer.py;
+leave-one-month-out in the backtest) is below tau_d. Regime as section 35 (Day 1: Stage A < 0.10, HRRR peak 1-h <
+0.5 x FFG1, peak 3-h < 0.35 x FFG3; Days 2-3: AIGEFS and AIFS peak 6-h < 0.5 x FFG6 and CAPE < 500 J/kg), except that
+when AIGEFS is missing the Days 2-3 test uses the AIFS ratio alone (outage robustness). Model B HIGH candidates are
+exempt. **tau_d** = the largest value on 0.01..0.50 (step 0.01) for which the fit-period (Jul 2025 - Jun 2026) cells
+that would be capped have an impact rate (FFW or reports) below 0.05 ("isolated at most"); applied unchanged to
+held-back. Base = the first guess deployed when the test runs (section 40's outcome included if adopted).
+**Adopt if all hold:** (1) Days 1-3 first-guess cells >= 15% in the low-rate regime drop by >= 30%; (2) fair BSS Days
+1-3 on the impact truth not worse by > 0.001 with P(worse) >= 80%; (3) weighted event CSI Days 1-3 on v2w >= 0.98 x
+current and 40%-level event POD >= 0.99 x current; (4) no region's Day-1 peak-right on systems observed SLGT+ drops by
+more than max(5 points, 2 systems). Reported: official-truth scores, held-back alone, capped cells' coverage and impact
+rates, case replays (2026-10-13 N New England, 2026-10-14 NW CO incl. the Parachute cell, the S MO-WV corridor and OK,
+which must be unchanged), the two-truth view.
