@@ -1052,3 +1052,15 @@ ALL_USGS_* are byte-identical on all 840 days we hold and on WPC's server (check
 734aa2da). Flash vs regular-flood LSRs cannot be distinguished from this feed, so variant W-flash is withdrawn; section
 43 runs W-eq only (WPC's configuration). The selection rule reduces to W-eq's own pass/fail. Also invalidates the
 "flash" column of output/office_scale.txt (any-LSR and watch columns unaffected).
+
+## 40b. Dryness on the live (official-label) v2.0 stack — written 2026-10-15 (time in the commit), AFTER seeing section 40
+Follow-up variant to remove section 40's confound (input vs truth refit), user OK 2026-10-15. Because it was designed
+after seeing section 40's results, passing it does not adopt it directly: it runs as a shadow in the viewer and enters
+the first guess only after >= 21 live days in which its two-truth scorecard (coverage and impacts) is not worse than
+the first guess's. **Candidate:** the v2.0 stack refitted exactly as the cached live v2.0 (official masked UFVS labels,
+lr_fit(1.0), capped map, same folds/seeds) with the section-40 dryness columns (d30, d60, d_missing) added; a refit
+without them must reproduce the cached v2.0 (max abs difference < 1e-6), else the test stops. First guess = candidate
++ R-east + 36c West map (as deployed: R-east on official labels, 36c on v2w) + HIGH gate + small-area rule, vs the
+deployed first guess. **Pass if all hold:** (1) weighted event CSI Days 1-3 on v2w >= current; (2) 40%-level event POD
+>= 0.98 x current; (3) fair BSS Days 1-3 (v2w) not worse by > 0.001 with P(worse) >= 80%; (4) no region's Day-1
+peak-right on systems observed SLGT+ drops by more than max(5 points, 2 systems). Reported: official and impact truths.
