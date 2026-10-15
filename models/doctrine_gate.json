@@ -1,0 +1,9 @@
+{
+ "section": "42",
+ "candidate": "G-conv",
+ "cape_max_jkg": 50,
+ "day1_hrrr_pk1_mm": 12.7,
+ "day23_ai_pk6_mm": 25.4,
+ "exempt": "WEST west of 117W; Model B HIGH candidates",
+ "live": true
+}

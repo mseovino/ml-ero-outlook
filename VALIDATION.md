@@ -1064,3 +1064,12 @@ without them must reproduce the cached v2.0 (max abs difference < 1e-6), else th
 deployed first guess. **Pass if all hold:** (1) weighted event CSI Days 1-3 on v2w >= current; (2) 40%-level event POD
 >= 0.98 x current; (3) fair BSS Days 1-3 (v2w) not worse by > 0.001 with P(worse) >= 80%; (4) no region's Day-1
 peak-right on systems observed SLGT+ drops by more than max(5 points, 2 systems). Reported: official and impact truths.
+**Section 42 outcome (report 2026-10-15 13:13 EDT): G-conv PASSES and is adopted; G-conv+G-moist fails (1, 3, 5)**
+(output/doctrine_gate.txt). G-conv gates 2.3% of >= 15% rows (impact rate .035, v2w coverage .183). Impact-truth fair
+BSS .0796 -> .0810 (P(worse) 0%); v2w CSI .3290 -> .3302; official .3329 -> .3334; 40% POD .447 = .447; WEST Jun-Sep
+POD .293 = .293; Day-1 system overshoot 23.0% -> 22.7%, peak right 47.8% -> 48.1%; official fair BSS .1164 -> .1157
+(P(worse) 95%, coverage cost as expected). G-moist (PWAT caps) hurts the monsoon West (.293 -> .274) and impacts.
+**Deployed 2026-10-15 (first live run 2026-10-16 03:15):** scripts/live_modelb.doctrine, models/doctrine_gate.json
+(live: true), after the low-rate maps, before the HIGH gate. Replays Day 1: 2026-10-14 NW CO cells >= 15% 15 -> 1
+(one cell with CAPE or rate above the thresholds stays .32); 2026-10-13 N New England unchanged (CAPE ~180, non-zero);
+OK, the MO-WV corridor and W TX unchanged.

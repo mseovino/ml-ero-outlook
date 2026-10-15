@@ -158,6 +158,42 @@ def lowrate(init, day, pa):
     return out.astype(np.float32), f"{cfg['candidate']}: {int(m.sum())} regime cells, max {float(pa.max()):.2f}->{float(out.max()):.2f}"
 
 
+DOCTRINE = C.MODELS / "doctrine_gate.json"
+
+
+def doctrine(init, day, pa, sev, tau, elig):
+    """Section 42 G-conv (adopted 2026-10-15): cells >= 15% -> 0.14 where GEFS day-max CAPE < 50 J/kg and rates are
+    below the doctrine (Day 1 HRRR peak 1-h < 12.7 mm; Days 2-3 max(AIFS, AIGEFS peak 6-h) < 25.4 mm). Exempt: WEST
+    west of 117W, Model B HIGH candidates (severity >= tau and >= 40%). Missing inputs -> unchanged."""
+    if not DOCTRINE.exists() or not json.loads(DOCTRINE.read_text()).get("live"):
+        return pa, "off"
+    from scripts.fit_v12r import group_of
+    from scripts.ne_fix import OUT_DIR as INGR, build_one
+    ii = int(f"{init:%Y%m%d}")
+    vp = C.PROCESSED / "v20_inputs_live_2run" / f"{ii}.npz"
+    if not vp.exists():
+        return pa, "no live v2.0 inputs"
+    if not (INGR / f"{ii}.npz").exists():
+        build_one(ii)
+    if not (INGR / f"{ii}.npz").exists():
+        return pa, "no ingredient file"
+    v, ing = np.load(vp), np.load(INGR / f"{ii}.npz")
+    g = lambda k: v[f"{day}_{k}"].astype(float) if f"{day}_{k}" in v.files else np.full(pa.shape, np.nan)
+    cape = ing[f"{day}_cape_max"].astype(float)
+    with np.errstate(invalid="ignore"):
+        if day == 1:
+            rate = g("hrrr_pk1")
+            low = rate < 12.7
+        else:
+            rate = np.fmax(g("r_aifs_pk6") * g("ffg6"), g("r_ag_pk6") * g("ffg6"))
+            low = rate < 25.4
+        pac = (group_of(grid.LAT2D, grid.LON2D) == "WEST") & (grid.LON2D < -117)
+        ex = (elig & (tau is not None)) & (np.nan_to_num(sev) >= (tau if tau is not None else 9)) & (pa >= 0.40)
+        m = (pa >= 0.15) & np.isfinite(cape) & (cape < 50) & np.isfinite(rate) & low & ~pac & ~ex
+    out = np.where(m, 0.14, pa).astype(np.float32)
+    return out, f"G-conv: {int(m.sum())} cells capped to 0.14"
+
+
 def run(init, out, v12_dir=None, base="v12", v20_dir=None):
     out = Path(out)
     cfg = json.loads(CONFIG.read_text())
@@ -188,6 +224,9 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             sev[:] = 0
             sev[iy, ix] = s
         elig = day in cfg["high_days"] and str(day) in m["days"]
+        dg_info = None
+        if base == "v20" and day <= 3:
+            pa, dg_info = doctrine(init, day, pa, sev, tau, elig)
         prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
         n_small = int(((prob >= 0.05) & L).sum())
         prob = small_rule(prob)  # VALIDATION.md section 33b (adopted 2026-10-13)
@@ -206,7 +245,7 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
                                   "cells_sev_ge_tau": int((L & (np.nan_to_num(sev) >= (tau if tau is not None and elig else 9))).sum()),
                                   "base_high_cells": int((L & (pa >= 0.70)).sum()), "modelb_high_cells": int(high.sum()),
                                   "gated_down": n_gated, "upgraded": n_up, "small_areas_removed_cells": n_small,
-                                  "lowrate_map": lr_info}
+                                  "lowrate_map": lr_info, "doctrine_gate": dg_info}
     meta["base"] = blabel
     (out / f"meta_modelb{sfx}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"Model B ({blabel}) written to " + str(out) + ": " + "; ".join(
