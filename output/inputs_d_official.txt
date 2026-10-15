@@ -1,0 +1,16 @@
+Section 40b: dryness on the official-label v2.0 stack (VALIDATION.md section 40b).
+reproduction check: refit without dryness vs cached live v2.0, max |diff| 0.00e+00
+fair BSS v2w     : current 0.1094 -> +D 0.1107 (P(worse) 0%)
+fair BSS official: current 0.1164 -> +D 0.1178 (P(worse) 0%)
+fair BSS impact  : current 0.0796 -> +D 0.0823 (P(worse) 0%)
+v2w     : weighted CSI current 0.3290 -> +D 0.3283; 40% POD 0.447 -> 0.487
+official: weighted CSI current 0.3329 -> +D 0.3338; 40% POD 0.452 -> 0.497
+Systems (Day 1, 1050, v2w): overshoot 23.0% -> 24.1%; peak right 47.8% -> 47.4%
+   MDWST   n=101: peak right 64% -> 64%
+   NE      n= 34: peak right 53% -> 53%
+   PLAINS  n= 99: peak right 61% -> 59%
+   SE      n=110: peak right 54% -> 52%
+   WEST    n=150: peak right 56% -> 57%
+(1) CSI False; (2) 40% POD True; (3) fair BSS True; (4) peak-right True -> FAIL
+
+VERDICT: not adopted; nothing changes (section 40b)

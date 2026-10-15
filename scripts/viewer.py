@@ -29,10 +29,6 @@ FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full",
 FG = "Old first guess (v1.2 base)"
 FG20 = "First guess (v2.0 base + Model B HIGH gate)"  # THE first guess since 2026-10-13 (VALIDATION.md section 33)
 SEV = "Why / why not HIGH: Model B severity (Days 1-3)"
-IMPV = "First guess, impact-calibrated categories (view only)"
-# office-scale calibration (scripts/office_scale.py, 2026-10-15): our CWA LSR rate in 5-40% ~7% (WPC MRGL 6-8%),
-# 40-70% ~21% (WPC SLGT 17-21%), 70%+ 38% (WPC MDT 34-42%); HIGH only where Model B granted it
-IMPV_CUTS = [0.05, 0.40, 0.70]
 IMPACT = "Impact layer (display only): chance of an FFW or flash flood report, culture-neutral"  # scripts/impact_layer.py
 OTHERS = [FG, "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)", "v1.2 (live)", "v1.0 (Days 4-5: d15 model)", "v1.1",
           "v1.2 12Z (informal)", "v1.4c (experimental)"]
@@ -282,21 +278,6 @@ def render(s, L, finals):
                             max=info.get("max_severity"), tau=tau if info.get("high_eligible") else None,
                             n=info.get("cells_sev_ge_tau")))
             rows.setdefault(label, {})[day] = cell
-            if label == FG20:
-                with np.load(src) as zz:
-                    fgcat = zz["cat"] if "cat" in zz.files else None
-                vcat = np.searchsorted(IMPV_CUTS, np.where(L, prob, 0), side="right").astype(np.float32)
-                if fgcat is not None:
-                    vcat = np.where(fgcat == 4, 4, vcat)
-                vpng = OUT / s / f"impact_view_day{day}{otag}.png"
-                if not vpng.exists() or vpng.stat().st_mtime < src.stat().st_mtime:
-                    plot.ero_map(np.where(L, vcat, 0), f"Impact-calibrated categories (view only) {when}", vpng, internal=True,
-                                 obs_boxes=boxes, obs_label="observed", panel_label="First guess, impact-calibrated view",
-                                 categorical=True)
-                top = int(np.where(L, vcat, 0).max())
-                rows.setdefault(IMPV, {})[day] = dict(png=f"{s}/{vpng.name}", max=cell["max"],
-                    note=f"view only, highest {['none', 'MRGL', 'SLGT', 'MDT', 'HIGH'][top]}: MRGL 5-40%, SLGT 40-70%, MDT 70%+ "
-                         "(office-scale LSR rates match WPC's categories); HIGH only by Model B")
             if label == "v1.2 (live)" and AUX.exists():
                 for hybrid, lab, stem in ((False, AM_LABEL, "v12_area_matched"), (True, HY_LABEL, "v12_hybrid")):
                     png = OUT / s / f"{stem}_day{day}{otag}.png"
@@ -360,8 +341,7 @@ img{width:100%;max-width:360px;cursor:zoom-in;border:1px solid #e1e4e8;border-ra
 <main>
 <details><summary>About / verification notes</summary><div class="m" style="max-width:none;margin:6px 0">
 Internal levels 5/15/25/40/55/70%. <b>First guess</b> = v2.0 (FFG/HRRR-aware; Days 4-5 from v1.2) + low-rate regional maps
-+ doctrine gate + Model B deciding HIGH (Days 1 and 3; Days 2, 4, 5 capped at MDT). The impact-calibrated view and the
-impact layer are display only. Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
++ doctrine gate + Model B deciding HIGH (Days 1 and 3; Days 2, 4, 5 capped at MDT). The impact layer is display only. Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
 UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div></details>
 <div id="grid"></div>
@@ -622,7 +602,6 @@ def main(n=7):
     names.insert(names.index("v1.2 (live)") + 1, AM_LABEL)
     names.insert(names.index(AM_LABEL) + 1, HY_LABEL)
     names.insert(names.index(FG20) + 1, SEV)
-    names.insert(names.index(SEV) + 1, IMPV)
     vers = json.dumps(names)
     (OUT / "index.html").write_text(PAGE.replace("RELTABLE", rel).replace("PROGDATA", json.dumps(prog)).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("OTHERS", json.dumps(OTHERS + [AM_LABEL, HY_LABEL])).replace("BUILT", stamp),
                                     encoding="utf-8")

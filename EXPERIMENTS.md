@@ -577,3 +577,10 @@ Matched objects are similar in size (forecast/observed area ~0.7-0.77 for both),
 match any verified object within 300 km vs 82-86% of WPC's -> our excess is extra areas where nothing verifies.
 Correction (2026-10-15): the office-scale "flash" column is not meaningful — WPC's UFVS LSRFLASH and USGS layers are
 byte-identical (all 840 days, confirmed on WPC's server); flash vs flood LSRs would need IEM's LSR archive (typetext).
+
+## Impact-calibrated category view — withdrawn (2026-10-15)
+View-only mapping MRGL 5-40 / SLGT 40-70 / MDT 70+ (from office-scale LSR rates) drew a Day-1 MDT on 20 of 373 days
+(WPC 61, first guess 126) and caught 6% of verified-MDT days (WPC 28%, first guess 30%); it would have shown the OK
+2026-10-14 and W TX 2026-10-15 MDTs as SLGT. The office-scale rates mix area size with intensity (bigger areas touch
+more CWAs), so raising the MDT line answers a size problem with strictness. Removed from the viewer at the user's
+judgment; the size problem (too many / too large areas) stays the target.

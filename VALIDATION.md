@@ -1086,3 +1086,8 @@ LSR rate - WPC 08Z's CWA LSR rate for the same category| (scripts/office_scale.p
 peak-right on systems observed SLGT+ drops by more than max(5 points, 2 systems); (G5 monsoon) WEST Jun-Sep
 15%-level event POD Days 1-3 (v2w) >= 0.95 x current. Post-hoc variants additionally need >= 21 live days not worse on
 the two-truth scorecard before entering the first guess.
+**Section 40b outcome (report 2026-10-15 ~13:30 EDT): not adopted (fails 1 by .0007)** (output/inputs_d_official.txt).
+Reproduction exact (max |diff| 0). +D vs deployed: fair BSS v2w .1094 -> .1107, official .1164 -> .1178, impact .0796 ->
+.0823 (all P(worse) 0%); 40% event POD v2w .447 -> .487, official .452 -> .497; weighted CSI v2w .3290 -> .3283 (rule 1
+needs >= current), official .3329 -> .3338; Day-1 system overshoot 23.0% -> 24.1%, peak right 47.8% -> 47.4%
+(PLAINS 61 -> 59, SE 54 -> 52). Verdict stands under its own rules (not re-judged under the newer standard).
