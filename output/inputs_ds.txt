@@ -1,0 +1,26 @@
+Section 40: dryness (D) and snow-fraction (S) inputs (VALIDATION.md section 40).
+rows 6653173; dryness missing 0.0%, snow missing 38.7%; d60 p10/50/90 [-0.72 -0.06  0.49]
+
+Stage 1 (fair BSS Days 1-3 on v2w, LOMO all months): base 0.1072 | by day D1 0.1400, D2 0.1002, D3 0.0804
+   +D   : 0.1084 (+0.0013, P(worse) 0%) | D1 0.1423, D2 0.1024, D3 0.0796
+   +S   : 0.1072 (+0.0000, P(worse) 41%) | D1 0.1402, D2 0.1007, D3 0.0799
+   +D+S : 0.1082 (+0.0010, P(worse) 0%) | D1 0.1423, D2 0.1023, D3 0.0791
+   NE/SE/MDWST Oct-May, base >= 10%: n 36574, obs 0.175; mean fc base 0.199, +D 0.194, +S 0.199, +D+S 0.194
+   WEST Oct-May, base >= 10%: n 13206, obs 0.236; mean fc base 0.239, +D 0.247, +S 0.240, +D+S 0.248
+Stage 1 passes: ['+D', '+S', '+D+S']; to stage 2: +D
+stage 2 fair BSS on v2w: current 0.1094 -> candidate 0.1089 (P(worse) 77%)
+stage 2 fair BSS on v2w: current 0.1094 -> refit-base 0.1076 (P(worse) 100%)
+stage 2 fair BSS on official: current 0.1164 -> candidate 0.1142 (P(worse) 99%)
+stage 2 fair BSS on official: current 0.1164 -> refit-base 0.1125 (P(worse) 100%)
+v2w     : weighted CSI current 0.3290, candidate 0.3238, refit-base 0.3222; 40% POD current 0.447, candidate 0.436, refit-base 0.416
+official: weighted CSI current 0.3329, candidate 0.3261, refit-base 0.3228; 40% POD current 0.452, candidate 0.438, refit-base 0.414
+impact truth (FFW or reports) fair BSS: current 0.0796; candidate 0.0842, refit-base 0.0818
+Systems (Day 1, 1050, v2w): overshoot / peak right: current 23.0% / 47.8%, candidate 22.6% / 47.1%, refit-base 22.2% / 47.6%
+   MDWST   n=101: peak right current 64% -> candidate 64%
+   NE      n= 34: peak right current 53% -> candidate 50%
+   PLAINS  n= 99: peak right current 61% -> candidate 60%
+   SE      n=110: peak right current 54% -> candidate 52%
+   WEST    n=150: peak right current 56% -> candidate 57%
++D: (1) CSI False; (2) 40% POD False; (3) fair BSS True; (4) peak-right True -> FAIL
+
+VERDICT: not adopted; nothing changes (section 40)

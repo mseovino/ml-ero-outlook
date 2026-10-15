@@ -1034,3 +1034,9 @@ by > 0.001 with P(worse) >= 80%; (3) weighted event CSI Days 1-3 on official mas
 cost allowed, user philosophy); (4) 40%-level event POD (official) >= 0.95 x current; (5) no region's Day-1 peak-right
 on systems observed SLGT+ (v2w) drops by more than max(5 points, 2 systems). If both pass: higher impact-truth fair
 BSS; tie (< 0.0005) -> W-eq. Reported: scores on all truths, MDT/SLGT sizes vs WPC, the two-truth view, case replays.
+**Section 40 outcome (report 2026-10-15 09:49 EDT): not adopted** (output/inputs_ds.txt). Stage 1 (v2w refits, fair BSS
+Days 1-3): base .1072, +D .1084 (+.0013, P(worse) 0%), +S .1072, +D+S .1082 -> +D to stage 2. Stage 2 vs the deployed
+first guess (live v2.0 on official labels): v2w CSI .3290 -> .3238 (fail), 40% POD .447 -> .436 (fail); impact-truth
+fair BSS .0796 -> .0842; the refit-base (v2w refit, no new input) alone: CSI .3222, POD .416, impact .0818 -> the loss
+is the v2w refit (as section 36); +D recovers part of it. Design flaw noted: input and truth refit were confounded.
+Snow fraction missing on 38.7% of rows (to check). Follow-up proposed: 40b = +D on the official-label stack (as live).
