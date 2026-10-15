@@ -57,7 +57,8 @@ def build_daily(end=None):
     have = {}
     if DAILY.exists():
         z = np.load(DAILY)
-        have = {int(v): z["q"][i] for i, v in enumerate(z["dates"])}
+        q_all, dates_all = z["q"], z["dates"]  # read once (indexing z["q"] re-reads the whole array every time)
+        have = {int(v): q_all[i] for i, v in enumerate(dates_all)}
     todo = [d for d in dates if int(f"{d:%Y%m%d}") not in have]
     with ProcessPoolExecutor(8) as ex:
         for d, q in zip(todo, ex.map(_cell_mean, todo, chunksize=32)):
@@ -73,12 +74,12 @@ class Dryness:
 
     def __init__(self):
         z = np.load(DAILY)
+        qz = z["q"]  # read once
         d = [dt.datetime.strptime(str(v), "%Y%m%d").date() for v in z["dates"]]
         self.d0 = d[0]
         n = (d[-1] - d[0]).days + 1
-        q = np.full((n, z["q"].shape[1]), np.nan, np.float32)
-        for i, day in enumerate(d):
-            q[(day - self.d0).days] = z["q"][i]
+        q = np.full((n, qz.shape[1]), np.nan, np.float32)
+        q[[(day - self.d0).days for day in d]] = qz
         self.q = q
         self.sum, self.cnt = {}, {}
         ok = np.isfinite(q)
@@ -98,12 +99,18 @@ class Dryness:
         self.normal = {}
         clim = (yrs >= CLIM_YEARS[0]) & (yrs <= CLIM_YEARS[1])
         for w in WINDOWS:
+            # mean by day of year over the climate years, then a +-15-day circular running mean of the daily sums and
+            # counts (equivalent to pooling all windows ending within +-15 days of that day of year)
+            s = np.zeros((366, q.shape[1])); c = np.zeros((366, q.shape[1]))
+            v = self.sum[w][clim]
+            ok = np.isfinite(v)
+            np.add.at(s, doy[clim] - 1, np.where(ok, v, 0))
+            np.add.at(c, doy[clim] - 1, ok)
+            S = sum(np.roll(s, k, axis=0) for k in range(-15, 16))
+            N = sum(np.roll(c, k, axis=0) for k in range(-15, 16))
             nm = np.full((367, q.shape[1]), np.nan, np.float32)
-            for t in range(1, 367):
-                dd = np.abs(doy - t)
-                near = clim & (np.minimum(dd, 366 - dd) <= 15)
-                with np.errstate(invalid="ignore"):
-                    nm[t] = np.nanmean(self.sum[w][near], axis=0)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                nm[1:] = np.where(N > 0, S / N, np.nan)
             self.normal[w] = nm
 
     def grids(self, init):
