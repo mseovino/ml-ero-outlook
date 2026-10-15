@@ -1,0 +1,11 @@
+{
+ "tau": {
+  "1": 0.05,
+  "2": 0.03,
+  "3": 0.03
+ },
+ "cap": 0.14,
+ "impact_max": 0.05,
+ "adopted": false,
+ "live": false
+}

@@ -1040,3 +1040,10 @@ first guess (live v2.0 on official labels): v2w CSI .3290 -> .3238 (fail), 40% P
 fair BSS .0796 -> .0842; the refit-base (v2w refit, no new input) alone: CSI .3222, POD .416, impact .0818 -> the loss
 is the v2w refit (as section 36); +D recovers part of it. Design flaw noted: input and truth refit were confounded.
 Snow fraction missing on 38.7% of rows (to check). Follow-up proposed: 40b = +D on the official-label stack (as live).
+**Section 41 outcome (report 2026-10-15 10:29 EDT): not adopted (fails 1)** (output/lowimpact_cap.txt). tau Day 1/2/3 =
+.05/.03/.03; regime cells >= 15% 39,681 -> 37,596 (-5%, rule needs -30%). Otherwise neutral-to-positive: impact-truth
+fair BSS .0796 -> .0801 (P(worse) 0%), v2w CSI .3290 -> .3293, POD unchanged, Day-1 system overshoot 23.0% -> 22.6%,
+peak right 47.8% -> 48.2%; capped cells: impact rate .044, v2w coverage .169. Replays (Day 1, deployed corrections):
+NW CO 10/14 14 of 15 cells >= 15% capped (one non-regime cell at .32 stays); N New England 10/13 none capped (impact
+layer .07 > .05); OK and the S MO-WV corridor untouched. Section 40 note: the 38.7% "snow missing" were Day 4-5 rows
+of the shared table (not used); Days 1-3 complete -> the snow test stands.
