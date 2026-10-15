@@ -1002,3 +1002,35 @@ current and 40%-level event POD >= 0.99 x current; (4) no region's Day-1 peak-ri
 more than max(5 points, 2 systems). Reported: official-truth scores, held-back alone, capped cells' coverage and impact
 rates, case replays (2026-10-13 N New England, 2026-10-14 NW CO incl. the Parachute cell, the S MO-WV corridor and OK,
 which must be unchanged), the two-truth view.
+
+## 42. Doctrine prerequisite gate — written 2026-10-15 (time in the commit), before building
+Source: WPC ERO training material shared by the user (output/notes/wpc_ero_training_deck.md): a risk area needs some
+flash-flood risk — non-zero CAPE, rates near/above 0.5 in/h, PWAT rarely < 0.75 in and almost never < 0.50 in.
+Thresholds are taken from the doctrine, not fitted. Base = the first guess deployed when the test runs.
+**G-conv:** a cell >= 15% (Days 1-3) is set to 0.14 if GEFS day-max CAPE < 50 J/kg ("trivial"; GEFS ensemble-mean
+CAPE runs low) AND the rate signal is below the doctrine: Day 1 HRRR peak 1-h < 12.7 mm; Days 2-3 the larger of AIFS and
+AIGEFS peak 6-h < 25.4 mm (AIGEFS from r_ag_pk6 x FFG6 when present). **G-moist:** GEFS day-mean PWAT < 12.7 mm -> cell
+capped at 0.049 (no area); 12.7-19.05 mm -> capped at 0.14. **Exceptions:** WEST cells west of 117W (Pacific
+atmospheric rivers) are exempt from G-conv; Model B HIGH candidates exempt. Rain-on-snow / frozen ground cannot be
+identified with current inputs (no snow-cover field): not implemented; East Dec-Apr cells reported separately.
+**Candidates:** G-conv; G-conv + G-moist. **Adopt if all hold:** (1) fair BSS Days 1-3 on the impact truth (FFW or
+reports) not worse by > 0.001 with P(worse) >= 80%; (2) weighted event CSI Days 1-3 on v2w >= 0.98 x current;
+(3) 40%-level event POD (v2w) >= 0.99 x current; (4) no region's Day-1 peak-right on systems observed SLGT+ drops by
+more than max(5 points, 2 systems); (5) WEST Jun-Sep (monsoon) 15%-level event POD Days 1-3 (v2w) >= 0.95 x current.
+If both pass: higher impact-truth fair BSS; tie (< 0.0005) -> G-conv. Reported: capped cells by region/season,
+official-truth scores, case replays.
+
+## 43. WPC-weighted truth (practically-perfect weights) and the v2.0 refit — written 2026-10-15 (time in the commit), before building
+Source: WPC decks (2023-2024): PP weights reports/USGS 1, Stage IV > FFG 0.35-0.6, Stage IV > 5-yr ARI 0.35-0.6.
+**Truth W (cell value in {0, 0.5, 1}):** 1 if a report layer hits the cell (UFVS 40-km rasterization), else 0.5 if
+Stage IV > FFG or > ARI hits (frozen-masked, as the masked truth), else 0; the v2w decision is kept (WEST Oct-May
+ARI-only hits -> 0). **Variants:** W-eq: LSR flash, LSR regular-flood and USGS all weight 1 (WPC's configuration);
+W-flash: regular-flood LSRs weight 0.5 (flood vs flash caveat, 2023 deck). **Refit:** the v2.0 stack (logistic, capped
+map) with soft labels (fractional rows split into a y=1 row of weight w and a y=0 row of weight 1-w), same design,
+folds and seeds; first guess = refit + R-east + 36c West map (both refitted LOMO on the refit's predictions, labels W)
++ HIGH gate + small-area rule; current = the deployed first guess. **Adopt a variant if all hold:** (1) fair BSS Days
+1-3 on its own truth W >= current (point) and not worse with P(worse) >= 80%; (2) fair BSS on the impact truth not worse
+by > 0.001 with P(worse) >= 80%; (3) weighted event CSI Days 1-3 on official masked UFVS >= 0.97 x current (coverage
+cost allowed, user philosophy); (4) 40%-level event POD (official) >= 0.95 x current; (5) no region's Day-1 peak-right
+on systems observed SLGT+ (v2w) drops by more than max(5 points, 2 systems). If both pass: higher impact-truth fair
+BSS; tie (< 0.0005) -> W-eq. Reported: scores on all truths, MDT/SLGT sizes vs WPC, the two-truth view, case replays.
