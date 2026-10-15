@@ -31,7 +31,9 @@ def _copy_url(layer, valid, k):
 
 def _from_copies(layer, valid):
     """WPC sometimes posts a day's layers only under later-lead names (vday2-5). Those copies are normally
-    byte-identical (scripts/check_vday_copies.py); look-only rule: use them only if every available copy agrees."""
+    byte-identical (scripts/check_vday_copies.py). Look-only rule (user OK 2026-10-15): if every available copy agrees,
+    use it; if they differ (e.g. 2026-10-13: vday4/vday5 differ by one 0.5-deg cell), use the lowest-lead copy and say
+    so. Returns (response or None, available leads, note)."""
     import hashlib
     got = {}
     for k in (2, 3, 4, 5):
@@ -40,9 +42,12 @@ def _from_copies(layer, valid):
             got[k] = r
         elif r.status_code != 404:
             r.raise_for_status()
-    if not got or len({hashlib.sha256(r.content).hexdigest() for r in got.values()}) != 1:
-        return None, sorted(got)
-    return got[min(got)], sorted(got)
+    if not got:
+        return None, [], ""
+    leads = ",".join(f"vday{k}" for k in sorted(got))
+    if len({hashlib.sha256(r.content).hexdigest() for r in got.values()}) == 1:
+        return got[min(got)], sorted(got), leads
+    return got[min(got)], sorted(got), f"{leads}; copies differ, using vday{min(got)}"
 
 
 def _ufvs(valid):
@@ -58,10 +63,10 @@ def _ufvs(valid):
         if not fresh:
             r = requests.get(ufvs._url(layer, valid), timeout=60)
             if r.status_code == 404:
-                rc, ks = _from_copies(layer, valid)
+                rc, ks, note = _from_copies(layer, valid)
                 if rc is not None:
                     r = rc
-                    f.with_suffix(".from_copies").write_text(",".join(f"vday{k}" for k in ks))
+                    f.with_suffix(".from_copies").write_text(note)
             elif r.status_code == 200:
                 f.with_suffix(".from_copies").unlink(missing_ok=True)
             if r.status_code == 200:
@@ -117,7 +122,8 @@ def truth(valid):
         src = "UFVS final" if final else f"UFVS provisional (posted {posted:%b %d %H:%MZ})" if posted else "UFVS provisional"
         cp = sorted({c for c in (PRELIM_UFVS.glob(f"*_{valid:%Y%m%d}.from_copies"))})
         if cp:
-            src += f" [from WPC's {cp[0].read_text()} copies]"
+            notes = sorted({c.read_text() for c in cp}, key=lambda t: ("differ" not in t, t))
+            src += f" [from WPC's later-lead copies: {notes[0]}]"
         return dict(obs=obs, source=src, final=final)
     obs = _mrms(valid)
     if obs is None:
