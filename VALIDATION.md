@@ -965,3 +965,22 @@ r_ag_pk6 missing (0), as in a live outage. Days 1-2 as written. (A first run sto
 Brier TRUE .026387 / MISSING .026400 / FALLBACK .026422; fair BSS .1186 / .1181 / .1167; cells >= 40% per day 44.1 /
 54.2 / 45.9; P(FALLBACK worse than MISSING) 64%. The missing-indicator design already handles outages (Brier +0.05%);
 yesterday's AIGEFS is worse than none. On average an outage ENLARGES the MDT (+23%); the Oct 14 shrink was case-specific.
+
+## 40. Dryness and snow-fraction inputs for v2.0 — written 2026-10-15 (time in the commit), before building
+Motivation: BTV/OUN discussions (drought soils absorbing rain, 2026-10-13/14) and the cool-season West / snow cases
+(EXPERIMENTS 2026-10-14). **D (dryness):** per 0.5-deg cell, Stage IV 24-h totals (data/processed/stage4, IEM archive)
+averaged over the cell's HRAP pixels and summed over the 30 and 60 ERO days ending 12Z on (init - 1 day); inputs
+log((sum + 5 mm) / (normal + 5 mm)), normal = mean of the same day-of-year windows (+-15 days) over 2002-2024. Missing
+days are skipped and the sum rescaled; < 80% of days present -> input missing (0, with an indicator). **S (snow
+fraction):** per lead day, fraction of the cell's ETOPO1 area above (GEFS-control freezing level MSL - 300 m), freezing
+level from the precip-type add-on (v12_addons ptype_fzl_agl_km + psfc-based model elevation). **Candidates:** v2.0+D,
+v2.0+S, v2.0+D+S: the v2.0 logistic stack refitted with the extra columns, same folds/seeds (LOMO over all months
+Jul 2025 - Oct 2026), capped map, on truth v2w (current internal truth). **Stage 1 (screen):** fair categorical BSS
+Days 1-3 on v2w vs v2.0 (same folds); candidates with a point gain >= 0 and P(worse) < 50% go on; the one with the
+highest fair BSS goes to stage 2 (tie < 0.0005 -> fewer inputs). **Stage 2:** first guess = candidate + R-east + 36c
+West map (both refitted LOMO on the candidate's predictions, v2w labels) + HIGH gate + small-area rule vs the
+deployed first guess (same construction from v2.0). **Adopt if all hold (v2w):** (1) weighted event CSI Days 1-3 >=
+current; (2) 40%-level event POD Days 1-3 >= 0.98 x current; (3) fair BSS not worse by > 0.001 with P(worse) >= 80%;
+(4) no region's Day-1 peak-right on systems observed SLGT+ drops by more than max(5 points, 2 systems). Reported:
+official-truth scores, the two-truth (impact) view, NE low-rate cool-season and West Oct-May reliability, case replays
+(2026-10-13 N New England, 2026-10-14 NW CO / OK).
