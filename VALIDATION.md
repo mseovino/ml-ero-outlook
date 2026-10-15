@@ -1101,3 +1101,10 @@ guess only after >= 21 live days not worse on the two-truth scorecard (standing 
 (+D - current, v2w) 14-day block bootstrap 90% interval [-0.0053, +0.0032], SD 0.0026, P(+D worse) 63% -> the -0.0007
 that failed 40b's rule 1 is noise (~0.3 SD). Standing-standard G5: WEST Jun-Sep 15% POD .293 -> .286 (pass). Under the
 standing standard +D passes all guards; as a post-hoc variant it follows the shadow path (live from 2026-10-16).
+**Section 43 outcome (report 2026-10-15 14:02 EDT): W-eq not adopted (fails all five)** (output/truth_w.txt). W-eq label
+mean .0123 (v2w .0216): the soft truth halves the base rate, the refit predicts ~half the probability everywhere and the
+fixed category lines collapse: cells >= 15% / >= 40% per day-lead 236 / 21.6 -> 78 / 3.1; official 40% POD .452 -> .164,
+weighted CSI .3329 -> .2230; Day-1 overshoot 23.0% -> 8.1%, peak right 47.8% -> 42.4%; fair BSS lower even on its own
+truth (.1206 -> .1113: category resolution lost) and on impacts (.0796 -> .0755). Reading: WPC's PP weights are applied
+to a smoothed verification field judged against categories, not usable as a cell-level probability target on the same
+category lines; using them would require redefining the category thresholds.

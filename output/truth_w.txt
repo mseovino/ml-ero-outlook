@@ -1,0 +1,18 @@
+Section 43: WPC-weighted truth and the v2.0 refit (VALIDATION.md section 43).
+W-eq: label mean 0.0123 (v2w 0.0216, official 0.0226)
+W-eq fair BSS on W-eq    : current 0.1206 -> 0.1113 (P(worse) 100%)
+W-eq fair BSS on impact  : current 0.0796 -> 0.0755 (P(worse) 100%)
+W-eq fair BSS on official: current 0.1164 -> 0.1042 (P(worse) 100%)
+W-eq fair BSS on v2w     : current 0.1094 -> 0.0980 (P(worse) 100%)
+   cells >= 15% / >= 40% per day-lead: current 236.2 / 21.6 -> W-eq 78.3 / 3.1
+official: weighted CSI current 0.3329, W-eq 0.2230; 40% POD current 0.452, W-eq 0.164
+v2w     : weighted CSI current 0.3290, W-eq 0.2268; 40% POD current 0.447, W-eq 0.162
+Systems (Day 1, 1050, v2w): overshoot / peak right: current 23.0% / 47.8%, W-eq 8.1% / 42.4%
+   MDWST   n=101: peak right current 64% / W-eq 34%
+   NE      n= 34: peak right current 53% / W-eq 38%
+   PLAINS  n= 99: peak right current 61% / W-eq 31%
+   SE      n=110: peak right current 54% / W-eq 45%
+   WEST    n=150: peak right current 56% / W-eq 45%
+W-eq: (1) own-truth fair BSS False; (2) impact False; (3) official CSI False; (4) official 40% POD False; (5) peak-right False -> FAIL
+
+VERDICT: not adopted; nothing changes (section 43)
