@@ -336,23 +336,39 @@ def render(s, L, finals):
 
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><title>ML ERO viewer</title>
 <style>
-body{font:14px system-ui,sans-serif;margin:16px;background:#fff;color:#222}
+body{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#f6f7f9;color:#1f2328}
+#bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 16px;background:#fff;border-bottom:1px solid #d8dee4;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+#bar b{font-size:15px;margin-right:6px}#bar select,#bar button{font:inherit;padding:3px 8px;border:1px solid #d0d7de;border-radius:6px;background:#fff}
+#bar button{cursor:pointer;min-width:30px}#bar button:hover{background:#f3f4f6}#slider{width:180px}
+#bar .k{color:#6e7781;font-size:12px}main{padding:8px 16px 24px}
+details{background:#fff;border:1px solid #d8dee4;border-radius:8px;margin:10px 0;padding:6px 10px}
+details>summary{cursor:pointer;font-weight:600;padding:2px 0}
 table{border-collapse:collapse;width:100%;table-layout:fixed}
 table.rel td{font-size:13px;border-top:1px solid #eee}td,th{padding:4px;vertical-align:top;text-align:center}
 th.v{text-align:left;white-space:normal;width:130px;font-size:13px;overflow-wrap:anywhere}
-img{width:100%;max-width:340px;cursor:zoom-in;border:1px solid #ddd}
-#big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center}
-#big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#666;font-size:12px;margin:auto}
+#grid table{background:#fff;border:1px solid #d8dee4;border-radius:8px}
+img{width:100%;max-width:360px;cursor:zoom-in;border:1px solid #e1e4e8;border-radius:4px;background:#fff}
+#big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9}
+#big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#6e7781;font-size:12px;margin:auto}
 </style></head><body>
-<b>ML ERO viewer</b> &nbsp; <select id="mode"><option value="run">by run (init 00Z)</option><option value="valid">by valid day (Day 5 &rarr; Day 1)</option></select>
-<select id="sel"></select>
-&nbsp; <label><input type="checkbox" id="exp"> show other versions</label>
-<span class="m"> &nbsp; internal levels 5/15/25/40/55/70% &middot; <b>First guess</b> = v2.0 (FFG/HRRR-aware; Days 4-5 from v1.2) with Model B deciding HIGH
-(Days 1 and 3; Days 2, 4, 5 capped at MDT); chosen by the early-detection scorecard &middot; other versions behind the toggle &middot; built BUILT</span>
-<div class="m" style="max-width:none;margin:6px 0">Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
+<div id="bar"><b>ML ERO viewer</b>
+<select id="mode" title="M toggles"><option value="run">by run (init 00Z)</option><option value="valid">by valid day (Day 5 &rarr; Day 1)</option></select>
+<button id="prev" title="older (&larr;)">&#9664;</button><select id="sel"></select><button id="next" title="newer (&rarr;)">&#9654;</button>
+<input type="range" id="slider" min="0" max="0" value="0" title="date">
+<label><input type="checkbox" id="exp"> other versions</label>
+<span class="k">&larr; &rarr; step &middot; M switch view &middot; built BUILT</span></div>
+<main>
+<details><summary>About / verification notes</summary><div class="m" style="max-width:none;margin:6px 0">
+Internal levels 5/15/25/40/55/70%. <b>First guess</b> = v2.0 (FFG/HRRR-aware; Days 4-5 from v1.2) + low-rate regional maps
++ doctrine gate + Model B deciding HIGH (Days 1 and 3; Days 2, 4, 5 capped at MDT). The impact-calibrated view and the
+impact layer are display only. Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
-UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div>
-<div id="grid"></div><div id="sys"></div>RELTABLE<div id="big" onclick="this.style.display='none'"><img id="bigimg"></div>
+UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div></details>
+<div id="grid"></div>
+<details open id="sysbox"><summary>Weather systems</summary><div id="sys"></div></details>
+<details open><summary>Live scores</summary>RELTABLE</details>
+</main>
+<div id="big" onclick="this.style.display='none'"><img id="bigimg"></div>
 <script>
 const D = DATA;
 const V = VERS;
@@ -392,7 +408,7 @@ function show(s){
 function vd(t){ if (!t) return ''; const c = t == 'right' ? '#1a7f37' : (t.includes('high') || t == 'nothing verified' ? '#b42318' : '#1f4fbf');
   return ' <span style="color:'+c+';font-size:12px">'+t+'</span>'; }
 function showSys(s){
-  const S = D[s].sys || {}; let h = '<h3 style="margin:18px 0 4px">Weather systems</h3><div class="m" style="margin:0 0 6px;max-width:none">Each day split into systems (connected areas of the first guess, WPC 08Z or verification). Verdicts compare each peak category with the verified peak (practically perfect). Red = too high or nothing verified, blue = too low or missed.</div>';
+  const S = D[s].sys || {}; let h = '<div class="m" style="margin:0 0 6px;max-width:none">Each day split into systems (connected areas of the first guess, WPC 08Z or verification). Verdicts compare each peak category with the verified peak (practically perfect). Red = too high or nothing verified, blue = too low or missed.</div>';
   h += '<table class="rel"><tr><th class="v">Day</th><th>Where</th><th>First guess peak</th><th>WPC 08Z peak</th><th>Verified</th></tr>';
   for (const d of [1,2,3,4,5]) { const L = S[d] || [];
     L.forEach((r, i) => { h += '<tr><th class="v">'+(i ? '' : 'Day '+d)+'</th><td style="text-align:left">'+r.where+' <span class="m">('+r.cells+' cells)</span></td><td>'+(r.fg||'-')+vd(r.fg_v)+'</td><td>'+(r.wpc||'-')+vd(r.wpc_v)+'</td><td style="text-align:left">'+(r.obs||'<span class="m">pending</span>')+'</td></tr>'; });
@@ -433,11 +449,30 @@ function showValid(v){
   document.getElementById('grid').innerHTML = h;
   document.getElementById('sys').innerHTML = '';
 }
-function go(){ if (!sel.value) return; mode.value == 'valid' ? showValid(sel.value) : show(sel.value); }
+const slider = document.getElementById('slider');
+function syncSlider(){ const n = sel.options.length; slider.max = Math.max(n - 1, 0); slider.value = n - 1 - sel.selectedIndex; }
+function go(){
+  if (!sel.value) return;
+  mode.value == 'valid' ? showValid(sel.value) : show(sel.value);
+  document.getElementById('sysbox').style.display = mode.value == 'valid' ? 'none' : '';
+  syncSlider();
+}
+function step(k){ const i = sel.selectedIndex - k; if (i >= 0 && i < sel.options.length) { sel.selectedIndex = i; go(); } }
 try { mode.value = localStorage.getItem('ero_mode') || 'run'; } catch (e) {}
 fill();
 mode.onchange = () => { try { localStorage.setItem('ero_mode', mode.value); } catch (e) {} fill(); go(); };
-sel.onchange = go; go();
+sel.onchange = go;
+slider.oninput = () => { sel.selectedIndex = sel.options.length - 1 - (+slider.value); go(); };
+document.getElementById('prev').onclick = () => step(-1);   /* options are newest first: -1 = older */
+document.getElementById('next').onclick = () => step(1);
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) && e.target.type != 'range' && e.target.type != 'checkbox') return;
+  if (e.key == 'Escape') { document.getElementById('big').style.display = 'none'; return; }
+  if (e.key == 'ArrowLeft') { step(-1); e.preventDefault(); }
+  else if (e.key == 'ArrowRight') { step(1); e.preventDefault(); }
+  else if (e.key == 'm' || e.key == 'M') { mode.value = mode.value == 'valid' ? 'run' : 'valid'; mode.onchange(); }
+});
+go();
 exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? '1' : '0'); } catch (e) {} go(); };
 </script></body></html>"""
 
