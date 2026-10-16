@@ -1173,3 +1173,10 @@ BSS not worse by > 0.005; G3 impact not worse; G4 n/a; G5 WEST Jun-Sep 15% POD >
 lowest office-scale gap (the motivating weakness); tie (< 0.01) -> order S, P, SP. Reported: CWA LSR rates by category,
 share of maps with SLGT+, removed objects/cells, the 2026-10-16 Day-5 replay if adopted. Live: if adopted, applied in
 scripts/live_modelb.py after doctrine45 and before the Model B gate / small-area rule; the viewer shows it from the next run.
+
+**Outcome (2026-10-16 14:03, output/d45_slgt.txt): not adopted; nothing changes.** All three fail the primary and G1/G2/G5.
+Maps with SLGT+ 81% -> S 68% / P 57% / SP 56%, but CWA-days at SLGT only 5,884 -> 5,531 / 5,235 / 5,228 (WPC 1,495) and
+CWA LSR rates unchanged (3/3-4/2% vs WPC 8/21/25%); gap 0.452 -> 0.453-0.454. Impact fair BSS 0.0307 -> 0.0306 / 0.0291 /
+0.0292 (P(worse) 89-100%); 15% POD 0.464 -> 0.375 / 0.293 / 0.291; weighted CSI 0.1768 -> 0.1712 / 0.1613 / 0.1613; WEST
+Jun-Sep POD 0.139 -> 0.111. Reading: the small, barely-15% objects carry real detection, and the office-scale SLGT count
+comes from the large objects, so removing small ones does not move the office-scale rates.
