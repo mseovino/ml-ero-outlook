@@ -577,6 +577,14 @@ Matched objects are similar in size (forecast/observed area ~0.7-0.77 for both),
 match any verified object within 300 km vs 82-86% of WPC's -> our excess is extra areas where nothing verifies.
 Correction (2026-10-15): the office-scale "flash" column is not meaningful — WPC's UFVS LSRFLASH and USGS layers are
 byte-identical (all 840 days, confirmed on WPC's server); flash vs flood LSRs would need IEM's LSR archive (typetext).
+**Correction (2026-10-16): the numbers above came from a position bug** (groupby positions of the Days 1-3 sub-frame used
+on the full cache; VALIDATION.md erratum 2026-10-16). Corrected: Day 1 ours MRGL/SLGT/MDT/HIGH LSR 4/12/27/52% (watch
+6/21/55/84%) vs WPC 6/17/39/71%; Days 2-3 ours SLGT 14-15%, MDT 31%, HIGH 53%. By our CWA peak: .40-.55 -> 27%, .55-.70
+-> 32%, .70+ -> 53%. => ~half a category hot, not a full level; the excess is mostly count (our MDT CWA-days 3-6x WPC's).
+Displacement: 67-70% of our SLGT+ objects match (WPC 82%), ~2x WPC's object count, median offset +7-8 km (near unbiased).
+Days 4-5 (correct): ours 6/14/39% (Day 4), 6/14/53% (Day 5) vs WPC 8/22/25% — Days 4-5 discriminate fine; the "no impact
+discrimination at Days 4-5" premise of sections 45-46 was the bug. The withdrawn impact-calibrated view (below) also
+rested on the buggy rates.
 
 ## Impact-calibrated category view — withdrawn (2026-10-15)
 View-only mapping MRGL 5-40 / SLGT 40-70 / MDT 70+ (from office-scale LSR rates) drew a Day-1 MDT on 20 of 373 days

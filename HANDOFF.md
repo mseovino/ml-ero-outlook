@@ -116,6 +116,7 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
   <= 3%. Use it for every new test.
 - Findings: office-scale categories ~one level hot vs WPC (output/office_scale.txt); 45% of our SLGT+ objects unmatched
   vs 15% WPC; WPC ~30-50 km east bias, ours smaller (output/displacement.txt); WPC's UFVS LSRFLASH == USGS files.
+  SUPERSEDED 2026-10-16 (position bug): ~half a category hot; 30-33% unmatched vs 18% WPC; see EXPERIMENTS correction.
 - Viewer: sticky bar, prev/next, slider, arrow keys, M toggles run/valid-day view; two-truth scorecard; progression view.
 - New data: data/raw/nws_cwa (CWA bounds), data/raw/watch_iem (flood watches), data/raw/ffw_iem(+_live), dryness
   (data/processed/st4_cell_daily.npz, dryness/), snowfrac/, terrain_hyps.npz.
