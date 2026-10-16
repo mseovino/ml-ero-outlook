@@ -194,6 +194,31 @@ def doctrine(init, day, pa, sev, tau, elig):
     return out, f"G-conv: {int(m.sum())} cells capped to 0.14"
 
 
+D45 = C.MODELS / "d45_fixes.json"
+
+
+def doctrine45(init, day, pa):
+    """Section 44 G (adopted 2026-10-16): Days 4-5 cells >= 15% -> 0.14 where GEFS extended day-max CAPE < 50 J/kg and
+    max(AIGEFS, GEFS member-mean peak 6-h) < 1.0 in; WEST west of 117W exempt. Missing inputs -> unchanged."""
+    if not D45.exists() or not json.loads(D45.read_text()).get("live"):
+        return pa, "off"
+    from scripts.build_d45_inputs import OUT as D45_DIR, one as build45
+    from scripts.fit_v12r import group_of
+    ii = int(f"{init:%Y%m%d}")
+    p = D45_DIR / f"{ii}.npz"
+    if not p.exists():
+        build45(ii, v14_dir=C.PROCESSED / "v14_live")
+    if not p.exists():
+        return pa, "no Day 4-5 inputs"
+    z = np.load(p)
+    cape = z[f"{day}_cape_max"].astype(float)
+    rate = np.fmax(z[f"{day}_ag_peak6"].astype(float), z[f"{day}_gf_peak6"].astype(float))
+    pac = (group_of(grid.LAT2D, grid.LON2D) == "WEST") & (grid.LON2D < -117)
+    with np.errstate(invalid="ignore"):
+        m = (pa >= 0.15) & np.isfinite(cape) & (cape < 50) & np.isfinite(rate) & (rate < 1.0) & ~pac
+    return np.where(m, 0.14, pa).astype(np.float32), f"G (Days 4-5): {int(m.sum())} cells capped to 0.14"
+
+
 def run(init, out, v12_dir=None, base="v12", v20_dir=None):
     out = Path(out)
     cfg = json.loads(CONFIG.read_text())
@@ -227,6 +252,8 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
         dg_info = None
         if base in ("v20", "v20d") and day <= 3:
             pa, dg_info = doctrine(init, day, pa, sev, tau, elig)
+        elif base in ("v20", "v20d") and day >= 4:
+            pa, dg_info = doctrine45(init, day, pa)
         prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
         n_small = int(((prob >= 0.05) & L).sum())
         prob = small_rule(prob)  # VALIDATION.md section 33b (adopted 2026-10-13)

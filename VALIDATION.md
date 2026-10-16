@@ -1123,3 +1123,11 @@ G1: 15%-level event POD Days 4-5 (v2w) >= 0.97 x current (few MDT at these leads
 impact fair BSS Days 4-5 not worse by > 0.001 with P(worse) >= 80%; G4: not applicable (Day 1 untouched); G5: WEST
 Jun-Sep 15%-level event POD Days 4-5 >= 0.95 x current. Passing candidates: best primary (a); tie (< 0.0005) -> fewer
 components (G or W before W+G; G before W).
+**Section 44 outcome (report 2026-10-16 08:03 EDT): W, G and W+G all pass; G adopted (tie rule: W+G impact .0307 vs G
+.0305, < .0005)** (output/d45_fixes.txt). Days 4-5: impact fair BSS .0298 -> G .0305 (P(worse) 0%), W .0301, W+G .0307;
+official fair BSS .0433 -> G .0435, W .0411 (P(worse) 100%); weighted CSI .1797 -> G .1794, W .1771; 15% POD .471 ->
+.467; WEST Jun-Sep POD .141 -> .139. W lowers WEST Oct-May regime cells .156-.160 -> .118-.121 (obs v2w .104-.110).
+Office scale Days 4-5: our CWA LSR rates MRGL/SLGT/MDT 3%/4%/2% vs WPC 8%/21%/25% (little impact discrimination at
+these leads). **Deployed 2026-10-16** (scripts/live_modelb.doctrine45, models/d45_fixes.json live: true; first run
+2026-10-17). Replay 2026-10-16 Day 5 desert SW: 0 cells capped (GEFS-mean CAPE ~150 J/kg > 50 at the two >= 15% cells;
+peak 6-h ~0.12-0.15 in) -> G does not address that case; W would trim the MRGL area.
