@@ -106,7 +106,9 @@ def main():
     df = pd.DataFrame({k: z[k] for k in ("day", "valid", "iy", "ix")})
     df["p"] = base
     rows = []
-    for (v, d), idx in df[df.day <= 3].groupby(["valid", "day"]).indices.items():
+    pos = np.flatnonzero((df.day <= 3).to_numpy())  # .indices are positions in the filtered frame
+    for (v, d), j in df.iloc[pos].groupby(["valid", "day"]).indices.items():
+        idx = pos[j]
         vd = dt.datetime.strptime(str(v), "%Y%m%d").date()
         fl, ff = lsr_points(vd, "LSRREG"), lsr_points(vd, "LSRFLASH")
         if fl is None or ff is None or (int(v), int(d)) not in W:

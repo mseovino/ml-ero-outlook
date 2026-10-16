@@ -57,7 +57,9 @@ def west_summer_pod(arr, z, U):
     hits = n = 0
     df = pd.DataFrame({k: z[k] for k in ("day", "valid", "iy", "ix")})
     pp_cache = {}
-    for (v, d), idx in df[df.day <= 3].groupby(["valid", "day"]).indices.items():
+    pos = np.flatnonzero((df.day <= 3).to_numpy())  # .indices are positions in the filtered frame
+    for (v, d), j in df.iloc[pos].groupby(["valid", "day"]).indices.items():
+        idx = pos[j]
         if (int(v) // 100) % 100 not in (6, 7, 8, 9) or int(v) not in U:
             continue
         if v not in pp_cache:

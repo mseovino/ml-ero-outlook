@@ -55,7 +55,9 @@ def phase_a():
     pos = np.full((grid.NY, grid.NX), -1)
     pos[iy0, ix0] = np.arange(len(iy0))
     sev = np.full(len(df), np.nan)
-    for (init, day), idx in df[df.day <= 3].groupby(["init", "day"]).indices.items():
+    pos = np.flatnonzero((df.day <= 3).to_numpy())  # .indices are positions in the filtered frame
+    for (init, day), j in df.iloc[pos].groupby(["init", "day"]).indices.items():
+        idx = pos[j]
         try:
             X, iy, ix = LB.design(dt.datetime.strptime(str(init), "%Y%m%d"), int(day), m["cols"])
         except Exception as e:

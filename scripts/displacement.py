@@ -48,7 +48,9 @@ def main():
     W = {(int(v), int(d)): c for v, d, c in zip(wz["valid"], wz["day"], wz["cat"])}
     df = pd.DataFrame({k: z[k] for k in ("day", "valid", "iy", "ix")})
     recs = []
-    for (v, d), idx in df[df.day <= 3].groupby(["valid", "day"]).indices.items():
+    pos = np.flatnonzero((df.day <= 3).to_numpy())  # .indices are positions in the filtered frame
+    for (v, d), j in df.iloc[pos].groupby(["valid", "day"]).indices.items():
+        idx = pos[j]
         if int(v) not in U or (int(v), int(d)) not in W:
             continue
         pp = ndi.gaussian_filter(np.where(L, U[int(v)].astype(float), 0), PP_SIGMA) / np.maximum(norm, 1e-6)

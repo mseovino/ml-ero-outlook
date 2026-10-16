@@ -54,7 +54,9 @@ def gap45(arr, z, W, cell_cwa, tree, ids):
     cnt = {(prod, c): [0, 0] for prod in ("ours", "wpc") for c in (1, 2, 3)}
     cw = sorted(set(cell_cwa.flat) - {""})
     masks = {c: cell_cwa == c for c in cw}
-    for (v, d), idx in df[df.day >= 4].groupby(["valid", "day"]).indices.items():
+    pos = np.flatnonzero((df.day >= 4).to_numpy())  # .indices are positions in the filtered frame
+    for (v, d), j in df.iloc[pos].groupby(["valid", "day"]).indices.items():
+        idx = pos[j]
         if (int(v), int(d)) not in W:
             continue
         vd = dt.datetime.strptime(str(v), "%Y%m%d").date()
@@ -92,7 +94,9 @@ def west_summer_pod45(arr, z, U):
     df = pd.DataFrame({k: z[k] for k in ("day", "valid", "iy", "ix")})
     hits = n = 0
     cache = {}
-    for (v, d), idx in df[df.day >= 4].groupby(["valid", "day"]).indices.items():
+    pos = np.flatnonzero((df.day >= 4).to_numpy())  # .indices are positions in the filtered frame
+    for (v, d), j in df.iloc[pos].groupby(["valid", "day"]).indices.items():
+        idx = pos[j]
         if (int(v) // 100) % 100 not in (6, 7, 8, 9) or int(v) not in U:
             continue
         if v not in cache:
@@ -226,8 +230,9 @@ def main():
         tied = [k for k in passing if imp_b[best] - imp_b[k] < 0.0005]
         best = min(tied, key=lambda k: order[k])
         lines.append(f"\nVERDICT: adopt {best} for Days 4-5 (section 44)")
-        MODEL.write_text(json.dumps({"candidate": best, "w_maps": maps, "cool_months": list(COOL), "g_cape": 50,
-                                     "g_peak6_in": 1.0, "live": False}, indent=1))
+        if os.environ.get("D45_WRITE_MODEL") == "1":  # reruns must not touch the deployed config
+            MODEL.write_text(json.dumps({"candidate": best, "w_maps": maps, "cool_months": list(COOL), "g_cape": 50,
+                                         "g_peak6_in": 1.0, "live": False}, indent=1))
     else:
         lines.append("\nVERDICT: not adopted; nothing changes (section 44)")
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
