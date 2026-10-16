@@ -1157,3 +1157,19 @@ gap 0.452 -> 0.453 / 0.454; CWA LSR rate MRGL/SLGT/MDT unchanged (3/3/2% vs WPC 
 fair BSS +0.0009 both, v2w +0.0004 / +0.0014, weighted CSI 0.1768 -> 0.1770 / 0.1793, 15% POD 0.464 -> 0.458 / 0.463,
 WEST Jun-Sep 15% POD 0.139 -> 0.141 / 0.133. Reading: the AI/GEFS rate inputs add a little general skill against the
 official truth but no impact discrimination at Days 4-5; the Days 4-5 weakness is not missing rate inputs to the stack.
+
+## 46. Days 4-5 SLGT object rule (Model B layer) — written 2026-10-16 (time in the commit), before any verification
+Motivation: section 45 showed the Days 4-5 weakness is not the base model. Design scan (no verification used; current
+deployed Days 4-5 = v1.2 + W + G, 743 maps 2025-07..2026-10): we have SLGT+ on 81% of Day 4-5 maps vs WPC 29%; 2,097
+SLGT+ objects (8-connected land cells >= 15%), median 3 cells, median object peak 0.163; WPC 231 objects, median 58
+cells; total SLGT+ cells 60,196 vs 18,234. So the over-issuance is many small, barely-15% objects (each flags a CWA),
+not over-large cores; core trimming is therefore not tested. **Rule family** (per Day 4-5 map, after W+G, land objects
+of >= 15% cells, 8-neighbour; cells of a removed object -> 0.14, i.e. MRGL; MDT/HIGH logic otherwise unchanged):
+S = remove objects with < 10 cells and peak < 0.25 (WPC's 25th-percentile object is 35 cells); P = remove objects with
+peak < 0.20; SP = keep an object only if peak >= 0.20 and (>= 10 cells or peak >= 0.25). Parameters fixed here, no
+fitting. **Judged** against the deployed Days 4-5 (v1.2 + W + G) by the standing standard on Days 4-5 exactly as section
+45 (primary impact fair BSS or office-scale gap; G1 15% POD >= 0.97x; G2 weighted CSI (v2w) >= 0.97x and official fair
+BSS not worse by > 0.005; G3 impact not worse; G4 n/a; G5 WEST Jun-Sep 15% POD >= 0.95x). **Selection among passing:**
+lowest office-scale gap (the motivating weakness); tie (< 0.01) -> order S, P, SP. Reported: CWA LSR rates by category,
+share of maps with SLGT+, removed objects/cells, the 2026-10-16 Day-5 replay if adopted. Live: if adopted, applied in
+scripts/live_modelb.py after doctrine45 and before the Model B gate / small-area rule; the viewer shows it from the next run.
