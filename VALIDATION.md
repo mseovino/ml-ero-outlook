@@ -1150,3 +1150,10 @@ Days 4-5** (as section 44): primary impact fair BSS or office-scale gap; G1 15% 
 and official fair BSS not worse by > 0.005; G3 impact not worse; G4 n/a; G5 WEST Jun-Sep 15% POD >= 0.95x. Passing
 candidates: best impact fair BSS; tie (< 0.0005) -> V14. Reported: office-scale LSR rates by category (the motivating
 weakness), v2w fair BSS, 2026-10-16 Day-5 replay if adopted.
+
+**Outcome (2026-10-16 12:47, output/d45_base.txt): not adopted; nothing changes.** Reproduction exact (max |diff| 0).
+Both candidates fail the primary: impact fair BSS 0.0307 -> V14 0.0305 / V14L 0.0305 (P(worse) 64% / 54%), office-scale
+gap 0.452 -> 0.453 / 0.454; CWA LSR rate MRGL/SLGT/MDT unchanged (3/3/2% vs WPC 8/21/25%). G1-G3, G5 passed: official
+fair BSS +0.0009 both, v2w +0.0004 / +0.0014, weighted CSI 0.1768 -> 0.1770 / 0.1793, 15% POD 0.464 -> 0.458 / 0.463,
+WEST Jun-Sep 15% POD 0.139 -> 0.141 / 0.133. Reading: the AI/GEFS rate inputs add a little general skill against the
+official truth but no impact discrimination at Days 4-5; the Days 4-5 weakness is not missing rate inputs to the stack.
