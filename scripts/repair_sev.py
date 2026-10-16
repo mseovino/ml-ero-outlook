@@ -21,6 +21,8 @@ OLD = C.PROCESSED / "early_detect_preds_sevbug.npz"
 
 
 def main():
+    if OLD.exists():
+        raise SystemExit(f"{OLD.name} exists: the cache was already repaired")
     from scripts import live_modelb as LB
     z = np.load(CACHE)
     arrs = {k: z[k] for k in z.files}
