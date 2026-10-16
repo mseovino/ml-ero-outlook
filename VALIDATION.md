@@ -1135,3 +1135,18 @@ peak 6-h ~0.12-0.15 in) -> G does not address that case; W would trim the MRGL a
 fair BSS .0307, G won only the simplicity tie-break):** models/d45_fixes.json candidate W+G; live step applies W (WEST,
 Oct-May, >= 5%, CAPE < 500, full-data maps, lower only) then G. Replay 2026-10-16 Day 5 desert SW: cells >= 5% 113 -> 92,
 >= 15% 2 -> 0, max .16 -> .12. First live run 2026-10-17.
+
+## 45. Days 4-5 base: v1.2 + AI/GEFS rate inputs (V14 logistic, V14L LightGBM) — written 2026-10-16 (time in the commit), before fitting
+Motivation: at Days 4-5 our categories barely separate impacts at the office scale (CWA LSR rate MRGL/SLGT/MDT 3/4/2% vs
+WPC 8/21/25%; section 44), and the GEFS-based v1.2 base produced the 2026-10-16 desert-SW Day-5 MRGL from ~0.15 in.
+**Candidates (Days 4-5 only):** V14 = v1.2 design + add-on A + the v1.4 rate inputs (scripts/build_v14_inputs FEATS
+and nmax; AIGEFS/GEFS peak 6-h, 6-h > 1/2 in and ARI exceedance probabilities, concentration, antecedent x rate),
+logistic lr_fit(1.0), isotonic map, fitted exactly as the cached v1.2 (official masked UFVS labels, leave-one-month-out
+on the fit period, fit-period model on held-back, same seeds); a v1.2 refit with the same code must reproduce the
+cached v1.2 Days 4-5 (max |diff| < 1e-6) or the test stops. V14L = same inputs, LightGBM stack (section-31 settings).
+First guess Days 4-5 = candidate + W (WEST Oct-May map refitted LOMO on the candidate's predictions, v2w) + G (doctrine)
++ Model B cap + small-area rule; current = the deployed Days 4-5 (v1.2 + W + G, out of sample). **Standing standard on
+Days 4-5** (as section 44): primary impact fair BSS or office-scale gap; G1 15% POD >= 0.97x; G2 weighted CSI >= 0.97x
+and official fair BSS not worse by > 0.005; G3 impact not worse; G4 n/a; G5 WEST Jun-Sep 15% POD >= 0.95x. Passing
+candidates: best impact fair BSS; tie (< 0.0005) -> V14. Reported: office-scale LSR rates by category (the motivating
+weakness), v2w fair BSS, 2026-10-16 Day-5 replay if adopted.
