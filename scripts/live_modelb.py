@@ -211,12 +211,23 @@ def doctrine45(init, day, pa):
     if not p.exists():
         return pa, "no Day 4-5 inputs"
     z = np.load(p)
+    cfg = json.loads(D45.read_text())
     cape = z[f"{day}_cape_max"].astype(float)
     rate = np.fmax(z[f"{day}_ag_peak6"].astype(float), z[f"{day}_gf_peak6"].astype(float))
-    pac = (group_of(grid.LAT2D, grid.LON2D) == "WEST") & (grid.LON2D < -117)
+    grp = group_of(grid.LAT2D, grid.LON2D)
+    pac = (grp == "WEST") & (grid.LON2D < -117)
+    info = []
+    if "W" in cfg["candidate"].split("+") and (init + dt.timedelta(days=day - 1)).month in cfg["cool_months"]:
+        from scripts.lowrate_cal import apply_map  # W: WEST Oct-May, >= 5%, CAPE < 500, lower only (section 44)
+        a, b = cfg["w_maps"][str(day)]
+        with np.errstate(invalid="ignore"):
+            mw = (grp == "WEST") & (pa >= 0.05) & np.isfinite(cape) & (cape < 500)
+        pa = np.where(mw, apply_map(pa, a, b, True), pa).astype(np.float32)
+        info.append(f"W: {int(mw.sum())} cells mapped")
     with np.errstate(invalid="ignore"):
         m = (pa >= 0.15) & np.isfinite(cape) & (cape < 50) & np.isfinite(rate) & (rate < 1.0) & ~pac
-    return np.where(m, 0.14, pa).astype(np.float32), f"G (Days 4-5): {int(m.sum())} cells capped to 0.14"
+    info.append(f"G: {int(m.sum())} cells capped to 0.14")
+    return np.where(m, 0.14, pa).astype(np.float32), "Days 4-5 " + "; ".join(info)
 
 
 def run(init, out, v12_dir=None, base="v12", v20_dir=None):

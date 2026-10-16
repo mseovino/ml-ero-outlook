@@ -1,5 +1,5 @@
 {
- "candidate": "G",
+ "candidate": "W+G",
  "w_maps": {
   "4": [
    -0.4985789106057184,
@@ -22,5 +22,6 @@
  ],
  "g_cape": 50,
  "g_peak6_in": 1.0,
- "live": true
+ "live": true,
+ "chosen_by": "user 2026-10-16 among passing candidates (W, G, W+G all passed section 44)"
 }

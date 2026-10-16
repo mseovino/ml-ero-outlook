@@ -1131,3 +1131,7 @@ Office scale Days 4-5: our CWA LSR rates MRGL/SLGT/MDT 3%/4%/2% vs WPC 8%/21%/25
 these leads). **Deployed 2026-10-16** (scripts/live_modelb.doctrine45, models/d45_fixes.json live: true; first run
 2026-10-17). Replay 2026-10-16 Day 5 desert SW: 0 cells capped (GEFS-mean CAPE ~150 J/kg > 50 at the two >= 15% cells;
 peak 6-h ~0.12-0.15 in) -> G does not address that case; W would trim the MRGL area.
+**Section 44 deployment changed to W+G (user decision 2026-10-16, among passing candidates; W+G had the highest impact
+fair BSS .0307, G won only the simplicity tie-break):** models/d45_fixes.json candidate W+G; live step applies W (WEST,
+Oct-May, >= 5%, CAPE < 500, full-data maps, lower only) then G. Replay 2026-10-16 Day 5 desert SW: cells >= 5% 113 -> 92,
+>= 15% 2 -> 0, max .16 -> .12. First live run 2026-10-17.
