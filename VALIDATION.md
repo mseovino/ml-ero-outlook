@@ -1108,3 +1108,18 @@ weighted CSI .3329 -> .2230; Day-1 overshoot 23.0% -> 8.1%, peak right 47.8% -> 
 truth (.1206 -> .1113: category resolution lost) and on impacts (.0796 -> .0755). Reading: WPC's PP weights are applied
 to a smoothed verification field judged against categories, not usable as a cell-level probability target on the same
 category lines; using them would require redefining the category thresholds.
+
+## 44. Days 4-5: cool-season West map and doctrine gate on the v1.2 base — written 2026-10-16 (time in the commit), before building
+Motivation: 2026-10-16 Day 5 first guess drew 113 cells >= 5% (2 >= 15%) over the desert Southwest from GEFS QPF of
+0.14 in median; attribution: the v1.0 base (~3%) amplified by v1.2's Day-5 calibration; the Days 1-3 fixes (36c,
+42) do not reach Days 4-5. Base = the first guess Days 4-5 (v1.2 out of sample + Model B cap + small-area rule).
+Inputs per init: GEFS extended day-max CAPE (ensemble mean) and peak 6-h QPF (AIGEFS ag_peak6, GEFS gf_peak6, from the
+v1.4 inputs). **W:** WEST, valid Oct-May, cells >= 5% with day-max CAPE < 500 J/kg: Platt map fitted leave-one-month-out
+on truth v2w (Oct-May months), shrunk as section 35, lower only. **G:** cells >= 15% with day-max CAPE < 50 J/kg and
+max(AIGEFS, GEFS peak 6-h) < 25.4 mm -> 0.14; WEST west of 117W exempt. **Candidates:** W, G, W+G. **Standing standard
+on Days 4-5:** primary (a) impact-truth fair BSS Days 4-5 or (b) office-scale calibration gap Days 4-5 improves;
+G1: 15%-level event POD Days 4-5 (v2w) >= 0.97 x current (few MDT at these leads); G2: weighted event CSI Days 4-5
+(v2w, the scorecard's level weights) >= 0.97 x current and official fair BSS Days 4-5 not worse by > 0.005; G3:
+impact fair BSS Days 4-5 not worse by > 0.001 with P(worse) >= 80%; G4: not applicable (Day 1 untouched); G5: WEST
+Jun-Sep 15%-level event POD Days 4-5 >= 0.95 x current. Passing candidates: best primary (a); tie (< 0.0005) -> fewer
+components (G or W before W+G; G before W).
