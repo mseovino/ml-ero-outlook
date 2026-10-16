@@ -1180,3 +1180,27 @@ CWA LSR rates unchanged (3/3-4/2% vs WPC 8/21/25%); gap 0.452 -> 0.453-0.454. Im
 0.0292 (P(worse) 89-100%); 15% POD 0.464 -> 0.375 / 0.293 / 0.291; weighted CSI 0.1768 -> 0.1712 / 0.1613 / 0.1613; WEST
 Jun-Sep POD 0.139 -> 0.111. Reading: the small, barely-15% objects carry real detection, and the office-scale SLGT count
 comes from the large objects, so removing small ones does not move the office-scale rates.
+
+## Erratum 2026-10-16: sub-frame groupby position bug (found 14:15, fixed in commit after 0852b3c)
+`df[mask].groupby(...).indices` returns positions within the filtered frame; six evaluation sites used them on the full
+(day-interleaved) cache arrays, so they scored the wrong cells. Affected: (a) the cache's Model B severity column
+(early_detect phase A, since 2026-10-13): every evaluation that applied the HIGH gate or used severity as an input
+(sections 33, 37, 38, 41, 42 exemption, and the HIGH level of all event scoring since); (b) office_scale.py (Days 1-3
+office-scale check), (c) displacement.py, (d) doctrine_gate.west_summer_pod (G5, section 42), (e) d45_fixes.gap45 and
+west_summer_pod45 (sections 44-46 primary office-scale gap and G5). Not affected: the live first guess (computes
+severity itself), fair BSS, the event scoring of probability levels below HIGH, frame-based gates and maps. Fix: index-safe
+positions at all six sites; cache severity recomputed (scripts/repair_sev.py; 3.78M of 6.65M rows changed; old cache kept
+as early_detect_preds_sevbug.npz). Reruns (reports overwritten; old versions in git history):
+- Office-scale Days 1-3 (output/office_scale.txt): first guess CWA LSR rate MRGL/SLGT/MDT/HIGH Day 1 4/12/27/52% (was
+  4/10/21/37%), Day 2 5/14/31/53%, Day 3 5/15/31/53%; WPC Day 1-3 MRGL 6-8%, SLGT 17-21%, MDT 34-42%. Ours ~half a
+  category hot (not a full one); our MDT CWA-days 3-6x WPC's. LSR rate rises monotonically with our CWA peak (4% at 5-15%
+  to 53% at >= 70%).
+- Displacement (output/displacement.txt): first-guess SLGT+ objects matched 67-70% (was 52-56%; WPC 82%), ~2x WPC's object
+  count, median offset +7-8 km east (near unbiased); WPC +28 km east bias unchanged.
+- Days 4-5 office-scale (correct): ours Day 4 6/14/39%, Day 5 6/14/53% vs WPC 8/22/25%, 9/19/-% — the section 44-46
+  premise "no impact discrimination at Days 4-5" was an artifact of the bug and is withdrawn.
+- Section 44 rerun (output/d45_fixes.txt): W, G, W+G all still PASS (rule pick G; deployed W+G = user's choice among
+  passing, stands). Corrected gap current 0.263 -> W+G 0.238; WEST Jun-Sep POD 0.349 for all.
+- Section 42 rerun (output/doctrine_gate.txt): G-conv still PASS (deployed, stands); WEST Jun-Sep POD current 0.668 ->
+  G-conv 0.664; weighted CSI unchanged to 4 decimals (severity scramble had no visible effect on event CSI here).
+Queued (output/rerun_queue.log, models/ writes redirected to output/rerun_models/): 45, 46, 33 scorecard, 37, 41, 38.

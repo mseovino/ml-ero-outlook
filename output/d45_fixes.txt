@@ -11,15 +11,15 @@ fair BSS Days 4-5 v2w     : current 0.0358 -> W+G 0.0362 (P(worse) 14%)
 fair BSS Days 4-5 official: current 0.0433 -> W 0.0411 (P(worse) 100%)
 fair BSS Days 4-5 official: current 0.0433 -> G 0.0435 (P(worse) 11%)
 fair BSS Days 4-5 official: current 0.0433 -> W+G 0.0413 (P(worse) 99%)
-office-scale gap Days 4-5 current : 0.450; our LSR rate MRGL/SLGT/MDT 3% (n=12234) / 4% (n=5911) / 2% (n=460); WPC 8% / 21% / 25%
-office-scale gap Days 4-5 W       : 0.452; our LSR rate MRGL/SLGT/MDT 3% (n=12234) / 3% (n=5891) / 2% (n=456); WPC 8% / 21% / 25%
-office-scale gap Days 4-5 G       : 0.450; our LSR rate MRGL/SLGT/MDT 3% (n=12242) / 4% (n=5903) / 2% (n=460); WPC 8% / 21% / 25%
-office-scale gap Days 4-5 W+G     : 0.452; our LSR rate MRGL/SLGT/MDT 3% (n=12241) / 4% (n=5884) / 2% (n=456); WPC 8% / 21% / 25%
+office-scale gap Days 4-5 current : 0.263; our LSR rate MRGL/SLGT/MDT 6% (n=16048) / 14% (n=5917) / 42% (n=247); WPC 8% / 21% / 25%
+office-scale gap Days 4-5 W       : 0.233; our LSR rate MRGL/SLGT/MDT 6% (n=16034) / 14% (n=5798) / 40% (n=197); WPC 8% / 21% / 25%
+office-scale gap Days 4-5 G       : 0.271; our LSR rate MRGL/SLGT/MDT 6% (n=16166) / 14% (n=5806) / 43% (n=240); WPC 8% / 21% / 25%
+office-scale gap Days 4-5 W+G     : 0.238; our LSR rate MRGL/SLGT/MDT 6% (n=16142) / 14% (n=5695) / 40% (n=192); WPC 8% / 21% / 25%
 Days 4-5 (v2w): weighted CSI current 0.1797; 15% POD 0.471
 Days 4-5 (v2w): weighted CSI W 0.1771; 15% POD 0.468
 Days 4-5 (v2w): weighted CSI G 0.1794; 15% POD 0.467
 Days 4-5 (v2w): weighted CSI W+G 0.1768; 15% POD 0.464
-WEST Jun-Sep 15% event POD Days 4-5: current 0.141 (n=361), W 0.139 (n=361), G 0.139 (n=361), W+G 0.139 (n=361)
+WEST Jun-Sep 15% event POD Days 4-5: current 0.349 (n=361), W 0.349 (n=361), G 0.349 (n=361), W+G 0.349 (n=361)
 W: primary True; G1 True; G2 True; G3 True; G4 n/a; G5 True -> PASS
 G: primary True; G1 True; G2 True; G3 True; G4 n/a; G5 True -> PASS
 W+G: primary True; G1 True; G2 True; G3 True; G4 n/a; G5 True -> PASS

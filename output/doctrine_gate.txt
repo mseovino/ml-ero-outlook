@@ -1,9 +1,9 @@
 Section 42: doctrine prerequisite gate (VALIDATION.md section 42).
 G-conv: rows 3499 (2.3% of >= 15% rows); by region NE 983, SE 187, MDWST 410, PLAINS 407, WEST 1512; East Dec-Apr 975
 G-moist no-area: rows 7692 (5.0% of >= 15% rows); by region NE 869, SE 141, MDWST 649, PLAINS 170, WEST 5863; East Dec-Apr 1583
-G-moist MRGL cap: rows 8413 (5.5% of >= 15% rows); by region NE 469, SE 220, MDWST 578, PLAINS 423, WEST 6723; East Dec-Apr 1065
+G-moist MRGL cap: rows 8404 (5.5% of >= 15% rows); by region NE 469, SE 220, MDWST 578, PLAINS 423, WEST 6714; East Dec-Apr 1065
    gated rows G-conv: impact rate 0.035, v2w coverage 0.183, official 0.227
-   gated rows G-moist: impact rate 0.094, v2w coverage 0.204, official 0.292
+   gated rows G-moist: impact rate 0.094, v2w coverage 0.203, official 0.292
 fair BSS impact  : current 0.0796 -> G-conv 0.0810 (P(worse) 0%)
 fair BSS impact  : current 0.0796 -> G-conv+G-moist 0.0783 (P(worse) 80%)
 fair BSS v2w     : current 0.1094 -> G-conv 0.1092 (P(worse) 69%)
@@ -12,7 +12,7 @@ fair BSS official: current 0.1164 -> G-conv 0.1157 (P(worse) 95%)
 fair BSS official: current 0.1164 -> G-conv+G-moist 0.1024 (P(worse) 100%)
 v2w     : weighted CSI current 0.3290, G-conv 0.3302, G-conv+G-moist 0.3311; 40% POD current 0.447, G-conv 0.447, G-conv+G-moist 0.433
 official: weighted CSI current 0.3329, G-conv 0.3334, G-conv+G-moist 0.3285; 40% POD current 0.452, G-conv 0.452, G-conv+G-moist 0.432
-WEST Jun-Sep 15%-level event POD Days 1-3 (v2w): current 0.293 (n=563), G-conv 0.293 (n=563), G-conv+G-moist 0.274 (n=563)
+WEST Jun-Sep 15%-level event POD Days 1-3 (v2w): current 0.668 (n=563), G-conv 0.664 (n=563), G-conv+G-moist 0.643 (n=563)
 Systems (Day 1, 1050, v2w): overshoot / peak right: current 23.0% / 47.8%, G-conv 22.7% / 48.1%, G-conv+G-moist 21.2% / 48.4%
    MDWST   n=101: peak right current 64% / G-conv 64% / G-conv+G-moist 63%
    NE      n= 34: peak right current 53% / G-conv 53% / G-conv+G-moist 50%
@@ -20,6 +20,6 @@ Systems (Day 1, 1050, v2w): overshoot / peak right: current 23.0% / 47.8%, G-con
    SE      n=110: peak right current 54% / G-conv 54% / G-conv+G-moist 54%
    WEST    n=150: peak right current 56% / G-conv 56% / G-conv+G-moist 53%
 G-conv: (1) impact fair BSS True; (2) CSI True; (3) 40% POD True; (4) peak-right True; (5) West summer POD True -> PASS
-G-conv+G-moist: (1) impact fair BSS False; (2) CSI True; (3) 40% POD False; (4) peak-right True; (5) West summer POD False -> FAIL
+G-conv+G-moist: (1) impact fair BSS False; (2) CSI True; (3) 40% POD False; (4) peak-right True; (5) West summer POD True -> FAIL
 
 VERDICT: adopt G-conv (section 42)
