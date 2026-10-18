@@ -1204,3 +1204,14 @@ as early_detect_preds_sevbug.npz). Reruns (reports overwritten; old versions in 
 - Section 42 rerun (output/doctrine_gate.txt): G-conv still PASS (deployed, stands); WEST Jun-Sep POD current 0.668 ->
   G-conv 0.664; weighted CSI unchanged to 4 decimals (severity scramble had no visible effect on event CSI here).
 Queued (output/rerun_queue.log, models/ writes redirected to output/rerun_models/): 45, 46, 33 scorecard, 37, 41, 38.
+Queue reruns after the erratum (finished 2026-10-17 22:44; machine slept 10-16 21:13 to 10-17 22:34): no verdict changes.
+- 45 (output/d45_base.txt): still not adopted. Corrected gap current 0.238, V14 0.347, V14L 0.242; WEST Jun-Sep POD
+  0.349 / 0.363 / 0.416 (V14L's West summer gain is a lead for a future test).
+- 46 (output/d45_slgt.txt): still not adopted. Primary now passes (gap 0.238 -> 0.222-0.229) but G1/G2/G5 fail (WEST
+  Jun-Sep POD 0.349 -> 0.208-0.233).
+- 33 scorecard (output/early_detect.txt): FG-v20 0.3309 and WPC 0.2032 unchanged; MDT-merit 0.3278 -> 0.3198 (still rejected).
+- 37 (output/impact_gate.txt): still no candidate passes (impact rates moved <= 0.014).
+- 41 (output/lowimpact_cap.txt): still not adopted (one Day-3 count 8504 -> 8481).
+- 38 (output/habit_layer.txt): still no candidate passes (one Day-3 eligible count 1999 -> 1976).
+Sections not rerun (35, 36/36c, 40, 40b, 43): they touch severity only through the HIGH gate in event scoring, which the
+33 rerun shows is unchanged to 4 decimals.

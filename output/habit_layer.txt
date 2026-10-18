@@ -10,7 +10,7 @@ Day 1 t2 = 0.20: fit-period demoted cells 322 verify (v2w) 0.388 of eligible 511
 Day 2 t1 = 0.34: fit-period demoted cells 985 verify (v2w) 0.142 of eligible 35198 (0.240)
 Day 2 t2 = 0.02: fit-period demoted cells 14 verify (v2w) 0.357 of eligible 2269 (0.481)
 Day 3 t1 = 0.26: fit-period demoted cells 630 verify (v2w) 0.146 of eligible 30247 (0.231)
-Day 3 t2 = 0.00: fit-period demoted cells 0 verify (v2w) nan of eligible 1999 (0.486)
+Day 3 t2 = 0.00: fit-period demoted cells 0 verify (v2w) nan of eligible 1976 (0.490)
 current SLGT+: cells/day/lead  126.3 (WPC  67.7); v2w 0.259, official 0.270, FFW 0.155; FL 1573 cells, WEST 31412
 current MDT+ : cells/day/lead   11.5 (WPC   2.9); v2w 0.504, official 0.536, FFW 0.306; FL 59 cells, WEST 3913
 T1     SLGT+: cells/day/lead  124.8 (WPC  67.7); v2w 0.261, official 0.271, FFW 0.157; FL 1568 cells, WEST 30691

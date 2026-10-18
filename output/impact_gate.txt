@@ -7,16 +7,16 @@ Day 2: WPC fit-period MDT impact rate 0.403 (n=387); ours ungated 0.327; tau A 0
 Day 3: WPC fit-period MDT impact rate 0.465 (n=142); ours ungated 0.342; tau A 0.360, B 0.510
 current  fit      : MDT+ cells/day (Days 1-3 pooled) 10.7; impact 0.332 (FFW 0.256, reports 0.133, UFVS 0.535); FL cells 38 impact 0.368
 current  held-back: MDT+ cells/day (Days 1-3 pooled) 15.7; impact 0.425 (FFW 0.393, reports 0.080, UFVS 0.544); FL cells 21 impact 0.476
-A        fit      : MDT+ cells/day (Days 1-3 pooled) 3.8; impact 0.458 (FFW 0.374, reports 0.180, UFVS 0.583); FL cells 25 impact 0.480
-A        held-back: MDT+ cells/day (Days 1-3 pooled) 8.2; impact 0.515 (FFW 0.484, reports 0.092, UFVS 0.567); FL cells 17 impact 0.588
-B        fit      : MDT+ cells/day (Days 1-3 pooled) 1.8; impact 0.469 (FFW 0.446, reports 0.106, UFVS 0.562); FL cells 29 impact 0.448
-B        held-back: MDT+ cells/day (Days 1-3 pooled) 4.2; impact 0.559 (FFW 0.518, reports 0.102, UFVS 0.640); FL cells 19 impact 0.526
+A        fit      : MDT+ cells/day (Days 1-3 pooled) 3.8; impact 0.455 (FFW 0.372, reports 0.178, UFVS 0.580); FL cells 25 impact 0.480
+A        held-back: MDT+ cells/day (Days 1-3 pooled) 8.3; impact 0.512 (FFW 0.481, reports 0.091, UFVS 0.568); FL cells 17 impact 0.588
+B        fit      : MDT+ cells/day (Days 1-3 pooled) 1.8; impact 0.463 (FFW 0.440, reports 0.104, UFVS 0.556); FL cells 29 impact 0.448
+B        held-back: MDT+ cells/day (Days 1-3 pooled) 4.4; impact 0.545 (FFW 0.504, reports 0.099, UFVS 0.631); FL cells 19 impact 0.526
    WPC held-back Day 1 MDT impact rate 0.450 (n=1081)
    WPC held-back Day 2 MDT impact rate 0.407 (n=701)
    WPC held-back Day 3 MDT impact rate 0.492 (n=376)
 current : weighted event CSI 0.3329; 40% event POD Days 1-3 0.458; Day-1 40%/70% hits 188/1
 A       : weighted event CSI 0.3158; 40% event POD Days 1-3 0.318; Day-1 40%/70% hits 119/1
-B       : weighted event CSI 0.2834; 40% event POD Days 1-3 0.177; Day-1 40%/70% hits 77/1
+B       : weighted event CSI 0.2841; 40% event POD Days 1-3 0.179; Day-1 40%/70% hits 77/1
 
 Systems (Day 1, 1058, official): overshoot all; peak right
    current : 21.8%; 47.2%
@@ -28,7 +28,7 @@ Peak right on systems observed SLGT+ by region (current / A / B):
    PLAINS  n= 97: 62% / 52% / 51%
    SE      n=110: 54% / 51% / 55%
    WEST    n=171: 54% / 51% / 54%
-A: (1) held-back MDT impact 0.425 -> 0.515 True; (2) CSI 0.3329 -> 0.3158 False; (3) 40% POD 0.458 -> 0.318 False; (4) regional peak-right False -> FAIL
-B: (1) held-back MDT impact 0.425 -> 0.559 True; (2) CSI 0.3329 -> 0.2834 False; (3) 40% POD 0.458 -> 0.177 False; (4) regional peak-right False -> FAIL
+A: (1) held-back MDT impact 0.425 -> 0.512 True; (2) CSI 0.3329 -> 0.3158 False; (3) 40% POD 0.458 -> 0.318 False; (4) regional peak-right False -> FAIL
+B: (1) held-back MDT impact 0.425 -> 0.545 True; (2) CSI 0.3329 -> 0.2841 False; (3) 40% POD 0.458 -> 0.179 False; (4) regional peak-right False -> FAIL
 
 VERDICT: no candidate passes; first guess unchanged (section 37)

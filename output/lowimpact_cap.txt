@@ -2,7 +2,7 @@ Section 41: low-impact marginal cap (VALIDATION.md section 41).
 base: deployed first guess (v2.0 + R-east + 36c)
 Day 1: tau 0.05; fit-period regime cells >= 15% 5421, capped 1228 (impact rate 0.049, v2w coverage 0.184)
 Day 2: tau 0.03; fit-period regime cells >= 15% 10414, capped 295 (impact rate 0.037, v2w coverage 0.139)
-Day 3: tau 0.03; fit-period regime cells >= 15% 8504, capped 280 (impact rate 0.025, v2w coverage 0.111)
+Day 3: tau 0.03; fit-period regime cells >= 15% 8481, capped 280 (impact rate 0.025, v2w coverage 0.111)
 (1) regime cells >= 15% Days 1-3: 39681 -> 37596 (-5%) False
    capped cells (all): 2085; impact rate 0.044; v2w 0.169; official 0.262
    capped cells (held-back): 282; impact rate 0.050; v2w 0.191; official 0.191
