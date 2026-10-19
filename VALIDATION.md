@@ -1215,3 +1215,31 @@ Queue reruns after the erratum (finished 2026-10-17 22:44; machine slept 10-16 2
 - 38 (output/habit_layer.txt): still no candidate passes (one Day-3 eligible count 1999 -> 1976).
 Sections not rerun (35, 36/36c, 40, 40b, 43): they touch severity only through the HIGH gate in event scoring, which the
 33 rerun shows is unchanged to 4 decimals.
+
+## 47. West cool-season top end on impacts (coverage-type MDT/HIGH without rates or instability) — written 2026-10-19 (time in the commit), before building
+Motivation (2026-10-19, user): Day 3 of the 2026-10-19 run had 69% (base v2.0 75%) over coastal Southern California
+where WPC had MRGL for burn scars; GEFS CAPE ~170 J/kg, AIFS 6-h rates ~0.2-0.3 of FFG. Out of sample (2025-26) our
+SoCal cool-season categories are calibrated on coverage, and WPC's SoCal categories verify about one category above
+nominal, but on impacts our SoCal MDT-level cells verify ~33% (a high-end SLGT by WPC's CONUS impact rates) and the
+HIGH-level verifications come from the big atmospheric rivers. Question: should a West cool-season cell above 40% in
+the low-rate regime stay above 40% on an impact basis? The 2026-10-21 case is not in the test data (truth ends
+2026-10-13) and will be reported separately as an extra look, not used for the decision.
+**Step C first (diagnostic, no decision):** split the FFW impact truth into burn-scar warnings (product text mentions
+burn scar / burn area / debris flow) and the rest (scripts/ffw_burnscar.py -> data/processed/ffw_truth_noburn.npz);
+report the burn-only share of WEST Oct-May impact cells and of our >= 40% West cool-season cells' impact hits.
+**Current** = deployed first guess Days 1-3 (v2.0 + R-east + 36c West map + section 42 G-conv; HIGH gate and
+small-area rule in event scoring, as section 42). Scope of all candidates: region WEST (fit_v12r.group_of), valid
+month Oct-May, Days 1-3, cells in the low-rate regime of scripts/lowrate_cal.regime (Day 1: HRRR P < 0.10, peak 1-h
+ratio < 0.5, peak 3-h ratio < 0.35; Days 2-3: AIGEFS and AIFS peak 6-h ratio < 0.5 and GEFS day-max CAPE < 500).
+**Candidates:** (A) cells >= 0.40 -> 0.39, except cells whose Model B severity >= that day's HIGH bar (Days 1 and 3:
+the live tau; Day 2 has no HIGH decision, so no exemption); (A-strict) same without the severity exemption;
+(B) two-sided logistic remap (lowrate_cal fit_map/apply_map, lower_only False) of the current probability fit on the
+impact truth over regime cells >= 0.05, per day, leave-one-month-out on the frame; applied to regime cells >= 0.05.
+**Rules (standing standard):** primary (a) impact-truth fair BSS Days 1-3 improves (point estimate); guards G1-G5 as
+written before section 44; plus (G6 atmospheric rivers) on WEST Oct-May valid days in the top decile of impact-verified
+West cells, the share of impact-verified West cells inside MDT+ (Day 1, after the HIGH gate) >= 0.90 x current; (G7
+burn scars) fair BSS on the impact truth without burn-only cells not worse by > 0.001 with P(worse) >= 80%. Also
+reported, no decision: West cool-season-only impact fair BSS, impact rate of the changed cells.
+**Selection:** among passing candidates the highest impact fair BSS; within 0.0005 the simpler (A < A-strict < B).
+Nothing changes live without the user's OK; an adopted rule enters live as a shadow first only if the user asks
+(standing standard's post-hoc path does not apply: this is pre-registered).
