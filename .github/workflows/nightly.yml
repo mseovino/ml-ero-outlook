@@ -7,10 +7,10 @@
 name: nightly
 
 on:
-  # schedule (enable after the static/state releases are seeded and a manual run has passed):
-  #   - cron: "5 7 * * *"    # 03:05 EDT: archive the 00Z run, score, HREF, viewer, site
-  #   - cron: "40 7 * * *"   # retry if the 00Z GEFS was not complete yet (no-op once archived)
-  #   - cron: "30 22 * * *"  # 18:30 EDT: viewer refresh (WPC 16Z/20Z issuances, new verification)
+  schedule:   # enabled 2026-10-19 after the Oct 18 cloud run matched the laptop (75/75 grids)
+    - cron: "5 7 * * *"    # 03:05 EDT: archive the 00Z run, score, HREF, viewer, site
+    - cron: "40 7 * * *"   # retry if the 00Z GEFS was not complete yet (no-op once archived)
+    - cron: "30 22 * * *"  # 18:30 EDT: viewer refresh (WPC 16Z/20Z issuances, new verification)
   push:
     branches: ["run/**"]   # on demand from the laptop with git only: run/nightly[-YYYY-MM-DD] or run/viewer
   workflow_dispatch:
