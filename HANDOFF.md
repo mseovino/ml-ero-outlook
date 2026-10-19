@@ -124,3 +124,22 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
   layer vs first guess, our 26-35 MDT cells vs WPC's 13). Ideas not started: HREF Day-1 input (needs history), PW
   standardized anomaly, training index (Corfidi angle + inflow), IEM LSR typetext for flash vs flood.
 - Case notes: output/case_log.md (local). WPC training material summaries: output/notes/wpc_ero_training_deck.md (local).
+
+## Cloud nightly pipeline (2026-10-19)
+The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,
+07:05Z + 07:40Z retry + 22:30Z viewer), so the laptop need not be on. Development, refits, reruns and model versions
+stay on the laptop.
+- State between runs: private releases `static` (models/ + 6 fixed inputs; re-upload after any deployment:
+  `python -m scripts.cloud_state pack-static X.tar.gz` then `python -m scripts.cloud_upload static X.tar.gz`),
+  `state` (rolling, newest 14 kept), `href` (HREF captures). The laptop cannot install gh (org policy), so uploads go
+  through git: `scripts/cloud_upload.py` pushes upload/* branches, `.github/workflows/upload.yml` attaches them.
+- On demand from the laptop: `git push origin master:refs/heads/run/nightly` (or `run/nightly-YYYY-MM-DD`,
+  `run/viewer`); the Actions page also has a Run workflow button.
+- Reading results without the API: `git fetch origin status` (STATUS.txt, logs, per-grid sums of the latest init),
+  `python -m scripts.pull_cloud_results [--compare]` (last 5 inits from the `results` branch).
+- Debugging on the runner: push a commit with DIAG.sh to diag/<name>; output on the `status-diag` branch.
+- Linux-only fix: pyproj must load before eccodes (ero/__init__.py), else segfault / double free.
+- Verified: from-scratch local run reproduced all 135 arrays of 2026-10-18; the cloud run matched the laptop on all
+  75 grids (sum 1e-3, max 1e-5) and on all 290 .npz of the last 5 inits.
+- Pending: public site (needs repo `ml-ero-site` + secret SITE_TOKEN + variable SITE_REPO, user steps); a few nights
+  of laptop/cloud side-by-side, then retire the four "ML ERO ..." scheduled tasks on the laptop.
