@@ -1,0 +1,32 @@
+# Receives a file pushed from the laptop by scripts/cloud_upload.py (git only; no GitHub CLI needed there):
+# branch upload/<name> = master + RELEASE, NAME, SHA256 and part-NNN chunks (< 100 MB each). Reassembles the file,
+# verifies the checksum, uploads it to the named private release (created if missing), then deletes the branch.
+name: upload
+
+on:
+  push:
+    branches: ["upload/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble, verify, upload
+        run: |
+          set -euo pipefail
+          rel=$(cat RELEASE); name=$(cat NAME)
+          cat part-* > "/tmp/$name"
+          echo "$(cat SHA256)  /tmp/$name" | sha256sum -c -
+          gh release view "$rel" >/dev/null 2>&1 \
+            || gh release create "$rel" --title "$rel" --notes "Pipeline storage (scripts/cloud_state.py); not a software release." --target master
+          gh release upload "$rel" "/tmp/$name" --clobber
+          ls -la "/tmp/$name"
+      - name: Delete the upload branch
+        if: always()
+        run: git push origin --delete "${GITHUB_REF_NAME}"
