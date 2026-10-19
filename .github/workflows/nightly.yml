@@ -106,6 +106,22 @@ jobs:
             gh release upload href $new --clobber
           fi
 
+      - name: Push recent results to the results branch (laptop mirror via git; scripts/pull_cloud_results.py)
+        if: always()
+        run: |
+          set -euo pipefail
+          r=/tmp/results; rm -rf $r; mkdir -p $r
+          for d in output/live output/modelb_shadow output/impact_shadow; do
+            [ -d $d ] || continue
+            for i in $(ls $d | grep -E '^[0-9]{8}$' | sort | tail -5); do mkdir -p $r/$d && cp -r $d/$i $r/$d/; done
+          done
+          cp output/live/scores_v2.csv $r/output/live/ 2>/dev/null || true
+          cp output/live/archive_log.txt $r/output/live/ 2>/dev/null || true
+          mkdir -p $r/data/processed/href && find data/processed/href -name 'href_*.npz' -newer /tmp/run_start -exec cp {} $r/data/processed/href/ \; 2>/dev/null || true
+          cd $r && git init -q -b results && git config user.name "ml-ero bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "results $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" results
+
       - name: Publish public site
         if: always() && vars.SITE_REPO != ''
         env:
