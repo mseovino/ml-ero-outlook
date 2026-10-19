@@ -42,7 +42,7 @@ def main():
     gefs.download_cycle(init)
     gefs.download_extras(init)
     mrms.process_antecedent(init.date())
-    c = gefs.load_cycle(init)
+    c = gefs.load_cycle(init, ext=False)  # v1.0 was fit without the Days 4-5 merge; keeps reruns identical
     ante = mrms.load_antecedent(init.date())
     bst, feats = model.load()
     clim = dataset.load_clim()
