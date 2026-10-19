@@ -1243,3 +1243,16 @@ reported, no decision: West cool-season-only impact fair BSS, impact rate of the
 **Selection:** among passing candidates the highest impact fair BSS; within 0.0005 the simpler (A < A-strict < B).
 Nothing changes live without the user's OK; an adopted rule enters live as a shadow first only if the user asks
 (standing standard's post-hoc path does not apply: this is pre-registered).
+
+**Section 47 outcome (report 2026-10-19, output/west_topend.txt): not adopted; nothing changes.** Step C: burn-scar-only
+FFW cells are 4.1% of WEST Oct-May Days 1-3 impact cells (1,525 of 6,962 West FFWs since 2021-09 mention a burn scar /
+debris flow). The 1,181 scope rows >= 40% verified on impacts at 0.412 (0.395 without burn-only; v2w 0.577), i.e. at
+MDT-level impact rates, so capping them loses skill: A / A-strict (identical: no West cool-season cell reached the
+HIGH severity bar) impact fair BSS 0.0810 -> 0.0796 (P(worse) 99%), West cool-season impact BSS 0.1647 -> 0.1350, 40% POD
+0.447 -> 0.418 (fail primary, G1, G3, G7). B (two-sided impact remap) 0.0810 -> 0.0806 (fails primary only); G6 AR days
+(Oct 11/13, Nov 15, Dec 24/25, Feb 16) MDT+ coverage of impacts 0.71 -> 0.70 for all.
+Post-hoc breakdown of the scope rows (diagnostic, not part of the rules): SoCal 293 rows / 13 days impact 0.55 (reports
+alone 0.42; burn-only FFW 0.22); NorCal-Sierra 698 / 23 days 0.41; Pacific NW 137 / 10 days 0.20; interior West 144 / 10
+days 0.15 (mean forecast 0.51-0.64 throughout). Reading: the hypothesis behind section 47 (SoCal top end inflated by
+low thresholds / burn-scar FFWs) is not supported; the West cool-season top end that is too hot on impacts is the
+Pacific NW and interior West, a smaller sample (10 days each) that would need its own pre-registration.
