@@ -123,6 +123,34 @@ jobs:
           path: logs/
           retention-days: 30
 
+      - name: Write run report to the status branch (readable from the laptop with git fetch)
+        if: always()
+        run: |
+          set +e
+          d=/tmp/status; rm -rf $d; mkdir -p $d/logs
+          cp logs/*.log $d/logs/ 2>/dev/null
+          {
+            echo "run ${{ github.run_id }} | mode $MODE | ref $GITHUB_REF_NAME | event ${{ github.event_name }}"
+            echo "finished $(date -u +%Y-%m-%dT%H:%MZ) | failed steps: ${FAILED_STEPS:-none}"
+            echo "archived inits: $(ls output/live | grep -E '^[0-9]{8}$' | tail -3 | tr '\n' ' ')"
+            echo "state assets: $(gh release view state --json assets -q '[.assets[].name] | sort | join(" ")' 2>&1)"
+            echo "static assets: $(gh release view static --json assets -q '[.assets[] | "\(.name) \(.size)"] | join(", ")' 2>&1)"
+            echo "href assets: $(gh release view href --json assets -q '.assets | length' 2>&1)"
+          } > $d/STATUS.txt
+          [ -d output/live ] && ls output/live | grep -E '^[0-9]{8}$' | tail -1 | while read -r i; do
+            python - "$i" > $d/latest_summary.txt <<'EOF'
+          import sys, numpy as np, pathlib
+          p = pathlib.Path("output/live") / sys.argv[1]
+          for f in sorted(p.glob("*.npz")):
+              z = np.load(f, allow_pickle=True)
+              print(f.name, {k: (round(float(np.nansum(z[k].astype(float))), 6), round(float(np.nanmax(z[k].astype(float))), 6)) for k in z.files if z[k].dtype.kind == "f" and z[k].size > 1})
+          EOF
+          done
+          cd $d && git init -q -b status && git config user.name "ml-ero bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "status ${{ github.run_id }}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" status
+          cat STATUS.txt
+
       - name: Delete the trigger branch
         if: always() && startsWith(github.ref_name, 'run/')
         run: git push origin --delete "${GITHUB_REF_NAME}"

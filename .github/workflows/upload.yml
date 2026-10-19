@@ -27,6 +27,17 @@ jobs:
             || gh release create "$rel" --title "$rel" --notes "Pipeline storage (scripts/cloud_state.py); not a software release." --target master
           gh release upload "$rel" "/tmp/$name" --clobber
           ls -la "/tmp/$name"
+      - name: Report to the status-upload branch
+        if: always()
+        run: |
+          set +e
+          rel=$(cat RELEASE); name=$(cat NAME)
+          d=/tmp/st; mkdir -p $d
+          { echo "upload run ${{ github.run_id }} $(date -u +%Y-%m-%dT%H:%MZ): $name -> $rel: ${{ job.status }}"
+            echo "release $rel assets: $(gh release view "$rel" --json assets -q '[.assets[] | "\(.name) \(.size)"] | join(", ")' 2>&1)"; } > $d/STATUS.txt
+          cd $d && git init -q -b status-upload && git config user.name "ml-ero bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -q -m "upload status" && git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" status-upload
+
       - name: Delete the upload branch
         if: always()
         run: git push origin --delete "${GITHUB_REF_NAME}"
