@@ -1,0 +1,92 @@
+"""Pack / unpack what the nightly pipeline needs between runs (GitHub Actions; see .github/workflows/nightly.yml).
+
+Static bundle (changes only when a model is deployed): models/ and six small fixed inputs.
+Rolling state (carried night to night): past live runs and shadows, the daily Stage IV cell archive (dryness), the
+UFVS / FFW / precipitation-type files the scoring and viewer reuse, WPC cycle grids, and the last few HREF captures.
+Inventory from a traced run plus a from-scratch rerun of 2026-10-18 that reproduced all 135 output arrays exactly.
+
+    python -m scripts.cloud_state pack-static OUT.tar.gz
+    python -m scripts.cloud_state pack-state OUT.tar.gz
+    python -m scripts.cloud_state unpack IN.tar.gz
+    python -m scripts.cloud_state site OUTDIR        # index.html + the images it links, for the public site
+"""
+import datetime as dt
+import re
+import shutil
+import sys
+import tarfile
+from pathlib import Path
+
+from ero import config as C
+
+ROOT = C.ROOT
+STATIC_FILES = ["data/processed/atlas14_100yr.npz", "data/processed/landmask.npy", "data/processed/state_grid.npz",
+                "data/processed/wpc_ero_d15.npz", "data/processed/stage4/ari5_empirical_forward_fit20240531.npz",
+                "data/processed/stage4/hrap_latlon.npz"]
+STATIC_DIRS = ["models"]
+STATE_FILES = ["data/processed/st4_cell_daily.npz"]
+STATE_DIRS = ["output/live", "output/modelb_shadow", "output/impact_shadow", "data/raw/ufvs", "data/raw/ufvs_prelim",
+              "data/processed/ffw_live", "data/processed/wpc_cycles"]
+RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3}  # only files dated within N days
+DATE = re.compile(r"(20\d{6})")
+
+
+def _recent(path, days):
+    m = DATE.search(path.name)
+    return m is None or dt.datetime.strptime(m.group(1), "%Y%m%d").date() >= dt.date.today() - dt.timedelta(days=days)
+
+
+def _files(files, dirs, recent=None):
+    out = [ROOT / f for f in files if (ROOT / f).is_file()]
+    for d in dirs:
+        out += [p for p in (ROOT / d).rglob("*") if p.is_file() and ".partial" not in p.as_posix()]
+    for d, days in (recent or {}).items():
+        out += [p for p in (ROOT / d).glob("*") if p.is_file() and _recent(p, days)]
+    out += [p for p in (ROOT / "output" / "viewer").glob("*/wpc08z.npz")] if dirs is STATE_DIRS else []
+    return sorted(set(out))
+
+
+def pack(out, files):
+    with tarfile.open(out, "w:gz") as t:
+        for p in files:
+            t.add(p, arcname=p.relative_to(ROOT).as_posix())
+    print(f"packed {len(files)} files, {Path(out).stat().st_size / 1e6:.1f} MB -> {out}")
+
+
+def unpack(src):
+    with tarfile.open(src) as t:
+        t.extractall(ROOT, filter="data")  # "data" filter refuses absolute paths, .. and links outside ROOT
+        n = len(t.getmembers())
+    print(f"unpacked {n} files from {src}")
+
+
+def site(outdir):
+    """Copy the viewer page and every image it references into outdir (public site)."""
+    view = C.OUTPUT / "viewer"
+    html = (view / "index.html").read_text(encoding="utf-8")
+    out = Path(outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    refs = sorted(set(re.findall(r'"(\d{8}/[^"]+\.png)"', html)) | set(re.findall(r'(?:src|href)="([\w./-]+\.png)"', html)))
+    n = 0
+    for r in refs:
+        if (view / r).is_file():
+            (out / r).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(view / r, out / r)
+            n += 1
+    (out / "index.html").write_text(html, encoding="utf-8")
+    (out / ".nojekyll").write_text("")
+    print(f"site: index.html + {n} of {len(refs)} referenced images -> {out}")
+
+
+if __name__ == "__main__":
+    cmd, arg = sys.argv[1], sys.argv[2]
+    if cmd == "pack-static":
+        pack(arg, _files(STATIC_FILES, STATIC_DIRS))
+    elif cmd == "pack-state":
+        pack(arg, _files(STATE_FILES, STATE_DIRS, RECENT_DIRS))
+    elif cmd == "unpack":
+        unpack(arg)
+    elif cmd == "site":
+        site(arg)
+    else:
+        raise SystemExit(__doc__)

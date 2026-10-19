@@ -334,6 +334,7 @@ img{width:100%;max-width:360px;cursor:zoom-in;border:1px solid #e1e4e8;border-ra
 #big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9}
 #big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#6e7781;font-size:12px;margin:auto}
 </style></head><body>
+<div style="background:#fff3cd;color:#664d03;padding:4px 10px;font:13px sans-serif">Experimental machine-learning first guess for the Excessive Rainfall Outlook. Not an official NWS/WPC product; see <a href="https://www.wpc.ncep.noaa.gov/qpf/excessive_rainfall_outlook_ero.php">WPC's official ERO</a>.</div>
 <div id="bar"><b>ML ERO viewer</b>
 <select id="mode" title="M toggles"><option value="run">by run (init 00Z)</option><option value="valid">by valid day (Day 5 &rarr; Day 1)</option></select>
 <button id="prev" title="older (&larr;)">&#9664;</button><select id="sel"></select><button id="next" title="newer (&rarr;)">&#9654;</button>
