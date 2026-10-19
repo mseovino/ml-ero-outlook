@@ -143,3 +143,7 @@ stay on the laptop.
   75 grids (sum 1e-3, max 1e-5) and on all 290 .npz of the last 5 inits.
 - Pending: public site (needs repo `ml-ero-site` + secret SITE_TOKEN + variable SITE_REPO, user steps); a few nights
   of laptop/cloud side-by-side, then retire the four "ML ERO ..." scheduled tasks on the laptop.
+- 2026-10-19: the first scheduled night fired no runs (07:05Z/07:40Z; no failure, no run); run by hand at 12:30Z
+  (late). Added 08:35Z and 10:15Z retries. Oct 19 cloud vs laptop: 299/302 .npz identical; v1.0 day1-3 differ by
+  <= 0.001 (p2 only; inputs re-downloaded and identical, so a Linux/Windows numeric effect on near-threshold tree
+  splits of the old v1.0 model; deployed products identical).
