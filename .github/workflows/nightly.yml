@@ -101,7 +101,10 @@ jobs:
           gh release view state --json assets -q '[.assets[].name | select(startswith("state-"))] | sort | .[:-14][]' \
             | while read -r old; do gh release delete-asset state "$old" -y; done
           new=$(find data/processed/href -name 'href_*.npz' -newer /tmp/run_start 2>/dev/null || true)
-          if [ -n "$new" ]; then gh release upload href $new --clobber; fi
+          if [ -n "$new" ]; then
+            gh release view href >/dev/null 2>&1 || gh release create href --title href --notes "HREF capture archive (scripts/href_capture.py); not a software release." --target master
+            gh release upload href $new --clobber
+          fi
 
       - name: Publish public site
         if: always() && vars.SITE_REPO != ''

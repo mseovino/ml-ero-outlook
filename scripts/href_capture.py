@@ -16,6 +16,7 @@ NOMADS at the fix were re-captured to href_<cycle>_fix.npz (the old files are ke
 import datetime as dt
 import time
 
+import pyproj  # noqa: F401  (before eccodes on Linux; see ero/__init__.py)
 import eccodes
 import numpy as np
 import requests
