@@ -40,6 +40,8 @@ jobs:
       MODE: ${{ (github.event.schedule == '30 22 * * *' || startsWith(github.ref_name, 'run/viewer')) && 'viewer' || inputs.mode || 'nightly' }}
       INIT: ${{ inputs.init }}
       PYTHONUNBUFFERED: "1"
+      PYTHONFAULTHANDLER: "1"
+      ERO_MIN_FREE_GB: "4"   # the laptop's 150 GB download guard; the runner has ~12 GB and one night needs < 1
     steps:
       - uses: actions/checkout@v4
 

@@ -5,6 +5,7 @@ Both sources produce the same fields with the same definitions (surface-based CA
 etc.) on the same 0.5-degree CONUS grid, so one model can be trained on ~25 years.
 """
 import datetime as dt
+import os
 import shutil
 import threading
 import time
@@ -18,7 +19,7 @@ from .gefs import _ECCODES_LOCK, _get
 import eccodes
 
 FHRS = C.FHRS  # 18..84 every 6 h
-MIN_FREE_GB = 150  # stop downloading if free disk drops below this
+MIN_FREE_GB = float(os.environ.get("ERO_MIN_FREE_GB", 150))  # stop downloading below this (cloud runner: small disk, set lower)
 
 # name -> (GRIB var, level). Units: CAPE/CIN J/kg, SPFH kg/kg, T K, winds m/s, VVEL Pa/s, HGT gpm, PRES Pa, PWAT mm
 CTL_FIELDS = {

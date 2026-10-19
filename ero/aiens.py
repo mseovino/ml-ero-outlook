@@ -5,6 +5,7 @@ in data/ai/<model>_<YYYYMMDDHH>.npz as `mem_apcp` (members, hours, NY, NX) in mm
 so the existing QPF feature code applies unchanged.
 """
 import datetime as dt
+import os
 import json
 import shutil
 import threading
@@ -20,7 +21,7 @@ from .gefs import _ECCODES_LOCK, _get, _parse_idx
 AI_DIR = C.DATA / "ai"
 AI_DIR.mkdir(parents=True, exist_ok=True)
 FHRS = list(range(18, 133, 6))
-MIN_FREE_GB = 150
+MIN_FREE_GB = float(os.environ.get("ERO_MIN_FREE_GB", 150))  # cloud runner sets this lower
 
 AIGEFS_BASE = "http://noaa-nws-graphcastgfs-pds.s3.amazonaws.com/EAGLE_ensemble"
 AIGEFS_MEMBERS = [f"mem{i:03d}" for i in range(0, 31)]
