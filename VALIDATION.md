@@ -1300,3 +1300,10 @@ Oct-May impact BSS 0.1647 -> 0.1615). G-ec+F-ec FAIL; G-ens+F-ens PASS (0.0814).
 (G only): G-ec / G-ens FAIL (impact 0.0307 -> 0.0302, P(worse) 100%; gap 0.238 -> 0.242 / 0.241). Reading: ECMWF
 instability helps as a learned input, not as a substitute in GEFS-scale gate thresholds. Nothing changes live without
 the user's OK; proposed path: F-ens and F-ec as viewer shadows, decision after >= 21 live nights.
+**Section 48 shadows (2026-10-20, user OK):** F-ec (models/stack_v20_ec_2run.json, sha256 b70e0cb4...) and F-ens
+(models/stack_v20_ens_2run.json, sha256 fd7785ae...) fitted as the live v2.0 (scripts/fit_v20ec.py); live from the
+2026-10-21 run (switches models/ENABLE_V20EC / ENABLE_V20ENS; scripts/live_v20.py -> day{N}_v20ec/v20ens, Model B
+pipeline -> day{N}_modelb20ec/modelb20ens; viewer rows). End-to-end test on 2026-10-20: v2.0 unchanged (max diff 0).
+On that run the shadows were cooler where the first guess most exceeded WPC (Day 2 SoCal peak 0.70 -> 0.58 / 0.50,
+Day 3 S Utah 0.63 -> 0.60 / 0.52) and kept the Day 3 Four Corners HIGH; Day 1 S AZ stayed ~3%. Decision after >= 21
+live nights on the two-truth scorecard and office-scale check; F-ec is the candidate, F-ens for comparison.
