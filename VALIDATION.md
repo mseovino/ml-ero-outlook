@@ -1287,3 +1287,16 @@ of day-max), "<d>_ens_p500", "<d>_ens_p1000" (fraction of members >= 500 / >= 10
 (14 pressure levels only) and is not used. Extra candidates: (G-ens) as G-ec with ec_cape_max replaced by ens_mean;
 (F-ens) as F-ec with inputs log1p(ens_mean) and ens_p1000; (G-ens+F-ens). Same rules; selection among all passing
 candidates by impact fair BSS, within 0.0005 the simpler (G-ec < G-ens < F-ec < F-ens < combinations).
+
+**Section 48 / 48b outcome (report 2026-10-20 ~13:40 EDT, output/ec_instability.txt; first run discarded: its refit
+read v2w labels via ERO_TRUTH and failed reproduction, max |diff| 0.395 — kept as output/ec_instability_badlabels.txt;
+fixed to the official labels, reproduction exact 0.00e+00).** ECMWF MUCAPE vs GEFS day-max CAPE on frame rows: median
+177 vs 27 J/kg; ECMWF >= 2x GEFS on 64% (HRES) / 68% (ENS) of rows. Days 1-3: G-ec / G-ens FAIL (G-conv gated rows
+3499 -> 668 / 559; impact fair BSS 0.0810 -> 0.0802 / 0.0803, P(worse) 100%; office gap 0.139 -> 0.148 / 0.147).
+F-ec PASS (impact 0.0814, P(worse) 14%; v2w 0.1092 -> 0.1108; official 0.1157 -> 0.1176; CSI 0.3302 -> 0.3313; 40% POD
+0.447 -> 0.451; office gap 0.137; cells >= 40% +1%). F-ens PASS (impact 0.0821, P(worse) 1%; v2w 0.1114; official
+0.1183; CSI 0.3318; 40% POD 0.463; office gap 0.146 (worse); cells >= 40% +10%; WEST Jun-Sep POD 0.664 -> 0.645; WEST
+Oct-May impact BSS 0.1647 -> 0.1615). G-ec+F-ec FAIL; G-ens+F-ens PASS (0.0814). **Rule selection: F-ens.** Days 4-5
+(G only): G-ec / G-ens FAIL (impact 0.0307 -> 0.0302, P(worse) 100%; gap 0.238 -> 0.242 / 0.241). Reading: ECMWF
+instability helps as a learned input, not as a substitute in GEFS-scale gate thresholds. Nothing changes live without
+the user's OK; proposed path: F-ens and F-ec as viewer shadows, decision after >= 21 live nights.
