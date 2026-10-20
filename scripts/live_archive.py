@@ -149,6 +149,12 @@ def main():
                     run_modelb(init, tmp, base="v20d")
                 except Exception as e:
                     print(f"dryness shadow first guess failed: {e}")
+            for kind in ("ec", "ens"):  # section 48 shadows (ECMWF MUCAPE); never affect the first guess above
+                if (tmp / f"day1_v20{kind}.npz").exists():
+                    try:
+                        run_modelb(init, tmp, base=f"v20{kind}")
+                    except Exception as e:
+                        print(f"ECMWF {kind} shadow first guess failed: {e}")
     except Exception as e:
         print(f"Model B (v2.0 base) failed: {e}")
     try:  # impact layer (display only; scripts/impact_layer.py), after the first guess; switch models/ENABLE_IMPACT

@@ -137,6 +137,23 @@ def run(init, out, variant=None):
         except Exception as e:
             meta["v20d"] = f"skipped ({str(e)[:100]})"
             v20d = None
+    v20x, maxes_x = {}, {}
+    for kind, flag in (("ec", "ENABLE_V20EC"), ("ens", "ENABLE_V20ENS")):
+        if (C.MODELS / flag).exists() and use == "2run":
+            try:  # section 48 shadows: v2.0 + ECMWF MUCAPE (previous 12Z run); never affect the v2.0 output
+                from scripts import ecmwf_cape, ecmwf_ens_cape
+                from scripts.fit_v20ec import OUT as ECM
+                mod = ecmwf_cape if kind == "ec" else ecmwf_ens_cape
+                mod.one(d)
+                v20x[kind] = (json.loads(ECM[kind].read_text()), np.load(mod.OUT / f"{s}.npz"))
+                meta[f"v20{kind}_model_sha256"] = hashlib.sha256(ECM[kind].read_bytes()).hexdigest()
+            except Exception as e:
+                meta[f"v20{kind}"] = f"skipped ({str(e)[:100]})"
+    if v20x:
+        from scripts.ne_fix import OUT_DIR as INGR, build_one
+        if not (INGR / f"{s}.npz").exists():
+            build_one(int(s))
+        ingr = np.load(INGR / f"{s}.npz")
     for day in (1, 2, 3):
         r = rows[rows.day == day]
         base = np.zeros((grid.NY, grid.NX), np.float32)
@@ -157,6 +174,26 @@ def run(init, out, variant=None):
             except Exception as e:
                 meta["v20d"] = f"failed day {day} ({str(e)[:100]})"
                 v20d = None
+        for kind, (mx, fz) in list(v20x.items()):
+            try:
+                from scripts.fit_v20ec import extra
+
+                def get(k, fz=fz):
+                    if k.endswith("_n"):
+                        g0 = fz[f"{day}_{k[:-2]}"] if f"{day}_{k[:-2]}" in fz.files else None
+                        if g0 is None:
+                            return None
+                        nb = ndi.maximum_filter(np.nan_to_num(g0, nan=-1.0), size=3).astype(np.float32)
+                        nb[nb < 0] = np.nan
+                        return nb.ravel()
+                    return fz[f"{day}_{k}"].ravel() if f"{day}_{k}" in fz.files else None
+                E = extra(kind, get, ingr[f"{day}_cape_max"].astype(np.float32).ravel())
+                px = np.where(L, stack.predict(mx, day, np.hstack([X, E])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                np.savez_compressed(out / f"day{day}_v20{kind}.npz", prob=px)
+                maxes_x.setdefault(kind, {})[day] = round(float(px[L].max()), 3)
+            except Exception as e:
+                meta[f"v20{kind}"] = f"failed day {day} ({str(e)[:100]})"
+                v20x.pop(kind)
         v = init + dt.timedelta(days=day - 1)
         plot.ero_map(p, f"v2.0 (shadow, {use}) Day {day}: 12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}",
                      out / f"day{day}_v20.png", internal=True)
@@ -178,6 +215,8 @@ def run(init, out, variant=None):
     meta["max_prob"] = maxes
     if maxes_d:
         meta["v20d_max_prob"] = maxes_d
+    for kind, mxs in maxes_x.items():
+        meta[f"v20{kind}_max_prob"] = mxs
     (out / "meta_v20.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"v2.0 ({use}) written to {out}: " + ", ".join(f"day{k} max {v:.2f}" for k, v in maxes.items()), flush=True)
     return meta

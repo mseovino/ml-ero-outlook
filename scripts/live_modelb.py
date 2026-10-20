@@ -237,20 +237,22 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
     m = json.loads(mpath.read_text())
     v12_dir = Path(v12_dir or out)
     v20_dir = Path(v20_dir or out)
-    sfx = {"v12": "", "v20": "20", "v20d": "20d"}[base]
-    blabel = {"v12": "v1.2", "v20": "v2.0 (Days 4-5: v1.2)", "v20d": "v2.0 + dryness shadow (Days 4-5: v1.2)"}[base]
+    sfx = {"v12": "", "v20": "20", "v20d": "20d", "v20ec": "20ec", "v20ens": "20ens"}[base]
+    blabel = {"v12": "v1.2", "v20": "v2.0 (Days 4-5: v1.2)", "v20d": "v2.0 + dryness shadow (Days 4-5: v1.2)",
+              "v20ec": "v2.0 + ECMWF HRES MUCAPE shadow (Days 4-5: v1.2)", "v20ens": "v2.0 + ECMWF ENS MUCAPE shadow (Days 4-5: v1.2)"}[base]
+    v20b = base.startswith("v20")
     L = grid.land_mask()
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d %HZ}",
             "model": cfg["model"], "model_sha256": hashlib.sha256(mpath.read_bytes()).hexdigest(),
             "high_days": cfg["high_days"], "days": {}}
     for day in (1, 2, 3, 4, 5):
-        pv = v20_dir / f"day{day}_{base}.npz" if base in ("v20", "v20d") and day <= 3 else v12_dir / f"day{day}_v12.npz"
+        pv = v20_dir / f"day{day}_{base}.npz" if v20b and day <= 3 else v12_dir / f"day{day}_v12.npz"
         if not pv.exists():
             meta["days"][str(day)] = "no v1.2 grid"
             continue
         pa = np.load(pv)["prob"]
         lr_info = None
-        if base in ("v20", "v20d") and day <= 3:
+        if v20b and day <= 3:
             pa, lr_info = lowrate(init, day, pa)
         sev = np.full((grid.NY, grid.NX), np.nan, np.float32)
         tau = None
@@ -261,9 +263,9 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             sev[iy, ix] = s
         elig = day in cfg["high_days"] and str(day) in m["days"]
         dg_info = None
-        if base in ("v20", "v20d") and day <= 3:
+        if v20b and day <= 3:
             pa, dg_info = doctrine(init, day, pa, sev, tau, elig)
-        elif base in ("v20", "v20d") and day >= 4:
+        elif v20b and day >= 4:
             pa, dg_info = doctrine45(init, day, pa)
         prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
         n_small = int(((prob >= 0.05) & L).sum())
@@ -274,7 +276,7 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
                             tau=np.float32(tau if tau is not None else np.nan))
         v = init + dt.timedelta(days=day - 1)
         when = f"12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}"
-        plot.ero_map(prob, f"{'First guess + dryness (shadow)' if sfx == '20d' else 'First guess' if sfx else 'Old first guess (v1.2 base)'} Day {day}: {pv.stem.split('_')[1]} + Model B HIGH gate  {when}",
+        plot.ero_map(prob, f"{ {'20d': 'First guess + dryness (shadow)', '20ec': 'First guess + ECMWF HRES CAPE (shadow)', '20ens': 'First guess + ECMWF ENS CAPE (shadow)'}.get(sfx, 'First guess' if sfx else 'Old first guess (v1.2 base)')} Day {day}: {pv.stem.split('_')[1]} + Model B HIGH gate  {when}",
                      out / f"day{day}_modelb{sfx}.png")
         if str(day) in m["days"] and not sfx:  # same severity for both bases; drawn once
             sev_map(sev, tau if elig else None, f"Model B severity Day {day}  {when}", out / f"day{day}_modelb_sev.png")
@@ -298,7 +300,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--v12", type=Path, default=None)
     ap.add_argument("--v20", type=Path, default=None)
-    ap.add_argument("--base", choices=["v12", "v20", "v20d"], default="v12")
+    ap.add_argument("--base", choices=["v12", "v20", "v20d", "v20ec", "v20ens"], default="v12")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     run(dt.datetime.combine(a.init, dt.time(0)), a.out, a.v12, a.base, a.v20)

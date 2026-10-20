@@ -30,6 +30,8 @@ FG = "Old first guess (v1.2 base)"
 FG20 = "First guess (v2.0 base + Model B HIGH gate)"  # THE first guess since 2026-10-13 (VALIDATION.md section 33)
 SEV = "Why / why not HIGH: Model B severity (Days 1-3)"
 FGD = "First guess + dryness (shadow, section 40b)"  # live from 2026-10-16; enters the first guess only after 21 live days
+FGEC = "First guess + ECMWF HRES instability (shadow, section 48 F-ec)"  # live from 2026-10-21; decision after >= 21 live nights
+FGENS = "First guess + ECMWF ENS instability (shadow, section 48 F-ens)"  # same; Days 4-5 rows equal the first guess
 IMPACT = "Impact layer (display only): chance of an FFW or flash flood report, culture-neutral"  # scripts/impact_layer.py
 OTHERS = [FG, "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)", "v1.2 (live)", "v1.0 (Days 4-5: d15 model)", "v1.1",
           "v1.2 12Z (informal)", "v1.4c (experimental)"]
@@ -108,6 +110,8 @@ def sources(s, day):
     return [
         (FG20, [LIVE / s / f"day{day}_modelb20.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb20.npz"], "prob"),
         (FGD, [LIVE / s / f"day{day}_modelb20d.npz"], "prob"),
+        (FGEC, [LIVE / s / f"day{day}_modelb20ec.npz"], "prob"),
+        (FGENS, [LIVE / s / f"day{day}_modelb20ens.npz"], "prob"),
         (IMPACT, [LIVE / s / f"day{day}_impact.npz", C.OUTPUT / "impact_shadow" / s / f"day{day}_impact.npz"], "prob"),
         (FG, [LIVE / s / f"day{day}_modelb.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
         ("v2.0 (shadow)", [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
