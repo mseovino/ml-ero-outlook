@@ -600,3 +600,12 @@ Check on the frame (land cells, Days 1-3, mean 6-h peak / FFG): AIFS relative to
 ECMWF change) was 0.83 / 0.85 / 0.92 in Jul / Aug / Sep 2025 and 0.93 / 0.93 / 0.95 in 2026 (May before 5/12 0.80,
 after 0.85): AIFS rain peaks ~8-10% higher relative to AI-GEFS since v2. Small; not a cause of the 2026-10-21 SoCal
 case. Watch the live reliability of v2.0 / v1.2 for drift; no AIFS v3 or AIFS hindcasts announced as of this date.
+
+## ECMWF open-data packing change (2026-10-20 12Z) and 0.1 deg
+From the 2026-10-20 12Z run ECMWF open data (0.25 deg, all mirrors) packs fewer bits: precipitation (tp: AIFS Single,
+AIFS ENS, IFS HRES) 16 -> 12 bits, mucape 16 -> 10 bits (~10 J/kg steps; 721 distinct values vs ~28,000). Simulated on
+the 16-bit 2026-10-20 00Z AIFS Single tp: 6-h amounts change by <= 0.10 mm (99th pct 0.07 mm), wet-cell 6-h peaks by a
+median 0.08% — negligible for our inputs (6-h peaks, rate/FFG ratios, CAPE on a log scale with 500/1000 J/kg
+thresholds). Some dry cells gain < 0.1 mm. 0.25 deg files continue alongside ECMWF's new 0.1 deg product (not yet at
+the ifs/0p1/oper path we tried); our pulls stay on 0.25 deg. Watch: if 0.25 deg is ever discontinued, the AIFS, AIFS
+ENS and MUCAPE pulls must move (0.1 deg mucape ~ 6x larger per field).
