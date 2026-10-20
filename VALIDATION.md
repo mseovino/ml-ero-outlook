@@ -1256,3 +1256,26 @@ alone 0.42; burn-only FFW 0.22); NorCal-Sierra 698 / 23 days 0.41; Pacific NW 13
 days 0.15 (mean forecast 0.51-0.64 throughout). Reading: the hypothesis behind section 47 (SoCal top end inflated by
 low thresholds / burn-scar FFWs) is not supported; the West cool-season top end that is too hot on impacts is the
 Pacific NW and interior West, a smaller sample (10 days each) that would need its own pre-registration.
+
+## 48. ECMWF instability alongside GEFS — written 2026-10-20 (time in the commit), before any ECMWF data was downloaded
+Motivation (user request 2026-10-20): in the 2026-10-18..23 Southwest event WPC's discussions cited RAP / ECMWF / AIFS
+MU CAPE of 1000-3000 J/kg where the GEFS day-max CAPE our gates and maps use was ~100-300 J/kg (output/live
+20261018-20261020); several of our misses vs WPC trace to instability. AIFS has no CAPE field (only 13-14 pressure
+levels); the physics IFS HRES has `mucape` on ECMWF open data from cycle 49r1 (present 2024-11-15, absent 2024-06-01),
+covering the whole test frame (inits 2025-07-02 .. 2026-10-04). Input: IFS HRES 00Z `mucape`, 3-hourly steps inside each
+ERO day window (Day d: steps 12+24(d-1) .. 36+24(d-1)), day-max per 0.25 deg point, then per 0.5 deg cell the max
+(`ec_cape_max`) and mean (`ec_cape_mean`) of its points (scripts/ecmwf_cape.py -> data/processed/ec_cape/<init>.npz).
+Missing ECMWF data -> the cell keeps today's behaviour (GEFS only). The ENS (51 members, ~850 GB) is out of scope.
+**Candidates.** (G-ec) every gate / map regime that today tests GEFS CAPE uses max(GEFS day-max CAPE, ec_cape_max)
+instead, so a cell is treated as weakly unstable only when both sources say so — Days 1-3: section 42 G-conv
+(CAPE < 50) and the low-rate regime of the R-east / 36c maps (CAPE < 500, Days 2-3); Days 4-5: section 44 W (CAPE < 500)
+and G (CAPE < 50). No refit. (F-ec) v2.0 Days 1-3 refit exactly as scripts/fit_v20.py (leave-one-month-out on the fit
+period, fit-period model on the held-back months) with two added inputs: log1p(ec_cape_max) and its 40-km neighbourhood
+max; Days 4-5 unchanged. (G-ec+F-ec) both.
+**Rules.** Days 1-3: the standing standard (primary (a) impact fair BSS or (b) office-scale gap; guards G1-G5), base =
+deployed first guess (v2.0 + R-east + 36c + G-conv). Days 4-5 (G-ec only): the section 44 rule set as implemented in
+scripts/d45_fixes.py, base = deployed W+G. Selection among passing Days 1-3 candidates: highest impact fair BSS; within
+0.0005 the simpler (G-ec < F-ec < G-ec+F-ec). Reported, no decision: West cool-season and Southwest Jun-Sep impact BSS,
+the number of cells whose gate/map status changes, and the 2026-10-20..23 Southwest event as an extra look.
+**Deployment constraint (checked before any adoption):** the 00Z HRES must be on open data before the cloud run
+(07:05Z); if it is not, the live run uses the previous 12Z HRES shifted by 12 h, and that variant must be what is tested.
