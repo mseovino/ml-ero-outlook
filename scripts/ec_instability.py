@@ -117,7 +117,7 @@ def main():
     # v2.0 refit (exactly as early_detect phase A) with added inputs
     df, Xc = fit_v12.load("v10")
     assert (df.init.values == z["init"]).all()
-    y = df.label.to_numpy().astype(float)
+    y = z["label"].astype(float)  # official labels, as the live v2.0 (df.label follows ERO_TRUTH = v2w here)
     A, _, _ = addon_matrix(df)
     X20 = np.hstack([Xc, A, fit_v20.v20_matrix(df)])
     full = ec_columns(df[["init", "day", "iy", "ix"]].assign(init=df.init.values), "ec")
