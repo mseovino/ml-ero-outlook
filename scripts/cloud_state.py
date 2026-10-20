@@ -27,7 +27,7 @@ STATIC_DIRS = ["models"]
 STATE_FILES = ["data/processed/st4_cell_daily.npz"]
 STATE_DIRS = ["output/live", "output/modelb_shadow", "output/impact_shadow", "data/raw/ufvs", "data/raw/ufvs_prelim",
               "data/processed/ffw_live", "data/processed/wpc_cycles"]
-RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3}  # only files dated within N days
+RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3, "data/processed/refs": 3}  # only files dated within N days
 DATE = re.compile(r"(20\d{6})")
 
 

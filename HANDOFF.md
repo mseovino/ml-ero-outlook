@@ -147,3 +147,9 @@ stay on the laptop.
   (late). Added 08:35Z and 10:15Z retries. Oct 19 cloud vs laptop: 299/302 .npz identical; v1.0 day1-3 differ by
   <= 0.001 (p2 only; inputs re-downloaded and identical, so a Linux/Windows numeric effect on near-threshold tree
   splits of the old v1.0 model; deployed products identical).
+- 2026-10-20: REFS capture added next to HREF (scripts/href_capture.py; data/processed/refs, cloud release "refs").
+  REFS replaces HREF (SCN 26-48; planned Oct 6, slipped to Nov 2026); read from refs/prod, else refs/para. Same
+  products/keys as HREF, forecast hours 1-60, ARI 1/2/5/10/25/50/100 yr; ~10 MB per cycle. SPC's HREF viewer archive
+  (2017-) is images only; no NOAA open-data HREF archive exists (AWS has only an RRFS retro bucket), so our captures
+  are the only HREF/REFS archive. First look (6 verified days): HREF P(>FFG) / P(>2-yr ARI) rank Day-1 events below the
+  first guess (AUC 0.93-0.98 vs 0.987) but caught the 2026-10-20 S AZ MRGL signal the first guess missed.

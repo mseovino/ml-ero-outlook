@@ -1,4 +1,7 @@
-"""Nightly HREF capture (NOMADS keeps ~2 days; there is no public archive). For a future version, not used by any model.
+"""Nightly HREF and REFS capture (NOMADS keeps ~2 days; there is no public archive). For a future version, not used by any
+model. REFS (RRFS-based ensemble, SCN 26-48) replaces HREF (planned Oct 6, slipped to Nov 2026); captured from
+2026-10-20 to overlap with HREF: same products and keys, forecast hours 1-60, from refs/prod, else refs/para (the
+file records which) -> data/processed/refs/refs_<YYYYMMDDHH>.npz.
 
 For each 00Z/12Z cycle still on NOMADS and not yet captured: products ffri (P > FFG, P > 2/5/10/100-yr ARI), eas
 (neighbourhood P of 1-24 h QPF thresholds), lpmm and pmmn (probability-matched QPF), forecast hours 1-48.
@@ -24,10 +27,14 @@ import requests
 from ero import config as C, grid
 
 BASE = "https://nomads.ncep.noaa.gov/pub/data/nccf/com/href/prod/href.{d:%Y%m%d}/ensprod/href.t{h:02d}z.conus.{p}.f{f:02d}.grib2"
+REFS_BASE = "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/{stage}/refs.{d:%Y%m%d}/{h:02d}/ensprod/refs.t{h:02d}z.{p}.f{f:02d}.conus.grib2"
+MODELS = {"href": {"out": C.PROCESSED / "href", "hours": range(1, 49)},
+          "refs": {"out": C.PROCESSED / "refs", "hours": range(1, 61)}}
 PRODUCTS = ["ffri", "eas", "lpmm", "pmmn"]
 KEEP = {"tp", "ppffg"}
-OUT = C.PROCESSED / "href"
-OUT.mkdir(parents=True, exist_ok=True)
+OUT = MODELS["href"]["out"]
+for _m in MODELS.values():
+    _m["out"].mkdir(parents=True, exist_ok=True)
 _IDX = {}
 
 
@@ -72,14 +79,31 @@ def _messages(buf):
         i += n
 
 
-def capture(d, h, session, suffix=""):
-    out_p = OUT / f"href_{d:%Y%m%d}{h:02d}{suffix}.npz"
+def _refs_stage(d, h, session):
+    """"prod" once REFS is operational, else "para"; None if neither has this cycle."""
+    for stage in ("prod", "para"):
+        url = REFS_BASE.format(stage=stage, d=d, h=h, p="ffri", f=1)
+        try:
+            if session.head(url, timeout=60).status_code == 200:
+                return stage
+        except requests.RequestException:
+            pass
+    return None
+
+
+def capture(d, h, session, suffix="", model="href"):
+    out_p = MODELS[model]["out"] / f"{model}_{d:%Y%m%d}{h:02d}{suffix}.npz"
     if out_p.exists():
         return "exists"
+    stage = None
+    if model == "refs":
+        stage = _refs_stage(d, h, session)
+        if stage is None:
+            return "not on NOMADS (prod or para)"
     out, missing = {}, 0
     for p in PRODUCTS:
-        for f in range(1, 49):
-            url = BASE.format(d=d, h=h, p=p, f=f)
+        for f in MODELS[model]["hours"]:
+            url = BASE.format(d=d, h=h, p=p, f=f) if model == "href" else REFS_BASE.format(stage=stage, d=d, h=h, p=p, f=f)
             r = None
             for k in range(3):
                 try:
@@ -113,22 +137,25 @@ def capture(d, h, session, suffix=""):
     age = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.datetime(d.year, d.month, d.day, h)
     if missing and age < dt.timedelta(hours=18):
         return f"incomplete ({missing} files missing), cycle only {age} old - not saved, retry next run"
+    if stage:
+        out["source"] = np.array(stage)
     part = out_p.with_name(out_p.stem + ".partial.npz")
     np.savez_compressed(part, **out)
     part.replace(out_p)
-    return f"ok: {len(out) // 2} fields, {missing} files missing"
+    return f"ok{f' ({stage})' if stage else ''}: {len(out) // 2} fields, {missing} files missing"
 
 
 def main():
     s = requests.Session()
     today = dt.datetime.now(dt.timezone.utc).date()
-    for d in (today - dt.timedelta(days=1), today):
-        for h in (0, 12):
-            try:
-                print(f"{d} {h:02d}Z: {capture(d, h, s)}", flush=True)
-            except Exception as e:
-                print(f"{d} {h:02d}Z: FAILED {e}", flush=True)
-    print("== HREF capture done", flush=True)
+    for model in MODELS:
+        for d in (today - dt.timedelta(days=1), today):
+            for h in (0, 12):
+                try:
+                    print(f"{model} {d} {h:02d}Z: {capture(d, h, s, model=model)}", flush=True)
+                except Exception as e:
+                    print(f"{model} {d} {h:02d}Z: FAILED {e}", flush=True)
+    print("== HREF / REFS capture done", flush=True)
 
 
 if __name__ == "__main__":
