@@ -592,3 +592,11 @@ View-only mapping MRGL 5-40 / SLGT 40-70 / MDT 70+ (from office-scale LSR rates)
 2026-10-14 and W TX 2026-10-15 MDTs as SLGT. The office-scale rates mix area size with intensity (bigger areas touch
 more CWAs), so raising the MDT line answers a size problem with strictness. Removed from the viewer at the user's
 judgment; the size problem (too many / too large areas) stays the target.
+
+## AIFS v2 input shift check (2026-10-19)
+ECMWF implemented AIFS Single v2 / AIFS ENS v2 with IFS 50r1 on 2026-05-12 (same resolution/architecture; fine-tuned on
+2 more years of operational analysis; W now diagnostic). Our v2.0 / v1.2 AI inputs were fit mostly on v1/v1.1 output.
+Check on the frame (land cells, Days 1-3, mean 6-h peak / FFG): AIFS relative to NOAA's AI-GEFS (unaffected by the
+ECMWF change) was 0.83 / 0.85 / 0.92 in Jul / Aug / Sep 2025 and 0.93 / 0.93 / 0.95 in 2026 (May before 5/12 0.80,
+after 0.85): AIFS rain peaks ~8-10% higher relative to AI-GEFS since v2. Small; not a cause of the 2026-10-21 SoCal
+case. Watch the live reliability of v2.0 / v1.2 for drift; no AIFS v3 or AIFS hindcasts announced as of this date.
