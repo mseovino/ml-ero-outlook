@@ -16,6 +16,7 @@ import numpy as np
 
 from ero import config as C, grid
 from ero.aiens import ECMWF_BASE, _get
+from ero.gefs import _ECCODES_LOCK  # eccodes' definitions parser is not thread-safe
 
 OUT = C.PROCESSED / "ec_cape"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -34,7 +35,14 @@ def _mucape(run, step):
     if not m:
         return None
     off, n = m[0]["_offset"], m[0]["_length"]
-    h = eccodes.codes_new_from_message(_get(base + ".grib2", headers={"Range": f"bytes={off}-{off + n - 1}"}))
+    blob = _get(base + ".grib2", headers={"Range": f"bytes={off}-{off + n - 1}"})
+    with _ECCODES_LOCK:
+        return _decode(blob)
+
+
+def _decode(blob):
+    import eccodes
+    h = eccodes.codes_new_from_message(blob)
     try:
         nj, ni = eccodes.codes_get(h, "Nj"), eccodes.codes_get(h, "Ni")
         v = eccodes.codes_get_values(h).astype(np.float32).reshape(nj, ni)
