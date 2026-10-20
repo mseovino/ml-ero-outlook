@@ -1279,3 +1279,11 @@ scripts/d45_fixes.py, base = deployed W+G. Selection among passing Days 1-3 cand
 the number of cells whose gate/map status changes, and the 2026-10-20..23 Southwest event as an extra look.
 **Deployment constraint (checked before any adoption):** the 00Z HRES must be on open data before the cloud run
 (07:05Z); if it is not, the live run uses the previous 12Z HRES shifted by 12 h, and that variant must be what is tested.
+**48b amendment (2026-10-20, user request, before any section 48 result; only the 2026-10-20 HRES values were looked at,
+for a grid-orientation check).** Adds the IFS ENS (50 perturbed + control) `mucape`, 6-hourly steps of the previous
+12Z run (same window rule as HRES; 6-hourly because 3-hourly doubles a ~4-5 h download), each member's day max reduced
+on arrival to our 0.5-deg cells (3x3 point max) -> data/processed/ec_ens_cape/<init>.npz: "<d>_ens_mean" (member mean
+of day-max), "<d>_ens_p500", "<d>_ens_p1000" (fraction of members >= 500 / >= 1000 J/kg). AIFS ENS has no CAPE field
+(14 pressure levels only) and is not used. Extra candidates: (G-ens) as G-ec with ec_cape_max replaced by ens_mean;
+(F-ens) as F-ec with inputs log1p(ens_mean) and ens_p1000; (G-ens+F-ens). Same rules; selection among all passing
+candidates by impact fair BSS, within 0.0005 the simpler (G-ec < G-ens < F-ec < F-ens < combinations).
