@@ -609,3 +609,15 @@ median 0.08% — negligible for our inputs (6-h peaks, rate/FFG ratios, CAPE on 
 thresholds). Some dry cells gain < 0.1 mm. 0.25 deg files continue alongside ECMWF's new 0.1 deg product (not yet at
 the ifs/0p1/oper path we tried); our pulls stay on 0.25 deg. Watch: if 0.25 deg is ever discontinued, the AIFS, AIFS
 ENS and MUCAPE pulls must move (0.1 deg mucape ~ 6x larger per field).
+
+## West backlog note: California cool-season "no rain signal" probabilities (2026-10-21)
+2026-10-21 Day 2 San Joaquin Valley ~0.30 with every ensemble dry (AIGEFS mean 4.7 mm, GEFS 5.2 mm, AIFS ENS P(>=25 mm)
+0%). Drivers at the cell: the GEFS base LightGBM's largest contributions are lon (+1.27) and lat (+0.56), then GEFS
+CAPE (+0.72) and terrain roughness elev_std5 (+0.45); QPF terms +0.2..0.5 each. In the v1.2 stack, floor-valued
+probabilities (0 members exceeding -> logit floor -9.21) times negative coefficients add ~+1.2 logit (aigefs_p50,
+gefs_agree, gefs_agree_nmax) - an encoding artifact, absorbed on average by calibration. History (2025-26 out of sample,
+CA lon < -117, Oct-May, Days 1-3): first guess >= 0.25 with both AI 6-h peaks < 15% of FFG -> 413 cell-days / 39 days,
+mean forecast 0.32, verified official 0.40, v2w 0.28, FFW/reports 0.27 (incl. burn-scar FFWs) - i.e. calibrated on
+average; it cannot tell valley floor from foothills / burn scars. File under the West work (doctrine: a SLGT needs an
+identifiable threat): candidates are dropping lat/lon from the base, clipped-floor encoding, terrain-relative snow
+inputs, and a West significant-impact target.
