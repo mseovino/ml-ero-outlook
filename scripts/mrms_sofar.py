@@ -12,6 +12,7 @@ import numpy as np
 import requests
 
 from ero import config as C, grid, mrms
+from ero.gefs import _ECCODES_LOCK  # eccodes' definitions parser is not thread-safe
 
 OUT = C.PROCESSED / "mrms_sofar"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -28,7 +29,9 @@ def hour(d, h, s):
             r = None
     if r is None or r.status_code != 200:
         return None, None
-    v = mrms._decode(gzip.decompress(r.content)).astype(np.float32)
+    blob = gzip.decompress(r.content)
+    with _ECCODES_LOCK:
+        v = mrms._decode(blob).astype(np.float32)
     v[v < 0] = np.nan
     k = int(round(C.RES / mrms.D))
     r0 = int(round((mrms.LAT0 - (C.LAT_MAX + C.RES / 2 - mrms.D / 2)) / mrms.D))
