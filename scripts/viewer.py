@@ -108,10 +108,11 @@ def area_matched_map(prob, day, title, path, L, boxes=None, hybrid=False):
 def sources(s, day):
     """(version label, npz path, key) candidates for one init/day, first existing path wins per version."""
     return [
-        (FG20, [LIVE / s / f"day{day}_modelb20.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb20.npz"], "prob"),
-        (FGD, [LIVE / s / f"day{day}_modelb20d.npz"], "prob"),
-        (FGEC, [LIVE / s / f"day{day}_modelb20ec.npz"], "prob"),
-        (FGENS, [LIVE / s / f"day{day}_modelb20ens.npz"], "prob"),
+        # *_fixed = corrected rerun (scripts/live_fixes.py), shown instead of the issued grid; scoring uses the issued one
+        (FG20, [LIVE / s / f"day{day}_modelb20_fixed.npz", LIVE / s / f"day{day}_modelb20.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb20.npz"], "prob"),
+        (FGD, [LIVE / s / f"day{day}_modelb20d_fixed.npz", LIVE / s / f"day{day}_modelb20d.npz"], "prob"),
+        (FGEC, [LIVE / s / f"day{day}_modelb20ec_fixed.npz", LIVE / s / f"day{day}_modelb20ec.npz"], "prob"),
+        (FGENS, [LIVE / s / f"day{day}_modelb20ens_fixed.npz", LIVE / s / f"day{day}_modelb20ens.npz"], "prob"),
         (IMPACT, [LIVE / s / f"day{day}_impact.npz", C.OUTPUT / "impact_shadow" / s / f"day{day}_impact.npz"], "prob"),
         (FG, [LIVE / s / f"day{day}_modelb.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
         ("v2.0 (shadow)", [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
@@ -244,17 +245,24 @@ def render(s, L, finals):
                 prob = z[key]
             tag = re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
             hatch, prev_src = new_areas(s, day, np.where(L, prob, 0), L) if label == FG20 else (None, None)
-            png = OUT / s / f"{tag}_day{day}{otag}{'_h' if label == FG20 else ''}.png"
+            png = OUT / s / f"{tag}_day{day}{otag}{'_h' if label == FG20 else ''}{'_fx' if src.stem.endswith('_fixed') else ''}.png"
             newest = max(src.stat().st_mtime, prev_src.stat().st_mtime if prev_src is not None else 0)
             if not png.exists() or png.stat().st_mtime < newest:
                 png.parent.mkdir(parents=True, exist_ok=True)
-                note = "" if src.parent.parent == LIVE else " [re-run]"
+                note = (" [corrected rerun]" if src.stem.endswith("_fixed") else "") if src.parent.parent == LIVE else " [re-run]"
                 plot.ero_map(np.where(L, prob, 0), f"{label}{note} {when}", png, internal=True, obs_boxes=boxes,
                              obs_label="observed", hatch=hatch,
                              hatch_label="new this run (no 25%/MDT nearby in yesterday's run)")
             cell = dict(png=f"{s}/{png.name}", max=int(np.floor(float(prob[L].max()) * 100 + 1e-6)))
             if hatch is not None:
                 cell["newcells"] = int(hatch.sum())
+            if src.stem.endswith("_fixed"):
+                fm = src.parent / ("meta_" + src.stem.split("_", 1)[1].replace(f"day{day}_", "") + ".json")
+                try:
+                    reason = json.loads(fm.read_text())["fix_reason"]
+                except Exception:
+                    reason = "corrected rerun"
+                cell["fix"] = reason
             if label == IMPACT:  # a different quantity: no Brier vs the coverage truth
                 cell["note"] = "shown where the first guess is >= 15%; out of sample the top end runs ~10 points hot at Days 2-3"
             elif y is not None:
@@ -407,7 +415,7 @@ function vrow(v, R, O){
     h += '<tr><th class="v">'+(v == V[0] ? '<span style="font-size:15px">'+v+'</span>' : v)+'</th>';
     for (const d of [1,2,3,4,5]) { const c = days[d];
       h += c && c.sev ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">chance of 100-yr rain within 100 km: max '+(c.sev.max == null ? '-' : Math.round(100*c.sev.max)+'%')+'<br>'+(c.sev.tau == null ? 'no HIGH decision at this lead' : 'HIGH bar '+Math.round(100*c.sev.tau)+'% &middot; '+c.sev.n+' cells over it')+'</div></td>'
-         : c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.note ? '<b>'+c.note+'</b><br>' : '')+(c.newcells != null ? (c.newcells ? 'hatched: '+c.newcells+' cells new this run<br>' : 'no new 25%/MDT areas vs yesterday<br>') : '')+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, re-drawn; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
+         : c ? '<td><img src="'+c.png+'" onclick="big(this.src)"><div class="m">'+(c.fix ? '<b style="color:#9a6700">'+c.fix+'</b><br>' : '')+(c.note ? '<b>'+c.note+'</b><br>' : '')+(c.newcells != null ? (c.newcells ? 'hatched: '+c.newcells+' cells new this run<br>' : 'no new 25%/MDT areas vs yesterday<br>') : '')+(c.cat ? 'highest: '+c.cat+' &middot; cut-offs '+c.cuts.map(x => x > 100 ? '-' : x+'%').join('/')+'<br>view only: same v1.2 probabilities, re-drawn; hatching = low support' : 'max '+c.max+'%<br>'+sc(c, O[d]))+'</div></td>'
              : '<td class="m">-</td>'; }
     h += '</tr>';
   return h;

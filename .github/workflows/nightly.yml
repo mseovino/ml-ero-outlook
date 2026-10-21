@@ -87,6 +87,11 @@ jobs:
           set -o pipefail
           python -m scripts.href_capture 2>&1 | tee logs/href.log || echo "FAILED_STEPS=${FAILED_STEPS:-} href" >> "$GITHUB_ENV"
 
+      - name: Apply listed corrected reruns (scripts/live_fixes.py; display only, archive untouched)
+        run: |
+          set -o pipefail
+          python -m scripts.live_fixes 2>&1 | tee logs/fixes.log || echo "FAILED_STEPS=${FAILED_STEPS:-} fixes" >> "$GITHUB_ENV"
+
       - name: Viewer
         run: |
           set -o pipefail
