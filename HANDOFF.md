@@ -153,3 +153,11 @@ stay on the laptop.
   (2017-) is images only; no NOAA open-data HREF archive exists (AWS has only an RRFS retro bucket), so our captures
   are the only HREF/REFS archive. First look (6 verified days): HREF P(>FFG) / P(>2-yr ARI) rank Day-1 events below the
   first guess (AUC 0.93-0.98 vs 0.987) but caught the 2026-10-20 S AZ MRGL signal the first guess missed.
+- 2026-10-21: INFORMAL Day 1 16Z update (scripts/live_update.py; workflow mode update16, cron-job.org dispatch 14:30Z
+  with inputs {"mode":"update16"}): the 00Z Day 1 first guess recomputed with the 06Z + 12Z HRRR (Stage A + v2.0 HRRR
+  inputs) in place of 18Z + 00Z; everything else from the 00Z run; output/updates/<init>_16z; viewer row "First guess,
+  Day 1 16Z update (informal ...)". Not validated (models fit on 18Z/00Z HRRR). Input timing measured 2026-10-20/21: 12Z
+  HRRR f24 ~13:20-13:30Z; 06Z GEFS ~10:00Z; 06Z AIFS 12:24Z, AIGEFS 12:49Z, AIFS ENS ep 13:42Z; FFG 12Z mosaic 17:38Z
+  (06Z: 11:38Z); 12Z HREF 15:14Z, REFS 15:35Z. Next: Days 2-3 (then 4-5) 2030Z update at ~19:25Z (12Z GEFS 16:44Z, 12Z
+  AIFS 18:24Z, 12Z AIGEFS 19:17Z, 12Z FFG 17:38Z; 12Z AIFS ENS 20:23Z and 12Z ECMWF 19:35/20:05Z too late), then the
+  01Z Day 1 update at ~00:30Z; proper 12Z/18Z-trained versions after the 12Z/18Z HRRR history backfill.

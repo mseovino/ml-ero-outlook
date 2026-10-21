@@ -48,26 +48,30 @@ def models(tag):
     return json.loads(mb.read_text()), lgb.Booster(model_file=str(ma)), mb, ma
 
 
-def fetch_hrrr(d):
-    """Hourly HRRR for the Day 1 window into HRRR_LIVE (re-fetched each run; returns per-run missing hours)."""
+def fetch_hrrr(d, hdir=None, lags=None):
+    """Hourly HRRR for the Day 1 window into HRRR_LIVE (re-fetched each run; returns per-run missing hours).
+    lags (hours before 12Z D): default the nightly 18Z/00Z/06Z; the informal 16Z update uses (6, 0) = 06Z and 12Z."""
     from scripts import hrrr_pull
-    HRRR_LIVE.mkdir(parents=True, exist_ok=True)
-    saved = hrrr_pull.OUT
-    hrrr_pull.OUT = HRRR_LIVE
+    hdir = hdir or HRRR_LIVE
+    hdir.mkdir(parents=True, exist_ok=True)
+    saved, saved_lags = hrrr_pull.OUT, hrrr_pull.LAGS
+    hrrr_pull.OUT = hdir
+    if lags is not None:
+        hrrr_pull.LAGS = lags
     try:
         p = hrrr_pull.out_path(d)
         if p.exists():
             p.unlink()  # live copy is always rebuilt (an earlier attempt may have run before 06Z posted)
         hrrr_pull.one_day(d)
     finally:
-        hrrr_pull.OUT = saved
-    z = np.load(HRRR_LIVE / f"hrrr_d1_{d:%Y%m%d}.npz")
+        hrrr_pull.OUT, hrrr_pull.LAGS = saved, saved_lags
+    z = np.load(hdir / f"hrrr_d1_{d:%Y%m%d}.npz")
     return {k[8:10]: int(np.isnan(z[k].astype(np.float32)).all(axis=(1, 2)).sum()) for k in z.files if k.endswith("_mean")}
 
 
-def stage_a(d, booster, hours):
+def stage_a(d, booster, hours, hdir=None):
     from scripts.fit_v2a import day_features
-    rows = day_features(d, hours=hours, hrrr_dir=HRRR_LIVE)
+    rows = day_features(d, hours=hours, hrrr_dir=hdir or HRRR_LIVE)
     feats = booster.feature_name()
     p = booster.predict(rows[feats])
     g = np.zeros((grid.NY, grid.NX), np.float32)
@@ -75,7 +79,9 @@ def stage_a(d, booster, hours):
     return g
 
 
-def run(init, out, variant=None):
+def run(init, out, variant=None, update=None):
+    """update="16z" (informal, 2026-10-21): Day 1 HRRR inputs from the 06Z + 12Z HRRR (in place of 18Z + 00Z), written
+    to separate folders (hrrr_u16, v2a_live_2run_u16, v20_inputs_live_2run_u16); everything else from the 00Z run."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     variant = variant or (VARIANT_FILE.read_text().strip() if VARIANT_FILE.exists() else "3run")
@@ -83,14 +89,19 @@ def run(init, out, variant=None):
     s = f"{init:%Y%m%d}"
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d %HZ}",
             "variant_requested": variant}
-    miss = fetch_hrrr(d)
+    hdir = C.PROCESSED / "hrrr_u16" if update == "16z" else HRRR_LIVE
+    miss = fetch_hrrr(d, hdir, lags=(6, 0) if update == "16z" else None)
     meta["hrrr_missing_hours_by_run"] = miss
     use = "3run" if variant == "3run" and miss.get("06", 24) == 0 and miss.get("00", 24) == 0 and miss.get("18", 24) == 0 \
         else "2run"
-    if miss.get("00", 24) or miss.get("18", 24):
+    if update == "16z":
+        use = "2run"  # models trained on 2 HRRR runs (18Z + 00Z); applied informally to 06Z + 12Z
+    if update == "16z" and (miss.get("06", 24) or miss.get("12", 24)):
+        meta["warning"] = "06Z/12Z HRRR incomplete; Stage A inputs degraded"
+    if update is None and (miss.get("00", 24) or miss.get("18", 24)):
         meta["warning"] = "18Z/00Z HRRR incomplete; Stage A inputs degraded"
     meta["variant_used"] = use
-    hours = ("18", "00", "06") if use == "3run" else ("18", "00")
+    hours = ("06", "12") if update == "16z" else ("18", "00", "06") if use == "3run" else ("18", "00")
     mb, booster, mb_path, ma_path = models(use)
     meta["models"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (mb_path, ma_path)}
     meta["ffg"] = "ok" if ffg.process_day(d) else "missing"
@@ -104,20 +115,20 @@ def run(init, out, variant=None):
     B14.OUT = V14_LIVE
     V14_LIVE.mkdir(exist_ok=True)
     B14.one(init)
-    pa = stage_a(d, booster, hours)
-    sfx = "_2run" if use == "2run" else ""
+    pa = stage_a(d, booster, hours, hdir)
+    sfx = ("_2run" if use == "2run" else "") + ("_u16" if update == "16z" else "")
     pdir = C.PROCESSED / f"v2a_live{sfx}"
     pdir.mkdir(exist_ok=True)
     np.savez_compressed(pdir / f"p_{s}.npz", p=pa)
     idir = C.PROCESSED / f"v20_inputs_live{sfx}"
-    B20.one(init, out_dir=idir, hrrr_dir=HRRR_LIVE, v2a_dir=pdir, v14_dir=V14_LIVE, hours=hours)
+    B20.one(init, out_dir=idir, hrrr_dir=hdir, v2a_dir=pdir, v14_dir=V14_LIVE, hours=hours)
     f = np.load(idir / f"{s}.npz")
     _init_worker(PLAN[mb["base"]])
     rows = base_rows(init)
     L = grid.land_mask()
     maxes = {}
     v20l, maxes_l = None, {}
-    if (C.MODELS / "ENABLE_V20L").exists():
+    if (C.MODELS / "ENABLE_V20L").exists() and update is None:
         try:
             if use != "2run":
                 raise RuntimeError("v2.0L is trained on 2-run inputs only")
@@ -127,7 +138,7 @@ def run(init, out, variant=None):
             meta["v20l"] = f"skipped ({str(e)[:100]})"
             v20l = None
     v20d, maxes_d = None, {}
-    if (C.MODELS / "ENABLE_V20D").exists() and use == "2run":
+    if (C.MODELS / "ENABLE_V20D").exists() and use == "2run" and update is None:
         try:  # section 40b shadow: v2.0 + dryness; never affects the v2.0 output
             from scripts.build_dryness import dryness_for
             mdp = C.MODELS / "stack_v20_dry_2run.json"
@@ -139,7 +150,7 @@ def run(init, out, variant=None):
             v20d = None
     v20x, maxes_x = {}, {}
     for kind, flag in (("ec", "ENABLE_V20EC"), ("ens", "ENABLE_V20ENS")):
-        if (C.MODELS / flag).exists() and use == "2run":
+        if (C.MODELS / flag).exists() and use == "2run" and update is None:
             try:  # section 48 shadows: v2.0 + ECMWF MUCAPE (previous 12Z run); never affect the v2.0 output
                 from scripts import ecmwf_cape, ecmwf_ens_cape
                 from scripts.fit_v20ec import OUT as ECM

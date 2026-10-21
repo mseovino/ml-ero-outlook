@@ -18,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "nightly = full run; viewer = refresh viewer + site only"
+        description: "nightly = full run; viewer = refresh viewer + site only; update16 = informal Day 1 16Z update (14:30Z)"
         type: choice
-        options: [nightly, viewer]
+        options: [nightly, viewer, update16]
         default: nightly
       init:
         description: "init date YYYY-MM-DD for live_archive (blank = latest 00Z)"
@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
-      MODE: ${{ (github.event.schedule == '30 22 * * *' || startsWith(github.ref_name, 'run/viewer')) && 'viewer' || inputs.mode || 'nightly' }}
+      MODE: ${{ (github.event.schedule == '30 22 * * *' || startsWith(github.ref_name, 'run/viewer')) && 'viewer' || startsWith(github.ref_name, 'run/update16') && 'update16' || inputs.mode || 'nightly' }}
       INIT: ${{ inputs.init }}
       PYTHONUNBUFFERED: "1"
       PYTHONFAULTHANDLER: "1"
@@ -91,6 +91,12 @@ jobs:
         run: |
           set -o pipefail
           python -m scripts.href_capture 2>&1 | tee logs/href.log || echo "FAILED_STEPS=${FAILED_STEPS:-} href" >> "$GITHUB_ENV"
+
+      - name: Informal Day 1 16Z update (06Z + 12Z HRRR)
+        if: env.MODE == 'update16'
+        run: |
+          set -o pipefail
+          python -m scripts.live_update 2>&1 | tee logs/update16.log || echo "FAILED_STEPS=${FAILED_STEPS:-} update16" >> "$GITHUB_ENV"
 
       - name: Apply listed corrected reruns (scripts/live_fixes.py; display only, archive untouched)
         run: |

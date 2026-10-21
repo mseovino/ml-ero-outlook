@@ -120,6 +120,9 @@ def sev_map(sev, tau, title, path):
 LOWRATE = C.MODELS / "lowrate_cal.json"
 
 
+V20_INPUTS = C.PROCESSED / "v20_inputs_live_2run"  # the informal 16Z update points this at its own HRRR-refreshed inputs
+
+
 def lowrate(init, day, pa):
     """Section 35/36 low-rate regional map on the live v2.0 grid (only when models/lowrate_cal.json has "live": true).
     Inputs missing -> cell not in the regime -> unchanged. Returns (prob, info)."""
@@ -132,7 +135,7 @@ def lowrate(init, day, pa):
     from scripts.lowrate_cal import apply_map, regime
     from scripts.ne_fix import OUT_DIR as INGR, build_one
     ii = int(f"{init:%Y%m%d}")
-    vp = C.PROCESSED / "v20_inputs_live_2run" / f"{ii}.npz"
+    vp = V20_INPUTS / f"{ii}.npz"
     if not vp.exists():
         return pa, "no live v2.0 inputs"
     v = np.load(vp)
@@ -170,7 +173,7 @@ def doctrine(init, day, pa, sev, tau, elig):
     from scripts.fit_v12r import group_of
     from scripts.ne_fix import OUT_DIR as INGR, build_one
     ii = int(f"{init:%Y%m%d}")
-    vp = C.PROCESSED / "v20_inputs_live_2run" / f"{ii}.npz"
+    vp = V20_INPUTS / f"{ii}.npz"
     if not vp.exists():
         return pa, "no live v2.0 inputs"
     if not (INGR / f"{ii}.npz").exists():

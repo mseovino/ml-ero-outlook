@@ -16,6 +16,7 @@ import numpy as np
 from ero import config as C, grid
 
 OUT = C.PROCESSED / "hrrr"
+LAGS = (18, 12, 6)  # runs used, hours before 12Z D (18Z D-1, 00Z D, 06Z D); the informal 16Z update uses (6, 0)
 OUT.mkdir(parents=True, exist_ok=True)
 BASE = "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.{t:%Y%m%d}/conus/hrrr.t{t:%H}z.wrfsfcf{f:02d}.grib2"
 
@@ -65,7 +66,7 @@ def one_day(d):
     s = requests.Session()
     v0 = dt.datetime(d.year, d.month, d.day, 12)
     out, missing = {}, 0
-    for run in (v0 - dt.timedelta(hours=18), v0 - dt.timedelta(hours=12), v0 - dt.timedelta(hours=6)):
+    for run in (v0 - dt.timedelta(hours=h) for h in LAGS):
         mean = np.full((24, grid.NY, grid.NX), np.nan, np.float32)
         mx = np.full((24, grid.NY, grid.NX), np.nan, np.float32)
         for vh in range(1, 25):

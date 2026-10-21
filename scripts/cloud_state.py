@@ -26,8 +26,15 @@ STATIC_FILES = ["data/processed/atlas14_100yr.npz", "data/processed/landmask.npy
 STATIC_DIRS = ["models"]
 STATE_FILES = ["data/processed/st4_cell_daily.npz"]
 STATE_DIRS = ["output/live", "output/modelb_shadow", "output/impact_shadow", "data/raw/ufvs", "data/raw/ufvs_prelim",
-              "data/processed/ffw_live", "data/processed/wpc_cycles"]
-RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3, "data/processed/refs": 3}  # only files dated within N days
+              "data/processed/ffw_live", "data/processed/wpc_cycles", "output/updates"]
+RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3, "data/processed/refs": 3,  # only files dated within N days
+               # the 00Z run's per-run inputs, so a later same-day update (scripts/live_update.py) can reuse them
+               **{d: 2 for d in ("data/gefs", "data/ai", "data/processed/sev5_inputs", "data/processed/ingr_inputs",
+                                 "data/processed/d45_inputs", "data/processed/v14_live", "data/processed/ffg",
+                                 "data/processed/aifs_single", "data/processed/mrms",
+                                 "data/processed/dryness", "data/processed/v20_inputs_live_2run",
+                                 "data/processed/v2a_live_2run", "data/processed/hrrr_live")},
+               "data/processed/stage4": 6}  # Stage A antecedent: Stage IV days D-2..D-4
 DATE = re.compile(r"(20\d{6})")
 
 

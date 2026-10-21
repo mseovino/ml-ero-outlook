@@ -30,6 +30,7 @@ FG = "Old first guess (v1.2 base)"
 FG20 = "First guess (v2.0 base + Model B HIGH gate)"  # THE first guess since 2026-10-13 (VALIDATION.md section 33)
 SEV = "Why / why not HIGH: Model B severity (Days 1-3)"
 FGD = "First guess + dryness (shadow, section 40b)"  # live from 2026-10-16; enters the first guess only after 21 live days
+U16 = "First guess, Day 1 16Z update (informal: 06Z + 12Z HRRR)"  # scripts/live_update.py, from 2026-10-22; not validated
 FGEC = "First guess + ECMWF HRES instability (shadow, section 48 F-ec)"  # live from 2026-10-21; decision after >= 21 live nights
 FGENS = "First guess + ECMWF ENS instability (shadow, section 48 F-ens)"  # same; Days 4-5 rows equal the first guess
 IMPACT = "Impact layer (display only): chance of an FFW or flash flood report, culture-neutral"  # scripts/impact_layer.py
@@ -110,6 +111,7 @@ def sources(s, day):
     return [
         # *_fixed = corrected rerun (scripts/live_fixes.py), shown instead of the issued grid; scoring uses the issued one
         (FG20, [LIVE / s / f"day{day}_modelb20_fixed.npz", LIVE / s / f"day{day}_modelb20.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb20.npz"], "prob"),
+        (U16, [C.OUTPUT / "updates" / f"{s}_16z" / f"day{day}_modelb20.npz"] if day == 1 else [], "prob"),
         (FGD, [LIVE / s / f"day{day}_modelb20d_fixed.npz", LIVE / s / f"day{day}_modelb20d.npz"], "prob"),
         (FGEC, [LIVE / s / f"day{day}_modelb20ec_fixed.npz", LIVE / s / f"day{day}_modelb20ec.npz"], "prob"),
         (FGENS, [LIVE / s / f"day{day}_modelb20ens_fixed.npz", LIVE / s / f"day{day}_modelb20ens.npz"], "prob"),
