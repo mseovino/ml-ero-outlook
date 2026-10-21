@@ -15,8 +15,10 @@ import numpy as np
 
 from ero import config as C, grid
 
-OUT = C.PROCESSED / "hrrr"
-LAGS = (18, 12, 6)  # runs used, hours before 12Z D (18Z D-1, 00Z D, 06Z D); the informal 16Z update uses (6, 0)
+import os as _os
+OUT = C.PROCESSED / _os.environ.get("HRRR_PULL_DIR", "hrrr")
+# runs used, hours before 12Z D (18Z D-1, 00Z D, 06Z D); the informal 16Z update uses (6, 0); HRRR_PULL_LAGS="0" = 12Z only
+LAGS = tuple(int(x) for x in _os.environ.get("HRRR_PULL_LAGS", "18,12,6").split(","))
 OUT.mkdir(parents=True, exist_ok=True)
 BASE = "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.{t:%Y%m%d}/conus/hrrr.t{t:%H}z.wrfsfcf{f:02d}.grib2"
 

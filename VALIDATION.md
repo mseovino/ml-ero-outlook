@@ -1356,3 +1356,25 @@ Day 1 improves (point estimate); (2) weighted event CSI Day 1 (v2w) >= 1.00x; (3
 the passing candidate with the higher impact fair BSS; within 0.0005 the simpler (U-noobs). Live fallback: if both MRMS
 hours are missing, U falls back to U-noobs. The 00Z first guess stays the archived/scored Day 1; the update is scored
 separately against WPC's 16Z.
+**49b amendment (2026-10-21, user request, before any data pulled or result):** third candidate (U+06) = U with the
+GEFS-based base (v1.0 halves and v1.2 design, same frozen models, Day 1 window = f06-f30) and the AI inputs from the
+06Z cycle instead of 00Z: 06Z GEFS, 06Z AIGEFS, 06Z AIFS Single, and the 06Z AIFS ENS ep probabilities (its nearest
+24-h window to the Day 1 12Z-12Z window is steps 12-36 = 18Z-18Z, used as the Day 1 window). Stage B refit as for U.
+Selection among the three: highest impact fair BSS that passes; within 0.0005 the simpler (U-noobs < U < U+06).
+History: all of these exist from 2025-07 (AIGEFS 06Z/12Z from 2025-06; ECMWF AIFS open data at least 2025-07).
+
+## 50. Days 2-5 2030Z update (trained) — written 2026-10-21 (time in the commit), before any data pulled
+Goal (user, 2026-10-21): updates for WPC's 2030Z Days 2-5 issuance, run ~19:25Z. Inputs available then (measured
+2026-10-20/21): 12Z GEFS (16:44Z), 12Z AIFS Single (18:24Z), 12Z AIGEFS (19:17Z), 12Z HRRR f25-f48 for Day 2 (13:54Z),
+12Z FFG (17:38Z). Not in time: 12Z AIFS ENS (20:23Z; the 06Z run's ep windows are used, nearest 24-h windows to each
+12Z-12Z day = steps 30->36..60 etc., i.e. 18Z-18Z, offset 6 h), 12Z ECMWF MUCAPE (shadows keep the 00Z-based inputs).
+**Candidates per day.** Days 2-3 (W2): the frozen v1.0/v1.2 GEFS base applied to the 12Z cycle (each day's window =
+the 00Z window shifted 12 h earlier), v2.0-style Stage B refit on the 12Z-cycle inputs exactly as the live v2.0
+(official labels, lr_fit(1.0), capped map, LOMO on the fit period <= 2026-06-30, fit-period model on held-back); for
+Day 2 the 12Z HRRR f25-f48 columns enter as the Day 1 HRRR columns do (Stage A' = the v2.0 Stage A refit on those
+hours, as in 49). Days 4-5 (W45): the v1.2 Days 4-5 stack refit on 12Z-cycle inputs (12Z GEFS incl. the extended
+range, 12Z AIGEFS, 06Z AIFS ENS), then the deployed W+G. All then through the deployed pipeline (maps, gates, Model B,
+small-area rule). Comparison: our 00Z Days 2-5 first guess, same valid days, frame 2025-07..2026-10; WPC 20Z reported.
+**Adopt (per lead block) if, vs our 00Z first guess for the same valid day and day number:** (1) impact fair BSS
+improves; (2) weighted event CSI (v2w) >= 1.00x; (3) 40%-level event POD >= 0.97x (Days 4-5: 15%-level POD); (4)
+office-scale gap not worse by > 0.02; (5) WEST Jun-Sep POD >= 0.95x. Days 2-3 and Days 4-5 decided separately.
