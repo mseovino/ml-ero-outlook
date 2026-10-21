@@ -1307,3 +1307,16 @@ pipeline -> day{N}_modelb20ec/modelb20ens; viewer rows). End-to-end test on 2026
 On that run the shadows were cooler where the first guess most exceeded WPC (Day 2 SoCal peak 0.70 -> 0.58 / 0.50,
 Day 3 S Utah 0.63 -> 0.60 / 0.52) and kept the Day 3 Four Corners HIGH; Day 1 S AZ stayed ~3%. Decision after >= 21
 live nights on the two-truth scorecard and office-scale check; F-ec is the candidate, F-ens for comparison.
+
+## Erratum / fix 2026-10-21: one missing AI feed switched the low-rate maps off (live only)
+2026-10-21 00Z: NOAA did not produce the AIGEFS 00Z run (bucket empty all day) and ECMWF posted the AIFS ENS ep files at
+08:23Z (after both runs). scripts/lowrate_cal.regime treats a NaN rate as "not in the regime", so with AIGEFS missing no
+Day 2-3 cell qualified and the R-east / 36c West maps did nothing (Day 2: "0 regime cells"). Fix (user OK): regime(...,
+partial=True), used only by the live pipeline (scripts/live_modelb.py), ignores one missing AI rate when the other is
+present (both missing -> unchanged). With both inputs present it is identical (checked on 2026-10-18..20 Days 2-3);
+backtests keep partial=False, so all recorded results stand. Rerun of 2026-10-21 (output/fix_20261021, same archived
+inputs): Day 2 CA/NV/OR/ID cells >= 15% 188 -> 72, >= 25% 46 -> 25; CONUS >= 15% 440 -> 278, >= 40% 57 -> 38; peaks
+unchanged (SW Colorado 0.70); Days 1 and 3 essentially unchanged. Re-adding the late AIFS ENS (AIGEFS still missing)
+made the run slightly hotter, so the late AIFS ENS was not the cause. Open item: the v1.2 stack's aigefs_missing /
+aifsens_missing coefficients (+0.80 / +0.55 logit) were learned partly from periods before the AI feeds existed; a
+missing feed raises probabilities. Worth a test of imputing instead of flagging.

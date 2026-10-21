@@ -142,7 +142,7 @@ def lowrate(init, day, pa):
         if not (INGR / f"{ii}.npz").exists():
             build_one(ii)
         g["cape_max"] = np.load(INGR / f"{ii}.npz")[f"{day}_cape_max"] if (INGR / f"{ii}.npz").exists()             else np.full(pa.shape, np.nan)
-    m = regime(day, g) & (pa >= 0.05)
+    m = regime(day, g, partial=True) & (pa >= 0.05)  # one missing AI feed no longer disables the maps (2026-10-21)
     grp = group_of(grid.LAT2D, grid.LON2D)
     out = pa.copy()
     for reg in cfg["groups"]:

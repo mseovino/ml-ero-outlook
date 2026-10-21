@@ -33,11 +33,20 @@ def sg(x):
     return 1 / (1 + np.exp(-x))
 
 
-def regime(day, g):
-    """Low-rate regime from a getter-like mapping (DataFrame columns or live grids). NaN -> False (unchanged)."""
+def regime(day, g, partial=False):
+    """Low-rate regime from a getter-like mapping (DataFrame columns or live grids). NaN -> False (unchanged).
+    partial=True (live only, 2026-10-21 fix): on Days 2-3 an AI rate input that is missing (NaN) is ignored when the
+    other one is present, so one missing feed (e.g. NOAA's AIGEFS not produced) no longer switches the maps off.
+    Backtests keep partial=False, so recorded results are unchanged; with both inputs present the two agree exactly."""
     if int(day) == 1:
         return (g["p_hrrr"] < 0.10) & (g["r_hrrr_pk1"] < 0.5) & (g["r_hrrr_pk3"] < 0.35)
-    return (g["r_ag_pk6"] < 0.5) & (g["r_aifs_pk6"] < 0.5) & (g["cape_max"] < 500)
+    if not partial:
+        return (g["r_ag_pk6"] < 0.5) & (g["r_aifs_pk6"] < 0.5) & (g["cape_max"] < 500)
+    ag, ai = np.asarray(g["r_ag_pk6"], float), np.asarray(g["r_aifs_pk6"], float)
+    with np.errstate(invalid="ignore"):
+        ok_ag = np.where(np.isfinite(ag), ag < 0.5, True)
+        ok_ai = np.where(np.isfinite(ai), ai < 0.5, True)
+        return ok_ag & ok_ai & (np.isfinite(ag) | np.isfinite(ai)) & (np.asarray(g["cape_max"], float) < 500)
 
 
 def fit_map(p, y, valid):
