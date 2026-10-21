@@ -48,7 +48,7 @@ def _tp(init, step):
 
 
 def download(init, overwrite=False):
-    out = OUT / f"aifs_{init:%Y%m%d}.npz"
+    out = OUT / (f"aifs_{init:%Y%m%d}.npz" if init.hour == 0 else f"aifs_{init:%Y%m%d%H}.npz")  # 06Z/12Z runs keep their hour
     if out.exists() and not overwrite:
         return out
     acc = {0: np.zeros((len(LATS), len(LONS)), np.float32)}
