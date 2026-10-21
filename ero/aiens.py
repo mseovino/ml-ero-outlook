@@ -69,18 +69,21 @@ def _aigefs_url(init, mem, fhr):
             f"aigefs.t{init:%H}z.sfc.f{fhr:03d}.grib2")
 
 
-def download_aigefs(init, workers=16, fhrs=None):
+def download_aigefs(init, workers=16, fhrs=None, lag=0):
+    """lag > 0 (live fallback, 2026-10-21): fetch the run `lag` hours earlier at forecast hours f + lag and save it
+    under `init` with the usual hours, so it stands in for a missing run (file records lagged_from)."""
     fhrs = list(fhrs or FHRS)
     out_path = path("aigefs", init)
     if out_path.exists():
         return out_path
     _check_disk()
+    run = init - dt.timedelta(hours=lag)
 
     def one(job):
         mem, f = job
-        url = _aigefs_url(init, mem, f)
+        url = _aigefs_url(run, mem, f + lag)
         try:
-            idx = _parse_idx(_get(url + ".idx").decode(), f)
+            idx = _parse_idx(_get(url + ".idx").decode(), f + lag)
         except FileNotFoundError:
             return job, None
         off, end = idx[("APCP", "surface")]
@@ -90,7 +93,7 @@ def download_aigefs(init, workers=16, fhrs=None):
                 raise ValueError("index offset is not a GRIB message")
         except Exception:
             # some cycles (e.g. early Apr 2026) have .idx offsets that don't match the file: walk the messages
-            msg = _scan_for_apcp(url, f)
+            msg = _scan_for_apcp(url, f + lag)
         return job, _decode_global(msg)
 
     with ThreadPoolExecutor(workers) as ex:
@@ -99,8 +102,29 @@ def download_aigefs(init, workers=16, fhrs=None):
     if len(members) < 10:
         raise RuntimeError(f"only {len(members)} complete AIGEFS members")
     arr = np.stack([np.stack([res[(m, f)] for f in fhrs]) for m in members]).astype(np.float16)
-    _save(out_path, arr, members, fhrs)
+    _save(out_path, arr, members, fhrs, lagged_from=f"{run:%Y%m%d%H}" if lag else None)
     return out_path
+
+
+def download_aigefs_fallback(init, lags=(6, 12, 18)):
+    """Live: the 00Z run, else the most recent earlier run (18Z, 12Z, 06Z of the day before) shifted in time."""
+    try:
+        return download_aigefs(init), None
+    except Exception as e0:
+        for lag in lags:
+            try:
+                return download_aigefs(init, lag=lag), f"lagged {lag} h ({e0})"[:200]
+            except Exception:
+                continue
+        raise
+
+
+def download_ep_fallback(model, init):
+    """Live: the 00Z ep products, else the previous 12Z run's (Day d window = its steps 24+24(d-1)..48+24(d-1))."""
+    try:
+        return download_ep(model, init), None
+    except Exception as e0:
+        return download_ep(model, init, lag=12), f"lagged 12 h ({e0})"[:200]
 
 
 def _scan_for_apcp(url, fhr):
@@ -227,14 +251,17 @@ def _get_slow(url, headers=None, grib=False):
             time.sleep(min(120, 5 * 2 ** k))
 
 
-def download_ep(model, init, workers=1):
-    """Probabilities (%) of 24-h precipitation >= 1/5/10/20/25/50/100 mm for ERO Days 1-5: (7, 5, NY, NX) uint8."""
+def download_ep(model, init, workers=1, lag=0):
+    """Probabilities (%) of 24-h precipitation >= 1/5/10/20/25/50/100 mm for ERO Days 1-5: (7, 5, NY, NX) uint8.
+    lag=12 (live fallback): the previous 12Z run, whose steps 24-48 .. 120-144 cover the same 12Z-12Z days."""
     out_path = path(model, init)
     if out_path.exists():
         return out_path
     _check_disk()
-    base = _ep_base(model, init)
-    want = {(w, t): None for w in EP_WINDOWS.values() for t in EP_THRESH}
+    run = init - dt.timedelta(hours=lag)
+    base = _ep_base(model, run)
+    windows = EP_WINDOWS if not lag else {d: f"{int(w.split('-')[0]) + lag}-{int(w.split('-')[1]) + lag}" for d, w in EP_WINDOWS.items()}
+    want = {(w, t): None for w in windows.values() for t in EP_THRESH}
     # Until ~mid-2026 the .index is several sub-indexes concatenated, each restarting at offset 0, while the .grib2
     # is the matching sub-files concatenated in the same order: shift each segment by the sizes of those before it.
     shift, seg_end = 0, 0
@@ -257,17 +284,19 @@ def download_ep(model, init, workers=1):
 
     with ThreadPoolExecutor(workers) as ex:
         res = dict(ex.map(one, want.items()))
-    arr = np.stack([np.stack([res[(EP_WINDOWS[d], t)] for d in sorted(EP_WINDOWS)]) for t in EP_THRESH])
+    arr = np.stack([np.stack([res[(windows[d], t)] for d in sorted(windows)]) for t in EP_THRESH])
     tmp = out_path.with_name(out_path.stem + ".partial.npz")
+    extra = {"lagged_from": np.array(f"{run:%Y%m%d%H}")} if lag else {}
     np.savez_compressed(tmp, prob=np.clip(np.nan_to_num(arr), 0, 100).astype(np.uint8), thresholds_mm=np.array([1, 5, 10, 20, 25, 50, 100]),
-                        days=np.array(sorted(EP_WINDOWS)))
+                        days=np.array(sorted(windows)), **extra)
     tmp.replace(out_path)
     return out_path
 
 
-def _save(out_path, arr, members, fhrs=None):
+def _save(out_path, arr, members, fhrs=None, lagged_from=None):
     tmp = out_path.with_name(out_path.stem + ".partial.npz")
-    np.savez_compressed(tmp, mem_apcp=arr, fhrs=np.array(fhrs or FHRS), members=np.array(members))
+    extra = {"lagged_from": np.array(lagged_from)} if lagged_from else {}
+    np.savez_compressed(tmp, mem_apcp=arr, fhrs=np.array(fhrs or FHRS), members=np.array(members), **extra)
     tmp.replace(out_path)
 
 

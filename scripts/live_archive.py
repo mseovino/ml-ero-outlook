@@ -61,11 +61,12 @@ def main():
     e31 = c["mem_apcp"].astype(np.float32)
     # v1.1 (experimental): AI ensembles available before 08Z. Failures never block the v1.0 archive.
     ai_status = {}
-    for name, fn in (("aifsens_ep", lambda: aiens.download_ep("aifsens_ep", init)),
-                     ("aigefs", lambda: aiens.download_aigefs(init))):
+    # 2026-10-21: a missing or late run falls back to the previous run, shifted (aiens.*_fallback)
+    for name, fn in (("aifsens_ep", lambda: aiens.download_ep_fallback("aifsens_ep", init)),
+                     ("aigefs", lambda: aiens.download_aigefs_fallback(init))):
         try:
-            fn()
-            ai_status[name] = "ok"
+            _, note = fn()
+            ai_status[name] = "ok" if note is None else note
         except Exception as e:
             ai_status[name] = f"FAILED: {e}"[:300]
     stack_model = stack.load() if stack.MODEL_PATH.exists() else None

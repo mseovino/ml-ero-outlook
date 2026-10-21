@@ -1320,3 +1320,15 @@ unchanged (SW Colorado 0.70); Days 1 and 3 essentially unchanged. Re-adding the 
 made the run slightly hotter, so the late AIFS ENS was not the cause. Open item: the v1.2 stack's aigefs_missing /
 aifsens_missing coefficients (+0.80 / +0.55 logit) were learned partly from periods before the AI feeds existed; a
 missing feed raises probabilities. Worth a test of imputing instead of flagging.
+**Follow-up (2026-10-21, user OK): lagged substitutes for a missing AI feed (live).** ero/aiens.py download_aigefs(...,
+lag) / download_aigefs_fallback (18Z, 12Z, 06Z of the day before) and download_ep(..., lag=12) / download_ep_fallback
+(previous 12Z run, steps shifted by 12 h); scripts/live_archive.py uses the fallbacks; files record "lagged_from".
+Check on 2026-10-18..20 (both feeds present): lagged AIGEFS member-mean QPF vs the real 00Z corr 0.84-0.98; v1.2 Days 1-3
+built from lagged inputs vs real changed 0-118 cells' category (max |diff| <= 0.17), vs 0-294 (max 0.43) with the feeds
+marked missing; SLGT coverage on active days 212/215, 344/326, 157/164 (lagged/real) vs 261, 197, 108 (missing).
+2026-10-21 rebuilt end to end (laptop worktree; stale per-run caches kept as *.pre_aigefs_fix) with the AIFS ENS 00Z
+(late) and AIGEFS 18Z lagged: Day 2 CONUS >= 15% 440 issued -> 244, >= 40% 57 -> 31; CA/NV/OR/ID >= 15% 188 -> 63; SW
+Colorado 0.70 unchanged; San Joaquin Valley 0.39 -> 0.30 (all ensembles show little QPF there: AIGEFS mean 4.7 mm,
+GEFS 5.2 mm, AIFS ENS P(>= 25 mm) 0% -> the remaining ~0.30 is the West moisture-anomaly bias, not the outage). Shown
+on the site as corrected reruns (scripts/live_fixes.py + "fixes" release); scoring keeps the issued grids. When no
+lagged run exists either, the missing flags still apply (open item above).

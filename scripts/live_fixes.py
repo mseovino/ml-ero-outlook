@@ -16,8 +16,9 @@ from ero import config as C
 
 LIVE = C.OUTPUT / "live"
 FIXES = {
-    "20261021": "corrected rerun: NOAA's AIGEFS 00Z run was not produced, which switched the low-rate maps off on Days 2-3; "
-                "maps re-applied with the 2026-10-21 fix (VALIDATION.md erratum 2026-10-21)",
+    # applied on the laptop (full rebuild) and shipped through the "fixes" release; the cloud only skips it
+    "20261021": "corrected rerun: NOAA's AIGEFS 00Z run was not produced and the AIFS ENS arrived late; rebuilt with the "
+                "AIFS ENS 00Z and AIGEFS 18Z (previous run, shifted) plus the 2026-10-21 fixes",
 }
 BASES = {"v20": "20", "v20d": "20d", "v20ec": "20ec", "v20ens": "20ens"}
 
