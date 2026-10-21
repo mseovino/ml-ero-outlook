@@ -20,7 +20,9 @@ from scipy import ndimage as ndi
 from ero import config as C, features3, grid
 
 TAG = os.environ.get("V2A_TAG", "")  # "" = 3 runs (18Z D-1, 00Z, 06Z); "2run" = 18Z D-1 + 00Z only (section 26)
-HOURS = ("18", "00") if TAG == "2run" else ("18", "00", "06")
+# "u16" = 06Z + 12Z (section 49, 16Z Day 1 update), HRRR files in data/processed/hrrr_u16
+HOURS = {"2run": ("18", "00"), "u16": ("06", "12")}.get(TAG, ("18", "00", "06"))
+HRRR_DIR = C.PROCESSED / ("hrrr_u16" if TAG == "u16" else "hrrr")
 SFX = f"_{TAG}" if TAG else ""
 TABLE = C.PROCESSED / f"v2a_table{SFX}.parquet"
 PRED = C.PROCESSED / f"v2a{SFX}"
@@ -35,7 +37,7 @@ PARAMS = dict(objective="binary", learning_rate=0.05, num_leaves=63, min_data_in
 def hrrr_feats(d, hours=None, hrrr_dir=None):
     """HRRR feature grids for valid day d from the chosen runs (by init hour)."""
     hours = hours or HOURS
-    z = np.load((hrrr_dir or C.PROCESSED / "hrrr") / f"hrrr_d1_{d:%Y%m%d}.npz")
+    z = np.load((hrrr_dir or HRRR_DIR) / f"hrrr_d1_{d:%Y%m%d}.npz")
     runs = sorted({k[:10] for k in z.files if k.endswith("_mean") and k[8:10] in hours})
     tot, pk1, pk1m, pk3, n1 = [], [], [], [], []
     for r in runs:
@@ -86,8 +88,12 @@ def build_table():
 
 
 def table_from_base():
-    """2-run table: the 3-run table's non-HRRR columns with HRRR columns recomputed from the 2 runs."""
+    """2-run (or u16) table: the 3-run table's non-HRRR columns with HRRR columns recomputed from the chosen runs.
+    u16: only days that have the 06Z + 12Z file are kept."""
     df = pd.read_parquet(C.PROCESSED / "v2a_table.parquet")
+    if TAG == "u16":
+        have = {int(f.stem[-8:]) for f in HRRR_DIR.glob("hrrr_d1_*.npz")}
+        df = df[df.valid.isin(have)].reset_index(drop=True)
     arrs = None
     for k, (v, idx) in enumerate(df.groupby("valid").indices.items()):
         F = hrrr_feats(dt.datetime.strptime(str(v), "%Y%m%d").date())
@@ -108,7 +114,7 @@ def main():
     if TABLE.exists():
         df = pd.read_parquet(TABLE)
     else:
-        df = table_from_base() if TAG == "2run" else build_table()
+        df = table_from_base() if TAG in ("2run", "u16") else build_table()
     feats = [c for c in df.columns if c not in ("valid", "iy", "ix")]
     z = np.load(C.PROCESSED / "labels_2024cal_masked.npz")
     lab = dict(zip(z["dates"].tolist(), z["labels"]))
