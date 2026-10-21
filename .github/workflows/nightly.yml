@@ -65,6 +65,11 @@ jobs:
           echo "restoring $latest"
           gh release download state -p "$latest" -D /tmp
           python -m scripts.cloud_state unpack "/tmp/$latest"
+          # corrected reruns made on the laptop (scripts/live_fixes.py, uploaded with scripts/cloud_upload.py fixes ...)
+          if gh release view fixes >/dev/null 2>&1; then
+            mkdir -p /tmp/fixes && gh release download fixes -p '*.tar.gz' -D /tmp/fixes --clobber
+            for f in /tmp/fixes/*.tar.gz; do python -m scripts.cloud_state unpack "$f"; done
+          fi
           mkdir -p logs && touch /tmp/run_start
 
       - name: Live archive (00Z run, Days 1-5)
