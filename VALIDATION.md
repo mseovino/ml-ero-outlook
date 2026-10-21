@@ -1332,3 +1332,27 @@ Colorado 0.70 unchanged; San Joaquin Valley 0.39 -> 0.30 (all ensembles show lit
 GEFS 5.2 mm, AIFS ENS P(>= 25 mm) 0% -> the remaining ~0.30 is the West moisture-anomaly bias, not the outage). Shown
 on the site as corrected reruns (scripts/live_fixes.py + "fixes" release); scoring keeps the issued grids. When no
 lagged run exists either, the missing flags still apply (open item above).
+
+## 49. Day 1 16Z update (trained) — written 2026-10-21 (time in the commit), before any data was pulled
+Goal (user, 2026-10-21): a real Day 1 update for WPC's 16Z issuance, run ~14:30Z. Inputs available then (measured
+2026-10-20/21): 06Z + 12Z HRRR (12Z f24 ~13:20-13:30Z), MRMS MultiSensor QPE 01H Pass1 for the hours ending 13Z and 14Z
+(posted HH:15Z), plus everything the 00Z run used. The informal update (scripts/live_update.py, 00Z-trained models on
+06Z/12Z HRRR) is the reference, not a candidate for adoption.
+**Data.** 12Z HRRR hourly APCP for Day 1 windows 2021-09-16 onward (scripts/hrrr_pull.py, 12Z only, merged with the
+archived 06Z run); MRMS Pass1 01H at 13Z and 14Z each valid day reduced to 0.5 deg cell mean/max.
+**Candidates.** (U-noobs) Stage A' = the v2.0 Stage A LightGBM retrained exactly as scripts/fit_v2a.py (valid days
+2021-09-16..2025-06-30, early stopping on 2025-01..06, labels_2024cal_masked) on 06Z + 12Z HRRR features; Stage B = the
+v2.0 Day 1 logistic stack refit exactly as the live v2.0 (official masked UFVS labels, lr_fit(1.0), capped map,
+leave-one-month-out on the fit period <= 2026-06-30, fit-period model on the held-back months) with its HRRR columns and
+Stage A probability computed from 06Z + 12Z. (U) = U-noobs + observed-so-far columns: max 1-h QPE over 13Z/14Z (cell
+max), 2-h total (cell mean and max), 2-h total / 1-h FFG (cell max), and the 3x3-cell max of the max 1-h QPE. Both then
+run through the deployed Day 1 pipeline unchanged (R-east + 36c maps, G-conv, Model B HIGH gate, small-area rule).
+**Comparison and truth.** Against our deployed Day 1 00Z first guess on the same valid days (frame 2025-07..2026-10,
+out of sample as above); WPC 16Z Day 1 issuance reported alongside (no decision). Truth = the full 12Z-12Z Day 1 window,
+as WPC's 16Z update is verified (the observed 12-14Z hours are part of it for every product scored).
+**Adopt as the 16Z update product (replacing the informal one) if, vs the 00Z first guess:** (1) impact-truth fair BSS
+Day 1 improves (point estimate); (2) weighted event CSI Day 1 (v2w) >= 1.00x; (3) 40%-level event POD Day 1 (v2w) >=
+0.97x; (4) Day 1 office-scale gap not worse by > 0.02; (5) WEST Jun-Sep 15%-level event POD Day 1 >= 0.95x. Selection:
+the passing candidate with the higher impact fair BSS; within 0.0005 the simpler (U-noobs). Live fallback: if both MRMS
+hours are missing, U falls back to U-noobs. The 00Z first guess stays the archived/scored Day 1; the update is scored
+separately against WPC's 16Z.
