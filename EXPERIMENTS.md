@@ -621,3 +621,15 @@ mean forecast 0.32, verified official 0.40, v2w 0.28, FFW/reports 0.27 (incl. bu
 average; it cannot tell valley floor from foothills / burn scars. File under the West work (doctrine: a SLGT needs an
 identifiable threat): candidates are dropping lat/lon from the base, clipped-floor encoding, terrain-relative snow
 inputs, and a West significant-impact target.
+
+## Poor man's HREF viability check (2026-10-22; written before any result; scripts/pmhref_check.py)
+Question: does adding a CAM ensemble (HRRR 18Z/00Z + NAM nest 12Z/18Z/00Z, the publicly archived half of HREF) add
+information beyond the deployed v2.0 Day 1, and does it reduce fragmentation? Exploratory - no live decision; a pass
+earns a proper section in VALIDATION.md (refit of Stage A/B with the new columns, standard rules).
+Rows: Day 1 cells of the early_detect cache (inits 2025-07-02..2026-10-04, deployed v2.0 out-of-sample p_v20).
+Per member, Q = 24-h (12Z-12Z) cell-mean QPF; features: log1p(ensemble-mean Q), fraction of members with Q >= 25.4 mm
+and >= 50.8 mm anywhere in the 3x3 cell neighbourhood. Models (logistic on official labels, leave-one-month-out):
+M0 = logit(p_v20) only (recalibration control); M1 = M0 + HRRR-only features (2 members); M2 = M0 + HRRR+NAM features
+(5 members). Scored as section 49 (fair BSS impact / v2w / official with P(worse); Day 1 weighted CSI, 40% POD and
+15% / 40% forecast and false-alarm objects via truth_v2w.builds). Viable if M2 beats M1 on impact and v2w fair BSS with
+P(worse) < 10% and M2's weighted CSI >= M1's with fewer false-alarm objects.
