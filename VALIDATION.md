@@ -1412,3 +1412,25 @@ A1) and fixes office calibration, but flattens the 40% peaks (POD 0.78 -> 0.60);
 are hits often enough that removing them costs more than it saves. Post-processing the final grid cannot buy back
 event CSI without losing POD; the remedy has to come from inputs (CAM-ensemble agreement: REFS backfill / HRRR+NAM-nest
 time-lagged ensemble, proposed 2026-10-22).
+
+**Live change 2026-10-22 (user OK): Day 3 HIGH off.** models/modelb_shadow.json high_days [1, 3] -> [1]; Day 3 cells that
+would have been HIGH are shown MDT (as Day 2 since section 32). Evidence (EXPERIMENTS.md desk diagnostics,
+output/high_fl_check.txt): out of sample 2025-07..2026-10, 0 of 6 Day 3 HIGH areas had Stage IV 100-yr within 100 km;
+official / impact verification 0.29 / 0.08 vs Day 3 MDT 0.56 / 0.39. Static bundle re-uploaded the same day.
+
+## 51. Coastal-strip exemption from the small-area rule — written 2026-10-22 (time in the commit), before any 51 result
+Motivation: desk feedback (SE Florida urban corridor) and the 2026-10-22 diagnostic - the base first guess had >= 5% on
+26/26 Day 1 corridor impact days, the small-area rule (section 33b: >= 5% groups, 60 km buffer, < 15 cells and peak <
+25% -> capped at 4.9%) removed 7 of them (and 46 non-impact days). **Coastal cell:** a CONUS land cell (grid.land_mask)
+whose 0.5-degree box is >= 10% ocean, or with an 8-neighbour box >= 50% ocean; ocean = outside Natural Earth 50 m land
+polygons (ocean and Gulf; Great Lakes count as land), sampled on a 0.05-degree subgrid. **Candidates** (the rule is
+otherwise unchanged): (C-half) a group that would be removed is kept if >= 50% of its >= 5% cells are coastal; (C-all)
+kept only if all its >= 5% cells are coastal. **Data:** deployed Day 1-3 first-guess probabilities of section 49
+("current", early_detect_preds_s49_current.npz), out of sample 2025-07-02..2026-10-04, the HIGH gate as deployed at
+scoring time (Days 1 and 3 as in section 49 for comparability). **Compared with** the current rule, Days 1-3 pooled and
+per lead: (1) primary - MRGL-level cell CSI on impact truth (FFW + UFVS reports), cells >= 5% vs impact labels, must
+improve; (2) weighted event CSI (v2w, truth_v2w.builds) >= 0.995x current; (3) fair BSS on impact and v2w truth not
+lower by more than 0.0005; (4) office-scale gap (Day 1) not worse by > 0.02. Selection: highest (1) among passing;
+within 0.002 the stricter C-all. Reported, no decision: SE FL corridor impact-day POD and non-impact MRGL days;
+exempted groups per year and their verification; Gulf coast and Atlantic coast split. Live change only with the
+user's OK.
