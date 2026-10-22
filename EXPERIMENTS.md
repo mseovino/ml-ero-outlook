@@ -633,3 +633,12 @@ M0 = logit(p_v20) only (recalibration control); M1 = M0 + HRRR-only features (2 
 (5 members). Scored as section 49 (fair BSS impact / v2w / official with P(worse); Day 1 weighted CSI, 40% POD and
 15% / 40% forecast and false-alarm objects via truth_v2w.builds). Viable if M2 beats M1 on impact and v2w fair BSS with
 P(worse) < 10% and M2's weighted CSI >= M1's with fewer false-alarm objects.
+**Outcome (2026-10-22, output/pmhref_check.txt): not viable.** 400 Day 1 dates, all 2 HRRR + 3 NAM-nest members present.
+Fair BSS impact: v2.0 0.1040, M0 0.1039, M1 0.1037, M2 0.1024 (P(M2 worse than M1) 100%); v2w 0.1406 / 0.1408 / 0.1415
+/ 0.1411 (78%); official 0.1482 / 0.1484 / 0.1499 / 0.1499 (52%); Jul-Oct 2026 M2 lowest on every truth (92-98%).
+Weighted CSI v2.0 0.3957, M0 0.3944, M1 0.3842, M2 0.3849; 40% forecast / false-alarm objects 345/159, 365/178,
+413/215, 422/219 - the ensemble features add 40% areas (POD 0.71 -> 0.77) rather than consolidating them. Reading: v2.0
+already carries the HRRR signal; the NAM nest adds no independent skill as a crude 24-h agreement feature, and the
+public half of HREF (no HiResW ARW/FV3, no calibrated neighbourhood products) cannot stand in for HREF/REFS. Data kept
+(data/processed/namnest, 488 MB, 2021-09-16..2026-10-10) for a possible Stage A refit later; the CAM-ensemble route is
+the REFS archive (AWS backfill from 2026-08-13 + nightly capture).

@@ -1,0 +1,15 @@
+Poor man's HREF viability check (EXPERIMENTS.md 2026-10-22). Day 1, leave-one-month-out logistic on official labels.
+hrrr members available per day: 2: 400
+nam members available per day: 3: 400
+M0 coefficients (all data): +0.999; intercept +0.065
+M1 coefficients (all data): +0.962, +0.016, +0.132, +0.106; intercept -0.105
+M2 coefficients (all data): +0.941, +0.086, +0.116, +0.096; intercept -0.290
+Day 1 fair BSS impact   all         : v2.0 0.1040, M0 0.1039, M1 0.1037, M2 0.1024; P(M2 worse than M1) 100%, P(M1 worse than M0) 69%
+Day 1 fair BSS impact   Jul-Oct 2026: v2.0 0.1227, M0 0.1228, M1 0.1219, M2 0.1208; P(M2 worse than M1) 92%, P(M1 worse than M0) 75%
+Day 1 fair BSS v2w      all         : v2.0 0.1406, M0 0.1408, M1 0.1415, M2 0.1411; P(M2 worse than M1) 78%, P(M1 worse than M0) 12%
+Day 1 fair BSS v2w      Jul-Oct 2026: v2.0 0.1602, M0 0.1609, M1 0.1598, M2 0.1581; P(M2 worse than M1) 98%, P(M1 worse than M0) 83%
+Day 1 fair BSS official all         : v2.0 0.1482, M0 0.1484, M1 0.1499, M2 0.1499; P(M2 worse than M1) 52%, P(M1 worse than M0) 2%
+Day 1 fair BSS official Jul-Oct 2026: v2.0 0.1602, M0 0.1609, M1 0.1598, M2 0.1581; P(M2 worse than M1) 98%, P(M1 worse than M0) 84%
+Day 1 (v2w events): weighted CSI v2.0 0.3957, M0 0.3944, M1 0.3842, M2 0.3849
+   15% POD / forecast objects / false alarms: v2.0 0.790 / 946 / 323, M0 0.813 / 1002 / 357, M1 0.807 / 995 / 356, M2 0.810 / 1008 / 362
+   40% POD / forecast objects / false alarms: v2.0 0.713 / 345 / 159, M0 0.741 / 365 / 178, M1 0.753 / 413 / 215, M2 0.765 / 422 / 219
