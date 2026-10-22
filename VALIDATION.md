@@ -1378,3 +1378,12 @@ small-area rule). Comparison: our 00Z Days 2-5 first guess, same valid days, fra
 **Adopt (per lead block) if, vs our 00Z first guess for the same valid day and day number:** (1) impact fair BSS
 improves; (2) weighted event CSI (v2w) >= 1.00x; (3) 40%-level event POD >= 0.97x (Days 4-5: 15%-level POD); (4)
 office-scale gap not worse by > 0.02; (5) WEST Jun-Sep POD >= 0.95x. Days 2-3 and Days 4-5 decided separately.
+
+**Section 49 / 49b outcome (2026-10-22 ~07:45 EDT, output/update16_test.txt): no candidate passes; the informal 16Z
+update stays informal.** Reproduction exact (0.00e+00). Day 1 vs the 00Z first guess (0.1040 impact / 0.1406 v2w fair
+BSS; weighted CSI 0.3957; 40% POD 0.713; office gap 0.174): U-noobs 0.1103 / 0.1480, CSI 0.3754, POD 0.777, gap 0.215;
+U 0.1176 / 0.1552, CSI 0.3722, POD 0.781, gap 0.206; U+06 0.1171 / 0.1564, CSI 0.3705, POD 0.761, gap 0.206 (all P(worse)
+0% on fair BSS). All fail (2) weighted CSI and (4) office gap. WPC 16Z on its 370 update days: impact 0.1030, v2w 0.1035
+(00Z first guess on those days 0.1033 / 0.1403; U 0.1170 / 0.1548). Cells >= 15% / >= 40%: current 54,446 / 7,895;
+U-noobs 57,334 / 10,253; U 58,944 / 9,071; U+06 54,010 / 8,872. Reading: the 16Z information (06Z+12Z HRRR, observed
+rain, 06Z GEFS/AI) clearly raises cell-level skill, but event CSI and office calibration drop; diagnosis by level next.
