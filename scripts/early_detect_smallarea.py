@@ -2,6 +2,8 @@
 system scorecard (fixed footprints from the unmodified first guess, WPC 08Z and observations).
     V2A_TAG=2run python -m scripts.early_detect_smallarea      -> output/early_detect_smallarea.txt
 """
+import os
+
 import numpy as np
 from scipy import ndimage as ndi
 
@@ -14,7 +16,13 @@ L = grid.land_mask()
 MIN_CELLS, MAX_PEAK, BUF = 15, 0.25, 60.0
 
 
+COASTAL_FILE = C.PROCESSED / "coastal_mask.npy"  # scripts/coastal_small.py (section 51)
+
+
 def small_rule(p):
+    # section 51 test hook: env SMALL_RULE_COASTAL = "C-half" / "C-all" keeps coastal groups (unset = deployed rule)
+    mode = os.environ.get("SMALL_RULE_COASTAL", "")
+    coast = np.load(COASTAL_FILE) if mode else None
     m = (p >= 0.05) & L
     if not m.any():
         return p
@@ -24,6 +32,10 @@ def small_rule(p):
     for k in range(1, n + 1):
         g = (lab == k) & m
         if g.sum() < MIN_CELLS and p[g].max() < MAX_PEAK:
+            if mode:
+                share = (g & coast).sum() / g.sum()
+                if (mode == "C-half" and share >= 0.5) or (mode == "C-all" and share == 1.0):
+                    continue
             out[g] = np.minimum(out[g], 0.049)
     return out
 
