@@ -134,7 +134,7 @@ def main():
     specs = {"U-noobs": np.hstack([X12, V16]), "U": np.hstack([X12, V16, OBS])}
     if os.environ.get("UPDATE16_WITH_06") == "1":
         from scripts.update16_06 import matrix_06
-        specs["U+06"] = np.hstack([matrix_06(df), V16, OBS])
+        specs["U+06"] = np.hstack([matrix_06(df, X12), V16, OBS])
     for nm, X in specs.items():
         p1 = v20_day1(X)
         full = z["p_v20"].astype(float).copy()
