@@ -1387,3 +1387,18 @@ U 0.1176 / 0.1552, CSI 0.3722, POD 0.781, gap 0.206; U+06 0.1171 / 0.1564, CSI 0
 (00Z first guess on those days 0.1033 / 0.1403; U 0.1170 / 0.1548). Cells >= 15% / >= 40%: current 54,446 / 7,895;
 U-noobs 57,334 / 10,253; U 58,944 / 9,071; U+06 54,010 / 8,872. Reading: the 16Z information (06Z+12Z HRRR, observed
 rain, 06Z GEFS/AI) clearly raises cell-level skill, but event CSI and office calibration drop; diagnosis by level next.
+**Section 49 diagnosis (2026-10-22, by level, v2w events, Day 1):** forecast objects 00Z -> U: 15% 946 -> 1140 (false
+alarms 323 -> 428), 40% 345 -> 469 (false alarms 159 -> 258); POD 15% 0.79 -> 0.83, 40% 0.71 -> 0.78. The update is not
+hotter overall (U+06 >= 15% cells 54,010 vs 54,446) but fragments: hi-res HRRR + observed rain add many small separate
+SLGT/MDT spots, mostly false alarms. Long-term remedy: HREF/REFS neighbourhood probabilities as inputs once the capture
+archive is long enough (00Z HREF/REFS usable by 14:30Z and by the nightly; 12Z arrive 15:14Z / 15:35Z).
+
+## 49c. Consolidating the 16Z update's areas — written 2026-10-22 (time in the commit), before any 49c result
+Base = candidate U of section 49 (its saved Day 1 grids, output of the deployed pipeline). Applied to each Day 1
+(init) grid, then scored exactly as section 49 (HIGH gate and small-area rule inside event scoring as before).
+(A1) Gaussian smoothing, sigma 1.0 cell, land-normalised (as verify.smooth_oof), of the final Day 1 probabilities;
+(A2) the same with sigma 1.5 cells; (B) minimum areas: 8-connected objects >= 0.15 with < 6 cells and no cell >= 0.40
+-> capped at 0.14; objects >= 0.40 with < 4 cells -> capped at 0.39; (A1+B) A1 then B. Rules and comparison as section
+49 (vs the 00Z Day 1 first guess: impact fair BSS improves; weighted CSI >= 1.00x; 40% POD >= 0.97x; office gap not
+worse by > 0.02; WEST Jun-Sep POD >= 0.95x). Selection: highest impact fair BSS among passing; within 0.0005 the
+simpler (B < A1 < A2 < A1+B). Diagnostic only (no decision here): B applied to the 00Z first guess itself.
