@@ -127,7 +127,8 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 
 ## Cloud nightly pipeline (2026-10-19)
 The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,
-07:05Z + 07:40Z retry + 22:30Z viewer), so the laptop need not be on. Development, refits, reruns and model versions
+triggered only by cron-job.org workflow_dispatch: 07:05Z nightly + 07:45Z retry + 14:30Z update16 + 22:30Z viewer;
+GitHub's own schedule removed 2026-10-22 - its runs fired hours late), so the laptop need not be on. Development, refits, reruns and model versions
 stay on the laptop.
 - State between runs: private releases `static` (models/ + 6 fixed inputs; re-upload after any deployment:
   `python -m scripts.cloud_state pack-static X.tar.gz` then `python -m scripts.cloud_upload static X.tar.gz`),
@@ -147,6 +148,9 @@ stay on the laptop.
   (late). Added 08:35Z and 10:15Z retries. Oct 19 cloud vs laptop: 299/302 .npz identical; v1.0 day1-3 differ by
   <= 0.001 (p2 only; inputs re-downloaded and identical, so a Linux/Windows numeric effect on near-threshold tree
   splits of the old v1.0 model; deployed products identical).
+- 2026-10-22: REFS backfilled from the AWS operational bucket (s3://noaa-rrfs-ops-pds, refs from 2026-08-12 18Z;
+  scripts/refs_backfill.py, identical to the NOMADS capture for 2026-10-20 00Z) - local data/processed/refs only.
+  NAM nest Day 1 APCP 2021-09-16..2026-10-10 in data/processed/namnest (poor man's HREF check: not viable).
 - 2026-10-20: REFS capture added next to HREF (scripts/href_capture.py; data/processed/refs, cloud release "refs").
   REFS replaces HREF (SCN 26-48; planned Oct 6, slipped to Nov 2026); read from refs/prod, else refs/para. Same
   products/keys as HREF, forecast hours 1-60, ARI 1/2/5/10/25/50/100 yr; ~10 MB per cycle. SPC's HREF viewer archive

@@ -7,12 +7,8 @@
 name: nightly
 
 on:
-  schedule:   # enabled 2026-10-19 after the Oct 18 cloud run matched the laptop (75/75 grids)
-    - cron: "5 7 * * *"    # 03:05 EDT: archive the 00Z run, score, HREF, viewer, site
-    - cron: "40 7 * * *"   # retry if the 00Z GEFS was not complete yet (no-op once archived)
-    - cron: "35 8 * * *"   # further retries: GitHub may delay or drop scheduled runs (the first night,
-    - cron: "15 10 * * *"  #   2026-10-19, fired none); a late run is flagged and scored separately
-    - cron: "30 22 * * *"  # 18:30 EDT: viewer refresh (WPC 16Z/20Z issuances, new verification)
+  # Scheduled by cron-job.org (workflow_dispatch with inputs.mode): 07:05Z nightly, 07:45Z retry, 14:30Z update16,
+  # 22:30Z viewer. GitHub's own schedule was removed 2026-10-22 (its runs fired hours late and duplicated these).
   push:
     branches: ["run/**"]   # on demand from the laptop with git only: run/nightly[-YYYY-MM-DD] or run/viewer
   workflow_dispatch:
@@ -39,7 +35,7 @@ jobs:
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
-      MODE: ${{ (github.event.schedule == '30 22 * * *' || startsWith(github.ref_name, 'run/viewer')) && 'viewer' || startsWith(github.ref_name, 'run/update16') && 'update16' || inputs.mode || 'nightly' }}
+      MODE: ${{ startsWith(github.ref_name, 'run/viewer') && 'viewer' || startsWith(github.ref_name, 'run/update16') && 'update16' || inputs.mode || 'nightly' }}
       INIT: ${{ inputs.init }}
       PYTHONUNBUFFERED: "1"
       PYTHONFAULTHANDLER: "1"
