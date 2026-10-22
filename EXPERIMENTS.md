@@ -642,3 +642,12 @@ already carries the HRRR signal; the NAM nest adds no independent skill as a cru
 public half of HREF (no HiResW ARW/FV3, no calibrated neighbourhood products) cannot stand in for HREF/REFS. Data kept
 (data/processed/namnest, 488 MB, 2021-09-16..2026-10-10) for a possible Stage A refit later; the CAM-ensemble route is
 the REFS archive (AWS backfill from 2026-08-13 + nightly capture).
+
+## Forecaster feedback, 2026-10-22 Day 1 (WPC 16Z vs ML 16Z update; output/compare_16z_20261022.png)
+WPC desk reasoning (from the user, ERO training): Mogollon Rim MDT considered but judged borderline - less confident
+than further north on ARI exceedance and rates (ML had MDT there); California MRGL expanded but SLGT not considered -
+"under the upper low, rates don't get that high" (ML had SLGTs: Sierra, central and SoCal coast); NV/OR SLGT added,
+which ML had been signalling for a while (location slightly off); larger MRGL = covering bases. To verify on Oct 23:
+AZ MDT and UT/W CO MDT extent vs FFWs / reports / MRMS; CA SLGTs vs outcome. Backlog link: West-too-hot - the ML
+lacks a rate-limited test for cold-core (upper-low) rain; candidate input: HRRR peak 1-h rate relative to FFG / ARI
+in the cool-season West.
