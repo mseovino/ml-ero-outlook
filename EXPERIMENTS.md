@@ -651,3 +651,14 @@ which ML had been signalling for a while (location slightly off); larger MRGL = 
 AZ MDT and UT/W CO MDT extent vs FFWs / reports / MRMS; CA SLGTs vs outcome. Backlog link: West-too-hot - the ML
 lacks a rate-limited test for cold-core (upper-low) rain; candidate input: HRRR peak 1-h rate relative to FFG / ARI
 in the cool-season West.
+
+## SE Florida Day 3 miss check (init 2026-10-22, valid 12Z Oct 24 - 12Z Oct 25; WPC Day 3 SLGT, ML nothing)
+Inputs over the SE FL coast (25.5-27N): AIGEFS (18Z lagged) member 24-h maxima median ~9 mm, 5/31 >= 25 mm, 1/31 >=
+50 mm; AIFS ENS P(>=25 mm) <= 9%, P(>=50 mm) 1%; GEFS mean 0.6-0.7 in, no ARI/FFG exceedance (g5_p50/p100 0, peak
+6-h QPF/FFG 0.08-0.12); GEFS CAPE max ~700 J/kg, PWAT ~1.5 in. Products: v1.2 ~0.10, v2.0 <= 0.056 -> the small-area
+rule removed the isolated 5% strip (< 15 cells) -> nothing shown. Oct 20 Day 5 for the same date had 0.18 (SLGT
+cells); guidance then trended drier. WPC reasoning (user): decent instability, onshore easterly flow, coastal
+convergence, urban corridor. Gaps: 0.5-deg / global QPF cannot resolve coastal convergence bands; no urban/impervious
+input; FL history makes the model conservative (FL SLGT verification 10-16% vs 28% elsewhere, 2026-10-08 check).
+Candidates: static NLCD impervious fraction input (scored on impact truth - FFW + reports capture urban flooding
+better than UFVS); small-area rule exemption for narrow coastal strips (backlog). Verify Oct 24-25 outcome.
