@@ -1434,3 +1434,13 @@ lower by more than 0.0005; (4) office-scale gap (Day 1) not worse by > 0.02. Sel
 within 0.002 the stricter C-all. Reported, no decision: SE FL corridor impact-day POD and non-impact MRGL days;
 exempted groups per year and their verification; Gulf coast and Atlantic coast split. Live change only with the
 user's OK.
+**Section 51 outcome (2026-10-22, output/coastal_small.txt): no candidate passes; the small-area rule stays.**
+286 coastal cells (SE FL corridor 5/5). Exempted: C-half 641 groups / 3,012 cells, C-all 440 / 1,574; their cells
+verified 0.02 impact / 0.05 official (Atlantic 0.03, Gulf 0.01, Pacific 0.00 impact). (1) MRGL cell CSI on impact,
+Days 1-3: current 0.0967, C-half 0.0962, C-all 0.0964 (a few more hits, many more false alarms) - fails. (2) weighted
+event CSI 0.3302 / 0.3284 (fails) / 0.3292. (3) fair BSS within 0.0005 (but lower, P(worse) 98-100% on impact Days
+2-3). (4) office gap 0.173 / 0.173 / 0.172. Reported: SE FL corridor Day 1 impact days 19/26 -> 26/26 (C-half) / 25/26
+(C-all), non-impact MRGL days 48 -> 94 / 76. Post-hoc (not a decision): exempted groups touching the corridor (130):
+corridor cells verify 0.049 impact - borderline MRGL calibration - while the same groups' cells elsewhere and coastal
+groups in general verify far below 5%. A corridor-specific exemption would be hand-picked from this sample; revisit
+only with new data (e.g. an urban input) and a fresh pre-registration.
