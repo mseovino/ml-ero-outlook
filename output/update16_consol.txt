@@ -1,0 +1,37 @@
+Section 49c: consolidating the 16Z update's areas (VALIDATION.md section 49c).
+Day 1 fair BSS impact  : 00Z 0.1040 -> A1 0.1128 (P(worse) 0%)
+Day 1 fair BSS impact  : 00Z 0.1040 -> A2 0.1059 (P(worse) 20%)
+Day 1 fair BSS impact  : 00Z 0.1040 -> B 0.1164 (P(worse) 0%)
+Day 1 fair BSS impact  : 00Z 0.1040 -> A1+B 0.1127 (P(worse) 0%)
+Day 1 fair BSS impact  : 00Z 0.1040 -> U (no consolidation) 0.1176 (P(worse) 0%)
+Day 1 fair BSS impact  : 00Z 0.1040 -> 00Z + B (diagnostic) 0.1038 (P(worse) 73%)
+Day 1 fair BSS v2w     : 00Z 0.1406 -> A1 0.1474 (P(worse) 0%)
+Day 1 fair BSS v2w     : 00Z 0.1406 -> A2 0.1376 (P(worse) 100%)
+Day 1 fair BSS v2w     : 00Z 0.1406 -> B 0.1533 (P(worse) 0%)
+Day 1 fair BSS v2w     : 00Z 0.1406 -> A1+B 0.1469 (P(worse) 0%)
+Day 1 fair BSS v2w     : 00Z 0.1406 -> U (no consolidation) 0.1552 (P(worse) 0%)
+Day 1 fair BSS v2w     : 00Z 0.1406 -> 00Z + B (diagnostic) 0.1403 (P(worse) 95%)
+Day 1 fair BSS official: 00Z 0.1482 -> A1 0.1550 (P(worse) 0%)
+Day 1 fair BSS official: 00Z 0.1482 -> A2 0.1450 (P(worse) 100%)
+Day 1 fair BSS official: 00Z 0.1482 -> B 0.1598 (P(worse) 0%)
+Day 1 fair BSS official: 00Z 0.1482 -> A1+B 0.1545 (P(worse) 0%)
+Day 1 fair BSS official: 00Z 0.1482 -> U (no consolidation) 0.1616 (P(worse) 0%)
+Day 1 fair BSS official: 00Z 0.1482 -> 00Z + B (diagnostic) 0.1478 (P(worse) 99%)
+cells >= 15% / >= 40% Day 1: 00Z 54446 / 7895
+cells >= 15% / >= 40% Day 1: A1 55419 / 6702
+cells >= 15% / >= 40% Day 1: A2 54117 / 5077
+cells >= 15% / >= 40% Day 1: B 56645 / 8190
+cells >= 15% / >= 40% Day 1: A1+B 54791 / 6553
+cells >= 15% / >= 40% Day 1: U (no consolidation) 58944 / 9071
+cells >= 15% / >= 40% Day 1: 00Z + B (diagnostic) 52577 / 7336
+Day 1 office-scale gap: current 0.174, A1 0.118, A2 0.067, B 0.164, A1+B 0.107, U (no consolidation) 0.206, 00Z + B (diagnostic) 0.138
+Day 1 (v2w): weighted CSI current 0.3957, A1 0.3917, A2 0.3811, B 0.3646, A1+B 0.3807, U (no consolidation) 0.3722, 00Z + B (diagnostic) 0.3780; 40% POD current 0.713, A1 0.599, A2 0.466, B 0.636, A1+B 0.534, U (no consolidation) 0.781, 00Z + B (diagnostic) 0.583
+   15% objects (forecast / false alarms): current 946/323, A1 807/224, A2 647/139, B 865/249, A1+B 697/160, U (no consolidation) 1140/428, 00Z + B (diagnostic) 737/192
+   40% objects (forecast / false alarms): current 345/159, A1 259/102, A2 176/52, B 394/206, A1+B 244/93, U (no consolidation) 469/258, 00Z + B (diagnostic) 308/134
+WEST Jun-Sep 15% POD (Days 1-3, only Day 1 differs): current 0.664, A1 0.631, A2 0.609, B 0.643, A1+B 0.615, U (no consolidation) 0.668, 00Z + B (diagnostic) 0.623
+A1: (1) impact BSS True; (2) CSI False; (3) 40% POD False; (4) office gap True; (5) West summer False -> FAIL
+A2: (1) impact BSS True; (2) CSI False; (3) 40% POD False; (4) office gap True; (5) West summer False -> FAIL
+B: (1) impact BSS True; (2) CSI False; (3) 40% POD False; (4) office gap True; (5) West summer True -> FAIL
+A1+B: (1) impact BSS True; (2) CSI False; (3) 40% POD False; (4) office gap True; (5) West summer False -> FAIL
+
+VERDICT: no candidate passes (section 49c); the informal update stays

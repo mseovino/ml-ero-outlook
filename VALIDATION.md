@@ -1402,3 +1402,13 @@ Base = candidate U of section 49 (its saved Day 1 grids, output of the deployed 
 49 (vs the 00Z Day 1 first guess: impact fair BSS improves; weighted CSI >= 1.00x; 40% POD >= 0.97x; office gap not
 worse by > 0.02; WEST Jun-Sep POD >= 0.95x). Selection: highest impact fair BSS among passing; within 0.0005 the
 simpler (B < A1 < A2 < A1+B). Diagnostic only (no decision here): B applied to the 00Z first guess itself.
+**Section 49c outcome (2026-10-22, output/update16_consol.txt): no candidate passes; the informal 16Z update stays.**
+Day 1 vs the 00Z first guess (impact fair BSS 0.1040; weighted CSI 0.3957; 40% POD 0.713; office gap 0.174; WEST
+Jun-Sep POD 0.664): A1 0.1128, CSI 0.3917, POD 0.599, gap 0.118, West 0.631; A2 0.1059, 0.3811, 0.466, 0.067, 0.609;
+B 0.1164, 0.3646, 0.636, 0.164, 0.643; A1+B 0.1127, 0.3807, 0.534, 0.107, 0.615 (U unconsolidated: 0.1176, 0.3722,
+0.781, 0.206, 0.668). All fail (2) CSI and (3) 40% POD; A1/A2/A1+B also (5). Diagnostic 00Z + B: impact 0.1038, CSI
+0.3780, 40% POD lower - minimum areas hurt the 00Z too. Reading: smoothing cuts false-alarm objects (15%: 1140 -> 807
+A1) and fixes office calibration, but flattens the 40% peaks (POD 0.78 -> 0.60); the small 40% spots the update adds
+are hits often enough that removing them costs more than it saves. Post-processing the final grid cannot buy back
+event CSI without losing POD; the remedy has to come from inputs (CAM-ensemble agreement: REFS backfill / HRRR+NAM-nest
+time-lagged ensemble, proposed 2026-10-22).
