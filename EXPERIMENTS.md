@@ -662,3 +662,16 @@ convergence, urban corridor. Gaps: 0.5-deg / global QPF cannot resolve coastal c
 input; FL history makes the model conservative (FL SLGT verification 10-16% vs 28% elsewhere, 2026-10-08 check).
 Candidates: static NLCD impervious fraction input (scored on impact truth - FFW + reports capture urban flooding
 better than UFVS); small-area rule exemption for narrow coastal strips (backlog). Verify Oct 24-25 outcome.
+
+## Desk diagnostics: first-guess HIGH record and SE Florida corridor (2026-10-22; output/high_fl_check.txt)
+Out of sample 2025-07-02..2026-10-04 (403 valid days), HIGH rebuilt as the deployed Model B gate on the deployed v2.0.
+(A) Day 1 ML HIGH: 1 case (2025-12-24 SoCal, 7 cells, all verified, 100-yr within 100 km, WPC also HIGH). Day 3 ML
+HIGH: 6 objects / 5 days, 66 cells: official 0.29, v2w 0.29, impact 0.08, Stage IV 100-yr within 100 km 0.00 (0 of 6
+objects) - worse than Day 3 ML MDT (0.56 / 0.51 / 0.39 / 0.09); WPC issued no Day 3 HIGH. The Day 3 tau (0.133) is
+far below Day 1's (0.405). Recommendation to the user: Day 3 HIGH off (show MDT), as Day 2 already is.
+(B) SE FL corridor (5 coastal land cells): Day 1 impact (FFW/report) days 26/400; ML raw >= 5% on 26/26, after the
+small-area rule 19/26, WPC 17/26; on non-impact days ML raw 94, after rule 48, WPC 62. Cell POD of impact cells
+inside MRGL+: ML 0.89 corridor vs 0.81 rest of CONUS; WPC 0.64 vs 0.84. Days 2-3 similar (Day 3: ML 22 / 21, WPC
+10/25). The base model does not systematically miss the corridor; the misses come from the small-area rule (7/26 Day 1
+impact days removed, along with 46 false-alarm days). Candidate (pre-register before testing): coastal-strip / urban
+corridor exemption from the small-area rule, scored on impact truth.
