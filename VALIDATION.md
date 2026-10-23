@@ -1549,3 +1549,15 @@ v2.0L, v1.4c, first guess + dryness (40b), F-ec / F-ens (48) - switches moved to
 kept). Reason: built on the pre-HFA v2.0 design, so their live comparison is no longer against the first guess. The
 ECMWF instability question is re-tested offline on top of HFA (section 55). Viewer: retired rows removed; "v2.0 (shadow)"
 shown as "v2.0 base (before maps / gates)" under other versions; About notes list the model changes.
+
+## 55. ECMWF instability on top of v2.0 HFA — written 2026-10-23 (time in the commit), before any 55 result
+Replaces the retired F-ec / F-ens live shadows (section 48, which passed on the pre-HFA design). **Current** = the
+deployed first guess chain on the HFA out-of-sample v2.0 (data/processed/hfa_oof.npz; ec_instability.deployed +
+with_gconv). **Candidates:** the HFA Stage B refit (same design, folds, seeds, labels, capped map) plus the section 48
+columns (scripts/fit_v20ec.extra): (F-ec) HRES day-max MUCAPE and its 3x3 max; (F-ens) ENS member-mean day-max MUCAPE
+and ENS P(>= 1000 J/kg); Days 1-3. Reproduction check first: the HFA refit must reproduce hfa_oof (max |diff| < 1e-6).
+**Rules** as section 54 vs current: (1) impact fair BSS improves on each of Days 1-3, P(worse) < 20% pooled; (2)
+weighted event CSI (v2w) >= 1.00x; (3) 40% event POD >= 0.97x; (4) Day 1 office gap not worse by > 0.02; (5) WEST
+Jun-Sep 15% event POD >= 0.95x. Reported: WEST Oct-May impact BSS (48 showed F-ens hurt it). Selection: highest pooled
+impact BSS among passing; within 0.0005 the simpler F-ec. If one passes: the section 54 double checks (seeds,
+months, held-back, region x season, reliability, live run) before asking to deploy; no live shadow.
