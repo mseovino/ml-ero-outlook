@@ -1590,3 +1590,15 @@ cool-season harm is not a cold-airmass effect a freezing-level weight can remove
 events (October tropical-remnant plumes in the West, cool-season Plains), where ECMWF instability is high but the
 flooding outcome is not. S-cal (F-ens on Jun-Sep valid days, HFA otherwise) is identical to HFA outside Jun-Sep by
 construction; deployment would need the section 54 double checks and the user's OK (dormant until June).
+**Section 55b double checks and dormant deployment (2026-10-23, user OK: "go ahead with the double checks and the
+switch").** output/scal_checks.txt: seeds 0/1/2 pooled impact 0.0865 -> 0.0885 / 0.0881 / 0.0879 (P(worse) 0% / 0% /
+2%; seed 2 Day 1 flat); held-back Jul-Oct 2026 impact 0.0981 -> 0.1018, v2w / official 0.1275 -> 0.1315; warm season
+better in every region group, cool season identical by construction; reliability as HFA. Flag: Jun-Sep 2026 better in
+4/4 months (+0.002..+0.004) but Jul-Sep 2025 slightly worse (-0.001..-0.002) - the gain comes from 2026 (possible
+ECMWF system change between summers, or noise); recheck before activation. Final fit models/stack_v20_hfa_ens_2run.json
+(sha256 231b5869...) and maps models/lowrate_cal_hfa_ens.json (refit on its out-of-sample v2.0). Switch
+models/V20_SEASONAL.json (months 6-9, by valid date per Day 1-3): scripts/live_v20.py uses the seasonal stack on those
+days (falls back to plain HFA if ECMWF ENS is unavailable), records the stack in day{N}_v20.npz; live_modelb.py and
+impact_layer.py pick the matching maps. Live test with the switch forced to October (2026-10-23 00Z, scratch): all three
+days on the seasonal stack with its maps, correlation 0.99 with HFA. Dormant until 2027-06-01; rollback: delete
+models/V20_SEASONAL.json.

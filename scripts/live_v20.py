@@ -175,19 +175,40 @@ def run(init, out, variant=None, update=None):
                          addon_A(init, day).reshape(-1, 3)])
         g = lambda k: f[f"{day}_{k}"].ravel() if f"{day}_{k}" in f.files else None
         X = np.hstack([X12, columns(g, day, grid.NY * grid.NX)])  # the shadows below extend this base X
+        used = mb_path.name  # the Stage B stack behind this day's grid (live_modelb picks the matching maps)
         if mb.get("hfa"):  # section 54 (HFA): + HRRR placement, low-end FFG, forecast antecedent (scripts/hfa.py)
             from scripts import hfa
             H, st = hfa.live_columns(init, day, idir / f"{s}.npz")
             meta.setdefault("hfa_inputs", {})[str(day)] = st
             if st["ffg_q05"].startswith("missing"):  # no FFG at all: the pre-HFA v2.0 for this day
                 fb = json.loads((C.MODELS / f"stack_v20_shadow_{use}.json").read_text())
+                used = f"stack_v20_shadow_{use}.json"
                 meta["hfa_inputs"][str(day)]["fallback"] = fb.get("variant", "stack_v20_shadow")
                 p = np.where(L, stack.predict(fb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
             else:
                 p = np.where(L, stack.predict(mb, day, np.hstack([X, H])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                cfg = hfa.seasonal((init + dt.timedelta(days=day - 1)).date()) if use == "2run" else None
+                if cfg is not None:  # section 55b: Jun-Sep valid days use HFA + ECMWF ENS instability (models/V20_SEASONAL.json)
+                    try:
+                        from scripts import ecmwf_ens_cape
+                        from scripts.fit_v20ec import extra
+                        from scripts.ne_fix import OUT_DIR as INGR, build_one
+                        ms = json.loads((C.MODELS / cfg["stack"]).read_text())
+                        ecmwf_ens_cape.one(d)
+                        fz = np.load(ecmwf_ens_cape.OUT / f"{s}.npz")
+                        if not (INGR / f"{s}.npz").exists():
+                            build_one(int(s))
+                        gcape = np.load(INGR / f"{s}.npz")[f"{day}_cape_max"].astype(np.float32).ravel()
+                        E = extra("ens", lambda k: fz[f"{day}_{k}"].ravel() if f"{day}_{k}" in fz.files else None, gcape)
+                        p = np.where(L, stack.predict(ms, day, np.hstack([X, H, E])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                        meta["hfa_inputs"][str(day)]["seasonal"] = f"{cfg['section']}: {cfg['stack']}"
+                        used = cfg["stack"]
+                    except Exception as e:  # ECMWF ENS unavailable: plain HFA for this day
+                        meta["hfa_inputs"][str(day)]["seasonal"] = f"failed, plain HFA ({str(e)[:100]})"
         else:
             p = np.where(L, stack.predict(mb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
-        np.savez_compressed(out / f"day{day}_v20.npz", prob=p)
+        np.savez_compressed(out / f"day{day}_v20.npz", prob=p, stack=np.array(used))
+        meta.setdefault("stack_by_day", {})[str(day)] = used
         if v20d is not None:
             try:
                 pd_ = np.where(L, stack.predict(v20d[0], day, np.hstack([X, v20d[1]])).reshape(grid.NY, grid.NX), 0).astype(np.float32)

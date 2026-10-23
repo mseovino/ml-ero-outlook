@@ -123,12 +123,14 @@ LOWRATE = C.MODELS / "lowrate_cal.json"
 V20_INPUTS = C.PROCESSED / "v20_inputs_live_2run"  # the informal 16Z update points this at its own HRRR-refreshed inputs
 
 
-def lowrate(init, day, pa):
+def lowrate(init, day, pa, maps=None):
     """Section 35/36 low-rate regional map on the live v2.0 grid (only when models/lowrate_cal.json has "live": true).
-    Inputs missing -> cell not in the regime -> unchanged. Returns (prob, info)."""
-    if not LOWRATE.exists():
+    maps: another map file fitted for a different v2.0 stack (section 55b seasonal stack). Inputs missing -> cell not
+    in the regime -> unchanged. Returns (prob, info)."""
+    mfile = maps or LOWRATE
+    if not mfile.exists():
         return pa, "no map file"
-    cfg = json.loads(LOWRATE.read_text())
+    cfg = json.loads(mfile.read_text())
     if not cfg.get("live"):
         return pa, "map not live"
     from scripts.fit_v12r import group_of
@@ -253,10 +255,17 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
         if not pv.exists():
             meta["days"][str(day)] = "no v1.2 grid"
             continue
-        pa = np.load(pv)["prob"]
+        with np.load(pv) as zv:
+            pa = zv["prob"]
+            stk = str(zv["stack"]) if "stack" in zv.files else None
         lr_info = None
         if v20b and day <= 3:
-            pa, lr_info = lowrate(init, day, pa)
+            from scripts import hfa
+            seas = hfa.seasonal((init + dt.timedelta(days=day - 1)).date())
+            mp = C.MODELS / seas["lowrate"] if seas is not None and stk == seas["stack"] else None
+            pa, lr_info = lowrate(init, day, pa, mp)
+            if mp is not None:
+                lr_info = f"{lr_info} [maps {mp.name}]"
         sev = np.full((grid.NY, grid.NX), np.nan, np.float32)
         tau = None
         if str(day) in m["days"]:

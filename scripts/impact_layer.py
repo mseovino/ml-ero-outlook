@@ -83,7 +83,11 @@ def run(init, out):
         pv = out / f"day{day}_v20.npz"
         if not pv.exists():
             continue
-        base, _ = lowrate(init, day, np.load(pv)["prob"])
+        with np.load(pv) as zv:
+            pv_prob, stk = zv["prob"], (str(zv["stack"]) if "stack" in zv.files else None)
+        from scripts import hfa
+        seas = hfa.seasonal((init + dt.timedelta(days=day - 1)).date())  # section 55b: maps matching the stack used
+        base, _ = lowrate(init, day, pv_prob, C.MODELS / seas["lowrate"] if seas is not None and stk == seas["stack"] else None)
         g = {}
         for k in ("ffg6", "p_hrrr", "r_hrrr_pk1", "r_hrrr_pk3", "r_aifs_pk6", "r_ag_pk6"):
             g[k] = v[f"{day}_{k}"].ravel() if f"{day}_{k}" in v.files else None
