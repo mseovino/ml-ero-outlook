@@ -1499,3 +1499,24 @@ is a separate, pre-registered step - nothing live changes from this section alon
 (cell or neighbour): Jun-Sep R = 0.351 (Jun 0.31, Jul 0.42, Aug 0.32, Sep 0.32); May 0.11, Apr 0.01, Oct 0.19, Nov 0.06
 - no month reaches 0.8 R = 0.281. Spring West ARI-only hits are mostly not impactful, so the 52b reading "the spring gap
 is a truth artifact" is withdrawn: relative to impacts the spring heat is real (small sample).
+
+## 54. New Stage B inputs: HRRR placement, low-end FFG, forecast antecedent — written 2026-10-23 (time in the commit), before any 54 data was built
+Motivation: the 2026-10-21 placement review and the ERD study (WPC used hi-res placement, sub-cell FFG sensitivity
+and multi-day priming). **Refit** of the v2.0 Stage B (same design, folds, seeds, labels and capped map as sections
+25/33/49; leave-one-month-out on the fit period, fit-period model on held-back), with extra columns per candidate:
+(H, Day 1 only) HRRR placement: l_hrrr_tot_n3 = log1p of the 3x3-cell max of HRRR 24-h total (in); d_hrrr_gefs =
+log1p(HRRR total, in) - log1p(GEFS 5-member mean 24-h QPF, in) and its 3x3 max.
+(F, Days 1-3) low-end FFG: per-cell 5th percentile of the 5-km 1-h and 3-h FFG (00Z mosaic of the init date; built from
+the archived raw GRIB, same cell assignment as ero/ffg.py) as log1p(in), and r_aifs_pk6_q05 = AIFS peak 6-h / 6-h FFG
+5th percentile (clipped 0-5); Day 1 also r_hrrr_pk1_q05 = HRRR peak 1-h / 1-h FFG 5th percentile.
+(A, Days 2-3) forecast antecedent: log1p(GEFS 5-member mean 24-h QPF of the previous lead day, in), its 3x3 max, and
+log1p(AIFS 24-h total of the previous lead day, in); Day 1 columns zero.
+(HFA) all three. Missing inputs -> 0 with the existing missing flags.
+**Pipeline:** each candidate's probabilities replace v2.0 on the days it touches and go through the deployed chain
+(ec_instability.deployed + with_gconv, as section 49); compared with the current first guess (section 49 "current").
+Reproduction check first: the refit without extra columns must reproduce the cached v2.0 (max |diff| < 1e-6).
+**Rules (Days 1-3 pooled unless noted):** (1) primary - impact fair BSS improves on every day the candidate touches,
+P(worse) < 20% pooled; (2) weighted event CSI (v2w) >= 1.00x current; (3) 40%-level event POD >= 0.97x; (4) Day 1
+office-scale gap not worse by > 0.02; (5) WEST Jun-Sep 15% event POD >= 0.95x. Selection: highest pooled impact fair
+BSS among passing; within 0.0005 the simpler (single inputs before HFA; then H < F < A). Reported: v2w and official
+scores; the 2026-10-21 case is outside the data (cache ends 2026-10-04). Live change only with the user's OK.
