@@ -1460,3 +1460,17 @@ day (1-3) not lower by more than 0.0005; (4) weighted event CSI (v2w, Days 1-3, 
 (5) cool-season West cell POD at 15% (v2w) >= 0.90x current. Selection: highest (1) among passing; within 0.0005 the
 simpler (W1 < W2 < W3). Reported: cool-season West SLGT+ reliability by CAPE and QPF bin (as the heat check);
 official-truth scores. Live change only with the user's OK.
+**Section 52 outcome (2026-10-23, output/west_cool_recal.txt): no candidate passes.** Cool-season West impact fair BSS
+0.1647 -> W1 0.1686 (P(worse) 3%), W2 0.1649 (40%), W3 0.1682 (6%); v2w 0.1973 -> 0.1979 / 0.1988 / 0.1962; CONUS impact
+per day and event CSI unchanged or slightly better (0.3302 -> 0.3306 / 0.3304 / 0.3301); cool-West 15% POD 0.589 ->
+0.527 / 0.531 / 0.533. W1 fails (5) POD (0.527 < 0.530), W2 fails (1), W3 fails (2). Diagnosis: the CAPE coefficient is
+~0 (W1 -0.013 per log1p J/kg); the gain is a uniform sharpening (logit slope 1.18), and the CAPE-bin heat remains
+(SLGT+ at CAPE 100-300: 0.357 forecast vs 0.260 observed; 300-700: 0.312 vs 0.166) - an additive CAPE term cannot fix
+heat that lives only in the high-probability cells.
+
+## 52b. Cool-season West recalibration with CAPE / QPF slope terms — written 2026-10-23 (time in the commit), after the
+section 52 result (second look on the same data; the design change is motivated by 52's diagnosis)
+Same rows, inputs, labels, folds and rules (1)-(5) and selection as section 52, vs the same current. Candidates add
+interactions so the logit slope depends on the inputs: (X1) logit(p), log1p(CAPE), logit(p) x log1p(CAPE); (X2) X1 +
+log1p(QPF), logit(p) x log1p(QPF); (X3) X2 + PW, logit(p) x PW. Simpler order X1 < X2 < X3. Because this is a second
+look, a pass is provisional: adoption also needs the cool season of 2026-27 live (shadow) to agree, reported monthly.
