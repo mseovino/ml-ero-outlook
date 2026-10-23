@@ -1561,3 +1561,12 @@ weighted event CSI (v2w) >= 1.00x; (3) 40% event POD >= 0.97x; (4) Day 1 office 
 Jun-Sep 15% event POD >= 0.95x. Reported: WEST Oct-May impact BSS (48 showed F-ens hurt it). Selection: highest pooled
 impact BSS among passing; within 0.0005 the simpler F-ec. If one passes: the section 54 double checks (seeds,
 months, held-back, region x season, reliability, live run) before asking to deploy; no live shadow.
+**Section 55 outcome (2026-10-23, output/ec_on_hfa55.txt): F-ens passes the rules; NOT deployed after the double checks.**
+Reproduction exact. Impact fair BSS pooled HFA 0.0865 -> F-ec 0.0867 (fails Day 1) / F-ens 0.0878 (P(worse) 2%); v2w
+0.1137 -> 0.1160; official 0.1201 -> 0.1224; CSI 0.3327 -> 0.3372; 40% POD 0.484 -> 0.513; office gap 0.187 -> 0.196;
+West summer POD 0.694 -> 0.698. Double checks (output/ens_checks.txt): seeds 0/1/2 pooled P(worse) 2% / 5% / 17% (seed
+2 Day 1 worse); 7/16 months better (gains May-Oct 2026, Nov-Apr slightly worse); held-back Jul-Oct 2026 0.0981 -> 0.1019;
+warm season better in every region; cool season WEST 0.1752 -> 0.1649 and PLAINS 0.1058 -> 0.1018 (both P(worse) 99%);
+40-70% cells +10% and >= 70% cells +50% with slightly lower verification. Reading: ECMWF ENS instability is a
+warm-season convective signal that hurts the cool season (as in section 48). Not deployed going into the cool season;
+proposed: a pre-registered warm-season-only variant (55b).

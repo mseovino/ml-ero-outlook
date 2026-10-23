@@ -1,0 +1,28 @@
+Section 55 double checks (HFA + F-ens vs HFA, impact fair BSS unless noted).
+seed 0: D1 0.1095 -> 0.1109 (2%); D2 0.0820 -> 0.0840 (2%); D3 0.0679 -> 0.0684 (22%); Dpooled 0.0865 -> 0.0878 (2%)
+seed 1: D1 0.1097 -> 0.1107 (5%); D2 0.0821 -> 0.0836 (3%); D3 0.0674 -> 0.0680 (20%); Dpooled 0.0865 -> 0.0875 (5%)
+seed 2: D1 0.1107 -> 0.1102 (83%); D2 0.0824 -> 0.0833 (6%); D3 0.0675 -> 0.0685 (7%); Dpooled 0.0870 -> 0.0874 (17%)
+
+months with HFA better (impact, Days 1-3, months with >= 20 impact cells): 7/16
+  202507: +0.056 -> +0.056; 202508: +0.072 -> +0.071; 202509: +0.092 -> +0.090; 202510: +0.115 -> +0.114; 202511: +0.185 -> +0.178; 202512: +0.197 -> +0.191; 202601: +0.091 -> +0.092; 202602: +0.170 -> +0.170; 202603: +0.072 -> +0.070; 202604: +0.066 -> +0.064; 202605: +0.064 -> +0.066; 202606: +0.113 -> +0.116; 202607: +0.113 -> +0.117; 202608: +0.080 -> +0.082; 202609: +0.096 -> +0.100; 202610: +0.181 -> +0.182
+held-back Jul-Oct 2026 impact  : 0.0981 -> 0.1019 (P(worse) 0%)
+held-back Jul-Oct 2026 v2w     : 0.1275 -> 0.1316 (P(worse) 0%)
+held-back Jul-Oct 2026 official: 0.1275 -> 0.1316 (P(worse) 0%)
+
+by region group x season (impact fair BSS, Days 1-3):
+  MDWST    warm: +0.0945 -> +0.0970 (P(worse) 2%, 11105 impact cells)
+  MDWST    cool: +0.0614 -> +0.0650 (P(worse) 0%, 3230 impact cells)
+  NE       warm: +0.1680 -> +0.1731 (P(worse) 0%, 6408 impact cells)
+  NE       cool: +0.0921 -> +0.0913 (P(worse) 65%, 423 impact cells)
+  PLAINS   warm: +0.0901 -> +0.0912 (P(worse) 8%, 9200 impact cells)
+  PLAINS   cool: +0.1058 -> +0.1018 (P(worse) 99%, 2627 impact cells)
+  SE       warm: +0.0840 -> +0.0855 (P(worse) 2%, 7386 impact cells)
+  SE       cool: +0.0530 -> +0.0553 (P(worse) 6%, 2493 impact cells)
+  WEST     warm: +0.0713 -> +0.0750 (P(worse) 0%, 11797 impact cells)
+  WEST     cool: +0.1752 -> +0.1649 (P(worse) 99%, 2678 impact cells)
+
+reliability (Days 1-3, impact / v2w observed rate by forecast bin):
+  [0.05,0.15): current n 315246 fc 0.088 imp 0.058 v2w 0.092 | HFA n 324509 fc 0.088 imp 0.057 v2w 0.090
+  [0.15,0.40): current n 136951 fc 0.229 imp 0.161 v2w 0.236 | HFA n 136966 fc 0.229 imp 0.160 v2w 0.234
+  [0.40,0.70): current n 14265 fc 0.507 imp 0.355 v2w 0.480 | HFA n 15664 fc 0.484 imp 0.335 v2w 0.458
+  [0.70,1.01): current n 1282 fc 0.781 imp 0.606 v2w 0.750 | HFA n 1935 fc 0.764 imp 0.567 v2w 0.723

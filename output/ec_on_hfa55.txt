@@ -1,0 +1,23 @@
+Section 55: ECMWF instability on top of HFA (VALIDATION.md section 55).
+inputs F-ec: rows with any non-zero value by day D1 0.92, D2 0.92, D3 0.92
+inputs F-ens: rows with any non-zero value by day D1 0.93, D2 0.94, D3 0.96
+reproduction check (v2.0 refit vs cached, Days 1-3): max |diff| 0.00e+00
+fair BSS impact   Day 1: current 0.1095, F-ec 0.1084 (96%), F-ens 0.1109 (2%)
+fair BSS impact   Day 2: current 0.0820, F-ec 0.0835 (4%), F-ens 0.0840 (1%)
+fair BSS impact   Day 3: current 0.0679, F-ec 0.0680 (47%), F-ens 0.0684 (21%)
+fair BSS impact   Day pooled: current 0.0865, F-ec 0.0867 (36%), F-ens 0.0878 (2%)
+fair BSS v2w      Day 1: current 0.1456, F-ec 0.1457 (38%), F-ens 0.1474 (0%)
+fair BSS v2w      Day 2: current 0.1086, F-ec 0.1102 (0%), F-ens 0.1110 (0%)
+fair BSS v2w      Day 3: current 0.0865, F-ec 0.0881 (1%), F-ens 0.0888 (0%)
+fair BSS v2w      Day pooled: current 0.1137, F-ec 0.1149 (0%), F-ens 0.1160 (0%)
+fair BSS official Day 1: current 0.1537, F-ec 0.1537 (53%), F-ens 0.1557 (0%)
+fair BSS official Day 2: current 0.1136, F-ec 0.1158 (0%), F-ens 0.1162 (0%)
+fair BSS official Day 3: current 0.0924, F-ec 0.0933 (13%), F-ens 0.0947 (0%)
+fair BSS official Day pooled: current 0.1201, F-ec 0.1211 (0%), F-ens 0.1224 (0%)
+Day 1 office-scale gap: current 0.187, F-ec 0.181, F-ens 0.196
+weighted event CSI / 40% POD (v2w, Days 1-3): current 0.3327 / 0.484, F-ec 0.3376 / 0.483, F-ens 0.3372 / 0.513
+WEST Jun-Sep 15% event POD: current 0.694, F-ec 0.693, F-ens 0.698
+F-ec: (1) False; (2) True; (3) True; (4) True; (5) True -> FAIL
+F-ens: (1) True; (2) True; (3) True; (4) True; (5) True -> PASS
+
+VERDICT: F-ens passes (section 55); live change only with the user's OK
