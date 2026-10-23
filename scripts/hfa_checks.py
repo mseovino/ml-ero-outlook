@@ -13,8 +13,9 @@ import numpy as np
 
 from ero import config as C, grid
 
-ENS = os.environ.get("CHECK_ENS") == "1"  # section 55: HFA + F-ens vs HFA
-REPORT = C.OUTPUT / ("ens_checks.txt" if ENS else "hfa_checks.txt")
+ENS = os.environ.get("CHECK_ENS") in ("1", "cal")  # section 55: HFA + F-ens vs HFA; "cal": section 55b S-cal
+CAL = os.environ.get("CHECK_ENS") == "cal"  # F-ens only on Jun-Sep valid days, HFA otherwise
+REPORT = C.OUTPUT / ("scal_checks.txt" if CAL else "ens_checks.txt" if ENS else "hfa_checks.txt")
 
 
 def main():
@@ -47,7 +48,7 @@ def main():
         gf[fr.k.values] = fr.cape_max.to_numpy(np.float32)
         cols = ec_columns(df[["init", "day", "iy", "ix"]], "ens")
         base, hfa = hfa, np.hstack([hfa, extra("ens", cols.get, gf)])
-        lines[0] = "Section 55 double checks (HFA + F-ens vs HFA, impact fair BSS unless noted)."
+        lines[0] = ("Section 55b double checks (S-cal: F-ens on Jun-Sep valid days vs HFA)." if CAL else "Section 55 double checks (HFA + F-ens vs HFA, impact fair BSS unless noted).")
     lab, _, _ = impact_labels(fr)
     imp = np.zeros(len(df)); imp[fr.k.values] = lab
     d13 = (df.day <= 3).to_numpy() & np.isfinite(z["p_v20"])
@@ -66,6 +67,9 @@ def main():
     P = {}
     for seed in (0, 1, 2):
         P[("base", seed)], P[("hfa", seed)] = chain(base, seed), chain(hfa, seed)
+        if CAL:
+            warm_v = np.isin((df.valid // 100 % 100).to_numpy(), (6, 7, 8, 9))
+            P[("hfa", seed)] = np.where(warm_v, P[("hfa", seed)], P[("base", seed)])
         row = []
         for d in (1, 2, 3, "pooled"):
             mm = d13 if d == "pooled" else d13 & (df.day == d).to_numpy()
