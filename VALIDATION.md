@@ -1570,3 +1570,14 @@ warm season better in every region; cool season WEST 0.1752 -> 0.1649 and PLAINS
 40-70% cells +10% and >= 70% cells +50% with slightly lower verification. Reading: ECMWF ENS instability is a
 warm-season convective signal that hurts the cool season (as in section 48). Not deployed going into the cool season;
 proposed: a pre-registered warm-season-only variant (55b).
+
+## 55b. ECMWF ENS instability keyed to the airmass, not the calendar — written 2026-10-23 (time in the commit), after section 55
+Second look motivated by section 55's double checks (F-ens helps the warm season, hurts the cool-season West and Plains).
+User point (2026-10-23): a calendar cut-off does not follow real seasons (late cool seasons, convective Aprils).
+**Current** = deployed HFA first guess (as section 55). **Candidates** (Days 1-3, same refit, folds, seeds, labels, map):
+(S-fzl, preferred) HFA + the two F-ens columns + each F-ens column x the v1.2 add-on forecast freezing level
+(A_fzl_km), so the weight of ECMWF instability is learned as a function of airmass warmth; (S-cal, reference) the
+section 55 F-ens probabilities on Jun-Sep valid days, HFA otherwise. **Rules** (1)-(5) as section 55, plus (6) cool
+season (Oct-May) impact fair BSS for region groups WEST and PLAINS each not worse than current (P(worse) < 50%).
+Selection: S-fzl if it passes; S-cal only if S-fzl fails (and then flagged as calendar-bound). A pass still needs the
+section 54 double checks (seeds 0-2, months, held-back, region x season, reliability) before asking to deploy.
