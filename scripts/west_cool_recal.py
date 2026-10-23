@@ -1,6 +1,7 @@
 """Section 52: cool-season West instability / low-QPF recalibration (rules: VALIDATION.md section 52, written before
 any result). Candidates W1-W3 replace the deployed Day 1-3 first-guess probability on cool-season (Oct-May) WEST rows.
     V2A_TAG=2run python -m scripts.west_cool_recal   -> output/west_cool_recal.txt
+Section 52b (slope terms, candidates X1-X3): WEST_RECAL=b ... -> output/west_cool_recal_b.txt
 """
 import os
 
@@ -13,7 +14,8 @@ import pandas as pd
 
 from ero import config as C, grid
 
-REPORT = C.OUTPUT / "west_cool_recal.txt"
+B = os.environ.get("WEST_RECAL", "") == "b"
+REPORT = C.OUTPUT / ("west_cool_recal_b.txt" if B else "west_cool_recal.txt")
 COOL = (10, 11, 12, 1, 2, 3, 4, 5)
 
 
@@ -27,7 +29,7 @@ def main():
     from scripts.ne_analogs import frame
     from scripts.truth_v2w import builds
     from scripts.truth_v2w_maps import truth_labels
-    lines = ["Section 52: cool-season West instability / low-QPF recalibration (VALIDATION.md section 52)."]
+    lines = [f"Section 52{'b' if B else ''}: cool-season West recalibration (VALIDATION.md section 52{'b' if B else ''})."]
     z = np.load(CACHE)
     cur = np.load(C.PROCESSED / "early_detect_preds_s49_current.npz")["p_v20"].astype(float)
     yw, _ = truth_labels("ufvs_v2w_masked", z)
@@ -56,9 +58,15 @@ def main():
     rows, cape, qpf, pw = rows[ok], cape[ok], qpf[ok], pw[ok]
     pc = np.clip(cur[rows], 1e-4, 1 - 1e-4)
     lg = np.log(pc / (1 - pc))
-    X = {"W1": np.column_stack([lg, np.log1p(np.maximum(cape, 0))])}
-    X["W2"] = np.column_stack([X["W1"], np.log1p(np.maximum(qpf, 0))])
-    X["W3"] = np.column_stack([X["W2"], pw])
+    lc, lq = np.log1p(np.maximum(cape, 0)), np.log1p(np.maximum(qpf, 0))
+    if B:
+        X = {"X1": np.column_stack([lg, lc, lg * lc])}
+        X["X2"] = np.column_stack([X["X1"], lq, lg * lq])
+        X["X3"] = np.column_stack([X["X2"], pw, lg * pw])
+    else:
+        X = {"W1": np.column_stack([lg, lc])}
+        X["W2"] = np.column_stack([X["W1"], lq])
+        X["W3"] = np.column_stack([X["W2"], pw])
     y = yw[rows]
     mo = z["valid"][rows] // 100
     cands, coefs = {}, {}
@@ -110,7 +118,7 @@ def main():
             lines.append(f"  {b:10s}: " + "; ".join(row))
     paths = [("current", C.PROCESSED / "early_detect_preds_s49_current.npz")]
     for k, a in cands.items():
-        p_ = C.PROCESSED / f"early_detect_preds_s52_{k}.npz"
+        p_ = C.PROCESSED / f"early_detect_preds_s52{'b' if B else ''}_{k}.npz"
         np.savez_compressed(p_, **{**{q: z[q] for q in z.files}, "p_v20": a})
         paths.append((k, p_))
     st = builds(paths, "ufvs_v2w_masked")
@@ -139,10 +147,11 @@ def main():
     passing = [k for k in cands if verdict[k]]
     if passing:
         top = max(res[("impact", k)][0] for k in passing)
-        best = min([k for k in passing if top - res[("impact", k)][0] < 0.0005], key=["W1", "W2", "W3"].index)
-        lines.append(f"\nVERDICT: {best} passes (section 52); live change only with the user's OK")
+        best = min([k for k in passing if top - res[("impact", k)][0] < 0.0005], key=list(cands).index)
+        sec = "52b; provisional - needs the 2026-27 cool season live" if B else "52"
+        lines.append(f"\nVERDICT: {best} passes (section {sec}); live change only with the user's OK")
     else:
-        lines.append("\nVERDICT: no candidate passes (section 52)")
+        lines.append(f"\nVERDICT: no candidate passes (section {'52b' if B else '52'})")
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines), flush=True)
 
