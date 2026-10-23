@@ -1520,3 +1520,13 @@ P(worse) < 20% pooled; (2) weighted event CSI (v2w) >= 1.00x current; (3) 40%-le
 office-scale gap not worse by > 0.02; (5) WEST Jun-Sep 15% event POD >= 0.95x. Selection: highest pooled impact fair
 BSS among passing; within 0.0005 the simpler (single inputs before HFA; then H < F < A). Reported: v2w and official
 scores; the 2026-10-21 case is outside the data (cache ends 2026-10-04). Live change only with the user's OK.
+**Section 54 outcome (2026-10-23, output/new_inputs54.txt): HFA passes (A also passes; selection = highest pooled
+impact BSS).** Reproduction exact (0.00e+00). Impact fair BSS Day 1 / 2 / 3 / pooled: current 0.1040 / 0.0752 / 0.0634 /
+0.0810; H 0.1052 / - / - / 0.0814; F 0.1091 / 0.0793 / 0.0663 / 0.0850; A - / 0.0799 / 0.0650 / 0.0831; HFA 0.1095 /
+0.0820 / 0.0679 / 0.0865 (all P(worse) <= 1%); v2w and official agree (HFA pooled v2w 0.1092 -> 0.1137, official 0.1157
+-> 0.1201). Weighted CSI / 40% POD: current 0.3302 / 0.447, H 0.3263 / 0.444 (fails CSI), F 0.3317 / 0.497, A 0.3342 /
+0.472, HFA 0.3327 / 0.484. Day 1 office gap 0.174 -> H 0.171, F 0.194 (fails, > 0.194 limit by rounding: 0.194 >
+0.174+0.02 at full precision), A 0.174, HFA 0.187. WEST Jun-Sep POD 0.664 -> HFA 0.694. Note: part of F's gain may come
+from the truth definition (the UFVS FFG layer verifies more easily where sub-cell FFG is low), but impact truth (FFW +
+reports) improves as much. Live change needs the user's OK and new live plumbing (FFG 5th percentile from the 00Z
+mosaic, GEFS previous-day QPF, HRRR 3x3 max) with a parity check; recommended as a shadow first.

@@ -1,0 +1,26 @@
+Section 54: new Stage B inputs (VALIDATION.md section 54).
+inputs H: rows with any non-zero value by day D1 0.81, D2 0.00, D3 0.00
+inputs F: rows with any non-zero value by day D1 1.00, D2 1.00, D3 1.00
+inputs A: rows with any non-zero value by day D1 0.00, D2 0.76, D3 0.79
+reproduction check (v2.0 refit vs cached, Days 1-3): max |diff| 0.00e+00
+fair BSS impact   Day 1: current 0.1040, H 0.1052 (1%), F 0.1091 (0%), A 0.1040 (0%), HFA 0.1095 (0%)
+fair BSS impact   Day 2: current 0.0752, H 0.0752 (0%), F 0.0793 (0%), A 0.0799 (0%), HFA 0.0820 (0%)
+fair BSS impact   Day 3: current 0.0634, H 0.0634 (0%), F 0.0663 (0%), A 0.0650 (0%), HFA 0.0679 (0%)
+fair BSS impact   Day pooled: current 0.0810, H 0.0814 (0%), F 0.0850 (0%), A 0.0831 (0%), HFA 0.0865 (0%)
+fair BSS v2w      Day 1: current 0.1406, H 0.1416 (3%), F 0.1446 (0%), A 0.1406 (0%), HFA 0.1456 (0%)
+fair BSS v2w      Day 2: current 0.1032, H 0.1032 (0%), F 0.1070 (0%), A 0.1060 (0%), HFA 0.1086 (0%)
+fair BSS v2w      Day 3: current 0.0833, H 0.0833 (0%), F 0.0864 (0%), A 0.0845 (0%), HFA 0.0865 (0%)
+fair BSS v2w      Day pooled: current 0.1092, H 0.1095 (3%), F 0.1128 (0%), A 0.1105 (0%), HFA 0.1137 (0%)
+fair BSS official Day 1: current 0.1482, H 0.1492 (3%), F 0.1534 (0%), A 0.1482 (0%), HFA 0.1537 (0%)
+fair BSS official Day 2: current 0.1090, H 0.1090 (0%), F 0.1126 (0%), A 0.1113 (0%), HFA 0.1136 (0%)
+fair BSS official Day 3: current 0.0893, H 0.0893 (0%), F 0.0928 (0%), A 0.0901 (4%), HFA 0.0924 (0%)
+fair BSS official Day pooled: current 0.1157, H 0.1160 (3%), F 0.1197 (0%), A 0.1167 (0%), HFA 0.1201 (0%)
+Day 1 office-scale gap: current 0.174, H 0.171, F 0.194, A 0.174, HFA 0.187
+weighted event CSI / 40% POD (v2w, Days 1-3): current 0.3302 / 0.447, H 0.3263 / 0.444, F 0.3317 / 0.497, A 0.3342 / 0.472, HFA 0.3327 / 0.484
+WEST Jun-Sep 15% event POD: current 0.664, H 0.666, F 0.696, A 0.657, HFA 0.694
+H: (1) True; (2) False; (3) True; (4) True; (5) True -> FAIL
+F: (1) True; (2) True; (3) True; (4) False; (5) True -> FAIL
+A: (1) True; (2) True; (3) True; (4) True; (5) True -> PASS
+HFA: (1) True; (2) True; (3) True; (4) True; (5) True -> PASS
+
+VERDICT: HFA passes (section 54); live change only with the user's OK
