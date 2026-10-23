@@ -14,8 +14,9 @@ from scipy import ndimage as ndi
 
 from ero import config as C, grid
 
-REPORT = C.OUTPUT / "new_inputs54.txt"
-TOUCH = {"H": (1,), "F": (1, 2, 3), "A": (2, 3), "HFA": (1, 2, 3)}
+SEC55 = os.environ.get("SEC55") == "1"  # section 55: ECMWF instability on top of HFA (same scoring)
+REPORT = C.OUTPUT / ("ec_on_hfa55.txt" if SEC55 else "new_inputs54.txt")
+TOUCH = {"F-ec": (1, 2, 3), "F-ens": (1, 2, 3)} if SEC55 else {"H": (1,), "F": (1, 2, 3), "A": (2, 3), "HFA": (1, 2, 3)}
 
 
 def extra_columns(df):
@@ -81,10 +82,15 @@ def main():
     from scripts.truth_v2w_maps import truth_labels
     from shapely import STRtree, points
     assert C.TRUTH == "ufvs_v2w_masked"
-    lines = ["Section 54: new Stage B inputs (VALIDATION.md section 54)."]
+    lines = ["Section 55: ECMWF instability on top of HFA (VALIDATION.md section 55)." if SEC55 else
+             "Section 54: new Stage B inputs (VALIDATION.md section 54)."]
     z = np.load(CACHE)
+    if SEC55:  # the cached v2.0 is replaced by the deployed HFA v2.0 (out of sample)
+        z = {**{k: z[k] for k in z.files}, "p_v20": np.load(C.PROCESSED / "hfa_oof.npz")["p_v20"]}
     yw, U = truth_labels("ufvs_v2w_masked", z)
     fr = frame()
+    if SEC55:
+        fr["p_v20"] = z["p_v20"][fr.k.values]
     sev = z["sev"][fr.k.values]
     cur = with_gconv(fr, deployed(fr, z["p_v20"].astype(float), yw), sev)[0]
     df, Xc = fit_v12.load("v10")
@@ -94,7 +100,18 @@ def main():
     X12 = np.hstack([Xc, A])
     fit_v20.fit = lr_fit(1.0)
     V2 = fit_v20.v20_matrix(df)
-    E = extra_columns(df)
+    if SEC55:
+        from scripts import hfa
+        from scripts.ec_instability import ec_columns
+        from scripts.fit_v20ec import extra
+        V2 = np.hstack([V2, hfa.extra_columns(df)])
+        gf = np.full(len(df), np.nan, np.float32)
+        gf[fr.k.values] = fr.cape_max.to_numpy(np.float32)
+        keys = df[["init", "day", "iy", "ix"]]
+        cols = {**ec_columns(keys, "ec"), **ec_columns(keys, "ens")}
+        E = {"F-ec": extra("ec", cols.get, gf), "F-ens": extra("ens", cols.get, gf)}
+    else:
+        E = extra_columns(df)
     for k, e in E.items():
         nz = (e != 0).any(1)
         lines.append(f"inputs {k}: rows with any non-zero value by day " + ", ".join(
@@ -110,8 +127,8 @@ def main():
         m = (df.day == d).to_numpy() & np.isfinite(z["p_v20"])
         worst = max(worst, float(np.nanmax(np.abs(refit(base, d)[m] - z["p_v20"][m]))))
     lines.append(f"reproduction check (v2.0 refit vs cached, Days 1-3): max |diff| {worst:.2e}")
-    specs = {"H": np.hstack([base, E["H"]]), "F": np.hstack([base, E["F"]]), "A": np.hstack([base, E["A"]]),
-             "HFA": np.hstack([base, E["H"], E["F"], E["A"]])}
+    specs = {k: np.hstack([base, e]) for k, e in E.items()} if SEC55 else         {"H": np.hstack([base, E["H"]]), "F": np.hstack([base, E["F"]]), "A": np.hstack([base, E["A"]]),
+         "HFA": np.hstack([base, E["H"], E["F"], E["A"]])}
     cands = {}
     for nm, X in specs.items():
         full = z["p_v20"].astype(float).copy()
@@ -155,9 +172,12 @@ def main():
     gap = {k: gap45(a, z1, {(v, 4): c for (v, d), c in W.items() if d == 1}, cell_cwa, tree, ids)[0] for k, a in {"current": cur, **cands}.items()}
     lines.append("Day 1 office-scale gap: " + ", ".join(f"{k} {v:.3f}" for k, v in gap.items()))
     paths = {"current": C.PROCESSED / "early_detect_preds_s49_current.npz"}
+    if SEC55:
+        paths["current"] = C.PROCESSED / "early_detect_preds_s55_current.npz"
+        np.savez_compressed(paths["current"], **{**{q: z[q] for q in z}, "p_v20": cur})
     for k, a in cands.items():
-        paths[k] = C.PROCESSED / f"early_detect_preds_s54_{k}.npz"
-        np.savez_compressed(paths[k], **{**{q: z[q] for q in z.files}, "p_v20": a})
+        paths[k] = C.PROCESSED / f"early_detect_preds_s{'55' if SEC55 else '54'}_{k}.npz"
+        np.savez_compressed(paths[k], **{**{q: z[q] for q in z}, "p_v20": a})
     res = builds(list(paths.items()), "ufvs_v2w_masked")
 
     def wcsi(st):
