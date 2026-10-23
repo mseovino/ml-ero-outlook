@@ -1581,3 +1581,12 @@ section 55 F-ens probabilities on Jun-Sep valid days, HFA otherwise. **Rules** (
 season (Oct-May) impact fair BSS for region groups WEST and PLAINS each not worse than current (P(worse) < 50%).
 Selection: S-fzl if it passes; S-cal only if S-fzl fails (and then flagged as calendar-bound). A pass still needs the
 section 54 double checks (seeds 0-2, months, held-back, region x season, reliability) before asking to deploy.
+**Section 55b outcome (2026-10-23, output/ens_season55b.txt): S-fzl fails (6); only S-cal passes (calendar-bound).**
+Reproduction exact. Impact fair BSS pooled HFA 0.0865 -> S-fzl 0.0872 (P(worse) 15%) / S-cal 0.0885 (0%); v2w 0.1137 ->
+0.1159 / 0.1158; official 0.1201 -> 0.1222 / 0.1218; CSI 0.3327 -> 0.3374 / 0.3370; 40% POD 0.484 -> 0.503 / 0.506;
+office gap 0.187 -> 0.197 / 0.192; West summer POD 0.694 -> 0.705 / 0.698. S-fzl cool season: WEST 0.1752 -> 0.1670
+(P(worse) 98%), PLAINS 0.1058 -> 0.1024 (97%), NE 0.0921 -> 0.0907; MDWST cool improves (0.0614 -> 0.0664). Reading: the
+cool-season harm is not a cold-airmass effect a freezing-level weight can remove - it sits in warm-airmass cool-season
+events (October tropical-remnant plumes in the West, cool-season Plains), where ECMWF instability is high but the
+flooding outcome is not. S-cal (F-ens on Jun-Sep valid days, HFA otherwise) is identical to HFA outside Jun-Sep by
+construction; deployment would need the section 54 double checks and the user's OK (dormant until June).
