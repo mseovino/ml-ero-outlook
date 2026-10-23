@@ -1444,3 +1444,19 @@ event CSI 0.3302 / 0.3284 (fails) / 0.3292. (3) fair BSS within 0.0005 (but lowe
 corridor cells verify 0.049 impact - borderline MRGL calibration - while the same groups' cells elsewhere and coastal
 groups in general verify far below 5%. A corridor-specific exemption would be hand-picked from this sample; revisit
 only with new data (e.g. an urban input) and a fresh pre-registration.
+
+## 52. Cool-season West instability / low-QPF recalibration — written 2026-10-23 (time in the commit), before any 52 result
+Motivation: EXPERIMENTS.md "2026-10-21 Day 1 placement review and West heat check" and the ERD study - in the
+cool-season West, first-guess SLGT+ cells with GEFS CAPE >= 100 J/kg verify at about half their forecast, and cells
+with GEFS mean QPF < 0.5 in are hot; WPC carries low-CAPE deep-moisture plumes on moisture/IVT instead. **Rows:** the
+deployed Day 1-3 first-guess probabilities (section 49 "current"), out of sample 2025-07-02..2026-10-04; only rows in
+region group WEST (scripts/fit_v12r.group_of) with valid month Oct-May are changed, all others are left as they are.
+**Inputs per row:** GEFS CAPE max (ingr_inputs <day>_cape_max), GEFS 5-member mean 24-h QPF (sev5_inputs
+<day>_g5_mean24_in), GEFS mean PW (ingr_inputs <day>_pwat_mean). **Candidates** (logistic on v2w labels, fitted on
+the cool-season West rows only, leave-one-month-out; p clipped to [1e-4, 1-1e-4]): (W1) logit(p) + log1p(CAPE);
+(W2) W1 + log1p(QPF); (W3) W2 + PW. **Compared with** current: (1) primary - cool-season West impact fair BSS (Days
+1-3 pooled) improves with P(worse) < 20%; (2) cool-season West v2w fair BSS not lower; (3) CONUS impact fair BSS per
+day (1-3) not lower by more than 0.0005; (4) weighted event CSI (v2w, Days 1-3, truth_v2w.builds) >= 0.995x current;
+(5) cool-season West cell POD at 15% (v2w) >= 0.90x current. Selection: highest (1) among passing; within 0.0005 the
+simpler (W1 < W2 < W3). Reported: cool-season West SLGT+ reliability by CAPE and QPF bin (as the heat check);
+official-truth scores. Live change only with the user's OK.
