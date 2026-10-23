@@ -675,3 +675,24 @@ inside MRGL+: ML 0.89 corridor vs 0.81 rest of CONUS; WPC 0.64 vs 0.84. Days 2-3
 10/25). The base model does not systematically miss the corridor; the misses come from the small-area rule (7/26 Day 1
 impact days removed, along with 46 false-alarm days). Candidate (pre-register before testing): coastal-strip / urban
 corridor exemption from the small-area rule, scored on impact truth.
+
+## 2026-10-21 Day 1 placement review and West heat check (2026-10-23; scripts/west_heat_check.py)
+Case (valid 12Z Oct 21; provisional UFVS 72 cells, 46 in the Four Corners core): Stage IV axis 37.4N 109.1W (core mean
+1.11 in). GEFS / AIGEFS / AIFS ENS / AIFS single axes all ~35.5N 110.5-111W (~200 km south); HRRR right (37.2N, core
+0.99 in) but its Stage A favoured AZ (higher HRRR peak 1-h rates there, 17 vs 12 mm/h). Base (v1.0) log-odds AZ MDT vs
+core +3.0, of which GEFS CAPE +1.5 (cape_mean 490 vs 84 J/kg), lon +0.5, soil +0.35, QPF only +0.25. Outcome: core = 46/46
+Stage IV ARI, 10 FFG, 2 FFW cells, 0 reports (mostly ARI-only, discounted by v2w); our AZ MDT (16 cells) = 2 ARI,
+0 FFG / FFW / reports - a bust. WPC: SLGT on the core, no MDT; WPC won on coverage (MRGL POD 0.99 vs 0.78, BS 0.0153 vs
+0.0172); impact SLGT POD similar (ours 0.80 vs 0.74, SoCal).
+Systematic (Days 1-3, 2025-07..2026-10, v2.0 >= 15% cells, forecast vs v2w rate): WEST cool overall 0.344 vs 0.305;
+by GEFS CAPE: < 100 J/kg 0.357 vs 0.345 (calibrated), 100-300 0.317 vs 0.218, 300-700 0.290 vs 0.148, 700-1500 0.290 vs
+0.158 - holding QPF 0.5-1 in: CAPE < 100 0.331 vs 0.332, 100-300 0.327 vs 0.244. WEST warm is the opposite (CAPE bins
+under-forecast, 0.24-0.26 vs 0.27-0.30); rest-of-CONUS cool only mildly hot at CAPE >= 700. Low-QPF heat in the cool
+West: GEFS mean < 0.25 in 0.228 vs 0.103, 0.25-0.5 in 0.271 vs 0.195; >= 1 in calibrated. Layer: v1.2 is the hottest
+layer in the cool West (mean 0.010 vs base 0.005, v2.0 0.008), largest at low QPF. Note: vs the official UFVS the cool
+West is not hot at all (official 0.012 vs v2.0 0.008) - "too hot" is relative to v2w / impact truth.
+Reading: two specific, testable causes besides location: (1) cool-season West instability - GEFS CAPE >= 100 J/kg under
+cold-core lows doubles our SLGT+ probabilities relative to outcome; the CAPE effect was learned mostly from warm-season
+(monsoon) West where it is right; (2) low-QPF heat added by the v1.2 layer (the 2026-10-21 CA "no rain signal" note).
+Candidates for a pre-registered test: a cool-season x West x CAPE term (or a CAPE-stratified 36c West cool map), and
+a low-QPF guard; separately, more weight on HRRR placement on Day 1 (it had the latitude right on Oct 21).
