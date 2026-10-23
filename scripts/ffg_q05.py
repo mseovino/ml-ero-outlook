@@ -41,6 +41,22 @@ def one(raw, out):
     return bool(res)
 
 
+def q05_for(d):
+    """Live: the 5th-percentile file for date d (00Z mosaic), built from the raw GRIB (downloaded if needed); None if
+    the mosaic is unavailable."""
+    OUT.mkdir(exist_ok=True)
+    out = OUT / f"ffg_{d:%Y%m%d}.npz"
+    if out.exists():
+        return out
+    raw = ffg.download(dt.datetime(d.year, d.month, d.day, 0))
+    if raw is None:
+        return None
+    from ero.gefs import _ECCODES_LOCK
+    with _ECCODES_LOCK:
+        ok = one(raw, out)
+    return out if ok else None
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     n = 0

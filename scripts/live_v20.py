@@ -174,8 +174,19 @@ def run(init, out, variant=None, update=None):
         X12 = np.hstack([stack.v12_design(base.ravel(), {k: v.ravel() for k, v in fl.items()}),
                          addon_A(init, day).reshape(-1, 3)])
         g = lambda k: f[f"{day}_{k}"].ravel() if f"{day}_{k}" in f.files else None
-        X = np.hstack([X12, columns(g, day, grid.NY * grid.NX)])
-        p = np.where(L, stack.predict(mb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+        X = np.hstack([X12, columns(g, day, grid.NY * grid.NX)])  # the shadows below extend this base X
+        if mb.get("hfa"):  # section 54 (HFA): + HRRR placement, low-end FFG, forecast antecedent (scripts/hfa.py)
+            from scripts import hfa
+            H, st = hfa.live_columns(init, day, idir / f"{s}.npz")
+            meta.setdefault("hfa_inputs", {})[str(day)] = st
+            if st["ffg_q05"].startswith("missing"):  # no FFG at all: the pre-HFA v2.0 for this day
+                fb = json.loads((C.MODELS / f"stack_v20_shadow_{use}.json").read_text())
+                meta["hfa_inputs"][str(day)]["fallback"] = fb.get("variant", "stack_v20_shadow")
+                p = np.where(L, stack.predict(fb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+            else:
+                p = np.where(L, stack.predict(mb, day, np.hstack([X, H])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+        else:
+            p = np.where(L, stack.predict(mb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
         np.savez_compressed(out / f"day{day}_v20.npz", prob=p)
         if v20d is not None:
             try:
