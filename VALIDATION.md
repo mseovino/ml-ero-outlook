@@ -1495,3 +1495,7 @@ its rate >= 0.8 R and it has >= 100 ARI-only hit cells; months with fewer cells 
 contiguous extensions of Jun-Sep are accepted (May, then April; October, then November), so the cool season stays one
 block. If the warm block grows, truth v2w2 is built (same as v2w with the new months) and the v2.0 Stage B refit on v2w2
 is a separate, pre-registered step - nothing live changes from this section alone. Reported: per-year rates (stability).
+**Section 53 outcome (2026-10-23, output/v2w_season.txt): v2w unchanged.** WEST ARI-only hits corroborated by an FFW
+(cell or neighbour): Jun-Sep R = 0.351 (Jun 0.31, Jul 0.42, Aug 0.32, Sep 0.32); May 0.11, Apr 0.01, Oct 0.19, Nov 0.06
+- no month reaches 0.8 R = 0.281. Spring West ARI-only hits are mostly not impactful, so the 52b reading "the spring gap
+is a truth artifact" is withdrawn: relative to impacts the spring heat is real (small sample).
