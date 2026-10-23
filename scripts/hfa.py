@@ -4,6 +4,9 @@
 cannot drift.
     V2A_TAG=2run python -m scripts.hfa fit      -> models/stack_v20_hfa_2run.json (+ data/processed/hfa_oof.npz)
     V2A_TAG=2run python -m scripts.hfa maps     -> models/lowrate_cal_hfa.json (R-east + 36c maps refit on HFA)
+    V2A_TAG=2run python -m scripts.hfa fit_ens / maps_ens  -> the section 55b seasonal stack (HFA + ECMWF ENS instability,
+        models/stack_v20_hfa_ens_2run.json) and its maps (models/lowrate_cal_hfa_ens.json); used on the valid months in
+        models/V20_SEASONAL.json (Jun-Sep)
 """
 import os
 
@@ -24,6 +27,18 @@ NAMES = ["h_hrrr_tot_n3", "h_d_hrrr_gefs", "h_d_hrrr_gefs_n3", "f_ffg1_q05", "f_
 MODEL = C.MODELS / "stack_v20_hfa_2run.json"
 MAPS = C.MODELS / "lowrate_cal_hfa.json"
 OOF = C.PROCESSED / "hfa_oof.npz"
+MODEL_ENS = C.MODELS / "stack_v20_hfa_ens_2run.json"
+MAPS_ENS = C.MODELS / "lowrate_cal_hfa_ens.json"
+OOF_ENS = C.PROCESSED / "hfa_ens_oof.npz"
+SEASONAL = C.MODELS / "V20_SEASONAL.json"  # {"months": [6, 7, 8, 9], "stack": ..., "lowrate": ..., "section": "55b"}
+
+
+def seasonal(valid):
+    """The seasonal config if it applies to this valid date (by valid month), else None."""
+    if not SEASONAL.exists():
+        return None
+    cfg = json.loads(SEASONAL.read_text())
+    return cfg if valid.month in cfg["months"] else None
 
 
 def grid_columns(day, v20, sev5, ffgq):
@@ -116,7 +131,7 @@ def live_columns(init, day, v20_file):
     return grid_columns(day, g20, getter(s5), gq), status
 
 
-def fit():
+def fit(ens=False):
     from scripts import fit_v12, fit_v20
     from scripts.early_detect import CACHE
     from scripts.fit_v12_addons import addon_matrix
@@ -131,6 +146,16 @@ def fit():
     X = np.hstack([Xc, A, fit_v20.v20_matrix(df), extra_columns(df)])
     model = {"feats": stack.V12_FEATS + ["A_t2w", "A_frozen", "A_fzl_km"] + fit_v20.NAMES + NAMES, "base": "v10",
              "variant": "v2.0 HFA (section 54): + HRRR placement, low-end FFG, forecast antecedent", "hfa": True, "days": {}}
+    if ens:  # section 55b seasonal stack: + ECMWF ENS instability (scripts/fit_v20ec.extra, as the section 48 shadow)
+        from scripts.ec_instability import ec_columns
+        from scripts.fit_v20ec import NAMES as EC_NAMES, extra
+        from scripts.ne_analogs import frame
+        fr = frame()
+        gf = np.full(len(df), np.nan, np.float32)
+        gf[fr.k.values] = fr.cape_max.to_numpy(np.float32)
+        X = np.hstack([X, extra("ens", ec_columns(df[["init", "day", "iy", "ix"]], "ens").get, gf)])
+        model.update(feats=model["feats"] + EC_NAMES["ens"], ens=True,
+                     variant="v2.0 HFA + ECMWF ENS instability (section 55b seasonal stack, Jun-Sep valid days)")
     oof = z["p_v20"].astype(float).copy()
     for day in (1, 2, 3):
         fit_v12.rng = np.random.default_rng(0)
@@ -141,19 +166,20 @@ def fit():
         lr = fit_v20.fit(X[dd], y[dd])
         model["days"][str(day)] = {"intercept": float(lr.intercept_[0]), "coef": [float(c) for c in lr.coef_[0]], **mapping}
         print(f"day {day} done", flush=True)
-    MODEL.write_text(json.dumps(model, indent=1), encoding="utf-8")
-    np.savez_compressed(OOF, p_v20=oof)
-    print(f"saved {MODEL} sha256 {hashlib.sha256(MODEL.read_bytes()).hexdigest()}; out-of-sample HFA v2.0 -> {OOF}", flush=True)
+    mp, op = (MODEL_ENS, OOF_ENS) if ens else (MODEL, OOF)
+    mp.write_text(json.dumps(model, indent=1), encoding="utf-8")
+    np.savez_compressed(op, p_v20=oof)
+    print(f"saved {mp} sha256 {hashlib.sha256(mp.read_bytes()).hexdigest()}; out-of-sample v2.0 -> {op}", flush=True)
 
 
-def maps():
+def maps(ens=False):
     """Refit the live low-rate maps (R-east regional, section 36b; WEST Oct-May seasonal, section 36c) on the HFA
     out-of-sample v2.0, exactly as scripts/deploy_v2w.py / deploy_s36c.py did on the old v2.0."""
     from scripts.early_detect import CACHE
     from scripts.lowrate_cal import CANDS, K, fit_map, full_maps, regime
     from scripts.ne_analogs import frame
     from scripts.truth_v2w_maps import truth_labels
-    oof = np.load(OOF)["p_v20"]
+    oof = np.load(OOF_ENS if ens else OOF)["p_v20"]
     fr = frame()
     fr["p_v20"] = oof[fr.k.values]
     regional = full_maps(fr)  # official labels, as deployed (R-east)
@@ -168,15 +194,17 @@ def maps():
         seasonal[str(day)] = list(fit_map(d.p_v20.values, d.label.values, d.valid.values))
     old = json.loads((C.MODELS / "lowrate_cal.json").read_text())
     now = dt.datetime.now(dt.timezone.utc).isoformat()
-    cfg = {**old, "maps": regional, "K": K, "section": "54 (refit of 36b R-east on HFA)", "deployed_utc": now,
-           "seasonal": {"WEST": {**old["seasonal"]["WEST"], "maps": seasonal, "section": "54 (refit of 36c on HFA)",
+    tag = "55b (refit on HFA + ECMWF ENS, seasonal stack)" if ens else "54 (refit on HFA)"
+    cfg = {**old, "maps": regional, "K": K, "section": f"{tag}: 36b R-east", "deployed_utc": now,
+           "seasonal": {"WEST": {**old["seasonal"]["WEST"], "maps": seasonal, "section": f"{tag}: 36c",
                                  "deployed_utc": now}}}
     assert cfg["candidate"] == "R-east" and list(CANDS["R-east"]) == cfg["groups"]
-    MAPS.write_text(json.dumps(cfg, indent=1))
-    print(f"saved {MAPS} sha256 {hashlib.sha256(MAPS.read_bytes()).hexdigest()}")
+    mp = MAPS_ENS if ens else MAPS
+    mp.write_text(json.dumps(cfg, indent=1))
+    print(f"saved {mp} sha256 {hashlib.sha256(mp.read_bytes()).hexdigest()}")
     print("regional: " + "; ".join(f"{k} {a:+.2f},{b:.2f}" for k, (a, b) in regional.items() if k.split('_')[1] in cfg["groups"]))
     print("seasonal WEST: " + "; ".join(f"{k} {a:+.2f},{b:.2f}" for k, (a, b) in seasonal.items()))
 
 
 if __name__ == "__main__":
-    {"fit": fit, "maps": maps}[sys.argv[1]]()
+    {"fit": fit, "maps": maps, "fit_ens": lambda: fit(True), "maps_ens": lambda: maps(True)}[sys.argv[1]]()
