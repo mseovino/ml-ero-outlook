@@ -737,3 +737,14 @@ guess MDT on 9/14 (Mogollon Rim / Verde Valley x4, Globe, Clifton, Page, SE UT, 
 Juans). First-guess misses at SLGT: north-central NM (ABQ, 7 warnings at MRGL; WPC SLGT). SW Utah (Zion - St George,
 4 CONSIDERABLE): first guess MDT on Day 2 (Oct 21 run), SLGT on Day 1; WPC SLGT throughout. The AZ Mogollon Rim MDT
 that WPC judged borderline (desk note 2026-10-22) verified with 4 CONSIDERABLE warnings.
+LSRs (IEM, 12Z Oct 22 - 12Z Oct 23; output/lsr_20261022.csv): 58 flood-type (31 FLASH FLOOD, 27 FLOOD; AZ 24, CO 14, UT 12,
+NM 5, CA 3). Category at each report's cell, first guess vs WPC 08Z: Day 1 >= SLGT 54 vs 55, MDT 29 vs 14; Day 2 (Oct 21)
+MDT 30 vs 8; Day 3 (Oct 20) >= SLGT 45 vs 53, MDT 22 vs 0. Severe reports: Dennehotso AZ (homes flooded, water rescues /
+evacuation of 30; FG MDT, WPC SLGT); Wet Beaver Creek swift-water rescue and Oak Creek 5,500 cfs (FG MDT all leads);
+Hurricane UT Gould Wash evacuations and Virgin River 400 -> 4,290 cfs (FG MDT Day 2, SLGT Day 1; WPC SLGT); Largo Wash
+NM evacuations (both MDT); South Fork CO - Park Creek bridge washed away, evacuations, RVs swept into the Rio Grande,
+houses flooded (FG SLGT Day 1 / MRGL Days 2-3, WPC SLGT - edge of both). No first-guess HIGH on Day 1 (Model B severity
+max 0.298 < tau 0.405); WPC: "just below High risk levels". Counterexample to the Day 3 HIGH removal (2026-10-22): the
+Oct 20 run's Day 3 HIGH (7 cells, Durango - Pagosa - Ignacio / NW NM) had 8 flood reports inside and 17 within one cell
+(road closures and washouts; the South Fork bridge washout one cell east). Keep Day 3 HIGH off (0/6 out-of-sample at
+100-yr ARI) but count this case when Stage IV / UFVS are final and revisit with the 2026-27 cases.
