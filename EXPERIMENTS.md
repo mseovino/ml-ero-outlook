@@ -696,3 +696,14 @@ cold-core lows doubles our SLGT+ probabilities relative to outcome; the CAPE eff
 (monsoon) West where it is right; (2) low-QPF heat added by the v1.2 layer (the 2026-10-21 CA "no rain signal" note).
 Candidates for a pre-registered test: a cool-season x West x CAPE term (or a CAPE-stratified 36c West cool map), and
 a low-QPF guard; separately, more weight on HRRR placement on Day 1 (it had the latitude right on Oct 21).
+WPC reasoning for the Four Corners / SW CO SLGT (QPFERD via IEM: Day 3 Oct 19 08Z, Day 2 Oct 20 08Z, Day 1 Oct 21
+08Z / 16Z / 01Z): (1) tropical moisture plume (remnant Trudy) - IVT 300-700 kg/m/s, PW 0.75-1.5 in "very high for
+October", deep southerly flow into the Four Corners; instability explicitly limited in UT/CO ("mostly stratiform") and
+the SLGT kept anyway; (2) "deterministic guidance QPF" and later the hi-res suite / HREF (> 1 in probs > 70% for 00-12Z)
+- the CAMs had the northern axis (our HRRR did; our Stage A discounted it); (3) sensitivity - S UT FFG ~0.5 in/h in
+canyon country, slot canyons, burn scars (our cell-mean FFG there ~1.2 in/h hides such spots); (4) multi-day framing -
+Day 1 stratiform rain priming soils ahead of the Day 2 MDT (SW CO, coordinated with GJT); (5) at 01Z, radar: heaviest
+rain N of the Mogollon Rim and through S UT, flash flooding between Zion and Bryce. Model gaps implied: CAPE-weighted
+rather than moisture-anomaly / IVT-weighted in cool-season plumes; HRRR placement under-weighted; no sub-cell FFG
+minimum; no forecast-antecedent (Day N rain priming Day N+1). Candidate inputs for later tests: cell-minimum FFG,
+forecast antecedent from Day N-1 guidance QPF.
