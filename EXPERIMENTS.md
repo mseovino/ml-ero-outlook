@@ -707,3 +707,24 @@ rain N of the Mogollon Rim and through S UT, flash flooding between Zion and Bry
 rather than moisture-anomaly / IVT-weighted in cool-season plumes; HRRR placement under-weighted; no sub-cell FFG
 minimum; no forecast-antecedent (Day N rain priming Day N+1). Candidate inputs for later tests: cell-minimum FFG,
 forecast antecedent from Day N-1 guidance QPF.
+
+## ERD study: WPC's stated reasoning vs the disagreements (2026-10-23; scripts/erd_study.py, scripts/erd_live_sheets.py)
+Data: all QPFERD issuances Jun 2025 - Oct 2026 (IEM; data/raw/erd), 08Z issuance per date (502), split into Day 1-3
+regional subsections, tagged by states named and 18 reasoning patterns (regex). Disagreement objects at SLGT, Days 1-3,
+2025-07..2026-10, joined to subsections by state (87% matched). Crude (state-level matching, keyword tags).
+Results: agreed SLGT+ cells verify 0.34 official / 0.26 impact. WPC-only SLGT objects (1,174; 24k cells) verify 0.13 /
+0.11; ML-only (3,027; 83k cells) 0.23 / 0.14. No reasoning tag separates good from bad WPC-only areas (all 0.11-0.14
+official; soil/antecedent 0.14 vs 0.12, hi-res/CAMs impact 0.12 vs 0.10). By region x season, WPC-only best in the West
+warm season (impact 0.15, = ML-only there) and worst in the cool-season South/Southeast (0.08 / 0.06: broad frontal
+SLGTs). ML-only cool-season West verifies 0.46 official but 0.17 impact (ARI-only terrain rain); ML-only tagged
+snow/freezing level 0.39 / 0.17, IVT/AR 0.34 / 0.11.
+Live read (Oct 12-22, 31 lead-days; output/erd_live_sheets.txt): (1) ML ahead on organised high-end events at Days 2-3
+(OK/TX MDT Oct 14-15: ML MDT at Days 2-3 verified 40-44 of 75-87 cells; WPC reached MDT on Day 1 with HREF/REFS + Norman
+WFO); (2) WPC's broad frontal Ohio Valley SLGT (Oct 14, 120 cells, ML < SLGT) verified 5 cells - ML right; (3) SE FL
+coast (Oct 15-17): ML SLGT/MDT verified, WPC held MRGL (coverage, onshore/offshore uncertainty); (4) Four Corners /
+San Juans (Oct 21-22): WPC raised on PW/IVT anomaly, orography, ARI magnitude ("3-4 in = 10-50 yr ARI"), prior-day rain
+and snowmelt despite low CAPE - ML low; ML's CAPE-driven AZ MDT mixed; (5) NV/OR Oct 22: WPC considered SLGT for
+10-25 yr ARI totals but kept MRGL because limited instability -> stratiform; ML SLGT (verify later).
+Reading: WPC's extra areas mostly verify below SLGT level (covering bases) except monsoon-season West; the actionable
+patterns are case-type ones: low-CAPE deep-moisture orographic plumes (moisture anomaly / IVT + duration should carry the
+signal), and multi-day priming (forecast antecedent). Nothing here argues for adding WPC-style generic tags.
