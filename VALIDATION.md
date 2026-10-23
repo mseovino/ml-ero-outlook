@@ -1474,3 +1474,12 @@ Same rows, inputs, labels, folds and rules (1)-(5) and selection as section 52, 
 interactions so the logit slope depends on the inputs: (X1) logit(p), log1p(CAPE), logit(p) x log1p(CAPE); (X2) X1 +
 log1p(QPF), logit(p) x log1p(QPF); (X3) X2 + PW, logit(p) x PW. Simpler order X1 < X2 < X3. Because this is a second
 look, a pass is provisional: adoption also needs the cool season of 2026-27 live (shadow) to agree, reported monthly.
+**Section 52b outcome (2026-10-23, output/west_cool_recal_b.txt): no candidate passes** - all worse than current on
+cool-West impact (0.1647 -> 0.1604 / 0.1538 / 0.1514) and v2w; slope terms overfit across months. Follow-up diagnostic
+(descriptive): the cool-season West SLGT+ cells with GEFS CAPE >= 100 J/kg (2,216) come from 46 valid days, 77% from 10
+days; Oct 10-13 2025 alone = 902 cells (forecast ~0.25, v2w 0.07, official 0.12). Outside Oct 2025 the official truth
+verifies at or above forecast (Nov 0.36 vs 0.39, Dec 0.62 vs 0.47, Apr 0.32 vs 0.30, May 0.40 vs 0.27); the v2w gap there
+comes from the cool-season ARI-only rule (e.g. 2026-05-28: v2w 0.08, official 0.42). Reading: the "CAPE heat" is mostly
+one October tropical-remnant event plus the v2w rule in spring convection - not a stable effect a one-year fit can learn
+(leave-one-month-out cannot see October from other months). Section 52 line closed; revisit with more seasons or a
+regime-specific study (October tropical-remnant moisture into the Southwest: Oct 2025 and Oct 2026 both hot in AZ).
