@@ -728,3 +728,12 @@ and snowmelt despite low CAPE - ML low; ML's CAPE-driven AZ MDT mixed; (5) NV/OR
 Reading: WPC's extra areas mostly verify below SLGT level (covering bases) except monsoon-season West; the actionable
 patterns are case-type ones: low-CAPE deep-moisture orographic plumes (moisture anomaly / IVT + duration should carry the
 signal), and multi-day priming (forecast antecedent). Nothing here argues for adding WPC-style generic tags.
+
+## 2026-10-22 Day 1 (Four Corners / Southwest) - first look on NWS flash flood warnings (2026-10-23, before UFVS)
+32 FFWs in the 12Z Oct 22 - 12Z Oct 23 window (ABQ 12, FGZ 5, SLC 4, GJT 3, TWC 2, EPZ 2, LOX 2, HNX 1, PSR 1); 14
+carry a CONSIDERABLE damage tag (none catastrophic / emergency). Max category over each warning's cells: first guess Day
+1 >= SLGT 24/32, >= MDT 13/32; WPC 08Z >= SLGT 29/32, >= MDT 3/32. CONSIDERABLE warnings: both >= SLGT on 14/14; first
+guess MDT on 9/14 (Mogollon Rim / Verde Valley x4, Globe, Clifton, Page, SE UT, San Juans x2), WPC MDT on 2/14 (San
+Juans). First-guess misses at SLGT: north-central NM (ABQ, 7 warnings at MRGL; WPC SLGT). SW Utah (Zion - St George,
+4 CONSIDERABLE): first guess MDT on Day 2 (Oct 21 run), SLGT on Day 1; WPC SLGT throughout. The AZ Mogollon Rim MDT
+that WPC judged borderline (desk note 2026-10-22) verified with 4 CONSIDERABLE warnings.
