@@ -148,6 +148,9 @@ stay on the laptop.
   (late). Added 08:35Z and 10:15Z retries. Oct 19 cloud vs laptop: 299/302 .npz identical; v1.0 day1-3 differ by
   <= 0.001 (p2 only; inputs re-downloaded and identical, so a Linux/Windows numeric effect on near-threshold tree
   splits of the old v1.0 model; deployed products identical).
+- 2026-10-23: LIVE first guess now v2.0 HFA (VALIDATION.md section 54): + HRRR placement, low-end FFG (cell 5th
+  percentile of the 5-km 00Z FFG, scripts/ffg_q05.py), forecast antecedent; models/V20_STACK -> stack_v20_hfa_2run.json,
+  maps refit (lowrate_cal.json; pre-HFA kept as lowrate_cal_pre_hfa.json). Day 3 HIGH off since 2026-10-22.
 - 2026-10-22: REFS backfilled from the AWS operational bucket (s3://noaa-rrfs-ops-pds, refs from 2026-08-12 18Z;
   scripts/refs_backfill.py, identical to the NOMADS capture for 2026-10-20 00Z) - local data/processed/refs only.
   NAM nest Day 1 APCP 2021-09-16..2026-10-10 in data/processed/namnest (poor man's HREF check: not viable).

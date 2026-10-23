@@ -1530,3 +1530,17 @@ impact BSS).** Reproduction exact (0.00e+00). Impact fair BSS Day 1 / 2 / 3 / po
 from the truth definition (the UFVS FFG layer verifies more easily where sub-cell FFG is low), but impact truth (FFW +
 reports) improves as much. Live change needs the user's OK and new live plumbing (FFG 5th percentile from the 00Z
 mosaic, GEFS previous-day QPF, HRRR 3x3 max) with a parity check; recommended as a shadow first.
+**Section 54 double checks and live change (2026-10-23, user OK: "if you're confident it's better ... double check
+things then just plug it in", no shadow).** output/hfa_checks.txt: seeds 0/1/2 pooled impact fair BSS 0.0810 ->
+0.0865, 0.0812 -> 0.0865, 0.0806 -> 0.0870 (all P(worse) 0%); 16/16 months better; held-back Jul-Oct 2026 impact
+0.0924 -> 0.0981, v2w and official 0.1230 -> 0.1275; every region group x season better (smallest: PLAINS cool,
+P(worse) 20%); reliability kept (40-70% bin fc 0.507 / v2w 0.480; >= 70% fc 0.781 / 0.750). Inputs all available at
+run time (00Z FFG mosaic ~05:30Z, reflects rain before 00Z; GEFS / AIFS / HRRR as already used). Shared transforms in
+scripts/hfa.py (identical to the section 54 columns, max |diff| 0). Final fit models/stack_v20_hfa_2run.json (sha256
+80fc65ed...; official labels, lr_fit(1.0), capped map, as the live v2.0); live maps refit on the HFA out-of-sample
+v2.0 exactly as sections 36b/36c (models/lowrate_cal_hfa.json -> lowrate_cal.json; old kept as lowrate_cal_pre_hfa.json).
+Live: models/V20_STACK = stack_v20_hfa_2run.json (scripts/live_v20.py appends the HFA columns; the F-ec / F-ens /
+dryness / v2.0L shadows keep the pre-HFA base design; if no FFG at all, that day falls back to stack_v20_shadow_2run).
+Live test 2026-10-23 00Z (scratch): all inputs ok, Day 1-3 max 0.38 / 0.54 / 0.49 vs issued v2.0 0.37 / 0.70 / 0.45,
+correlation 0.97-0.99. Static bundle re-uploaded 16:53Z; first live run 2026-10-24 07:05Z (and the 14:30Z update).
+Rollback: delete models/V20_STACK and restore lowrate_cal_pre_hfa.json, re-upload static.
