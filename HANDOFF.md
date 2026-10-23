@@ -151,6 +151,9 @@ stay on the laptop.
 - 2026-10-23: LIVE first guess now v2.0 HFA (VALIDATION.md section 54): + HRRR placement, low-end FFG (cell 5th
   percentile of the 5-km 00Z FFG, scripts/ffg_q05.py), forecast antecedent; models/V20_STACK -> stack_v20_hfa_2run.json,
   maps refit (lowrate_cal.json; pre-HFA kept as lowrate_cal_pre_hfa.json). Day 3 HIGH off since 2026-10-22.
+- 2026-10-23: shadows retired (models/retired/); section 55b seasonal switch models/V20_SEASONAL.json is DORMANT until
+  2027-06-01 (Jun-Sep valid days: HFA + ECMWF ENS instability). TODO before June 2027: recheck the 2025-vs-2026 split
+  (2025 Jul-Sep slightly worse, 2026 better) and whether a weather-based key can replace the calendar.
 - 2026-10-22: REFS backfilled from the AWS operational bucket (s3://noaa-rrfs-ops-pds, refs from 2026-08-12 18Z;
   scripts/refs_backfill.py, identical to the NOMADS capture for 2026-10-20 00Z) - local data/processed/refs only.
   NAM nest Day 1 APCP 2021-09-16..2026-10-10 in data/processed/namnest (poor man's HREF check: not viable).
