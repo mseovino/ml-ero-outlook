@@ -483,13 +483,16 @@ def live_reliability(L):
         for day in (1, 2, 3, 4, 5):
             v = (init + dt.timedelta(days=day - 1)).date()
             t = obs_for(v)
-            if t is None:
+            if t is None or "MRMS" in t["source"]:  # MRMS stand-in under-counts badly (West ~0.1x Oct-May): wait for UFVS
                 continue
             counted = False
             for label, paths, key in sources(s, day):
-                if label not in REL_VERS or not paths[0].exists() or paths[0].parent.parent != LIVE:
+                # the issued live grid (not a corrected rerun "_fixed": scores use what was issued; fixed 2026-10-23 -
+                # before, the first guess's slot 0 was the _fixed file, so only rerun days were counted)
+                live = [q for q in paths if q.parent.parent == LIVE and "_fixed" not in q.name]
+                if label not in REL_VERS or not live or not live[0].exists():
                     continue
-                with np.load(paths[0]) as z:
+                with np.load(live[0]) as z:
                     if key not in z.files:
                         continue
                     p = z[key]
@@ -521,8 +524,8 @@ def live_reliability(L):
                              f"<div class='m'>{a[0]} cells, {len(a[3])} run-days</div></td>")
             rows.append(f"<tr><th class='v'>{label.split(' (')[0]} &middot; {r}</th>{''.join(cells)}</tr>")
     return (f"<h3 style='margin:18px 0 4px'>Live reliability (live runs only, all leads)</h3><div class='m' "
-            f"style='margin:0 0 6px'>Run-days scored: {n_final} on final UFVS, {n_prov} on provisional truth (latest "
-            f"UFVS posting or MRMS stand-in; no frozen mask). Red = verified more than 10 points below forecast "
+            f"style='margin:0 0 6px'>Run-days scored: {n_final} on final UFVS, {n_prov} on provisional UFVS (latest "
+            f"posting, no frozen mask); days with only the MRMS stand-in are left out (it under-counts, badly in the West). Red = verified more than 10 points below forecast "
             f"(too hot), blue = more than 10 above (too cool), green = within 10. Few cells = noise.</div>"
             f"<table class='rel'><tr><th class='v'></th>{head}</tr>{''.join(rows)}</table>")
 
