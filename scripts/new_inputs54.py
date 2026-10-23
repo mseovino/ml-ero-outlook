@@ -212,10 +212,11 @@ def main():
         lines.append("\nVERDICT: void - the reproduction check failed")
     elif passing:
         top = max(pooled[k][0] for k in passing)
-        best = min([k for k in passing if top - pooled[k][0] < 0.0005], key=["H", "F", "A", "HFA"].index)
-        lines.append(f"\nVERDICT: {best} passes (section 54); live change only with the user's OK")
+        best = min([k for k in passing if top - pooled[k][0] < 0.0005], key=list(cands).index)
+        sec = "55" if SEC55 else "54"
+        lines.append(f"\nVERDICT: {best} passes (section {sec}); live change only with the user's OK")
     else:
-        lines.append("\nVERDICT: no candidate passes (section 54)")
+        lines.append(f"\nVERDICT: no candidate passes (section {'55' if SEC55 else '54'})")
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines), flush=True)
 
