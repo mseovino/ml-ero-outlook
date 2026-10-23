@@ -13,7 +13,8 @@ import numpy as np
 
 from ero import config as C, grid
 
-REPORT = C.OUTPUT / "hfa_checks.txt"
+ENS = os.environ.get("CHECK_ENS") == "1"  # section 55: HFA + F-ens vs HFA
+REPORT = C.OUTPUT / ("ens_checks.txt" if ENS else "hfa_checks.txt")
 
 
 def main():
@@ -39,6 +40,14 @@ def main():
     base = np.hstack([Xc, A, fit_v20.v20_matrix(df)])
     E = extra_columns(df)
     hfa = np.hstack([base, E["H"], E["F"], E["A"]])
+    if ENS:  # compare HFA (now "base") with HFA + ECMWF ENS instability (now "hfa")
+        from scripts.ec_instability import ec_columns
+        from scripts.fit_v20ec import extra
+        gf = np.full(len(df), np.nan, np.float32)
+        gf[fr.k.values] = fr.cape_max.to_numpy(np.float32)
+        cols = ec_columns(df[["init", "day", "iy", "ix"]], "ens")
+        base, hfa = hfa, np.hstack([hfa, extra("ens", cols.get, gf)])
+        lines[0] = "Section 55 double checks (HFA + F-ens vs HFA, impact fair BSS unless noted)."
     lab, _, _ = impact_labels(fr)
     imp = np.zeros(len(df)); imp[fr.k.values] = lab
     d13 = (df.day <= 3).to_numpy() & np.isfinite(z["p_v20"])
