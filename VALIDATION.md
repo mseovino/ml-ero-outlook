@@ -1483,3 +1483,15 @@ comes from the cool-season ARI-only rule (e.g. 2026-05-28: v2w 0.08, official 0.
 one October tropical-remnant event plus the v2w rule in spring convection - not a stable effect a one-year fit can learn
 (leave-one-month-out cannot see October from other months). Section 52 line closed; revisit with more seasons or a
 regime-specific study (October tropical-remnant moisture into the Southwest: Oct 2025 and Oct 2026 both hot in AZ).
+
+## 53. Season boundary of the v2w cool-season rule — written 2026-10-23 (time in the commit), before any 53 result
+Context: section 52b's diagnostic - outside Oct 2025, the cool-season West "heat" is mostly the v2w rule removing
+ARI-only hits in spring convection. The user delegated the call to a data rule (2026-10-23: "whatever you think").
+**Question:** in which months do WEST ARI-only UFVS hits (masked full UFVS, not ST4 > FFG, not in the report layers)
+behave like warm-season ones? **Measure:** corroboration rate = share of ARI-only hit cells with an NWS FFW
+(ffw_truth.npz) in the cell or an 8-neighbour cell on the same ERO day, by calendar month, WEST, all UFVS days
+2024-06-15..2026-10-04. **Rule:** reference = the Jun-Sep pooled rate R. A month counts as warm (ARI-only hits kept) if
+its rate >= 0.8 R and it has >= 100 ARI-only hit cells; months with fewer cells keep the current setting. Only
+contiguous extensions of Jun-Sep are accepted (May, then April; October, then November), so the cool season stays one
+block. If the warm block grows, truth v2w2 is built (same as v2w with the new months) and the v2.0 Stage B refit on v2w2
+is a separate, pre-registered step - nothing live changes from this section alone. Reported: per-year rates (stability).
