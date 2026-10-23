@@ -135,8 +135,8 @@ def main():
             run_v12l(init, tmp)
     except Exception as e:
         print(f"v1.2L failed: {e}")
-    try:  # Model B shadow (VALIDATION.md section 32), after v1.2; only when switched on: models/ENABLE_MODELB
-        if (C.MODELS / "ENABLE_MODELB").exists():
+    try:  # old first guess (v1.2 base, section 32); retired 2026-10-23 - runs only with models/ENABLE_MODELB_V12
+        if (C.MODELS / "ENABLE_MODELB").exists() and (C.MODELS / "ENABLE_MODELB_V12").exists():
             from scripts.live_modelb import run as run_modelb
             run_modelb(init, tmp)
     except Exception as e:

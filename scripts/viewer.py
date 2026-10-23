@@ -1,4 +1,4 @@
-"""Local viewer: the FIRST GUESS (v1.2 + Model B HIGH gate) on top, then observations, the Model B severity behind the
+"""Local viewer: the FIRST GUESS (v2.0 HFA + maps/gates + Model B HIGH gate) on top, then observations, the Model B severity behind the
 HIGH decisions, and the challengers in shadow; older/experimental versions behind "show other versions".
     python -m scripts.viewer            -> output/viewer/index.html (open in a browser; local only)
 Maps are re-rendered from the saved probability grids into output/viewer/<init>/ (cached; source files untouched).
@@ -21,11 +21,11 @@ from scripts.fit_v12r import group_of
 
 OUT = C.OUTPUT / "viewer"
 LIVE, RERUN, V14P = C.OUTPUT / "live", C.OUTPUT / "v12_rerun", C.OUTPUT / "v14_preview"
-FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.1": "bs_v11_full", "v1.2 (live)": "bs_v12_full",
-             "v1.4c (experimental)": "bs_v14_full", "v2.0 (shadow)": "bs_v20_full",
-             "v1.2L (shadow)": "bs_v12l_full", "v2.0L (shadow)": "bs_v20l_full",
-             "Old first guess (v1.2 base)": "bs_modelb_full",
+V20B = "v2.0 base (before maps / gates)"
+FINAL_COL = {"v1.0 (Days 4-5: d15 model)": "bs_v10_full", "v1.2 (live)": "bs_v12_full", V20B: "bs_v20_full",
              "First guess (v2.0 base + Model B HIGH gate)": "bs_modelb20_full"}
+# retired 2026-10-23 (user OK; models/retired/): old first guess (v1.2 base), v1.2L, v2.0L, v1.4c, dryness (40b),
+# F-ec / F-ens (48); also no longer shown: v1.1, v1.2 12Z (informal). Their archived grids are kept.
 FG = "Old first guess (v1.2 base)"
 FG20 = "First guess (v2.0 base + Model B HIGH gate)"  # THE first guess since 2026-10-13 (VALIDATION.md section 33)
 SEV = "Why / why not HIGH: Model B severity (Days 1-3)"
@@ -34,8 +34,7 @@ U16 = "First guess, Day 1 16Z update (informal: 06Z + 12Z HRRR)"  # scripts/live
 FGEC = "First guess + ECMWF HRES instability (shadow, section 48 F-ec)"  # live from 2026-10-21; decision after >= 21 live nights
 FGENS = "First guess + ECMWF ENS instability (shadow, section 48 F-ens)"  # same; Days 4-5 rows equal the first guess
 IMPACT = "Impact layer (display only): chance of an FFW or flash flood report, culture-neutral"  # scripts/impact_layer.py
-OTHERS = [FG, "v2.0 (shadow)", "v1.2L (shadow)", "v2.0L (shadow)", "v1.2 (live)", "v1.0 (Days 4-5: d15 model)", "v1.1",
-          "v1.2 12Z (informal)", "v1.4c (experimental)"]
+OTHERS = [V20B, "v1.2 (live)", "v1.0 (Days 4-5: d15 model)"]
 _OBS = {}
 AM_LABEL = "v1.2 area-matched categories (experimental view)"
 HY_LABEL = "v1.2 hybrid: area-matched MRGL/SLGT, then 25/40/55/70% as is (experimental view)"
@@ -112,19 +111,10 @@ def sources(s, day):
         # *_fixed = corrected rerun (scripts/live_fixes.py), shown instead of the issued grid; scoring uses the issued one
         (FG20, [LIVE / s / f"day{day}_modelb20_fixed.npz", LIVE / s / f"day{day}_modelb20.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb20.npz"], "prob"),
         (U16, [C.OUTPUT / "updates" / f"{s}_16z" / f"day{day}_modelb20.npz"] if day == 1 else [], "prob"),
-        (FGD, [LIVE / s / f"day{day}_modelb20d_fixed.npz", LIVE / s / f"day{day}_modelb20d.npz"], "prob"),
-        (FGEC, [LIVE / s / f"day{day}_modelb20ec_fixed.npz", LIVE / s / f"day{day}_modelb20ec.npz"], "prob"),
-        (FGENS, [LIVE / s / f"day{day}_modelb20ens_fixed.npz", LIVE / s / f"day{day}_modelb20ens.npz"], "prob"),
         (IMPACT, [LIVE / s / f"day{day}_impact.npz", C.OUTPUT / "impact_shadow" / s / f"day{day}_impact.npz"], "prob"),
-        (FG, [LIVE / s / f"day{day}_modelb.npz", C.OUTPUT / "modelb_shadow" / s / f"day{day}_modelb.npz"], "prob"),
-        ("v2.0 (shadow)", [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
-        ("v1.2L (shadow)", [LIVE / s / f"day{day}_v12l.npz", C.OUTPUT / "v12l_shadow" / s / f"day{day}_v12l.npz"], "prob"),
-        ("v2.0L (shadow)", [LIVE / s / f"day{day}_v20l.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20l.npz"], "prob"),
+        (V20B, [LIVE / s / f"day{day}_v20.npz", C.OUTPUT / "v20_shadow" / s / f"day{day}_v20.npz"], "prob"),
         ("v1.2 (live)", [LIVE / s / f"day{day}_v12.npz", RERUN / s / f"day{day}_v12.npz"], "prob"),
         ("v1.0 (Days 4-5: d15 model)", [LIVE / s / f"day{day}.npz"], "prob"),
-        ("v1.1", [LIVE / s / f"day{day}.npz"], "prob_v11"),
-        ("v1.2 12Z (informal)", [RERUN / f"{s}_12z" / f"day{day}_v12.npz"], "prob"),
-        ("v1.4c (experimental)", [LIVE / s / f"day{day}_v14.npz", V14P / s / f"day{day}.npz"], "prob"),
     ]
 
 
@@ -358,7 +348,10 @@ img{width:100%;max-width:360px;cursor:zoom-in;border:1px solid #e1e4e8;border-ra
 <main>
 <details><summary>About / verification notes</summary><div class="m" style="max-width:none;margin:6px 0">
 Internal levels 5/15/25/40/55/70%. <b>First guess</b> = v2.0 (FFG/HRRR-aware; Days 4-5 from v1.2) + low-rate regional maps
-+ doctrine gate + Model B deciding HIGH (Days 1 and 3; Days 2, 4, 5 capped at MDT). The impact layer is display only. Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
++ doctrine gate + Model B deciding HIGH (Day 1 only; Days 2-5 capped at MDT).
+<b>Model changes:</b> from the Oct 24 run the v2.0 base is <b>v2.0 HFA</b> (adds HRRR placement, low-end FFG within each
+cell, and the previous day's forecast rain; backtest impact skill +7% Days 1-3); Day 3 HIGH off from the Oct 23 run;
+shadow versions (dryness, ECMWF instability, LightGBM stacks, v1.4c, old first guess) retired Oct 23. The impact layer is display only. Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
 UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div></details>
 <div id="grid"></div>
@@ -475,7 +468,7 @@ exp.onchange = () => { try { localStorage.setItem('ero_show_exp', exp.checked ? 
 
 
 REL_BINS = [(0.25, 0.40), (0.40, 0.55), (0.55, 0.70), (0.70, 1.01)]
-REL_VERS = [FG20, FG, "v2.0 (shadow)", "v1.2 (live)"]
+REL_VERS = [FG20, V20B, "v1.2 (live)"]
 
 
 def live_reliability(L):

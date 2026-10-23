@@ -1544,3 +1544,8 @@ dryness / v2.0L shadows keep the pre-HFA base design; if no FFG at all, that day
 Live test 2026-10-23 00Z (scratch): all inputs ok, Day 1-3 max 0.38 / 0.54 / 0.49 vs issued v2.0 0.37 / 0.70 / 0.45,
 correlation 0.97-0.99. Static bundle re-uploaded 16:53Z; first live run 2026-10-24 07:05Z (and the 14:30Z update).
 Rollback: delete models/V20_STACK and restore lowrate_cal_pre_hfa.json, re-upload static.
+**Shadows retired 2026-10-23 (user OK):** old first guess (v1.2 base; now needs models/ENABLE_MODELB_V12), v1.2L,
+v2.0L, v1.4c, first guess + dryness (40b), F-ec / F-ens (48) - switches moved to models/retired/ (scripts and models
+kept). Reason: built on the pre-HFA v2.0 design, so their live comparison is no longer against the first guess. The
+ECMWF instability question is re-tested offline on top of HFA (section 55). Viewer: retired rows removed; "v2.0 (shadow)"
+shown as "v2.0 base (before maps / gates)" under other versions; About notes list the model changes.
