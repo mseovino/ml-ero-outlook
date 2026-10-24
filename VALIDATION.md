@@ -1630,3 +1630,7 @@ pooled HFA 0.0865 -> U1 0.0885 / U2 0.0887 (P(worse) 0%; every day better); v2w 
 0.1084. Every region x season better or flat (WEST warm +0.0001, P(worse) 42%). SE FL corridor impact days caught at
 SLGT+ 34/76 -> 42/76, non-impact SLGT+ days 73 -> 86. Coverage truths improve too, so the gain is not only report
 density. Double checks next.
+**Section 56 double checks (2026-10-24, output/urban_checks.txt):** seeds 0/1/2 pooled impact 0.0865 -> 0.0887 /
+0.0887 / 0.0887 (all P(worse) 0%); 14/16 months better (Jan, May flat); held-back Jul-Oct 2026 impact 0.0981 -> 0.0999,
+v2w / official 0.1275 -> 0.1280 (P(worse) 0%); every region group x season better or flat (WEST warm +0.0001);
+reliability: 5-70% bins unchanged, >= 70% cells 1282 -> 2058 verifying v2w 0.710 at fc 0.741 (current 0.750 at 0.781).
