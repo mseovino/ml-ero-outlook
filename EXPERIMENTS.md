@@ -748,3 +748,13 @@ max 0.298 < tau 0.405); WPC: "just below High risk levels". Counterexample to th
 Oct 20 run's Day 3 HIGH (7 cells, Durango - Pagosa - Ignacio / NW NM) had 8 flood reports inside and 17 within one cell
 (road closures and washouts; the South Fork bridge washout one cell east). Keep Day 3 HIGH off (0/6 out-of-sample at
 100-yr ARI) but count this case when Stage IV / UFVS are final and revisit with the 2026-27 cases.
+Provisional UFVS (posted Oct 23 21:00Z; 103 cells, 52 ARI-only): WPC 08Z beat the first guess - BS 0.0227 vs 0.0245;
+SLGT+ coverage POD 0.62 vs 0.51, precision 0.32 vs 0.23; MDT precision 0.60 vs 0.46; impact SLGT+ POD 0.85 vs 0.67.
+Our misses 50 cells (NM 18, CA 12, CO 9, OR/NV/ID 9; 15 with FFW/reports, 10 in north-central NM: Gallup, Grants,
+Bluewater homes); our SLGT false-alarm cells 180 (AZ 55, UT 45, CA 25, NV 22) vs WPC 137. HFA rerun of the day: SLGT+
+210, POD 0.50, BS 0.0248, NM misses 19 - no better. Guidance in the NM misses vs the UT/NV/CA false alarms: GEFS mean
+0.71 vs 0.39 in, HRRR 0.59 vs 0.62 in, CAPE ~150 both, PW 0.74 vs 0.67 in, but 1-h FFG 1.70 vs 1.05 in - the model leaned on
+FFG (high in NM -> low probability; low in the interior West -> SLGTs that did not verify). The NM impacts were urban
+(street flooding, homes) - FFG understates urban runoff. Reconciles with the report-point view: our MDT caught the
+high-impact cores (AZ Rim, SE UT, Page), but the SLGT envelope was misplaced. Candidates: urban/impervious input (also
+SE FL), and a check of FFG weighting in the cool-season West.
