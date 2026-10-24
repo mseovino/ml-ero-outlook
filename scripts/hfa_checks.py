@@ -15,7 +15,8 @@ from ero import config as C, grid
 
 ENS = os.environ.get("CHECK_ENS") in ("1", "cal")  # section 55: HFA + F-ens vs HFA; "cal": section 55b S-cal
 CAL = os.environ.get("CHECK_ENS") == "cal"  # F-ens only on Jun-Sep valid days, HFA otherwise
-REPORT = C.OUTPUT / ("scal_checks.txt" if CAL else "ens_checks.txt" if ENS else "hfa_checks.txt")
+URB = os.environ.get("CHECK_URBAN") == "1"  # section 56: HFA + U2 (urban) vs HFA
+REPORT = C.OUTPUT / ("urban_checks.txt" if URB else "scal_checks.txt" if CAL else "ens_checks.txt" if ENS else "hfa_checks.txt")
 
 
 def main():
@@ -41,6 +42,16 @@ def main():
     base = np.hstack([Xc, A, fit_v20.v20_matrix(df)])
     E = extra_columns(df)
     hfa = np.hstack([base, E["H"], E["F"], E["A"]])
+    if URB:  # compare HFA (now "base") with HFA + U2 urban columns (now "hfa"), section 56
+        from scripts.urban_grid import load as load_urban
+        uf, un = load_urban()
+        u = uf[df.iy.values, df.ix.values][:, None].astype(np.float32)
+        u3 = un[df.iy.values, df.ix.values][:, None].astype(np.float32)
+        off = Xc.shape[1] + A.shape[1]
+        ra = hfa[:, off + fit_v20.NAMES.index("r_aifs_pk6")][:, None]
+        rg = hfa[:, off + fit_v20.NAMES.index("r_ag_pk6")][:, None]
+        base, hfa = hfa, np.hstack([hfa, u, u3, u * ra, u * rg])
+        lines[0] = "Section 56 double checks (HFA + U2 urban vs HFA, impact fair BSS unless noted)."
     if ENS:  # compare HFA (now "base") with HFA + ECMWF ENS instability (now "hfa")
         from scripts.ec_instability import ec_columns
         from scripts.fit_v20ec import extra
