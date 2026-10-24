@@ -19,6 +19,7 @@ FIXES = {
     # applied on the laptop (full rebuild) and shipped through the "fixes" release; the cloud only skips it
     "20261021": "corrected rerun: NOAA's AIGEFS 00Z run was not produced and the AIFS ENS arrived late; rebuilt with the "
                 "AIFS ENS 00Z and AIGEFS 18Z (previous run, shifted) plus the 2026-10-21 fixes",
+    "20261024": "corrected rerun: the first live HFA run built without its GEFS inputs (a setup step was missing in the live code; fixed 2026-10-24) - HRRR-vs-GEFS placement and forecast-antecedent inputs were zero",
 }
 BASES = {"v20": "20", "v20d": "20d", "v20ec": "20ec", "v20ens": "20ens"}
 
