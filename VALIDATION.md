@@ -1657,3 +1657,20 @@ non-impact SLGT days 73 -> 86 - candidate 56b variant u x max(ratio - 1, 0); wat
 "Office gap" = office-scale calibration difference to WPC's categories (sum over MRGL/SLGT/MDT of |our CWA report rate -
 WPC's|), 0.187 -> 0.193. (6) Census 2020 vintage misses post-2020 sprawl; NLCD impervious (newer vintage) is a later
 candidate.
+
+## Code audit review (2026-10-24, external audit pasted by the user; each claim checked)
+(F1) ero/labels3._label_day drops a whole day when Stage IV is missing, even with reports - CONFIRMED, scope: 225 report
+days (4.4% of 5,152 report days, 9,304 reports) in 2002-07..2024-05, all Jan-Sep 2009 (IEM Stage IV gap); v3 is half
+of the deployed v1.0 base blend. Dropping is also the conservative choice (report-only days would mark unmeasured
+ST4 exceedance as negative); fix candidate for the next base retrain: keep report positives with negatives masked.
+(F2) PWAT climatology accumulated by INIT month (ero/dataset.py, dataset3.py, features*.py) but applied by VALID month -
+CONFIRMED in both base halves; consistent between training and live (no leak), affects month-boundary Days 2-5; fix at
+the next base retrain. (F3) Stage IV cache: an existing file is never re-validated and load_day returns None on a read
+error - behaviour CONFIRMED, but writes are atomic (.partial -> replace) and a scan found 0 unreadable files of 8,623.
+(F14) live archive written to a temp folder and renamed - incomplete archives unlikely. (F10) the first guess already
+keeps the raw v2.0 probability (day{N}_v20), Model B severity and the category (cat) separately; decision tests use
+categorical fair BSS. (F5, F6, F8, F11, F12, F7, F13) fair methodological points: base-era ensemble-size shift (the
+v1.2 / v2.0 stacks are fitted only on the operational era, which re-calibrates the base), neighbourhood / smoothing
+sensitivity, LOMO is not forward (the held-back months are the forward check, already reused - noted), a per-date
+verification coverage report, frozen-mask sensitivity, storm-motion inputs, per-run health status (input warnings added
+2026-10-24; optional-component failures not yet in it).
