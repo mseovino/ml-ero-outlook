@@ -350,7 +350,7 @@ img{width:100%;max-width:360px;cursor:zoom-in;border:1px solid #e1e4e8;border-ra
 Internal levels 5/15/25/40/55/70%. <b>First guess</b> = v2.0 (FFG/HRRR-aware; Days 4-5 from v1.2) + low-rate regional maps
 + doctrine gate + Model B deciding HIGH (Day 1 only; Days 2-5 capped at MDT).
 <b>Model changes:</b> from the Oct 24 run the v2.0 base is <b>v2.0 HFA</b> (adds HRRR placement, low-end FFG within each
-cell, and the previous day's forecast rain; backtest impact skill +7% Days 1-3); Day 3 HIGH off from the Oct 23 run;
+cell, and the previous day's forecast rain; backtest impact skill +7% Days 1-3); from the Oct 25 run it also uses an <b>urban fraction</b> (Census urban areas; a further +2.5%); Day 3 HIGH off from the Oct 23 run;
 shadow versions (dryness, ECMWF instability, LightGBM stacks, v1.4c, old first guess) retired Oct 23. The impact layer is display only. Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
 UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div></details>
