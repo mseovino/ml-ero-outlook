@@ -151,6 +151,9 @@ stay on the laptop.
 - 2026-10-23: LIVE first guess now v2.0 HFA (VALIDATION.md section 54): + HRRR placement, low-end FFG (cell 5th
   percentile of the 5-km 00Z FFG, scripts/ffg_q05.py), forecast antecedent; models/V20_STACK -> stack_v20_hfa_2run.json,
   maps refit (lowrate_cal.json; pre-HFA kept as lowrate_cal_pre_hfa.json). Day 3 HIGH off since 2026-10-22.
+- DEPLOY PROCEDURE (since 2026-10-24): after ANY change in models/ or a static data file: `python -m scripts.run_health write
+  "<what was approved>"`, then pack-static + cloud_upload static. The cloud blocks the archive if the bundle differs from
+  models/MANIFEST.json (missing / changed / unexpected files); the site then shows STALE. Run health per run in meta.json.
 - TICKET (before 2027-06-01): the dormant section 55b summer stack (models/V20_SEASONAL.json) is HFA + ECMWF ENS
   WITHOUT urban columns - refit and retest HFA + urban + ENS, or summer days silently lose the urban gain.
 - 2026-10-24: LIVE first guess = v2.0 HFA + urban (section 56): models/V20_STACK -> stack_v20_hfa_u_2run.json, maps

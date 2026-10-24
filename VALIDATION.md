@@ -1674,3 +1674,15 @@ v1.2 / v2.0 stacks are fitted only on the operational era, which re-calibrates t
 sensitivity, LOMO is not forward (the held-back months are the forward check, already reused - noted), a per-date
 verification coverage report, frozen-mask sensitivity, storm-motion inputs, per-run health status (input warnings added
 2026-10-24; optional-component failures not yet in it).
+
+**Reliability changes 2026-10-24 (audit step 1; no forecast change):** (a) ero/stage4.py: a cached day that does not
+read back is quarantined (data/processed/stage4/quarantine/, logged in data/processed/stage4_quarantine.log, never
+deleted) and re-downloaded, at most 3 times per day; regression test passed (note: the first test overwrote the real
+2026-10-01 cache file and its re-download differs from the deleted original, likely an IEM revision; tests now use
+copies). (b) scripts/run_health.py + live_archive: components ok / failed / skipped, input warnings and AI-feed lags ->
+COMPLETE / DEGRADED / INVALID in meta.json "health" and output/live/run_health.json; the site shows a banner (red
+STALE when today's run is missing after 09Z, with its age). (c) Approved-release manifest models/MANIFEST.json (190
+files incl. static data, written at deployment): in the cloud (ERO_ENFORCE_MANIFEST=1) a missing, changed or
+unexpected file blocks the archive (the site keeps the last good run, marked stale); on the laptop it only warns.
+Cloud check of the uploaded bundle: manifest OK. West gate for the base ablation fixed by the user: margin 0.005 West
+Days 1-3 impact fair BSS, 7-day-block paired bootstrap exceedance rate < 10% (20% reported), no offsetting credit.
