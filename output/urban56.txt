@@ -1,0 +1,35 @@
+Section 56: urban input on top of HFA (VALIDATION.md section 56).
+urban rows (Days 1-3): u_frac > 0 48.9%, > 0.25 3.20%
+reproduction check (HFA refit vs hfa_oof, Days 1-3): max |diff| 0.00e+00
+fair BSS impact   Day 1: current 0.1095, U1 0.1120 (0%), U2 0.1121 (0%)
+fair BSS impact   Day 2: current 0.0820, U1 0.0840 (0%), U2 0.0842 (0%)
+fair BSS impact   Day 3: current 0.0679, U1 0.0693 (0%), U2 0.0697 (0%)
+fair BSS impact   Day pooled: current 0.0865, U1 0.0885 (0%), U2 0.0887 (0%)
+fair BSS v2w      Day 1: current 0.1456, U1 0.1458 (31%), U2 0.1468 (0%)
+fair BSS v2w      Day 2: current 0.1086, U1 0.1097 (0%), U2 0.1097 (0%)
+fair BSS v2w      Day 3: current 0.0865, U1 0.0864 (56%), U2 0.0871 (7%)
+fair BSS v2w      Day pooled: current 0.1137, U1 0.1141 (2%), U2 0.1147 (0%)
+fair BSS official Day 1: current 0.1537, U1 0.1538 (28%), U2 0.1548 (0%)
+fair BSS official Day 2: current 0.1136, U1 0.1149 (0%), U2 0.1144 (2%)
+fair BSS official Day 3: current 0.0924, U1 0.0923 (69%), U2 0.0932 (4%)
+fair BSS official Day pooled: current 0.1201, U1 0.1204 (4%), U2 0.1209 (0%)
+region x season impact fair BSS (current -> candidates, P(worse)):
+  MDWST    warm: current +0.0945 | U1 +0.0958 (1%), U2 +0.0964 (0%)
+  MDWST    cool: current +0.0614 | U1 +0.0630 (0%), U2 +0.0622 (3%)
+  NE       warm: current +0.1680 | U1 +0.1738 (0%), U2 +0.1752 (0%)
+  NE       cool: current +0.0921 | U1 +0.0984 (12%), U2 +0.0985 (12%)
+  PLAINS   warm: current +0.0901 | U1 +0.0928 (0%), U2 +0.0931 (0%)
+  PLAINS   cool: current +0.1058 | U1 +0.1085 (1%), U2 +0.1084 (0%)
+  SE       warm: current +0.0840 | U1 +0.0848 (10%), U2 +0.0862 (0%)
+  SE       cool: current +0.0530 | U1 +0.0552 (0%), U2 +0.0550 (0%)
+  WEST     warm: current +0.0713 | U1 +0.0716 (20%), U2 +0.0714 (42%)
+  WEST     cool: current +0.1752 | U1 +0.1789 (0%), U2 +0.1784 (2%)
+Day 1 office-scale gap: current 0.187, U1 0.184, U2 0.193
+weighted event CSI / 40% POD (v2w, Days 1-3): current 0.3327 / 0.484, U1 0.3323 / 0.486, U2 0.3359 / 0.516
+WEST Jun-Sep 15% event POD: current 0.694, U1 0.689, U2 0.682
+U1: (1) True; (2) False; (3) True; (4) True; (5) True; (6) True; (7) True -> FAIL
+U2: (1) True; (2) True; (3) True; (4) True; (5) True; (6) True; (7) True -> PASS
+SE FL corridor SLGT+ current: impact days caught 34/76, non-impact days with SLGT+ 73
+SE FL corridor SLGT+ U1: impact days caught 42/76, non-impact days with SLGT+ 88
+SE FL corridor SLGT+ U2: impact days caught 42/76, non-impact days with SLGT+ 86
+VERDICT: U2 passes (section 56); double checks next, then the user's OK

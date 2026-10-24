@@ -1623,3 +1623,10 @@ cells; the coverage truths (v2w, official) are reported and (7) v2w fair BSS poo
 highest pooled impact BSS among passing; within 0.0005 the simpler U1. A pass gets the section 54 double checks
 (seeds, months, held-back, region x season, reliability, live run) before asking to deploy. Reported: SE FL corridor
 and the 2026-10-22 New Mexico cells (not in the backtest period; descriptive rerun).
+**Section 56 outcome (2026-10-24, output/urban56.txt): U2 passes (U1 fails CSI).** Reproduction exact. Impact fair BSS
+pooled HFA 0.0865 -> U1 0.0885 / U2 0.0887 (P(worse) 0%; every day better); v2w 0.1137 -> 0.1141 / 0.1147; official
+0.1201 -> 0.1204 / 0.1209; CSI 0.3327 -> 0.3323 / 0.3359; 40% POD 0.484 -> 0.486 / 0.516; office gap 0.187 -> 0.184 /
+0.193; West summer POD 0.694 -> 0.689 / 0.682; cool-season WEST 0.1752 -> 0.1789 / 0.1784, PLAINS 0.1058 -> 0.1085 /
+0.1084. Every region x season better or flat (WEST warm +0.0001, P(worse) 42%). SE FL corridor impact days caught at
+SLGT+ 34/76 -> 42/76, non-impact SLGT+ days 73 -> 86. Coverage truths improve too, so the gain is not only report
+density. Double checks next.
