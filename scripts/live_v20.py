@@ -19,7 +19,7 @@ from scipy import ndimage as ndi
 
 from ero import aifs_single, config as C, features3, ffg, grid, plot, stack
 from scripts import build_v20_inputs as B20
-from scripts.fit_v20 import columns
+from scripts.fit_v20 import NAMES, columns
 from scripts.live_v12 import addon_A
 from scripts.predict_base_2026 import PLAN, _init_worker, one as base_rows
 
@@ -186,6 +186,11 @@ def run(init, out, variant=None, update=None):
                 meta["hfa_inputs"][str(day)]["fallback"] = fb.get("variant", "stack_v20_shadow")
                 p = np.where(L, stack.predict(fb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
             else:
+                H_hfa = H  # the seasonal stack (section 55b) was fitted on HFA without the urban columns
+                if mb.get("urban"):  # section 56 U2: urban fraction + urban x AI peak-rain / FFG ratios (scripts/hfa.urban_columns)
+                    off = X12.shape[1]
+                    iy0, ix0 = np.divmod(np.arange(grid.NY * grid.NX), grid.NX)
+                    H = np.hstack([H, hfa.urban_columns(iy0, ix0, X[:, off + NAMES.index("r_aifs_pk6")], X[:, off + NAMES.index("r_ag_pk6")])])
                 p = np.where(L, stack.predict(mb, day, np.hstack([X, H])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
                 cfg = hfa.seasonal((init + dt.timedelta(days=day - 1)).date()) if use == "2run" else None
                 if cfg is not None:  # section 55b: Jun-Sep valid days use HFA + ECMWF ENS instability (models/V20_SEASONAL.json)
@@ -200,7 +205,7 @@ def run(init, out, variant=None, update=None):
                             build_one(int(s))
                         gcape = np.load(INGR / f"{s}.npz")[f"{day}_cape_max"].astype(np.float32).ravel()
                         E = extra("ens", lambda k: fz[f"{day}_{k}"].ravel() if f"{day}_{k}" in fz.files else None, gcape)
-                        p = np.where(L, stack.predict(ms, day, np.hstack([X, H, E])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                        p = np.where(L, stack.predict(ms, day, np.hstack([X, H_hfa, E])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
                         meta["hfa_inputs"][str(day)]["seasonal"] = f"{cfg['section']}: {cfg['stack']}"
                         used = cfg["stack"]
                     except Exception as e:  # ECMWF ENS unavailable: plain HFA for this day

@@ -30,6 +30,18 @@ OOF = C.PROCESSED / "hfa_oof.npz"
 MODEL_ENS = C.MODELS / "stack_v20_hfa_ens_2run.json"
 MAPS_ENS = C.MODELS / "lowrate_cal_hfa_ens.json"
 OOF_ENS = C.PROCESSED / "hfa_ens_oof.npz"
+MODEL_U = C.MODELS / "stack_v20_hfa_u_2run.json"  # section 56: HFA + U2 urban columns
+MAPS_U = C.MODELS / "lowrate_cal_hfa_u.json"
+OOF_U = C.PROCESSED / "hfa_u_oof.npz"
+URBAN_NAMES = ["u_frac", "u_frac_n3", "u_x_r_aifs_pk6", "u_x_r_ag_pk6"]
+
+
+def urban_columns(iy, ix, r_aifs_pk6, r_ag_pk6):
+    """(n, 4) section 56 U2 columns for cells (iy, ix); r_* = the clipped v2.0 Stage B columns (scripts/fit_v20.columns)."""
+    from scripts.urban_grid import load
+    uf, un = load()
+    u, u3 = uf[iy, ix].astype(np.float32), un[iy, ix].astype(np.float32)
+    return np.column_stack([u, u3, u * r_aifs_pk6, u * r_ag_pk6]).astype(np.float32)
 SEASONAL = C.MODELS / "V20_SEASONAL.json"  # {"months": [6, 7, 8, 9], "stack": ..., "lowrate": ..., "section": "55b"}
 
 
@@ -135,7 +147,7 @@ def live_columns(init, day, v20_file):
     return grid_columns(day, g20, getter(s5), gq), status
 
 
-def fit(ens=False):
+def fit(ens=False, urban=False):
     from scripts import fit_v12, fit_v20
     from scripts.early_detect import CACHE
     from scripts.fit_v12_addons import addon_matrix
@@ -170,20 +182,27 @@ def fit(ens=False):
         lr = fit_v20.fit(X[dd], y[dd])
         model["days"][str(day)] = {"intercept": float(lr.intercept_[0]), "coef": [float(c) for c in lr.coef_[0]], **mapping}
         print(f"day {day} done", flush=True)
-    mp, op = (MODEL_ENS, OOF_ENS) if ens else (MODEL, OOF)
+    if urban:  # section 56 U2
+        from scripts import fit_v20 as F20
+        off = Xc.shape[1] + A.shape[1]
+        X = np.hstack([X, urban_columns(df.iy.values, df.ix.values, X[:, off + F20.NAMES.index("r_aifs_pk6")],
+                                        X[:, off + F20.NAMES.index("r_ag_pk6")])])
+        model.update(feats=model["feats"] + URBAN_NAMES, urban=True,
+                     variant="v2.0 HFA + urban (section 56 U2): + HRRR placement, low-end FFG, forecast antecedent, urban fraction")
+    mp, op = (MODEL_ENS, OOF_ENS) if ens else (MODEL_U, OOF_U) if urban else (MODEL, OOF)
     mp.write_text(json.dumps(model, indent=1), encoding="utf-8")
     np.savez_compressed(op, p_v20=oof)
     print(f"saved {mp} sha256 {hashlib.sha256(mp.read_bytes()).hexdigest()}; out-of-sample v2.0 -> {op}", flush=True)
 
 
-def maps(ens=False):
+def maps(ens=False, urban=False):
     """Refit the live low-rate maps (R-east regional, section 36b; WEST Oct-May seasonal, section 36c) on the HFA
     out-of-sample v2.0, exactly as scripts/deploy_v2w.py / deploy_s36c.py did on the old v2.0."""
     from scripts.early_detect import CACHE
     from scripts.lowrate_cal import CANDS, K, fit_map, full_maps, regime
     from scripts.ne_analogs import frame
     from scripts.truth_v2w_maps import truth_labels
-    oof = np.load(OOF_ENS if ens else OOF)["p_v20"]
+    oof = np.load(OOF_ENS if ens else OOF_U if urban else OOF)["p_v20"]
     fr = frame()
     fr["p_v20"] = oof[fr.k.values]
     regional = full_maps(fr)  # official labels, as deployed (R-east)
@@ -198,12 +217,12 @@ def maps(ens=False):
         seasonal[str(day)] = list(fit_map(d.p_v20.values, d.label.values, d.valid.values))
     old = json.loads((C.MODELS / "lowrate_cal.json").read_text())
     now = dt.datetime.now(dt.timezone.utc).isoformat()
-    tag = "55b (refit on HFA + ECMWF ENS, seasonal stack)" if ens else "54 (refit on HFA)"
+    tag = "55b (refit on HFA + ECMWF ENS, seasonal stack)" if ens else "56 (refit on HFA + urban)" if urban else "54 (refit on HFA)"
     cfg = {**old, "maps": regional, "K": K, "section": f"{tag}: 36b R-east", "deployed_utc": now,
            "seasonal": {"WEST": {**old["seasonal"]["WEST"], "maps": seasonal, "section": f"{tag}: 36c",
                                  "deployed_utc": now}}}
     assert cfg["candidate"] == "R-east" and list(CANDS["R-east"]) == cfg["groups"]
-    mp = MAPS_ENS if ens else MAPS
+    mp = MAPS_ENS if ens else MAPS_U if urban else MAPS
     mp.write_text(json.dumps(cfg, indent=1))
     print(f"saved {mp} sha256 {hashlib.sha256(mp.read_bytes()).hexdigest()}")
     print("regional: " + "; ".join(f"{k} {a:+.2f},{b:.2f}" for k, (a, b) in regional.items() if k.split('_')[1] in cfg["groups"]))
@@ -211,4 +230,5 @@ def maps(ens=False):
 
 
 if __name__ == "__main__":
-    {"fit": fit, "maps": maps, "fit_ens": lambda: fit(True), "maps_ens": lambda: maps(True)}[sys.argv[1]]()
+    {"fit": fit, "maps": maps, "fit_ens": lambda: fit(True), "maps_ens": lambda: maps(True),
+     "fit_u": lambda: fit(urban=True), "maps_u": lambda: maps(urban=True)}[sys.argv[1]]()
