@@ -1602,3 +1602,9 @@ days (falls back to plain HFA if ECMWF ENS is unavailable), records the stack in
 impact_layer.py pick the matching maps. Live test with the switch forced to October (2026-10-23 00Z, scratch): all three
 days on the seasonal stack with its maps, correlation 0.99 with HFA. Dormant until 2027-06-01; rollback: delete
 models/V20_SEASONAL.json.
+**Incident 2026-10-24 (first live HFA night):** (1) the GEFS sev5 inputs were not built inside live_v20 (Atlas 14 grids
+not initialised) -> H (HRRR vs GEFS) and A columns zero on Days 1-3; fixed (scripts/hfa.live_columns), cold-start
+rebuild verified identical; corrected rerun published (live_fixes "20261024", fixes release): Day 1 SLGT+ 64 -> 75,
+MDT+ 13 -> 16, max 0.57 -> 0.69; Day 2 SLGT+ 66 -> 59. (2) The retired dryness shadow still ran in the cloud: models/
+ENABLE_V20D was tracked in git and the checkout restored it; untracked (models/lowrate_cal.json, also tracked, now holds
+the HFA maps; the static bundle had already overwritten it at run time, so live maps were right).
