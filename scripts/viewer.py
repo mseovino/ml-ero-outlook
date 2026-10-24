@@ -274,6 +274,13 @@ def render(s, L, finals):
                         bits.append(f"HIGH added on {info['upgraded']} cells (severity over the bar)")
                     cell["note"] = "; ".join(bits) if bits else ("no HIGH change by Model B" if info.get("high_eligible")
                                                               else "HIGH not decided by Model B at this lead (capped at MDT)")
+                    try:  # input-health warnings of the v2.0 run behind this day (scripts/live_v20.py, 2026-10-24)
+                        mv = json.loads((src.parent / "meta_v20.json").read_text())
+                        warn = [w.split(": ", 1)[1] for w in mv.get("input_warnings", []) if w.startswith(f"Day {day}:")]
+                        if warn:
+                            cell["note"] += " · INPUT WARNING: " + "; ".join(warn)
+                    except Exception:
+                        pass
                     sevpng = src.parent / f"day{day}_modelb_sev.png"
                     if sevpng.exists():
                         dst = OUT / s / f"modelb_sev_day{day}.png"

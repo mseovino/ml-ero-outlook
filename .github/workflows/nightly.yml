@@ -173,6 +173,8 @@ jobs:
             echo "state assets: $(gh release view state --json assets -q '[.assets[].name] | sort | join(" ")' 2>&1)"
             echo "static assets: $(gh release view static --json assets -q '[.assets[] | "\(.name) \(.size)"] | join(", ")' 2>&1)"
             echo "href assets: $(gh release view href --json assets -q '.assets | length' 2>&1)"
+            latest=$(ls output/live | grep -E '^[0-9]{8}$' | tail -1)
+            echo "input warnings ($latest): $(python -c "import json,sys; m=json.load(open(sys.argv[1])); print('; '.join(m.get('input_warnings', [])) or 'none')" output/live/$latest/meta_v20.json 2>&1)"
           } > $d/STATUS.txt
           [ -d output/live ] && ls output/live | grep -E '^[0-9]{8}$' | tail -1 | while read -r i; do
             python - "$i" > $d/latest_summary.txt <<'EOF'

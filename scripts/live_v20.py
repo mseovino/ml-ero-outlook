@@ -175,6 +175,15 @@ def run(init, out, variant=None, update=None):
                          addon_A(init, day).reshape(-1, 3)])
         g = lambda k: f[f"{day}_{k}"].ravel() if f"{day}_{k}" in f.files else None
         X = np.hstack([X12, columns(g, day, grid.NY * grid.NX)])  # the shadows below extend this base X
+        # input health (2026-10-24): land-cell coverage of the feeds behind the Stage B columns; < 50% -> warning
+        # (missing values become 0, which the model saw in training, but it should never be silent)
+        Lr = L.ravel()
+        cov = {k: (round(float(np.isfinite(g(k)[Lr]).mean()), 3) if g(k) is not None else 0.0)
+               for k in (("p_hrrr", "r_hrrr_pk1") if day == 1 else ()) + ("r_aifs_pk6", "r_ag_pk6", "ffg6")}
+        meta.setdefault("input_coverage", {})[str(day)] = cov
+        for k, v in cov.items():
+            if v < 0.5:
+                meta.setdefault("input_warnings", []).append(f"Day {day}: {k} on {v:.0%} of land cells")
         used = mb_path.name  # the Stage B stack behind this day's grid (live_modelb picks the matching maps)
         if mb.get("hfa"):  # section 54 (HFA): + HRRR placement, low-end FFG, forecast antecedent (scripts/hfa.py)
             from scripts import hfa
@@ -267,6 +276,10 @@ def run(init, out, variant=None, update=None):
     if maxes_l:
         meta["v20l_max_prob"] = maxes_l
     meta["max_prob"] = maxes
+    for dd, st in meta.get("hfa_inputs", {}).items():  # HFA / urban / seasonal fallbacks are warnings too
+        for k, v in st.items():
+            if not (v == "ok" or (k == "seasonal" and not str(v).startswith("failed"))):
+                meta.setdefault("input_warnings", []).append(f"Day {dd}: {k} {v}")
     if maxes_d:
         meta["v20d_max_prob"] = maxes_d
     for kind, mxs in maxes_x.items():

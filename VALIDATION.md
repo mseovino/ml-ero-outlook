@@ -1644,3 +1644,16 @@ stack_v20_hfa_u_2run.json; models/lowrate_cal.json <- lowrate_cal_hfa_u.json (pr
 data/processed/urban_frac.npz added to the static bundle; if the urban grid is unavailable a day falls back to plain HFA
 (meta hfa_inputs.urban). Final live test with the deployed switch identical to the scratch test. First live run
 2026-10-25 07:05Z. Rollback: V20_STACK -> stack_v20_hfa_2run.json and restore lowrate_cal_hfa_pre_u.json.
+**Section 56 review notes (2026-10-24, external review pasted by the user):** (1) u_frac is the fraction of the whole
+0.5-degree box, so coastal and border metros read low relative to inland ones (Miami 0.26, New York 0.49, San Diego
+0.16, San Francisco 0.23 vs ~1.0 / ~1.0 / 0.46 / 0.38 per US land; Phoenix 0.70) - consistent between training and live,
+but a design weakness; candidate 56b: u_frac per US land area. (2) Missing AI ratio fields fall back to 0 as in training
+(AIGEFS ratio absent on 14 of 466 backtest inits) - now surfaced: scripts/live_v20.py records input_coverage and
+input_warnings (feed coverage < 50% of land cells; any HFA / urban / seasonal fallback), shown in STATUS.txt and on the
+site's first-guess note (replay on the 2026-10-24 run: "Day 1-3: sev5 missing" would have been flagged). (3) The dormant
+section 55b summer stack has no urban columns - summer days would lose the urban gain; refit + retest of HFA + urban +
+ECMWF ENS required before 2027-06-01 (ticket). (4) Linear u x ratio terms vs threshold-like drainage failure; SE FL
+non-impact SLGT days 73 -> 86 - candidate 56b variant u x max(ratio - 1, 0); watch for nuisance-ponding SLGTs. (5)
+"Office gap" = office-scale calibration difference to WPC's categories (sum over MRGL/SLGT/MDT of |our CWA report rate -
+WPC's|), 0.187 -> 0.193. (6) Census 2020 vintage misses post-2020 sprawl; NLCD impervious (newer vintage) is a later
+candidate.

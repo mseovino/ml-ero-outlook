@@ -151,6 +151,8 @@ stay on the laptop.
 - 2026-10-23: LIVE first guess now v2.0 HFA (VALIDATION.md section 54): + HRRR placement, low-end FFG (cell 5th
   percentile of the 5-km 00Z FFG, scripts/ffg_q05.py), forecast antecedent; models/V20_STACK -> stack_v20_hfa_2run.json,
   maps refit (lowrate_cal.json; pre-HFA kept as lowrate_cal_pre_hfa.json). Day 3 HIGH off since 2026-10-22.
+- TICKET (before 2027-06-01): the dormant section 55b summer stack (models/V20_SEASONAL.json) is HFA + ECMWF ENS
+  WITHOUT urban columns - refit and retest HFA + urban + ENS, or summer days silently lose the urban gain.
 - 2026-10-24: LIVE first guess = v2.0 HFA + urban (section 56): models/V20_STACK -> stack_v20_hfa_u_2run.json, maps
   lowrate_cal.json (refit; pre-urban kept as lowrate_cal_hfa_pre_u.json), urban grid data/processed/urban_frac.npz in the
   static bundle. Note: a few models/ files are tracked in git (lowrate_cal.json etc.) and the cloud checkout restores them
