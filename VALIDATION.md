@@ -1694,3 +1694,57 @@ guess) and must be explicitly "ok" (missing or skipped -> INVALID); v1.2, Days 4
 (failure -> DEGRADED). (3) Unique temp folder per attempt (.<init>.partial-<UTC stamp>); leftovers of crashed attempts
 are moved to output/failed_runs/ at the start of a run, never reused. (4) Cloud state keeps the Stage IV quarantine
 folder and log; quarantine events are also printed to the run log.
+
+## Base ablation step 2: retrain timing, reproducibility, recursive stack evaluation (2026-10-24)
+**Reproducibility:** the deployed v1.0 base (v10_13) retrained from the saved tables reproduces bit for bit: v3
+(data/processed/v3/train+valid, sha256 8564be4a... / 287ad964...) -> models/ero_v3_forward.txt identical (sha256
+22acd8eb...), twice; v2 (dataset_2024cal.parquet) identical only with the Oct 7 parameters - scripts/v2_forward.py
+gained explicit seed / bagging_seed / feature_fraction_seed on Oct 7 after the deployed file was trained, and an
+explicit seed also changes LightGBM's bin-construction sample (different bins, 365 vs 507 trees, max |dprob| 0.47 on the
+2025 test, same BSS 0.14044). The ablation therefore trains every v2 half with the Oct 7 parameters
+(ERO_V2_OCT7_PARAMS=1, scripts/time_retrain.py). 2025 base = 0.5 x (v2 + v3) exactly (max difference 0).
+**Cost (12 threads, 31 GB laptop):** v2 3.9 min, peak working set 8.7 GB; v3 35.4 min (early stop 1506, refit 1581
+trees, predict 83 s), peak 14.3 GB; table rebuilds from the archived GEFS caches (53 GB, all 4,076 / 366 / 365 cycles
+present) about 6 min (v2) and 6-10 min (v3) per earlier logs. One configuration ~1 h incl. 2026 predictions; configs
+must run one at a time (memory); 5 configurations ~5-6 h -> no staged design needed. Disk ~7 GB per rebuilt config.
+**Recursive stack evaluation (scripts/recursive_stack.py):** the deployed HFA + urban design reproduces the live
+coefficients exactly when fitted on everything (max |coef difference| 0 on Days 1-3). Per scored init month M: cutoff =
+first init - 6 days on the valid date (UFVS final at valid + 5); stack fitted on valid <= cutoff; capped calibration map
+fitted on this run's own earlier recursive raw predictions only (valid <= cutoff); low-rate maps (R-east, WEST Oct-May on
+v2w) fitted on the earlier recursive raw predictions passed through that calibration map. Burn-in Jul-Dec 2025 (stack
+training only); Jan-Mar 2026 seed the calibration (not scored); scored Apr 2026 - Oct 4 2026. Chronology asserted for
+every month and lead. Leak tests: labels after 2026-04-26 replaced by noise -> Apr and May predictions bit-identical
+(raw, calibrated, final); positive control with noise after 2026-04-01 -> April identical, May changes (max 0.68 raw),
+so the test can detect a leak. Limitation: fixed rule constants (regime thresholds, HIGH gate, G-conv, small-area rule)
+were chosen on data overlapping the scored months - identical for every configuration.
+
+## 57. Base ablation (v1.0 base, Days 1-3) — DRAFT written 2026-10-24 (time in the commit), before any ablation table was built
+**Configurations** (both halves retrained exactly as the deployed v10_13: same periods - train <= 2023-05-31, early stop
+2023-06-01..2024-05-31, refit on both - same parameters (v2 with the Oct 7 parameters), same sampling, same 50/50 blend):
+(C0) baseline = deployed (reproduced bit for bit). (C1) PWAT climatology by VALID month: each lead day's mean PWAT
+accumulated into its valid month (both halves; audit F2). (C2) 2009 labels: on Stage IV-missing days with flood reports
+(225 days, Jan-Sep 2009) keep the report-positive cells and mask that day's negatives (excluded from the training loss;
+early stopping set unaffected; v3 half only; audit F1). (C3) no lat / lon features (both halves; doy and the other
+inputs kept). (C4) C1 + C2 + C3.
+**Level 1 (base, forward):** 2025 test (never used for training, early stopping or label calibration of v3; the v2
+MRMS label thresholds overlap 2025 - known, identical for all configs), Days 1-3, fair categorical BSS on official
+masked UFVS and impact truth, CONUS and per region, day bootstrap. Reported; it decides only through the West gate.
+**Level 2 (stack, decides):** each config's base -> 2025 + 2026 base predictions -> recursive stack evaluation as
+above, scored Apr - Oct 4 2026, first guess built exactly as live (HIGH gate, G-conv, small-area rule). Rules (as
+sections 55b / 56): (1) impact fair BSS better on each of Days 1-3 with P(worse) < 20% pooled; (2) weighted CSI >=
+1.00x; (3) 40% POD >= 0.97x; (4) Day 1 office gap not worse by > 0.02; (5) WEST Jun-Sep POD >= 0.95x; (6) v2w fair BSS
+pooled not lower. **West gate (fixed by the user):** West Days 1-3 impact fair BSS may not fall below C0 by more than
+0.005; 7-day-block paired bootstrap, exceedance rate P(C0 - Ck > 0.005) < 10% (20% reported; 0.0025 / 0.01
+sensitivity reported); evaluated at Level 2 AND at Level 1 (the 2025 test is the only full cool season available -
+the recursive scored window holds just Apr, May and Oct 1-4 of the cool season); no offsetting credit from other
+regions. **Selection:** highest pooled Level 2 impact BSS among passing configs; within 0.0005 the simpler (C0 beats
+any tie). **Double checks for a pass:** seeds 1 and 2 (C0 and the winner both retrained with ERO_SEED=1/2), months,
+region x season, reliability, sensitivity with the in-window LOMO calibration (cal=window, scored Jan - Oct 2026,
+which adds Jan-May cool season), live test. **Diagnostics reported, not decisive:** (a) C1: fraction of Day 2-3 rows
+whose PWAT anomaly changes, mean |change|, by month boundary; (b) C2: region and reporting-pattern check - 2009 report
+positives by region and per-day report counts vs 2008 / 2010 and the 2002-2024 mean.
+**Live confirmation (after any adoption, before calling it final):** >= 90 days, >= 40 verified SLGT event days,
+>= 15 distinct systems (system = scripts/system_scorecard.systems_for footprint per valid day; footprints on
+consecutive valid days that overlap are one system; verified SLGT = observed peak >= SLGT on impact truth), >= 3 of 5
+region groups with >= 5 verified SLGT event days each; a cool-season-only period confirms the cool season only; no
+early stopping. Run as an offline replay of the archived live inputs (no new site shadow).
