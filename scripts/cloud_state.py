@@ -24,9 +24,10 @@ STATIC_FILES = ["data/processed/atlas14_100yr.npz", "data/processed/landmask.npy
                 "data/processed/wpc_ero_d15.npz", "data/processed/stage4/ari5_empirical_forward_fit20240531.npz",
                 "data/processed/stage4/hrap_latlon.npz", "data/processed/urban_frac.npz"]  # urban: section 56
 STATIC_DIRS = ["models"]
-STATE_FILES = ["data/processed/st4_cell_daily.npz"]
+STATE_FILES = ["data/processed/st4_cell_daily.npz", "data/processed/stage4_quarantine.log"]
 STATE_DIRS = ["output/live", "output/modelb_shadow", "output/impact_shadow", "data/raw/ufvs", "data/raw/ufvs_prelim",
-              "data/processed/ffw_live", "data/processed/wpc_cycles", "output/updates"]
+              "data/processed/ffw_live", "data/processed/wpc_cycles", "output/updates",
+              "data/processed/stage4/quarantine"]  # quarantined Stage IV files (rare, kept for diagnosis)
 RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3, "data/processed/refs": 3,  # only files dated within N days
                # the 00Z run's per-run inputs, so a later same-day update (scripts/live_update.py) can reuse them
                **{d: 2 for d in ("data/gefs", "data/ai", "data/processed/sev5_inputs", "data/processed/ingr_inputs",

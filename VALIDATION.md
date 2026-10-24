@@ -1686,3 +1686,11 @@ files incl. static data, written at deployment): in the cloud (ERO_ENFORCE_MANIF
 unexpected file blocks the archive (the site keeps the last good run, marked stale); on the laptop it only warns.
 Cloud check of the uploaded bundle: manifest OK. West gate for the base ablation fixed by the user: margin 0.005 West
 Days 1-3 impact fair BSS, 7-day-block paired bootstrap exceedance rate < 10% (20% reported), no offsetting credit.
+**Reliability follow-up 2026-10-24 (second review):** (1) INVALID runs are no longer promoted: live_archive.finalize
+moves the attempt to output/failed_runs/<init>-<attempt> and raises, so the last good run stays the newest archive
+(the workflow continues: viewer / state / site show the STALE + INVALID banner); tested on temporary folders (INVALID
+-> blocked, DEGRADED -> promoted). (2) Required components = v2.0 and Model B (v2.0 base) only (the Day 1-3 first
+guess) and must be explicitly "ok" (missing or skipped -> INVALID); v1.2, Days 4-5 and the impact layer are optional
+(failure -> DEGRADED). (3) Unique temp folder per attempt (.<init>.partial-<UTC stamp>); leftovers of crashed attempts
+are moved to output/failed_runs/ at the start of a run, never reused. (4) Cloud state keeps the Stage IV quarantine
+folder and log; quarantine events are also printed to the run log.

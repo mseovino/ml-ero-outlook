@@ -22,7 +22,9 @@ from ero import config as C
 
 MANIFEST = C.MODELS / "MANIFEST.json"
 LATEST = C.OUTPUT / "live" / "run_health.json"
-REQUIRED = ("v1.2", "v2.0", "Model B (v2.0 base)", "Days 4-5")  # the first guess needs these
+# The Day 1-3 first guess needs these (v1.0 itself is produced before any component; if it fails nothing is archived).
+# v1.2 and Days 4-5 only feed the Days 4-5 first guess -> optional: a failure makes the run DEGRADED, not INVALID.
+REQUIRED = ("v2.0", "Model B (v2.0 base)")
 EXCLUDE = {"MANIFEST.json"}
 
 
@@ -65,9 +67,11 @@ def enforce():
 
 
 def status(components, warnings, manifest_problems=()):
+    """Required components must be explicitly "ok" (missing or skipped -> INVALID); any other non-ok component, a
+    warning or a (non-enforced) manifest problem -> DEGRADED."""
     if manifest_problems and enforce():
         return "INVALID"
-    if any(components.get(c, "ok") != "ok" and not str(components.get(c)).startswith("skipped") for c in REQUIRED):
+    if any(components.get(c) != "ok" for c in REQUIRED):
         return "INVALID"
     if any(v != "ok" and not str(v).startswith("skipped") for v in components.values()) or warnings or manifest_problems:
         return "DEGRADED"

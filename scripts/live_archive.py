@@ -30,6 +30,31 @@ def sha(path_or_bytes):
     return hashlib.sha256(b).hexdigest()
 
 
+def finalize(init, tmp, out, attempt, comp, ai_status, probs):
+    """Health verdict and promotion (2026-10-24): COMPLETE / DEGRADED -> tmp promoted to the archive; INVALID -> never
+    promoted (moved to output/failed_runs/, error raised), so the last good run stays the newest archive."""
+    from scripts import run_health as RH
+    warnings = [f"{k}: {v}" for k, v in ai_status.items() if v != "ok"]  # lagged / missing AI feeds
+    try:
+        warnings += json.loads((tmp / "meta_v20.json").read_text()).get("input_warnings", [])
+    except Exception:
+        pass
+    health = {"status": RH.status(comp, warnings, probs), "components": comp, "warnings": warnings,
+              "manifest_problems": probs[:30]}
+    m = json.loads((tmp / "meta.json").read_text())
+    m["health"] = health
+    (tmp / "meta.json").write_text(json.dumps(m, indent=1))
+    RH.save_latest(init, health)
+    print(f"run health: {health['status']} {comp} {warnings}", flush=True)
+    if health["status"] == "INVALID":  # never promote: keep the attempt for diagnosis, the last good run stays shown
+        failed_dir = C.OUTPUT / "failed_runs" / f"{init:%Y%m%d}-{attempt}"
+        failed_dir.parent.mkdir(parents=True, exist_ok=True)
+        tmp.rename(failed_dir)
+        raise RuntimeError(f"run INVALID (not archived; attempt kept in {failed_dir}): "
+                           + "; ".join(f"{k}: {v}" for k, v in comp.items() if k in RH.REQUIRED and v != "ok"))
+    tmp.rename(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--init", type=dt.date.fromisoformat)
@@ -86,8 +111,14 @@ def main():
         except Exception as e:
             ai_status[name] = f"FAILED: {e}"[:300]
     stack_model = stack.load() if stack.MODEL_PATH.exists() else None
-    tmp = LIVE / f".{init:%Y%m%d}.partial"
-    tmp.mkdir(exist_ok=True)
+    for old in LIVE.glob(".*.partial*"):  # leftovers of crashed attempts: moved aside (kept for diagnosis), never reused
+        dest = C.OUTPUT / "failed_runs" / old.name.lstrip(".")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        old.rename(dest if not dest.exists() else dest.with_name(dest.name + "-dup"))
+        print(f"moved leftover attempt {old.name} -> {dest}", flush=True)
+    attempt = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    tmp = LIVE / f".{init:%Y%m%d}.partial-{attempt}"  # unique per attempt (2026-10-24): nothing leaks from a failed attempt
+    tmp.mkdir()
     now = dt.datetime.now(dt.timezone.utc)
     # late = made after WPC's 08Z issuance of the same day (e.g. laptop asleep at the scheduled time); scored separately
     late = now.replace(tzinfo=None) > init + dt.timedelta(hours=8)
@@ -187,19 +218,7 @@ def main():
             done("impact layer")
     except Exception as e:
         failed("impact layer", e)
-    warnings = [f"{k}: {v}" for k, v in ai_status.items() if v != "ok"]  # lagged / missing AI feeds
-    try:
-        warnings += json.loads((tmp / "meta_v20.json").read_text()).get("input_warnings", [])
-    except Exception:
-        pass
-    health = {"status": RH.status(comp, warnings, probs), "components": comp, "warnings": warnings,
-              "manifest_problems": probs[:30]}
-    m = json.loads((tmp / "meta.json").read_text())
-    m["health"] = health
-    (tmp / "meta.json").write_text(json.dumps(m, indent=1))
-    RH.save_latest(init, health)
-    print(f"run health: {health['status']} {comp} {warnings}", flush=True)
-    tmp.rename(out)
+    finalize(init, tmp, out, attempt, comp, ai_status, probs)
     print(f"archived {out}")
     try:  # archive every WPC issuance (08Z, 16Z, 20Z, 01Z) for yesterday and today, for later fair comparisons
         from ero.wpc import archive_cycles

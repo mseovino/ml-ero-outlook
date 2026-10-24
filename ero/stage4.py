@@ -86,6 +86,7 @@ def quarantine(path, reason):
     path.replace(qdir / f"{path.stem}.{stamp}{path.suffix}")
     with open(QUARANTINE_LOG, "a", encoding="utf-8") as f:
         print(stamp, path.name, reason, file=f)
+    print(f"stage4 quarantine: {path.name} ({reason})", flush=True)
     return len(list(qdir.glob(f"{path.stem}.*")))
 
 
