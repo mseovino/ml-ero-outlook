@@ -172,6 +172,13 @@ def fit(ens=False, urban=False):
         X = np.hstack([X, extra("ens", ec_columns(df[["init", "day", "iy", "ix"]], "ens").get, gf)])
         model.update(feats=model["feats"] + EC_NAMES["ens"], ens=True,
                      variant="v2.0 HFA + ECMWF ENS instability (section 55b seasonal stack, Jun-Sep valid days)")
+    if urban:  # section 56 U2
+        from scripts import fit_v20 as F20
+        off = Xc.shape[1] + A.shape[1]
+        X = np.hstack([X, urban_columns(df.iy.values, df.ix.values, X[:, off + F20.NAMES.index("r_aifs_pk6")],
+                                        X[:, off + F20.NAMES.index("r_ag_pk6")])])
+        model.update(feats=model["feats"] + URBAN_NAMES, urban=True,
+                     variant="v2.0 HFA + urban (section 56 U2): + HRRR placement, low-end FFG, forecast antecedent, urban fraction")
     oof = z["p_v20"].astype(float).copy()
     for day in (1, 2, 3):
         fit_v12.rng = np.random.default_rng(0)
@@ -182,13 +189,7 @@ def fit(ens=False, urban=False):
         lr = fit_v20.fit(X[dd], y[dd])
         model["days"][str(day)] = {"intercept": float(lr.intercept_[0]), "coef": [float(c) for c in lr.coef_[0]], **mapping}
         print(f"day {day} done", flush=True)
-    if urban:  # section 56 U2
-        from scripts import fit_v20 as F20
-        off = Xc.shape[1] + A.shape[1]
-        X = np.hstack([X, urban_columns(df.iy.values, df.ix.values, X[:, off + F20.NAMES.index("r_aifs_pk6")],
-                                        X[:, off + F20.NAMES.index("r_ag_pk6")])])
-        model.update(feats=model["feats"] + URBAN_NAMES, urban=True,
-                     variant="v2.0 HFA + urban (section 56 U2): + HRRR placement, low-end FFG, forecast antecedent, urban fraction")
+    assert all(len(w["coef"]) == len(model["feats"]) for w in model["days"].values()), "coefficients vs feature names"
     mp, op = (MODEL_ENS, OOF_ENS) if ens else (MODEL_U, OOF_U) if urban else (MODEL, OOF)
     mp.write_text(json.dumps(model, indent=1), encoding="utf-8")
     np.savez_compressed(op, p_v20=oof)
