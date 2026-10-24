@@ -66,11 +66,38 @@ def _url(t, hours):
     return f"{BASE}/{t:%Y/%m/%d}/stage4/ST4.{t:%Y%m%d%H}.{hours:02d}h.grib"
 
 
+QUARANTINE_LOG = C.PROCESSED / "stage4_quarantine.log"
+MAX_REFETCH = 3  # re-downloads of a quarantined day before giving up (no endless retry loop)
+
+
+def _valid(path):
+    try:
+        with np.load(path) as z:
+            return z["q24"].shape == z["q6"].shape and z["q24"].ndim == 2
+    except Exception:
+        return False
+
+
+def quarantine(path, reason):
+    """Move an unreadable cache file aside (never delete) and log it; returns how often this day was quarantined."""
+    qdir = path.parent / "quarantine"
+    qdir.mkdir(exist_ok=True)
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    path.replace(qdir / f"{path.stem}.{stamp}{path.suffix}")
+    with open(QUARANTINE_LOG, "a", encoding="utf-8") as f:
+        print(stamp, path.name, reason, file=f)
+    return len(list(qdir.glob(f"{path.stem}.*")))
+
+
 def process_day(d):
-    """Download and reduce one ERO day. Returns (path, error-or-None)."""
+    """Download and reduce one ERO day. Returns (path, error-or-None). A cached file that does not read back is
+    quarantined (data/processed/stage4/quarantine/, logged) and re-downloaded, at most MAX_REFETCH times per day."""
     path = day_path(d)
     if path.exists():
-        return path, None
+        if _valid(path):
+            return path, None
+        if quarantine(path, "unreadable cache file") > MAX_REFETCH:
+            return path, "quarantined too often; not re-downloaded"
     s = requests.Session()
     start = dt.datetime(d.year, d.month, d.day, 12)
     end = start + dt.timedelta(days=1)
@@ -122,7 +149,11 @@ def load_day(d):
     try:
         with np.load(path) as z:
             return z["q24"].astype(np.float32), z["q6"].astype(np.float32)
-    except Exception:  # truncated file from an interrupted write: treat as missing (file is left in place)
+    except Exception as e:  # unreadable (e.g. truncated) cache file: quarantine it so process_day re-downloads it
+        try:
+            quarantine(path, f"load_day: {str(e)[:80]}")
+        except Exception:
+            pass
         return None
 
 

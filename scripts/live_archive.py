@@ -39,6 +39,22 @@ def main():
     if out.exists():
         print(f"{out} already archived; not overwriting")
         return
+    from scripts import run_health as RH  # 2026-10-24: approved-release manifest + run health
+    probs = RH.check()
+    if probs:
+        print("MANIFEST PROBLEMS:", *probs[:30], sep="\n  ", flush=True)
+        if RH.enforce():
+            RH.save_latest(init, {"status": "INVALID", "reason": "model bundle does not match the approved manifest",
+                                  "problems": probs[:30], "components": {}, "warnings": []})
+            raise RuntimeError(f"manifest: {len(probs)} problem(s), first: {probs[0]}")
+    comp = {}
+
+    def done(name, ran=True):
+        comp[name] = "ok" if ran else "skipped (switched off)"
+
+    def failed(name, e):
+        comp[name] = f"failed: {str(e)[:150]}"
+        print(f"{name} failed: {e}", flush=True)
     gefs.download_cycle(init)
     gefs.download_extras(init)
     mrms.process_antecedent(init.date())
@@ -109,14 +125,16 @@ def main():
     try:  # Days 4-5 (experimental, Days 1-5 model); a failure here never blocks the Days 1-3 archive
         from scripts.live_d45 import run as run_d45
         run_d45(init, tmp)
+        done("Days 4-5")
     except Exception as e:
-        print(f"Days 4-5 failed: {e}")
+        failed("Days 4-5", e)
     try:  # v1.2 (experimental), only when switched on: create models/ENABLE_V12 to enable
         from scripts.live_v12 import ENABLE, run as run_v12
         if ENABLE.exists():
             run_v12(init, tmp)
+        done("v1.2", ENABLE.exists())
     except Exception as e:
-        print(f"v1.2 failed: {e}")
+        failed("v1.2", e)
     try:  # v1.4 (experimental, capped calibration), only when switched on: models/ENABLE_V14
         from scripts.apply_v14 import ENABLE as ENABLE14, main as run_v14
         if ENABLE14.exists():
@@ -127,8 +145,9 @@ def main():
         if (C.MODELS / "ENABLE_V20").exists():
             from scripts.live_v20 import run as run_v20
             run_v20(init, tmp)
+        done("v2.0", (C.MODELS / "ENABLE_V20").exists())
     except Exception as e:
-        print(f"v2.0 failed: {e}")
+        failed("v2.0", e)
     try:  # v1.2L shadow (VALIDATION.md section 31), only when switched on: models/ENABLE_V12L
         if (C.MODELS / "ENABLE_V12L").exists():
             from scripts.live_v12l import run as run_v12l
@@ -145,6 +164,7 @@ def main():
         if (C.MODELS / "ENABLE_MODELB").exists() and (tmp / "day1_v20.npz").exists():
             from scripts.live_modelb import run as run_modelb
             run_modelb(init, tmp, base="v20")
+            done("Model B (v2.0 base)")
             if (tmp / "day1_v20d.npz").exists():  # section 40b shadow (dryness); never affects the first guess above
                 try:
                     run_modelb(init, tmp, base="v20d")
@@ -156,14 +176,29 @@ def main():
                         run_modelb(init, tmp, base=f"v20{kind}")
                     except Exception as e:
                         print(f"ECMWF {kind} shadow first guess failed: {e}")
+        if "Model B (v2.0 base)" not in comp:
+            comp["Model B (v2.0 base)"] = "failed: no v2.0 grid (v2.0 did not run)" if (C.MODELS / "ENABLE_MODELB").exists()                 else "skipped (switched off)"
     except Exception as e:
-        print(f"Model B (v2.0 base) failed: {e}")
+        failed("Model B (v2.0 base)", e)
     try:  # impact layer (display only; scripts/impact_layer.py), after the first guess; switch models/ENABLE_IMPACT
         if (C.MODELS / "ENABLE_IMPACT").exists() and (tmp / "day1_v20.npz").exists():
             from scripts.impact_layer import run as run_impact
             run_impact(init, tmp)
+            done("impact layer")
     except Exception as e:
-        print(f"impact layer failed: {e}")
+        failed("impact layer", e)
+    warnings = [f"{k}: {v}" for k, v in ai_status.items() if v != "ok"]  # lagged / missing AI feeds
+    try:
+        warnings += json.loads((tmp / "meta_v20.json").read_text()).get("input_warnings", [])
+    except Exception:
+        pass
+    health = {"status": RH.status(comp, warnings, probs), "components": comp, "warnings": warnings,
+              "manifest_problems": probs[:30]}
+    m = json.loads((tmp / "meta.json").read_text())
+    m["health"] = health
+    (tmp / "meta.json").write_text(json.dumps(m, indent=1))
+    RH.save_latest(init, health)
+    print(f"run health: {health['status']} {comp} {warnings}", flush=True)
     tmp.rename(out)
     print(f"archived {out}")
     try:  # archive every WPC issuance (08Z, 16Z, 20Z, 01Z) for yesterday and today, for later fair comparisons

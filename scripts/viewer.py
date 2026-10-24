@@ -187,6 +187,34 @@ def wpc_for(s):
     return cats
 
 
+def health_banner():
+    """Run-health banner (2026-10-24): status of the latest nightly attempt (scripts/run_health.py) and a STALE warning
+    when the newest archived run is not today's 00Z after 09Z."""
+    try:
+        h = json.loads((LIVE / "run_health.json").read_text())
+    except Exception:
+        h = None
+    runs = sorted(p.name for p in LIVE.iterdir() if p.is_dir() and re.fullmatch(r"\d{8}", p.name)) if LIVE.exists() else []
+    newest = runs[-1] if runs else None  # newest archived live run
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    parts, colour = [], "#d1e7dd"
+    if newest:
+        age = (now - dt.datetime.strptime(newest, "%Y%m%d")).total_seconds() / 3600
+        if newest < f"{now:%Y%m%d}" and now.hour >= 9:
+            colour = "#f8d7da"
+            parts.append(f"<b>STALE:</b> today's run is missing; showing the {newest} 00Z run ({age:.0f} h old)")
+    if h:
+        st = h.get("status", "?")
+        if st != "COMPLETE":
+            colour = "#f8d7da" if st == "INVALID" else ("#fff3cd" if colour == "#d1e7dd" else colour)
+        bad = [f"{k}: {v}" for k, v in h.get("components", {}).items() if v != "ok" and not str(v).startswith("skipped")]
+        detail = "; ".join(bad + h.get("warnings", []) + h.get("manifest_problems", [])[:3] + ([h["reason"]] if h.get("reason") else []))
+        parts.append(f"Latest nightly run {h.get('init')} 00Z: <b>{st}</b>" + (f" &mdash; {detail[:600]}" if detail else ""))
+    if not parts:
+        return ""
+    return f'<div style="background:{colour};color:#1f2328;padding:4px 10px;font:13px sans-serif">{" &middot; ".join(parts)}</div>'
+
+
 def final_scores():
     f = LIVE / "scores_v2.csv"
     if not f.exists():
@@ -346,6 +374,7 @@ img{width:100%;max-width:360px;cursor:zoom-in;border:1px solid #e1e4e8;border-ra
 #big img{width:auto;max-width:95vw;max-height:95vh;cursor:zoom-out}.m{color:#6e7781;font-size:12px;margin:auto}
 </style></head><body>
 <div style="background:#fff3cd;color:#664d03;padding:4px 10px;font:13px sans-serif">Experimental machine-learning first guess for the Excessive Rainfall Outlook. Not an official NWS/WPC product; see <a href="https://www.wpc.ncep.noaa.gov/qpf/excessive_rainfall_outlook_ero.php">WPC's official ERO</a>.</div>
+HEALTHBANNER
 <div id="bar"><b>ML ERO viewer</b>
 <select id="mode" title="M toggles"><option value="run">by run (init 00Z)</option><option value="valid">by valid day (Day 5 &rarr; Day 1)</option></select>
 <button id="prev" title="older (&larr;)">&#9664;</button><select id="sel"></select><button id="next" title="newer (&rarr;)">&#9654;</button>
@@ -623,7 +652,7 @@ def main(n=7):
     names.insert(names.index(AM_LABEL) + 1, HY_LABEL)
     names.insert(names.index(FG20) + 1, SEV)
     vers = json.dumps(names)
-    (OUT / "index.html").write_text(PAGE.replace("RELTABLE", rel).replace("PROGDATA", json.dumps(prog)).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("OTHERS", json.dumps(OTHERS + [AM_LABEL, HY_LABEL])).replace("BUILT", stamp),
+    (OUT / "index.html").write_text(PAGE.replace("HEALTHBANNER", health_banner()).replace("RELTABLE", rel).replace("PROGDATA", json.dumps(prog)).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("OTHERS", json.dumps(OTHERS + [AM_LABEL, HY_LABEL])).replace("BUILT", stamp),
                                     encoding="utf-8")
     print(f"viewer: {len(data)} inits -> {OUT / 'index.html'}")
     return data

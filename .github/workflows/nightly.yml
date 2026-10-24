@@ -39,6 +39,7 @@ jobs:
       INIT: ${{ inputs.init }}
       PYTHONUNBUFFERED: "1"
       PYTHONFAULTHANDLER: "1"
+      ERO_ENFORCE_MANIFEST: "1"  # scripts/run_health.py: a model bundle that differs from models/MANIFEST.json blocks the archive
       ERO_MIN_FREE_GB: "4"   # the laptop's 150 GB download guard; the runner has ~12 GB and one night needs < 1
     steps:
       - uses: actions/checkout@v4
@@ -173,6 +174,7 @@ jobs:
             echo "state assets: $(gh release view state --json assets -q '[.assets[].name] | sort | join(" ")' 2>&1)"
             echo "static assets: $(gh release view static --json assets -q '[.assets[] | "\(.name) \(.size)"] | join(", ")' 2>&1)"
             echo "href assets: $(gh release view href --json assets -q '.assets | length' 2>&1)"
+            echo "run health: $(python -c "import json; h=json.load(open('output/live/run_health.json')); print(h.get('init'), h.get('status'), {k: v for k, v in h.get('components', {}).items() if v != 'ok'}, h.get('warnings', [])[:5], h.get('manifest_problems', [])[:5])" 2>&1)"
             latest=$(ls output/live | grep -E '^[0-9]{8}$' | tail -1)
             echo "input warnings ($latest): $(python -c "import json,sys; m=json.load(open(sys.argv[1])); print('; '.join(m.get('input_warnings', [])) or 'none')" output/live/$latest/meta_v20.json 2>&1)"
           } > $d/STATUS.txt
