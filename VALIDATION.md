@@ -1608,3 +1608,18 @@ rebuild verified identical; corrected rerun published (live_fixes "20261024", fi
 MDT+ 13 -> 16, max 0.57 -> 0.69; Day 2 SLGT+ 66 -> 59. (2) The retired dryness shadow still ran in the cloud: models/
 ENABLE_V20D was tracked in git and the checkout restored it; untracked (models/lowrate_cal.json, also tracked, now holds
 the HFA maps; the static bundle had already overwritten it at run time, so live maps were right).
+
+## 56. Urban input — written 2026-10-24 (time in the commit), before any 56 data was built
+Motivation: urban runoff misses the model cannot see (SE FL corridor, section 51 / EXPERIMENTS; Gallup / Grants / Bluewater
+on 2026-10-22 under high FFG). **Data:** US Census 2020 Urban Areas (cartographic boundary file cb_2020_us_ua20_500k);
+per 0.5-degree cell the fraction of the cell inside an urban area (sampled on a 0.025-degree subgrid), static.
+**Current** = deployed HFA first guess (as section 55). **Candidates** (HFA Stage B refit, same design, folds, seeds,
+labels, map; Days 1-3): (U1) + u_frac and its 3x3-cell max; (U2) U1 + u_frac x r_aifs_pk6 and u_frac x r_ag_pk6 (urban
+weight on the AI peak 6-h rain / FFG ratios already in v2.0), so urban cells can respond more to heavy rain.
+**Rules** (1)-(6) as section 55b (impact fair BSS better on each of Days 1-3 with P(worse) < 20% pooled; weighted
+CSI >= 1.00x; 40% POD >= 0.97x; Day 1 office gap not worse by > 0.02; WEST Jun-Sep POD >= 0.95x; cool-season WEST and
+PLAINS not worse). Caveat stated in advance: reports concentrate where people are, so impact truth favours urban
+cells; the coverage truths (v2w, official) are reported and (7) v2w fair BSS pooled must not be lower. Selection:
+highest pooled impact BSS among passing; within 0.0005 the simpler U1. A pass gets the section 54 double checks
+(seeds, months, held-back, region x season, reliability, live run) before asking to deploy. Reported: SE FL corridor
+and the 2026-10-22 New Mexico cells (not in the backtest period; descriptive rerun).
