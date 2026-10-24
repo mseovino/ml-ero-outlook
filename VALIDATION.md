@@ -1634,3 +1634,8 @@ density. Double checks next.
 0.0887 / 0.0887 (all P(worse) 0%); 14/16 months better (Jan, May flat); held-back Jul-Oct 2026 impact 0.0981 -> 0.0999,
 v2w / official 0.1275 -> 0.1280 (P(worse) 0%); every region group x season better or flat (WEST warm +0.0001);
 reliability: 5-70% bins unchanged, >= 70% cells 1282 -> 2058 verifying v2w 0.710 at fc 0.741 (current 0.750 at 0.781).
+Final fit HFA + U2: models/stack_v20_hfa_u_2run.json (sha256 26e3f5e6...; first attempt discarded - the urban columns
+were appended after the fitting loop, so coefficients (49) did not match the 53 feature names; caught by the live test,
+fixed, and hfa.fit now asserts the count) and maps models/lowrate_cal_hfa_u.json. Live test 2026-10-24 00Z (scratch):
+inputs ok, Day 1-3 SLGT+ 78 / 60 / 0 vs HFA 75 / 59 / 0, correlation 0.996-0.999 (little urban signal that day).
+Seasonal (55b) days keep the HFA + ENS stack without urban columns (as tested). Awaiting the user's OK to deploy.
