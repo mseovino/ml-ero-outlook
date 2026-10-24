@@ -107,20 +107,24 @@ def live_columns(init, day, v20_file):
     """Live: (columns, status) for one init/day; builds the GEFS sev5 inputs and the FFG 5th percentile when missing.
     If the 00Z FFG mosaic is unavailable, the cell-median FFG of the v2.0 inputs x 0.84 stands in (zeros would read as
     extremely low FFG); status says which was used."""
-    from scripts import build_sev5_inputs as S5, ffg_q05
+    from scripts import build_sev5_inputs as S5, build_sev_inputs as B, ffg_q05
     d = init.date()
     s5 = C.PROCESSED / "sev5_inputs" / f"{d:%Y%m%d}.npz"
+    sev5_err = None
     if not s5.exists():
         try:
+            if not B._A:  # Atlas 14 grids (as live_modelb.design); missing before 2026-10-24 -> sev5 never built live
+                B._init()
             S5.one(d)
-        except Exception:
-            pass
+        except Exception as e:
+            sev5_err = str(e)[:100]
     try:
         q = ffg_q05.q05_for(d)
     except Exception:
         q = None
     g20 = getter(v20_file)
-    status = {"ffg_q05": "ok" if q is not None else "median x 0.84", "sev5": "ok" if s5.exists() else "missing"}
+    status = {"ffg_q05": "ok" if q is not None else "median x 0.84",
+              "sev5": "ok" if s5.exists() else f"missing ({sev5_err or 'no GEFS cycle'})"}
     if q is not None:
         gq = getter(q)
     else:
