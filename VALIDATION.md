@@ -1718,7 +1718,7 @@ every month and lead. Leak tests: labels after 2026-04-26 replaced by noise -> A
 so the test can detect a leak. Limitation: fixed rule constants (regime thresholds, HIGH gate, G-conv, small-area rule)
 were chosen on data overlapping the scored months - identical for every configuration.
 
-## 57. Base ablation (v1.0 base, Days 1-3) — DRAFT written 2026-10-24 (time in the commit), before any ablation table was built
+## 57. Base ablation (v1.0 base, Days 1-3) — written 2026-10-24, FROZEN with the amendments below (time in the commit), before any ablation table was built
 **Configurations** (both halves retrained exactly as the deployed v10_13: same periods - train <= 2023-05-31, early stop
 2023-06-01..2024-05-31, refit on both - same parameters (v2 with the Oct 7 parameters), same sampling, same 50/50 blend):
 (C0) baseline = deployed (reproduced bit for bit). (C1) PWAT climatology by VALID month: each lead day's mean PWAT
@@ -1743,8 +1743,26 @@ region x season, reliability, sensitivity with the in-window LOMO calibration (c
 which adds Jan-May cool season), live test. **Diagnostics reported, not decisive:** (a) C1: fraction of Day 2-3 rows
 whose PWAT anomaly changes, mean |change|, by month boundary; (b) C2: region and reporting-pattern check - 2009 report
 positives by region and per-day report counts vs 2008 / 2010 and the 2002-2024 mean.
-**Live confirmation (after any adoption, before calling it final):** >= 90 days, >= 40 verified SLGT event days,
->= 15 distinct systems (system = scripts/system_scorecard.systems_for footprint per valid day; footprints on
-consecutive valid days that overlap are one system; verified SLGT = observed peak >= SLGT on impact truth), >= 3 of 5
-region groups with >= 5 verified SLGT event days each; a cool-season-only period confirms the cool season only; no
-early stopping. Run as an offline replay of the archived live inputs (no new site shadow).
+**Prospective confirmation (required before any forecast change; winning the retrospective comparison alone changes
+nothing):** the candidate is frozen (sha256 of every model file recorded here) and scored against the incumbent on
+identical valid dates AFTER the freeze: >= 90 days, >= 40 verified SLGT event days, >= 15 distinct systems (system =
+scripts/system_scorecard.systems_for footprint per valid day; footprints on consecutive valid days that overlap are one
+system; verified SLGT = observed peak >= SLGT on impact truth), >= 3 of 5 region groups with >= 5 verified SLGT event
+days each; conclusions per season (a cool-season-only sample confirms cool-season use only); no early stopping. Nothing
+on the public site: the candidate's forecasts are computed privately, either nightly or in batches from the inputs
+archived at run time - forecasts for post-freeze valid dates are prospective either way. Parity control: the incumbent
+recomputed from the same archived inputs must reproduce the live archive's first guess (else the batch is invalid).
+Replay of pre-freeze dates is a reproducibility check only, never confirmation. Input retention: the GEFS / AI caches
+for the confirmation period must be kept (laptop data/gefs today; the cloud state keeps only a short rolling window).
+
+**Amendments at freezing (2026-10-24, external review pasted by the user, checked):** (A1) all comparisons are candidate
+minus incumbent (Ck - C0); an exceedance is a decline greater than the margin, i.e. Ck - C0 < -0.005. (A2) West gate
+bootstrap: contiguous fixed 7-day calendar blocks (Level 2 from 2026-04-01, Level 1 from 2025-01-01); missing dates
+are simply absent, no block bridges two separate periods (the Level 2 window is continuous Apr 1 - Oct 4 2026, 182
+scored valid days, missing 4/16, 5/4, 5/13-15; its cool-season subset Apr-May + Oct 1-4 is two periods and is blocked
+within each). Reported with the gate: usable blocks, West valid days with verified SLGT, distinct West systems. If
+fewer than 10 usable blocks or fewer than 5 distinct West systems contribute, the Level 2 West result is recorded as
+INCONCLUSIVE (not as evidence of safety) and the config fails the gate. (A3) The 2025 Level 1 West test is a
+predeclared regional safety veto, not independent evidence of superiority (the 2025 test has been used repeatedly);
+both Level 1 and Level 2 must satisfy margin 0.005 with exceedance rate < 10% (20% reported as sensitivity). (A4)
+cal=window (scored Jan - Oct 2026) is a labelled sensitivity check only, never a second chance to pass.
