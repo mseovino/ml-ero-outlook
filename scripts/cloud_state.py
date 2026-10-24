@@ -22,7 +22,7 @@ from ero import config as C
 ROOT = C.ROOT
 STATIC_FILES = ["data/processed/atlas14_100yr.npz", "data/processed/landmask.npy", "data/processed/state_grid.npz",
                 "data/processed/wpc_ero_d15.npz", "data/processed/stage4/ari5_empirical_forward_fit20240531.npz",
-                "data/processed/stage4/hrap_latlon.npz"]
+                "data/processed/stage4/hrap_latlon.npz", "data/processed/urban_frac.npz"]  # urban: section 56
 STATIC_DIRS = ["models"]
 STATE_FILES = ["data/processed/st4_cell_daily.npz"]
 STATE_DIRS = ["output/live", "output/modelb_shadow", "output/impact_shadow", "data/raw/ufvs", "data/raw/ufvs_prelim",

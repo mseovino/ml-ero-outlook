@@ -187,11 +187,17 @@ def run(init, out, variant=None, update=None):
                 p = np.where(L, stack.predict(fb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
             else:
                 H_hfa = H  # the seasonal stack (section 55b) was fitted on HFA without the urban columns
+                mday = mb
                 if mb.get("urban"):  # section 56 U2: urban fraction + urban x AI peak-rain / FFG ratios (scripts/hfa.urban_columns)
-                    off = X12.shape[1]
-                    iy0, ix0 = np.divmod(np.arange(grid.NY * grid.NX), grid.NX)
-                    H = np.hstack([H, hfa.urban_columns(iy0, ix0, X[:, off + NAMES.index("r_aifs_pk6")], X[:, off + NAMES.index("r_ag_pk6")])])
-                p = np.where(L, stack.predict(mb, day, np.hstack([X, H])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                    try:
+                        off = X12.shape[1]
+                        iy0, ix0 = np.divmod(np.arange(grid.NY * grid.NX), grid.NX)
+                        H = np.hstack([H, hfa.urban_columns(iy0, ix0, X[:, off + NAMES.index("r_aifs_pk6")], X[:, off + NAMES.index("r_ag_pk6")])])
+                    except Exception as e:  # urban grid unavailable: plain HFA for this day
+                        mday = json.loads(hfa.MODEL.read_text())
+                        used = hfa.MODEL.name
+                        meta["hfa_inputs"][str(day)]["urban"] = f"failed, plain HFA ({str(e)[:100]})"
+                p = np.where(L, stack.predict(mday, day, np.hstack([X, H])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
                 cfg = hfa.seasonal((init + dt.timedelta(days=day - 1)).date()) if use == "2run" else None
                 if cfg is not None:  # section 55b: Jun-Sep valid days use HFA + ECMWF ENS instability (models/V20_SEASONAL.json)
                     try:

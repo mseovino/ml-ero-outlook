@@ -1639,3 +1639,8 @@ were appended after the fitting loop, so coefficients (49) did not match the 53 
 fixed, and hfa.fit now asserts the count) and maps models/lowrate_cal_hfa_u.json. Live test 2026-10-24 00Z (scratch):
 inputs ok, Day 1-3 SLGT+ 78 / 60 / 0 vs HFA 75 / 59 / 0, correlation 0.996-0.999 (little urban signal that day).
 Seasonal (55b) days keep the HFA + ENS stack without urban columns (as tested). Awaiting the user's OK to deploy.
+**Live change 2026-10-24 (user OK: "yes go ahead"): first guess = v2.0 HFA + urban (section 56).** models/V20_STACK ->
+stack_v20_hfa_u_2run.json; models/lowrate_cal.json <- lowrate_cal_hfa_u.json (previous kept as lowrate_cal_hfa_pre_u.json);
+data/processed/urban_frac.npz added to the static bundle; if the urban grid is unavailable a day falls back to plain HFA
+(meta hfa_inputs.urban). Final live test with the deployed switch identical to the scratch test. First live run
+2026-10-25 07:05Z. Rollback: V20_STACK -> stack_v20_hfa_2run.json and restore lowrate_cal_hfa_pre_u.json.
