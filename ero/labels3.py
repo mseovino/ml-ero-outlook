@@ -90,11 +90,20 @@ def report_grids(years):
     return {d.date(): g for d, g in rep.groupby("valid")}
 
 
+# Section 57 C2 (audit F1): a day without Stage IV but with flood reports keeps its report-positive cells and masks
+# every other cell (bit 4; ero.dataset3 drops masked rows). Default = as deployed: such days are dropped.
+REPORT_ONLY_MASKED = os.environ.get("ERO_LABELS3_REPORT_ONLY") == "1"
+MASKED = 4
+
+
 def _label_day(args):
     d, scale, rep_lat, rep_lon = args
     st = st4_grid(d, scale)
     if st is None:
-        return None
+        if not (REPORT_ONLY_MASKED and len(rep_lat)):
+            return None
+        rep = grid.points_within(rep_lat, rep_lon)
+        return int(d.strftime("%Y%m%d")), np.where(rep, 1, MASKED).astype(np.uint8)
     lab = st.astype(np.uint8) * 2
     if len(rep_lat):
         lab |= grid.points_within(rep_lat, rep_lon).astype(np.uint8)
@@ -119,10 +128,14 @@ def build(start, end, scale=None, workers=10):
     np.savez_compressed(LABELS3_PATH, dates=np.array(dates), labels=np.stack(labs), scale=str(scale))
     land = grid.land_mask()
     L = np.stack(labs)[:, land]
-    print(f"labels3: {len(dates)} days, land rate any {(L > 0).mean():.4f} (reports {(L & 1 > 0).mean():.4f}, "
+    print(f"labels3: {len(dates)} days, masked cells {(L & MASKED > 0).mean():.5f}, land rate any {(L & 3 > 0).mean():.4f} (reports {(L & 1 > 0).mean():.4f}, "
           f"Stage IV {(L & 2 > 0).mean():.4f})")
 
 
 def load():
+    """{yyyymmdd: label grid}: 1 event, 0 none; -1 masked (int8, only in files built with ERO_LABELS3_REPORT_ONLY=1)."""
     z = np.load(LABELS3_PATH)
-    return {int(d): (g > 0).astype(np.uint8) for d, g in zip(z["dates"], z["labels"])}
+    if not (z["labels"] & MASKED).any():
+        return {int(d): (g > 0).astype(np.uint8) for d, g in zip(z["dates"], z["labels"])}
+    return {int(d): np.where(g & 3, 1, np.where(g & MASKED, -1, 0)).astype(np.int8)
+            for d, g in zip(z["dates"], z["labels"])}

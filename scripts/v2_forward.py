@@ -40,7 +40,8 @@ def main():
     f = ds.field("init")
     tr, wtr = load(f < 20230601, True)
     va, wva = load((f >= 20230601) & (f <= 20240531), True)
-    feats = [c for c in tr.columns if c not in META]
+    drop = set(filter(None, os.environ.get("ERO_V2_DROP", "").split(",")))  # section 57 C3, e.g. lat,lon
+    feats = [c for c in tr.columns if c not in META and c not in drop]
     print(f"v2 forward: train {len(tr):,}, valid {len(va):,}, {len(feats)} features", flush=True)
     dtr = lgb.Dataset(tr[feats].to_numpy(np.float32), tr.label.to_numpy(), weight=wtr)
     dva = lgb.Dataset(va[feats].to_numpy(np.float32), va.label.to_numpy(), weight=wva, reference=dtr)

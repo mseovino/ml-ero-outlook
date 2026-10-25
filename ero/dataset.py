@@ -31,21 +31,35 @@ def load_clim():
     return {"mean": z["mean"], "std": z["std"]}
 
 
+PWAT_VALID_MONTH = os.environ.get("ERO_PWAT_VALID_MONTH") == "1"  # section 57 C1 (audit F2); default = as deployed
+
+
 def _pwat_sums(item):
+    """[(month index, field)]: by default the cycle's mean PWAT over all hours, filed under the INIT month (deployed);
+    with ERO_PWAT_VALID_MONTH=1 each lead day's window mean (the quantity pwat_anom uses) under its VALID month."""
     init, p = item
     with np.load(p) as z:
-        pw = z["mean_pwat"].mean(0).astype(np.float64)
-    return init.month - 1, pw
+        if not PWAT_VALID_MONTH:
+            return [(init.month - 1, z["mean_pwat"].mean(0).astype(np.float64))]
+        fh = list(z["fhrs"])
+        out = []
+        for day in C.LEAD_DAYS:
+            if set(C.day_fhrs(day)) <= set(fh):
+                ii = [fh.index(f) for f in C.day_fhrs(day)]
+                out.append(((init.date() + dt.timedelta(days=day - 1)).month - 1,
+                            z["mean_pwat"][ii].mean(0).astype(np.float64)))
+        return out
 
 
 def _climatology_parallel(cycles, pool):
     s = np.zeros((12, grid.NY, grid.NX))
     s2 = np.zeros_like(s)
     n = np.zeros(12)
-    for m, pw in pool.map(_pwat_sums, cycles, chunksize=8):
-        s[m] += pw
-        s2[m] += pw ** 2
-        n[m] += 1
+    for parts in pool.map(_pwat_sums, cycles, chunksize=8):
+        for m, pw in parts:
+            s[m] += pw
+            s2[m] += pw ** 2
+            n[m] += 1
     return features.finish_climatology(s, s2, n)
 
 

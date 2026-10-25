@@ -20,8 +20,14 @@ from ero import config as C
 ROOT = C.PROCESSED / "ablation"
 DEPLOYED = {"v2": ("ero_v2_forward_2024cal.txt", "features_v2_forward_2024cal.json", "v3/v2_forward_2024cal_pred.parquet"),
             "v3": ("ero_v3_forward.txt", "features_v3.json", "v3/test_pred.parquet")}
-INPUTS = {"v2": ["dataset_2024cal.parquet", "labels_2024cal.npz"],
-          "v3": ["v3/train.parquet", "v3/valid.parquet", "v3/test.parquet", "labels3.npz"]}
+
+
+def inputs(half):
+    """The files this half actually trained on (env overrides from scripts.ablation57, else the deployed ones)."""
+    if half == "v2":
+        return [Path(os.environ["ERO_DATASET_PATH"]), Path(os.environ.get("ERO_LABELS_PATH", C.PROCESSED / "labels_2024cal.npz"))]
+    v3dir = Path(os.environ.get("ERO_ABL_V3_DIR", C.PROCESSED / "v3"))
+    return [v3dir / f"{n}.parquet" for n in ("train", "valid", "test")] +            [Path(os.environ.get("ERO_LABELS3_PATH", C.PROCESSED / "labels3.npz"))]
 
 
 def sha(p):
@@ -55,7 +61,8 @@ def train(half, run):
     C.OUTPUT = out
     t0 = time.time()
     if half == "v2":
-        os.environ.update(ERO_DATASET_PATH=str(C.PROCESSED / "dataset_2024cal.parquet"), ERO_V2FWD_TAG="_2024cal")
+        os.environ.setdefault("ERO_DATASET_PATH", str(C.PROCESSED / "dataset_2024cal.parquet"))  # ablation: its own table
+        os.environ["ERO_V2FWD_TAG"] = "_2024cal"
         from scripts import v2_forward as m
         m.OUT = out / "v2_pred.parquet"
         if os.environ.get("ERO_V2_OCT7_PARAMS") == "1":  # the deployed file predates the explicit seed parameters
@@ -66,7 +73,9 @@ def train(half, run):
     else:
         from ero import train3 as m
         m.MODEL_PATH, m.FEATS_PATH, m.PRED_PATH = out / "ero_v3_forward.txt", out / "features_v3.json", out / "v3_pred.parquet"
-        m.train()
+        v3dir = Path(os.environ.get("ERO_ABL_V3_DIR", C.PROCESSED / "v3"))  # section 57: a config's own tables
+        m.TRAIN_PATH, m.VALID_PATH, m.TEST_PATH = v3dir / "train.parquet", v3dir / "valid.parquet", v3dir / "test.parquet"
+        m.train(drop=tuple(filter(None, os.environ.get("ERO_ABL_DROP", "").split(","))))
         t1 = time.time()
         m.predict_test()
         print(f"v3 predict {time.time() - t1:.0f}s", flush=True)
@@ -75,7 +84,7 @@ def train(half, run):
     ws, pf = peak_mb()
     rec = {"half": half, "wall_s": round(wall), "peak_working_set_mb": round(ws), "peak_commit_mb": round(pf),
            "threads": os.cpu_count(), "outputs": {f: {"bytes": (out / f).stat().st_size, "sha256": sha(out / f)} for f in files},
-           "inputs": {f: {"bytes": (C.PROCESSED / f).stat().st_size, "sha256": sha(C.PROCESSED / f)} for f in INPUTS[half]}}
+           "inputs": {str(f): {"bytes": f.stat().st_size, "sha256": sha(f)} for f in inputs(half)}}
     (out / f"timing_{half}.json").write_text(json.dumps(rec, indent=1))
     print(json.dumps(rec, indent=1), flush=True)
 

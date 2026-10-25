@@ -37,7 +37,12 @@ def base_2025(tag):
 
 
 def load(tag):
-    df = pd.concat([base_2025(tag), pd.read_parquet(C.PROCESSED / f"base_2026_{tag}.parquet")], ignore_index=True)
+    if tag.startswith("abl_"):  # section 57 ablation config: v10 rows with its own Days 1-3 base (scripts.ablation57)
+        d = C.PROCESSED / "ablation" / tag[4:]
+        parts = [pd.read_parquet(d / "base_2025.parquet"), pd.read_parquet(d / "base_2026.parquet")]
+    else:
+        parts = [base_2025(tag), pd.read_parquet(C.PROCESSED / f"base_2026_{tag}.parquet")]
+    df = pd.concat(parts, ignore_index=True)
     df = df[(df.init >= 20250702) & (df.init <= 20261006) & (df.wpc_cat >= 0)].copy()
     df["p_base"] = verify.smooth_oof(df)
     z = np.load(C.PROCESSED / f"{C.TRUTH}.npz")

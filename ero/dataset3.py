@@ -34,10 +34,24 @@ def _load(p):
         return {k: z[k] for k in z.files}
 
 
+PWAT_VALID_MONTH = os.environ.get("ERO_PWAT_VALID_MONTH") == "1"  # section 57 C1 (audit F2); default = as deployed
+
+
 def _clim_part(item):
+    """As ero.dataset._pwat_sums: deployed = whole-cycle mean under the INIT month; C1 = lead-day window means under
+    their VALID months."""
     init, p = item
     with np.load(p) as z:
-        return init.month - 1, z["ctl_pwat"].mean(0).astype(np.float64)
+        if not PWAT_VALID_MONTH:
+            return [(init.month - 1, z["ctl_pwat"].mean(0).astype(np.float64))]
+        fh = list(z["fhrs"])
+        out = []
+        for day in C.LEAD_DAYS:
+            if set(C.day_fhrs(day)) <= set(fh):
+                ii = [fh.index(f) for f in C.day_fhrs(day)]
+                out.append(((init.date() + dt.timedelta(days=day - 1)).month - 1,
+                            z["ctl_pwat"][ii].mean(0).astype(np.float64)))
+        return out
 
 
 def build_climatology(start, end, workers=8):
@@ -45,10 +59,11 @@ def build_climatology(start, end, workers=8):
     s2 = np.zeros_like(s)
     n = np.zeros(12)
     with ProcessPoolExecutor(workers) as pool:
-        for m, pw in pool.map(_clim_part, cycles3(start, end), chunksize=16):
-            s[m] += pw
-            s2[m] += pw ** 2
-            n[m] += 1
+        for parts in pool.map(_clim_part, cycles3(start, end), chunksize=16):
+            for m, pw in parts:
+                s[m] += pw
+                s2[m] += pw ** 2
+                n[m] += 1
     clim = features3.finish_climatology(s, s2, n)
     np.savez_compressed(CLIM3_PATH, **clim)
     return clim
@@ -104,7 +119,7 @@ def _rows(item):
             lab = np.full((grid.NY, grid.NX), -1, np.int8)  # unlabeled: prediction-only rows
         F = features3.day_features3(c, day, valid, _W["clim"], ante, e31)
         y = lab[iy, ix]
-        keep = (y != 0) | (rng.random(len(y)) < _W["neg_keep"])
+        keep = ((y != 0) | (rng.random(len(y)) < _W["neg_keep"])) & (y >= 0)  # y = -1: masked (section 57 C2)
         df = pd.DataFrame({k: v[iy, ix][keep] for k, v in F.items()})
         df["label"] = y[keep]
         df["weight"] = np.where(y[keep] == 1, 1.0, 1.0 / _W["neg_keep"]).astype(np.float32)
