@@ -1852,3 +1852,12 @@ required for a pass and were not run. Ablation artifacts kept in data/processed/
 downloaded; the pre-registration stays on file. Reasons recorded: single scars are far below the 0.5-degree cell,
 few burned-cell rain events in the backtest, debris-flow reports would bias the truth toward scars, forecasters know
 the scars; open options: forecaster judgment (current), a display-only perimeter overlay, or the section 61 test.
+**Section 58 outcome (2026-10-28, output/gar58.txt): X2 and X15 formally pass both day ranges; recommendation NOT to
+deploy (pending the user's decision).** PW consistency exact (0.000 mm on 4.08 M rows). Days 1-3: G-conv rows 3,394;
+X2 exempts 1,345 (WEST 729); exempted cells' impact rate .046 vs still-capped .037; impact fair BSS .0881 -> X2 .0876
+(P(worse) 100%; passes only because rule (1) allows a decline up to .001), v2w .1139 -> .1140, official .1202 -> .1207;
+CSI .3339 -> .3335; 40% POD and peak-right unchanged. Days 4-5: G rows 1,448, X2 exempts 488 (impact rate .053 vs .017);
+impact .0307 -> .0305 (P(worse) 100%), v2w .0362 -> .0361; primary passes via office gap .238 -> .236. Reading: high-PW,
+low-CAPE, low-rate cells verify at MRGL level on impact truth (~5%), so the 0.14 cap is closer to their observed rate
+than releasing them to >= 15%; the 2026-10-28 Day 5 AZ case is not representative of the backtest. The promised
+2026-10-28 Day 5 replay was not produced by the script - to be added with the scoring of that event.
