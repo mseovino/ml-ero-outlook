@@ -12,7 +12,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from . import config as C, grid
-from .features import IN, _DX, _DY, _disk, _div, _z_std, finish_climatology
+from .features import IN, _DX, _DY, _disk, _div, _z_std, finish_climatology, psfc_mean
 
 G = 9.81
 
@@ -217,7 +217,7 @@ def day_features3(c, day, valid_date, clim, ante=None, e31=None):
     F["vort500_max"] = (np.gradient(v500, axis=-1) / _DX + np.gradient(u500, axis=-2) / _DY).max(0) * 1e5
 
     # --- terrain, soil, warm-cloud depth ---
-    elev = 44330.8 * (1 - (c["ctl_psfc"].mean(0) / 101325.0) ** 0.190263)
+    elev = 44330.8 * (1 - (psfc_mean(c, "ctl_psfc") / 101325.0) ** 0.190263)
     F["elev"] = elev
     F["elev_std5"] = np.sqrt(np.maximum(ndi.uniform_filter(elev ** 2, 5) - ndi.uniform_filter(elev, 5) ** 2, 0))
     dzdx, dzdy = np.gradient(elev, axis=1) / _DX, -np.gradient(elev, axis=0) / _DY

@@ -47,7 +47,7 @@ def paths(cfg):
 
 def env_for(cfg):
     c, p = CFG[cfg], paths(cfg)
-    e = dict(os.environ, PYTHONIOENCODING="utf-8", ERO_LEAD_DAYS="1,2,3",
+    e = dict(os.environ, PYTHONIOENCODING="utf-8", ERO_LEAD_DAYS="1,2,3", ERO_ELEV_MAX_FH="84",
              ERO_PWAT_VALID_MONTH="1" if c["pwat"] else "0", ERO_LABELS3_REPORT_ONLY="1" if c["report_only"] else "0",
              ERO_LABELS_PATH=str(C.PROCESSED / "labels_2024cal.npz"), ERO_CLIM_END="20240531",
              ERO_DATASET_PATH=str(p["v2_table"]), ERO_CLIM_PATH=str(p["v2_clim"]),
@@ -145,7 +145,9 @@ def base(cfg):
     assert (b25.loc[m, K].to_numpy() == a3[K].to_numpy()).all(), "2025 rows differ from the deployed base"
     b25.loc[m, "prob"] = (0.5 * a2.prob.to_numpy() + 0.5 * a3.prob.to_numpy()).astype(b25.prob.dtype)
     b25.to_parquet(d / "base_2025.parquet")
-    sh([PY, "-u", "-m", "scripts.ablation57", "_base2026", cfg], env_for(cfg), d / "base.log")
+    env = env_for(cfg)
+    env.pop("ERO_ELEV_MAX_FH")  # 2026 predictions use the live convention (all hours), exactly as C0's base_2026_v10
+    sh([PY, "-u", "-m", "scripts.ablation57", "_base2026", cfg], env, d / "base.log")
     print(f"base files -> {d}", flush=True)
 
 

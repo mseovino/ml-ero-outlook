@@ -1766,3 +1766,16 @@ INCONCLUSIVE (not as evidence of safety) and the config fails the gate. (A3) The
 predeclared regional safety veto, not independent evidence of superiority (the 2025 test has been used repeatedly);
 both Level 1 and Level 2 must satisfy margin 0.005 with exceedance rate < 10% (20% reported as sensitivity). (A4)
 cal=window (scored Jan - Oct 2026) is a labelled sensitivity check only, never a second chance to pass.
+**Section 57 clarification (2026-10-28, before any C1-C4 table was built): pseudo-elevation train/serve mismatch found
+by the C0chk table rebuild.** Rebuilding the deployed recipe reproduced climatologies, labels, schema, row order and
+counts exactly, but five columns differed (elev, elev_std5, slope, upslope_mflux_max, warm_cloud_depth; up to 233 in
+upslope flux). Cause: these come from the cycle's time-mean surface pressure over ALL its forecast hours; on 2026-10-08
+(commit 7917567, Days 4-5 extension) gefs3.load_ext / gefs.load_cycle began appending hours 90-132, so the deployed v1.0
+base (tables built 2026-10-07 from hours 18-84) has been served since then - 2026 base predictions, the live base, the
+stack's 2026 sample - with the 18-132 h mean. Effect on the 2025 test (deployed models, 18-84 h vs 18-132 h features):
+blend |dprob| mean 0.00015, max 0.10, 99.9th percentile 0.012; 4,451 of 3,785,964 cells cross 5/15/40%; BSS 0.12008 ->
+0.12005 (v3 0.11796 -> 0.11798, v2 0.14044 -> 0.14033). Negligible for skill, but a real inconsistency: fix at the next
+base retrain (one convention for training and serving). Ablation handling: ero.features.ELEV_MAX_FH (env
+ERO_ELEV_MAX_FH=84) reproduces the training convention in every rebuilt table (C0chk must then match the deployed
+tables exactly); 2026 predictions of every config keep the live convention, exactly as C0's base_2026_v10, so each
+config differs from C0 only by its own change.

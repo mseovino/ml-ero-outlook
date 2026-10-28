@@ -12,6 +12,19 @@ from scipy import ndimage as ndi
 
 from . import config as C, grid
 
+import os as _os
+# Section 57 ablation tables: 84 reproduces the deployed v1.0 training tables (built 2026-10-07, before the Days 4-5
+# hours 90-132 were appended to every cycle on 2026-10-08). Unset (default) = all hours, as live since 2026-10-08.
+ELEV_MAX_FH = int(_os.environ.get("ERO_ELEV_MAX_FH", "0"))
+
+
+def psfc_mean(c, key):
+    """Time-mean surface pressure for the pseudo-elevation features (see ELEV_MAX_FH)."""
+    x = c[key]
+    if ELEV_MAX_FH:
+        x = x[np.asarray(c["fhrs"]) <= ELEV_MAX_FH]
+    return x.mean(0)
+
 IN = 25.4  # mm per inch
 
 
@@ -203,7 +216,7 @@ def day_features(c, day, valid_date, clim, ante=None):
 
     # --- antecedent / static ---
     F["soilw"] = c["mean_soilw"][ii[0]].astype(np.float32)
-    elev = 44330.8 * (1 - (c["mean_psfc"].mean(0) / 101325.0) ** 0.190263)
+    elev = 44330.8 * (1 - (psfc_mean(c, "mean_psfc") / 101325.0) ** 0.190263)
     F["elev"] = elev
     F["elev_std5"] = np.sqrt(np.maximum(ndi.uniform_filter(elev ** 2, 5) - ndi.uniform_filter(elev, 5) ** 2, 0))
     F["slope"] = np.hypot(np.gradient(elev, axis=1) / _DX, np.gradient(elev, axis=0) / _DY) * 1e3
