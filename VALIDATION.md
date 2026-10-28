@@ -1779,3 +1779,56 @@ base retrain (one convention for training and serving). Ablation handling: ero.f
 ERO_ELEV_MAX_FH=84) reproduces the training convention in every rebuilt table (C0chk must then match the deployed
 tables exactly); 2026 predictions of every config keep the live convention, exactly as C0's base_2026_v10, so each
 config differs from C0 only by its own change.
+
+## 58. Moisture-anomaly exemption from the doctrine gates (G-AR) — written 2026-10-28 (time in the commit), before building
+Motivation (2026-10-28 run, forecaster feedback): Day 5 central AZ v1.2 0.35 -> W map 0.26 -> G capped to 0.14 (GEFS
+CAPE 32-45 J/kg, peak 6-h < 1 in) while WPC issued a Slight (internal 25%) for a record-PW, strongly forced, orographic,
+primed-soil setup ("flooding appears likely even without significant convective enhancement"). The G gates exempt only
+WEST west of 117W (Pacific ARs); interior moisture plumes are not exempt. **Anomaly:** GEFS day-mean PW (ensemble mean
+over the lead day's window, as the ingredient input pwat_mean; Days 4-5 from the extension hours) standardized with
+models/pwat_clim_2024cal.npz (mean / std of the same GEFS ensemble-mean PW) for the VALID month. **Candidates:** (X2)
+cells with anomaly >= 2.0 exempt from G-conv (Days 1-3) and from the Days 4-5 G cap, in addition to the existing
+exemptions; (X15) the same with anomaly >= 1.5. Thresholds fixed here, not fitted. Base = the deployed first guess.
+**Rules:** Days 1-3 as section 42 (1)-(5) with current = deployed G-conv; Days 4-5 as section 44's standing standard
+(primary impact fair BSS Days 4-5 or office gap Days 4-5; G1-G3, G5). Each day range is decided separately (a candidate
+may pass on one and not the other). Selection: higher impact fair BSS; within 0.0005 the stricter X2 (fewer exempt
+cells). Reported: exempt cells by region / season and their impact / v2w hit rates vs the capped cells' rates,
+2026-10-28 Day 5 replay (outside the scored period - descriptive), counts of capped cells that the exemption releases.
+
+## 59. Urban 56b: land-normalized fraction and threshold interactions — written 2026-10-28 (time in the commit), before building
+Motivation: section 56 review notes (1) and (4); 2026-10-28 Day 3 Phoenix cell 0.49 -> 0.75 with u_frac x coef 0.77
+contributing +0.54 logit while AI peak 6-h / FFG was 0.17 (nuisance-ponding concern). Incumbent = deployed HFA + U2
+(stack_v20_hfa_u_2run.json). **Candidates** (same design, folds, seeds, labels, maps as section 56): (U2L) U2 with
+u_frac and u_frac_n3 divided by the cell's US land fraction (capped at 1; cells with land < 5% keep the raw value);
+(U3) U2 with the two interactions replaced by u_frac x max(r - 0.5, 0) for r = r_aifs_pk6 and r_ag_pk6 (urban weight
+only when the AI peak 6-h rain is at least half of FFG), main terms kept; (U3x) U3 without the main u_frac / u_frac_n3
+terms (urban acts only with rain). **Rules** as section 56 (1)-(7) against the incumbent (impact fair BSS better on each
+of Days 1-3 with P(worse) < 20% pooled; weighted CSI >= 1.00x; 40% POD >= 0.97x; Day 1 office gap not worse by > 0.02;
+WEST Jun-Sep POD >= 0.95x; cool-season WEST and PLAINS not worse; v2w pooled not lower). Selection: highest pooled
+impact BSS among passing; within 0.0005 the incumbent stays. Reported: SLGT+ cells in urban cells (u_frac >= 0.25) with
+r < 0.25 and their impact hit rate ("nuisance" cells), SE FL corridor, Phoenix / Las Vegas / Tucson cells. Method note:
+LOMO on the fit period + held-back Jul-Oct 2026, as section 56 (comparable to the incumbent's evidence).
+
+## 60. Cool-season West high end — written 2026-10-28 (time in the commit), before building
+Motivation: 2026-10-28 Day 3 central AZ: v1.0 0.26 -> v1.2 0.42 -> v2.0 0.75 -> first guess 0.69 (MDT, 8 cells)
+driven by AIFS 24-h totals (~27 mm) and ensemble agreement with AI peak 6-h ~12 mm vs FFG 43-64 mm and GEFS CAPE ~540;
+WPC Slight. The 36c West map's regime requires CAPE < 500 (Days 2-3), so these cells were barely touched. **Candidates**
+(base = deployed first guess; WEST, valid Oct-May, Days 1-3): (W1k) the 36c map with the Days 2-3 regime CAPE limit
+raised to 1000 J/kg (Day 1 regime unchanged), refit leave-one-month-out on v2w as 36c; (Wr) the 36c map with the Days
+2-3 regime defined by the rate conditions only (no CAPE limit), refit likewise; (Gm) doctrine-style MDT prerequisite:
+WEST Oct-May cells >= 0.40 capped to 0.39 unless the rate signal reaches the doctrine (Day 1 HRRR peak 1-h >= 12.7 mm;
+Days 2-3 max AIFS / AIGEFS peak 6-h >= 25.4 mm); Model B HIGH candidates exempt. **Rules:** as section 56 (1)-(7)
+against the deployed first guess, plus (8) WEST Oct-May reliability: the >= 40% bin's observed v2w frequency moves
+toward its forecast (reported with counts). Selection: highest pooled impact fair BSS among passing; within 0.0005 the
+simpler (Gm, then W1k, then Wr). Reported: WEST Oct-May MDT cell counts and hit rates, the 2026-10-28 Day 3 replay.
+
+## 61. Burn-scar input — written 2026-10-28 (time in the commit), before any burn data was downloaded
+Motivation: 2026-10-28 Day 3 WPC Slight over SW New Mexico terrain citing burn scars and wet soils; our first guess had
+nothing there (v2.0 0.08); the model has no burn-scar input. **Data (pending the user's OK for the download):** public
+interagency wildfire perimeters (NIFC WFIGS, plus MTBS for history), fires >= 1,000 acres. **Input:** per 0.5-degree
+cell and valid date, the fraction of the cell burned by fires contained within the previous 3 years (b_frac) and
+b_frac x r_aifs_pk6, b_frac x r_ag_pk6; static-in-time per fire, strictly past-dated (perimeter date < valid date).
+**Candidate (B1):** incumbent + those three columns (Stage B refit as section 56). **Gate before testing:** coverage
+report (fires per year 2021-2026 in the source, burned cells per region) - if 2025-26 perimeters are missing or the
+backtest period holds < 30 burned-cell event days, the test is reported as not testable rather than run. **Rules** as
+section 59. Reported: burned-cell event days, hit rates, NM / AZ / CA burn-scar cases in the period.
