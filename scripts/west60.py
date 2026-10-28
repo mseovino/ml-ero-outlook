@@ -60,7 +60,7 @@ def main():
             else:
                 m = ((d.r_ag_pk6 < 0.5) & (d.r_aifs_pk6 < 0.5)).to_numpy()
                 if cape_lim is not None:
-                    m &= (d.cape_max < cape_lim).to_numpy()
+                    m = m & (d.cape_max < cape_lim).to_numpy()  # to_numpy() can be read-only (copy-on-write)
             d = d[m]
             mo = (d.valid // 100).to_numpy()
             for mm in np.unique(mo):

@@ -82,9 +82,12 @@ def main():
     uL = ufl[df.iy.values, df.ix.values][:, None]
     uL3 = ndi_.maximum_filter(ufl, size=3)[df.iy.values, df.ix.values][:, None]
     ta, tg = np.maximum(ra - 0.5, 0), np.maximum(rg - 0.5, 0)
-    U2 = np.hstack([base, u, u3, u * ra, u * rg])
-    specs = {"U2L": np.hstack([base, uL, uL3, uL * ra, uL * rg]), "U3": np.hstack([base, u, u3, u * ta, u * tg]),
-             "U3x": np.hstack([base, u * ta, u * tg])}
+    # exactly as deployed: hfa.urban_columns casts the products to float32 (a float64 product differs by ~3e-8, which
+    # moves some capped-map outputs by up to 0.24 - see the step-map sensitivity note in VALIDATION.md section 59)
+    U2 = np.hstack([base, hfa.urban_columns(df.iy.values, df.ix.values, ra[:, 0], rg[:, 0])])
+    f32 = lambda a: a.astype(np.float32)
+    specs = {"U2L": np.hstack([base, uL, uL3, f32(uL * ra), f32(uL * rg)]), "U3": np.hstack([base, u, u3, f32(u * ta), f32(u * tg)]),
+             "U3x": np.hstack([base, f32(u * ta), f32(u * tg)])}
     for nm_, (la_, lo_) in {"Miami": (25.75, -80.25), "New York": (40.75, -74.0), "San Diego": (32.75, -117.15),
                             "San Francisco": (37.75, -122.4), "Phoenix": (33.45, -112.07)}.items():
         j_, i_ = np.unravel_index(np.argmin((grid.LAT2D - la_) ** 2 + (grid.LON2D - lo_) ** 2), uf.shape)
