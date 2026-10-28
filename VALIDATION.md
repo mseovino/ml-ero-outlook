@@ -1832,3 +1832,23 @@ b_frac x r_aifs_pk6, b_frac x r_ag_pk6; static-in-time per fire, strictly past-d
 report (fires per year 2021-2026 in the source, burned cells per region) - if 2025-26 perimeters are missing or the
 backtest period holds < 30 burned-cell event days, the test is reported as not testable rather than run. **Rules** as
 section 59. Reported: burned-cell event days, hit rates, NM / AZ / CA burn-scar cases in the period.
+**Section 57 outcome (2026-10-28, output/ablation57.txt): no configuration passes; C0 (deployed base) stays.** All
+inputs verified before scoring: C0chk rebuild identical to the deployed tables (with ELEV_MAX_FH=84); C1 tables differ
+from C0 only in pwat_anom (up to 1.5 sd); C2 labels add exactly the 225 Jan-Oct 2009 report-only days (existing days
+byte-identical), train +9,085 positive rows, valid / test unchanged, C2's v2 half byte-identical to the deployed file;
+the 2026 prediction path reproduces base_2026_v10 exactly (12 inits, 124,812 rows). Level 2 (recursive stack, Apr 1 -
+Oct 4 2026, 182 days; Ck - C0, P(worse)): pooled impact fair BSS C0 .0932 | C1 -.0015 (99%), C2 -.0002 (68%), C3 -.0005
+(84%), C4 -.0004 (77%); v2w C0 .1178 | -.0005 / +.0002 / -.0001 / +.0001; weighted event CSI C0 .4830 vs .4771 / .4798 /
+.4788 / .4723 (all fail rule 2); 40% POD .502 vs .475 / .494 / .481 / .465. West gate Level 2: 27 blocks, 73 West
+verified-SLGT days, 38 distinct West systems (conclusive); all pass (Ck - C0 +.0000 / +.0002 / +.0013 / +.0002).
+Level 1 (2025 base test) West impact veto: C1 -.0020 (exceedance 0.9%, pass), C2 -.0007 (pass), C3 -.0207 (98.9%,
+FAIL), C4 -.0229 (99.4%, FAIL); Level 1 pooled impact C3 -.0056 / C4 -.0063 (P(worse) 100%). Reading: (a) lat / lon
+carry real skill in the base, mostly in the West (C3's 2025 West impact BSS drops .021); the stack recovers most of it
+downstream but not the event scores; (b) the PWAT valid-month "fix" is slightly worse at both levels - keep the
+deployed convention (consistent between training and live, no leak); (c) the 2009 label fix is neutral (within noise
+everywhere, fails CSI) - not worth a base retrain on its own. The cal=window sensitivity and seed checks are only
+required for a pass and were not run. Ablation artifacts kept in data/processed/ablation/ (~21 GB, regenerable).
+**Section 61 deferred (2026-10-28, user: "burn scars are tough ... not too sure about our philosophy"):** nothing
+downloaded; the pre-registration stays on file. Reasons recorded: single scars are far below the 0.5-degree cell,
+few burned-cell rain events in the backtest, debris-flow reports would bias the truth toward scars, forecasters know
+the scars; open options: forecaster judgment (current), a display-only perimeter overlay, or the section 61 test.
