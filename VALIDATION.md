@@ -1861,3 +1861,35 @@ impact .0307 -> .0305 (P(worse) 100%), v2w .0362 -> .0361; primary passes via of
 low-CAPE, low-rate cells verify at MRGL level on impact truth (~5%), so the 0.14 cap is closer to their observed rate
 than releasing them to >= 15%; the 2026-10-28 Day 5 AZ case is not representative of the backtest. The promised
 2026-10-28 Day 5 replay was not produced by the script - to be added with the scoring of that event.
+**Section 59 outcome (2026-10-28, output/urban59.txt, output/urban59_cities.txt): no candidate passes; incumbent U2
+stays.** Reproduction: U2 refit vs hfa_u_oof max |diff| 0.00e+00 (after building U2 with the deployed
+hfa.urban_columns - float32 products; see the step-map note below). Pooled impact fair BSS .0881 -> U2L .0883 (19%),
+U3 .0888 (P(worse) 0%), U3x .0868 (100%). U2L fails rule (1) (Day 2 .0837 -> .0834); U3 passes (1)-(5) and (7) but
+fails (6): PLAINS cool .1079 -> .1073 (P(worse) 84%) and WEST cool .1783 -> .1781 (56%); U3x fails (1), (2), (6), (7).
+Nuisance urban SLGT+ cells with r < 0.25: current 7,829 (impact hit .308), U2L 7,528 (.314), U3 7,990 (.304), U3x 6,061
+(.344) - U3, the best scorer, does not reduce them. SE FL corridor: current 44/76 caught, 86 non-impact SLGT+ days;
+U3x 36/76 and 71. City cells (Days 1-3, eval set): Phoenix SLGT+ 124 (impact hit .31), MDT+ 23; U3x 88 (.38), MDT+ 13 -
+removing the main urban term is cleaner at Phoenix but costs skill elsewhere. Las Vegas and Tucson nearly unchanged.
+Reading: the 2026-10-28 Phoenix concern is real at the cell (U3x raises the hit rate) but no variant improves the whole
+system; U3's gain (+.0007) sits just above the selection margin and comes with a cool-season PLAINS loss. Not deployed.
+**Section 60 outcome (2026-10-28, output/west60.txt, output/west60_extra.txt): no candidate passes.** Reproduction:
+rebuilt 36c (CAPE < 500) vs the deployed chain max |diff| 0.00e+00 and full-data refit = the deployed map parameters
+exactly (Days 1-3). Gm (cap WEST Oct-May >= 40% to .39 without the rate signal; 1,490 rows): pooled impact .0881 ->
+.0864 (P(worse) 99%), WEST cool .1783 -> .1422 (100%), 40% POD .505 -> .484, rule (8) moves the wrong way (obs .535 ->
+.520); fails (1)-(3), (6)-(8). W1k / Wr: pooled impact .0881 unchanged, v2w .1139 -> .1138 (P(worse) 100%) - fail (1),
+(7). WEST Oct-May >= 40% (Days 1-3): current 2,859 cell-days, v2w hit .535 (forecast .590), impact hit .372; the
+cool-season West MDT is near-calibrated in the backtest. 2026-10-28 replay (live inputs; replayed current matches the
+live first guess except the 2 + 5 cells the Model B gate and small-area rule changed): Day 3 AZ, 9 cells >= 40% in v2.0,
+CAPE 351-617, AI peak 6-h 9-12 mm, all in the rate regime; current max .75 with 8 MDT cells, W1k / Wr .74 with 8 (the
+36c map is steep, b ~1.23, so it lowers low probabilities and barely touches .75), Gm .39 with 0. Reading: only a
+doctrine cap removes that MDT, and in the backtest the same cap removes MDTs that verify 52% (v2w) / 34% (impact) - a
+large skill loss. The 2026-10-28 Day 3 MDT is to be scored when UFVS is final (valid Oct 30; ~Nov 4).
+**Step-map sensitivity (2026-10-28, scripts/step_sens.py):** perturbing the last two stack columns by 3e-8 (the
+float32 vs float64 product difference) and refitting the leave-one-month-out stack + capped isotonic map moves
+out-of-sample Days 1-3 predictions: |diff| > .001 on 16-21% of rows, > .01 on 0.9-2.0%, > .05 on 0.03-0.06% (max .23 /
+.14 / .26), 8-11 k category flips per day out of ~1.35-1.39 M rows. The large moves sit at p .05-.85, where the
+isotonic step function's breakpoints shift when the logistic stack moves a hair. Consequences: (a) every candidate
+must be built bit-identical to the deployed design (now checked by an exact reproduction line in each test);
+(b) differences in the 3rd decimal of BSS between candidates are partly this noise - the paired bootstrap and the
+0.0005 / 0.001 margins absorb it, but a smoother map (e.g. an interpolated isotonic map) would reduce the jitter in
+live grids when the stack is refit; logged as a possible future test, not pre-registered.

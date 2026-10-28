@@ -151,6 +151,19 @@ def base(cfg):
     print(f"base files -> {d}", flush=True)
 
 
+def _abl_sets(cfg):
+    d, p = ROOT / cfg, paths(cfg)
+    return dict(v2=(str(d / "ero_v2_forward_2024cal.txt"), str(d / "features_v2_forward_2024cal.json"), str(p["v2_clim"])),
+                v3=(str(d / "ero_v3_forward.txt"), str(d / "features_v3.json"), str(p["v3_clim"])))
+
+
+def _abl_init(cfg, plan):
+    """Worker initializer (Windows spawns fresh processes: the parent's SETS entry does not reach them)."""
+    from scripts import predict_base_2026 as P
+    P.SETS["abl"] = _abl_sets(cfg)
+    P._init_worker(plan)
+
+
 def _base2026(cfg):
     import datetime as dt
     from concurrent.futures import ProcessPoolExecutor
@@ -159,14 +172,12 @@ def _base2026(cfg):
     from scripts import predict_base_2026 as P
     from ero import gefs, gefs3
     d, p = ROOT / cfg, paths(cfg)
-    P.SETS["abl"] = dict(v2=(str(d / "ero_v2_forward_2024cal.txt"), str(d / "features_v2_forward_2024cal.json"), str(p["v2_clim"])),
-                         v3=(str(d / "ero_v3_forward.txt"), str(d / "features_v3.json"), str(p["v3_clim"])))
     plan = {1: "abl", 2: "abl", 3: "abl"}
     dep = pd.read_parquet(C.PROCESSED / "base_2026_v10.parquet")
     inits = sorted(dep.init.unique())
     inits = [dt.datetime(i // 10000, i // 100 % 100, i % 100) for i in inits]
     out = []
-    with ProcessPoolExecutor(4, initializer=P._init_worker, initargs=(plan,)) as ex:
+    with ProcessPoolExecutor(4, initializer=_abl_init, initargs=(cfg, plan)) as ex:
         for k, r in enumerate(ex.map(P.one, inits), 1):
             if r is not None:
                 out.append(r)
