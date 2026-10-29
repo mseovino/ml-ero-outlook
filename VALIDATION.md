@@ -1905,3 +1905,50 @@ are nearly absent from the backtest (Days 4-5: 7 valid days >= 3 sd in the West)
 little about them either way; no rule can be validated on that sample. Recent Days 3-5 vs WPC (scripts/vs_wpc_recent.py,
 08Z issuances 10/11-10/27): similar SLGT+ totals at Day 5 (227 vs 251 cells) but only 12% of WPC's Day 5 SLGT+ cells
 (25% at Day 4) are SLGT+ in ours - placement disagreement, cold in the West (W map and G), warm in the SE.
+
+## 62. Consolidation: one learned recalibration layer in place of the hand-built post-processing rules — written 2026-10-28 (time in the commit), before building
+Motivation (user, 2026-10-28: "we're gonna have too many rules ... how do we differentiate these cases?"): the
+post-processing is a hand-built decision tree - Days 1-3: R-east map, 36c WEST Oct-May map, G-conv cap; Days 4-5: W
+map, G cap. Each rule corrects the average of a regime defined by a few variables and cannot use what the model knows
+(2026-10-28 Day 5 SW: v1.2 .35 -> W .26 -> G .14 under a 3-6 sd PW anomaly). Aim: equal skill with fewer rules, and
+a layer that can separate regimes by the variables that matter. **Candidates (per day, out of sample by leave-one-
+calendar-month-out over the whole cache, fit on v2w truth, applied to rows with base >= .05; rows < .05 unchanged;
+two-sided - may raise as well as lower):**
+(K-lin) logistic regression (L2, C = 1, standardized inputs): logit(base); 10 region x season (Oct-May / Jun-Sep)
+indicators and their products with logit(base); log1p(CAPE) and CAPE < 50 flag; AI / AIGEFS peak 6-h ratios to FFG
+(clipped 0-3), log1p(max AI peak 6-h, mm) and < 25.4 mm flag (Days 1-3; Days 4-5: max(AIGEFS, GEFS peak 6-h, in) and
+< 1.0 in flag); Day 1 adds p_hrrr, HRRR peak 1-h / 3-h ratios and log1p(HRRR peak 1-h, mm) with < 12.7 mm flag;
+west-of-117W flag; GEFS PW anomaly (section 58 definition, clipped -3..6) and its product with logit(base); missing
+inputs imputed 0 after standardizing, with a missing flag per input group.
+(K-gbm) LightGBM binary on the same raw inputs (NaN native; region as category), monotone increasing in logit(base),
+num_leaves 15, min_data_in_leaf 2000, learning_rate .05, 300 rounds, lambda_l2 10, deterministic, no bagging. Seed
+robustness: 3 extra fits with bagging_fraction .8 (seeds 1-3) must each pass rules (1) and (7) / the Days 4-5 primary,
+or K-gbm fails.
+Base: Days 1-3 the deployed HFA + U2 v2.0 out-of-sample predictions (hfa_u_oof), Days 4-5 v1.2. Current = the
+deployed chain (R-east + 36c + G-conv; W + G), as sections 58-60, reproduced exactly first (else void).
+**Rules - Days 1-3 (non-inferiority, because the goal is fewer rules at equal skill; fixed here):** (1) pooled impact
+fair BSS >= current - .0005 and each of Days 1-3 >= current - .001; (2) weighted event CSI (v2w) >= 0.99x; (3) 40% POD
+>= 0.97x; (4) Day 1 office gap not worse by > .02; (5) WEST Jun-Sep 15% event POD >= 0.95x; (6) cool-season WEST and
+PLAINS impact fair BSS each not worse by > .005; (7) v2w pooled fair BSS >= current - .0005; (8) WEST Oct-May >= 40% bin
+|forecast - observed v2w| not larger than current's by > .02 (if the bin has < 300 cell-days, reported only).
+**Rules - Days 4-5:** the section 44 standing standard as implemented in section 58 (primary: impact fair BSS >= current
+or office gap better; G1 15% POD >= 0.97x; G2 weighted CSI >= 0.97x and official fair BSS not worse by > .005; G3
+impact not worse by > .001 with P(worse) >= 80%; G5 WEST Jun-Sep 15% POD >= 0.95x). Each day range decided separately.
+**Selection:** if both pass, higher pooled impact fair BSS; within .0005 K-lin (simpler, smooth). A pass means the
+candidate replaces those rules (Days 1-3: R-east, 36c, G-conv; Days 4-5: W, G); the Model B HIGH gate and the
+small-area rule stay. Deployment only after double checks and the user's OK. **Reported (not rules):** cells raised /
+lowered by >= 1 category vs current; WEST cells with PW anomaly >= 3 sd (current vs candidate, hit rates); Model B HIGH
+candidates (Day 1) a candidate lowers below .40; K-lin coefficients; 2026-10-28 Day 3 AZ and Day 5 SW replays
+(all-months fit applied to the live inputs; descriptive, outside the scored period). Known limit, stated in advance:
+record-moisture cases are rare in the cache (section 58 addendum), so any learned layer will still shrink them; the
+test can show whether the layer keeps the model's ranking, not whether it gets the rarest events right.
+
+## 63. Held-down-signal flag (display only) — written 2026-10-28 (time in the commit), before building
+Motivation: show forecasters when the model had a strong signal that post-processing removed, instead of adding an
+exemption the backtest cannot validate. **Flag:** land cells where the base (Days 1-3 v2.0, Days 4-5 v1.2) >= .25 and
+the final first guess < .15; the note names the step that removed it (map, gate, consolidation layer) and the GEFS PW
+anomaly. Computed against whatever post-processing is live (the section 62 layer if adopted). No probability changes;
+drawn as an outline on the first guess maps plus a line in meta. **Condition for showing it (fixed here):** in the
+backtest, flagged cells' impact hit rate must be >= that of unflagged cells with final .05-.15 (otherwise the flag
+would mislead); reported: flag cell-days and map-days per month by day and region, flagged-cell impact / v2w hit rates
+vs unflagged .05-.15 and vs final SLGT cells. Display change needs the user's OK.
