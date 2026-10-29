@@ -1952,3 +1952,26 @@ drawn as an outline on the first guess maps plus a line in meta. **Condition for
 backtest, flagged cells' impact hit rate must be >= that of unflagged cells with final .05-.15 (otherwise the flag
 would mislead); reported: flag cell-days and map-days per month by day and region, flagged-cell impact / v2w hit rates
 vs unflagged .05-.15 and vs final SLGT cells. Display change needs the user's OK.
+**Section 62 outcome (2026-10-28, output/consol62.txt, double checks output/dc62.txt): Days 1-3 no pass (current rules
+stay); Days 4-5 K-lin formally passes but is NOT recommended for deployment - the double checks show it is worse in
+the cool season.** Reproductions exact (Days 1-3 and Days 4-5 current chains = sections 60 / 58, diff 0). Days 1-3:
+pooled impact .0881 -> K-lin .0872 / K-gbm .0847 (rule (1) fails both; K-gbm also fails (6) and the seed check);
+K-lin improves v2w (.1139 -> .1149), CSI (.3339 -> .3393), 40% POD (.505 -> .525) and WEST Jun-Sep POD (.682 -> .789)
+but loses impact skill, mostly in the cool season (NE cool .0951 -> .0653, SE cool .0544 -> .0473). Days 4-5: impact
+.0307 -> K-lin .0329 (P(worse) 1%) / K-gbm .0317; v2w .0362 -> .0399; official .0413 -> .0445; CSI .1768 -> .2017;
+15% POD .464 -> .516; all section 44 gates pass; selection K-lin. Double checks: determinism exact; forward split (fit
+< 2026-04, test Apr-Oct 2026, W map refit forward too) impact .0324 -> .0349 (P(worse) 9%) BUT cool months (Apr-May,
+Oct) .0213 -> .0184 (P(worse) 99%); LOMO by season: warm .0310 -> .0328 (3%), cool .0423 -> .0390 (P(worse) 100%),
+worse in every cool-season region (WEST .1031 -> .0974, SE .0263 -> .0192, MDWST .0062 -> -.0043). The pooled gain is
+the warm season plus seasonal level shifts. Maps: SLGT+ on 86% of Day 4-5 maps for both (WPC 29%), K-lin +17% SLGT+
+cells and +10% objects (median 4 cells; WPC 58); office gap .238 -> .246. Recent live runs (10/17-10/28): K-lin draws
+fewer SLGT+ cells than current and overlaps WPC slightly less (17% vs 20% of WPC 08Z SLGT+ cells). 2026-10-28 Day 5 SW
+replay: K-lin max .20 (7 SLGT cells), K-gbm .31 (13) vs live .14. Reading: one learned layer on these inputs does not
+beat the hand-built cool-season rules; the rules carry real cool-season skill. A warm-season-only replacement could
+be pre-registered later (new test; not run here).
+**Section 63 outcome (same run): the flag is NOT shown with the current rules (condition fails).** Days 1-3 current:
+1,751 flagged cell-days (WEST 1,062) on 106 days; impact hit .051 vs unflagged .05-.15 cells .058 (vs SLGT+ .183); on
+v2w the flagged cells verify .256 (SLGT-like) vs .091. Days 4-5 current: 357 cell-days, impact .045 vs .060 (v2w .104
+vs .092). Reading: where the current rules remove a >= 25% base signal, heavy rain often still occurs (v2w) but impacts
+are rarer than in ordinary MRGL cells - on impact truth the rules are right on average. (With K-lin the flag condition
+would pass - .141 / .132 - but K-lin is not deployed.)
