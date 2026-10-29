@@ -1893,3 +1893,15 @@ must be built bit-identical to the deployed design (now checked by an exact repr
 (b) differences in the 3rd decimal of BSS between candidates are partly this noise - the paired bootstrap and the
 0.0005 / 0.001 margins absorb it, but a smoother map (e.g. an interpolated isotonic map) would reduce the jitter in
 live grids when the stack is refit; logged as a possible future test, not pre-registered.
+**Section 58 addendum (2026-10-28 evening): the promised 2026-10-28 Day 5 replay and an exploratory anomaly binning.**
+Replay (scripts/gar58_replay.py, output/gar58_replay1028.txt; replayed current = live first guess exactly): Day 5 SW
+(AZ / UT / NM box) v1.2 max .35 -> W .26 -> G caps all 27 cells >= 15% to .14 (GEFS PW anomaly 3.0-5.0 sd, max 6.3;
+CAPE 12-46; peak 6-h .30-.76 in). X2 and X15 exempt all 27: SW max .26, 27 cells >= 15%, 2 >= 25%. WPC's 20Z Day 5
+(issued after our run) has a large Slight (internal 25%) there and mentions possible Moderate upgrades. Day 4 has no
+SW cells >= 15% after W. EXPLORATORY (post hoc, scripts/gar58_bins.py, output/gar58_bins.txt): G-capped cells by
+anomaly - Days 4-5 WEST: < 2 sd 79 rows / 14 days, impact hit .051; 2-3 sd 120 / 11, .092; 3-4 sd 49 / 5, .102;
+>= 4 sd 17 / 2, .059. Days 1-3 WEST >= 4 sd: 132 rows / 11 days, .030. Reading: record-moisture cases like 2026-10-28
+are nearly absent from the backtest (Days 4-5: 7 valid days >= 3 sd in the West), so the section 58 verdict says
+little about them either way; no rule can be validated on that sample. Recent Days 3-5 vs WPC (scripts/vs_wpc_recent.py,
+08Z issuances 10/11-10/27): similar SLGT+ totals at Day 5 (227 vs 251 cells) but only 12% of WPC's Day 5 SLGT+ cells
+(25% at Day 4) are SLGT+ in ours - placement disagreement, cold in the West (W map and G), warm in the SE.
