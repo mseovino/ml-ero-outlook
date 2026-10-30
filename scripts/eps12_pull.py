@@ -12,6 +12,26 @@ import traceback
 from ero import aiens as A
 
 LAG = 12
+# 0.4-degree beta files (runs before 2024-02): ECMWF's AWS bucket throttles to ~8 min per run, so read the same files
+# from the Microsoft Planetary Computer mirror (public; anonymous SAS token from its token service, no account)
+PC_BASE = "https://ai4edataeuwest.blob.core.windows.net/ecmwf"
+PC_TOKEN_URL = "https://planetarycomputer.microsoft.com/api/sas/v1/token/ai4edataeuwest/ecmwf"
+_tok = {"t": None, "exp": 0.0}
+_orig_get = A._get
+
+
+def _pc_get(url, *a, **k):
+    if url.startswith(PC_BASE):
+        if time.time() > _tok["exp"]:
+            import requests
+            _tok["t"] = requests.get(PC_TOKEN_URL, timeout=60).json()["token"]
+            _tok["exp"] = time.time() + 30 * 60
+        url = f"{url}?{_tok['t']}"
+    return _orig_get(url, *a, **k)
+
+
+A._get = _pc_get
+A.ECMWF_AWS = PC_BASE
 
 
 def out_path(init):
@@ -23,7 +43,7 @@ def pull(init):
     if p.exists():
         return "have"
     run = init - dt.timedelta(hours=LAG)
-    A.MIN_INTERVAL = 0.3 if run < dt.datetime(2024, 2, 1) else 0.1  # AWS (0.4-deg beta) throttles; the Google mirror less so
+    A.MIN_INTERVAL = 0.1
     orig = A.path
     A.path = lambda model, i: p  # download_ep writes to path(model, init); point it at the lagged file name
     try:

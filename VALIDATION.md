@@ -2060,3 +2060,22 @@ now >= 15%: 4,390 at mean 0.29 with impact hit 0.122. Days 4-5 impact 0.0307 -> 
 cool-season West regime, but the live stacks (HRRR / AI-ensemble QPF) already raise these days, so removing the map
 over-shoots; the right correction lies between "map on" and "map off" and needs the live stack's own history. The PW
 anomaly belongs as an input wherever the West correction is next learned (and in section 65's long-history EPS model).
+**Section 65 outcome (2026-10-30, output/eps65.txt): E and E-cal both FAIL (G6: worse in the cool season) - nothing
+changes.** Data: 12Z-lagged EPS for 1,353 00Z inits 2023-01-18 .. 2026-10-29 (gaps: Feb 2024 - not on any mirror, as
+for our 00Z files; 2025-10-02 - source file incomplete); 2023 0.4-deg files read from the Microsoft Planetary Computer
+mirror (ECMWF's AWS bucket throttled to ~8 min per run); grid / lead alignment checked against GEFS 24-h QPF (corr
+0.78-0.88 at the matching day). Reproduction exact (v1.2 refit max |diff| 0); EPS missing on 1 sample init. Days 4-5,
+16-month set: impact 0.0307 -> E 0.0309 (P(worse) 26%) / E-cal 0.0309 (32%); v2w 0.0362 -> 0.0369 / 0.0376; official
+0.0413 -> 0.0416 / 0.0421; weighted CSI 0.1768 -> 0.1841 / 0.1812; 15% POD 0.464 -> 0.464 / 0.484; office gap 0.238 ->
+0.217 / 0.188 (CWA LSR MDT rate 40% -> 38% / 34%, WPC 25%); WEST Jun-Sep POD 0.349 -> 0.363 / 0.374. BUT impact by
+season: warm 0.0310 -> 0.0314 / 0.0313 (P(worse) 20% / 19%), cool 0.0423 -> 0.0411 (98%) / 0.0399 (100%) -> G6 fails;
+held-back Jul-Oct 2026 0.0345 -> 0.0348 / 0.0345. Cool-season regions: WEST 0.1031 -> 0.1018 / 0.0958, PLAINS 0.0608 ->
+0.0588 / 0.0592, SE 0.0263 -> 0.0251 / 0.0264; warm gains in PLAINS (0.0480 -> 0.0490 / 0.0494) and WEST (0.0259 ->
+0.0287 / 0.0263). Long-history descriptive (2023-01 .. 2025-06, leave-one-quarter-out, each recalibrated): the linear
+p_eps (EPS >= 20/25/50/100 mm + indicators + PW anomaly) is far weaker than the GEFS-only LightGBM OOF (official BSS
+0.046 vs 0.088; FFW 0.037 vs 0.066; WEST cool FFW 0.0001 vs 0.014) - a design limit (high thresholds are ~0 in most
+cool-season West cells; linear model vs a 90-input tree model), not evidence that EPS is a worse ensemble. Reading: as
+with section 62's K-lin, changes to the Days 4-5 stack help the warm season and event / office-scale measures but cost
+impact skill in the one cool season we can evaluate. Possible next tests (new pre-registrations, not run): EPS with the
+low thresholds (1/5/10 mm) and a tree model for the long-history part; a warm-season-only switch (Jun-Sep) judged
+prospectively, as the section 55b switch.
