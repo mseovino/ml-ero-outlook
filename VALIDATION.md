@@ -2040,3 +2040,23 @@ the nightly 12Z EPS pull added to the 07:05Z run.
 **Reported (descriptive):** p_eps vs the GEFS-only Days 4-5 OOF (section 64) over 2023-01 .. 2025-06, leave-one-
 quarter-out for p_eps, fair BSS on official and FFW truth, all and WEST cool season; region x season table; the
 2026-10-28 Day 5 SW replay (outside the sample).
+**Section 64 outcome (2026-10-30, output/longhist64.txt; follow-ups output/wx64_d13.txt, output/wx64_d45.txt): the
+long-history signal is real (R-W passes both day ranges; R-G does not), but the pre-registered follow-up W-X2 fails on
+the 16-month live set for both day ranges - nothing changes.** Data checks: OOF row-aligned with the datasets (both day
+ranges); Days 1-3 result identical on rerun. Days 1-3 R-W (39,279 cell-days, 538 days, four cool seasons 2021-22 ..
+2024-25): FFW O/E by PW anomaly < 1 / 1-2 / 2-3 / >= 3 sd = 0.47 / 0.89 / 1.57 / 1.92; high (>= 2 sd) 1.70 (bootstrap
+5th pct 1.27), per season 1.37 / 1.80 / 1.91 / 1.32 (4/4), official O/E high 1.04, without the 2023-03-10 week 1.63 ->
+PASS. Days 4-5 R-W (25,002 cell-days): 0.51 / 0.78 / 1.71 / 2.21; high 1.85 (5th pct 1.32), seasons 2.18 / 2.08 / 2.13 /
+0.85 (3/4), official 1.18, without 2023-03-10 week 1.67 -> PASS. R-G (cap analogue) no pass both: Days 1-3 high O/E 4.60
+but 186 cells / 16 FFW hits / 33 days (5th pct 0.96); Days 4-5 53 cells / 6 hits (one qualifying season); low-anomaly
+capped cells verify far below the anomaly-blind expectation (Days 1-3 O/E 0.31, Days 4-5 0.24), confirming G's premise
+on ordinary days. Descriptive: within R-W, O/E falls with 72-h antecedent rain (the base already uses antecedent rain)
+and is flat with IVT; WPC SLGT+ in WEST cool season verify FFW 0.120 (Days 1-3) / 0.229 (Days 4-5) at PW >= 2 sd vs
+0.071 / 0.087 below - forecasters already separate these days. Follow-up W-X2 (maps not applied at PW >= 2 sd), 16-month
+set: Days 1-3 impact 0.0881 -> 0.0875 (P(worse) 100%, worse every day), v2w 0.1139 -> 0.1131, official 0.1202 -> 0.1210,
+CSI 0.3339 -> 0.3316, WEST cool impact 0.1783 -> 0.1766 (P(worse) 80%); rules (1), (2), (6), (7) fail; released rows
+now >= 15%: 4,390 at mean 0.29 with impact hit 0.122. Days 4-5 impact 0.0307 -> 0.0304 (P(worse) 90%), office gap
+0.238 -> 0.241 -> primary fails (G1-G5 pass). Reading: the GEFS-only base under-uses moisture anomaly in the
+cool-season West regime, but the live stacks (HRRR / AI-ensemble QPF) already raise these days, so removing the map
+over-shoots; the right correction lies between "map on" and "map off" and needs the live stack's own history. The PW
+anomaly belongs as an input wherever the West correction is next learned (and in section 65's long-history EPS model).
