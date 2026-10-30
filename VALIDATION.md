@@ -2010,3 +2010,33 @@ passes -> the anomaly-blind corrections stand. Nothing live changes in this sect
 tables on bins of ivt_max and of 72-h antecedent rain (ante_q72_mean) within the regimes; WPC SLGT+ (wpc_cat >= 2)
 FFW hit rate in WEST cool-season high-anomaly vs other cells (comparison only; never a model input); the list of
 high-anomaly regime days; Oct-Dec 2025 (inside the rule fit window) reported separately.
+
+## 65. ECMWF ENS (EPS) at Days 4-5 — written 2026-10-29 (time in the commit), before any EPS result
+Motivation: user request (2026-10-29): add EPS at Days 4-5; section 64 shows the GEFS-only base under-uses moisture
+anomaly in the cool-season West. Timing: the 00Z EPS posts ~08:01Z, too late for the 0830Z deadline, so the night run
+uses the previous day's 12Z EPS (posts by ~20Z), steps 24-48 .. 120-144 (= the same 12Z-12Z days). **Data:**
+scripts/eps12_pull.py -> data/ai/ifsens_ep12_<init>.npz (24-h exceedance probabilities >= 1/5/10/20/25/50/100 mm, 51
+members, 0.4-deg beta before 2024-02, 0.25-deg after), 00Z inits 2023-01-18 onward (download approved by the user).
+**EPS block (per row, Days 4-5):** logit of the EPS probabilities >= 20, 25, 50, 100 mm and their 5x5-cell maxima
+(stack.logit), plus eps_missing (missing -> 0, as the v1.2 AI inputs).
+**Candidates (Days 4-5 only):**
+(E) the v1.2 design + add-on A (section 45's X12) + the EPS block, logistic lr_fit(1.0) + isotonic, fitted exactly as
+the cached v1.2 (official masked labels, leave-one-month-out on the fit period <= 2026-06-30, fit-period model on the
+held-back Jul-Oct 2026); the v1.2 refit with the same code must reproduce the cached v1.2 (max |diff| < 1e-6) or stop.
+(E-cal) the same, with the EPS block replaced by logit(p_eps) and its 5x5 maximum, where p_eps is a long-history
+EPS model fitted ONCE on Days 4-5 rows of 00Z inits 2023-01-18 .. 2025-07-01 (before the v1.2 sample starts; official
+UFVS labels from dataset_d15m): logistic regression (standardized, C = 1) on the EPS block + lead day + region x season
+(cool Oct-May / warm) indicators + GEFS PW anomaly (section 58 definition, gar58.pw_anomaly) and PW anomaly x
+cool-season-WEST and PW anomaly x cool season; frozen and applied to the v1.2 sample (fully out of sample there).
+Each candidate then gets the deployed Days 4-5 fixes (W map refitted LOMO on its own predictions, then G), as section 45.
+**Rules:** the Days 4-5 standing standard as section 45 (primary impact fair BSS or office-scale gap; G1 15% POD >=
+0.97x; G2 weighted CSI (v2w) >= 0.97x and official fair BSS not worse by > 0.005; G3 impact not worse by > 0.001 with
+P(worse) >= 80%; G5 WEST Jun-Sep 15% POD >= 0.95x), plus, from the section 62 lesson, (G6) impact fair BSS Days 4-5 in
+the cool season (Oct-May valid) and in the warm season each not worse by > 0.001 with P(worse) >= 80%, and (G7) the
+held-back Jul-Oct 2026 impact fair BSS not worse by > 0.001 with P(worse) >= 80%. Selection: highest impact fair BSS
+among passing; within 0.0005 -> E (one model, no frozen side model). A pass gets the section 54-style double checks
+(seeds, region x season, reliability, recent live runs vs WPC) and the user's OK before deployment; live use would need
+the nightly 12Z EPS pull added to the 07:05Z run.
+**Reported (descriptive):** p_eps vs the GEFS-only Days 4-5 OOF (section 64) over 2023-01 .. 2025-06, leave-one-
+quarter-out for p_eps, fair BSS on official and FFW truth, all and WEST cool season; region x season table; the
+2026-10-28 Day 5 SW replay (outside the sample).
