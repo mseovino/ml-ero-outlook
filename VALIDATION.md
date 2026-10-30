@@ -2243,3 +2243,17 @@ maps' label). **Reported:** fitted (a, b) per day; regime cells' final probabili
 bin (current 0.14 vs candidate); within-regime AUC of the model probability for impact (16-month) and FFW (2021-25
 long history, descriptive); replays with full-sample maps: 2026-10-30 Day 3 (Arizona / New Mexico boxes), 2026-10-29
 Day 4 and 2026-10-28 Day 5 Southwest.
+**Section 69 outcome (2026-10-30, output/cap69.txt): S-imp formally passes both day ranges but is practically the same
+as the cap - NOT recommended; S-v2w fails (Days 1-3 cool / WEST cool impact; Days 4-5 primary).** Within the capped
+regime the model probability ranks heavy rain but hardly impacts: 16-month AUC for impact 0.55 (Days 1-3) / 0.55 (Days
+4-5), for v2w 0.65 / 0.55; long history 2021-25 FFW AUC 0.62 / 0.66 overall but 0.52 / 0.51 in the WEST cool season (30
+/ 19 hits). S-v2w (maps keep most regime cells >= 0.15; v2w-fitted): Days 1-3 impact 0.0881 -> 0.0873 (P(worse) 100%),
+cool 0.0951, WEST cool 0.1760 (98%); v2w 0.1139 -> 0.1147 (4%), official 0.1202 -> 0.1213 (0%); Days 4-5 impact 0.0327
+-> 0.0326. S-imp (impact-fitted maps, a ~ -2.1, b ~ 0.5 on Days 1-3) puts 2,849 of 3,394 regime rows in 0.05-0.15 and
+482 below 0.05 - i.e. about where the cap puts them: Days 1-3 impact 0.0881 -> 0.0881 (P(worse) 100%, inside the 0.001
+tolerance), v2w / official unchanged; Days 4-5 impact 0.0327 -> 0.0327 (37%); all rules pass by tie. Mapped-bin impact
+hit rates do not rise with the mapped level (Days 1-3 S-imp: < 0.05 bin 0.062, 0.05-0.15 0.037, >= 0.15 0.016). Replay
+2026-10-30 Day 3 (rebuilt chain within 0.06 of the archived laptop run): Arizona >= 15% current 18 / S-v2w 71 / S-imp
+26 (>= 40% 13 / 22 / 13); New Mexico 0 / 1 / 0. Reading: on impact truth the flat cap's level is right - the model's
+ranking inside the regime is a heavy-rain ranking, not a flooding ranking; on the ERO's literal definition (v2w,
+official) keeping the ranking helps. Which truth governs this regime is the user's call; nothing changes.
