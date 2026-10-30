@@ -2227,3 +2227,19 @@ cells, but the model's own probability already carries that (O/E ~ 1); the ingre
 it, and the excess flooding comes from a handful of seasons (several El Nino winters) rather than from the setup itself.
 What the flat 0.14 cap does erase is the model's own ranking inside the regime - a possible next test is a regime map
 (scale, not flatten) fitted on the long history; not pre-registered.
+
+## 69. Scale, not flatten: a regime map in place of the flat 0.14 cap — written 2026-10-30 (time in the commit), before building
+Motivation: section 68 - inside the cap regime the model's own probability already ranks the forced-transport cells
+(their FFW rate is 2-3x the rest at O/E ~ 1), but the cap sets every regime cell to 0.14 and erases that ranking.
+Live case (2026-10-30 run, Day 3 valid 11/01, Arizona box 114 cells): before the maps and cap the model had 106 cells
+>= 15% and 43 >= 40% (close to WPC's 0552Z Day 3 25% / MDT); after them 18 >= 15% (13 >= 40%) and 65 cells capped to
+0.14. **Candidates (all else as deployed):** the cells the caps now flatten (Days 1-3: G-conv cells incl. its existing
+exemptions; Days 4-5: the G cells on the deployed E2 chain) get q = min(p, sigmoid(a + b logit p)) instead of 0.14,
+with (a, b) per lead day from scripts/lowrate_cal.fit_map (the shrunk Platt map of the deployed maps) fitted
+leave-one-month-out on that day's regime rows: (S-v2w) labels v2w (as the deployed maps); (S-imp) labels = impact
+truth. **Rules:** exactly section 67 (Days 1-3 section 42 (1)-(5) + (6) cool season + (7) WEST cool season; Days 4-5
+standing standard + G6 / G7). Selection: highest impact fair BSS among passing; within 0.0005 -> S-v2w (the deployed
+maps' label). **Reported:** fitted (a, b) per day; regime cells' final probabilities and impact / v2w hit rates by
+bin (current 0.14 vs candidate); within-regime AUC of the model probability for impact (16-month) and FFW (2021-25
+long history, descriptive); replays with full-sample maps: 2026-10-30 Day 3 (Arizona / New Mexico boxes), 2026-10-29
+Day 4 and 2026-10-28 Day 5 Southwest.
