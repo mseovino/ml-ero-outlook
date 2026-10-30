@@ -125,7 +125,8 @@ def precap_for(s, day, z):
         return z["precap"].astype(float), z["capped"].astype(bool), "run"
     d = PRECAP / s
     f = d / f"day{day}_modelb20.npz"
-    if not f.exists() and not (d / "FAILED").exists() and not os.environ.get("GITHUB_ACTIONS"):  # laptop backfill only
+    recent = (dt.datetime.now(dt.timezone.utc).date() - dt.datetime.strptime(s, "%Y%m%d").date()).days <= 2
+    if not f.exists() and not (d / "FAILED").exists() and (recent or not os.environ.get("GITHUB_ACTIONS")):  # cloud keeps 2 days of inputs
         try:
             from scripts import live_modelb
             d.mkdir(parents=True, exist_ok=True)

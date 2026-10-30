@@ -6,6 +6,7 @@ damage tag. Source: data/raw/ffw_iem/ffw_<year>.zip (mesonet.agron.iastate.edu w
 limit1 storm-based, downloaded 2026-10-14). -> data/processed/ffw_truth.npz (dates, obs, sig; uint8 [n, NY, NX])
     python -m scripts.build_ffw_truth
     python -m scripts.build_ffw_truth hist   # 2007-10-01 .. 2019-12-31 from data/raw/ffw_iem_hist -> ffw_truth_hist.npz
+    python -m scripts.build_ffw_truth fa     # areal Flood Warnings (FA.W) from data/raw/fa_iem -> fa_truth(_hist).npz
 """
 import datetime as dt
 import io
@@ -23,8 +24,8 @@ SRC = C.RAW / "ffw_iem"
 OUT = C.PROCESSED / "ffw_truth.npz"
 
 
-def records(src=SRC):
-    for p in sorted(src.glob("ffw_*.zip")):
+def records(src=SRC, phenom="FF"):
+    for p in sorted(src.glob(f"{'ffw' if phenom == 'FF' else phenom.lower()}_*.zip")):
         z = zipfile.ZipFile(p)
         stem = next(n for n in z.namelist() if n.endswith(".shp"))[:-4]
         r = shapefile.Reader(shp=io.BytesIO(z.read(stem + ".shp")), dbf=io.BytesIO(z.read(stem + ".dbf")),
@@ -32,18 +33,18 @@ def records(src=SRC):
         names = [f[0] for f in r.fields[1:]]
         for sr in r.iterShapeRecords():
             rec = dict(zip(names, sr.record))
-            if rec["PHENOM"] != "FF" or rec["SIG"] != "W" or rec["GTYPE"] != "P":
+            if rec["PHENOM"] != phenom or rec["SIG"] != "W" or rec["GTYPE"] != "P":
                 continue
             yield rec, sr.shape
 
 
-def main(src=SRC, out=OUT, d0=dt.date(2021, 9, 1), d1=dt.date(2026, 10, 13)):
+def main(src=SRC, out=OUT, d0=dt.date(2021, 9, 1), d1=dt.date(2026, 10, 13), phenom="FF"):
     t = lambda s: dt.datetime.strptime(s, "%Y%m%d%H%M")
     cells = [box(lo - 0.25, la - 0.25, lo + 0.25, la + 0.25) for la, lo in zip(grid.LAT2D.ravel(), grid.LON2D.ravel())]
     tree = STRtree(cells)
     hits = {}  # valid date -> (set of flat cells, set of sig cells)
     n = 0
-    for rec, shp in records(src):
+    for rec, shp in records(src, phenom):
         try:
             g = make_valid(shape(shp.__geo_interface__))
             b, e = t(rec["POLY_BEG"]), t(rec["POLY_END"])
@@ -79,7 +80,10 @@ def main(src=SRC, out=OUT, d0=dt.date(2021, 9, 1), d1=dt.date(2026, 10, 13)):
 
 if __name__ == "__main__":
     import sys
-    if sys.argv[1:] == ["hist"]:
+    if sys.argv[1:] == ["fa"]:  # areal Flood Warnings (FA.W; IEM, downloaded 2026-10-30, user OK) - truth-gap check
+        main(C.RAW / "fa_iem", C.PROCESSED / "fa_truth.npz", dt.date(2021, 9, 1), dt.date(2026, 10, 29), "FA")
+        main(C.RAW / "fa_iem", C.PROCESSED / "fa_truth_hist.npz", dt.date(2007, 10, 1), dt.date(2019, 12, 31), "FA")
+    elif sys.argv[1:] == ["hist"]:
         main(C.RAW / "ffw_iem_hist", C.PROCESSED / "ffw_truth_hist.npz", dt.date(2007, 10, 1), dt.date(2019, 12, 31))
     else:
         main()
