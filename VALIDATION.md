@@ -1975,3 +1975,38 @@ v2w the flagged cells verify .256 (SLGT-like) vs .091. Days 4-5 current: 357 cel
 vs .092). Reading: where the current rules remove a >= 25% base signal, heavy rain often still occurs (v2w) but impacts
 are rarer than in ordinary MRGL cells - on impact truth the rules are right on average. (With K-lin the flag condition
 would pass - .141 / .132 - but K-lin is not deployed.)
+
+## 64. Long-history check: do the cool-season West corrections erase a real moisture-anomaly signal? — written 2026-10-29 (time in the commit), before building
+Motivation: the cool-season West corrections (Days 1-3 36c map + G-conv; Days 4-5 W map + G) were fit on 16 months
+(about one cool season), are blind to how anomalous the moisture is, and on 2026-10-28 Day 5 took central AZ from 0.35
+to 0.14 on a record-PW day. Section 58 X2 (exempt PW anomaly >= 2 from the G caps) formally passed but was not
+recommended because the 16 months hold only ~7 high-anomaly cool-season West days. This section asks the longer record.
+**Data.** Out-of-sample GEFS-only probabilities: Days 1-3 = data/processed/oof.parquet (v1.0 v2 model, 5-fold
+GroupKFold on 14-day init blocks, 2021-2025; row-aligned with dataset.parquet - checked before use); Days 4-5 = a new
+OOF built the same way (ero.model PARAMS, NEG_KEEP, 14-day blocks, 5 folds, seed 0) on the Days 4-5 rows of
+dataset_d15m.parquet only (compute; documented deviation from the Days 1-5 model). Inputs from the same datasets:
+pwat_anom (the model's own GEFS day-mean PW anomaly, sd), cape_max, qpf_mean6max (GEFS ensemble-mean peak 6-h, mm).
+**Truth:** primary = FFW (data/processed/ffw_truth.npz, from 2021-09-01; the FFW half of the impact truth - reports
+exist only from 2024-06, so FFW keeps the record consistent); secondary = the official UFVS label in the datasets.
+**Rows:** WEST (fit_v12r.group_of), land, valid Oct-May, valid 2021-10-01 .. 2025-06-30 (four cool seasons 2021-22 ..
+2024-25; ends before the deployed rules' fit window 2025-07 .. 2026-10, so the test is independent of it).
+**Regimes (GEFS stand-ins for the live rules, fixed here):** R-W (W / 36c analogue): base >= 0.05 and cape_max < 500,
+all WEST. R-G (G analogue): base >= 0.15, cape_max < 50, qpf_mean6max < 25.4 mm, WEST east of 117W (the live G exempts
+west of 117W). Anomaly bins: < 1, 1-2, 2-3, >= 3 sd; "high" = >= 2 (section 58 X2 threshold).
+**Measure:** in each regime, an anomaly-blind recalibration q = sigmoid(a + b logit p) fitted leave-one-season-out
+(as the live corrections are anomaly-blind); O/E = sum(truth) / sum(q) per anomaly bin. O/E > 1 at high anomaly means
+an anomaly-blind regime correction under-forecasts the high-anomaly cells.
+**Pass (per regime and day range; Days 1-3 pooled, Days 4-5 pooled), all of:** (P1) FFW O/E(high) >= 1.25 and the 5th
+percentile of a 7-day-valid-block bootstrap (2000 draws) > 1.0; (P2) in every season with >= 5 valid days carrying
+high-anomaly regime cells, FFW O/E(high) > 1 in at least 3 of 4 such seasons (fewer than 3 qualifying seasons = fail,
+"insufficient"); (P3) official-label O/E(high) >= 1.0; (P4) dropping the 7-day block with the most high-anomaly FFW
+hits leaves FFW O/E(high) >= 1.1.
+**Consequences fixed here:** R-G passes for a day range -> the data gap behind the section 58 recommendation is
+closed and X2 (already formally passed on the 16 months) is recommended for that day range, pending the user's OK.
+R-W passes -> a new candidate W-X2 (the 36c / W maps not applied where PW anomaly >= 2) is tested on the 16-month set
+by the standing rules (Days 1-3 section 56 (1)-(7); Days 4-5 section 44), reported before any deployment. Neither
+passes -> the anomaly-blind corrections stand. Nothing live changes in this section.
+**Reported (descriptive, not decisive):** counts (cells, valid days, seasons) per bin; O/E per season; the same
+tables on bins of ivt_max and of 72-h antecedent rain (ante_q72_mean) within the regimes; WPC SLGT+ (wpc_cat >= 2)
+FFW hit rate in WEST cool-season high-anomaly vs other cells (comparison only; never a model input); the list of
+high-anomaly regime days; Oct-Dec 2025 (inside the rule fit window) reported separately.
