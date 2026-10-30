@@ -2079,3 +2079,21 @@ with section 62's K-lin, changes to the Days 4-5 stack help the warm season and 
 impact skill in the one cool season we can evaluate. Possible next tests (new pre-registrations, not run): EPS with the
 low thresholds (1/5/10 mm) and a tree model for the long-history part; a warm-season-only switch (Jun-Sep) judged
 prospectively, as the section 55b switch.
+
+## 66. EPS at Days 4-5, redesigned (low thresholds; tree model for the long-history part) — written 2026-10-30 (time in the commit), before building
+Motivation: section 65's EPS block used only >= 20/25/50/100 mm, which are ~0 in most cool-season West cells, and its
+long-history part was linear (far weaker than the GEFS-only tree model). Data as section 65 (12Z-lagged EPS, 2023-01-18
+onward). **EPS block v2 (per row, Days 4-5):** logits (stack.logit) of the EPS probabilities >= 1, 5, 10, 20, 25, 50,
+100 mm, the 5x5-cell maxima of >= 10, 25, 50 mm, and eps_missing (12 columns; missing -> 0).
+**Candidates (Days 4-5 only):** (E2) section 65's E with EPS block v2 (v1.2 design + add-on A + block, lr_fit(1.0) +
+isotonic, fitted exactly as the cached v1.2; reproduction check first). (E2-cal) the same with logit(p_eps2) and its
+5x5 maximum in place of the block, where p_eps2 is a LightGBM model fitted ONCE on Days 4-5 rows of 00Z inits
+2023-01-18 .. 2025-07-01 (official UFVS labels from dataset_d15m) on: the EPS block v2 probabilities (percent, not
+logits), GEFS PW anomaly (section 58 definition), lat, lon, elev, doy_sin, doy_cos, lead day; parameters fixed here:
+objective binary, num_leaves 31, min_data_in_leaf 2000, learning_rate 0.05, feature_fraction 0.8, bagging_fraction 0.8
+(freq 1), lambda_l2 10, 400 rounds, seed 0, deterministic; non-events subsampled 25% with weight 4. Frozen and applied
+to the v1.2 sample (out of sample there). Each candidate then gets W (refitted LOMO on its predictions) and G.
+**Rules:** exactly section 65 (standing Days 4-5 standard + G6 cool / warm season and G7 held-back months). Selection:
+highest impact fair BSS among passing; within 0.0005 -> E2. **Seed check (E2-cal only, if it passes):** p_eps2 refitted
+with seeds 1-3 must each keep the pass. **Reported:** long-history p_eps2 (leave-one-quarter-out, same settings) vs the
+GEFS-only OOF, as section 65; region x season table; office-scale rates; SLGT+ counts.
