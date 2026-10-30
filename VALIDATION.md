@@ -2213,3 +2213,17 @@ raw 0.55, 40 capped, IVT max 563, 24-h QPF max 34 mm): current 0.44 / 5 SLGT; I 
 the released cells are mostly cool-season Northeast / Midwest stratiform transport, where the cap is right; even where
 the condition doubles the hit rate (Days 4-5 IQ 0.043 vs 0.021), released cells verify far below Slight. Section 68
 tests the West-only forced-transport version on independent reforecast years.
+**Section 68 outcome (2026-10-30, output/refcst68.txt): no pass (F1, F2, both day ranges) - the cap stands.** Data: 2,917
+of 2,918 reforecast days (2016-04-05 incomplete at the source; 3.7 GB kept); FFW 2007-10 .. 2019-12 (45,781 polygons);
+50.2M Oct-May rows; base LOSO BSS on FFW: Days 1-3 0.117 (WEST 0.069), Days 4-5 0.074 (WEST 0.052). Control-member
+WEST Oct-May IVT q50/q90/q99 89 / 231 / 445 (similar to the live mean), cloud-layer speed 17 / 29 / 38 m/s. WEST east of
+117W regime (top 3% base, CAPE < 50, peak 6-h < 25.4 mm): Days 1-3 80,902 cell-days on 1,199 days, FFW rate 0.014.
+F1 Days 1-3: FFW rate 0.024 vs 0.009 (P3 passes) but O/E 1.09 (5th pct 0.64), 4/12 seasons > 1, 0.92 without the
+2010-01-18 week; F2 0.87; Days 4-5 F1 O/E 1.22 (0.73), 4/12 seasons, 1.12 without that week; F2 1.05. Per-season O/E
+is bimodal: high in 2007-08, 2009-10, 2010-11, 2018-19 (1.4-3.4) and near 0 in most other seasons; the top candidate
+days are 2010-01-21 (152 FFW cells), 2019-02-14, 2010-12-20/22, 2019-03-06. Outside the WEST the candidates add
+nothing (O/E 0.98-1.06). Reading: forced-transport capped cells in the West do flood 2-3x more often than other capped
+cells, but the model's own probability already carries that (O/E ~ 1); the ingredients add no reliable signal beyond
+it, and the excess flooding comes from a handful of seasons (several El Nino winters) rather than from the setup itself.
+What the flat 0.14 cap does erase is the model's own ranking inside the regime - a possible next test is a regime map
+(scale, not flatten) fitted on the long history; not pre-registered.
