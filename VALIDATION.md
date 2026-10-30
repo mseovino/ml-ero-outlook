@@ -2296,3 +2296,29 @@ ordinary SLGT+ (16 months); per-season O/E and top WET days (long history); 2021
 (descriptive O/E, as section 67); the 60-day / 3x variants (descriptive); replays outside the sample - 2026-10-30 Day 3
 (Arizona box and WPC 20Z MDT cells), 2026-10-29 Day 4 and 2026-10-28 Day 5 Southwest - with wetness from Stage IV
 through 10/28 computed in memory (the cached daily file is not rewritten).
+**Section 70 outcome (2026-10-30, output/cap70.txt): no candidate adoptable for either day range - the cap stands.**
+Part A (reforecast; section 68 reproduction exact: 80,902 cell-days on 1,199 days) fails in every area / day range.
+WEST east of 117W: WET is 11-12% of the regime; Days 1-3 O/E 1.16 (5th pct 0.61), FFW rate 0.017 vs 0.014, 0.92
+without the 2019-03-04 week, 3/12 seasons > 1; Days 4-5 O/E 1.09 (0.52); WET3x below 1 (0.89 / 0.48). Outside WEST:
+Days 1-3 O/E 1.70 (5th pct 1.12), FFW rate 0.173 vs 0.094 (1.8x, P3 needs 2x), 1.44 without the top week, 7/12 seasons
+> 1 (P2 fails); Days 4-5 O/E 1.59 (0.98), 7/12. 2021-25 analogue (descriptive): WET capped cells O/E 0.30 (Days 1-3) /
+0.26 (Days 4-5); WEST cool WET 109 cells, 0 hits. Part B (16 months; reproductions exact) PASSES for all four
+candidates on both day ranges: WET is 318 of 3,394 capped rows on Days 1-3 (WEST 170, cool 147) and 41 of 1,453 on Days
+4-5; Days 1-3 impact 0.0881 -> 0.0880 (P(worse) 95-99%, inside tolerance), v2w 0.1139 -> 0.1141, official 0.1202 ->
+0.1204, cool / WEST cool impact unchanged; Days 4-5 all scores unchanged to 4 decimals. WET vs not-WET capped impact hit
+rate: Days 1-3 0.050 vs 0.039 (WEST cool 0.086 vs 0.054, n=58); Days 4-5 0.171 vs 0.030 (n=41). Replays: 2026-10-30
+Day 3 (126 of 148 capped cells WET; 30-day Stage IV median 68 mm vs normal 20): WPC 20Z MDT cells >= 15% current 16/72,
+W-un 68/72 (>= 40% 15 -> 35), W-map 59/72; Arizona >= 15% 18 -> 79 (W-un) / 67 (W-map); 2026-10-28 Day 5 SW 0 -> 21 /
+2; 2026-10-29 Day 4 SW 5 -> 44 / 12. Reading: wetness is a real signal outside the West in the long history but not
+consistent enough to pass, absent in the West, reversed in 2021-25 - not a proven improvement; on the 16-month set it
+is close to free. Whether to adopt it as a forecaster-owned doctrine rule (non-inferiority standard) is the user's call
+(output/doctrine_draft.md, not committed).
+**Truth-gap check (descriptive, after section 70; IEM areal Flood Warnings FA.W 2007-2026, user OK 2026-10-30, 5.9 MB;
+scripts/build_ffw_truth.py fa -> data/processed/fa_truth(_hist).npz).** 16 months, Days 1-3: capped cells impact 0.040,
+FA.W 0.037, either 0.062 (FA-only 35% of flooded cells) vs ordinary SLGT+ 0.183 / 0.055 / 0.198 (FA-only 7%); capped
+WET either 0.119 (FA-only 58%). Reforecast regime (section 68 definitions), FFW / FA / either: WEST Days 1-3 capped
+0.014 / 0.027 / 0.037 (FA-only 63%) vs uncapped top-3% 0.019 / 0.014 / 0.031 (40%); outside WEST 0.099 / 0.117 / 0.169
+(41%) vs 0.138 / 0.077 / 0.168 (18%); Days 4-5 similar. Reading: the flooding in the cap regime is largely warned as
+areal Flood Warnings (slow-rise), which the impact truth (FFW + flash flood reports) and UFVS leave out; with FA.W
+counted, capped cells flood about as often as the uncapped high-probability cells of the same areas. Whether FA.W
+belongs in the ERO's truth is a definitional question for the doctrine; nothing changes.
