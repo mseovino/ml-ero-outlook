@@ -2136,3 +2136,28 @@ fallback Days 4-5 identical to live; E2 Days 4-5: Day 4 SLGT+ 60 -> 51 (max 0.48
 -> 0.23). Live-path vs training-matrix check (2026-03-09, 2026-09-27): EPS block identical (0 diff); the existing v1.2
 live path already differs from its training rows by up to 0.011 (base / input recomputation), which E2 carries (up to
 0.024) - pre-existing, not E2-specific.
+
+## 67. Ingredient-based exemption from the low-CAPE caps — written 2026-10-30 (time in the commit), before building
+Motivation (user, 2026-10-30): why is a record-PW late-October day different from a moderately active monsoon day? The
+PW anomaly is a seasonal stand-in; the physical difference is forced, transport-driven rain (strong moisture transport,
+dynamic lift, terrain, many hours, wet soils) flooding by accumulation rather than by convective rate. The caps (Days
+1-3 G-conv; Days 4-5 G: >= 15% -> 0.14 where GEFS mean lowest-180-mb CAPE < 50 and peak rates are low) encode the
+convective paradigm only. Hypothesis source (already seen, so not evidence): section 64 descriptive tables - in capped
+cells FFW O/E rose with GEFS IVT (< 250: 0.42 / 0.33; 250-500: 1.93 / 1.49, Days 1-3 / 4-5).
+**Ingredients (GEFS, the dataset definitions in ero.features):** ivt_max (day max of the ensemble-mean IVT),
+upslope_mflux_max (day max of the upslope moisture flux), qpf_mean24 (ensemble-mean 24-h QPF, mm). For 2025 rows from
+dataset_d15m; for 2026 inits recomputed with the same code (ero.features.day_features); the recomputation must
+reproduce dataset_d15m on a 2025 init (max |diff| < 1e-3) or the test stops. Thresholds fixed here by physics / not
+fitted: IVT >= 250 kg m-1 s-1 (the usual AR threshold); 24-h QPF >= 12.7 mm (0.5 in, an accumulation signal);
+upslope flux >= 200 (about the 95th percentile of WEST cool-season cells, distribution checked without outcomes).
+**Candidates (cells otherwise capped are left uncapped):** (I) IVT >= 250; (IQ) IVT >= 250 and 24-h QPF >= 12.7 mm;
+(IUQ) (IVT >= 250 or upslope >= 200) and 24-h QPF >= 12.7 mm. Everything else as deployed: Days 1-3 = v2.0 HFA + urban
+out of sample + R-east + 36c maps + G-conv with its existing exemptions; Days 4-5 = the deployed E2 chain (section 66
+E2 out of sample + W refitted on E2 + G). Applied CONUS-wide wherever the caps apply (as section 58).
+**Rules:** Days 1-3 as section 42 (1)-(5) (as section 58) plus (6) cool-season (Oct-May) impact fair BSS not worse by >
+0.001 with P(worse) >= 80% and (7) WEST cool-season impact the same; Days 4-5 the standing standard (section 44) plus
+section 65's G6 (cool / warm) and G7 (held-back Jul-Oct 2026). Each day range decided separately. Selection: highest
+impact fair BSS among passing; within 0.0005 the candidate exempting fewest cells.
+**Reported:** exempted cells by region / season and their impact / v2w hit rates vs still-capped cells and vs ordinary
+SLGT cells; the 2021-2025 long-history O/E of each candidate's exempt vs capped cells in the R-G analogue (hypothesis-
+consistency, descriptive); replays of the 2026-10-28 Day 5 and 2026-10-29 Day 4 Southwest (outside the sample).
