@@ -5,6 +5,7 @@ valid (POLY_BEG < window end and POLY_END > window start). "sig" = only warnings
 damage tag. Source: data/raw/ffw_iem/ffw_<year>.zip (mesonet.agron.iastate.edu watchwarn.py, phenomena FF, sig W,
 limit1 storm-based, downloaded 2026-10-14). -> data/processed/ffw_truth.npz (dates, obs, sig; uint8 [n, NY, NX])
     python -m scripts.build_ffw_truth
+    python -m scripts.build_ffw_truth hist   # 2007-10-01 .. 2019-12-31 from data/raw/ffw_iem_hist -> ffw_truth_hist.npz
 """
 import datetime as dt
 import io
@@ -22,8 +23,8 @@ SRC = C.RAW / "ffw_iem"
 OUT = C.PROCESSED / "ffw_truth.npz"
 
 
-def records():
-    for p in sorted(SRC.glob("ffw_*.zip")):
+def records(src=SRC):
+    for p in sorted(src.glob("ffw_*.zip")):
         z = zipfile.ZipFile(p)
         stem = next(n for n in z.namelist() if n.endswith(".shp"))[:-4]
         r = shapefile.Reader(shp=io.BytesIO(z.read(stem + ".shp")), dbf=io.BytesIO(z.read(stem + ".dbf")),
@@ -36,13 +37,13 @@ def records():
             yield rec, sr.shape
 
 
-def main():
+def main(src=SRC, out=OUT, d0=dt.date(2021, 9, 1), d1=dt.date(2026, 10, 13)):
     t = lambda s: dt.datetime.strptime(s, "%Y%m%d%H%M")
     cells = [box(lo - 0.25, la - 0.25, lo + 0.25, la + 0.25) for la, lo in zip(grid.LAT2D.ravel(), grid.LON2D.ravel())]
     tree = STRtree(cells)
     hits = {}  # valid date -> (set of flat cells, set of sig cells)
     n = 0
-    for rec, shp in records():
+    for rec, shp in records(src):
         try:
             g = make_valid(shape(shp.__geo_interface__))
             b, e = t(rec["POLY_BEG"]), t(rec["POLY_END"])
@@ -62,7 +63,6 @@ def main():
                 if sig:
                     h[1].update(idx.tolist())
             d += dt.timedelta(days=1)
-    d0, d1 = dt.date(2021, 9, 1), dt.date(2026, 10, 13)
     dates = [int(f"{d0 + dt.timedelta(days=k):%Y%m%d}") for k in range((d1 - d0).days + 1)]
     obs = np.zeros((len(dates), grid.NY, grid.NX), np.uint8)
     sg = np.zeros_like(obs)
@@ -72,10 +72,14 @@ def main():
             obs[k].flat[list(a)] = 1
             sg[k].flat[list(s)] = 1
     L = grid.land_mask()
-    np.savez_compressed(OUT, dates=np.array(dates), obs=obs, sig=sg)
-    print(f"{OUT}: {n} polygons, {len(dates)} days, verified cell-days {int(obs[:, L].sum())} "
+    np.savez_compressed(out, dates=np.array(dates), obs=obs, sig=sg)
+    print(f"{out}: {n} polygons, {len(dates)} days, verified cell-days {int(obs[:, L].sum())} "
           f"(sig {int(sg[:, L].sum())}); days with any FFW {int((obs.reshape(len(dates), -1).max(1) > 0).sum())}")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["hist"]:
+        main(C.RAW / "ffw_iem_hist", C.PROCESSED / "ffw_truth_hist.npz", dt.date(2007, 10, 1), dt.date(2019, 12, 31))
+    else:
+        main()

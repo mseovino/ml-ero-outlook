@@ -2161,3 +2161,38 @@ impact fair BSS among passing; within 0.0005 the candidate exempting fewest cell
 **Reported:** exempted cells by region / season and their impact / v2w hit rates vs still-capped cells and vs ordinary
 SLGT cells; the 2021-2025 long-history O/E of each candidate's exempt vs capped cells in the R-G analogue (hypothesis-
 consistency, descriptive); replays of the 2026-10-28 Day 5 and 2026-10-29 Day 4 Southwest (outside the sample).
+
+## 68. Long-history (2007-2019 reforecast) test of a West forced-transport exemption from the cap — written 2026-10-30 (time in the commit), before any reforecast result
+Motivation: section 67 (IVT nationally) fails on the 16-month set; exploratory look (not a test) at the 16-month capped
+cells: impacts happen almost only where heavy rain verifies (17% of v2w-positive capped cells vs < 1%), IVT does not
+separate nationally (AUC 0.50), and in the cool-season WEST the "forced transport into terrain" ingredients separate
+weakly (cloud-layer speed AUC 0.70, IVT 0.65, upslope 0.63) on only 43 hits from 6 days. Hypothesis H: in the
+cool-season WEST, capped cells under strongly forced moisture transport into terrain flood far more often than the
+model's probability implies, and other capped cells far less. Independent data: GEFSv12 reforecast 2007-10 .. 2019-05.
+**Data.** Control member c00, f18 .. f126 every 12 h (scripts/refcst_ingr_pull.py; CAPE is SURFACE CAPE - the
+reforecast has no 180-0 mb CAPE); 5-member 6-h APCP (data/processed/gefs_refcst, as Model B). Truth: FFW polygons
+(data/processed/ffw_truth_hist.npz, IEM, built with scripts/build_ffw_truth.py). Per ERO day d (12Z-12Z, f12+24(d-1)
+.. f36+24(d-1)): ingredients from the two 12-hourly times inside the window (f18+24(d-1), f30+24(d-1); the live
+ingredient times): IVT as ero.features (850/700/500 layers) day max; cloud-layer speed = |mean of 700/500/300 winds|
+averaged; upslope flux as ero.features (850 q and wind on the static cell elevation of section 66) day max; CAPE day
+max; PW mean; APCP: 5-member mean 24-h, member max 24-h, member-mean peak 6-h, fraction of members >= 25.4 mm.
+**Base probability (reforecast-only, FFW target):** LightGBM (section 66 PARAMS, 300 rounds, non-events 25% weight 4)
+on the APCP block + the ingredients above + lat, lon, static elevation, doy sin / cos, lead day, fitted CONUS-wide on
+Oct-May rows, leave-one-cool-season-out (each season predicted by a model that never saw it). Days 1-3 and 4-5 pooled
+separately.
+**Regime (the cap analogue):** WEST east of 117W (the live cap exempts west of 117W), Oct-May, base probability in the
+top 3% of WEST Oct-May cell-days of its day range (about the share our live WEST cool SLGT+ covers), day-max CAPE < 50,
+member-mean peak 6-h APCP < 25.4 mm.
+**Candidates (thresholds fixed here, physical):** (F1) cloud-layer speed >= 20 m/s and IVT >= 250 (strongly forced
+transport); (F2) F1 and upslope flux >= 200 (into terrain); reported alongside: IVT >= 250 alone, and the same F1 / F2
+outside the WEST (expected to fail there).
+**Measure and pass (per candidate, per day range):** ingredient-blind recalibration q = sigmoid(a + b logit p) of the
+regime, leave-one-season-out; O/E = sum FFW / sum q. Pass needs all of: (P1) O/E(candidate) >= 1.25 with 7-day-block
+bootstrap 5th percentile > 1.0; (P2) O/E(candidate) > 1 in >= 75% of seasons with >= 5 candidate days, at least 4 such
+seasons; (P3) candidate FFW rate >= 2x the non-candidate regime rate; (P4) without the week holding the most candidate
+hits, O/E >= 1.1. Consequence: a pass for a day range -> a pre-registered live candidate "WEST-only cap exemption by
+F1 / F2" (live ingredients: GEFS ensemble mean, with the same thresholds) tested on the 16-month set by section 67's
+rules (noting the 16 months helped form H, so the reforecast is the independent evidence). No pass -> the cap stands.
+**Reported:** counts (cells, days, seasons) for regime / candidates; per-season O/E; the top candidate days (dates,
+hits); base-model skill (BSS on FFW) by day range; distribution of the control-member ingredients vs the live ensemble
+mean in WEST cool (control is noisier - context for the fixed thresholds).
