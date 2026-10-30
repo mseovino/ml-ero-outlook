@@ -166,10 +166,13 @@ def lowrate(init, day, pa, maps=None):
 DOCTRINE = C.MODELS / "doctrine_gate.json"
 
 
-def doctrine(init, day, pa, sev, tau, elig):
+def doctrine(init, day, pa, sev, tau, elig, keep=None):
     """Section 42 G-conv (adopted 2026-10-15): cells >= 15% -> 0.14 where GEFS day-max CAPE < 50 J/kg and rates are
     below the doctrine (Day 1 HRRR peak 1-h < 12.7 mm; Days 2-3 max(AIFS, AIGEFS peak 6-h) < 25.4 mm). Exempt: WEST
-    west of 117W, Model B HIGH candidates (severity >= tau and >= 40%). Missing inputs -> unchanged."""
+    west of 117W, Model B HIGH candidates (severity >= tau and >= 40%). Missing inputs -> unchanged.
+    keep: optional list; the probability the cap acts on is appended (interactive map, 2026-10-30)."""
+    if keep is not None:
+        keep.append(pa)
     if not DOCTRINE.exists() or not json.loads(DOCTRINE.read_text()).get("live"):
         return pa, "off"
     from scripts.fit_v12r import group_of
@@ -202,10 +205,11 @@ def doctrine(init, day, pa, sev, tau, elig):
 D45 = C.MODELS / "d45_fixes.json"
 
 
-def doctrine45(init, day, pa, e2=False):
+def doctrine45(init, day, pa, e2=False, keep=None):
     """Section 44 G (adopted 2026-10-16): Days 4-5 cells >= 15% -> 0.14 where GEFS extended day-max CAPE < 50 J/kg and
     max(AIGEFS, GEFS member-mean peak 6-h) < 1.0 in; WEST west of 117W exempt. Missing inputs -> unchanged.
-    e2: the base is the section 66 E2 grid -> W uses the maps refitted on E2 (w_maps_e2)."""
+    e2: the base is the section 66 E2 grid -> W uses the maps refitted on E2 (w_maps_e2).
+    keep: optional list; the probability the cap acts on (after W) is appended (interactive map, 2026-10-30)."""
     if not D45.exists() or not json.loads(D45.read_text()).get("live"):
         return pa, "off"
     from scripts.build_d45_inputs import OUT as D45_DIR, one as build45
@@ -230,6 +234,8 @@ def doctrine45(init, day, pa, e2=False):
             mw = (grp == "WEST") & (pa >= 0.05) & np.isfinite(cape) & (cape < 500)
         pa = np.where(mw, apply_map(pa, a, b, True), pa).astype(np.float32)
         info.append(f"W: {int(mw.sum())} cells mapped")
+    if keep is not None:
+        keep.append(pa)
     with np.errstate(invalid="ignore"):
         m = (pa >= 0.15) & np.isfinite(cape) & (cape < 50) & np.isfinite(rate) & (rate < 1.0) & ~pac
     info.append(f"G: {int(m.sum())} cells capped to 0.14")
@@ -280,17 +286,20 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             sev[iy, ix] = s
         elig = day in cfg["high_days"] and str(day) in m["days"]
         dg_info = None
+        keep = []
         if v20b and day <= 3:
-            pa, dg_info = doctrine(init, day, pa, sev, tau, elig)
+            pa, dg_info = doctrine(init, day, pa, sev, tau, elig, keep)
         elif v20b and day >= 4:
-            pa, dg_info = doctrine45(init, day, pa, e2)
+            pa, dg_info = doctrine45(init, day, pa, e2, keep)
+        precap = (keep[-1] if keep else pa).astype(np.float32)  # what the model said before the low-CAPE cap (map layer)
+        capped = (pa != precap) & (precap >= 0.15)
         prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
         n_small = int(((prob >= 0.05) & L).sum())
         prob = small_rule(prob)  # VALIDATION.md section 33b (adopted 2026-10-13)
         n_small -= int(((prob >= 0.05) & L).sum())
         cat = np.where(cat == 4, 4, np.searchsorted(THR, prob, side="right")).astype(np.int8)
         np.savez_compressed(out / f"day{day}_modelb{sfx}.npz", prob=prob, severity=sev, cat=cat, base=pv.name,
-                            tau=np.float32(tau if tau is not None else np.nan))
+                            tau=np.float32(tau if tau is not None else np.nan), precap=precap, capped=capped)
         v = init + dt.timedelta(days=day - 1)
         when = f"12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}"
         plot.ero_map(prob, f"{ {'20d': 'First guess + dryness (shadow)', '20ec': 'First guess + ECMWF HRES CAPE (shadow)', '20ens': 'First guess + ECMWF ENS CAPE (shadow)'}.get(sfx, 'First guess' if sfx else 'Old first guess (v1.2 base)')} Day {day}: {pv.stem.split('_')[1]} + Model B HIGH gate  {when}",

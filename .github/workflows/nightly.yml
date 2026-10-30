@@ -105,6 +105,11 @@ jobs:
           set -o pipefail
           python -m scripts.viewer 2>&1 | tee logs/viewer.log || echo "FAILED_STEPS=${FAILED_STEPS:-} viewer" >> "$GITHUB_ENV"
 
+      - name: Interactive map (display only)
+        run: |
+          set -o pipefail
+          python -m scripts.map_export 7 2>&1 | tee logs/map.log || echo "FAILED_STEPS=${FAILED_STEPS:-} map" >> "$GITHUB_ENV"
+
       - name: Save state and new HREF captures
         if: always()
         run: |

@@ -375,7 +375,7 @@ img{width:100%;max-width:360px;cursor:zoom-in;border:1px solid #e1e4e8;border-ra
 </style></head><body>
 <div style="background:#fff3cd;color:#664d03;padding:4px 10px;font:13px sans-serif">Experimental machine-learning first guess for the Excessive Rainfall Outlook. Not an official NWS/WPC product; see <a href="https://www.wpc.ncep.noaa.gov/qpf/excessive_rainfall_outlook_ero.php">WPC's official ERO</a>.</div>
 HEALTHBANNER
-<div id="bar"><b>ML ERO viewer</b>
+<div id="bar"><b>ML ERO viewer</b> <a href="map/index.html" title="zoomable map with layers">interactive map</a>
 <select id="mode" title="M toggles"><option value="run">by run (init 00Z)</option><option value="valid">by valid day (Day 5 &rarr; Day 1)</option></select>
 <button id="prev" title="older (&larr;)">&#9664;</button><select id="sel"></select><button id="next" title="newer (&rarr;)">&#9654;</button>
 <input type="range" id="slider" min="0" max="0" value="0" title="date">
