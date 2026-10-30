@@ -2109,3 +2109,19 @@ WEST (0.0259 -> 0.0313), MDWST, PLAINS, NE (E2). Long history (2023-01 .. 2025-0
 p_eps2 beats the linear p_eps everywhere and the GEFS-only OOF on WEST cool-season FFW (0.0167 vs 0.0143), still behind
 elsewhere (official all 0.063 vs 0.088). Flag for the double checks: E2 is worse in the WEST cool season, the regime
 that motivated this work; E2-cal is better there but fails the 15% POD gate.
+**Section 66 double checks (2026-10-30, output/dc66.txt):** rebuild exact. (1) Seeds 1-3: pooled impact 0.0328 / 0.0328 /
+0.0328 (P(worse) 0%), cool 0.0412 / 0.0418 / 0.0414 (P(worse) 83 / 67 / 74%; seed 1 just past the 0.001 tolerance),
+warm 0.0337-0.0338, WEST cool 0.0969 / 0.0980 / 0.0966 (P(worse) 94-97%) - the WEST cool-season loss is consistent.
+(2) Reliability (final first guess, Days 4-5): essentially unchanged (SLGT bin fc 0.189 vs impact 0.150; MDT bin fc
+0.547 vs 0.317, as current); WEST cool slightly better in the MRGL bin. (3) Forward split (both stacks and the W maps
+fitted on valid months < 2026-04, tested Apr-Oct 2026): impact 0.0319 -> 0.0351 (0%), v2w 0.0369 -> 0.0398; cool test
+months 0.0209 -> 0.0216 (31%); warm 0.0389 -> 0.0425 (0%); WEST cool test 0.0851 -> 0.0867 (25%). (4) Live replay
+10/17-10/29 with frozen models (current v1.2 reproduced to <= 5e-8 except 10/21, when the live run used the lagged
+AIGEFS fallback): E2 draws fewer SLGT+ cells on most days (e.g. 10/28 Day 4 51 -> 14, Day 5 41 -> 20); overlap with WPC
+08Z SLGT+ 0.21 vs 0.24 (current). 2026-10-28 Day 5 SW box: raw v1.2 0.35 vs E2 0.27, both 0.14 after the G cap - E2
+does not change that case. Reading: E2 is a robust overall Days 4-5 gain (impact +0.002 to +0.003 across seeds,
+held-back months and the forward split), mostly warm season; the cool season is neutral (LOMO slightly worse, forward
+slightly better); the WEST cool season is worse on the leave-one-month-out set (consistent across seeds) but slightly
+better on the forward split. Deployment would need: the nightly 12Z EPS pull in the cloud run, a fallback to v1.2
+when the EPS file is missing (the eps_missing coefficient rests on one training init), a frozen E2 model and W maps
+refitted on E2, then the run-health manifest + static bundle steps. Awaiting the user's decision.
