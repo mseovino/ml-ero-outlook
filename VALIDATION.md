@@ -2257,3 +2257,42 @@ hit rates do not rise with the mapped level (Days 1-3 S-imp: < 0.05 bin 0.062, 0
 26 (>= 40% 13 / 22 / 13); New Mexico 0 / 1 / 0. Reading: on impact truth the flat cap's level is right - the model's
 ranking inside the regime is a heavy-rain ranking, not a flooding ranking; on the ERO's literal definition (v2w,
 official) keeping the ranking helps. Which truth governs this regime is the user's call; nothing changes.
+
+## 70. Wet-antecedent exemption from the low-CAPE caps — written 2026-10-30 (time in the commit), before building
+Motivation (user, 2026-10-30): the 2026-10-30 run's Day 3 (valid 11/01). Before the West map and the cap the model had
+every WPC 20Z MDT cell >= 15% (Arizona / Utah MDT median 0.55); the cap set 35 of those 49 cells and 17 of the 23 San
+Juan MDT cells to 0.14. WPC's stated reasons are ARI 5-25 yr QPF and saturated soils from back-to-back events; the cap
+cells had 30-day Stage IV 3.0x normal (WPC MDT 3.4-3.5x). Section 68 found WEST cool-season flooding in the capped
+regime concentrated in a few wet seasons. Hypothesis W: capped cells on very wet ground (30-day observed rain well above
+normal) flood more often than the model's probability implies; the cap's "low CAPE and low rate -> no flooding" logic
+ignores soil state. (The live stack sees FFG, which RFCs lower over wet soils, but the cap overrides the stack.) The
+hypothesis comes from one case seen before writing this plus the section 68 season pattern; the 2007-2019 reforecast
+and the 16-month set were not inspected for wetness.
+**Wetness (fixed here, not fitted):** scripts/build_dryness.Dryness (section 40): 30-day Stage IV cell-mean sum ending
+12Z on init - 1 (last day init - 2, rescaled when >= 80% of days present) and its +-15-day day-of-year normal over
+2002-2024. WET = s30 >= 2 x normal30 and s30 >= 25.4 mm (a floor so a trace on a dry normal does not count); missing ->
+not WET. Same grids for every lead day of an init (known at forecast time). Reported only: 60-day >= 2x and 30-day >= 3x.
+**Part A - long history (2007-10 .. 2019-05 reforecast, independent years):** exactly section 68's base model (LOSO
+LightGBM on reforecast inputs, FFW truth), regimes (WEST east of 117W; outside WEST - each: top 3% of the base within
+its area and day range, day-max CAPE < 50, member-mean peak 6-h APCP < 25.4 mm), wetness-blind leave-one-season-out
+recalibration and measures. The rebuild must reproduce section 68's Days 1-3 WEST regime count (80,902 cell-days on
+1,199 days) or the test stops. Candidate cells = WET regime cells. Pass per area and day range = section 68 (P1) O/E
+>= 1.25 with 7-day-block bootstrap 5th percentile > 1.0; (P2) O/E > 1 in >= 75% of seasons with >= 5 candidate days,
+at least 4 such seasons; (P3) WET FFW rate >= 2x the non-WET regime rate; (P4) without the week holding the most WET
+hits, O/E >= 1.1.
+**Part B - 16-month live set (2025-07-02 .. 2026-10-04), section 67 machinery:** Days 1-3 = v2.0 HFA + urban OOF +
+R-east + 36c maps + G-conv with its exemptions; Days 4-5 = deployed E2 chain (E2 OOF + W on E2 + G). Candidates (capped
+cells that are WET): (W-un) keep their pre-cap probability; (W-map) get the section 69 v2w regime map (leave-one-month-
+out, shrunk Platt, lower only) instead of 0.14. Each in two areas: CONUS (wherever the cap applies) and WEST only
+(suffix -W). Reproductions must match section 67 current (Days 1-3 section 60 current, Days 4-5 section 66 E2).
+Rules: section 67 (Days 1-3 section 42 (1)-(5) + (6) cool + (7) WEST cool impact; Days 4-5 standing standard + G6 /
+G7), per day range.
+**Adoption:** a candidate is adoptable for a day range only if Part B passes AND Part A passes in every area the
+candidate covers (WEST-only needs the WEST long-history pass; CONUS needs both areas). Among adoptable: highest impact
+fair BSS; within 0.0005 the candidate changing fewest cells. Adoptable -> double checks, then the user's OK. None ->
+the cap stands.
+**Reported:** WET share of capped cells by region / season; impact and v2w hit rates of WET vs non-WET capped cells vs
+ordinary SLGT+ (16 months); per-season O/E and top WET days (long history); 2021-09 .. 2025-06 GEFS-only OOF analogue
+(descriptive O/E, as section 67); the 60-day / 3x variants (descriptive); replays outside the sample - 2026-10-30 Day 3
+(Arizona box and WPC 20Z MDT cells), 2026-10-29 Day 4 and 2026-10-28 Day 5 Southwest - with wetness from Stage IV
+through 10/28 computed in memory (the cached daily file is not rewritten).
