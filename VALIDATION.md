@@ -2097,3 +2097,15 @@ to the v1.2 sample (out of sample there). Each candidate then gets W (refitted L
 highest impact fair BSS among passing; within 0.0005 -> E2. **Seed check (E2-cal only, if it passes):** p_eps2 refitted
 with seeds 1-3 must each keep the pass. **Reported:** long-history p_eps2 (leave-one-quarter-out, same settings) vs the
 GEFS-only OOF, as section 65; region x season table; office-scale rates; SLGT+ counts.
+**Section 66 outcome (2026-10-30, output/eps66.txt): E2 PASSES all pre-registered rules; E2-cal fails G1 - double checks
+next, then the user's OK.** Reproduction exact; EPS missing 0.27% of sample rows. Days 4-5, 16-month set, E2 / E2-cal:
+impact 0.0307 -> 0.0327 (P(worse) 0%) / 0.0320 (0%); v2w 0.0362 -> 0.0385 / 0.0378; official 0.0413 -> 0.0426 / 0.0426;
+cool 0.0423 -> 0.0415 (76%; within the 0.001 tolerance) / 0.0429 (23%); warm 0.0310 -> 0.0336 (0%) / 0.0325 (0%);
+held-back Jul-Oct 2026 0.0345 -> 0.0376 (0%) / 0.0362 (0%); weighted CSI 0.1768 -> 0.1817 / 0.1731; 15% POD 0.464 ->
+0.486 / 0.447 (E2-cal < 0.97x -> G1 fails); WEST Jun-Sep POD 0.349 -> 0.377 / 0.332; office gap 0.238 -> 0.242 / 0.241;
+SLGT+ cell-days 60,196 -> 64,788 / 58,918. Region x season impact: WEST cool 0.1031 -> E2 0.0983 (P(worse) 94%) /
+E2-cal 0.1091 (1%); PLAINS cool 0.0608 -> 0.0591 (88%) / 0.0595; SE cool 0.0263 -> 0.0275 / 0.0251 (98%); warm gains in
+WEST (0.0259 -> 0.0313), MDWST, PLAINS, NE (E2). Long history (2023-01 .. 2025-06, leave-one-quarter-out): the tree
+p_eps2 beats the linear p_eps everywhere and the GEFS-only OOF on WEST cool-season FFW (0.0167 vs 0.0143), still behind
+elsewhere (official all 0.063 vs 0.088). Flag for the double checks: E2 is worse in the WEST cool season, the regime
+that motivated this work; E2-cal is better there but fails the 15% POD gate.
