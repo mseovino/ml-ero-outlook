@@ -2196,3 +2196,20 @@ rules (noting the 16 months helped form H, so the reforecast is the independent 
 **Reported:** counts (cells, days, seasons) for regime / candidates; per-season O/E; the top candidate days (dates,
 hits); base-model skill (BSS on FFW) by day range; distribution of the control-member ingredients vs the live ensemble
 mean in WEST cool (control is noisier - context for the fixed thresholds).
+**Section 67 outcome (2026-10-30, output/cap67.txt): no candidate passes for either day range - nothing changes.**
+Ingredient recomputation reproduces dataset_d15m exactly; reproductions exact (Days 1-3 = section 60 current; Days 4-5
+= section 66 E2). Days 1-3 (3,394 capped rows): I / IQ / IUQ release 2,067 / 1,614 / 1,674 (NE 644 / 576 / 585, WEST
+703 / 511 / 560); released cells' impact hit 0.038 / 0.039 / 0.039 vs still capped 0.044 / 0.042 / 0.042 vs ordinary
+SLGT+ 0.183 (v2w 0.18-0.20 vs 0.21-0.23 vs 0.26); impact 0.0881 -> 0.0873 / 0.0874 / 0.0874 (P(worse) 100%), cool
+0.0964 -> 0.0950-0.0952, WEST cool 0.1783 -> 0.1764-0.1769 (94-97%) -> (6)+(7) fail; rules (1)-(5) pass; v2w and
+official slightly better. Days 4-5 (1,453 capped rows): released 1,045 / 838 / 849 (NE 637 / 543 / 549, WEST 185 /
+150 / 153); impact hit released 0.035 / 0.043 / 0.042 vs still capped 0.029 / 0.021 / 0.022 vs ordinary SLGT+ 0.153;
+impact 0.0327 -> 0.0323 / 0.0324 / 0.0324 (P(worse) 100%), office gap 0.242 -> 0.242 / 0.244 / 0.244 -> primary fails;
+WEST cool unchanged (0.0983 -> 0.0982-0.0985). Long history (2021-09 .. 2025-06, descriptive): Days 1-3 released O/E
+1.18-1.31 vs capped 0.25-0.75 overall but WEST cool released 0.45-0.63; Days 4-5 WEST cool released 1.12 / 1.80 / 1.52
+(16-19 hits). Replays (outside the sample): 2026-10-28 Day 5 SW box (E2 raw 0.37, after W 0.29, 21 capped cells, IVT
+max 361, 24-h QPF max 17 mm): current max 0.14 / 0 SLGT; I 0.29 / 13; IQ and IUQ 0.29 / 7. 2026-10-29 Day 4 SW box (E2
+raw 0.55, 40 capped, IVT max 563, 24-h QPF max 34 mm): current 0.44 / 5 SLGT; I 42; IQ 29; IUQ 31. Reading: nationally
+the released cells are mostly cool-season Northeast / Midwest stratiform transport, where the cap is right; even where
+the condition doubles the hit rate (Days 4-5 IQ 0.043 vs 0.021), released cells verify far below Slight. Section 68
+tests the West-only forced-transport version on independent reforecast years.
