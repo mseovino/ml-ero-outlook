@@ -202,9 +202,10 @@ def doctrine(init, day, pa, sev, tau, elig):
 D45 = C.MODELS / "d45_fixes.json"
 
 
-def doctrine45(init, day, pa):
+def doctrine45(init, day, pa, e2=False):
     """Section 44 G (adopted 2026-10-16): Days 4-5 cells >= 15% -> 0.14 where GEFS extended day-max CAPE < 50 J/kg and
-    max(AIGEFS, GEFS member-mean peak 6-h) < 1.0 in; WEST west of 117W exempt. Missing inputs -> unchanged."""
+    max(AIGEFS, GEFS member-mean peak 6-h) < 1.0 in; WEST west of 117W exempt. Missing inputs -> unchanged.
+    e2: the base is the section 66 E2 grid -> W uses the maps refitted on E2 (w_maps_e2)."""
     if not D45.exists() or not json.loads(D45.read_text()).get("live"):
         return pa, "off"
     from scripts.build_d45_inputs import OUT as D45_DIR, one as build45
@@ -224,7 +225,7 @@ def doctrine45(init, day, pa):
     info = []
     if "W" in cfg["candidate"].split("+") and (init + dt.timedelta(days=day - 1)).month in cfg["cool_months"]:
         from scripts.lowrate_cal import apply_map  # W: WEST Oct-May, >= 5%, CAPE < 500, lower only (section 44)
-        a, b = cfg["w_maps"][str(day)]
+        a, b = cfg["w_maps_e2" if e2 else "w_maps"][str(day)]
         with np.errstate(invalid="ignore"):
             mw = (grp == "WEST") & (pa >= 0.05) & np.isfinite(cape) & (cape < 500)
         pa = np.where(mw, apply_map(pa, a, b, True), pa).astype(np.float32)
@@ -252,6 +253,10 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             "high_days": cfg["high_days"], "days": {}}
     for day in (1, 2, 3, 4, 5):
         pv = v20_dir / f"day{day}_{base}.npz" if v20b and day <= 3 else v12_dir / f"day{day}_v12.npz"
+        e2 = False
+        e2_on = D45.exists() and json.loads(D45.read_text()).get("e2", {}).get("live")  # section 66 E2 (2026-10-30)
+        if v20b and day >= 4 and e2_on and (v12_dir / f"day{day}_v12e.npz").exists():
+            pv, e2 = v12_dir / f"day{day}_v12e.npz", True
         if not pv.exists():
             meta["days"][str(day)] = "no v1.2 grid"
             continue
@@ -278,7 +283,7 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
         if v20b and day <= 3:
             pa, dg_info = doctrine(init, day, pa, sev, tau, elig)
         elif v20b and day >= 4:
-            pa, dg_info = doctrine45(init, day, pa)
+            pa, dg_info = doctrine45(init, day, pa, e2)
         prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
         n_small = int(((prob >= 0.05) & L).sum())
         prob = small_rule(prob)  # VALIDATION.md section 33b (adopted 2026-10-13)

@@ -151,6 +151,10 @@ stay on the laptop.
 - 2026-10-23: LIVE first guess now v2.0 HFA (VALIDATION.md section 54): + HRRR placement, low-end FFG (cell 5th
   percentile of the 5-km 00Z FFG, scripts/ffg_q05.py), forecast antecedent; models/V20_STACK -> stack_v20_hfa_2run.json,
   maps refit (lowrate_cal.json; pre-HFA kept as lowrate_cal_pre_hfa.json). Day 3 HIGH off since 2026-10-22.
+- 2026-10-30: LIVE Days 4-5 base = E2 (VALIDATION.md section 66): v1.2 design + the previous day's 12Z EPS (low-threshold
+  24-h probabilities; data/ai/ifsens_ep12_<init>.npz pulled nightly by scripts/eps12_pull.pull), models/stack_e2.json,
+  W maps "w_maps_e2" in models/d45_fixes.json; falls back to v1.2 + w_maps when the EPS file is missing (run DEGRADED).
+  EPS history 2023-01-18 onward is local (2023 0.4-deg files from the Planetary Computer mirror; Feb 2024 missing).
 - DEPLOY PROCEDURE (since 2026-10-24): after ANY change in models/ or a static data file: `python -m scripts.run_health write
   "<what was approved>"`, then pack-static + cloud_upload static. The cloud blocks the archive if the bundle differs from
   models/MANIFEST.json (missing / changed / unexpected files); the site then shows STALE. Run health per run in meta.json.

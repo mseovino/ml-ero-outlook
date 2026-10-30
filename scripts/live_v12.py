@@ -18,6 +18,22 @@ from scripts.predict_base_2026 import PLAN, _init_worker, one as base_rows
 
 MODEL = C.MODELS / "stack_v12.json"
 ENABLE = C.MODELS / "ENABLE_V12"
+E2_MODEL = C.MODELS / "stack_e2.json"  # section 66 E2 (Days 4-5): v1.2 design + 12Z-lagged EPS block
+
+
+def eps_block(init, day):
+    """(NY*NX, 11) section 66 EPS block (logits of P(>=1..100 mm), 5x5 maxima of P(>=10/25/50), eps_missing=0) from
+    data/ai/ifsens_ep12_<init>.npz, or None when the file is missing (the caller then keeps v1.2)."""
+    from scipy import ndimage as ndi
+    from ero import aiens
+    p = aiens.AI_DIR / f"ifsens_ep12_{init:%Y%m%d%H}.npz"
+    if not p.exists():
+        return None
+    with np.load(p) as z:
+        th = list(z["thresholds_mm"])
+        g = [z["prob"][th.index(t), day - 1].astype(np.float32) for t in (1, 5, 10, 20, 25, 50, 100)]
+    g += [ndi.maximum_filter(g[(1, 5, 10, 20, 25, 50, 100).index(t)], size=5, mode="nearest") for t in (10, 25, 50)]
+    return np.column_stack([stack.logit(x.ravel() / 100) for x in g] + [np.zeros(grid.NY * grid.NX)])
 
 
 def addon_A(init, day):
@@ -29,6 +45,9 @@ def addon_A(init, day):
 def run(init, out):
     m = json.loads(MODEL.read_text())
     assert m["feats"][:len(stack.V12_FEATS)] == stack.V12_FEATS and m["addons"] == {"A": True, "B": False}
+    me2 = json.loads(E2_MODEL.read_text()) if E2_MODEL.exists() else None
+    if me2 is not None:
+        assert me2["feats"][:len(m["feats"])] == m["feats"]
     _init_worker(PLAN[m["base"]])
     rows = base_rows(init)
     land = grid.land_mask()
@@ -53,6 +72,15 @@ def run(init, out):
         meta["grids"][f"day{day}"] = {"max_prob": float(p[land].max()),
                                       "missing": {k: bool(f[k][0, 0]) for k in ("aifsens_missing", "aigefs_missing",
                                                                                  "gefs_missing")}}
+        if me2 is not None and str(day) in me2["days"]:
+            eb = eps_block(init, day)
+            if eb is None:
+                meta["grids"][f"day{day}"]["e2"] = "no EPS file - v1.2 kept"
+            else:
+                pe = np.where(land, stack.predict(me2, day, np.hstack([X, eb])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                np.savez_compressed(out / f"day{day}_v12e.npz", prob=pe, valid=f"{valid:%Y%m%d}")
+                meta["grids"][f"day{day}"]["e2"] = {"max_prob": float(pe[land].max()),
+                                                    "model_sha256": hashlib.sha256(E2_MODEL.read_bytes()).hexdigest()}
     (out / "meta_v12.json").write_text(json.dumps(meta, indent=1))
     print(f"v1.2 written to {out}: " + ", ".join(f"{k} max {v['max_prob']:.2f}" for k, v in meta["grids"].items()))
 

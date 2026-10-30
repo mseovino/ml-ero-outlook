@@ -110,6 +110,12 @@ def main():
             ai_status[name] = "ok" if note is None else note
         except Exception as e:
             ai_status[name] = f"FAILED: {e}"[:300]
+    try:  # section 66 E2 (Days 4-5): the previous day's 12Z EPS; missing -> Days 4-5 keep v1.2 (live_modelb)
+        from scripts.eps12_pull import pull as pull_eps12
+        pull_eps12(init)
+        ai_status["ifsens_ep12"] = "ok"
+    except Exception as e:
+        ai_status["ifsens_ep12"] = f"FAILED (Days 4-5 keep v1.2): {e}"[:300]
     stack_model = stack.load() if stack.MODEL_PATH.exists() else None
     for old in LIVE.glob(".*.partial*"):  # leftovers of crashed attempts: moved aside (kept for diagnosis), never reused
         dest = C.OUTPUT / "failed_runs" / old.name.lstrip(".")

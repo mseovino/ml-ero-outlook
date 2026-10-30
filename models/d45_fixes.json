@@ -23,5 +23,21 @@
  "g_cape": 50,
  "g_peak6_in": 1.0,
  "live": true,
- "chosen_by": "user 2026-10-16 among passing candidates (W, G, W+G all passed section 44)"
+ "chosen_by": "user 2026-10-16 among passing candidates (W, G, W+G all passed section 44)",
+ "w_maps_e2": {
+  "4": [
+   -0.4214400833963313,
+   1.0157396925655948
+  ],
+  "5": [
+   -0.3566364374541988,
+   0.9912192194266572
+  ]
+ },
+ "e2": {
+  "live": true,
+  "model": "stack_e2.json",
+  "section": "VALIDATION.md 66",
+  "fallback": "v1.2 grid + w_maps when the EPS file or the E2 grid is missing"
+ }
 }

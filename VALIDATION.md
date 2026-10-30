@@ -2125,3 +2125,14 @@ slightly better); the WEST cool season is worse on the leave-one-month-out set (
 better on the forward split. Deployment would need: the nightly 12Z EPS pull in the cloud run, a fallback to v1.2
 when the EPS file is missing (the eps_missing coefficient rests on one training init), a frozen E2 model and W maps
 refitted on E2, then the run-health manifest + static bundle steps. Awaiting the user's decision.
+**Section 66 deployment (user decision 2026-10-30: "if it's a better model I think we should deploy it"):** E2 frozen by
+scripts/freeze_e2.py -> models/stack_e2.json (v1.2 convention: logistic refitted on all rows of the day, isotonic from
+the fit-period LOMO map) and models/d45_fixes.json "w_maps_e2" (4: -0.4214 / 1.0157, 5: -0.3566 / 0.9912; the same map
+code reproduces the deployed v1.2 w_maps exactly) + "e2": {"live": true}. Live: scripts/live_archive.py pulls the
+previous day's 12Z EPS (scripts/eps12_pull.pull; failure -> input warning, run DEGRADED); scripts/live_v12.py writes
+day{4,5}_v12e.npz when stack_e2.json and the EPS file exist; scripts/live_modelb.py uses it for Days 4-5 with w_maps_e2,
+else the v1.2 grid with w_maps (fallback). Tests on copies (2026-10-29 init): Days 1-3 first guess identical to live;
+fallback Days 4-5 identical to live; E2 Days 4-5: Day 4 SLGT+ 60 -> 51 (max 0.48 -> 0.44), Day 5 102 -> 141 (max 0.24
+-> 0.23). Live-path vs training-matrix check (2026-03-09, 2026-09-27): EPS block identical (0 diff); the existing v1.2
+live path already differs from its training rows by up to 0.011 (base / input recomputation), which E2 carries (up to
+0.024) - pre-existing, not E2-specific.
