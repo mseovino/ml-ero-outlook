@@ -2322,3 +2322,17 @@ WET either 0.119 (FA-only 58%). Reforecast regime (section 68 definitions), FFW 
 areal Flood Warnings (slow-rise), which the impact truth (FFW + flash flood reports) and UFVS leave out; with FA.W
 counted, capped cells flood about as often as the uncapped high-probability cells of the same areas. Whether FA.W
 belongs in the ERO's truth is a definitional question for the doctrine; nothing changes.
+
+## 71. Doctrine D2b (+ D3(a)) non-inferiority check — written 2026-10-30 (time in the commit), before building
+First check under DOCTRINE.md (forecaster's direction 2026-10-30): doctrine rules are accepted on non-inferiority, not
+proven improvement. **Candidates (everything else as deployed; Days 1-3 G-conv cells, Days 4-5 G cells):** (D2b) capped
+cells get min(pre-cap probability, 0.39) instead of 0.14; (D2b+a) the same, but cells WET by section 70's definition
+keep their pre-cap probability (no limit). **Acceptance per day range:** Days 1-3 - impact fair BSS not worse by >
+0.001 overall and > 0.002 in the cool season and in the WEST cool season (worse = beyond the margin with P(worse) >=
+80%), section 42 (2) event CSI >= 0.98x, (3) 40% POD >= 0.99x, (4) Day-1 systems, (5) WEST Jun-Sep POD >= 0.95x;
+Days 4-5 - impact not worse by > 0.001 overall, > 0.002 in the cool season and the held-back Jul-Oct 2026, G1, G2, G5
+(no improvement requirement). **Selection:** D2b+a if it passes, else D2b if it passes, else nothing changes.
+**Reported:** v2w, official and FA.W-sensitivity (impact or areal Flood Warning) fair BSS; changed cells and their hit
+rates on each truth; replays 2026-10-30 Day 3 (Arizona, WPC 20Z MDT), 2026-10-29 Day 4, 2026-10-28 Day 5. Expectation
+noted before running: section 69's v2w map (similar effect) lost 0.0013 / 0.0023 in the cool / WEST cool season, so
+D2b may fail the 0.002 WEST cool margin.
