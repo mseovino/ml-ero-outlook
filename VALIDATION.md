@@ -3059,3 +3059,49 @@ tertile) and with run-to-run change (.57 / .50 / .46); wetness and FFG tertiles 
 are degenerate (many zeros tie at the lower cut, leaving the "low" tertile empty) - an implementation artifact, not a
 result.
 No display, rule or calibration change follows (section 78 prohibitions).
+
+## 79. Decomposition of the official UFVS target into its five layers (measurement) — written 2026-10-31 (time in the commit), before building
+
+**Question (forecaster, 2026-10-31):** is the model's training target responsible for the disconnect between its
+probabilities and ERO judgment? The official label is a union: Stage IV > FFG, Stage IV > 5-yr ARI, flash-flood LSRs,
+regular-flood LSRs and USGS flood observations, each within 40 km, the two Stage IV layers frozen-masked. The formal
+ERO definition is FFG exceedance; WPC research uses Stage IV > FFG as default verification with UFVS as an expanded
+alternative (forecaster's check of the 2021 and 2025 Weather and Forecasting papers; the current operational graphic
+methodology is to be confirmed separately). **No model change and no retraining:** the aim is to learn what the
+existing model learned before deciding what it should learn.
+
+**Data.** Each layer rasterized separately exactly as the official grids (ero/ufvs._rasterize_day with one layer;
+40-km rule), the frozen mask of scripts/frozen_mask.py applied to the two Stage IV layers (MRMS frozen share > 0.5),
+reports kept everywhere. **Reproduction gate:** the union of the five rebuilt layers must equal
+data/processed/ufvs_v2_masked.npz on every sample day, and the rebuilt FFG layer must equal ufvs_ffg_masked.npz; else
+stop. **ARI-layer availability:** the ST4gARI file is absent (WPC 404) on days when the other four layers exist - 169
+of 855 archived days, concentrated in Oct-Apr. Whether absence means "no exceedance" or a gap cannot be told from the
+archive; the official labels have always treated it as zero. Rule: ARI-specific results (ARI target, compositions
+involving ARI) use **ARI-available days only** (primary); the "absent = zero" reading is reported as sensitivity; the
+official union is scored as trained (all days) and also on ARI-available days.
+
+**Forecast scored:** the Layer 1 out-of-sample first-guess probability before any low-instability rule (sections
+72-78's "model before rule"), Days 1-3, valid 2025-07-02 .. 2026-10-04. The same probabilities against every target.
+
+**Outputs (all by lead and pooled; by region NE, SE, MDWST, PLAINS, WEST - the West reported in full, not as a
+footnote; cool / warm season):**
+1. *Five indicators and their combinations.* Prevalence of each layer; every non-empty mutually exclusive combination
+   of the five (counts, share of official-verified cells), and a compact view FFG / ARI / any report (7 combinations).
+   Computed for all official-verified cells and for those where the model was >= 40%.
+2. *Per-target scoring of the same probabilities* against: FFG, ARI, flash-flood LSR, regular-flood LSR, USGS, the
+   official union, and FFG-or-report (union without ARI). For each: prevalence, mean forecast, Brier, BSS against that
+   target's sample climatology (14-day block bootstrap 5-95%), ROC AUC, reliability in bins 5-15 / 15-25 / 25-40 /
+   40-55 / 55+% (cells, mean forecast, observed), valid days.
+3. *External impact - FFW only.* Primary external outcome: P(FFW polygon in the cell | combination), for each compact
+   combination (with numerator/denominator, days, systems as section 78). Flash-flood LSR, regular-flood LSR and USGS
+   reported individually as **target components**, never described as independent verification.
+4. *WPC mismatch (section 75).* For our Moderate+ cells (C0 >= 40%) on (valid, lead) pairs where WPC's 08Z had no
+   Moderate+ vs pairs where it did: compact combination shares and FFW rate of the verified cells.
+5. *Cases:* the 10/31 run's Days 1-3 (valid 10/31, 11/01, 11/02) - California, Arizona / Southwest, Florida,
+   Dakotas / Minnesota - decomposed layer by layer once UFVS is final (run then; reported as pending until).
+**Uncertainty and dependence:** block bootstrap over 14-day blocks of valid dates for scores; system clusters
+(section 78 definition) for conditional rates; numerators and denominators throughout.
+**Declared comparisons (descriptive, no thresholds):** (i) share of model-40%+ official-verified cells verified by ARI
+alone (no FFG, no report); (ii) BSS and reliability against FFG alone vs the union; (iii) FFW rate of ARI-only vs
+FFG-involved verification - each overall and by region, West separate. The architectural decision on what Layer 1
+should predict is the forecaster's and follows the results; nothing changes from this section.
