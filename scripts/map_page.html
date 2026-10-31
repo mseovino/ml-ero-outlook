@@ -344,8 +344,8 @@ function readout(e) {
   const k = iy * DATA.nx + ix, fg = grids.fg[k];
   if (fg === 255) { $("readout").style.display = "none"; return; }
   const sec = (title, rows) => rows.length ? `<div class="g">${title}</div><table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>` : "";
-  const out = [["First guess", `${fg}%${tag(catOf(fg))}`]];
-  if (grids.pre) out.push(["Model before rule", `${grids.pre[k]}%${tag(catOf(grids.pre[k]))}`]);
+  const out = [["First guess (UFVS scale)", `${fg}%${tag(catOf(fg))}`]];
+  if (grids.pre) out.push(["Model before rule (UFVS scale)", `${grids.pre[k]}%${tag(catOf(grids.pre[k]))}`]);
   if (grids.cap && grids.cap[k]) out.push([`<span class="rule">Low-CAPE rule</span>`, `<span class="rule">${D.capped.rule === "d2b" ? "limited to Slight" : "capped to 14%"}</span>`]);
   for (const c of Object.keys(grids.wpc)) out.push([`WPC ${c}`, tag(grids.wpc[c][k])]);
   const gd = [], hy = [];

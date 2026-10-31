@@ -77,6 +77,12 @@ jobs:
           python -m scripts.live_archive ${INIT:+--init "$INIT"} 2>&1 | tee logs/archive.log \
             || echo "FAILED_STEPS=${FAILED_STEPS:-} archive" >> "$GITHUB_ENV"
 
+      - name: FFG-calibrated probability and shadow first guess (display only; VALIDATION.md sections 80-81)
+        if: env.MODE == 'nightly'
+        run: |
+          set -o pipefail
+          python -m scripts.ffg80 live 2>&1 | tee logs/ffg80.log || echo "FAILED_STEPS=${FAILED_STEPS:-} ffg80" >> "$GITHUB_ENV"
+
       - name: Score finished days
         if: env.MODE == 'nightly'
         run: |

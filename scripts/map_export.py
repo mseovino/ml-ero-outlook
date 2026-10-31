@@ -24,7 +24,7 @@ from shapely.geometry import Polygon, box, mapping
 from shapely.ops import unary_union
 
 from ero import config as C, grid, plot, provisional, wpc
-from scripts import support72
+from scripts import ffg80, support72
 
 LIVE = C.OUTPUT / "live"
 OUT = C.OUTPUT / "viewer" / "map"
@@ -188,6 +188,10 @@ FIELDS = {
                 levels=[-1, -0.25, -0.1, -0.03, 0.03, 0.1, 0.25, 1.01], s=0.01, o=-1.27, center=3),
     "imp": dict(label="Impact layer (display only)", group="Outlook", unit="%", pal="prob", fmt="pct",
                 levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
+    "p_ffg": dict(label="Chance of rain > FFG within 25 mi (calibrated, display only)", group="Outlook", unit="%", pal="prob",
+                  fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
+    "fg_ffg": dict(label="FFG-scale first guess (shadow, experimental)", group="Outlook", unit="%", pal="prob", fmt="pct",
+                   levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "q_aigefs": dict(label="AIGEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
                      levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
     "q_aifs": dict(label="AIFS 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
@@ -354,6 +358,15 @@ def export(s):
             dd["obs"] = {"points": points(t["obs"]), "grid": b64(t["obs"].astype(np.uint8)), "source": t["source"]}
         raw = {}
         dd["fields"] = guidance(s, day, raw)
+        if day <= 3 and pre is not None:  # sections 80-81: FFG-calibrated probability and the shadow first guess (display only)
+            try:
+                sh, fp = ffg80.shadow(day, fg, pre, capped)
+                for key, arr in (("p_ffg", fp), ("fg_ffg", sh)):
+                    fld = field(key, np.where(L, arr, np.nan))
+                    if fld is not None:
+                        dd["fields"][key] = fld
+            except Exception:
+                traceback.print_exc()
         try:  # limited calibration support (display only; section 72 strata): probabilities and categories untouched
             sup = support72.layer(day, valid.month, pre if pre is not None else fg, raw.get("cape"), raw.get("r_pk6"))
         except Exception:

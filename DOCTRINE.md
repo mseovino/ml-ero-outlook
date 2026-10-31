@@ -46,6 +46,7 @@ called validated.
 | Limited calibration support flag | Live diagnostic (display only) |
 | Dakotas-type stack overconfidence | Not supported as a class-wide fault (sections 76-77); case covered by the limited calibration support flag |
 | Moderate footprint vs WPC | Separate research question |
+| Probability definition (sections 79-81) | Union-scale probability stays live; FFG-calibrated probability (formal ERO definition) on the map, display only; FFG-scale first guess in shadow; categories from it only after a pre-registered deployment test |
 
 Two distinct problems, not to be fixed with the same intervention: (1) probability quality - some signals, notably the
 deterministic AIFS 24-h total in the v2.0 stack, become excessive FFG-exceedance probabilities (Layer 1); (2) spatial

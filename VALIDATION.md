@@ -3219,3 +3219,22 @@ many 40%-level FFG events (189 vs 52); the cost against the union-scale Moderate
 resolve the forecaster's 10/31 judgments by itself: California drops below Moderate, Arizona, Florida and the Dakotas
 shrink but remain Moderate. ARI needs more than one map (the top bin). Nothing changes live; display or category use
 of the FFG probability is the forecaster's decision.
+
+## 81. FFG-calibrated probability on the map and the shadow FFG-scale first guess — written 2026-10-31 (time in the commit)
+
+**Forecaster's decision (2026-10-31, after section 80):** (a) display the FFG-calibrated probability now, display only;
+(b) run an FFG-scale first guess as a shadow; (c) categories from the FFG probability only after a separate
+pre-registered deployment test. The live first guess and its categories are unchanged.
+**Frozen maps:** scripts/ffg_cal80.json (sha256 918c2b2013a3...), one isotonic map per lead fitted on the full section 80
+sample (score = Layer 1 before any low-instability rule; truth ufvs_ffg_masked). Replays the section 80 case values
+(10/31 Arizona D1 .43, Southwest D2 .68, Dakotas D3 .48).
+**Display (scripts/map_export.py, map page):** "Chance of rain > FFG within 25 mi (calibrated, display only)" and the
+shadow, labelled distinctly from the union-scale first guess (readout rows renamed "First guess (UFVS scale)" and
+"Model before rule (UFVS scale)"). Neither is called a probability of flash flooding.
+**Shadow FFG-scale first guess (scripts/ffg80.py, nightly step, archived as day{1,2,3}_ffg80.npz):** FFG probability of
+the pre-rule score; D2b-governed cells held at 0.39 (top of Slight, the doctrine acting on the category as now); cells
+that passed the live HIGH gate keep their value; Days 1-3 only.
+**Evaluation plan (the deployment test will be pre-registered separately before it is run):** judged on live days
+only, once >= 60 final-UFVS days have accumulated (or at 2027-03-01, whichever is later), against FFG truth (primary),
+the union, impact (FFW + reports) and the warning breakdown; Moderate area and 40%-level detection vs the live first
+guess and WPC; and the forecaster's assessment on audit cases. The 10/31-11/02 cases are the first prospective checks.
