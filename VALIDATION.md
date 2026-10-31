@@ -2663,3 +2663,60 @@ that cut.
 71-73); Model B severity (frozen v0.4d; 2026 clean, 2025 with the design-look caveat, reported separately); impact layer
 only via system-blocked refits within the section 74 evaluation. Thresholds for either signal must be fixed from data
 outside the evaluated systems (fit folds) or from a stated external definition, never chosen on the evaluated cells.
+
+**74-pre addendum (2026-10-31): severity base rate re-derived.** The ".0021 at 100 km" in section 30c does not hold for
+the target as defined: observed frequency of Stage IV >= Atlas 14 100-yr within 100 km over Atlas-14-covered land
+cell-days (3,270 cells, scripts/fit_modelb3.targets_from_raw) is .0028 for 2002-2024 (.0032 for 2021-2024), .0015 in
+Oct-May, .0054 in Jun-Sep (regions .0018-.0037). A 2% severity is therefore ~7x the annual rate (~14x cool season, ~4x
+warm season), not "10x"; section 74 uses 2% as a stated operational cutoff, with those multiples disclosed.
+
+## 74. Moderate requires impact and/or severity support (Layer 2 doctrine) — written 2026-10-31 (time in the commit), before building
+
+**Question.** Should a Moderate-or-higher category require evidence of impacts or rainfall severity in addition to the
+model probability? Forecaster's decision (2026-10-31): fixed, stated thresholds (option b) as the primary test; no
+threshold fitted in the evaluation folds; no Brier-maximized cutoffs. Prior expectation, stated now: section 37 found
+that requiring impact merit raises the impact rate of Moderate cells but costs substantial event detection; this test
+quantifies that trade-off rather than assuming its outcome. Layer 1 probabilities are never changed by the outcome;
+adoption is the forecaster's separate decision.
+
+**Base (C0, current doctrine):** the Days 1-3 first guess as deployed since 2026-10-31 - out-of-sample v2.0 deployed
+base, D2b (ceiling .39) and the Model B HIGH gate, built exactly as section 71's D2b array.
+
+**Rule form (all candidates):** a C0 cell >= 40% keeps its value only if its support condition holds; otherwise it is
+set to 0.39 (top of Slight). Cells that passed the live Model B HIGH gate are exempt (disclosure: that gate uses tau,
+a WPC-derived threshold - the HIGH-area 100-yr rate in WPC's 2021-2024 HIGH areas; it affects eligibility only).
+
+**Signals and fixed thresholds:**
+- *Impact layer* (P(FFW or flash-flood report in the cell), the section 37 / impact_layer.py model, culture-neutral):
+  primary threshold **0.40**. Values must be out of sample: refitted for each test month with every valid day within
+  10 days of that month excluded from training (so no system up to 10 days long sits on both sides; the live layer's
+  coefficients are never used). The refit is the whole model (logistic regression; no separate calibration step).
+- *Model B severity* (frozen v0.4d, P(Stage IV >= Atlas 14 100-yr within 100 km), fit 2002-2024): primary threshold
+  **0.02** (a stated cutoff; ~7x the observed annual rate, see addendum).
+**Candidates:** C0; **I** impact >= .40; **S** severity >= .02; **E** either; **B** both.
+**Sensitivity (fixed now, reported only, never selected):** the same four with impact >= **.33** (the observed impact
+rate of current 40%+ cells outside regimes R/F in section 72's reference - "at least as impact-likely as a typical
+current Moderate cell") and severity >= **.01**.
+
+**Gate 0 (impact-layer reliability, checked before any candidate is scored):** on C0 cells >= 40%, out-of-sample impact
+layer bins .25-.40 and >= .40 (each with >= 200 cells and >= 10 valid days): observed impact rate within +/- 0.10 of the
+bin's mean forecast. If Gate 0 fails, I / E / B are reported but not eligible; S proceeds.
+
+**Evaluation populations:** primary = valid Jan-Oct 2026 (severity clean); valid Jul-Dec 2025 reported separately
+(severity versions were chosen after looking at 2025). Days 1-3, CONUS.
+
+**Pass (each candidate, primary population, all required):**
+1. Impact truth (FFW + reports) fair categorical BSS Days 1-3 better than C0 with P(better) >= 80% (14-day block
+   bootstrap).
+2. Official UFVS safeguard: fair categorical BSS not worse - fails if P(delta < -0.002) >= 80%.
+3. Event detection: 40%-level event POD (events and detection as section 33/71, within 100 km) >= 0.90 x C0 on both
+   official UFVS and impact truth.
+4. No lead (Day 1, 2, 3) with impact fair BSS worse than C0 by more than 0.002 (point).
+Among passing candidates: highest impact fair BSS; within 0.0005 -> the one removing less Moderate area.
+**No candidate passes -> current doctrine stays** (no "least-bad" choice).
+
+**Reported for every candidate (both thresholds, both populations):** Moderate cells removed per day and share of C0
+Moderate area; impact events retained / missed by the Moderate level; impact rate of remaining Moderate cells;
+probability-level Brier (impact, official, v2w, expanded +FA.W); warning-type breakdown of removed cells; by lead,
+region (NE, SE, MDWST, PLAINS, WEST), regime (R / F / other, section 72 definitions) and the Florida-like stratum (regime
+F in 24.5-31N, 88-79.5W; sample limitations stated); case replays 10/31 Days 1-3.
