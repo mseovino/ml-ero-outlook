@@ -758,3 +758,16 @@ FFG (high in NM -> low probability; low in the interior West -> SLGTs that did n
 (street flooding, homes) - FFG understates urban runoff. Reconciles with the report-point view: our MDT caught the
 high-impact cores (AZ Rim, SE UT, Page), but the SLGT envelope was misplaced. Candidates: urban/impervious input (also
 SE FL), and a check of FFG weighting in the cool-season West.
+
+## 2026-10-31: why the 10/31 Day 3 Dakotas/MN cell (45.5N 96.0W) is 59% (descriptive; nothing live changed)
+Live v2.0 rerun into scratch reproduces 0.594 exactly. Chain: base GBM blend 25% (v2 25%, v3 28%) -> v1.2 stack 35% ->
+**v2.0 stack raw 62%** -> isotonic 59% -> no doctrine change. The amplification is in the v2.0 Stage B logistic stack,
+not the base models and not the calibration map. Largest term: AIFS deterministic 24-h total (log1p 1.56", coef +2.60,
++2.45 logits). Counterfactuals (all else fixed): AIFS total 1.32" (GEFS mean) -> 49%, 1.08" (AIGEFS mean) -> 39%, 0.75"
+-> 33%; base 10% -> 33%. FFG enters weakly and with an odd sign (l_ffg6 +0.18; 6-h FFG 1.0" instead of 2.12" -> 49%,
+lower). Rainfall vs local FFG: AIGEFS 0/31 members reach 6-h FFG anywhere in the 3x3 neighbourhood (wettest member
+peak 6-h 1.27" vs FFG 2.1"; 16% reach half of it); AIFS ENS P(24-h >= 2") 4% (12% max in the neighbourhood). Reading:
+the stack rewards one deterministic run's 24-h amount additively, without conditioning on how close rain gets to FFG
+(forecaster's hypothesis B), on a recent sample with almost no comparable cases (limited calibration support; 59% is
+above the sample's 54% maximum). Candidate Layer 1 input for a future pre-registered test: ensemble fraction of members
+whose peak 6-h rain reaches the local 6-h FFG (AIGEFS / AIFS ENS), and/or AIFS total relative to FFG instead of alone.
