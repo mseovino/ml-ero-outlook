@@ -2524,3 +2524,47 @@ may be pre-registered (improvement test, guardrails as section 42). (2) Californ
 consistent - no Layer 1 lowering is supported; its impact gap is the general one. (1), (4): insufficient /
 inconclusive - no rule is justified by this check. (5) Day 2 overall: consistent on both rainfall truths. No live
 change; doctrinal conclusions are the forecaster's.
+
+## 73. Southwest low-instability recalibration (Layer 1) — written 2026-10-31 (time in the commit), before building
+
+**Why:** section 72 (3): in the interior Southwest, low-instability cells the model put at 40%+ verified about .30 on
+official UFVS (.15-.19 v2w, ~.20 impact), in both CAPE splits. Forecaster's authorization (2026-10-31): develop and
+evaluate only; no live change without a separate decision.
+
+**Population (frozen):** interior Southwest box 31-42N, 117-102W; regime R (GEFS max CAPE < 250 J/kg and max(AIFS,
+AIGEFS) peak 6-h < 0.5 x 6-h FFG); cool season (Oct-May, where the fault was found); Days 1-3; model probability before
+any low-instability rule (section 72's p) >= 0.05. Cells outside the population are never changed.
+
+**Target:** official UFVS (the model's training target). v2w is a diagnostic, never the fitting target.
+
+**Candidates** (each fitted by maximum likelihood on official labels of the training systems only):
+- **C0** incumbent (no change).
+- **C1** logit shift: logit q = logit p + a.
+- **C2** slope + intercept: logit q = a + b logit p.
+- **C3** tail-only: q = p below 0.25; above it q = 0.25 + b (p - 0.25), b in [0, 1.5] (continuous at 0.25).
+
+**Holdout unit = weather system:** runs of the population's valid dates with gaps of at most one day (as the section 72
+flag). No system is split across fitting and evaluation.
+
+**Selection (nested, so choosing among three does not flatter the winner):** outer leave-one-system-out. Within each
+outer training set, an inner leave-one-system-out picks the candidate (C0-C3) with the lowest inner Brier on official;
+that candidate is refitted on the whole outer training set and predicts the held-out system. The resulting
+out-of-sample predictions ("the procedure") are what the verdict judges. Each fixed candidate's own leave-one-system-out
+predictions are reported for description only.
+
+**Pass (all required; otherwise the no-change default applies):**
+1. Brier (official, population, Days 1-3 pooled): procedure better than C0, with P(better) >= 90% in a bootstrap that
+   resamples whole systems (2000 draws).
+2. The cells C0 put at 40%+: |mean procedure probability - observed| < |mean C0 probability - observed| (official).
+3. Guardrails, primary impact (FFW + reports) and expanded (+FA.W) truth: not worse - fails if P(Brier worse by more
+   than 0.002) >= 80% (system bootstrap).
+4. No single lead (Day 1, 2, 3) with procedure Brier worse than C0 by more than 0.005 (official).
+5. Selection stability: the inner selection picks the same candidate in >= 70% of outer folds; >= 8 systems in the
+   population.
+**Inconclusive / fail -> no change:** existing probabilities stay; the Southwest low-instability population goes on the
+live audit list. An inconclusive result is not permission to pick the least-bad transformation.
+
+**Reported:** Days 1, 2, 3 separately and pooled; CAPE < 50 and 50-250 separately; v2w; reliability bins (5-15, 15-25,
+25-40, 40%+); the chosen candidate per fold and its parameters; D2b interaction (governed cells in the population and how
+many would sit below the 0.39 ceiling after recalibration) - reported only; if a recalibration passes, D2b's Southwest
+footprint is re-evaluated separately, not removed preemptively.
