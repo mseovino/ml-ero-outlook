@@ -20,3 +20,12 @@ Nothing here changes a forecast.
 | 2026-10-31 | D2 (11/01) | D2b; Southwest low instability | 172 governed cells AZ/UT/NM/NV (44 lowered to .39); SW cells up to 69% before rule | pending |
 | 2026-10-31 | D3 (11/02) | D2b; limited calibration support | 79 governed cells 43-48.5N (all raised to Slight); Dakotas/MN core 59% flagged (above the sample's 54% max); stack amplification diagnosed (EXPERIMENTS.md 2026-10-31) | pending |
 | 2026-10-31 | D1 (10/31) | Southwest low instability | Arizona up to 57% (CAPE 60-80, not governed by D2b) | pending |
+
+### Pre-verification note, 2026-10-31 (written before any 11/02 verification exists)
+WPC Day 3 (valid 12Z 11/02 - 12Z 11/03): Slight Florida I-95 corridor; Marginal eastern SD - MN - WI - U.P. (2-4 in comma
+head, "bupkis" instability, long-duration stratiform, near-normal antecedent soil moisture); Ozarks Marginal, Slight
+possible later. Ours (10/31 run Day 3): FL max 28%; Ozarks max 23% (13 cells >= 15%); SD/MN max 59% (6 cells >= 40%,
+limited calibration support flag). Expectation for SD/MN: the two truths may split - official UFVS can verify through
+the Stage IV > 5-yr ARI pathway (cell 24-h ARI ~2.6 in at 45.5N 96W) under slow stratiform rain, while flash-flood
+warnings/reports stay sparse. Record both when final; if they split, the case illustrates the rainfall-target vs
+impact gap rather than a model error by its own target.
