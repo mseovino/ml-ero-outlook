@@ -221,7 +221,9 @@ def export(s):
               "meta": (meta.get(str(day)) or {}).get("doctrine_gate") if isinstance(meta.get(str(day)), dict) else None}
         if pre is not None:
             dd["pre"] = {"bands": bands(pre, PROB_LEVELS), "grid": b64(pct(pre)), "source": src}
-            dd["capped"] = {"cells": cells(capped), "grid": b64(capped.astype(np.uint8)), "n": int((capped & L).sum())}
+            d2b = "D2b" in str(dd["meta"] or "")  # section 71: Days 1-3 limited to Slight since 2026-10-30; else the 0.14 cap
+            dd["capped"] = {"cells": cells(capped), "grid": b64(capped.astype(np.uint8)), "n": int((capped & L).sum()),
+                            "rule": "d2b" if d2b else "cap14"}
         # issuances for this valid period: 08Z/16Z/20Z dated the run day; the Day 1 01Z update is dated the NEXT day
         cyc = {c: W[(c, d)] for c, d in W if d == day and c in (8, 16, 20)}  # IEM also lists odd cycles (e.g. -1)
         if day == 1:

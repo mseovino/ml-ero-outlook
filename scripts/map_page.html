@@ -84,12 +84,12 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   <div class="row"><div class="lab">Day</div><div class="days" id="days"></div></div>
   <div class="row"><div class="lab">Filled field</div>
     <label class="opt"><input type="radio" name="base" value="fg"> First guess</label>
-    <label class="opt"><input type="radio" name="base" value="pre"> Model before low-CAPE cap</label>
+    <label class="opt"><input type="radio" name="base" value="pre"> Model before low-CAPE rule</label>
     <label class="opt"><input type="radio" name="base" value="wet"> 30-day rain vs normal</label>
     <label class="opt"><input type="radio" name="base" value="none"> None</label>
   </div>
   <div class="row"><div class="lab">Overlays</div>
-    <label class="opt" id="o-capped"><input type="checkbox" id="capped"> Capped by low-CAPE rule <span class="n" id="n-capped"></span></label>
+    <label class="opt" id="o-capped"><input type="checkbox" id="capped"> Low-CAPE rule cells <span class="n" id="n-capped"></span></label>
     <label class="opt" id="o-fgl"><input type="checkbox" id="fgl"> First guess outlines</label>
     <label class="opt" id="o-wpc"><input type="checkbox" id="wpc"> WPC outlook <span class="n"><select id="cyc" style="width:auto;padding:1px 4px"></select></span></label>
     <label class="opt" id="o-obs"><input type="checkbox" id="obs"> Verification (observed)</label>
@@ -217,7 +217,7 @@ function draw() {
   layers.forEach(l => l.addTo(map));
   legend(D);
   const st = [];
-  if (D.meta) st.push(`Cap this run: ${D.meta}.`);
+  if (D.meta) st.push(`Low-CAPE rule this run: ${D.meta}.`);
   if (D.pre && D.pre.source !== "run") st.push(`Pre-cap field ${D.pre.source}.`);
   if (D.obs) st.push(`Verification: ${D.obs.source}.`);
   if (S.base === "wet" && DATA.wet) st.push(DATA.wet.note + ".");
@@ -225,11 +225,14 @@ function draw() {
   writeHash();
 }
 
+function ruleText(D) {
+  return D.capped && D.capped.rule === "d2b" ? "limited to Slight (doctrine D2b, not validated)" : "capped to 14%";
+}
 function legend(D) {
   const parts = [];
   if (S.base === "fg" || S.base === "pre") parts.push(...PROB.map((p, i) => `<span><span class="sw" style="background:${PCOL[i]}"></span>${p}%</span>`));
   if (S.base === "wet") parts.push(...WETB.map((p, i) => `<span><span class="sw" style="background:${WCOL[i]}"></span>${p}</span>`));
-  if (S.capped && D.capped) parts.push(`<span><span class="sw hsw"></span>capped to 14%</span>`);
+  if (S.capped && D.capped) parts.push(`<span><span class="sw hsw"></span>${ruleText(D)}</span>`);
   if (S.wpc && S.cyc) parts.push(...[1, 2, 3, 4].map(c => `<span><span class="swl" style="border-color:${CCOL[c]}"></span>WPC ${CATN[c]}</span>`));
   if (S.fgl) parts.push(`<span><span class="swl" style="border-color:#222"></span>first guess</span>`);
   if (S.obs && D.obs) parts.push(`<span><span class="sw" style="background:${dark ? "#f2f2f2" : "#111"};border-radius:50%"></span>observed</span>`);
@@ -245,8 +248,8 @@ function readout(e) {
   const fg = grids.fg[k];
   if (fg === 255) { $("readout").style.display = "none"; return; }
   rows.push(["First guess", `${fg}% ${tag(catOf(fg))}`]);
-  if (grids.pre) rows.push(["Model before cap", `${grids.pre[k]}% ${tag(catOf(grids.pre[k]))}`]);
-  if (grids.cap && grids.cap[k]) rows.push(["", `<span style="color:var(--hatch);font-weight:600">capped by low-CAPE rule</span>`]);
+  if (grids.pre) rows.push(["Model before rule", `${grids.pre[k]}% ${tag(catOf(grids.pre[k]))}`]);
+  if (grids.cap && grids.cap[k]) rows.push(["", `<span style="color:var(--hatch);font-weight:600">low-CAPE rule: ${ruleText(D)}</span>`]);
   for (const c of Object.keys(grids.wpc)) rows.push([`WPC ${c}`, tag(grids.wpc[c][k])]);
   if (grids.obs) rows.push(["Verification", grids.obs[k] ? "<b>observed</b>" : "not observed"]);
   if (grids.wet && grids.wet[k] !== 255) rows.push(["30-day rain", `${(grids.wet[k] / 10).toFixed(1)}x normal (${grids.wetmm[k] * 2} mm)`]);

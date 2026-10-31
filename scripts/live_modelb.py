@@ -175,6 +175,7 @@ def doctrine(init, day, pa, sev, tau, elig, keep=None):
         keep.append(pa)
     if not DOCTRINE.exists() or not json.loads(DOCTRINE.read_text()).get("live"):
         return pa, "off"
+    ceiling = json.loads(DOCTRINE.read_text()).get("ceiling")  # D2b (section 71, Days 1-3 since 2026-10-30): limit to Slight
     from scripts.fit_v12r import group_of
     from scripts.ne_fix import OUT_DIR as INGR, build_one
     ii = int(f"{init:%Y%m%d}")
@@ -198,6 +199,11 @@ def doctrine(init, day, pa, sev, tau, elig, keep=None):
         pac = (group_of(grid.LAT2D, grid.LON2D) == "WEST") & (grid.LON2D < -117)
         ex = (elig & (tau is not None)) & (np.nan_to_num(sev) >= (tau if tau is not None else 9)) & (pa >= 0.40)
         m = (pa >= 0.15) & np.isfinite(cape) & (cape < 50) & np.isfinite(rate) & low & ~pac & ~ex
+    if keep is not None:
+        keep.append(m)
+    if ceiling is not None:
+        out = np.where(m, np.minimum(pa, ceiling), pa).astype(np.float32)
+        return out, f"G-conv D2b: {int(m.sum())} low-instability cells limited to Slight ({int((m & (pa > ceiling)).sum())} lowered to {ceiling:.2f})"
     out = np.where(m, 0.14, pa).astype(np.float32)
     return out, f"G-conv: {int(m.sum())} cells capped to 0.14"
 
@@ -239,6 +245,8 @@ def doctrine45(init, day, pa, e2=False, keep=None):
     with np.errstate(invalid="ignore"):
         m = (pa >= 0.15) & np.isfinite(cape) & (cape < 50) & np.isfinite(rate) & (rate < 1.0) & ~pac
     info.append(f"G: {int(m.sum())} cells capped to 0.14")
+    if keep is not None:
+        keep.append(m)
     return np.where(m, 0.14, pa).astype(np.float32), "Days 4-5 " + "; ".join(info)
 
 
@@ -291,8 +299,8 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             pa, dg_info = doctrine(init, day, pa, sev, tau, elig, keep)
         elif v20b and day >= 4:
             pa, dg_info = doctrine45(init, day, pa, e2, keep)
-        precap = (keep[-1] if keep else pa).astype(np.float32)  # what the model said before the low-CAPE cap (map layer)
-        capped = (pa != precap) & (precap >= 0.15)
+        precap = (keep[0] if keep else pa).astype(np.float32)  # what the model said before the low-CAPE rule (map layer)
+        capped = keep[1].astype(bool) if len(keep) > 1 else (pa != precap) & (precap >= 0.15)  # cells the rule governs
         prob, cat, high, n_gated, n_up = gate(pa, sev, tau, elig)
         n_small = int(((prob >= 0.05) & L).sum())
         prob = small_rule(prob)  # VALIDATION.md section 33b (adopted 2026-10-13)

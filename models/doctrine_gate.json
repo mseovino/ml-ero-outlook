@@ -5,5 +5,7 @@
  "day1_hrrr_pk1_mm": 12.7,
  "day23_ai_pk6_mm": 25.4,
  "exempt": "WEST west of 117W; Model B HIGH candidates",
- "live": true
+ "live": true,
+ "ceiling": 0.39,
+ "ceiling_note": "D2b (DOCTRINE.md; VALIDATION.md section 71): Days 1-3 cells in the regime are limited to Slight (min(p, 0.39)) instead of set to 0.14; adopted for Days 1-3 only 2026-10-30. Absent -> the old 0.14 cap."
 }
