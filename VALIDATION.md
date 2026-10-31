@@ -2591,3 +2591,18 @@ the largest P(better) is 80%, without both 54%. Criterion 5 counted all 25 syste
 cannot change - a weakness of this pre-registration. The evidence is a real, consistent direction (criterion 2: 40%+
 cells verified .30 against .55 forecast) resting on few independent affected systems.
 **No live change.** Deployment is the forecaster's decision.
+
+**Section 73 decision (forecaster, 2026-10-31):** passed the pre-registered numerical criteria, but **deployment
+deferred** because effective-system support is inadequate (9 affected systems, 6 better / 3 worse; two systems hold 69%
+of affected cells) and the selection-stability criterion was insufficiently discriminating (16 of its 25 folds held no
+cell the transform changes). Not a failure; no live probability changes. The Southwest low-instability population
+(section 73 population) stays on the live audit list.
+
+**Section 73 follow-up, frozen now (before any new case is examined):** transform (C3 tail-only map) and the nested,
+system-blocked selection procedure unchanged; population, target (official UFVS) and system definition unchanged.
+Reconsideration once the sample holds >= 15 **affected systems** (systems with at least one population cell at C0 >= 25%)
+- a minimum, not a guarantee of adequacy. Then report: (a) counts and results over affected systems only, with
+unaffected systems reported separately; (b) Brier (official) and both impact guardrails (primary, expanded) as section
+73's criteria 1 and 3, computed over affected systems; (c) leave-one-affected-system-out sensitivity (Brier delta and
+P(better) with each affected system removed, and the largest single-system share of affected cells); (d) selection
+stability counted over affected-system folds only (>= 70%). Deployment remains a separate forecaster decision.
