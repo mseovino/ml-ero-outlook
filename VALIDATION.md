@@ -3192,3 +3192,30 @@ Moderate+ (section 75 rasterization); FFG-verification rate of WPC Moderate+ cel
 40%+ cells; the 10/31 Days 1-3 audit cases (California, Arizona, Florida, Dakotas/Minnesota) as calibrated FFG and ARI
 probabilities from maps fitted on the full sample (out-of-sample for those dates). A pass makes target-specific
 calibration a candidate for display (the forecaster's decision); a fail sends the question to retraining options.
+
+**Section 80 outcome (2026-10-31; scripts/calib80.py, output/calib80.txt).** 4,077,192 rows, 403 days; prevalence FFG
+.0147, ARI (ARI days) .0162.
+*FFG probability, one CONUS map per lead: ADEQUATE (all four criteria).* (1) Brier vs FFG .01269 -> .01245, P(better)
+100%; (2) reliability (calibrated fc/obs) 15-25% .194/.195, 25-40% .300/.298, 40-55% .458/.452, 55%+ .626/.610; (3) AUC
+.9436 -> .9431; (4) regional 40%+ (fc/obs): NE .493/.463, SE .516/.419 (gap +.097, at the edge), MDWST .470/.514, PLAINS
+.502/.583, WEST .520/.451 - all within .10. Score s at which calibrated FFG reaches 0.40: Day 1 .507, Day 2 .528, Day 3
+.521 (0.70 is never reached: the calibrated FFG probability tops out below 0.70). Regional maps (diagnostic) would put
+that point at NE .41, MDWST .43, PLAINS .46, WEST .60, SE .67.
+*ARI probability, one CONUS map per lead: NOT ADEQUATE* - fails reliability in the 55%+ bin (.633 vs .573; criteria 1
+and 3 pass). Score at calibrated ARI 0.40: Day 1-2 .603, Day 3 .732.
+*Moderate level against FFG truth (Days 1-3 pooled, same (valid, lead) pairs as WPC):*
+| | area/day km^2 | FFG-verified fraction | FFW rate | 40% FFG events detected (of 419) |
+|---|---|---|---|---|
+| score >= 0.40 (current union scale) | 37,264 | .414 | .309 | 241 |
+| **calibrated FFG >= 0.40** | **15,636** | **.493** | **.360** | **189** |
+| WPC 08Z Moderate+ | 8,212 | .434 | .426 | 52 |
+*10/31 audit cases (maps fitted on the full sample):* California D1 max .50 -> calibrated FFG .39 (Moderate cells 6 -> 0);
+Arizona D1 .57 -> .43 (10 -> 5); Southwest D2 .77 -> .68 (97 -> 77); Florida D2 .67 -> .56 (8 -> 5); Florida D3 .28 -> .23;
+Dakotas/MN D3 .59 -> .48 (14 -> 6).
+*Reading:* the existing score supports a probability that means P(FFG exceedance within 25 mi) through a single
+monotone map per lead, with ranking intact - no retraining needed for that. On the formal definition our Moderate area
+falls by 58% (to ~1.9x WPC's), its FFG-verified fraction rises above WPC's (.49 vs .43) and it still detects 3.6x as
+many 40%-level FFG events (189 vs 52); the cost against the union-scale Moderate is 22% of those events. It does not
+resolve the forecaster's 10/31 judgments by itself: California drops below Moderate, Arizona, Florida and the Dakotas
+shrink but remain Moderate. ARI needs more than one map (the top bin). Nothing changes live; display or category use
+of the FFG probability is the forecaster's decision.
