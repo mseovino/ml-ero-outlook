@@ -2486,3 +2486,41 @@ any input and are not tested here.
 not clearly over/under, so a very wide interval would have read as support. Replaced: **CONSISTENT** only if the whole
 5-95% interval lies within mean forecast +/- 0.15; an interval that is neither OVERCONFIDENT, UNDERCONFIDENT nor
 CONSISTENT is **INCONCLUSIVE**. Other rules unchanged.
+
+**Section 72 outcome (2026-10-31; scripts/rel72.py, output/rel72.txt).** Sample: 4.08 M Days 1-3 rows, valid
+2025-07-02 .. 2026-10-04 (1.88 M cool season). Cool season, model probability before any low-instability rule, 40%+
+bin (cells, valid days, mean forecast; observed [5-95%] -> verdict, per truth):
+
+*Statistical (each row names its truth):*
+| Row | n / days / fc | Official UFVS | v2w | Impact (FFW+reports) | Expanded (+FA.W) | WPC issued SLGT+ / MDT+ |
+|---|---|---|---|---|---|---|
+| (1) Day 3 north-central, R | 2 / 1 / .43 | INSUFFICIENT | INSUFFICIENT | INSUFFICIENT | INSUFFICIENT | 1.00 / .00 |
+| (1) Days 1-3 north-central, R | 11 / 1 / .46 | INSUFFICIENT | INSUFFICIENT | INSUFFICIENT | INSUFFICIENT | 1.00 / .00 |
+| (1) same, 25-40% bin | 168 / 9 / .31 | .17 [.10,.33] INCONCLUSIVE | .17 INCONCLUSIVE | .11 [.00,.14] OVERCONFIDENT | .29 INCONCLUSIVE | .63 / .00 |
+| (1b) Day 3 CONUS, R | 790 / 50 / .60 | .70 [.65,.74] CONSISTENT | .54 [.47,.60] CONSISTENT | .37 [.29,.42] OVERCONFIDENT | .42 OVERCONFIDENT | .39 / .00 |
+| (2) Day 1 California, R | 1008 / 45 / .57 | .74 [.68,.78] UNDERCONFIDENT | .53 [.40,.61] INCONCLUSIVE | .33 [.26,.38] OVERCONFIDENT | .37 OVERCONFIDENT | .35 / .04 |
+| (2) Days 1-3 California, R | 2240 / 48 / .59 | .76 [.71,.79] UNDERCONFIDENT | .58 [.46,.65] CONSISTENT | .38 [.31,.43] OVERCONFIDENT | .43 OVERCONFIDENT | .37 / .03 |
+| (3) Day 1 interior SW, R | 145 / 16 / .52 | .30 [.19,.36] OVERCONFIDENT | .15 [.08,.20] OVERCONFIDENT | .20 [.12,.28] OVERCONFIDENT | .25 OVERCONFIDENT | .75 / .10 |
+| (3) Days 1-3 interior SW, R | 273 / 17 / .55 | .30 [.22,.34] OVERCONFIDENT | .18 [.10,.21] OVERCONFIDENT | .19 [.12,.24] OVERCONFIDENT | .22 OVERCONFIDENT | .68 / .05 |
+| (4) Day 2 Florida, F | 5 / 2 / .47 | INSUFFICIENT | INSUFFICIENT | INSUFFICIENT | INSUFFICIENT | .00 / .00 |
+| (4) Days 1-3 Florida, F | 36 / 9 / .52 | .31 [.16,.50] INCONCLUSIVE | .31 INCONCLUSIVE | .28 [.10,.44] INCONCLUSIVE | .28 INCONCLUSIVE | .31 / .00 |
+| (5) Day 2 CONUS, all | 1494 / 82 / .55 | .57 [.46,.66] CONSISTENT | .51 [.41,.58] CONSISTENT | .34 [.26,.40] OVERCONFIDENT | .36 OVERCONFIDENT | .53 / .06 |
+| (ref) Days 1-3 CONUS outside R and F | 1425 / 65 / .55 | .54 [.46,.62] CONSISTENT | .51 [.45,.58] CONSISTENT | .33 [.24,.41] OVERCONFIDENT | .35 OVERCONFIDENT | .65 / .05 |
+Interior SW holds in both CAPE splits (< 50 and 50-250; Days 1-3 official .29 / .31). Official and v2w differ only in
+the cool-season West (v2w drops ARI-only hits), which is why they separate in California and the interior SW.
+
+*Empirical:* (a) Impact-truth overconfidence is general, not regional: in the reference set the 40%+ cells verify .33 on
+impact against .55 forecast, and California (.33 vs .57), Day 3 R (.37 vs .60) and Day 2 overall (.34 vs .55) show the
+same ratio (about 0.6). The model is calibrated to its rainfall target; flash-flood impacts occur in roughly 60% of
+those cells everywhere. (b) The interior Southwest is the one regime where the model is overconfident on its own target:
+40%+ verifies about .30 official / .15-.19 v2w, and the impact ratio (.19/.55 = 0.35) is also worse than the reference.
+(c) North-central low-CAPE 40%+ forecasts essentially never occurred in the sample (11 cells, one day): the 10/31 Day 3
+59% is outside the model's verified experience there, so the check cannot say whether it is right. (d) California's
+40%+ low-CAPE cells exceed the official truth more often than forecast (largely ARI-only hits), match v2w, and verify on
+impact at the same ratio as everywhere else.
+
+*Declared consequences:* (3) interior SW meets "overconfident on official in R" -> a regime-aware Layer 1 calibration
+may be pre-registered (improvement test, guardrails as section 42). (2) California: official underconfident, v2w
+consistent - no Layer 1 lowering is supported; its impact gap is the general one. (1), (4): insufficient /
+inconclusive - no rule is justified by this check. (5) Day 2 overall: consistent on both rainfall truths. No live
+change; doctrinal conclusions are the forecaster's.
