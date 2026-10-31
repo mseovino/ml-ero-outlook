@@ -787,3 +787,6 @@ overlap with verified impact footprints; event detection under progressive contr
 First control for resolution: rasterize WPC's Moderate polygons onto the same 0.5-deg grid and recompute the area
 ratio, so grid quantization is not mistaken for forecast philosophy. Central question: is the excess mostly peripheral
 low-confidence coverage, or meaningful risk WPC chooses not to delineate at Moderate.
+**Correction (2026-10-31, after VALIDATION.md section 76):** the "0/31 AIGEFS members reach 6-h FFG" point above is
+uninformative - on the 0.5-deg grid members reach the cell FFG on only 0.03% of cell-days, and 40%+ cells with zero
+members reaching FFG verify at their forecast rate (.513 vs .512). The stack-attribution findings stand.

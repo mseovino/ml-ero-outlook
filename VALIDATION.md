@@ -2887,3 +2887,30 @@ C0 and FA use identical folds. No feature or threshold is chosen on held-out dat
 **Reported:** F ablation; per lead; regime R 40%+ reliability (section 72), Southwest and north-central boxes;
 coefficients of the new columns; 10/31 Dakotas cell replay (45.5N 96.0W, live inputs). A pass makes FA a candidate
 for deployment by the forecaster's separate decision; a fail or partial pass changes nothing.
+
+**Section 76 outcome (2026-10-31; scripts/ens76.py, output/ens76.txt). Statistical verdict: FA FAIL -> nothing
+changes.** Reproduction: C0 with the original folds = hfa_u_oof exactly (max |diff| 0). Features built for 4,077,192
+Days 1-3 rows (4,028,654 with AIGEFS members).
+| Criterion (truth) | FA (primary) | F (ablation, reported) |
+|---|---|---|
+| (1) official fair BSS delta, P(better); Brier | +.0008, 95%; .018418 -> .018402 -> PASS | +.0001, 74% -> fail |
+| (2) C0 >= 40% & 0 members reach FFG (17,418 rows, 301 days; observed .513): |gap| | .001 -> .001 -> FAIL | .001 -> .003 -> fail |
+| (3) rows with f_ffg >= 0.2 (n = 19!): Brier; 40% event POD official | .132 -> .152, P(worse > .001) 100%; 474 vs 469 of 853 -> FAIL | .132 -> .123; 473 -> pass |
+| (4) impact / v2w fair BSS; leads; held-back | -.0007 (26%) / -.0004 (5%); D1-3 +.0008/+.0014/+.0003; held-back -.0000 -> FAIL (point) | pass |
+Coefficients (fit period, f_ffg / f_ari6 / f_ari24): D1 -.23/+.21/+.10, D2 -.12/+.16/+.10, D3 -.03/+.23/-.07.
+Reported, regime R & C0 >= 40%: CONUS observed .584, C0 .533 -> FA .541; interior SW observed .366, C0 .508 -> FA .538
+(the section 73 overconfidence remains and FA worsens it); north-central observed .549, C0 .524 -> FA .512.
+
+*Validity finding (it governs the reading):* the frozen features are nearly constant. On the 0.5-deg grid an AIGEFS
+member's 6-h rain reaches the cell's 6-h FFG on 1,240 of 4,028,495 rows (0.03%); the 5-yr ARI shares are likewise at
+their floor (mean .0162 vs the 0.5/32 = .0156 floor). Ensemble members at cell scale are too smooth to reach point-
+scale thresholds, so the test had almost no variation to work with: the result does not refute the underlying idea
+(ensemble support relative to local thresholds), it shows this cell-scale exceedance definition cannot carry it.
+Criterion 2 also shows that "C0 >= 40% with no member reaching FFG" is the normal state of a 40%+ cell and verifies at
+.513 against .512 forecast - not a marker of overconfidence.
+**Correction to the 10/31 Dakotas diagnosis (EXPERIMENTS.md):** "0/31 AIGEFS members reach the local 6-h FFG" was
+presented as evidence against the 59%; it is true of 99.97% of cell-days, including those that verify, so it carries no
+information about that case. The stack-attribution findings (amplification by the AIFS 24-h total term, the
+counterfactuals, limited calibration support) stand.
+Any scale-aware variant (e.g. shares reaching a fraction of FFG, or member maxima over a neighbourhood) would be a new
+feature chosen after seeing this result and needs its own pre-registration; none is proposed here.
