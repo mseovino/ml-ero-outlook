@@ -795,3 +795,12 @@ not supported as a class-wide fault: 40%+ cells with an inch-plus AIFS total bel
 forecast rate (.553 vs .565 observed, 8,401 rows, 221 days), and re-expressing the term relative to the ARI leaves the
 10/31 cell at ~59% (.591 -> .598). The term has leverage (counterfactuals stand) but the 59% is not an artifact of its
 form. What remains specific to the case is limited calibration support in the north-central low-instability regime.
+
+## Candidates after section 78 (2026-10-31; descriptive leads, not results; each needs its own pre-registration)
+- **Warm-season low-CAPE, long-duration, flat rain:** impact yield 65/205 = .317 over 37 systems vs .53-.70 in the other
+  large warm-season bins (section 78 descriptive). The most promising low-yield regime seen so far; regime composition
+  (region, tropical vs mid-latitude, season month) must be examined before any test.
+- **Exploratory associations (do not act on):** yield lower with higher GEFS member agreement (.60 / .54 / .44) and
+  larger run-to-run change (.57 / .50 / .46); possible confounding by regime and forecast difficulty. The a_gefs_prev
+  tertile analysis is invalid (tied zeros) and must not be interpreted.
+- **Plains / upper-Midwest stratiform:** unsampled (section 78); collected through the live audit population instead.

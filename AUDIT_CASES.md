@@ -2,7 +2,9 @@
 
 Populations and cases watched on live runs (DOCTRINE.md "Live audit"). Each case is scored on the three verification
 views (primary impact, expanded +FA.W, warning-type breakdown) plus official UFVS once UFVS is final (~3-7 days).
-Nothing here changes a forecast.
+Nothing here changes a forecast. Each case is judged on two separate questions: (1) is the rainfall-exceedance
+probability credible against the official target; (2) did that event represent a meaningful flash-flood threat
+(impact truth, warning-type breakdown, forecaster notes).
 
 ## Populations
 
@@ -11,6 +13,7 @@ Nothing here changes a forecast.
 | D2b firing | Days 1-3 cells governed by D2b (low-instability ceiling at Slight) | DOCTRINE.md D2b; section 71 | 10 firing days or 2027-06-01 |
 | Southwest low instability | Section 73 population: 31-42N 117-102W, CAPE < 250, peak 6-h < 0.5 x FFG6, Oct-May, Days 1-3, model before rule >= 5% | Section 73 passed, deployment deferred | >= 15 affected systems (C0 >= 25%), evaluated as frozen in section 73 follow-up |
 | Limited calibration support | Cells the map flags (scripts/support72.py) | Section 72; the flag | With each case |
+| Plains / upper-Midwest stratiform | C0 >= 40%, CAPE < 250, AIFS share < 0.4 or long-duration per WPC discussion, not terrain, PLAINS or MDWST, cool season | Section 78: 1 system in 16 months (PLAINS), 2 (MDWST) - unsampled | Each case; cumulative yield once >= 8 systems |
 
 ## Cases
 

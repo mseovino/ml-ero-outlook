@@ -52,6 +52,15 @@ deterministic AIFS 24-h total in the v2.0 stack, become excessive FFG-exceedance
 expression - per-cell Moderate impact rates are near WPC's (.39 vs .41-.49) but the Moderate area is 3-13x larger.
 Lesson of section 74: a reliable probability model is not necessarily a useful categorical gate.
 
+**After sections 76-78 (forecaster's judgment, 2026-10-31):** no CAPE-based category restriction, probability
+adjustment or generic low-instability warning. Section 78 rejected the broad hypothesis (cool-season low-CAPE,
+long-duration, flat rain has lower impact yield: observed the opposite, West-driven) while leaving the narrower
+Plains / upper-Midwest stratiform question essentially unsampled - neither vindicating nor refuting the 10/31 Dakotas
+forecast. The limited calibration support flag and the live audit stay. Every audit case answers two separate
+questions: (1) is the rainfall-exceedance probability credible against the official target; (2) does that event
+represent a meaningful flash-flood threat. An unresolved meteorological question is not turned into an arbitrary
+categorical rule.
+
 ## Diagnostic metadata (display only)
 
 **Limited calibration support** (forecaster's OK 2026-10-31; scripts/support72.py, table scripts/calib_support72.json).
