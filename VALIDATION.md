@@ -2481,3 +2481,8 @@ same cells (Model A never uses it).
 **Limits stated in advance.** About one and a half cool seasons; cells within a day are correlated (hence day blocks);
 the north-central cool-season sample may be thin; dry soils (the forecaster's point for the Plains) are not measured by
 any input and are not tested here.
+
+**Amendment (2026-10-31, before running; time in the commit).** As written, CONSISTENT covered every interval that was
+not clearly over/under, so a very wide interval would have read as support. Replaced: **CONSISTENT** only if the whole
+5-95% interval lies within mean forecast +/- 0.15; an interval that is neither OVERCONFIDENT, UNDERCONFIDENT nor
+CONSISTENT is **INCONCLUSIVE**. Other rules unchanged.
