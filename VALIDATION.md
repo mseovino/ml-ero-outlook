@@ -2368,7 +2368,7 @@ Days 1-3 / Days 4-5: D2b passes non-inferiority - doctrine (not validated)".
 | 4-5 | Fair BSS, held-back Jul-Oct 2026 (primary impact) | P(delta < -0.002) >= 80% | 0.0376 -> 0.0375; delta -0.0001; P 0%; 93 days, 7 blocks | PASS (inconclusive: 7 blocks, mostly warm season, little cap activity) |
 | 4-5 | G1 15% event POD (v2w) | >= 0.97x | 0.486 -> 0.490 | PASS |
 | 4-5 | G2 weighted CSI (v2w) and official fair BSS (official UFVS) | CSI >= 0.97x; official not worse by > 0.005 | CSI 0.1817 -> 0.1815; official 0.0426 -> 0.0423 | PASS |
-| 4-5 | G5 WEST Jun-Sep POD (v2w) | >= 0.95x | pass | PASS |
+| 4-5 | G5 WEST Jun-Sep 15% POD (v2w) | >= 0.95x | 0.377 -> 0.377 (n=361; ratio 1.00; values recomputed from the saved section 71 predictions, the script printed only the flag) | PASS |
 
 *Empirical (what the results show; no verdict):*
 - Primary impact truth: a small, consistent loss in every stratum (Days 1-3 5-95% interval entirely negative overall and
@@ -2414,3 +2414,17 @@ observed-plus-forecast rule would be a new rule needing its own evaluation). His
 seasonal-consistency and 2x criteria; 2007-2019 West - no supporting signal; 2021-2025 analogue - opposite direction.
 The recent (section 70 Part B, section 71) results establish only non-inferiority, which does not overcome the absence
 of consistent historical support. D3(a) remains experimental.
+**Section 71 decision (forecaster, 2026-10-30, after the completed record):** D2b ADOPTED for Days 1-3; NOT adopted for
+Days 4-5 (existing behavior kept); D3(a) remains experimental and is not bundled. A lead-dependent doctrine decision,
+not an endorsement of D2b as a universally valid low-instability rule, and not a claim that the model's probabilities
+improved or that the rule has demonstrated prospective skill. Days 1-3: all frozen criteria passed; the impact-skill
+cost is real (expanded truth confirms it) but inside the margins; both rainfall-based truths improve; capped cells'
+impact rates stay below ordinary Slight even at high probability. The ERO's stated target includes rainfall exceeding
+FFG, so trading a bounded loss in observed impact skill for a better representation of that hazard is a forecast
+philosophy, not a statistical accommodation. Days 4-5: D2b loses on all four truths, capped cells exceed the rainfall
+threshold only 8.6% of the time, and the held-back period is thin - passing the gates is necessary but not sufficient
+when the empirical results point the wrong way. Implementation keeps the architecture: D2b is a categorical ceiling at
+Slight; Layer 1 probabilities unchanged; the map marks the cells the rule governs and shows the model probability; the
+impact cost stays documented and monitored. The larger Slight+ footprint (11/01 replay: Arizona 18 -> 83 cells) is an
+intended consequence that changes workload and map signal - to be monitored as an operational consequence, not read as
+evidence of improved skill.
