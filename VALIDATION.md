@@ -2347,3 +2347,70 @@ their share of rows >= 5% and of the resulting SLGT+ rows, valid days affected. 
 capped cells by pre-cap bin (0.15-0.25, 0.25-0.40, 0.40-0.55, >= 0.55, i.e. what the 0.39 ceiling acts on) and for
 ordinary SLGT+: primary (FFW + flash flood reports), expanded (+ FA.W), and a breakdown FFW-only / FA.W-only / both /
 reports / reports without any warning; region x season coverage of the capped cells.
+**Section 71 outcome (2026-10-30, output/cap71.txt). No adoption decision is recorded here; adoption is the forecaster's
+separate decision after this record.** Reproductions exact (Days 1-3 = section 60 current; Days 4-5 = section 66 E2).
+The script's closing line, quoted as the output of the pre-registered screening rule (not a recommendation): "VERDICT
+Days 1-3 / Days 4-5: D2b passes non-inferiority - doctrine (not validated)".
+
+*Statistical (each frozen criterion, with its truth):*
+
+| Day range | Criterion (truth) | Threshold | Current -> D2b | Result |
+|---|---|---|---|---|
+| 1-3 | Fair BSS, all (primary impact: FFW + flash flood reports) | fail if P(delta < -0.001) >= 80% | 0.0881 -> 0.0873; delta -0.0008 (5/95% -0.0012 / -0.0005); P 24%; 403 days, 29 blocks | PASS |
+| 1-3 | Fair BSS, cool season (primary impact) | P(delta < -0.002) >= 80% | 0.0964 -> 0.0948; delta -0.0016 (-0.0021 / -0.0011); P 10%; 190 days, 14 blocks | PASS |
+| 1-3 | Fair BSS, WEST cool season (primary impact) | P(delta < -0.002) >= 80% | 0.1783 -> 0.1770; delta -0.0013 (-0.0028 / +0.0002); P 20%; 190 days, 14 blocks | PASS |
+| 1-3 | (2) Weighted event CSI (v2w) | >= 0.98x | 0.3339 -> 0.3333 | PASS |
+| 1-3 | (3) 40% event POD (v2w) | >= 0.99x | 0.505 -> 0.505 | PASS |
+| 1-3 | (4) Day-1 system peak-right, per region (v2w) | no drop > max(5 pts, 2 systems) | MDWST 63/63 (n=99), NE 41/41 (n=34), PLAINS 60/60 (n=98), SE 56/56 (n=113), WEST 57/58 (n=150) | PASS (inconclusive for NE: n = 34 systems) |
+| 1-3 | (5) WEST Jun-Sep 15% POD (v2w) | >= 0.95x | 0.682 -> 0.687 (n=563) | PASS |
+| 4-5 | Fair BSS, all (primary impact) | P(delta < -0.001) >= 80% | 0.0327 -> 0.0322; delta -0.0005 (-0.0009 / -0.0002); P 3%; 385 days, 28 blocks | PASS |
+| 4-5 | Fair BSS, cool season (primary impact) | P(delta < -0.002) >= 80% | 0.0415 -> 0.0401; delta -0.0014 (-0.0022 / -0.0007); P 11%; 177 days, 13 blocks | PASS |
+| 4-5 | Fair BSS, held-back Jul-Oct 2026 (primary impact) | P(delta < -0.002) >= 80% | 0.0376 -> 0.0375; delta -0.0001; P 0%; 93 days, 7 blocks | PASS (inconclusive: 7 blocks, mostly warm season, little cap activity) |
+| 4-5 | G1 15% event POD (v2w) | >= 0.97x | 0.486 -> 0.490 | PASS |
+| 4-5 | G2 weighted CSI (v2w) and official fair BSS (official UFVS) | CSI >= 0.97x; official not worse by > 0.005 | CSI 0.1817 -> 0.1815; official 0.0426 -> 0.0423 | PASS |
+| 4-5 | G5 WEST Jun-Sep POD (v2w) | >= 0.95x | pass | PASS |
+
+*Empirical (what the results show; no verdict):*
+- Primary impact truth: a small, consistent loss in every stratum (Days 1-3 5-95% interval entirely negative overall and
+  in the cool season; Days 4-5 overall and cool likewise). Relative to the skill level the loss is larger on Days 4-5
+  (cool -0.0014 of 0.0415, ~3.4%) than Days 1-3 (cool ~1.7%).
+- Expanded flooding truth (+ FA.W) does not reverse it: Days 1-3 0.0874 -> 0.0867, Days 4-5 0.0307 -> 0.0301 (P(worse)
+  100% both). The loss is not an artifact of excluding areal Flood Warnings.
+- Rainfall-threshold truths split by lead: Days 1-3 improve (v2w 0.1139 -> 0.1144, official 0.1202 -> 0.1210); Days 4-5
+  worsen (v2w 0.0385 -> 0.0381, P(worse) 99%; official 0.0426 -> 0.0423, 93%). Days 4-5 capped cells exceed the
+  rainfall threshold only 8.6% of the time (v2w), below Slight even by the ERO's literal definition.
+- Capped cells by pre-cap probability, Days 1-3 (n cells / days; primary / expanded / v2w): 0.15-0.25 2,378 / 141;
+  0.037 / 0.059 / 0.150. 0.25-0.40 699 / 74; 0.043 / 0.064 / 0.250. 0.40-0.55 213 / 27; 0.038 / 0.066 / 0.484 (FFW 0.5%,
+  FA.W-only 4.2%). >= 0.55 104 / 17; 0.096 / 0.115 / 0.529 (FFW 7.7%). Ordinary SLGT+ 0.183 / 0.198 / 0.263. Rainfall-
+  threshold exceedance rises with probability; impacts mostly do not; the >= 0.55 subset has real flash-flood activity
+  but below ordinary Slight, on a thin sample. Days 4-5 bins >= 0.40: 26 cells on 8 days (uninformative).
+- Firing frequency: Days 1-3 3,394 cells raised from 14% (0.7% of rows >= 5%, 2.2% of resulting SLGT+ rows) on 143 of
+  403 valid days; Days 4-5 1,453 cells (0.4% of rows >= 5%) on 61 days. Coverage (Days 1-3, cool / warm): NE 653/162,
+  SE 167/39, MDWST 334/105, PLAINS 149/250, WEST 756/779.
+- Replays (outside the sample): 2026-10-30 Day 3 (valid 11/01) Arizona >= 15% 18 -> 83 of 114 (>= 40% unchanged 13);
+  WPC 20Z MDT cells >= 15% 16 -> 68 of 72, WPC SLGT+ 36 -> 166 of 241 (WPC grid from the copy saved 2026-10-30, the
+  run's IEM fetch failed on DNS; this replay omits the Model B HIGH-gate step and matches the archived grid to 0.06 with
+  identical 15% / 40% counts - the full-chain rerun of that day reproduced the archive exactly); 2026-10-28 Day 5 SW 0
+  -> 21; 2026-10-29 Day 4 SW 5 -> 45.
+- D2b + D3(a) (reported only): numbers nearly identical to D2b on every stratum; no evidence that the wet-ground
+  exception changes the cost.
+
+*Doctrinal (rationale and trade-offs; for the forecaster's decision):*
+D2b raises cells held at 14% into Slight while keeping the uncapped model from taking them to Moderate or higher. For
+Days 1-3: the forecaster accepts a small, consistent loss in flash-flood impact skill and expanded flooding skill in
+exchange for representing meaningful probabilities of FFG exceedance as Slight. This choice is supported by improved
+verification against rainfall-based FFG-exceedance truth. Low-instability cells are held at Slight rather than Moderate
+or higher because their observed flash-flood impact rates remain below those of ordinary Slight cells, including in the
+higher-probability subset, although that subset has limited sample size. For Days 4-5 that rationale does not hold:
+D2b loses on all four truths, including the rainfall-based ones, so the case for raising Days 4-5 capped cells rests
+on the frozen gates alone.
+
+*D3(a) (antecedent precipitation wetness; reported only):* WET is an antecedent precipitation anomaly proxy, not a
+measurement of soil saturation or runoff potential. WET describes observed precipitation conditions through
+approximately 12 hours before initialization; it does not account for rainfall forecast before the valid period, so it
+can miss ground that becomes wet during Days 1-4 and can overstate wetness where conditions have since dried out (an
+observed-plus-forecast rule would be a new rule needing its own evaluation). Historical evidence, separately:
+2007-2019 outside the West - positive average signal (O/E 1.70; bootstrap 5th percentile 1.12) but failed the
+seasonal-consistency and 2x criteria; 2007-2019 West - no supporting signal; 2021-2025 analogue - opposite direction.
+The recent (section 70 Part B, section 71) results establish only non-inferiority, which does not overcome the absence
+of consistent historical support. D3(a) remains experimental.
