@@ -2568,3 +2568,26 @@ live audit list. An inconclusive result is not permission to pick the least-bad 
 25-40, 40%+); the chosen candidate per fold and its parameters; D2b interaction (governed cells in the population and how
 many would sit below the 0.39 ceiling after recalibration) - reported only; if a recalibration passes, D2b's Southwest
 footprint is re-evaluated separately, not removed preemptively.
+
+**Section 73 outcome (2026-10-31; scripts/recal73.py, output/recal73.txt). Statistical verdict: PASS on all five
+pre-registered criteria.** Population 3,622 cells, 59 valid days, 25 systems (official base rate .132, mean C0 .165).
+Nested selection chose C3 (tail-only) in 23/25 folds (C2 in 2); all-data C3 slope b = 0.172, so above 25% the
+recalibrated probability is 0.25 + 0.172 (p - 0.25): at most ~0.38, i.e. these cells never reach 40%.
+| Criterion | Truth | Result |
+|---|---|---|
+| (1) Brier, procedure vs C0 | official UFVS | .11671 -> .11302 (5/50/95% -.0077 / -.0035 / +.0019); P(better) 91% -> PASS |
+| (2) C0 40%+ cells (273, 17 days) | official UFVS | observed .300; C0 .547 -> procedure .293 -> PASS |
+| (3) guardrail | impact (FFW+reports) | .09060 -> .07851; P(worse by > .002) 0% -> PASS |
+| (3) guardrail | expanded (+FA.W) | .09857 -> .08799; 0% -> PASS |
+| (4) per lead | official UFVS | Day 1 .12345 -> .11869; Day 2 .11909 -> .11586; Day 3 .10794 -> .10487 -> PASS |
+| (5) selection stability, systems | - | C3 92%; 25 systems -> PASS |
+Reported: CAPE < 50 .14230 -> .13868, 50-250 .10208 -> .09834; v2w .07112 -> .05980; D2b-governed cells in the
+population 372, of which above 0.39: 67 before, 5 after.
+
+*Fragility (reported, not pre-registered; it does not change the verdict but bears on the decision):* the tail map only
+touches cells C0 put at 25%+, which occur in 9 of the 25 systems; 16 systems are unchanged by construction. Of the 9:
+6 better, 3 worse. Two systems (2025-10-09..16, 1,536 cells; 2025-11-13..22, 954 cells) hold 69% of the cells; without
+the largest P(better) is 80%, without both 54%. Criterion 5 counted all 25 systems, including the 16 the candidate
+cannot change - a weakness of this pre-registration. The evidence is a real, consistent direction (criterion 2: 40%+
+cells verified .30 against .55 forecast) resting on few independent affected systems.
+**No live change.** Deployment is the forecaster's decision.
