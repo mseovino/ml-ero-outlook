@@ -2957,3 +2957,30 @@ ratio < 1; **H** (rain reaches the target threshold) = ratio >= 1; **SW** = sect
 C0 vs R24 at each lead, and the 10/31 Dakotas cell (45.5N 96.0W, live inputs) replayed through a fit-period R24 Day 3
 model - so an aggregate gain cannot hide an unchanged amplification. Also reported: per lead, DROP, coefficients,
 populations' sizes and days. A pass makes R24 a deployment candidate for the forecaster's separate decision.
+
+**Section 77 outcome (2026-10-31; scripts/aifs77.py, output/aifs77.txt). Statistical verdict: R24 FAIL (criteria 2 and
+4) -> nothing changes.** Reproduction exact (max |diff| 0). Ratio (AIFS 24-h / cell 5-yr 24-h ARI) percentiles 50/90/99/
+99.9: .003 / .10 / .34 / .71.
+| Criterion (truth official unless named) | R24 (primary) | DROP (diagnostic) |
+|---|---|---|
+| (1) fair BSS delta, P(better); Brier | +.0013 (5-95% +.0002/+.0024), 98%; .018418 -> .018407 -> PASS | -.0018, 1% -> fail |
+| (2) D: C0 >= 40%, AIFS >= 1 in, ratio < 1 (8,401 rows, 221 days; observed .565) | C0 .553 -> .547; |gap| .012 -> .018 -> FAIL | .538; .027 -> fail |
+| (3) H: ratio >= 1 (1,147 rows, 45 days) | Brier .2385 -> .2155, P(worse > .001) 14%; 40% POD 460 vs 469 of 853 (.981) -> PASS | .2416, 86%; 448 -> fail |
+| (4) SW, section 73 population at C0 >= 40% (396 rows, 18 days; observed .273) | C0 .514 -> .608; |gap| .242 -> .335 -> FAIL | .517; .244 -> fail |
+| (5) impact / v2w; leads; held-back | -.0011 (55%) / -.0006 (26%); D1 +.0025, D2 +.0014, D3 -.0004; held-back +.0011 -> PASS | fail |
+Coefficients on the 24-h term (absolute -> ratio): D1 +1.53 -> +2.10, D2 +1.86 -> +1.74, D3 +2.22 -> +2.89.
+
+*Mechanism (required report):* in D the 24-h term's mean contribution roughly halves (D1 +1.35 -> +0.73, D2 +1.66 ->
++0.62, D3 +2.05 -> +1.08 logits) but the forecasts barely move (D1 .565 -> .566, D2 .527 -> .528, D3 .567 -> .539):
+the refitted stack carries the same information through its other rain terms. 10/31 Dakotas cell (live inputs,
+fit-period models): C0 .591 -> R24 .598 (term +2.09 -> +1.36 logits). The 59% is not an artifact of representing the
+AIFS total in absolute form. In H, C0 is underconfident (D1 .387 vs observed .590, D2 .355 vs .562, D3 .361 vs .519)
+and R24 moves toward observed (.486 / .454 / .475) - the source of R24's aggregate gain.
+
+*Empirical reading:* (a) the Dakotas-style configuration as a class (40%+ with an inch-plus AIFS below the 5-yr ARI) is
+calibrated historically (.553 forecast vs .565 observed): what remains specific to 10/31 is the north-central
+limited calibration support (section 72), not a demonstrated class-wide overconfidence; (b) the absolute 24-h AIFS
+total carries real information (DROP loses everywhere); (c) a ratio to the local 5-yr ARI raises low-ARI (arid)
+regions, where the interior Southwest is already overconfident (.514 -> .608 vs .273 observed); (d) C0 under-forecasts
+where AIFS reaches the 5-yr ARI. Any variant motivated by (c)/(d) (e.g. the ratio outside the arid West) would be
+chosen after seeing these results and needs its own pre-registration; none is proposed here.
