@@ -2606,3 +2606,60 @@ unaffected systems reported separately; (b) Brier (official) and both impact gua
 73's criteria 1 and 3, computed over affected systems; (c) leave-one-affected-system-out sensitivity (Brier delta and
 P(better) with each affected system removed, and the largest single-system share of affected cells); (d) selection
 stability counted over affected-system folds only (>= 70%). Deployment remains a separate forecaster decision.
+
+## 74-pre. Provenance audit of Model B severity and the impact layer — 2026-10-31 (before section 74 is written)
+Forecaster's order: complete this audit and establish which severity / impact predictions are valid out-of-sample
+inputs before pre-registering the Moderate doctrine test. Sources: models/modelb_shadow.json, models/
+modelb_v04d_r100_lgbm.json, scripts/fit_modelb3.py, scripts/live_modelb.py, scripts/early_detect.py, scripts/
+repair_sev.py, scripts/impact_layer.py, sections 27-32, 37, 38, 41.
+
+**Model B severity (live = v0.4d, LightGBM, not v0.2):**
+1. *v0 -> v0.4d changes.* Target: v0 NCEI Storm Events significant floods within 40 km (failed) -> v0.1-v0.3 Stage IV
+   >= Atlas 14 100-yr within 40 km -> v0.4 within 100 km (radius chosen from WPC HIGH-area rates, before any model
+   result). Inputs: v0-v0.2 GEFS 31 + AIGEFS + HRRR -> v0.3+ GEFS 5-member features (p50/p100 24 h and 6 h vs Atlas 14,
+   max-member ratios, member mean, 5x5 maxima), missing / a14_missing flags, season sin/cos; v0.4d = reforecast QPF
+   quantile-mapped to operational (per lead and season). Method: standardized logistic -> LightGBM (fixed params,
+   monotone in QPF features), isotonic calibration on leave-one-year-out predictions. Training: GEFSv12 reforecast
+   2002-2019 + operational 2021-2024 (final fit 2002-2024, FINAL_FIT_END = 20241231). Selection among variants:
+   operational-years 2021-2024 LOYO Brier.
+2. *Impact-label information in predictors:* none. Inputs are GEFS QPF relative to Atlas 14 plus flags and season; the
+   target is observed Stage IV vs Atlas 14 (rainfall), not FFW or reports. Storm Events impacts were only a reported
+   validation (v0.1). Severity and impact truth are correlated physically (extreme rain causes impacts), not by
+   construction.
+3. *Out-of-sample reconstruction for 2025-26:* yes. The cached severity (early_detect_preds.npz "sev") is the frozen
+   v0.4d model applied through the live design() to each init (row alignment repaired and cell-checked by
+   repair_sev.py). Nothing in the model or its calibration was fitted on 2025 or later. Caveat: 2025 was looked at
+   during design iterations (v0.1-v0.2 "second/third look"; v0.3+ "fourth look", reported, not used for selection), so
+   2025 is temporally out of sample for fitting but not pristine for design choices; Jan-Oct 2026 is clean.
+4. *Temporal separation:* fit ends 2024-12-31; the section 74 sample starts 2025-07-02 - a six-month gap, no shared
+   systems.
+5. *WPC-derived threshold:* tau (per lead) = the smallest calibrated severity whose 2021-2024 cells reach the 100-yr
+   rate observed inside WPC's own HIGH areas (D1 .405, D2 .40, D3 .133). It affects only the HIGH gate (whether a >= 40%
+   cell may be HIGH), not the severity probability itself (severity() returns the isotonic probability; tau is applied
+   separately in gate()). Day 3 HIGH eligibility was switched off 2026-10-22 on the live out-of-sample record - an
+   eligibility decision, not a change to severity. Disclosure for section 74: severity is an independent rainfall-
+   extremity probability; any severity *threshold* tied to tau carries a WPC-derived calibration choice.
+   Scale: severity is a rare-event probability (base rate .0021 at 100 km); on 10/31 the Dakotas cell had .063.
+
+**Impact layer (live, display only):**
+- Target = primary impact truth itself (FFW polygon or flash-flood report in the cell, 12Z-12Z) - circular for
+  section 74 unless strictly out of sample. Inputs: logit v2.0 first-guess base, log1p 6-h FFG, GEFS CAPE, PWAT, peak
+  fraction, cloud-layer speed, Day 1 Stage A / HRRR rate-FFG ratios, Days 2-3 AIFS / AIGEFS peak 6-h / FFG6, region
+  indicators (set to the national average = "culture-neutral"). No WPC information.
+- The live coefficients (models/impact_layer.json) are fitted on ALL months Jul 2025 - Oct 2026, so the live layer is
+  in-sample for the whole section 74 sample. Only refits that exclude the evaluated period are valid. The existing
+  leave-one-month-out procedure leaks across month boundaries (a system spanning the 31st/1st sits on both sides);
+  section 74 must use system-blocked refits (leave-one-system-out, or month blocks with a buffer).
+- Not live as a category rule anywhere (section 41 low-impact cap: not adopted, models/lowimpact_cap.json live false).
+
+**Precedents section 74 must account for:** section 37 (2026-10-14) already tested "MDT needs impact merit" with the
+same impact model, threshold set so our MDT impact rate matched WPC's MDT impact rate - no candidate passed (held-back
+MDT impact rate .425 -> .515/.559 but weighted CSI .333 -> .316/.283, 40% event POD .458 -> .318/.177). Section 38
+(WPC-habit layer, labels = WPC categories) was not adopted and is not live. The early-detection "MDT-merit" variant
+(sev >= 0.025) took its cut from a diagnostic on the same data and was labelled optimistic - section 74 must not reuse
+that cut.
+
+**Valid out-of-sample inputs for section 74:** v2.0 first guess (cached out-of-sample deployed base, as sections
+71-73); Model B severity (frozen v0.4d; 2026 clean, 2025 with the design-look caveat, reported separately); impact layer
+only via system-blocked refits within the section 74 evaluation. Thresholds for either signal must be fixed from data
+outside the evaluated systems (fit folds) or from a stated external definition, never chosen on the evaluated cells.
