@@ -24,6 +24,7 @@ from shapely.geometry import Polygon, box, mapping
 from shapely.ops import unary_union
 
 from ero import config as C, grid, plot, provisional, wpc
+from scripts import support72
 
 LIVE = C.OUTPUT / "live"
 OUT = C.OUTPUT / "viewer" / "map"
@@ -227,8 +228,8 @@ def bands_div(a, levels):
     return [x for x in f if x["properties"]["band"] != mid]
 
 
-def guidance(s, day):
-    """{key: field} available for this run and day (each piece optional)."""
+def guidance(s, day, raw=None):
+    """{key: field} available for this run and day (each piece optional); raw (dict) receives the arrays."""
     from scripts.ne_fix import OUT_DIR as INGR
     from scripts.build_d45_inputs import OUT as D45
     out, mm = {}, 1 / 25.4
@@ -274,6 +275,8 @@ def guidance(s, day):
     cur = tryload(LIVE / s / f"day{day}_modelb20.npz")
     if prev is not None and cur is not None:
         out["chg"] = np.where(L, cur["prob"].astype(float) - prev["prob"].astype(float), np.nan)
+    if raw is not None:
+        raw.update(out)
     res = {}
     for k, a in out.items():
         try:
@@ -349,7 +352,16 @@ def export(s):
             t = None
         if t is not None:
             dd["obs"] = {"points": points(t["obs"]), "grid": b64(t["obs"].astype(np.uint8)), "source": t["source"]}
-        dd["fields"] = guidance(s, day)
+        raw = {}
+        dd["fields"] = guidance(s, day, raw)
+        try:  # limited calibration support (display only; section 72 strata): probabilities and categories untouched
+            sup = support72.layer(day, valid.month, pre if pre is not None else fg, raw.get("cape"), raw.get("r_pk6"))
+        except Exception:
+            traceback.print_exc()
+            sup = None
+        if sup is not None:
+            flag, idx, recs = sup
+            dd["support"] = {"cells": cells(flag), "grid": b64(idx), "strata": recs, "n": int((flag & L).sum())}
         rec["days"][str(day)] = dd
     return rec
 

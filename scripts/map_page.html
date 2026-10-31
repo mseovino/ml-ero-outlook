@@ -81,6 +81,9 @@ select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); ba
 .k { display: inline-flex; align-items: center; gap: 5px; }
 .ksw { width: 14px; height: 10px; border-radius: 2px; }
 .kln { width: 16px; height: 0; border-top: 3px solid; border-radius: 2px; }
+.ssw { border: 1.5px dashed var(--warn); background: transparent; }
+#readout .sup { color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 6px 8px; margin-top: 6px; font-size: 11.5px; line-height: 1.4; }
+#readout .sup b { display: block; margin-bottom: 2px; }
 .hsw { background: repeating-linear-gradient(45deg, var(--hatch) 0 2px, transparent 2px 5px); border: 1px solid var(--hatch); }
 #readout { position: absolute; z-index: 1000; right: 10px; bottom: 26px; width: 300px; max-height: calc(100% - 150px); overflow: auto; padding: 10px 12px; display: none; font-size: 12.5px; }
 #readout .h { font-weight: 600; margin-bottom: 2px; }
@@ -124,6 +127,7 @@ select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); ba
   <div class="op">Opacity <input type="range" id="op" min="0.25" max="1" step="0.05" value="0.75"></div>
   <div class="sec">Overlays</div>
   <label class="sw-row" id="o-capped"><span class="switch"><input type="checkbox" id="capped"><i></i></span><span class="lbl">Low-CAPE rule cells</span><span class="n" id="n-capped"></span></label>
+  <label class="sw-row" id="o-sup"><span class="switch"><input type="checkbox" id="sup"><i></i></span><span class="lbl">Limited calibration support</span><span class="n" id="n-sup"></span></label>
   <label class="sw-row" id="o-fgl"><span class="switch"><input type="checkbox" id="fgl"><i></i></span><span class="lbl">First-guess outlines</span></label>
   <label class="sw-row" id="o-wpc"><span class="switch"><input type="checkbox" id="wpc"><i></i></span><span class="lbl">WPC outlook</span></label>
   <div class="cyc" id="cyc"></div>
@@ -150,7 +154,7 @@ const CATN = ["none", "MRGL", "SLGT", "MDT", "HIGH"];
 const CCOL = [null, "#2e9e2e", "#d4a800", "#d62728", "#c31fc0"];
 const TAGC = [null, "#8fd18f", "#f2e35e", "#e5534b", "#e043d1"];
 const $ = id => document.getElementById(id);
-const S = { run: null, day: 1, base: "fg", capped: true, fgl: false, wpc: true, cyc: null, obs: true, op: 0.75 };
+const S = { run: null, day: 1, base: "fg", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, op: 0.75 };
 let RUNS = [], DATA = null, grids = {}, layers = [];
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -159,13 +163,13 @@ function readHash() {
   if (h.get("run")) S.run = h.get("run");
   if (h.get("day")) S.day = +h.get("day");
   if (h.get("base")) S.base = h.get("base");
-  for (const k of ["capped", "fgl", "wpc", "obs"]) if (h.has(k)) S[k] = h.get(k) === "1";
+  for (const k of ["capped", "sup", "fgl", "wpc", "obs"]) if (h.has(k)) S[k] = h.get(k) === "1";
   if (h.get("cyc")) S.cyc = h.get("cyc");
   if (h.get("v")) { const v = h.get("v").split(",").map(Number); if (v.length === 3 && v.every(isFinite)) S.view = v; }
 }
 function writeHash() {
   const c = map.getCenter();
-  const h = new URLSearchParams({ run: S.run, day: S.day, base: S.base, capped: +S.capped, fgl: +S.fgl, wpc: +S.wpc, obs: +S.obs,
+  const h = new URLSearchParams({ run: S.run, day: S.day, base: S.base, capped: +S.capped, sup: +S.sup, fgl: +S.fgl, wpc: +S.wpc, obs: +S.obs,
     cyc: S.cyc || "", v: [c.lat.toFixed(2), c.lng.toFixed(2), map.getZoom()].join(",") });
   history.replaceState(null, "", "#" + h.toString());
 }
@@ -260,7 +264,7 @@ function draw() {
   layers.forEach(l => map.removeLayer(l)); layers = [];
   const D = DATA.days[S.day]; if (!D) return;
   $("days").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.d === S.day));
-  grids = { fg: dec(D.fg.grid), pre: D.pre ? dec(D.pre.grid) : null, cap: D.capped ? dec(D.capped.grid) : null,
+  grids = { fg: dec(D.fg.grid), pre: D.pre ? dec(D.pre.grid) : null, cap: D.capped ? dec(D.capped.grid) : null, sup: D.support ? dec(D.support.grid) : null,
             obs: D.obs ? dec(D.obs.grid) : null, wet: DATA.wet ? dec(DATA.wet.grid) : null, wetmm: DATA.wet ? dec(DATA.wet.mm) : null, wpc: {}, f: {} };
   for (const [k, v] of Object.entries(D.fields || {})) grids.f[k] = dec(v.grid);
   const cycs = Object.keys(D.wpc || {});
@@ -272,8 +276,9 @@ function draw() {
   $("base").innerHTML = opts.map(([g, xs]) => `<optgroup label="${g}">${xs.map(([k, l, ok]) => `<option value="${k}" ${ok ? "" : "disabled"}>${l}${ok ? "" : " (n/a)"}</option>`).join("")}</optgroup>`).join("");
   $("base").value = S.base;
   const setOpt = (id, ok) => { $(id).disabled = !ok; $("o-" + id).classList.toggle("dis", !ok); $(id).checked = ok && S[id]; };
-  setOpt("capped", !!D.capped); setOpt("fgl", true); setOpt("wpc", cycs.length > 0); setOpt("obs", !!D.obs);
+  setOpt("capped", !!D.capped); setOpt("sup", !!(D.support && D.support.n)); setOpt("fgl", true); setOpt("wpc", cycs.length > 0); setOpt("obs", !!D.obs);
   $("n-capped").textContent = D.capped ? `${D.capped.n}` : "";
+  $("n-sup").textContent = D.support ? `${D.support.n}` : "";
   $("cyc").innerHTML = cycs.map(c => `<button data-c="${c}" class="${c === S.cyc ? "on" : ""}">${c}</button>`).join("");
   $("cyc").style.display = S.wpc && cycs.length ? "flex" : "none";
   $("cyc").querySelectorAll("button").forEach(b => b.onclick = () => { S.cyc = b.dataset.c; draw(); });
@@ -287,6 +292,8 @@ function draw() {
     style: f => ({ fill: false, color: dark ? "#f2f2f2" : "#1d1f22", weight: f.properties.cat >= 3 ? 2 : 1.4, dashArray: f.properties.cat === 1 ? "4 3" : null, opacity: 0.85 }) }));
   if (S.capped && D.capped) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.capped.cells }, { renderer: svgR, interactive: false,
     style: { fillColor: "url(#hatch)", fillOpacity: 1, color: css("--hatch"), weight: 1 } }));
+  if (S.sup && D.support && D.support.n) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.support.cells }, { renderer: svgR, interactive: false,
+    style: { fill: false, color: css("--warn"), weight: 2.6, dashArray: "6 4", opacity: 0.95 } }));
   if (S.wpc && S.cyc) {
     const feats = { type: "FeatureCollection", features: D.wpc[S.cyc].lines };
     layers.push(L.geoJSON(feats, { renderer: svgR, interactive: false, style: { fill: false, color: dark ? "#0f1215" : "#ffffff", weight: 5, opacity: 0.9 } }));
@@ -298,6 +305,7 @@ function draw() {
   legend(D);
   const st = [];
   if (D.meta) st.push(`<p><b>Low-CAPE rule:</b> ${D.meta}.</p>`);
+  if (D.support && D.support.n) st.push(`<p><b>Limited calibration support:</b> ${D.support.n} cells where the recent sample behind the final calibration is thin or today's probability is above anything in it (display only; probabilities and categories unchanged).</p>`);
   if (D.pre && D.pre.source !== "run") st.push(`<p>Pre-rule field ${D.pre.source}.</p>`);
   if (D.obs) st.push(`<p><b>Verification:</b> ${D.obs.source}.</p>`);
   if (S.base === "wet" && DATA.wet) st.push(`<p>${DATA.wet.note}.</p>`);
@@ -320,6 +328,7 @@ function legend(D) {
   }
   const keys = [];
   if (S.capped && D.capped) keys.push(`<span class="k"><span class="ksw hsw"></span>${ruleText(D)}</span>`);
+  if (S.sup && D.support && D.support.n) keys.push(`<span class="k"><span class="ksw ssw"></span>limited calibration support</span>`);
   if (S.wpc && S.cyc) keys.push(...[1, 2, 3, 4].map(c => `<span class="k"><span class="kln" style="border-color:${CCOL[c]}"></span>WPC ${CATN[c]}</span>`));
   if (S.fgl) keys.push(`<span class="k"><span class="kln" style="border-color:${dark ? "#f2f2f2" : "#1d1f22"}"></span>first guess</span>`);
   if (S.obs && D.obs) keys.push(`<span class="k"><span class="ksw" style="background:${dark ? "#f2f2f2" : "#16191d"};width:9px;height:9px;border-radius:50%"></span>observed</span>`);
@@ -350,8 +359,21 @@ function readout(e) {
   if (grids.wet && grids.wet[k] !== 255) ctx.push(["30-day rain", `${(grids.wet[k] / 10).toFixed(1)}x normal (${(grids.wetmm[k] * 2 / 25.4).toFixed(1)}")`]);
   if (grids.obs) ctx.push(["Verification", grids.obs[k] ? "<b>observed</b>" : `<span class="none">not observed</span>`]);
   const lat = DATA.lat0 + iy * DATA.dlat, lon = DATA.lon0 + ix * DATA.dlon;
+  let sup = "";
+  const r = grids.sup && grids.sup[k] !== 255 ? D.support.strata[grids.sup[k]] : null;
+  if (r && r.flag) {
+    const pv = grids.pre ? grids.pre[k] : fg, pc = v => `${Math.round(v * 100)}%`;
+    const bin = r.bin >= 0.40 ? "40%+" : r.bin >= 0.25 ? "25-40%" : "15-25%";
+    const seen = r.cells ? `${r.cells} cells on ${r.days} day${r.days === 1 ? "" : "s"} (${r.systems} separate system${r.systems === 1 ? "" : "s"}); `
+      + `official verification (UFVS) observed ${pc(r.obs)}${r.days > 1 ? ` (likely range ${pc(r.lo)}-${pc(r.hi)})` : ""} against the model's ${pc(r.fc)}` : "none";
+    sup = `<div class="sup"><b>Limited calibration support</b>The final calibration step was fitted on forecasts from Jul 2025 - Oct 2026. `
+      + `Similar cells in that sample (${r.area}, ${r.regime}, ${r.season} season, ${bin}): ${seen}.`
+      + (r.above ? ` Today's ${pv}% is above the highest model value in that sample (${pc(r.pmax)}).` : "")
+      + ` This is about the recent calibration sample only: the underlying models were trained on 2002-2024 and likely include comparable weather. `
+      + `Display only: the probability and category are unchanged.</div>`;
+  }
   $("readout").innerHTML = `<div class="h">Day ${S.day} &middot; ${fmtDate(D.valid, true)}<small>${lat.toFixed(1)}&deg;N ${Math.abs(lon).toFixed(1)}&deg;W</small></div>` +
-    sec("Outlook", out) + sec("Rainfall guidance", gd) + sec("Hydrology & instability", hy) + sec("Context", ctx);
+    sec("Outlook", out) + sup + sec("Rainfall guidance", gd) + sec("Hydrology & instability", hy) + sec("Context", ctx);
   $("readout").style.display = "block";
 }
 map.on("mousemove", readout); map.on("click", readout);
@@ -359,7 +381,7 @@ map.on("mouseout", () => { if (!matchMedia("(max-width: 760px)").matches) $("rea
 
 $("run").onchange = e => { S.run = e.target.value; loadRun(); };
 $("base").onchange = e => { S.base = e.target.value; draw(); };
-for (const k of ["capped", "fgl", "wpc", "obs"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
+for (const k of ["capped", "sup", "fgl", "wpc", "obs"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
 $("op").oninput = e => { S.op = +e.target.value; draw(); };
 $("toggle").onclick = () => $("panel").classList.toggle("open");
 document.addEventListener("keydown", e => {

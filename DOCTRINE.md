@@ -35,6 +35,20 @@ called validated.
 | **D4** Model B HIGH gate and small-area rule | Unchanged | |
 | **D5** Labels | Live | Every cell a rule changes is marked with the reason; the pre-cap model probability is always shown (interactive map). |
 
+## Diagnostic metadata (display only)
+
+**Limited calibration support** (forecaster's OK 2026-10-31; scripts/support72.py, table scripts/calib_support72.json).
+The base models were trained on 2002-2024; the final stack and calibration only on Jul 2025 - Oct 2026 forecasts, so a
+probability can rest on very little recent verification even when the weather itself is familiar. For every Days 1-3
+cell at 15%+, the map looks up its section 72 stratum (area: California / interior Southwest / north-central /
+Florida-Gulf boxes, else the CSU-MLP region; regime R / F / other; cool or warm season; bin 15-25 / 25-40 / 40%+;
+Days 1-3 pooled; model probability before any low-instability rule) and marks the cell when that stratum has fewer than
+30 cells, 5 valid days or 3 independent systems (runs of valid dates with gaps of at most one day), or when today's
+probability exceeds the highest model value in that area x regime x season. The note shows the days, systems, observed
+official-UFVS frequency (14-day block bootstrap 5-95% range) and that highest value, and says that the limitation concerns
+the recent calibration sample, not the base models' training history. It never changes probabilities or categories and
+implies no confidence discount. Not assessed for Days 4-5.
+
 ## Verification
 
 Three views, every doctrine evaluation:
