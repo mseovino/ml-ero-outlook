@@ -2914,3 +2914,46 @@ information about that case. The stack-attribution findings (amplification by th
 counterfactuals, limited calibration support) stand.
 Any scale-aware variant (e.g. shares reaching a fraction of FFG, or member maxima over a neighbourhood) would be a new
 feature chosen after seeing this result and needs its own pre-registration; none is proposed here.
+
+## 77. Threshold-relative AIFS 24-h QPF in the v2.0 stack (Layer 1) — written 2026-10-31 (time in the commit), before building
+
+**Why:** the deployed Days 1-3 stack's largest single term on the 10/31 Dakotas cell was the absolute AIFS 24-h total
+(l_aifs_tot = log1p(inches), coef +2.60 at Day 3); counterfactuals 1.56" -> 59%, 1.08" -> 39%. Forecaster's direction
+(2026-10-31): test whether the stack does better seeing that amount relative to the local threshold the target counts,
+instead of as an independently additive absolute amount. The counterfactuals show leverage, not that the absolute
+representation is defective - that is the hypothesis tested. The ensemble-exceedance idea stays open, not rejected
+(section 76); live stack, Southwest disposition and doctrine unchanged.
+
+**Matched durations.** 24-h AIFS is never divided by 6-h FFG. AIFS Single is archived 6-hourly (no 1-h/3-h fields); the
+short-duration matched form, peak 6-h AIFS / 6-h FFG (r_aifs_pk6), is already a stack input and stays unchanged. So the
+one primary candidate is the 24-h form:
+- **R24 (primary):** replace l_aifs_tot with **log1p(AIFS 24-h / cell 5-yr 24-h ARI)** - the official target's ARI
+  pathway (Stage IV > 5-yr ARI). Cell ARI = the section 76 definition (empirical Stage IV 5-yr ARI fit through
+  2024-05-31; 25th percentile of the Stage IV points in the cell); the 4 of 3,467 land cells without one take the
+  nearest cell's value. Missing AIFS: as now (0 + miss_aifs). Every other input, the architecture, labels (official
+  masked UFVS), lr_fit(1.0) and the capped map are unchanged.
+- **DROP (diagnostic, reported only):** l_aifs_tot removed with no replacement - separates "relative form helps" from
+  "the absolute term simply hurts".
+**Disclosure:** the Dakotas cell's ratio (1.56" / 2.60" = 0.60) was seen before this was written; the populations below
+use the target's own threshold (ratio 1), not a cutoff chosen around that value.
+
+**Reproduction and folds:** C0 refit with the original folds must reproduce hfa_u_oof (max |diff| < 1e-6) or stop; then
+C0, R24 and DROP on identical system-safe folds (section 76: +/- 10-day buffers, capped map on out-of-sample
+fit-period predictions, held-back model trained without the last 10 fit-period days).
+
+**Populations (Days 1-3; ratio = AIFS 24-h / cell 5-yr 24-h ARI):** **D** (Dakotas-style) = C0 >= 40%, AIFS 24-h >= 1.0 in,
+ratio < 1; **H** (rain reaches the target threshold) = ratio >= 1; **SW** = section 73 population cells with C0 >= 40%.
+
+**Pass for R24 (all; Days 1-3 pooled unless stated; 14-day block bootstrap, 2000 draws):**
+1. Official UFVS fair categorical BSS better than C0 with P(better) >= 90%, and probability Brier lower.
+2. D: |mean forecast - observed official| not larger than C0's; reported with the direction of the change.
+3. H: Brier (official) not worse (fails if P(worse by > 0.001) >= 80%) and 40%-level event POD (official, events as
+   section 74) >= 0.98 x C0.
+4. SW: |mean forecast - observed official| not larger than C0's.
+5. Guardrails: impact and v2w fair BSS (fail if P(delta < -0.001) >= 80%); no lead with official fair BSS worse than C0
+   by more than 0.002; held-back Jul-Oct 2026 official fair BSS not worse by more than 0.001 (a tolerance stated now;
+   section 76's zero-tolerance point rule is not changed retroactively).
+**Mechanism report (required, not a criterion):** the changed term's contribution (coef x value, logits) in D and H for
+C0 vs R24 at each lead, and the 10/31 Dakotas cell (45.5N 96.0W, live inputs) replayed through a fit-period R24 Day 3
+model - so an aggregate gain cannot hide an unchanged amplification. Also reported: per lead, DROP, coefficients,
+populations' sizes and days. A pass makes R24 a deployment candidate for the forecaster's separate decision.
