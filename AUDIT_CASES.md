@@ -1,0 +1,22 @@
+# Live audit list
+
+Populations and cases watched on live runs (DOCTRINE.md "Live audit"). Each case is scored on the three verification
+views (primary impact, expanded +FA.W, warning-type breakdown) plus official UFVS once UFVS is final (~3-7 days).
+Nothing here changes a forecast.
+
+## Populations
+
+| Population | Definition | Why | Review |
+|---|---|---|---|
+| D2b firing | Days 1-3 cells governed by D2b (low-instability ceiling at Slight) | DOCTRINE.md D2b; section 71 | 10 firing days or 2027-06-01 |
+| Southwest low instability | Section 73 population: 31-42N 117-102W, CAPE < 250, peak 6-h < 0.5 x FFG6, Oct-May, Days 1-3, model before rule >= 5% | Section 73 passed, deployment deferred | >= 15 affected systems (C0 >= 25%), evaluated as frozen in section 73 follow-up |
+| Limited calibration support | Cells the map flags (scripts/support72.py) | Section 72; the flag | With each case |
+
+## Cases
+
+| Run | Day (valid) | Population | Note | Verified (official / impact / expanded) |
+|---|---|---|---|---|
+| 2026-10-31 | D1 (10/31) | D2b | 10 cells N Arizona raised to Slight (1 lowered to .39) | pending |
+| 2026-10-31 | D2 (11/01) | D2b; Southwest low instability | 172 governed cells AZ/UT/NM/NV (44 lowered to .39); SW cells up to 69% before rule | pending |
+| 2026-10-31 | D3 (11/02) | D2b; limited calibration support | 79 governed cells 43-48.5N (all raised to Slight); Dakotas/MN core 59% flagged (above the sample's 54% max); stack amplification diagnosed (EXPERIMENTS.md 2026-10-31) | pending |
+| 2026-10-31 | D1 (10/31) | Southwest low instability | Arizona up to 57% (CAPE 60-80, not governed by D2b) | pending |
