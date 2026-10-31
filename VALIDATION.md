@@ -2428,3 +2428,56 @@ Slight; Layer 1 probabilities unchanged; the map marks the cells the rule govern
 impact cost stays documented and monitored. The larger Slight+ footprint (11/01 replay: Arizona 18 -> 83 cells) is an
 intended consequence that changes workload and map signal - to be monitored as an operational consequence, not read as
 evidence of improved skill.
+
+## 72. Reliability of high model probabilities when instability is low and rain is well below FFG — written 2026-10-31 (time in the commit), before any result
+
+**Question (descriptive; nothing live changes).** On the 10/31 run the forecaster judged these too hot, in priority
+order: (1) Day 3, mostly the Dakotas/MN core (59%); (2) Day 1 California Moderate (50%); (3) Day 1 Arizona (57%);
+(4) Day 2 Florida Moderate (67%); (5) Day 2 too hot overall. All but Florida are low-CAPE cells where rain is well below
+FFG; Florida is unstable but far below FFG. Is the model overconfident there historically (a Layer 1 calibration fault,
+fixable and testable), or are its probabilities about right (so lowering them is a doctrine choice with a known cost)?
+A rule cut on CAPE and the FFG ratio alone would also remove 46 of 53 Moderate cells in the Day 2 Southwest that the
+forecaster judged about right, so the thresholds are not chosen from the 10/31 cases.
+
+**Sample.** The section 71 Days 1-3 set (out-of-sample deployed first guess before any low-instability rule, the
+probability shown on the map as "model before rule"; valid 2025-07 .. 2026-10). Cool season = Oct-May (primary;
+the 10/31 cases are cool season), warm reported.
+
+**Regimes (pre-declared).** CAPE = GEFS max CAPE (as the D2b gate); FFG ratio = max(AIFS, AIGEFS) peak 6-h / 6-h FFG.
+- **R** (low instability, rain well below FFG): CAPE < 250 and ratio < 0.5. Reported split CAPE < 50 (D2b's domain,
+  pre-rule) and 50-250.
+- **F** (unstable, far below FFG; the Florida question): CAPE >= 500 and ratio < 0.25.
+- Everything else: reference.
+
+**Rows, in the forecaster's priority order:** (1) Day 3 and north-central 40-49N, 104-89W; (1b) Day 3 all CONUS;
+(2) Day 1 California (WEST, west of 117W); (3) Day 1 interior Southwest (31-42N, 117-102W); (4) Day 2 Florida peninsula
+and Gulf coast (24.5-31N, 88-79.5W; regime F, and R reported); (5) Day 2 all CONUS (all regimes; reliability only).
+Each row also reported pooled over Days 1-3 for the same area (more sample, since the lead was not why the forecaster
+objected).
+
+**Bins** of the model probability: 5-15, 15-25, 25-40, 40-55, 55+% (and 40%+ pooled). Per bin: cells, valid days,
+mean forecast, observed frequency, and its 5-95% interval from a 14-day block bootstrap over valid dates (2000 draws).
+
+**Truths (each verdict names its truth).** Official UFVS (the model's training target; governs the Layer 1 reading);
+v2w; primary impact (FFW + flash flood reports); expanded (impact + FA.W). For comparison only: what WPC issued in the
+same cells (Model A never uses it).
+
+**Verdict per row x truth, on the 40%+ bin (and separately 25-40%):**
+- **OVERCONFIDENT** if the 95th percentile of observed frequency < mean forecast - 0.10;
+- **CONSISTENT** if the 5-95% interval reaches mean forecast - 0.10 and the 5th percentile <= mean forecast + 0.10;
+- **UNDERCONFIDENT** if the 5th percentile > mean forecast + 0.10;
+- **INSUFFICIENT** if fewer than 30 cells or 5 valid days, whatever the numbers;
+- otherwise **INCONCLUSIVE**.
+
+**What each outcome leads to (declared now; any change still needs its own pre-registered test and the user's OK):**
+- Overconfident on official UFVS in R (or F) -> Layer 1 calibration fault: pre-register a regime-aware calibration
+  (fit leave-one-month-out, improvement test, guardrails as section 42). This would lower the probability itself.
+- Consistent on official but overconfident on impact -> the model is right about rainfall exceeding FFG but those cells
+  rarely produce flash-flood impacts: a categorical (doctrine) ceiling like D2b/D2c, with its cost recorded, labeled
+  "doctrine (not validated)".
+- Consistent on both -> history supports the model's numbers; no rule proposed from this check.
+- Insufficient / inconclusive -> say so; no rule justified by this check.
+
+**Limits stated in advance.** About one and a half cool seasons; cells within a day are correlated (hence day blocks);
+the north-central cool-season sample may be thin; dry soils (the forecaster's point for the Plains) are not measured by
+any input and are not tested here.
