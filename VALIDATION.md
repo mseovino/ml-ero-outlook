@@ -2836,3 +2836,54 @@ smaller, more scattered regions on many more days), less how large a shared-day 
 fraction (Days 1-2) - the model's ordering is not the problem; (e) the periphery is genuinely intermediate risk.
 Caveats: WPC areas reflect forecaster judgment and drawing conventions, not only risk; 08Z only; Days 1-3 only; 40%
 event counts on a 16-month sample. No rule follows from this section (forecaster's instruction).
+
+## 76. Ensemble threshold-exceedance inputs for the v2.0 stack (Layer 1) — written 2026-10-31 (time in the commit), before building
+
+**Why:** the 10/31 Day 3 Dakotas diagnosis (EXPERIMENTS.md 2026-10-31): the deployed stack raised a 25% base to 59%
+mostly through the deterministic AIFS 24-h total while 0/31 AIGEFS members reached the local 6-h FFG. Test whether the
+share of ensemble members reaching the target's own thresholds adds information beyond the existing QPF and QPF/FFG
+predictors. A predictor test, not a gate; the doctrine question from section 75 (issuance frequency vs WPC practice) is
+separate and untouched. Forecaster's decisions (2026-10-31): cell approximation (option a), no re-download, feature
+frozen before any result.
+
+**Features (frozen; per init, lead Days 1-3, 0.5-deg cell):** AIGEFS members (data/ai/aigefs_<init>00.npz, already on
+the 0.5-deg grid), 6-h accumulations in the four synoptic windows of the 12Z-12Z valid day (forecast hours
+12+24(d-1)+{6,12,18,24}). Per member: peak 6-h = max of the four windows (fixed windows: a 6-h burst straddling two
+windows is split - a stated underestimate); 24-h = their sum.
+- **f_ffg** = share of valid members with peak 6-h >= the cell's 6-h FFG (the FFG field the deployed ratio predictors
+  use, `{d}_ffg6` in the v2.0 inputs: issued before the run, not valid-time FFG).
+- **f_ari6 / f_ari24** = share with peak 6-h / 24-h >= the cell's 5-yr ARI (6-h / 24-h). **Correction to the
+  forecaster's wording, stated here:** the official target counts Stage IV > **5-yr** ARI (ero/ufvs.py), so the
+  companion uses 5-yr, from the empirical Stage IV ARI already used by the deployed model
+  (data/processed/stage4/ari5_empirical_forward_fit20240531.npz, fit through 2024-05-31, before the sample); Atlas 14
+  100-yr (Model B severity's event) would test a different, rarer event. Cell threshold = 25th percentile of the
+  Stage IV (HRAP) points inside the cell (the target counts any point exceeding nearby, so a low quantile within the
+  cell is the closer match than the mean).
+- Transform: logit((count + 0.5) / (valid members + 1)). Missing AIGEFS or threshold -> 0.5/1 smoothing at count 0
+  with the existing missing indicators (aigefs_missing, miss_ffg) carrying the information; no new indicator.
+**Spatial limitation (stated):** the 0.5-deg cell (~50 km across, square) is a grid-cell approximation to the target's
+~40-km neighbourhood, not an equivalent; the same cell is used for every fraction; no native-resolution data are mixed
+in.
+
+**Models (each refitted exactly as the live Days 1-3 v2.0 HFA + urban stack, scripts/hfa.fit(urban=True): official
+masked UFVS labels, lr_fit(1.0), capped map, fit period inits <= 2026-06-30, held-back Jul-Oct 2026 predicted by the
+fit-period model):** **C0** = the live design; **FA** (primary candidate) = + f_ffg, f_ari6, f_ari24; **F** (ablation,
+reported only) = + f_ffg. One primary candidate, so no selection step.
+**Reproduction check first:** the C0 refit with the original leave-one-month-out folds must reproduce
+data/processed/hfa_u_oof.npz (max |diff| < 1e-6) or stop.
+**Evaluation folds (system-safe):** fit-period months held out with every valid day within 10 days of the test month
+excluded from training (as section 74); the capped map fitted on those out-of-sample fit-period predictions; held-back
+months predicted by the fit-period model (a 10-day buffer before 2026-07-01 is dropped from that model's training).
+C0 and FA use identical folds. No feature or threshold is chosen on held-out data.
+
+**Pass (all; Days 1-3 pooled unless stated; 14-day block bootstrap, 2000 draws):**
+1. Official UFVS: fair categorical BSS better than C0 with P(better) >= 90%, and probability Brier lower.
+2. Overconfidence: among rows with C0 >= 40% and f_ffg count 0 (no member reaches FFG - the Dakotas-type rows),
+   |mean forecast - observed official| smaller for FA than for C0.
+3. Skill preserved where members genuinely reach FFG: rows with f_ffg >= 0.2 - Brier (official) not worse (fails if
+   P(worse by > 0.001) >= 80%); 40%-level event POD (official; events as section 74) >= 0.98 x C0.
+4. Guardrails: impact truth (FFW + reports) and v2w fair BSS not worse (fails if P(delta < -0.001) >= 80%); no lead with
+   official fair BSS worse than C0 by more than 0.002; held-back months alone not worse on official fair BSS (point).
+**Reported:** F ablation; per lead; regime R 40%+ reliability (section 72), Southwest and north-central boxes;
+coefficients of the new columns; 10/31 Dakotas cell replay (45.5N 96.0W, live inputs). A pass makes FA a candidate
+for deployment by the forecaster's separate decision; a fail or partial pass changes nothing.
