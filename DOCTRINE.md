@@ -44,7 +44,7 @@ called validated.
 | Southwest low-instability recalibration | Passed numerical criteria, deployment deferred; follow-up frozen (section 73) |
 | Moderate requires impact / severity support | Failed; current doctrine retained (section 74) |
 | Limited calibration support flag | Live diagnostic (display only) |
-| Dakotas-type stack overconfidence | Layer 1 investigation (EXPERIMENTS.md 2026-10-31) |
+| Dakotas-type stack overconfidence | Not supported as a class-wide fault (sections 76-77); case covered by the limited calibration support flag |
 | Moderate footprint vs WPC | Separate research question |
 
 Two distinct problems, not to be fixed with the same intervention: (1) probability quality - some signals, notably the

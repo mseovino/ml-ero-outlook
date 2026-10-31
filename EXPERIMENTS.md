@@ -790,3 +790,8 @@ low-confidence coverage, or meaningful risk WPC chooses not to delineate at Mode
 **Correction (2026-10-31, after VALIDATION.md section 76):** the "0/31 AIGEFS members reach 6-h FFG" point above is
 uninformative - on the 0.5-deg grid members reach the cell FFG on only 0.03% of cell-days, and 40%+ cells with zero
 members reaching FFG verify at their forecast rate (.513 vs .512). The stack-attribution findings stand.
+**Correction 2 (2026-10-31, after VALIDATION.md section 77):** "the stack overweights the deterministic AIFS total" is
+not supported as a class-wide fault: 40%+ cells with an inch-plus AIFS total below the 5-yr ARI verify at their
+forecast rate (.553 vs .565 observed, 8,401 rows, 221 days), and re-expressing the term relative to the ARI leaves the
+10/31 cell at ~59% (.591 -> .598). The term has leverage (counterfactuals stand) but the 59% is not an artifact of its
+form. What remains specific to the case is limited calibration support in the north-central low-instability regime.
