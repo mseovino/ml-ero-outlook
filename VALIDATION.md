@@ -2984,3 +2984,53 @@ total carries real information (DROP loses everywhere); (c) a ratio to the local
 regions, where the interior Southwest is already overconfident (.514 -> .608 vs .273 observed); (d) C0 under-forecasts
 where AIFS reaches the 5-yr ARI. Any variant motivated by (c)/(d) (e.g. the ratio outside the arid West) would be
 chosen after seeing these results and needs its own pre-registration; none is proposed here.
+
+## 78. Precipitation-regime impact yield of high model probabilities (diagnostic) — written 2026-10-31 (time in the commit), before building
+
+**Question (forecaster, 2026-10-31):** among cells where the model is at 40%+ and the official rainfall-exceedance target
+verifies, are there identifiable precipitation regimes in which that target corresponds much less often to observed
+flash-flood impacts? This is a diagnostic of the gap between a good rainfall-event model and a useful ERO first guess.
+Its output is an environmental classification plus historical impact yield with sample support - not a probability,
+calibration correction or category rule. **Prohibited, declared now:** changing regime thresholds after viewing
+verification; reading a low yield as evidence that the Layer 1 probability is statistically wrong; any CAPE penalty or
+category cap from this diagnostic; promoting it into a category rule on a favourable retrospective result alone (any
+display or rule needs its own decision / pre-registered test). Insufficient support is a valid outcome, not a reason to
+broaden the population afterwards.
+
+**Sample:** section 74's C0 (current doctrine, out-of-sample first guess, Days 1-3), valid 2025-07-02 .. 2026-10-04;
+rows with C0 >= 0.40 ("high probability").
+
+**Definitions (frozen):**
+- *Instability:* GEFS day-max CAPE (cape_max, as the D2b gate). Low = CAPE < 250 J/kg.
+- *Rain concentration:* AIFS Single peak 6-h / AIFS 24-h total for the 12Z-12Z day (the stack's own AIFS inputs:
+  aifs_pk6 and aifs_tot, fixed synoptic 6-h windows). Defined only when AIFS 24-h >= 0.5 in (12.7 mm); otherwise
+  "undefined" (no class; reported as its own count). Missing AIFS -> undefined. **Long-duration = share < 0.4**, which
+  forces rain into at least three of the four windows (two windows can hold at most 80%). Stated limitations: fixed
+  windows can split a burst; a 12Z-12Z share cannot see rain that continues across the day boundary.
+- *Terrain:* fixed mask from ETOPO1 hypsometry (data/processed/terrain_hyps.npz): cell 95th - 5th percentile
+  elevation >= 500 m (943 of 3,467 land cells), computed before any outcome.
+- *Season:* cool = valid months Oct-May; warm = Jun-Sep.
+- *Regions:* CSU-MLP groups NE, SE, MDWST, PLAINS, WEST (scripts/fit_v12r.group_of). Frozen ground / snowmelt is not
+  measured; month and region are imperfect proxies only (stated limitation).
+- **Primary population P:** C0 >= 0.40 AND CAPE < 250 AND long-duration (share < 0.4, AIFS >= 0.5 in) AND not terrain
+  AND cool season. **Complement Q:** C0 >= 0.40, cool season, defined concentration, not in P.
+  *Disclosure:* the motivating 10/31 Dakotas cell has an AIFS share of ~0.50 (0.78 in of 1.56 in, from numbers already
+  in hand) and is therefore outside P under this definition; the definition was kept rather than moved to include it.
+
+**Primary outcome - impact yield** = P(impact truth | official UFVS verified), cell level; impact truth = FFW polygon or
+flash-flood report (section 74). Every yield is reported with numerator and denominator, valid days and systems.
+- *Primary contrast:* yield(P) - yield(Q), region-standardized with fixed weights = each region's share of CONUS land
+  cells (geography, not outcomes); plus each region's own yields (primary supporting analysis).
+- *Uncertainty:* clustered bootstrap (2000 draws) over systems, a system = a (region, run of consecutive valid dates with
+  gaps <= 1 day) among the rows in the contrast; no cell-level binomial intervals.
+- *Reading, declared now:* **INSUFFICIENT** if P has < 100 official-verified cells or < 8 systems; else **SYSTEMATIC
+  LOW-YIELD REGIME** if the standardized difference <= -0.15, its 95th percentile < 0, and P's yield is lower than Q's
+  in at least 3 regions that each have >= 20 verified P cells and >= 3 P systems; **NO SYSTEMATIC DIFFERENCE** if the
+  5-95% interval includes 0 and |difference| < 0.10; otherwise **INCONCLUSIVE**.
+**Secondary (data permitting):** yields with warnings only (FFW) and reports only, separately; P(impact | official not
+verified); official verified rate in P and Q.
+**Descriptive:** all CAPE (< 250 / 250-1000 / > 1000) x concentration (< 0.4 / >= 0.4) x terrain x season bins:
+cells, verified, yield, days, systems.
+**Exploratory (labelled as such):** yield by observed 30-day wetness (WET), forecast antecedent rain, 6-h FFG level,
+AIGEFS spread, GEFS member agreement, and run-to-run change of the first guess (same valid day, previous init) -
+tertiles fixed on the Q+P predictor distribution (not on outcomes).
