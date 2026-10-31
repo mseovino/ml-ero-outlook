@@ -3148,3 +3148,47 @@ kind: there the model is effectively an ARI model (ARI involved in 85% of verifi
 FFG alone its high bins verify .27-.35; (d) WPC's no-Moderate days are not mainly ARI days - they verify through FFG
 about as often, but with fewer warnings, most of all in the West and Plains. Section 5 (10/31-11/02 cases) pending
 final UFVS. The architectural decision on what Layer 1 should predict is the forecaster's; nothing changes here.
+
+**Section 79 addendum - data questions resolved (2026-10-31):**
+- *USGS layer:* one GeoJSON fetched from WPC with the forecaster's OK (ALL_USGS_2026030512_to_2026030612_vday1_vhr12,
+  204 bytes): byte-identical to both our archived USGS and flash-LSR files for that day. Our archive is faithful; WPC's
+  published day-by-day "USGS" GeoJSON carries the flash-LSR content (a WPC-side publishing matter), so the published
+  UFVS layers contribute no separate gauge information.
+- *Missing ARI layer:* report layers use placeholder files on empty days (468 of 855 flash-LSR files are placeholder
+  only); no ARI file ever is (0 of 686; 63 carry <= 3 points), consistent with WPC writing no ARI file when nothing
+  exceeds. Independent check with our Stage IV > empirical 5-yr ARI pixel count (rank correlation with WPC's ARI points
+  on present days .843): absent days median 4 pixels (68 of 169 zero) vs 405 on present days; 28 absent days have >= 50
+  pixels (e.g. 2024-09-10 2,157) - likely genuine gaps. In the model sample: 81 absent days, 14 with >= 50 pixels;
+  proxy ARI cells not already official-positive <= 227 cell-days vs 31,400 positive land cell-days (0.7%, an upper
+  bound before the frozen mask). The training labels carry a small, cool-season-concentrated false-negative error.
+
+## 80. Target-specific calibration of the existing Layer 1 score (FFG and ARI probabilities) — written 2026-10-31 (time in the commit), before building
+
+**Why (forecaster's decision after section 79, Option C path):** the existing score ranks FFG exceedance best (AUC
+.944) but on the union's probability scale. Test whether target-specific calibration of the same score yields a
+probability that means P(FFG exceedance within 25 mi) - the formal ERO definition - and, separately, P(Stage IV > 5-yr
+ARI), before considering retraining. Investigation only; the union probability stays live; any display or category
+use is a separate decision.
+
+**Score:** s = the Layer 1 out-of-sample first-guess probability before any low-instability rule (sections 72-79), Days
+1-3, valid 2025-07-02 .. 2026-10-04. **Truths:** FFG = ufvs_ffg_masked (Stage IV > FFG, frozen-masked); ARI = the
+section 79 rebuilt ARI layer, **fitted and scored on ARI-available days only**.
+
+**Calibration (frozen):** isotonic regression of the truth on s (monotone, so the ranking is preserved up to ties), per
+lead, fitted with system-safe folds - each valid month predicted by a map fitted on all other months with a +/- 10-day
+buffer excluded (section 74). **A (primary):** one CONUS map per lead. **B (diagnostic, reported only):** per lead x
+region (NE, SE, MDWST, PLAINS, WEST) - reported to show whether a single map is adequate, not as a candidate, because
+regional maps reintroduce boundaries.
+
+**Adequacy criteria for A (each truth separately; pooled Days 1-3 unless stated):**
+1. Brier against that truth better than s itself, P(better) >= 90% (14-day block bootstrap).
+2. Reliability: |mean forecast - observed| <= 0.05 in every bin >= 15% (15-25 / 25-40 / 40-55 / 55%+) with >= 200 cells.
+3. Ranking preserved: AUC within 0.002 of s's AUC against that truth.
+4. Regional adequacy (FFG only): per region, the 40%+ bin's |forecast - observed| <= 0.10 - if any region fails, the
+   single map is not adequate there and B's numbers show by how much (the West is expected to be the test case).
+**Reported:** the s value at which calibrated FFG = 0.40 and 0.70 per lead (and per region from B); Moderate+ area per
+day and 40%-level event detection (FFG truth, section 74 events) for calibrated-FFG >= 0.40 vs s >= 0.40 vs WPC 08Z
+Moderate+ (section 75 rasterization); FFG-verification rate of WPC Moderate+ cells vs ours; FFW rate of calibrated-FFG
+40%+ cells; the 10/31 Days 1-3 audit cases (California, Arizona, Florida, Dakotas/Minnesota) as calibrated FFG and ARI
+probabilities from maps fitted on the full sample (out-of-sample for those dates). A pass makes target-specific
+calibration a candidate for display (the forecaster's decision); a fail sends the question to retraining options.
