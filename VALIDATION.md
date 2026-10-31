@@ -3034,3 +3034,28 @@ cells, verified, yield, days, systems.
 **Exploratory (labelled as such):** yield by observed 30-day wetness (WET), forecast antecedent rain, 6-h FFG level,
 AIGEFS spread, GEFS member agreement, and run-to-run change of the first guess (same valid day, previous init) -
 tertiles fixed on the Q+P predictor distribution (not on outcomes).
+
+**Section 78 outcome (2026-10-31; scripts/yield78.py, output/yield78.txt). Verdict: INCONCLUSIVE - and the observed
+direction is the opposite of the hypothesis.** Reproduction exact. High-probability rows (C0 >= 40%) 16,489; cool 5,721
+(161 with undefined concentration). P 355 cells on 41 days / 32 systems; Q 5,205 cells on 110 days / 87 systems.
+| | official verified | impact yield (impact / verified) | FFW / verified | report / verified | impact / not verified |
+|---|---|---|---|---|---|
+| P (low CAPE, long-duration, flat, cool) | 185 / 355 (.52), 21 systems | **119 / 185 = .643** | 53 / 185 = .286 | 88 / 185 = .476 | 18 / 170 = .106 |
+| Q (complement) | 3,082 / 5,205 (.59), 74 systems | **1,580 / 3,082 = .513** | 932 / 3,082 = .302 | 982 / 3,082 = .319 | 150 / 2,123 = .071 |
+Regions (P vs Q yield; P systems): NE 5/6 vs 17/51 (3); SE 18/40 = .450 vs .492 (4, qualifying); MDWST 8/12 vs .634 (2);
+PLAINS 10/16 vs .569 (1); WEST 78/111 = .703 vs .483 (11, qualifying). Standardized (fixed land weights) P .655 vs Q
+.517, difference **+.138** (5/95% +.047 / +.266); 2 qualifying regions, P lower in 1. Not "systematic low-yield" (the
+difference is positive), not "no difference" (interval excludes 0, |difference| >= .10) -> INCONCLUSIVE.
+
+*Reading:* in the cool season, high-probability low-instability long-duration rain over flat ground did not verify
+impacts less often than other high-probability rain - if anything more often, driven by the West (78 of 119 impact
+hits). Outside the West the P sample is small (SE 40, PLAINS 16, MDWST 12, NE 6 verified cells; 1-4 systems each), so
+the Plains/upper-Midwest stratiform setting behind the 10/31 Dakotas case remains essentially unsampled (PLAINS: 1
+system). The hypothesis is not supported for the population as defined; it is untested for the Dakotas-type setting.
+*Descriptive (not tested; any use needs a new pre-registration):* the lowest-yield large bin is **warm-season** CAPE <
+250, long-duration, flat (65/205 = .317, 37 systems) against .53-.70 for the other large warm bins; cool terrain
+long-duration .402 (194/482, 23 systems). *Exploratory:* yield falls with GEFS member agreement (.60 / .54 / .44 by
+tertile) and with run-to-run change (.57 / .50 / .46); wetness and FFG tertiles show little; the a_gefs_prev tertiles
+are degenerate (many zeros tie at the lower cut, leaving the "low" tertile empty) - an implementation artifact, not a
+result.
+No display, rule or calibration change follows (section 78 prohibitions).
