@@ -59,7 +59,7 @@ def _rings_to_polys(rings):
     return list(out.values())
 
 
-def bands(field, levels):
+def bands(field, levels, tol=0.01, prec=0.001):
     """Smoothed category bands as GeoJSON features (same upsampling and land mask as the PNG maps)."""
     if field is None or not np.isfinite(field).any():
         return []
@@ -73,10 +73,10 @@ def bands(field, levels):
         rings = [r for r in path.to_polygons() if len(r) >= 4]
         if not rings:
             continue
-        g = unary_union(_rings_to_polys(rings)).simplify(0.01)
+        g = unary_union(_rings_to_polys(rings)).simplify(tol)
         if g.is_empty:
             continue
-        g = set_precision(g, 0.001)
+        g = set_precision(g, prec)
         feats.append({"type": "Feature", "properties": {"band": i, "lo": levels[i]}, "geometry": mapping(g)})
     plt.close(fig)
     return feats
@@ -174,6 +174,111 @@ def wpc_cycles(s):
     return got
 
 
+# Guidance / context layers (filled-field options on the map). levels: band edges in display units (last = open top);
+# enc: grid bytes = round((value - o) / s), 255 = missing. Colors live in the page (by "pal").
+FIELDS = {
+    "chg": dict(label="Change since previous run", group="Outlook", unit="pts", pal="div", fmt="pp",
+                levels=[-1, -0.25, -0.1, -0.03, 0.03, 0.1, 0.25, 1.01], s=0.01, o=-1.27, center=3),
+    "imp": dict(label="Impact layer (display only)", group="Outlook", unit="%", pal="prob", fmt="pct",
+                levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
+    "q_aigefs": dict(label="AIGEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
+                     levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
+    "q_aifs": dict(label="AIFS 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
+                   levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
+    "q_gefs": dict(label="GEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
+                   levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
+    "q_hrrr": dict(label="HRRR 24-h QPF (Day 1)", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
+                   levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
+    "p_ens1": dict(label="AIFS ENS P(24-h >= 1 in)", group="Rainfall guidance", unit="%", pal="seq", fmt="pct",
+                   levels=[0.1, 0.3, 0.5, 0.7, 0.9, 1.01], s=0.01, o=0),
+    "r_pk6": dict(label="Peak 6-h AI rain / 6-h FFG", group="Hydrology & instability", unit="x FFG", pal="ratio", fmt="x",
+                  levels=[0.25, 0.5, 0.75, 1, 1.5, 1e9], s=0.01, o=0),
+    "ffg6": dict(label="6-h flash flood guidance", group="Hydrology & instability", unit="in", pal="ffg", fmt="in",
+                 levels=[0.25, 0.75, 1.25, 1.75, 2.5, 3.5, 1e9], s=0.02, o=0),
+    "cape": dict(label="GEFS max CAPE", group="Hydrology & instability", unit="J/kg", pal="cape", fmt="int",
+                 levels=[50, 100, 250, 500, 1000, 2000, 1e9], s=20, o=0),
+    "pwat": dict(label="GEFS mean precipitable water", group="Hydrology & instability", unit="in", pal="pw", fmt="in",
+                 levels=[0.5, 0.75, 1, 1.25, 1.5, 1.75, 1e9], s=0.01, o=0),
+}
+
+
+def field(key, arr):
+    """Bands + encoded grid for one guidance field (arr in display units, NaN = missing)."""
+    sp = FIELDS[key]
+    a = np.asarray(arr, float)
+    if not np.isfinite(a[L]).any():
+        return None
+    enc = np.where(np.isfinite(a), np.clip(np.rint((a - sp["o"]) / sp["s"]), 0, 254), 255)
+    fill = sp["levels"][0] - abs(sp["levels"][0]) - 1 if key == "chg" else 0.0
+    return {"bands": bands(np.where(np.isfinite(a), a, fill), sp["levels"], 0.03, 0.01) if key != "chg" else bands_div(a, sp["levels"]),
+            "grid": b64(enc)}
+
+
+def bands_div(a, levels):
+    """Diverging field: bands of a (NaN -> 0, which falls in the neutral middle band, dropped)."""
+    f = bands(np.where(np.isfinite(a), a, 0.0) + 0.0, levels, 0.03, 0.01)
+    mid = FIELDS["chg"]["center"]
+    return [x for x in f if x["properties"]["band"] != mid]
+
+
+def guidance(s, day):
+    """{key: field} available for this run and day (each piece optional)."""
+    from scripts.ne_fix import OUT_DIR as INGR
+    from scripts.build_d45_inputs import OUT as D45
+    out, mm = {}, 1 / 25.4
+    init = dt.datetime.strptime(s, "%Y%m%d")
+    def tryload(p):
+        try:
+            return np.load(p) if Path(p).exists() else None
+        except Exception:
+            return None
+    v = tryload(C.PROCESSED / "v20_inputs_live_2run" / f"{s}.npz")
+    if v is not None:
+        g = lambda k: v[f"{day}_{k}"].astype(float) if f"{day}_{k}" in v.files else None
+        if g("aifs_tot") is not None:
+            out["q_aifs"] = g("aifs_tot") * mm
+        if g("hrrr_tot") is not None:
+            out["q_hrrr"] = g("hrrr_tot") * mm
+        if g("ffg6") is not None:
+            out["ffg6"] = g("ffg6") * mm
+        rr = [x for x in (g("r_ag_pk6"), g("r_aifs_pk6")) if x is not None]
+        if rr:
+            out["r_pk6"] = np.fmax.reduce(rr) if len(rr) > 1 else rr[0]
+    ag = tryload(C.DATA / "ai" / f"aigefs_{s}00.npz")
+    if ag is not None:
+        fh = list(ag["fhrs"])
+        need = [12 + 24 * (day - 1) + h for h in (6, 12, 18, 24)]
+        if all(h in fh for h in need):
+            out["q_aigefs"] = ag["mem_apcp"][:, [fh.index(h) for h in need]].sum(1).mean(0) * mm
+    ae = tryload(C.DATA / "ai" / f"aifsens_ep_{s}00.npz")
+    if ae is not None and day in list(ae["days"]) and 25 in list(ae["thresholds_mm"]):
+        out["p_ens1"] = ae["prob"][list(ae["thresholds_mm"]).index(25), list(ae["days"]).index(day)] / 100.0
+    s5 = tryload(C.PROCESSED / "sev5_inputs" / f"{s}.npz")
+    if s5 is not None and f"{day}_g5_mean24_in" in s5.files:
+        out["q_gefs"] = s5[f"{day}_g5_mean24_in"].astype(float)
+    ig = tryload(INGR / f"{s}.npz") if day <= 3 else tryload(D45 / f"{s}.npz")
+    if ig is not None and f"{day}_cape_max" in ig.files:
+        out["cape"] = ig[f"{day}_cape_max"].astype(float)
+    if ig is not None and f"{day}_pwat_mean" in ig.files:
+        out["pwat"] = ig[f"{day}_pwat_mean"].astype(float) * mm
+    imp = tryload(LIVE / s / f"day{day}_impact.npz")
+    if imp is not None:
+        out["imp"] = imp["prob"].astype(float)
+    prev = tryload(LIVE / f"{init - dt.timedelta(days=1):%Y%m%d}" / f"day{day + 1}_modelb20.npz") if day < 5 else None
+    cur = tryload(LIVE / s / f"day{day}_modelb20.npz")
+    if prev is not None and cur is not None:
+        out["chg"] = np.where(L, cur["prob"].astype(float) - prev["prob"].astype(float), np.nan)
+    res = {}
+    for k, a in out.items():
+        try:
+            f = field(k, a)
+            if f is not None:
+                res[k] = f
+        except Exception:
+            traceback.print_exc()
+    return res
+
+
 _WET = []
 
 
@@ -203,7 +308,7 @@ def export(s):
     W = wpc_cycles(s)
     rec = {"init": s, "lat0": float(grid.LATS[0]), "lon0": float(grid.LONS[0]), "dlat": float(grid.LATS[1] - grid.LATS[0]),
            "dlon": float(grid.LONS[1] - grid.LONS[0]), "ny": grid.NY, "nx": grid.NX, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ"),
-           "wet": None, "days": {}}
+           "wet": None, "days": {}, "specs": {k: {kk: vv for kk, vv in v.items()} for k, v in FIELDS.items()}}
     if ratio is not None and np.isfinite(ratio[L]).any():
         rec["wet"] = {"bands": bands(np.where(L, ratio, 0), WET_LEVELS),
                       "grid": b64(np.where(np.isfinite(ratio), np.clip(np.rint(ratio * 10), 0, 254), 255)),
@@ -238,6 +343,7 @@ def export(s):
             t = None
         if t is not None:
             dd["obs"] = {"points": points(t["obs"]), "grid": b64(t["obs"].astype(np.uint8)), "source": t["source"]}
+        dd["fields"] = guidance(s, day)
         rec["days"][str(day)] = dd
     return rec
 
