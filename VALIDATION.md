@@ -3105,3 +3105,46 @@ footnote; cool / warm season):**
 alone (no FFG, no report); (ii) BSS and reliability against FFG alone vs the union; (iii) FFW rate of ARI-only vs
 FFG-involved verification - each overall and by region, West separate. The architectural decision on what Layer 1
 should predict is the forecaster's and follows the results; nothing changes from this section.
+
+**Section 79 outcome (2026-10-31; scripts/layers79.py, output/layers79.txt). Measurement only.** Reproduction gate
+passed: the five rebuilt layers recombine to ufvs_v2_masked and the FFG layer to ufvs_ffg_masked on all 457 sample
+days. ARI layer present on 376 of 457 sample days (absent days all Oct-May). 4,077,192 rows, 92,277 official-verified.
+
+*Data-integrity finding:* the archived USGS layer is **byte-identical to the flash-flood LSR layer on all 664 days
+compared** - either WPC serves the same content under both layer URLs or our archived USGS files duplicate the flash
+LSRs (not resolvable without fetching from WPC; flagged to the forecaster). The union is unaffected (identical layers),
+but the USGS column carries no independent information: "USGS" below = flash-flood LSR.
+
+*1. Composition of official-verified cells (ARI-available days):*
+| | FFG only | ARI only | report only | FFG+ARI | FFG+report | ARI+report | all three | FFW rate: ARI-only vs FFG-involved |
+|---|---|---|---|---|---|---|---|---|
+| All cells (91,361) | .265 | .281 | .062 | .320 | .021 | .010 | .040 | .152 vs .43 (FFG only .281, FFG+ARI .429, all three .655) |
+| Model >= 40% (8,831) | .253 | **.133** | .051 | .389 | .039 | .027 | .108 | .215 vs .528 |
+| Model >= 40%, WEST (2,819) | .079 | **.247** | .075 | .342 | .013 | .074 | .170 | .167 vs .293 |
+Model-40%+ ARI-only share by region: NE .122, SE .049, MDWST .052, PLAINS .098, WEST .247. All verified cells, WEST:
+ARI involved in .845, ARI only .509, FFG .432.
+
+*2. The same probabilities scored against each target (pooled Days 1-3; reliability fc/obs):*
+| Target | prevalence | BSS (5-95%) | AUC | 40-55% bin | 55%+ bin |
+|---|---|---|---|---|---|
+| Official union (as trained) | .0226 | +.166 (+.150/+.185) | .934 | .45/.46 | .65/.64 |
+| **FFG** (formal ERO definition) | .0147 | +.122 (+.103/+.140) | **.944** | **.45/.36** | **.65/.51** |
+| ARI (ARI days) | .0162 | +.077 (+.052/+.103) | .924 | .45/.29 | .65/.45 |
+| FFG or report (no ARI) | .0163 | +.141 | .940 | .45/.39 | .65/.57 |
+| Flash-flood LSR / regular-flood LSR | .0005 / .0026 | -6.9 / -1.0 (scale mismatch) | .874 / .937 | .45/.01, .45/.07 | .65/.03, .65/.15 |
+By region against FFG (40-55% bin): PLAINS .45/.38, MDWST .45/.38; WEST cool .47/.27 (55%+ .67/.50), WEST warm
+.45/.30 (55%+ .61/.35). ARI-days sensitivity (absent = zero) changes the composition shares by < .01.
+
+*4. WPC mismatch (our Moderate+ cells, ARI-available days):* verified cells on (valid, lead) pairs where WPC had no
+Moderate+ vs pairs where it did - ARI-only share .148 vs .104; FFW | verified by region NE .77 vs .75, SE .52 vs .66,
+MDWST .59 vs .66, PLAINS .42 vs .55, WEST .17 vs .45. FFG is involved in .77 / .83 of them.
+
+*Reading (descriptive):* (a) the model discriminates the formal FFG event best of all targets (AUC .944 vs .934 for
+the union it was trained on), but its probability scale is the union's: against FFG alone its 40-55% cells verify .36
+and its 55%+ cells .51 - FFG-calibrated, roughly our ~.50 corresponds to 40% FFG; (b) ARI-only verification is about
+half as likely to come with an FFW (.15-.22 vs .43-.53), but at 40%+ it is a minority outside the West (5-12% of
+verified cells); the high-probability cells that concern us are mostly FFG-verified; (c) the West is different in
+kind: there the model is effectively an ARI model (ARI involved in 85% of verified cells, ARI only 51%), and against
+FFG alone its high bins verify .27-.35; (d) WPC's no-Moderate days are not mainly ARI days - they verify through FFG
+about as often, but with fewer warnings, most of all in the West and Plains. Section 5 (10/31-11/02 cases) pending
+final UFVS. The architectural decision on what Layer 1 should predict is the forecaster's; nothing changes here.
