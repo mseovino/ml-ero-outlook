@@ -17,6 +17,11 @@ forecaster-owned rules that turn Layer 1 into categories. A doctrine rule is acc
 | **D4** Model B HIGH gate and small-area rule | Unchanged |
 | **D5** Map labels: every cell a doctrine rule changes is marked with the reason; the pre-cap probability is always shown | Live on the interactive map (capped cells + pre-cap layer) |
 
+**Principle.** A rule can be meteorologically defensible without being statistically validated, but it cannot be
+presented as statistically validated merely because the available sample failed to demonstrate harm. Doctrine rules
+accepted on non-inferiority are labeled "doctrine (not validated)" in VALIDATION.md, on the map and in any write-up;
+only Layer 1 changes that pass a pre-registered improvement test are called validated.
+
 **Verification.** Primary truth stays flash-flood impacts (Flash Flood Warnings + flash flood reports). Every doctrine
 check also reports a sensitivity truth that adds areal Flood Warnings (FA.W), plus v2w and official UFVS.
 
