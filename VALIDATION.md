@@ -2797,3 +2797,42 @@ Moderate"; ring rate <= (ii): "the excess is mainly low-confidence periphery"; b
 region (NE, SE, MDWST, PLAINS, WEST). Official UFVS reported alongside. Limitations stated in the outcome: WPC areas
 reflect forecaster judgment and drawing conventions, not only risk; 08Z cycle only; Days 4-5 not covered (C0 sample is
 Days 1-3).
+
+**Section 75 outcome (2026-10-31; scripts/foot75.py, output/foot75.txt). Measurement only; nothing changes.**
+Reproductions: C0 = section 71 D2b array (max |diff| 0); WPC rule (a) = the existing grids on all 1,093 (valid, lead)
+pairs. Cells 2,014-2,807 km^2 (median 2,387).
+
+*Part 1 - resolution control:*
+| Lead | days | WPC Moderate+ days / ours | WPC true km^2/day | (a) centre | (b) any | (c) >= 50% | ours | rasterization factor (a) / (b) / (c) | ours / WPC-true pooled | median ratio on days both have Moderate+ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Day 1 | 373 | 61 / 285 | 12,903 | 13,001 | 18,842 | 12,835 | 63,335 | 1.01 / 1.46 / 0.99 | 4.91 | 2.12 (n=61) |
+| Day 2 | 361 | 24 / 209 | 7,642 | 7,650 | 10,584 | 7,587 | 29,319 | 1.00 / 1.39 / 0.99 | 3.84 | 1.52 (n=24) |
+| Day 3 | 359 | 11 / 148 | 3,734 | 3,742 | 5,107 | 3,735 | 15,969 | 1.00 / 1.37 / 1.00 | 4.28 | 1.03 (n=10) |
+Reading (declared): rasterization is **not a material contributor** at any lead (rule a factor 1.00-1.01); no WPC
+Moderate vanished under (a); 4.5-6.4% of our Moderate area is in 1-2 cell patches. The pooled 3.8-4.9x is therefore a
+real footprint difference - and it is mostly **frequency, not size**: we issue Moderate+ on 4.7x (Day 1), 8.7x (Day 2)
+and 13x (Day 3) as many days as WPC; on days both have one, ours is 2.1x / 1.5x / 1.0x WPC's area (median).
+
+*Part 2 - footprint (impact truth; official in output):*
+| Lead | 40% impact events detected ours / WPC (of n) | km^2 per detected event ours / WPC | verified fraction of Moderate area ours / WPC | at WPC's area (first probability step): ours detects / impact fraction |
+|---|---|---|---|---|
+| Day 1 | 126 / 45 (164) | 187k / 108k | .374 / .474 | C0 >= .60: 72 vs WPC 45; .524 vs .474 |
+| Day 2 | 82 / 20 (162) | 129k / 138k | .373 / .411 | C0 >= .70: 23 vs 20; .667 vs .411 |
+| Day 3 | 61 / 9 (162) | 94k / 149k | .432 / .487 | no step reaches WPC's area (C0 >= .70: 4,392 vs 3,742 km^2; 34 vs 9) |
+Official UFVS: ours detects 217/288 (D1), 138/284 (D2), 86/279 (D3) vs WPC 44 / 21 / 10; verified fractions .52 / .51 /
+.59 vs .54 / .49 / .59. Our regions: 2.8 / 2.0 / 1.7 per Moderate day, median 6-8k km^2 (WPC 1.1 per day, median
+39-70k km^2). Geometric contraction: one erosion ring removes 64-87% of our Moderate area.
+
+*Part 3 - periphery (first erosion ring), impact rate, area-weighted:* CONUS ring .353 / .356 / .404 (Days 1-3) vs our
+interior .470 / .464 / .622, WPC-(a) Moderate+ .474 / .411 / .487 and our Slight .156 / .163 / .163 -> **"mixed"** at
+every lead (official ring rates .50 / .49 / .56). Regions: "mixed" everywhere except Day 2 MDWST (ring .323 vs WPC .268)
+and Day 2 WEST (.385 vs .372), "excess includes meaningful risk". The periphery verifies impacts at about 2.2-2.5x our
+Slight rate but below WPC's Moderate.
+
+*Empirical summary:* (a) the gap is real, not a grid artifact; (b) it is mainly how often we issue Moderate (many
+smaller, more scattered regions on many more days), less how large a shared-day Moderate is; (c) our Moderate detects
+2.8-6.8x as many impact events as WPC's, at a lower verified fraction at Days 1-2 and similar area per detected event;
+(d) at WPC-equal area, our probability ranking detects more events than WPC's Moderate with an equal or higher impact
+fraction (Days 1-2) - the model's ordering is not the problem; (e) the periphery is genuinely intermediate risk.
+Caveats: WPC areas reflect forecaster judgment and drawing conventions, not only risk; 08Z only; Days 1-3 only; 40%
+event counts on a 16-month sample. No rule follows from this section (forecaster's instruction).
