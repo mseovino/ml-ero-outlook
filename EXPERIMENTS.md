@@ -771,3 +771,19 @@ the stack rewards one deterministic run's 24-h amount additively, without condit
 (forecaster's hypothesis B), on a recent sample with almost no comparable cases (limited calibration support; 59% is
 above the sample's 54% maximum). Candidate Layer 1 input for a future pre-registered test: ensemble fraction of members
 whose peak 6-h rain reaches the local 6-h FFG (AIGEFS / AIFS ENS), and/or AIFS total relative to FFG instead of alone.
+
+## Open research questions after section 74 (2026-10-31; not pre-registered, nothing run)
+**A. Ensemble threshold-exceedance inputs for the v2.0 stack (Layer 1).** Candidate predictors: fraction of valid
+AIGEFS (and AIFS ENS where member data exist) members whose peak 6-h rain reaches the local 6-h FFG, plus a companion
+fraction reaching the Atlas 14 ARI amounts used by the official target (24-h and 6-h), so the inputs match the target's
+FFG-or-ARI definition, 12Z-12Z window and ~40 km neighbourhood (neighbourhood defined explicitly on the native AIGEFS
+grid, not the 3x3 0.5-deg box of the diagnosis). Questions: information beyond existing QPF and QPF/FFG columns;
+reduced overconfidence in high-probability low-instability cells (10/31 Dakotas: 0/31 members reached FFG, stack 59%);
+skill preserved where members genuinely reach FFG; system-blocked evaluation with no feature or threshold selection on
+held-out systems. Test as a predictor, not a gate.
+**B. Moderate footprint.** Before any area rule, measure: Moderate area per forecast day; number and size of contiguous
+Moderate regions; area per independently verified impact event; fraction of Moderate area with observed impacts;
+overlap with verified impact footprints; event detection under progressive contraction (peripheral cells first).
+First control for resolution: rasterize WPC's Moderate polygons onto the same 0.5-deg grid and recompute the area
+ratio, so grid quantization is not mistaken for forecast philosophy. Central question: is the excess mostly peripheral
+low-confidence coverage, or meaningful risk WPC chooses not to delineate at Moderate.

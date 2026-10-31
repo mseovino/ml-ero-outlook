@@ -35,6 +35,23 @@ called validated.
 | **D4** Model B HIGH gate and small-area rule | Unchanged | |
 | **D5** Labels | Live | Every cell a rule changes is marked with the reason; the pre-cap model probability is always shown (interactive map). |
 
+## Status (forecaster's disposition, 2026-10-31)
+
+| Item | Disposition |
+|---|---|
+| D2b low-instability ceiling | Adopted, Days 1-3 (section 71) |
+| D3(a) antecedent wetness exemption | Experimental; not adopted (sections 70-71) |
+| Southwest low-instability recalibration | Passed numerical criteria, deployment deferred; follow-up frozen (section 73) |
+| Moderate requires impact / severity support | Failed; current doctrine retained (section 74) |
+| Limited calibration support flag | Live diagnostic (display only) |
+| Dakotas-type stack overconfidence | Layer 1 investigation (EXPERIMENTS.md 2026-10-31) |
+| Moderate footprint vs WPC | Separate research question |
+
+Two distinct problems, not to be fixed with the same intervention: (1) probability quality - some signals, notably the
+deterministic AIFS 24-h total in the v2.0 stack, become excessive FFG-exceedance probabilities (Layer 1); (2) spatial
+expression - per-cell Moderate impact rates are near WPC's (.39 vs .41-.49) but the Moderate area is 3-13x larger.
+Lesson of section 74: a reliable probability model is not necessarily a useful categorical gate.
+
 ## Diagnostic metadata (display only)
 
 **Limited calibration support** (forecaster's OK 2026-10-31; scripts/support72.py, table scripts/calib_support72.json).
