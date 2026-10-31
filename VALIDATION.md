@@ -2720,3 +2720,34 @@ Moderate area; impact events retained / missed by the Moderate level; impact rat
 probability-level Brier (impact, official, v2w, expanded +FA.W); warning-type breakdown of removed cells; by lead,
 region (NE, SE, MDWST, PLAINS, WEST), regime (R / F / other, section 72 definitions) and the Florida-like stratum (regime
 F in 24.5-31N, 88-79.5W; sample limitations stated); case replays 10/31 Days 1-3.
+
+**Section 74 outcome (2026-10-31; scripts/mdt74.py, output/mdt74.txt). Statistical verdict: no candidate passes ->
+current doctrine stays.** Reproduction: C0 = section 71 D2b array, max |diff| 0. C0 Moderate+ rows: 11,671 on 173
+days (primary, valid 2026-01-01..10-04), 4,818 on 120 days (2025). HIGH-gate exempt rows: 7. Gate 0 PASS (out-of-sample
+impact layer on C0 Moderate+ rows: .25-.40 fc .325 obs .355; >= .40 fc .512 obs .467; primary and 2025 bins also within
+0.10), so impact candidates were eligible.
+
+*Statistical (primary thresholds, primary population; C0 impact fair BSS .0923, official .1231, 40% event POD official
+312/567, impact 208/357):*
+| Candidate | Moderate+ demoted | (1) impact fair BSS delta, P(better) | (2) official delta, P(< -.002) | (3) 40% POD official / impact (x C0) | (4) worst lead | Verdict |
+|---|---|---|---|---|---|---|
+| I impact >= .40 | 66% | -.0045, 0% | -.0082, 100% | .54 / .63 | D1 -.0072 | FAIL (1-4) |
+| S severity >= .02 | 44% | -.0064, 0% | -.0056, 100% | .65 / .67 | D1 -.0101 | FAIL (1-4) |
+| E either | 31% | -.0029, 0% | -.0038, 97% | .78 / .80 | D1 -.0050 | FAIL (1-4) |
+| B both | 79% | -.0079, 0% | -.0097, 100% | .38 / .47 | D1 -.0120 | FAIL (1-4) |
+Sensitivity (impact >= .33, severity >= .01): all fail criterion 1 (impact deltas -.0008 to -.0028; E: -.0008, P(better)
+10%, the only one passing 2 and 3, demoting 12%). 2025 (reported): all candidates fail at both threshold sets.
+
+*Empirical:* (a) The impact layer discriminates (primary, I: kept Moderate cells verify impact .481 vs demoted .338),
+but the demoted cells still verify impacts about a third of the time and official UFVS about half (.49) - well above
+a typical Slight - so setting them to .39 loses resolution on every truth, impact included. (b) Severity alone barely
+separates impact outcomes (kept .391 vs demoted .380): 100-yr-rain likelihood is a poor proxy for whether a Moderate
+cell produces warnings/reports. (c) C0's Moderate+ impact rate is .386 (primary) / .351 (2025), near WPC's Moderate
+impact rate (.41-.49, section 37) - the per-cell difference from WPC's Moderate is smaller than the earlier semantic
+reading suggested; the larger difference is area (section 37: our Moderate+ area 3-13x WPC's). (d) Every candidate
+cuts 40%-level event detection by 20-60%, as section 37 anticipated. (e) 10/31 replay (live impact layer, fitted
+through 2026-10-04, and live severity): CA Day 1 6 Moderate cells -> 0 under every candidate (impact max .15, severity
+max .008); AZ Day 1 9 -> I 0, S 9; Day 2 SW 53 -> I 10, S 34; FL Day 2 8 -> I 8, S 0; Dakotas/MN Day 3 7 -> I 0, S 7.
+The rules reproduce several of the forecaster's case judgments on 10/31 while losing skill over 173 days of history -
+one night's agreement is not evidence for a rule.
+No live change.
