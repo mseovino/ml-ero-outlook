@@ -2335,4 +2335,15 @@ Days 4-5 - impact not worse by > 0.001 overall, > 0.002 in the cool season and t
 **Reported:** v2w, official and FA.W-sensitivity (impact or areal Flood Warning) fair BSS; changed cells and their hit
 rates on each truth; replays 2026-10-30 Day 3 (Arizona, WPC 20Z MDT), 2026-10-29 Day 4, 2026-10-28 Day 5. Expectation
 noted before running: section 69's v2w map (similar effect) lost 0.0013 / 0.0023 in the cool / WEST cool season, so
-D2b may fail the 0.002 WEST cool margin.
+D2b may fail the 0.002 WEST cool margin. (Selection superseded by the amendment below.)
+**Section 71 amendment (forecaster's review, 2026-10-30, written before the test was run - no section 71 result exists):**
+(i) only D2b is a candidate for adoption; D2b + D3(a) is reported only (D3(a) stays experimental and accumulates
+cases). (ii) D2b is a categorical ceiling, not a probability correction: the pre-cap probability stays visible and
+unchanged on the map. (iii) Failure criterion per stratum = P(delta < -m) >= 80%, delta = fair BSS(doctrine) - fair
+BSS(current), m = 0.001 overall and 0.002 cool / WEST cool (Days 4-5: overall / cool / held-back), from a 14-day block
+bootstrap (2,000 draws); delta, its 5/50/95% quantiles, P(delta < -m), valid days and blocks are reported for every
+stratum (a pass is a screening result, not proof of no harm). (iv) Firing frequency reported: cells raised from 14%,
+their share of rows >= 5% and of the resulting SLGT+ rows, valid days affected. (v) Three verification views for the
+capped cells by pre-cap bin (0.15-0.25, 0.25-0.40, 0.40-0.55, >= 0.55, i.e. what the 0.39 ceiling acts on) and for
+ordinary SLGT+: primary (FFW + flash flood reports), expanded (+ FA.W), and a breakdown FFW-only / FA.W-only / both /
+reports / reports without any warning; region x season coverage of the capped cells.
