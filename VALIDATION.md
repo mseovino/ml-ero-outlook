@@ -2751,3 +2751,49 @@ max .008); AZ Day 1 9 -> I 0, S 9; Day 2 SW 53 -> I 10, S 34; FL Day 2 8 -> I 8,
 The rules reproduce several of the forecaster's case judgments on 10/31 while losing skill over 173 days of history -
 one night's agreement is not evidence for a rule.
 No live change.
+
+## 75. Moderate footprint diagnostics, beginning with a grid-resolution control — written 2026-10-31 (time in the commit), before building
+
+**Purpose (forecaster, 2026-10-31):** research sequencing - quantify how much of the Moderate-area discrepancy with
+WPC is a measurement artifact before treating it as a forecast-philosophy difference. Measurement only: no verdict
+changes anything, no area cap or contraction rule follows from this section. Background to state up front: the "3-13x"
+(output/ffw_yardsticks.txt, 2026-10-14) compared the pre-D2b first guess with WPC polygons already rasterized onto
+the same 0.5-deg grid by a cell-centre rule; Days 1-3 ratios were 3.4-5.7x, the 13x was Day 4.
+
+**Sample:** valid 2025-07-02 .. 2026-10-04, Days 1-3; ours = C0 (current doctrine, out of sample; section 74's array,
+Moderate+ = >= 40%); WPC = 08Z issuance (the existing comparison cycle), MDT and HIGH CATEGORICAL polygons from the
+raw IEM archive (data/raw/wpc_ero_*_d15.zip, union per valid day and lead, made valid). Domain for every area: our
+land cells (land-mask cell squares); WPC polygons clipped to it. Areas in km^2 on an equal-area projection (EPSG:5070,
+CONUS Albers); each 0.5-deg cell has its own area.
+
+**Part 1 - resolution control.** For each (valid day, lead): WPC true Moderate+ area (clipped polygon); WPC rasterized
+to our cells by three pre-specified overlap rules - (a) cell centre inside (the existing grids; primary), (b) any
+overlap, (c) >= 50% of the cell's area covered - each as summed cell areas; ours = summed C0 Moderate+ cell areas.
+Report per lead: mean and median area per day for each; ratios ours / WPC-true and ours / WPC-(a/b/c), pooled
+(sum/sum) and median over days when both have Moderate+; the share of WPC Moderate+ outlooks with no cell under (a)
+("vanished"); WPC polygons smaller than one cell; the share of our Moderate+ area in patches of 1-2 cells (grid-forced
+minimum units). **Decomposition:** ours/WPC-true = (ours/WPC-a) x (WPC-a/WPC-true); the second factor is the
+rasterization (resolution) contribution. **Reading, declared now:** if WPC-a/WPC-true lies within 0.8-1.25 (pooled,
+each lead), rasterization is not a material contributor and the residual ratio is the footprint difference to study;
+otherwise the factor is reported as the resolution share and Part 2 is read with it.
+
+**Part 2 - footprint diagnostics** (ours and WPC-(a); (b)/(c) as sensitivity; truths: primary impact (FFW + reports)
+and official UFVS, as section 74):
+1. Moderate+ area per day (mean, median, 90th pct) and days with any Moderate+.
+2. Contiguous regions (8-neighbour) per Moderate+ day; region size distribution (cells, km^2).
+3. Area per verified event: Moderate+ area divided by the number of 40%-level events detected by Moderate+ (events
+   and detection as section 74: practically-perfect components >= 0.40, >= 3 cells, any Moderate+ cell within 100 km).
+4. Observed-impact fraction: share of Moderate+ area (km^2-weighted) whose cell verified (impact; official).
+5. Overlap with verified footprints (practically-perfect >= 0.40 areas): share of Moderate+ area inside them and share
+   of them covered by Moderate+.
+6. Progressive contraction of ours: (i) probability-ranked - keep C0 >= t for t = .40, .45, .50, .55, .60, .70;
+   (ii) geometric - erode Moderate+ patches by one and two cell rings (remove cells with any non-Moderate+ 8-neighbour).
+   At each step: area per day, events detected (impact, official), impact fraction of the remaining area; and the
+   step at which our area first falls to or below WPC-(a)'s, with both detection rates there.
+**Part 3 - interpretation, declared now.** Peripheral vs meaningful: the impact rate of the cells removed by the first
+erosion ring (the periphery) is compared with (i) WPC-(a) Moderate+ impact rate and (ii) our own 15-40% (Slight)
+impact rate, both from this sample. Ring rate >= (i): "the excess includes meaningful risk WPC does not delineate at
+Moderate"; ring rate <= (ii): "the excess is mainly low-confidence periphery"; between: "mixed". Reported per lead and
+region (NE, SE, MDWST, PLAINS, WEST). Official UFVS reported alongside. Limitations stated in the outcome: WPC areas
+reflect forecaster judgment and drawing conventions, not only risk; 08Z cycle only; Days 4-5 not covered (C0 sample is
+Days 1-3).
