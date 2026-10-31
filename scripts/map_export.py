@@ -131,7 +131,13 @@ def precap_for(s, day, z):
             from scripts import live_modelb
             d.mkdir(parents=True, exist_ok=True)
             live = LIVE / s
-            live_modelb.run(dt.datetime.strptime(s, "%Y%m%d"), d, v12_dir=live, base="v20", v20_dir=live)
+            old = s < "20261031"  # runs before D2b used the 0.14 cap: reproduce them as they were
+            if old:
+                os.environ["ERO_NO_CEILING"] = "1"
+            try:
+                live_modelb.run(dt.datetime.strptime(s, "%Y%m%d"), d, v12_dir=live, base="v20", v20_dir=live)
+            finally:
+                os.environ.pop("ERO_NO_CEILING", None)
             for k in range(1, 6):  # keep only verified days: the recomputed first guess must equal the archived one
                 a, b = LIVE / s / f"day{k}_modelb20.npz", d / f"day{k}_modelb20.npz"
                 if a.exists() and b.exists():

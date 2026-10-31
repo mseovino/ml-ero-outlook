@@ -16,6 +16,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -176,6 +177,8 @@ def doctrine(init, day, pa, sev, tau, elig, keep=None):
     if not DOCTRINE.exists() or not json.loads(DOCTRINE.read_text()).get("live"):
         return pa, "off"
     ceiling = json.loads(DOCTRINE.read_text()).get("ceiling")  # D2b (section 71, Days 1-3 since 2026-10-30): limit to Slight
+    if os.environ.get("ERO_NO_CEILING"):  # reproducing runs made before D2b (map backfill)
+        ceiling = None
     from scripts.fit_v12r import group_of
     from scripts.ne_fix import OUT_DIR as INGR, build_one
     ii = int(f"{init:%Y%m%d}")
