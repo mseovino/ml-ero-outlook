@@ -25,6 +25,8 @@ probability credible against the official target; (2) did that event represent a
 | 2026-10-31 | D1 (10/31) | Southwest low instability | Arizona up to 57% (CAPE 60-80, not governed by D2b) | pending |
 | 2026-10-31 | D1 (10/31) | none (missed event) | Southern MS / SE LA (Poplarville): every cell 3.6-4.9%, below Marginal; WPC Marginal; flash flood emergency (see below) | pending |
 | 2026-10-31 | D1 (10/31) | none (missed event) | Central LA (Turkey Creek - Glenmora): cells 0.7-1.6%; WPC none at 08Z, Marginal ~30 mi east at 16Z; ~15 in in 6 h (see below) | pending |
+| 2026-11-01 | D2 (11/02) | none (Moderate vs WPC Marginal) | Eastern KS / western MO (Kansas City): 5 Moderate cells .42-.55; FFG scale .34-.41 (shadow keeps 1); WPC Marginal (see below) | pending |
+| 2026-11-01 | D3 (11/03) | none (placement) | WPC Slight western KY / middle TN where ours is Marginal (max 14%); our Slight 100-150 mi SW in the Mid-South (max 22%) | pending |
 
 ### Pre-verification note, 2026-10-31 (written before any 11/02 verification exists)
 WPC Day 3 (valid 12Z 11/02 - 12Z 11/03): Slight Florida I-95 corridor; Marginal eastern SD - MN - WI - U.P. (2-4 in comma
@@ -128,3 +130,19 @@ Common shape in both: Marginal at Days 4-5 from the extended-range model, then a
 as the event-specific inputs show modest QPF and no rate signal at the 0.5 deg / ensemble-mean scale. A likelihood
 question, separate from Stage A: once final, check which inputs drove the D4 -> D1 drop and whether the same collapse
 appears in past Gulf Coast cool-season events (hypothesis only; no rule or threshold change from this night).
+
+### Day 2 Kansas City Moderate and Day 3 placement, 11/01 00Z run (recorded 2026-11-01 ~19:30Z, before any verification)
+WPC (the forecaster's description of the 1731Z Days 2-3 issuance, an internal graphic, not reproduced; not yet on IEM
+at recording - grid comparison when posted): Day 2 (valid 12Z 11/02 - 12Z 11/03) Marginal from the Dakotas / MN down
+through IA / MO / OK to north TX, Slight only along the Florida east coast; Day 3 (valid 12Z 11/03 - 12Z 11/04)
+Marginal from the upper TX coast through LA / MS / AR to IL / IN, with a Slight (15%) over western KY / middle TN.
+WPC 08Z on IEM: Day 2 622 Marginal / 14 Slight cells, Day 3 368 Marginal, no Slight.
+Ours, 11/01 00Z run: Day 2 CONUS 266 Marginal / 377 Slight / 13 Moderate. Moderate cells: SD/MN edge 46.0-46.5N
+96.0-96.5W (.41-.42; part of the 10/31 SD/MN case, scored there); Kansas City 37.5-39.0N 95.5-94.5W (.42 x4, .55 at
+39.0N 94.5W); SE Florida 26.0-27.0N (.42-.69). Kansas City on the FFG scale .34 x4 and .41 -> the shadow keeps one
+Moderate cell (39.0N 94.5W). Day 3 CONUS 337 Marginal / 78 Slight; western KY / TN box (35.5-37.5N 89-86.5W) max .14
+(36.5N 89.0W), 14 Marginal / 16 none; our Slight in the Mid-South (LA / MS / AR, max .22 at 34.0N 90.5W, 42 cells).
+WPC's issuance is ~17 h newer than our 00Z run; the 11/02 run's Day 2 is the like-for-like check on the Day 3 placement.
+Score when final: Kansas City Moderate per cell as the SD/MN (E) outcome grid (FFG / 5-yr ARI / flash-flood impact
+within 25 mi), live vs shadow vs WPC Marginal; Day 3 - which Slight (WPC KY/TN or ours Mid-South) verified on FFG /
+ARI / FFW+LSR. Contiguous areas: each is one event, illustrative only. No rule change from either.
