@@ -3482,3 +3482,25 @@ Reading (character only): our extra Moderate is NOT disproportionately low-rate 
 Model B < 2% vs ~17% of WPC Moderate, and it is more cool-season, more NE / Midwest, and concentrated on Day 1. A D2b
 boundary change could reach at most ~6% of the excess. Severity support is a forecast of exceptional rainfall, and a
 >= 2% severity requirement already failed as a gate (section 74); whether the difference matters is Phase B's question.
+
+**Section 85 Phase B outcome (2026-10-31, output/moder85_B.txt): READING MIXED.** All 156,586 group cells have truth
+dates. Impact yield (FFW or reports), events / cells: OURS-ONLY 5,055 / 14,376 = .352 [.321, .377]; SHARED 1,123 /
+2,056 = .546 [.495, .643]; WPC-ONLY 478 / 1,482 = .323 [.266, .395]; WPC MODERATE 1,601 / 3,538 = .453 [.403, .550];
+OUR-SLIGHT .155. FFG: .396 / .547 / .277 / .434 (Slight .174). ARI (ARI days): .336 / .408 / .238 / .336. FFW: .286 /
+.507 / .312 / .426. Pre-set comparison: ratio OURS-ONLY / WPC MODERATE .78 [.64, .86], difference -.101 [-.194,
+-.056]; not (A) - ratio above .75 and composition explains none of the gap (standardized OURS-ONLY yield .346;
+composition +.006, within-type -.106, share -0.06); not (B) - the interval excludes parity.
+Types with support in both (all severity >= 2%): HIGH / >= 500 .371 vs WPC Moderate .662; MODERATE / >= 500 .324 vs
+.466; MODERATE / 150-500 .283 vs .509; LOW / >= 500 .379 vs .375; MODERATE / < 150 .314 vs .305. Regional (OURS-ONLY vs
+WPC Moderate): NE .57 / .81, SE .32 / .51, PLAINS .29 / .47, MDWST .36 / .39, WEST .36 / .40.
+Descriptive, not pre-set: within OURS-ONLY, severity support < 2% vs >= 2% impact .358 vs .346, FFW .286 vs .287,
+FFG .366 vs .421, ARI .285 vs .378 - severity support tracks rainfall extremes, not impacts (consistent with section 74).
+OURS-ONLY vs WPC-ONLY (each system's solo Moderates): impact .352 vs .323, FFG .396 vs .277, ARI .336 vs .238, FFW .286
+vs .312 (WPC-ONLY small: 1,482 cells, 29 systems, West-weighted).
+Reading (statistical, no decision): the character typology, including the severity-support difference that stood out
+in Phase A, explains none of the impact gap. The gap is within type and comes from where the two systems agree:
+SHARED cells verify best (.55), and they are ours too; cells either system puts in Moderate alone verify similarly
+(.35 ours, .32 WPC), about twice our Slight and near the bottom of the formal Moderate range on FFG (.40). The excess is
+mainly a frequency / extent matter that the type of rain does not identify - pointing back to the probability scale
+(section 80: on the FFG scale the Moderate area falls 58% and the FFG-verified fraction rises to .49), not to a
+character-based category rule. No live change.

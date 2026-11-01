@@ -88,7 +88,7 @@ def build():
     sevc = np.where(~np.isfinite(sv), "unknown", np.where(sv >= 0.02, ">=2%", "<2%"))
     area = ((0.5 * 111.32) ** 2 * np.cos(np.radians(grid.LATS)))[iy]
     return dict(g=g, v=vd[r], day=d, region=fr.region.to_numpy()[r], month=fr.month.to_numpy()[r], rate=rate, cape=capec,
-                sev=sevc, capev=cape, peak=fr.peak_frac.to_numpy(float)[r], area=area, npair=len({p for p in pairs if p in W}))
+                sev=sevc, capev=cape, iy=iy, ix=ix, peak=fr.peak_frac.to_numpy(float)[r], area=area, npair=len({p for p in pairs if p in W}))
 
 
 def phase_a():
@@ -142,6 +142,109 @@ def phase_a():
     log(f"wrote {C.OUTPUT / 'moder85_A.txt'}")
 
 
+def bsum(blk, y, m, pick):
+    """Per-resample (sum y, count) over rows m, from 7-day block indices."""
+    ub_n = pick.shape[1]
+    s = np.bincount(blk[m], weights=y[m], minlength=ub_n)
+    n = np.bincount(blk[m], minlength=ub_n).astype(float)
+    return s[pick].sum(1), n[pick].sum(1)
+
+
+def phase_b():
+    import datetime as dt
+    import pandas as pd
+    from scripts.impact_gate import impact_labels
+    log("Section 85 Phase B: outcomes by group and type (VALIDATION.md section 85; comparisons and readings fixed before Phase A).")
+    R = build()
+    g = R["g"]
+    c = np.load(C.PROCESSED / "ufvs_layers79.npz")
+    dates = c["dates"].tolist(); Z = c["Z"].astype(bool); avail = c["ari_avail"]
+    di = {d: i for i, d in enumerate(dates)}
+    ok = np.isin(R["v"], dates) & (g != "")
+    log(f"Rows in the four groups: {int((g != '').sum())}; with the section 79 truth date: {int(ok.sum())} (dropped {int(((g != '') & ~ok).sum())})")
+    idx = np.flatnonzero(ok)
+    v = R["v"][idx]; G = g[idx]
+    iy, ix = R["iy"][idx], R["ix"][idx]
+    ti = np.array([di[x] for x in v])
+    imp, ffw, _ = impact_labels(pd.DataFrame({"valid": v, "iy": iy, "ix": ix}))
+    aa = avail[ti].astype(bool)
+    Y = {"impact (FFW or reports)": (imp.astype(float), np.ones(len(v), bool)), "FFG": (Z[ti, 0, iy, ix].astype(float), np.ones(len(v), bool)),
+         "ARI (ARI days)": (Z[ti, 1, iy, ix].astype(float), aa), "FFW": (ffw.astype(float), np.ones(len(v), bool))}
+    typ = np.array([f"{a} / {b} / {s}" for a, b, s in zip(R["rate"][idx], R["cape"][idx], R["sev"][idx])])
+    reg = R["region"][idx]
+    days = np.array([(dt.date(x // 10000, x // 100 % 100, x % 100) - dt.date(2025, 7, 2)).days // 7 for x in v])
+    ub, blk = np.unique(days, return_inverse=True)
+    pick = np.random.default_rng(85).integers(0, len(ub), (2000, len(ub)))
+    WM = np.isin(G, ["SHARED", "WPC-ONLY"])
+    groups = {**{x: G == x for x in GROUPS}, "WPC MODERATE (SHARED + WPC-ONLY)": WM}
+
+    def rate_ci(y, m):
+        s, n = bsum(blk, y, m, pick)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            r = s / n
+        r = r[np.isfinite(r)]
+        return y[m].sum(), m.sum(), (y[m].sum() / m.sum() if m.sum() else np.nan), np.percentile(r, [5, 95]) if len(r) else (np.nan, np.nan)
+
+    for tn, (y, av) in Y.items():
+        log(f"\n=== {tn}: per group, events / cells = rate [90%] ===")
+        for gn, gm in groups.items():
+            m = gm & av
+            e, n, r, q = rate_ci(y, m)
+            log(f"{gn:34s} {int(e):6d} / {int(n):6d} = {r:.3f} [{q[0]:.3f}, {q[1]:.3f}]")
+
+    y = Y["impact (FFW or reports)"][0]
+    supp = lambda m, t: (m & (typ == t)).sum() >= 200 and systems(v[m & (typ == t)]) >= 10
+    log("\n=== Impact yield by type (types with >= 200 cells and >= 10 systems in the group) ===")
+    for t in sorted(set(typ)):
+        out = []
+        for gn in ("OURS-ONLY", "SHARED", "WPC-ONLY", "WPC MODERATE (SHARED + WPC-ONLY)", "OUR-SLIGHT"):
+            m = groups[gn]
+            if supp(m, t):
+                e, n, r, q = rate_ci(y, m & (typ == t))
+                out.append(f"{gn.split(' ')[0]} {int(e)}/{int(n)}={r:.3f} [{q[0]:.2f},{q[1]:.2f}]")
+        if out:
+            log(f"{t:28s} " + "; ".join(out))
+
+    log("\n=== Pre-set comparison: OURS-ONLY vs WPC MODERATE, impact yield ===")
+    O = groups["OURS-ONLY"]
+    so, no = bsum(blk, y, O, pick); sw, nw = bsum(blk, y, WM, pick)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ratio_b, diff_b = (so / no) / (sw / nw), so / no - sw / nw
+    yo, yw = y[O].mean(), y[WM].mean()
+    rq, dq = np.nanpercentile(ratio_b, [5, 95]), np.nanpercentile(diff_b, [5, 95])
+    log(f"OURS-ONLY {yo:.3f} ({int(y[O].sum())}/{int(O.sum())}); WPC MODERATE {yw:.3f} ({int(y[WM].sum())}/{int(WM.sum())}); "
+        f"ratio {yo / yw:.2f} [{rq[0]:.2f}, {rq[1]:.2f}]; difference {yo - yw:+.3f} [{dq[0]:+.3f}, {dq[1]:+.3f}]")
+    both = [t for t in sorted(set(typ)) if supp(O, t) and supp(WM, t)]
+    tt = np.where(np.isin(typ, both), typ, "other")
+    wmix = {t: np.mean(tt[WM] == t) for t in set(tt[WM])}
+    ystd = sum(w * (y[O & (tt == t)].mean() if (O & (tt == t)).any() else 0.0) for t, w in wmix.items())
+    gap = yo - yw
+    comp, within = yo - ystd, ystd - yw
+    share = comp / gap if gap != 0 else np.nan
+    log(f"Types with support in both: {len(both)} ({', '.join(both)}); the rest pooled as 'other'")
+    log(f"Standardized OURS-ONLY yield (WPC Moderate type mix) {ystd:.3f}; gap {gap:+.3f} = composition {comp:+.3f} + within-type {within:+.3f}; "
+        f"composition share of gap {share:.2f}")
+    A = (yo / yw <= 0.75) and rq[1] < 1 and share >= 0.5
+    Bf = (yo / yw >= 0.85) and rq[0] <= 1 <= rq[1]
+    log(f"READING: {'(A) WEAKER CHARACTER' if A else '(B) FREQUENCY / EXTENT' if Bf else 'MIXED'}")
+
+    log("\n=== Regional impact yield (descriptive): OURS-ONLY vs WPC MODERATE ===")
+    for rg in REGS:
+        mo, mw = O & (reg == rg), WM & (reg == rg)
+        log(f"{rg:6s} OURS-ONLY {int(y[mo].sum())}/{int(mo.sum())}={y[mo].mean() if mo.any() else np.nan:.3f}  "
+            f"WPC MODERATE {int(y[mw].sum())}/{int(mw.sum())}={y[mw].mean() if mw.any() else np.nan:.3f}")
+    log("\n=== Severity support within OURS-ONLY (descriptive) ===")
+    for s in ("<2%", ">=2%"):
+        for tn, (yy, av) in Y.items():
+            m = O & (R["sev"][idx] == s) & av
+            e, n, r, q = rate_ci(yy, m)
+            log(f"OURS-ONLY severity {s:4s} {tn:24s} {int(e)}/{int(n)} = {r:.3f} [{q[0]:.3f}, {q[1]:.3f}]")
+    (C.OUTPUT / "moder85_B.txt").write_text("\n".join(_lines) + "\n", encoding="utf-8")
+    log(f"wrote {C.OUTPUT / 'moder85_B.txt'}")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["A"]:
         phase_a()
+    elif sys.argv[1:] == ["B"]:
+        phase_b()
