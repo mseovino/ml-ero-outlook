@@ -3428,3 +3428,42 @@ archived first guess exactly) fails for most runs 10-14 .. 10-24 (code / model c
 recorded MISSING and excluded as missing. Archived: 10-16 D3, 10-17 D2-3, 10-18 D1-3, 10-19 D1-2, 10-24 D3, and every
 lead-run from 10-25 on. The backfilled files are on the laptop (the cloud keeps the nightly ones; the laptop mirror
 never overwrites local files).
+
+## 85. Meteorological character of our Moderate footprint vs WPC Moderate (descriptive) — written 2026-10-31 (time in the commit), before building
+
+**Question (forecaster, 2026-10-31):** about 98% of our Moderate cells are set by probability magnitude alone (D2b
+removes 317 of 16,806 pre-rule Moderate cells, Days 1-3, section 80 sample). Do our extra Moderates (where WPC is
+below Moderate) differ in rainfall character from WPC's Moderates, and do they verify differently? Two phases, both
+fixed here: Phase A reads no outcomes; Phase B's outcomes and comparisons are fixed now, before Phase A results.
+Descriptive throughout: no threshold selection, no gate, no live change; any doctrine idea would need its own test.
+**Sample:** section 80 sample (valid 2025-07-02 .. 2026-10-04), Days 1-3, all CONUS land cells, only (valid, lead)
+pairs that have a WPC outlook in data/processed/wpc_ero_d15.npz (pairs without one are dropped from every group and
+counted). Our first guess = the deployed out-of-sample score with the D2b ceiling (0.39 on doctrine_gate.gates conv
+cells; must reproduce data/processed/early_detect_preds_s71_D2b.npz exactly, or stop). WPC category from the same
+archive (3 = Moderate, 4 = High).
+**Groups (per cell, same valid date and lead):** OURS-ONLY = ours >= 0.40, WPC < Moderate; SHARED = ours >= 0.40 and
+WPC >= Moderate; WPC-ONLY = WPC >= Moderate, ours < 0.40; OUR-SLIGHT (reference) = ours 0.15-0.40.
+**Typology (18 types, existing thresholds, never tuned):** rate - LOW = the D2b low-rate condition (Day 1 HRRR peak
+1-h < 12.7 mm; Days 2-3 max(AIFS, AIGEFS) peak 6-h < 25.4 mm), HIGH = forecast peak reaches FFG (Day 1 HRRR peak 1-h /
+1-h FFG >= 1; Days 2-3 max(AIFS, AIGEFS) peak 6-h / 6-h FFG >= 1), MODERATE otherwise; instability - GEFS day-max
+CAPE < 150 / 150-500 / >= 500 J/kg; severity support - Model B P(Stage IV >= 100-yr ARI within 100 km) < 2% / >= 2%
+(a forecast of exceptional rainfall, not observed severity). Missing inputs -> an "unknown" class, counted.
+**Phase A (character only):** per group: cells, area (0.5-deg cell area by latitude) in total and per (valid, lead)
+pair, distinct valid days and systems (runs of consecutive valid days, gap >= 2 splits); share of cells and of area in
+each of the 18 types and each single dimension; concentration (GEFS peak 6-h share of the 24-h total, peak_frac)
+median and quartiles; region (NE / SE / MDWST / PLAINS / WEST) and season (warm May-Sep / cool Oct-Apr) shares; share
+of OURS-ONLY area within D2b reach (low-rate and CAPE < 50 before the ceiling is impossible at >= 0.40, so reported:
+low-rate with CAPE 50-150). Read: is OURS-ONLY disproportionately LOW-rate, CAPE < 150, or severity < 2% relative to
+SHARED and WPC-ONLY?
+**Phase B (outcomes, fixed now; run after Phase A is recorded):** truths kept separate - FFG (ufvs_layers79 layer 0),
+ARI (layer 1, ARI-available days only), flash-flood impact (FFW or reports), FFW alone. Per group, and per type with
+>= 200 cells and >= 10 systems in the group: numerator, denominator, rate, 90% interval from 2,000 resamples of 7-day
+valid-date blocks (seed 85). Pre-set comparison: OURS-ONLY vs WPC MODERATE (SHARED + WPC-ONLY) impact yield, ratio and
+difference with interval, plus a direct-standardization split of the gap - OURS-ONLY yield reweighted to WPC
+Moderate's type mix (types with support in both; the rest pooled as "other") gives composition (OURS-ONLY minus its
+standardized yield) and within-type (standardized minus WPC) parts. Reading, fixed now: (A) weaker character =
+OURS-ONLY impact yield ratio <= 0.75 with the interval excluding parity and composition >= half of the gap; (B)
+frequency / extent = ratio >= 0.85 with the interval including parity; MIXED otherwise (type-level and regional
+differences reported). FFG / ARI / FFW reported the same way, not used for the reading.
+**Prohibited:** choosing or moving boundaries, building a gate or score from the types, using Phase B to redefine the
+groups.
