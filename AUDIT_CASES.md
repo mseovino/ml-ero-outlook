@@ -32,3 +32,20 @@ limited calibration support flag). Expectation for SD/MN: the two truths may spl
 the Stage IV > 5-yr ARI pathway (cell 24-h ARI ~2.6 in at 45.5N 96W) under slow stratiform rain, while flash-flood
 warnings/reports stay sparse. Record both when final; if they split, the case illustrates the rainfall-target vs
 impact gap rather than a model error by its own target.
+
+### Addendum, 2026-10-31 (forecaster's framing; still before any 11/02 verification exists)
+FFG scale (section 81 display and shadow), SD/MN box 43-49N 104-92W: live max .59, 7 cells >= 40%, 150 Slight; FFG
+probability max .48, 6 >= 40%; shadow max .48, 3 >= 40%, 119 Slight. Two sub-populations, scored separately:
+(W) the 79 D2b-governed cells (western side; on the FFG scale .31-.37, two held at .39 from .41 / .48) - doctrine
+acting as designed, no further adjustment proposed; (E) the ungoverned eastern edge, 45.0-45.5N 96.0-96.5W: three cells
+at .59 live / .48 FFG / .48 shadow (still Moderate), and .43-.49 live cells that fall to .34-.37 on the FFG scale.
+The three (E) Moderate cells are contiguous - one event, not three independent tests.
+Per cell when final: (1) Stage IV > FFG within 25 mi; (2) Stage IV > 5-yr ARI; (3) FFW; (4) flash-flood or flood
+report (LSR), and areal Flood Warning (FA.W) as slow-rise context; (5) rapid onset vs long-duration rain (sub-daily
+Stage IV); (6) the forecaster's judgment whether observed impacts supported Moderate. No warning alone is not proof of
+no impact.
+Reading, fixed now: verifies on FFG without meaningful impact -> supports the distinction between FFG-exceedance
+probability and categorical flash-flood threat, not an FFG-probability error; fails FFG -> a local forecast or
+calibration error worth its own case study; verifies with impacts -> the concern was overstated. Either way a case
+study, not a training example or a trigger for a new rule (no new low-CAPE threshold, dry-soil penalty or regional
+adjustment from this case).
