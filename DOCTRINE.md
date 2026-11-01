@@ -48,6 +48,7 @@ called validated.
 | Moderate footprint vs WPC | Separate research question |
 | Probability definition (sections 79-81) | Union-scale probability stays live; FFG-calibrated probability (formal ERO definition) on the map, display only; FFG-scale first guess in shadow; categories from it only after a pre-registered deployment test |
 | D2b CAPE boundary (section 82) | Retained at 50 J/kg; result GRADUAL (continuous CAPE dependence, no revised cutoff supported); no category rule follows; no live change (forecaster, 2026-10-31) |
+| Moderate character (section 85) | No CAPE, rate or Model B severity gate: the extra Moderate cells are not a consistently weaker meteorological population (gap within type; severity support tracks rainfall, not impacts; section 74 already failed). The FFG-scale shadow (section 81) is the candidate, judged on detection, impact yield and footprint together. No live change (forecaster, 2026-10-31) |
 
 Two distinct problems, not to be fixed with the same intervention: (1) probability quality - some signals, notably the
 deterministic AIFS 24-h total in the v2.0 stack, become excessive FFG-exceedance probabilities (Layer 1); (2) spatial

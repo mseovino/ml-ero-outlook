@@ -3504,3 +3504,9 @@ SHARED cells verify best (.55), and they are ours too; cells either system puts 
 mainly a frequency / extent matter that the type of rain does not identify - pointing back to the probability scale
 (section 80: on the FFG scale the Moderate area falls 58% and the FFG-verified fraction rises to .49), not to a
 character-based category rule. No live change.
+
+**Section 81 addendum 2 (2026-10-31, after section 85; still before any shadow day has final UFVS):** the deployment
+test also reports, at the Moderate level, shadow vs live first guess vs WPC: impact yield (FFW or reports) and FFW
+alone with numerators and denominators; the section 85 split into cells shared with WPC Moderate and solo cells; and
+40%-level FFG event detection lost and gained against the live first guess, so the footprint / yield / detection
+trade-off is judged together. Descriptive additions; the primary criteria and sample rules are unchanged.
