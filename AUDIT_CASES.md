@@ -49,3 +49,10 @@ probability and categorical flash-flood threat, not an FFG-probability error; fa
 calibration error worth its own case study; verifies with impacts -> the concern was overstated. Either way a case
 study, not a training example or a trigger for a new rule (no new low-CAPE threshold, dry-soil penalty or regional
 adjustment from this case).
+Context added 2026-10-31 (still before verification): NWS MPX / ABR / FGF AFDs (shared by the forecaster) put the
+heaviest rain over eastern SD - west-central MN (our core), 1-2 in widespread, 2-3 in in a deformation band, ABR 25-35%
+chance of >= 3 in by Tue afternoon; most of it Monday daytime (inside Day 3), "no convective rates capable of flash
+flooding" (MPX), river/stream monitoring for the prolonged rain (ABR). Our Day 3 inputs at the (E) cells (10/31 00Z):
+AIFS 24-h total 36-40 mm, peak 6-h 20-24 mm; FFG 1/3/6-h ~39 / 46 / 55-58 mm; 5-yr 24-h ARI ~2.6 in. Expected
+reading: ARI pathway likely somewhere in the band, FFG exceedance at most local (needs ~2.2 in in 6 h), flash-flood
+warnings unlikely, areal / river flooding possible. Model A does not and will not use AFDs.
