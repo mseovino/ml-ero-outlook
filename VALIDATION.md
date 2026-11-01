@@ -3578,3 +3578,13 @@ criteria, endpoint and shadow definition are unchanged):**
    maps transform. Before it activates: test the existing maps against the switched configuration, or fit
    configuration-specific maps under a separate validation; transferability is not presumed. A distinct configuration
    risk, not a reason to delay or alter this evaluation.
+
+**Early-promotion path: considered and dropped (forecaster, 2026-11-01).** Scoping: the stack's inputs (AIGEFS from
+Jun 2025, AIFS ENS from Jul 2025) start 2025-07-02, so a strictly forward historical cool-season window would test a
+stack and FFG maps trained on four warm months - a different system (rejected); the first defensible forward cool
+window is Nov 2026 - Mar 2027, section 81's own period. A strict forward warm-season test (fit Jul 2025 - Mar 2026,
+test Apr - Oct 2026) was feasible but is not adopted as an added gate. Decision: (1) the FFG-calibrated probability is
+experimental decision support now (on the map since the 2026-11-01 run, relabelled "experimental decision support;
+calibrated on 2025-26 history, not yet verified live"); the live first-guess categories stay authoritative; (2)
+section 81 is the only category-promotion gate, unchanged (criteria, thresholds, definition 2, review, sample,
+endpoint, no early stop / extension); (3) if promoted, the first summer gets heightened monitoring (known limitation 3).

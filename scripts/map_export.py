@@ -188,7 +188,7 @@ FIELDS = {
                 levels=[-1, -0.25, -0.1, -0.03, 0.03, 0.1, 0.25, 1.01], s=0.01, o=-1.27, center=3),
     "imp": dict(label="Impact layer (display only)", group="Outlook", unit="%", pal="prob", fmt="pct",
                 levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
-    "p_ffg": dict(label="Chance of rain > FFG within 25 mi (calibrated, display only)", group="Outlook", unit="%", pal="prob",
+    "p_ffg": dict(label="Chance of rain > FFG within 25 mi (experimental decision support; calibrated on 2025-26 history, not yet verified live)", group="Outlook", unit="%", pal="prob",
                   fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_ffg": dict(label="FFG-scale first guess (shadow, experimental)", group="Outlook", unit="%", pal="prob", fmt="pct",
                    levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
