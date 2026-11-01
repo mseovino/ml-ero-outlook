@@ -842,3 +842,12 @@ cell maximum overshoot, not cell mean (0.5-deg cells are much coarser than the F
 exceedance probabilities P(R >= k | exceedance) or a conditional distribution, not a deterministic ratio. The 11/02 SD/MN
 case (forecast near 1.0x FFG) is an illustration for the consequence-oriented review, not Stage A evidence.
 Sequence unchanged: qualify the 11/01 nightly; review the 11/02 case on final truth; then pre-register Stage A.
+Further Stage A requirements (forecaster, 2026-11-01): **maximum overshoot is an extreme-value statistic** - primary
+metric stays the cell's maximum native-grid R_d, with a fixed valid-pixel mask and minimum coverage per cell, the count
+of valid native pixels recorded per cell, and a pre-set sensitivity check (an upper percentile, e.g. 90th, and the
+fraction of the cell at R_d >= k) to show the result does not rest on one pixel or on coverage differences.
+**Spatial matching for storm size** - exposure is tied to the report / damage location through a pre-set neighbourhood
+or event footprint, and the relationship is read both within storms and across storms, so "big storms have higher
+maxima and more reports" cannot pass as dose-response. Order: feasibility (matching 1 / 3 / 6-h Stage IV and FFG) ->
+exposure definition (native-resolution overshoot with FFG level, coverage and storm-size controls) -> Stage A ->
+Stage B only if Stage A succeeds; a negative result at any stage stops the line.
