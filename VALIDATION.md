@@ -3255,3 +3255,41 @@ national map the score needed for 40% sits at .52-.53 (Days 2-3), but regional m
 fitting regional calibration maps after seeing the results; any regional map would need its own pre-registration.
 (5) Unchanged: live days only, >= 60 final-UFVS days or 2027-03-01 (whichever is later), the truths listed above,
 and the audit-case assessment.
+
+## 82. The CAPE boundary of the D2b low-instability rule (descriptive) — written 2026-10-31 (time in the commit), before building
+
+**Question (forecaster's framing, 2026-10-31):** among low-rate cells the rule could govern, do cells just above the
+50 J/kg CAPE boundary verify more like governed low-CAPE cells or like other ungoverned cells? Motivated by the 11/02
+SD/MN case (AUDIT_CASES.md: the surviving Moderate escapes D2b only on CAPE 51-68). This tests the rule's boundary, not
+whether D2b improves skill (section 71 settled that); written before the 11/02 verification is final, and the case and
+this test stay independent evidence. **No live change follows from any result:** a favourable result justifies a
+separately pre-registered amendment test, nothing more.
+**Population (primary):** section 80 sample (valid 2025-07-02 .. 2026-10-04), Days 1-3, regions NE / SE / MDWST /
+PLAINS (WEST reported separately, descriptive), pre-rule Layer 1 score >= 0.15 (the rule's eligibility threshold), the
+rule's low-rate condition (Day 1 HRRR peak 1-h < 12.7 mm; Days 2-3 max(AIFS, AIGEFS) peak 6-h < 25.4 mm), CAPE known,
+not HIGH-exempt (doctrine_gate.gates definitions). Reproduction gate: the 0-50 band must equal doctrine_gate.gates'
+conv mask on these rows exactly, or the test stops. Population sizes were counted before writing (no outcomes):
+0-50 J/kg 1,859 cells, 50-100 2,049, 100-200 3,696, >= 200 73,292.
+**Probability and outcomes:** one probability throughout, the pre-rule Layer 1 score (never the post-rule value);
+absolute O/E is not interpreted (the score is on the union scale), only ratios between bands. O/E = sum(y) / sum(p)
+per band. Two primary truths, scored separately: FFG (Stage IV > FFG within 25 mi, ufvs_layers79 layer 0) and
+flash-flood impact (FFW or flash-flood / flood report, impact_gate.impact_labels).
+**Bands:** G = 0-50 (governed), E = 50-100 (edge), U = 100-200 (nearest ungoverned); >= 200 reported. Ratios
+rG = O/E(E) / O/E(G), rU = O/E(E) / O/E(U), and the boundary contrast O/E(G) / O/E(U). Uncertainty: 90% interval from
+2,000 resamples of 7-day valid-date blocks (synoptic-system scale; seed 82), all bands resampled jointly; 14-day blocks
+as a sensitivity. "Systems" reported per band = runs of consecutive valid days with band cells (gap >= 2 days splits).
+**Minimum support (per truth):** G and E each >= 30 valid days, >= 15 systems and >= 20 observed events; otherwise
+that truth is INSUFFICIENT.
+**Classification per truth:** resembles governed = rG interval contains 1 and rU interval entirely < 1; resembles
+ungoverned = rU contains 1 and rG entirely > 1; intermediate = rG entirely > 1 and rU entirely < 1; unresolved = both
+contain 1; anything else = other (described). Separately reported: whether the boundary discriminates at all (G/U
+interval entirely < 1).
+**Verdict:** INVESTIGATE THE BOUNDARY = at least one truth resembles governed and neither resembles ungoverned;
+RETAIN THE BOUNDARY = at least one resembles ungoverned and neither resembles governed; GRADUAL = at least one
+intermediate and neither of the above; INCONCLUSIVE = any truth insufficient, both unresolved, the truths conflict,
+or a regional conflict (the same classification run on PLAINS+MDWST and on NE+SE, each with the support rule: one
+resembles governed and the other resembles ungoverned on the same truth). Inconclusive retains the existing rule.
+**Descriptive (no decision):** O/E with intervals by 25 J/kg bins 0-200 and >= 200, both truths; whether O/E steps at
+50 or changes gradually; the same for score >= 0.40 cells; WEST separately; Day 1 vs Days 2-3; cells / valid days /
+systems / events per band. Prohibited: choosing a new cutoff from these bins; regional thresholds; re-evaluating D2b
+skill.
