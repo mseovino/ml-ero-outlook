@@ -3467,3 +3467,18 @@ frequency / extent = ratio >= 0.85 with the interval including parity; MIXED oth
 differences reported). FFG / ARI / FFW reported the same way, not used for the reading.
 **Prohibited:** choosing or moving boundaries, building a gate or score from the types, using Phase B to redefine the
 groups.
+
+**Section 85 Phase A outcome (2026-10-31, output/moder85_A.txt; no outcomes read).** Reproduction exact (max |diff| 0).
+1,093 of 1,176 (valid, lead) pairs have a WPC outlook (83 dropped). Area per pair: OURS-ONLY 31,818 km^2 (14,376
+cells, 292 valid days, 59 systems), SHARED 4,788 (2,056 / 55 / 30), WPC-ONLY 3,425 (1,482 / 47 / 29); by lead OURS-ONLY
+54,430 / 25,509 / 14,669 (Days 1 / 2 / 3). Shares of area, OURS-ONLY / SHARED / WPC-ONLY:
+rate LOW 41 / 30 / 68%, HIGH 18 / 23 / 2%; CAPE < 150: 22 / 21 / 38%, >= 500: 61 / 58 / 41%; **severity support >= 2%:
+54 / 82 / 83%**; concentration median .49 / .46 / .45; cool season 31 / 16 / 9%; WEST 27 / 22 / 46%, NE+MDWST 32 / 19 / 18%.
+Largest OURS-ONLY types without severity support: LOW / >= 500 / < 2% 11.8%, MODERATE / >= 500 / < 2% 11.9%,
+HIGH / >= 500 / < 2% 5.7%, LOW / < 150 / < 2% 5.5% (the 11/02 SD/MN type; 0.5-0.7% of WPC Moderate area). Low-rate
+with CAPE 50-150 (reach of a D2b boundary change): 6.3% of OURS-ONLY area.
+Reading (character only): our extra Moderate is NOT disproportionately low-rate or low-CAPE relative to WPC's Moderate
+(WPC-ONLY is more so, West- and cool-AR-weighted). The clear difference is severity support: ~46% of OURS-ONLY area has
+Model B < 2% vs ~17% of WPC Moderate, and it is more cool-season, more NE / Midwest, and concentrated on Day 1. A D2b
+boundary change could reach at most ~6% of the excess. Severity support is a forecast of exceptional rainfall, and a
+>= 2% severity requirement already failed as a gate (section 74); whether the difference matters is Phase B's question.
