@@ -3553,3 +3553,9 @@ paired (live and shadow resampled together).
 retained vs dropped, impact and FFW numerators / denominators), union and ARI scores, by lead, region and month.
 **Decision:** promote only if 1-7 all pass and sign-off is recorded; promotion follows the deploy procedure with its
 own double checks.
+**Deployment test amendment (2026-10-31, forecaster; before any outcome):** criterion 1's non-inferiority margin is
++0.0001, not +0.001 (section 80's whole calibration gain was .01269 -> .01245 = .00024; +.001 would have allowed a
+score worse than uncalibrated). The Brier population is every Days 1-3 land cell in the sample (the shadow and p_ffg
+differ only in D2b-governed, HIGH and small-area-rule cells, so the comparison is paired and cell-identical). Bin
+support confirmed: >= 200 cells and >= 10 systems, national and regional. Criterion 6's handling of unsupported regions:
+pending the forecaster's choice (recorded before any outcome).
