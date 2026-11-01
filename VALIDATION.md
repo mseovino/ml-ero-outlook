@@ -3365,3 +3365,40 @@ Reading: probability (FFG) and threat (impact) separate here - low CAPE among lo
 modestly (log-odds -0.2 at 50 J/kg) but flash-flood impact strongly (-0.8 at 50, -1.5 at 25). For the 11/02 SD/MN
 eastern cells (51-68 J/kg) that is roughly .48 -> ~.44-.46 on the FFG scale, while their impact expectation is about
 halved: the case's problem is mostly a threat question, not an FFG-calibration one.
+
+## 84. Prospective replication of the section 83 CAPE-conditional impact relationship — written 2026-10-31 (time in the commit), before any post-2026-10-04 outcome is read
+
+**Question (forecaster, 2026-10-31):** does section 83's relationship - at equal Layer 1 score, low-CAPE low-rate cells
+have much lower flash-flood impact rates - hold on forecasts after 2026-10-04, with the fitted relationship frozen?
+A successful replication supports a distinct conditional impact estimate for low-rate cells as a separate output
+(Layer 1 union probability / FFG-calibrated probability / conditional impact estimate); it is not a category gate
+(section 74), does not change Layer 1, and any display or use needs its own decision. Nothing live changes.
+**Frozen candidate (scripts/rep84_frozen.json, sha256 a1baa03da5d7..., scripts/rep84.py freeze):** section 83's M0
+(logit score + lead) and M1 (+ natural cubic spline in log(1 + CAPE), knots 25 / 50 / 100 / 200 J/kg), refit once on the
+full section 83 non-West sample, per truth; never refit on replication data. Impact is primary; the frozen FFG pair is
+a specificity check (a much smaller effect is expected).
+**Population:** section 83's, unchanged: NE / SE / MDWST / PLAINS, Days 1-3, the D2b low-rate condition, pre-rule
+score >= 0.15, CAPE known, not HIGH-exempt; CAPE continuous. **Affected cells** (primary skill population) = CAPE < 150
+J/kg, fixed from section 83's fitted curve (impact effect >= 0.04 log-odds below 150; above it M1 and M0 barely differ,
+which is why the whole-population Brier failed in section 83). Score = the archived live pre-rule score (precap; runs
+before 2026-10-30 recomputed as map_export does, checked against the archived first guess). Valid dates from
+2026-10-05.
+**Primary criteria (impact truth, affected cells):** (1) Brier M1 < M0 with P(M1 better) >= 0.95 from 2,000 resamples
+of 7-day valid-date blocks (seed 84); (2) calibration: |O/E(M1) - 1| < |O/E(M0) - 1| and O/E(M1) within [0.75, 1.33];
+(3) model-free direction: O/E of the unadjusted score in CAPE 0-50 and in 50-100 each below that in CAPE >= 200.
+**Guardrail (not the skill test):** over all eligible cells (all CAPE), Brier M1 - M0 <= +0.0002.
+**Minimum support (counted without outcomes):** affected cells on >= 60 valid days, >= 30 systems (runs of consecutive
+valid days, gap >= 2 splits), >= 40 impact events. Projection from section 83 (affected: 170 days, 69 systems, 536
+impact events in 16 months; 1-7 systems a month, fewest Nov-Feb): support expected around May-July 2027. Support is
+first counted 2027-04-01 and then at each month end; the evaluation runs once, at the first month end support is met;
+not met by 2027-12-31 -> INCONCLUSIVE. Not relaxed after any count.
+**Verdict:** REPLICATED = (1), (2), (3) and the guardrail; PARTIAL = (2) and (3) without (1) (guardrail held);
+NOT REPLICATED = otherwise; INCONCLUSIVE = support not met.
+**Reported (descriptive):** O/E by CAPE band x score strata (.15-.25 / .25-.40 / >= .40); Brier and O/E by lead and by
+region pair; FFG specificity (frozen FFG pair, same criteria, reported only); the M0 shift diagnostic (live score vs
+section 83's out-of-sample score: M0 O/E on replication data); split before / after 2027-06-01 (the dormant Jun-Sep
+ECMWF ENS switch changes the live score version then); the 11/02 SD/MN case is one system in the sample.
+**Prerequisites:** the impact truth (FFW, UFVS reports) and the section 79 layer cache built through the evaluation
+date with the same builders; per-run eligibility inputs (pre-rule score, GEFS CAPE max, peak rates, HIGH exemption)
+kept for every run from 2026-10-05 - local inputs exist for most runs to date, but the cloud keeps only rolling state,
+so an archive-only nightly step is proposed (forecaster's OK pending; it does not change any forecast).
