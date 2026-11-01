@@ -3238,3 +3238,20 @@ that passed the live HIGH gate keep their value; Days 1-3 only.
 only, once >= 60 final-UFVS days have accumulated (or at 2027-03-01, whichever is later), against FFG truth (primary),
 the union, impact (FFW + reports) and the warning breakdown; Moderate area and 40%-level detection vs the live first
 guess and WPC; and the forecaster's assessment on audit cases. The 10/31-11/02 cases are the first prospective checks.
+
+**Section 81 addendum (2026-10-31, forecaster's approval; written before any shadow day has final UFVS):** fixes how
+the eventual deployment test is read. Nothing in the model, the frozen maps, category thresholds or the shadow changes.
+(1) **Categorical comparisons are primary:** at each category level (5 / 15 / 40%), area per day, events detected,
+verified fraction and misses (union and warning truth as well as FFG), shadow vs live first guess vs WPC. (2) **Brier
+scores are descriptive diagnostics, not decision criteria:** the live first guess is on the union scale, so scoring it
+against FFG truth mostly measures that mismatch and favours the shadow by construction. (3) **Governed / ungoverned
+split:** every result is also reported separately for cells the D2b low-instability rule governs and cells it does
+not. The governance mask is the rule's own condition as the live run computed it (`capped` in day{d}_modelb20.npz:
+pre-rule score >= 0.15, CAPE < 50, low rates, not Pacific, not HIGH-exempt), never inferred from a shadow value of
+0.39; naturally low cells are not counted as governed. This separates the recalibration from the weaker bite the rule
+has on the FFG scale. (4) **Regional results reported explicitly**, with the WEST and SE called out: under the single
+national map the score needed for 40% sits at .52-.53 (Days 2-3), but regional maps would put it at .60 (WEST) and
+.67 (SE), and the SE 40%+ bin was at the edge (.516 vs .419). This regional watch is diagnostic only: it does not permit
+fitting regional calibration maps after seeing the results; any regional map would need its own pre-registration.
+(5) Unchanged: live days only, >= 60 final-UFVS days or 2027-03-01 (whichever is later), the truths listed above,
+and the audit-case assessment.

@@ -62,6 +62,16 @@ questions: (1) is the rainfall-exceedance probability credible against the offic
 represent a meaningful flash-flood threat. An unresolved meteorological question is not turned into an arbitrary
 categorical rule.
 
+## Open decisions (forecaster / office; not settled by any score)
+
+**Which target the primary first guess aligns with (open, recorded 2026-10-31 after sections 79-81):** the formal ERO
+definition (rain exceeding FFG within 25 mi) or the UFVS union the office's verification scorecard uses (FFG, 5-yr
+ARI, flash-flood and other reports). FFG alignment gives semantic consistency with the formal probability definition;
+UFVS alignment may score better on the verification target currently used to assess performance (an FFG-scale first
+guess will look under-forecast on it). Neither target by itself determines the right categorical forecast. The decision
+belongs to the forecaster / office, not to whichever historical score looks better; it should be settled before option
+(c) (categories from the FFG probability, section 81).
+
 ## Diagnostic metadata (display only)
 
 **Limited calibration support** (forecaster's OK 2026-10-31; scripts/support72.py, table scripts/calib_support72.json).
