@@ -23,6 +23,7 @@ probability credible against the official target; (2) did that event represent a
 | 2026-10-31 | D2 (11/01) | D2b; Southwest low instability | 172 governed cells AZ/UT/NM/NV (44 lowered to .39); SW cells up to 69% before rule | pending |
 | 2026-10-31 | D3 (11/02) | D2b; limited calibration support | 79 governed cells 43-48.5N (all raised to Slight); Dakotas/MN core 59% flagged (above the sample's 54% max); stack amplification diagnosed (EXPERIMENTS.md 2026-10-31) | pending |
 | 2026-10-31 | D1 (10/31) | Southwest low instability | Arizona up to 57% (CAPE 60-80, not governed by D2b) | pending |
+| 2026-10-31 | D1 (10/31) | none (missed event) | Southern MS / SE LA (Poplarville): every cell 3.6-4.9%, below Marginal; WPC Marginal; flash flood emergency (see below) | pending |
 
 ### Pre-verification note, 2026-10-31 (written before any 11/02 verification exists)
 WPC Day 3 (valid 12Z 11/02 - 12Z 11/03): Slight Florida I-95 corridor; Marginal eastern SD - MN - WI - U.P. (2-4 in comma
@@ -67,3 +68,30 @@ Rule-edge note 2026-10-31 (before verification): the (E) cells meet D2b's low-ra
 mm < 25.4) and escape it only on GEFS CAPE max 51-68 J/kg (threshold 50); governed neighbours 29-48. The surviving
 Moderate sits on the CAPE edge of the existing rule, not in a new class. Not a reason to move the threshold from one
 case; any change would be a D2b amendment evaluated like section 71.
+
+### Southern Mississippi flash flood emergency, valid 12Z 10/31 - 12Z 11/01 (recorded 2026-11-01, before final verification)
+Event (forecaster's report from MRMS, to be confirmed by Stage IV / UFVS / FFW / LSR): near-stationary marginal
+supercells just west of Poplarville, MS (Pearl River County / Washington Parish), evening 10/31 - ~05Z; peaks ~15 in in
+3 h and 19-20 in in 6 h; flash flood emergency. WPC MPD (shared by the forecaster; NWS text, not redistributed here):
+PW 1.5-1.9 in, ~1000 J/kg MLCAPE, weak flow with veering, 2-3 in/hr rates in spots, FFG well above 3 in/hr, so flash
+flooding expected only from cells persisting over an hour or in urban/sensitive spots.
+Ours, box 30.5-31.5N 90.5-89.0W (first guess range; categories; WPC max category):
+| Run | Lead | First guess | Ours | WPC |
+|---|---|---|---|---|
+| 10/27 | D5 | 16-25% | Slight | Marginal (08Z, 20Z) |
+| 10/28 | D4 | 14-22% | Marginal-Slight | Marginal (08Z, 20Z) |
+| 10/29 | D3 | 4-6% | none-Marginal | none (08Z), Marginal (20Z) |
+| 10/30 | D2 | 4-8% | none-Marginal | Marginal (08Z, 20Z) |
+| 10/31 | D1 | 3.6-4.9% | none (most cells 4.8-4.9%) | Marginal (08Z, 16Z) |
+The Days 4-5 Slight comes from the extended-range model (closer to climatology), not from event-specific skill.
+Inputs, 10/31 00Z Day 1: GEFS mean PW 1.70-1.82 in (matches the MPD); GEFS day-max CAPE 200-620 J/kg (above the D2b
+line, not governed); HRRR neighbourhood peak 1-h 24-54 mm (to ~2.1 in/hr, the only rate signal); 24-h QPF 0.1-0.6 in
+in AIFS / AIGEFS / GEFS / HRRR; 6-h FFG >= 5 in (top of the map scale).
+Reading (forecaster, 2026-11-01): nobody expected this; a high-resolution model could show the rates, but no guidance
+was going to show 15-20 in, wherever it put the storms. It is a likelihood miss below the scale of the inputs
+(persistence of a near-stationary storm), not a calibration or category-rule error. Still, a Marginal was arguable and
+WPC issued one; ours sat just under the 5% threshold. Not a trigger for a rule or threshold change. Consequence axis:
+an extreme overshoot (~4x the 6-h FFG) over a tiny footprint - the test case for Stage A's cell-max vs upper-percentile
+coverage control (EXPERIMENTS.md, consequence axis). Section 81: a shared detection miss (live, shadow, WPC category
+above none only for WPC). Score with the 11/02 SD/MN case when UFVS is final: Stage IV > FFG / > 5-yr ARI within 25 mi,
+FFW / FFW emergency, LSRs, sub-daily Stage IV peak vs MRMS.
