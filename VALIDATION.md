@@ -3563,3 +3563,18 @@ pending the forecaster's choice (recorded before any outcome).
 not inconclusive; criterion 6 fails only when a supported region clearly fails. No special support requirement for any
 region. The final report names every unevaluated region with its cells, systems and the reason it lacked support;
 national calibration is not read as regional reliability. The WEST and SE get particular scrutiny in the report.
+**Known limitations of the section 81 evaluation (forecaster, 2026-10-31; recorded before any outcome; the frozen
+criteria, endpoint and shadow definition are unchanged):**
+1. *Historical evidence is partly in-sample for the maps.* Section 80's Brier gain was out of sample, but the frozen
+   maps (ffg_cal80.json) were fit on that same period; the historical retention (70% shared area) and detection (78.4%)
+   figures used to set bounds establish feasibility, not independent prospective validation.
+2. *First cloud nightly not yet verified.* The FFG layers, the eligibility archive (elig84), the definition-2 shadow
+   (ffg81) and the daily report (shadow81) are built; their cloud execution and publication are unverified until that
+   run is inspected.
+3. *Seasonal representativeness.* A decision at the 2027-03-01 endpoint rests mostly on cool-season evidence, while
+   most Moderate area and impact come in Jun-Sep. If promoted, the first summer's daily review (REVIEW81.md
+   continued) is a post-promotion monitoring requirement, with attention to convective cases.
+4. *Score configuration change on 2027-06-01.* The dormant Jun-Sep ECMWF ENS switch changes the Layer 1 score the FFG
+   maps transform. Before it activates: test the existing maps against the switched configuration, or fit
+   configuration-specific maps under a separate validation; transferability is not presumed. A distinct configuration
+   risk, not a reason to delay or alter this evaluation.
