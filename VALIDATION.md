@@ -3316,3 +3316,28 @@ clearly too low nor clearly right, and moving it is not supported. The pattern i
 the pre-rule score among low-rate cells (it overforecasts more the lower the CAPE), not evidence for another category
 gate. Not directly comparable with section 78 (yield among high-probability long-duration cells, West-driven, a
 different population and statistic).
+
+## 83. Does CAPE add calibration information beyond the Layer 1 score in low-rate cells? (feasibility) — written 2026-10-31 (time in the commit), before building
+
+**Question (forecaster, 2026-10-31, after section 82):** section 82's O/E gradient could come from different score
+distributions across CAPE bands. Does CAPE carry information about the outcome after conditioning on the pre-rule
+score? Feasibility only: no correction is fitted for use, nothing live changes; a positive result motivates a
+separately pre-registered calibration experiment (EXPERIMENTS.md candidate), with D2b held fixed.
+**Population:** section 82's eligible rows without the CAPE restriction: section 80 sample, Days 1-3, NE / SE / MDWST /
+PLAINS, pre-rule score >= 0.15, the D2b low-rate condition, CAPE known, not HIGH-exempt (all CAPE values, including
+the >= 200 plateau). WEST east of 117W: same analysis, descriptive.
+**Models (per truth: FFG within 25 mi; flash-flood impact = FFW or reports), out of sample:** M0 = logistic
+recalibration of the score alone (logit(score) + lead indicators); M1 = M0 + a natural cubic spline in log(1 + CAPE)
+(fixed knots at 25, 50, 100, 200 J/kg). Reference: the unadjusted score. Folds: leave one calendar month out with a
+±10-day embargo (system-safe, as in sections 72-80).
+**Incremental information established for a truth if all hold:** (1) out-of-sample Brier M1 < M0 with P(M1 better)
+>= 0.95 from 2,000 resamples of 7-day valid-date blocks (seed 83); (2) reliability where the question lives: |O/E - 1|
+of M1 smaller than M0's in both CAPE 0-50 and 50-100 bands; (3) consistency: M1 Brier <= M0 (point) in each of
+Days 2-3, warm season (May-Sep), cool season (Oct-Apr), PLAINS+MDWST, NE+SE (Day 1 reported, not required: HRRR rate
+condition, small).
+**Verdict:** INCREMENTAL ON BOTH / ON IMPACT ONLY / ON FFG ONLY / NOT INCREMENTAL (section 82's gradient is explained
+by the score distribution; then the CAPE-conditional calibration candidate is closed) / INCONSISTENT (criterion 1 met,
+2 or 3 not).
+**Descriptive:** O/E of the unadjusted score by CAPE band within score strata (.15-.25, .25-.40, >= .40) - the direct
+"controlled for score" view; the fitted CAPE effect (M1 log-odds shift vs CAPE, with fold spread); log loss alongside
+Brier. Prohibited: choosing knots, bands or cutoffs after seeing results; any live use of the fitted models.
