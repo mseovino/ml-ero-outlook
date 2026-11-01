@@ -3293,3 +3293,26 @@ resembles governed and the other resembles ungoverned on the same truth). Inconc
 50 or changes gradually; the same for score >= 0.40 cells; WEST separately; Day 1 vs Days 2-3; cells / valid days /
 systems / events per band. Prohibited: choosing a new cutoff from these bins; regional thresholds; re-evaluating D2b
 skill.
+
+**Section 82 outcome (2026-10-31, output/edge82.txt): GRADUAL - no simple revised cutoff supported; the existing rule
+stands.** Reproduction gate passed (0-50 band = doctrine_gate.gates conv mask exactly). Non-West, score >= 0.15, 7-day
+blocks; O/E of the pre-rule score (ratios only): FFG truth G .530 / E .715 / U .900, rG 1.35 [1.00, 1.83], rU .79
+[.65, .97] -> intermediate; flash-flood impact truth G .173 / E .393 / U .663, rG 2.27 [1.31, 3.74], rU .59 [.42, .76]
+-> intermediate. The boundary discriminates on both truths (G/U .59 [.43, .80]; .26 [.17, .39]). Support met (G 95
+valid days / 52 systems, E 124 / 68; events >= 71). 14-day blocks: impact intermediate, FFG resembles ungoverned (rU
+interval upper 1.02). Regional, no conflict: PLAINS+MDWST resembles governed on both truths (wide intervals: rG FFG
+[.81, 2.15], impact [.91, 4.13]); NE+SE FFG unresolved, impact intermediate.
+Descriptive: impact O/E by 25 J/kg bin 0-200 = .16 / .18 / .32 / .47 / .55 / .66 / .68 / .76, >= 200 .73; FFG .48 /
+.58 / .65 / .79 / .89 / .95 / .86 / .90, >= 200 .84. No step at 50: relative to the ungoverned plateau, the pre-rule
+score overforecasts low-rate cells progressively from ~0 up to ~125-175 J/kg (strongest on impact truth); cells at
+50-100 sit about halfway. Score >= 0.40: same shape, too few cells / days for any reading (7-11 days per bin). WEST
+(east of 117W): impact the same shape (.14 / .18 / .46 / .48 / .48 / .71 / .85 / .92); FFG noisy. Day 1 noisy (HRRR
+rate condition; 16-35 days per bin). The 11/02 SD/MN eastern cells (CAPE 51-68) sit in the 50-75 bin (impact .32 vs
+plateau .73; FFG .65 vs .84). Population 2,046 / 3,685 edge / near cells vs 2,049 / 3,696 counted before writing (the
+section 79 date set and the rate-known condition; G identical). One divide-by-zero warning from a resample with no
+expected events in a band (excluded from the interval, as the code specifies).
+Reading (statistical, no decision): the CAPE dependence is real but continuous; a single cutoff at 50 is neither
+clearly too low nor clearly right, and moving it is not supported. The pattern is a conditional-calibration property of
+the pre-rule score among low-rate cells (it overforecasts more the lower the CAPE), not evidence for another category
+gate. Not directly comparable with section 78 (yield among high-probability long-duration cells, West-driven, a
+different population and statistic).
