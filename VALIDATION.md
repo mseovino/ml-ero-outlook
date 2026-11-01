@@ -3640,3 +3640,11 @@ Reading: the update-time inputs raise cell-level skill in every block; the failu
 category consistency (more area or hotter categories), as in section 49. **T1 Days 2-3 passes, by a thin margin on
 (4) Day 3 (.130 vs limit .132)** - double checks (seeds, forward split, office-gap robustness) before any live
 proposal. No live change; Day 1 and Days 4-5 keep the current products.
+**Section 86 double checks for T1 (rules: scripts/dc86.py header, commit fa3a11c; output/dc86.txt): NOT a clear pass -
+no live proposal.** DC1 seeds: 1 FAIL, 2 PASS, 3 FAIL (each fails only (4), Day 3 office gap: current .120 / .140 / .143
+-> T1 .184 / .154 / .171). DC2 held-back Jul-Oct 2026: FAIL on (4) (D2 .087 -> .120). Every other criterion passes
+in every check: impact fair BSS +4-11% (P(worse) 0%), weighted CSI up (e.g. held-back .4625 -> .4827), 40% POD up,
+West Jun-Sep POD up. DC3 office gap, current / T1: cool D2 .175 / .193, D3 .160 / .182; warm D2 .087 / .114, D3 .111 /
+.125. Reading: the T1 skill and event gains are robust; T1's categories are consistently a little hotter vs WPC at
+office scale (gap +.01 to +.06 in every split), and the seed-only spread of the gap (~.03-.05) is wider than the .02
+allowance. Next step needs a new pre-registered test (update-specific category mapping; office gap judged across seeds).
