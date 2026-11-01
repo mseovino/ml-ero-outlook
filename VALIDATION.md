@@ -3615,3 +3615,28 @@ the archived arrays, every cell (land and off-land), Days 1-3: FFG probability 0
 live 0. Click readout at 38.0N 107.5W: first guess 39% SLGT, model before rule 67%, low-CAPE rule "limited to Slight",
 FFG probability 54%, FFG shadow 39%; at 35.0N 111.0W: 39% / 57% / limited / 43% / 39%. Qualification of the 11/01
 nightly: all five checks pass; run health DEGRADED (as reported).
+
+## 86. Trained daytime update, Days 1-5 (forecaster's request 2026-11-01) — rules committed before any result
+Rules: the headers of scripts/update20_test.py (Days 1-3; commit 16d6aef) and scripts/update45_test.py (Days 4-5;
+0e484b7, input correction 9c68f6d before any result). Inputs: scripts/update20_inputs.py (caches update20 / update16a /
+update45; reproduce the 00Z caches exactly when given the 00Z cycle, checked 2026-09-15). New data: 12Z GEFS control
+extended (gefs3ext, 2025-07-01..2026-10-21, 478 cycles, 1.2 GB, AWS; user-approved 2026-11-01). Candidates, each the
+current live stack refit with the same folds on update-time inputs, through the deployed pipeline, vs the 00Z first
+guess on the same rows: T1 (~16:50Z) Days 2-3 = 12Z GEFS + 06Z AIGEFS / AIFS ENS / AIFS Single; T2 (~18:30Z) = T1 + 12Z
+AIFS Single; D1a (16Z, option (a)) Day 1 = 06Z GEFS / AI + 18Z/00Z/06Z HRRR + rain observed 12-14Z; T45 Days 4-5 =
+12Z GEFS + 06Z AIFS ENS + 00Z EPS (00Z AIGEFS kept: 06Z history stops at f90). Criteria: section 50's five.
+
+**Outcome (2026-11-01, output/update20_test.txt, output/update45_test.txt).** Reproductions exact (deployed Days 1-3
+refit vs hfa_u_oof 0.00e+00; E2 rebuild vs the section 66 file 0.00e+00).
+| Block | impact fair BSS (00Z -> cand) | weighted CSI | 40% POD (D4-5: 15%) | office gap | West Jun-Sep POD | verdict |
+|---|---|---|---|---|---|---|
+| T1 Days 2-3 | .0742 -> .0803 (P(worse) 0%) | .3109 -> .3245 | .374 -> .429 | D2 .100 -> .116, D3 .112 -> .130 | .682 -> .719 | **PASS** |
+| T2 Days 2-3 | .0742 -> .0819 (0%) | .3109 -> .3291 | .374 -> .451 | D2 .096, D3 .162 (limit .132) | .707 | FAIL (4) |
+| D1a Day 1 | .1100 -> .1245 (0%) | .3765 -> .3697 | .753 -> .769 | D1 .196 -> .202 | .675 | FAIL (2) |
+| T45 Days 4-5 | .0327 -> .0353 (0%) | .1823 -> .1796 | .486 -> .516 | D4 .234 -> .332, D5 .513 -> .531 | .377 -> .432 | FAIL (2), (4) |
+v2w / official fair BSS improve for every candidate (P(worse) 0%). Cells >= 15% / >= 40%: T1 95,991 -> 106,188 /
+6,508 -> 8,308; T2 102,685 / 8,210; D1a 56,393 -> 55,598 / 9,693 -> 9,595; T45 64,781 -> 68,748 / 1,137 -> 862.
+Reading: the update-time inputs raise cell-level skill in every block; the failures are on event / office-scale
+category consistency (more area or hotter categories), as in section 49. **T1 Days 2-3 passes, by a thin margin on
+(4) Day 3 (.130 vs limit .132)** - double checks (seeds, forward split, office-gap robustness) before any live
+proposal. No live change; Day 1 and Days 4-5 keep the current products.

@@ -1,0 +1,27 @@
+Daytime-update test (scripts/update20_test.py; rules in its header).
+reproduction (Day 2 refit of the deployed matrix vs hfa_u_oof): max |diff| 0.00e+00
+candidate v2.0 files t1: 464
+candidate v2.0 files t2: 464
+candidate v2.0 files d1a: 466
+rows: Days 2-3 with 12Z inputs 2690392 of 2690392; Day 1 with 06Z inputs 1386800 of 1386800
+T1: cells >= 15% 95991 -> 106188, >= 40% 6508 -> 8308
+T2: cells >= 15% 95991 -> 102685, >= 40% 6508 -> 8210
+D1a: cells >= 15% 56393 -> 55598, >= 40% 9693 -> 9595
+T1 fair BSS impact  : 00Z first guess 0.0742 -> 0.0803 (P(worse) 0%)
+T2 fair BSS impact  : 00Z first guess 0.0742 -> 0.0819 (P(worse) 0%)
+D1a fair BSS impact  : 00Z first guess 0.1100 -> 0.1245 (P(worse) 0%)
+T1 fair BSS v2w     : 00Z first guess 0.0957 -> 0.1045 (P(worse) 0%)
+T2 fair BSS v2w     : 00Z first guess 0.0957 -> 0.1061 (P(worse) 0%)
+D1a fair BSS v2w     : 00Z first guess 0.1440 -> 0.1593 (P(worse) 0%)
+T1 fair BSS official: 00Z first guess 0.1018 -> 0.1106 (P(worse) 0%)
+T2 fair BSS official: 00Z first guess 0.1018 -> 0.1120 (P(worse) 0%)
+D1a fair BSS official: 00Z first guess 0.1522 -> 0.1667 (P(worse) 0%)
+office-scale gap: current D1 0.196, current D2 0.100, current D3 0.112, T1 D2 0.116, T1 D3 0.130, T2 D2 0.096, T2 D3 0.162, D1a D1 0.202
+WEST Jun-Sep 15%-level POD (Days 1-3 pooled): current 0.682, T1 0.719, T2 0.707, D1a 0.675
+T1 (Days (2, 3)): weighted CSI 0.3109 -> 0.3245; 40% POD 0.374 -> 0.429 | (1) impact BSS True; (2) CSI True; (3) 40% POD True; (4) office gap True; (5) West summer True -> PASS
+T2 (Days (2, 3)): weighted CSI 0.3109 -> 0.3291; 40% POD 0.374 -> 0.451 | (1) impact BSS True; (2) CSI True; (3) 40% POD True; (4) office gap False; (5) West summer True -> FAIL
+D1a (Days (1,)): weighted CSI 0.3765 -> 0.3697; 40% POD 0.753 -> 0.769 | (1) impact BSS True; (2) CSI False; (3) 40% POD True; (4) office gap True; (5) West summer True -> FAIL
+
+Days 2-3: T1 passes
+Day 1: D1a fails
+A pass is a candidate for live only with the user's OK. Days 4-5 are a separate test.

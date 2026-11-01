@@ -1,0 +1,10 @@
+Daytime-update test, Days 4-5 (scripts/update45_test.py; rules in its header).
+current (E2 rebuild) vs section 66 file: max |diff| 0.00e+00
+rows: Days 4-5 with update-time inputs 2569047 of 2575981
+T45: cells >= 15% 64781 -> 68748, >= 40% 1137 -> 862
+T45 fair BSS impact: current 0.0327 -> 0.0353 (P(worse) 0%)
+T45 fair BSS v2w   : current 0.0385 -> 0.0427 (P(worse) 0%)
+office-scale gap: current D4 0.234, current D5 0.513, T45 D4 0.332, T45 D5 0.531
+weighted CSI 0.1823 -> 0.1796; 15% POD 0.486 -> 0.516; WEST Jun-Sep POD 0.377 -> 0.432
+(1) impact BSS True; (2) CSI False; (3) 15% POD True; (4) office gap False; (5) West summer True -> FAIL
+A pass is a candidate for live only with the user's OK.
