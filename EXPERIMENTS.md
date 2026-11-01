@@ -829,3 +829,16 @@ independent; keep two numbers. Not a gate. Pre-register before running; nothing 
 Review-log use: a separate consequence-oriented reading of REVIEW81.md (likelihood wrong / consequence over- or
 under-estimated / footprint wrong / reasonable but different from WPC) - forecaster judgments for doctrine
 development, never relabelled as verified impact truth.
+Refinements for the Stage A pre-registration (forecaster, 2026-11-01): **hard dependency** - Stage B is not started
+unless Stage A establishes the relationship. Stage A tests **dose-response among exceedances**, not exceedance vs
+none: within cells where FFG was exceeded, do impacts rise consistently with R_d = Stage IV_d / FFG_d, separately for
+d = 1, 3, 6 h (a relationship at one duration or in one region only needs heavy qualification). Outcomes: reports /
+damage primary (no recorded impact is not proof of none; reporting varies in space and time); FFW secondary, with the
+QPE-vs-FFG circularity stated. Unit: the storm system - uncertainty by system-block resampling, never thousands of
+neighbouring cells as independent. Also: (i) feasibility before writing it - which sub-daily Stage IV and 1/3/6-h FFG
+archives exist on a common grid and period (the section 79 layers hold exceedance yes/no, not magnitude); (ii) FFG level
+as a stratifier / covariate, so "dose" means overshoot, not low-threshold places (wet soils, urban, terrain); (iii)
+cell maximum overshoot, not cell mean (0.5-deg cells are much coarser than the FFG grid). Stage B output = conditional
+exceedance probabilities P(R >= k | exceedance) or a conditional distribution, not a deterministic ratio. The 11/02 SD/MN
+case (forecast near 1.0x FFG) is an illustration for the consequence-oriented review, not Stage A evidence.
+Sequence unchanged: qualify the 11/01 nightly; review the 11/02 case on final truth; then pre-register Stage A.
