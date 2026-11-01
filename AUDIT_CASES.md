@@ -95,3 +95,7 @@ an extreme overshoot (~4x the 6-h FFG) over a tiny footprint - the test case for
 coverage control (EXPERIMENTS.md, consequence axis). Section 81: missed by both live and shadow (no category); WPC had
 Marginal. Score with the 11/02 SD/MN case when UFVS is final: Stage IV > FFG / > 5-yr ARI within 25 mi,
 FFW / FFW emergency, LSRs, sub-daily Stage IV peak vs MRMS.
+Footprint note (forecaster, 2026-11-01): essentially one county, with catastrophic impacts. On the 0.5 deg grid that is
+1-2 cells: in cell- or area-weighted scores (Brier, O/E, area retention) the event barely registers, while it dominates
+any consequence measure. Keep both readings when scoring; it is the reason Stage A uses the storm, not the cell, as
+its unit.
