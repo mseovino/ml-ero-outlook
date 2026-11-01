@@ -360,7 +360,8 @@ def export(s):
         dd["fields"] = guidance(s, day, raw)
         if day <= 3 and pre is not None:  # sections 80-81: FFG-calibrated probability and the shadow first guess (display only)
             try:
-                sh, _, fp = ffg80.shadow81(day, fg, pre, capped)
+                sh, _, _ = ffg80.shadow81(day, fg, pre, capped)
+                fp = ffg80.ffg_prob(day, pre)  # likelihood layer: uncapped (the D2b ceiling is category logic, shown in fg_ffg)
                 for key, arr in (("p_ffg", fp), ("fg_ffg", sh)):
                     fld = field(key, np.where(L, arr, np.nan))
                     if fld is not None:

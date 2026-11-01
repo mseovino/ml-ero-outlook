@@ -80,10 +80,16 @@ def shadow(day, prob, precap, capped):
 
 def shadow81(day, prob, precap, capped):
     """Section 81 shadow, definition 2 (2026-10-31): shadow() then the live small-area rule (section 33b), same
-    parameters and order as the live first guess (cap -> HIGH -> small-area rule). Returns (post, pre, ffg)."""
+    parameters and order as the live first guess (cap -> HIGH -> small-area rule). Returns (post, pre, ffg after the D2b
+    ceiling); the calibrated FFG probability itself (likelihood axis) is ffg_prob(day, precap), uncapped."""
     from scripts.live_modelb import small_rule
     pre, f = shadow(day, prob, precap, capped)
     return small_rule(pre), pre, f
+
+
+def map_sha():
+    """sha256 of the frozen maps with LF line endings (canonical: the same on the laptop's CRLF checkout and the cloud)."""
+    return hashlib.sha256(MAP.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 DEF = "section 81 shadow definition 2: FFG map of the pre-rule score; D2b-governed cells <= 0.39; live HIGH (>= 0.70) kept; section 33b small-area rule"
@@ -92,7 +98,7 @@ FIRST = "20261031"
 
 def live(init=None):
     runs = [init] if init else sorted(p.name for p in LIVE.iterdir() if p.is_dir() and len(p.name) == 8 and p.name.isdigit() and p.name >= FIRST)
-    sha = hashlib.sha256(MAP.read_bytes()).hexdigest()
+    sha = map_sha()
     for s in runs:
         d0 = LIVE / s
         for day in (1, 2, 3):

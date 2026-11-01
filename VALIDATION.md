@@ -3588,3 +3588,25 @@ experimental decision support now (on the map since the 2026-11-01 run, relabell
 calibrated on 2025-26 history, not yet verified live"); the live first-guess categories stay authoritative; (2)
 section 81 is the only category-promotion gate, unchanged (criteria, thresholds, definition 2, review, sample,
 endpoint, no early stop / extension); (3) if promoted, the first summer gets heightened monitoring (known limitation 3).
+
+**First cloud nightly with the section 81 steps: qualification (2026-11-01 run 41282725503; forecaster's checklist).**
+Run health DEGRADED (00Z AIGEFS had no complete members; the 6-h older AIGEFS was used) - kept as reported: not a clean
+demonstration of current-cycle inputs; live vs shadow stays a fair comparison (same score). Checks: (1) ffg81 files
+10/31 and 11/01 Days 1-3 - definition 2, FFG probability, shadow and pre-33b shadow equal to a recomputation from the
+live first guess, cloud and laptop 10/31 copies identical: PASS (hash caveat below); (2) elig84 - governed == run capped
+(recorded and rechecked), score == run pre-rule score, file hash and commit recorded: PASS; (3) daily report - laptop
+rerun identical to the status-branch copy: PASS after the issuance fix (b); (4) public map - shadow layer exact; FFG
+probability layer differed in 2 Day 1 cells (fix c), PENDING the recheck after the fix is published; (5) live
+isolation - map first guess == live first guess, live code and models unchanged since be28c9b: PASS.
+Corrections (forecaster-approved 2026-11-01; none changes the issued forecast, the shadow definition or the frozen test):
+(a) **FFG-map hash:** the 11/01 files record 92b34e6b1fe2, the 10/31 laptop files 918c2b2013a3 - the same
+scripts/ffg_cal80.json with LF (git / cloud) vs CRLF (laptop checkout) line endings, contents verified equal; not
+different maps. From 2026-11-01 the hash is computed on LF-normalized bytes (canonical 92b34e6b1fe2...; ffg80.map_sha).
+(b) **WPC issuance in the daily report:** the 07Z nightly precedes the 08Z issuance and the report fell back to the 01Z
+Day 1 update dated the init date, which is for the previous valid day (11/01 Day 1; 0 shared Moderate, no effect). Now
+08Z, else 16Z, else 20Z of the init date only, otherwise "not yet issued"; the 14:30Z and 22:30Z cloud runs rerun the
+report and the review uses that version. The 10/31 review report (08Z) is unaffected.
+(c) **Public FFG probability layer:** it showed the probability after the D2b ceiling (0.39; 11/01 Day 1 38.0N 107.5W
+54% shown 39%, 35.0N 111.0W 43% shown 39%). The layer is the likelihood axis: now the uncapped calibrated probability
+(the archived ffg arrays and the criterion 1 comparator); category logic (D2b ceiling, small-area rule) stays in the
+shadow layer only.

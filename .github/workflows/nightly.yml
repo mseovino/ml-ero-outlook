@@ -113,6 +113,12 @@ jobs:
           set -o pipefail
           python -m scripts.live_update 2>&1 | tee logs/update16.log || echo "FAILED_STEPS=${FAILED_STEPS:-} update16" >> "$GITHUB_ENV"
 
+      - name: Shadow review report rerun with the WPC 08Z issuance (the nightly report precedes it; display only)
+        if: env.MODE != 'nightly'
+        run: |
+          set -o pipefail
+          python -m scripts.shadow81 2>&1 | tee logs/shadow81.log || echo "FAILED_STEPS=${FAILED_STEPS:-} shadow81" >> "$GITHUB_ENV"
+
       - name: Apply listed corrected reruns (scripts/live_fixes.py; display only, archive untouched)
         run: |
           set -o pipefail
