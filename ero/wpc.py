@@ -60,7 +60,8 @@ def load(path=None):
 
 
 def issued_all(init_date):
-    """{(cycle, day): category grid} for every WPC issuance (08Z, 16Z, 20Z, 01Z, ... as IEM has them) dated init_date."""
+    """{(cycle, day): category grid} for every WPC issuance (08Z, 16Z, 20Z, 01Z, ... as IEM has them) dated init_date;
+    the latest version of each (cycle, day) when WPC reissued it."""
     import datetime as dt
     import io
     nxt = init_date + dt.timedelta(days=1)
@@ -73,10 +74,16 @@ def issued_all(init_date):
         return None
     stem = next(n for n in z.namelist() if n.endswith(".shp"))[:-4]
     rd = shapefile.Reader(shp=z.open(stem + ".shp"), dbf=z.open(stem + ".dbf"), shx=z.open(stem + ".shx"))
+    latest = {}  # a reissued outlook (same cycle and day, later PRODISS) replaces the earlier version, never merged with it
+    for rec in rd.iterRecords():
+        k = (int(rec["CYCLE"]), int(rec["DAY"]))
+        latest[k] = max(latest.get(k, ""), rec["PRODISS"])
     out = {}
     for sr in rd.iterShapeRecords():
         rec = sr.record
         key = (int(rec["CYCLE"]), int(rec["DAY"]))
+        if rec["PRODISS"] != latest[key]:
+            continue
         g = out.setdefault(key, np.zeros((grid.NY, grid.NX), np.uint8))
         if rec["THRESHOLD"] in C.ERO_LEVELS:
             inside = contains_xy(make_valid(shape(sr.shape.__geo_interface__)), grid.LON2D, grid.LAT2D)
