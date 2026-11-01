@@ -804,3 +804,15 @@ form. What remains specific to the case is limited calibration support in the no
   larger run-to-run change (.57 / .50 / .46); possible confounding by regime and forecast difficulty. The a_gefs_prev
   tertile analysis is invalid (tied zeros) and must not be interpreted.
 - **Plains / upper-Midwest stratiform:** unsampled (section 78); collected through the live audit population instead.
+
+## Candidate: CAPE-conditional calibration of low-rate cells (after section 82; not started, forecaster 2026-10-31)
+Section 82: among low-rate cells the pre-rule score overforecasts progressively the lower the CAPE (plateau ~125-175
+J/kg), strongest on impact truth - a possible Layer 1 conditional-calibration weakness, not a category-rule question.
+Sequence: (1) 11/02 SD/MN verification; (2) accumulate Plains / upper-Midwest audit cases, especially low-rate,
+marginal-CAPE; (3) reassess whether independent storm-system support justifies the complexity - including re-running
+scripts/edge82.py unchanged on data after 2026-10-04 as an out-of-sample replication of the gradient once enough
+systems exist; (4) only then pre-register. The experiment must: preserve Layer 1 ranking; compare against the
+unadjusted model; evaluate FFG and impact separately; require gains in both calibration and overall skill; test a
+smooth conditional adjustment against discrete CAPE bands; hold D2b fixed and report the overlap (a calibration that
+lowers low-CAPE scores interacts with the rule that already caps them). Relation to section 73 (Southwest
+low-instability recalibration, passed and deferred) to be stated.
