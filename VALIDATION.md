@@ -3421,7 +3421,7 @@ exclusion, every component mask and the composite eligible / governed / affected
 valid period, code commit, model, tau, thresholds, grid checksum, SHA-256 of the score file and both input files).
 Append-only (never rewrites an archive file); failures append to day{d}_elig84_MISSING.txt (missing is never read as
 "not eligible"); a failure only adds to FAILED_STEPS and cannot affect the forecast. Each file records whether the
-reconstructed governed mask equals the run's own capped mask: true for all 47 lead-runs archived so far.
+reconstructed governed mask equals the run's own capped mask: true for all 30 lead-runs archived so far.
 (d) **Coverage of 2026-10-05 .. 10-30 (known before outcomes):** runs 10-07 .. 10-13 have no Days 1-3 v2.0 files;
 the pre-rule score is not archived before 10-30 and the verified recomputation (map_export; must reproduce the
 archived first guess exactly) fails for most runs 10-14 .. 10-24 (code / model changes since), so those lead-runs are
