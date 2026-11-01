@@ -3559,3 +3559,7 @@ score worse than uncalibrated). The Brier population is every Days 1-3 land cell
 differ only in D2b-governed, HIGH and small-area-rule cells, so the comparison is paired and cell-identical). Bin
 support confirmed: >= 200 cells and >= 10 systems, national and regional. Criterion 6's handling of unsupported regions:
 pending the forecaster's choice (recorded before any outcome).
+**Criterion 6, unsupported regions (forecaster, 2026-10-31; before any outcome):** an unsupported region is unevaluated,
+not inconclusive; criterion 6 fails only when a supported region clearly fails. No special support requirement for any
+region. The final report names every unevaluated region with its cells, systems and the reason it lacked support;
+national calibration is not read as regional reliability. The WEST and SE get particular scrutiny in the report.
