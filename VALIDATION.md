@@ -3510,3 +3510,9 @@ test also reports, at the Moderate level, shadow vs live first guess vs WPC: imp
 alone with numerators and denominators; the section 85 split into cells shared with WPC Moderate and solo cells; and
 40%-level FFG event detection lost and gained against the live first guess, so the footprint / yield / detection
 trade-off is judged together. Descriptive additions; the primary criteria and sample rules are unchanged.
+**Addendum 2, membership frozen (2026-10-31, forecaster):** cell groups are defined per (valid, lead) on the same
+cells, never recomputed independently per forecast in a way that hides overlap: for each forecast F in {live first
+guess, shadow}, F-SHARED = F >= 0.40 and WPC >= Moderate, F-ONLY = F >= 0.40 and WPC < Moderate; and the anchor set
+LIVE-SHARED (live >= 0.40 and WPC >= Moderate) is tracked through the shadow: retained (shadow >= 0.40) vs dropped,
+with impact yield, FFW and FFG for each part. Likewise LIVE-ONLY cells retained vs dropped by the shadow. The
+historical ~1.9x WPC area is an expectation, not a target.
