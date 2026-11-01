@@ -3610,3 +3610,8 @@ report and the review uses that version. The 10/31 review report (08Z) is unaffe
 54% shown 39%, 35.0N 111.0W 43% shown 39%). The layer is the likelihood axis: now the uncapped calibrated probability
 (the archived ffg arrays and the criterion 1 comparator); category logic (D2b ceiling, small-area rule) stays in the
 shadow layer only.
+**Check (4) recheck after fix (c) (viewer run 41284168889, site built 2026-11-01 07:19Z): PASS.** Public 11/01 JSON vs
+the archived arrays, every cell (land and off-land), Days 1-3: FFG probability 0 differing, shadow 0, first guess vs
+live 0. Click readout at 38.0N 107.5W: first guess 39% SLGT, model before rule 67%, low-CAPE rule "limited to Slight",
+FFG probability 54%, FFG shadow 39%; at 35.0N 111.0W: 39% / 57% / limited / 43% / 39%. Qualification of the 11/01
+nightly: all five checks pass; run health DEGRADED (as reported).
