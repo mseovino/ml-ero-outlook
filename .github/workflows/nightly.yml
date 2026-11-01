@@ -89,6 +89,12 @@ jobs:
           set -o pipefail
           python -m scripts.elig84 --recent 2>&1 | tee logs/elig84.log || echo "FAILED_STEPS=${FAILED_STEPS:-} elig84" >> "$GITHUB_ENV"
 
+      - name: Shadow review report (live vs FFG-scale shadow; display only, VALIDATION.md section 81)
+        if: env.MODE == 'nightly'
+        run: |
+          set -o pipefail
+          python -m scripts.shadow81 2>&1 | tee logs/shadow81.log || echo "FAILED_STEPS=${FAILED_STEPS:-} shadow81" >> "$GITHUB_ENV"
+
       - name: Score finished days
         if: env.MODE == 'nightly'
         run: |
@@ -195,6 +201,8 @@ jobs:
             latest=$(ls output/live | grep -E '^[0-9]{8}$' | tail -1)
             echo "input warnings ($latest): $(python -c "import json,sys; m=json.load(open(sys.argv[1])); print('; '.join(m.get('input_warnings', [])) or 'none')" output/live/$latest/meta_v20.json 2>&1)"
           } > $d/STATUS.txt
+          latest=$(ls output/live | grep -E '^[0-9]{8}$' | tail -1)
+          cp "output/live/$latest/shadow81.txt" $d/shadow81.txt 2>/dev/null
           [ -d output/live ] && ls output/live | grep -E '^[0-9]{8}$' | tail -1 | while read -r i; do
             python - "$i" > $d/latest_summary.txt <<'EOF'
           import sys, numpy as np, pathlib

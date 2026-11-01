@@ -66,6 +66,13 @@ categorical rule.
 
 ## Open decisions (forecaster / office; not settled by any score)
 
+**Chosen direction, pending deployment validation (forecaster, 2026-10-31):** the primary probability for the ERO first
+guess will be the calibrated probability of exceeding FFG within 25 miles. Categorical outlooks will apply forecaster
+doctrine to this probability, incorporating meteorological and impact considerations. The UFVS-union probability will
+remain available as a separate verification-oriented diagnostic. No live change until the section 81 deployment test
+passes and forecaster approval is recorded. (This settles the FFG-vs-UFVS alignment question below in principle;
+deployment still waits for the test.)
+
 **Which target the primary first guess aligns with (open, recorded 2026-10-31 after sections 79-81):** the formal ERO
 definition (rain exceeding FFG within 25 mi) or the UFVS union the office's verification scorecard uses (FFG, 5-yr
 ARI, flash-flood and other reports). FFG alignment gives semantic consistency with the formal probability definition;
