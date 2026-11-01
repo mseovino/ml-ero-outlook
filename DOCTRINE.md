@@ -65,6 +65,16 @@ questions: (1) is the rainfall-exceedance probability credible against the offic
 represent a meaningful flash-flood threat. An unresolved meteorological question is not turned into an arbitrary
 categorical rule.
 
+## System architecture (forecaster, 2026-11-01)
+
+An ERO category is a decision on two axes, not a cut of one probability. **Axis 1 - likelihood:** calibrated
+P(rain > FFG within 25 mi) (sections 79-81; section 81 finishes this axis, not the category problem). **Axis 2 -
+consequence:** given exceedance, how far and how fast rain overwhelms the local threshold, with meteorological and
+hydrologic context - future development, kept separate from axis 1 and never folded back into one number. **Category:**
+forecaster doctrine as an explicit likelihood x consequence framework, not a learned gate. Lesson of sections 74 / 85:
+consequence was being filtered into the probability; the shared / ours-only / WPC-only split reads as both axes high /
+likelihood high / consequence high. Nothing in axis 2 touches the frozen section 81 test.
+
 ## Open decisions (forecaster / office; not settled by any score)
 
 **Chosen direction, pending deployment validation (forecaster, 2026-10-31):** the primary probability for the ERO first

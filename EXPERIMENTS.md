@@ -816,3 +816,16 @@ unadjusted model; evaluate FFG and impact separately; require gains in both cali
 smooth conditional adjustment against discrete CAPE bands; hold D2b fixed and report the overlap (a calibration that
 lowers low-CAPE scores interacts with the rule that already caps them). Relation to section 73 (Southwest
 low-instability recalibration, passed and deferred) to be stated.
+
+## Candidate: the consequence axis - exceedance magnitude and duration (forecaster, 2026-11-01; not started)
+Hypothesis: once FFG is exceeded, how far and how fast rain overwhelms it (R = Q / FFG by duration, 1 / 3 / 6 h)
+separates consequential from marginal exceedances, after accounting for calibrated likelihood. Staged so it can fail
+cheaply: (a) physics first, truth only, no model - does OBSERVED Stage IV overshoot relate to impact? Circularity: FFWs
+are partly issued on radar QPE vs FFG, so warnings are not an independent outcome for this test; lean on reports /
+damage, treat FFW separately with the dependence stated. (b) only if (a) holds: can overshoot be forecast? Expect this
+to be hard (deterministic QPF misplaces the core at the 25-mi scale; ensemble members reached FFG on 0.03% of rows in
+section 76), so the likely form is P(R >= k | exceedance) rather than a deterministic ratio. Axes are conditional, not
+independent; keep two numbers. Not a gate. Pre-register before running; nothing touches section 81.
+Review-log use: a separate consequence-oriented reading of REVIEW81.md (likelihood wrong / consequence over- or
+under-estimated / footprint wrong / reasonable but different from WPC) - forecaster judgments for doctrine
+development, never relabelled as verified impact truth.
