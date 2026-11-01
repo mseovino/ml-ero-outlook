@@ -24,6 +24,7 @@ probability credible against the official target; (2) did that event represent a
 | 2026-10-31 | D3 (11/02) | D2b; limited calibration support | 79 governed cells 43-48.5N (all raised to Slight); Dakotas/MN core 59% flagged (above the sample's 54% max); stack amplification diagnosed (EXPERIMENTS.md 2026-10-31) | pending |
 | 2026-10-31 | D1 (10/31) | Southwest low instability | Arizona up to 57% (CAPE 60-80, not governed by D2b) | pending |
 | 2026-10-31 | D1 (10/31) | none (missed event) | Southern MS / SE LA (Poplarville): every cell 3.6-4.9%, below Marginal; WPC Marginal; flash flood emergency (see below) | pending |
+| 2026-10-31 | D1 (10/31) | none (missed event) | Central LA (Turkey Creek - Glenmora): cells 0.7-1.6%; WPC none at 08Z, Marginal ~30 mi east at 16Z; ~15 in in 6 h (see below) | pending |
 
 ### Pre-verification note, 2026-10-31 (written before any 11/02 verification exists)
 WPC Day 3 (valid 12Z 11/02 - 12Z 11/03): Slight Florida I-95 corridor; Marginal eastern SD - MN - WI - U.P. (2-4 in comma
@@ -99,3 +100,31 @@ Footprint note (forecaster, 2026-11-01): essentially one county, with catastroph
 1-2 cells: in cell- or area-weighted scores (Brier, O/E, area retention) the event barely registers, while it dominates
 any consequence measure. Keep both readings when scoring; it is the reason Stage A uses the storm, not the cell, as
 its unit.
+
+#### Second location, same valid day: central Louisiana (recorded 2026-11-01 ~10:30Z, before final verification)
+Event (forecaster's report from MRMS, to be confirmed as above): ~15 in in 6 h just west of Turkey Creek, between there
+and Glenmora (Evangeline / Rapides Parishes, ~30.9N 92.5W), overnight into the morning of 11/01, before 12Z. WPC MPD
+valid 0646Z - 12Z 11/01 (shared by the forecaster; NWS text, not redistributed here): scattered convection overnight
+under a mid-level shortwave from the ArkLaTex, 1000+ J/kg MLCAPE; right-moving cells near stationary (< 10 kt) with
+rates above 3 in/hr; conditional but potentially significant; any cell stalling over an hour a significant flash-flood
+risk.
+Ours, the four grid points around the event (30.5-31.0N, 92.5-92.0W; the event sits between them), plus WPC:
+| Run | Lead | First guess | Ours | WPC |
+|---|---|---|---|---|
+| 10/27 | D5 | 9-10% | Marginal | Marginal (08Z) |
+| 10/28 | D4 | 7-9% | Marginal | Marginal (08Z, 20Z) |
+| 10/29 | D3 | 4-6% | none (one point Marginal) | none (08Z), Marginal (20Z) |
+| 10/30 | D2 | 1-3.5% | none | Marginal (08Z, 20Z) |
+| 10/31 | D1 | 0.7-4.6% (event-side points 0.8-1.6%) | none; FFG probability 0-3% | none (08Z); Marginal at 92.0W only (16Z) |
+Inputs, 10/31 00Z Day 1, at those points: GEFS mean PW 1.71-1.76 in; GEFS day-max CAPE 440-680 J/kg (MPD 1000+;
+above the D2b line, not governed); 24-h QPF AIFS 0.48-0.54 in, AIGEFS 0.36-0.38, GEFS 0.22-0.34, HRRR 0.02-0.32;
+AIFS ENS P(>= 1 in) 4-11%; peak 6-h AI rain / 6-h FFG 0.04-0.05; 6-h FFG >= 5 in. (HRRR sub-daily peak not extracted.)
+Valid 11/01 (in case rain continued past 12Z): ours 0-0.7% at every lead; WPC 08Z Marginal (the Gulf Coast expansion
+in the 08:59Z reissue).
+Reading (2026-11-01, before verification; Claude's, not yet the forecaster's): same regime and night as Poplarville -
+one plume, two stalled-storm events about 175 mi apart - so one case with two locations, not two independent tests.
+Here we were further below Marginal (~1% vs ~4%) while WPC held Marginal at Days 2-3 and added it nearby at 16Z Day 1.
+Common shape in both: Marginal at Days 4-5 from the extended-range model, then a collapse toward 0-5% by Days 1-2
+as the event-specific inputs show modest QPF and no rate signal at the 0.5 deg / ensemble-mean scale. A likelihood
+question, separate from Stage A: once final, check which inputs drove the D4 -> D1 drop and whether the same collapse
+appears in past Gulf Coast cool-season events (hypothesis only; no rule or threshold change from this night).
