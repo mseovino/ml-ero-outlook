@@ -56,3 +56,10 @@ flooding" (MPX), river/stream monitoring for the prolonged rain (ABR). Our Day 3
 AIFS 24-h total 36-40 mm, peak 6-h 20-24 mm; FFG 1/3/6-h ~39 / 46 / 55-58 mm; 5-yr 24-h ARI ~2.6 in. Expected
 reading: ARI pathway likely somewhere in the band, FFG exceedance at most local (needs ~2.2 in in 6 h), flash-flood
 warnings unlikely, areal / river flooding possible. Model A does not and will not use AFDs.
+Outcome grid fixed 2026-10-31 (before verification; for the (E) event as a whole, truths within 25 mi): FFG yes/no x
+5-yr ARI yes/no x flash-flood impact (FFW or flash-flood report) yes/no; areal Flood Warnings / river rises recorded
+alongside as slow-rise context, not as support for a flash-flood Moderate. Readings: FFG yes + no flash impact -> a
+calibrated FFG probability does not by itself set the category (WPC SOP reserves Moderate for high-end impacts);
+ARI only + no flash impact -> union event right, formal FFG event not; FFG yes + flash impact -> Moderate signal
+defensible despite non-convective rain; ARI yes + flash impact without FFG -> note FFG's local miss; neither rainfall
+threshold -> event forecast wrong. One event: it illustrates, it does not demonstrate.
