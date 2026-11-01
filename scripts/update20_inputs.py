@@ -11,7 +11,8 @@ replace (same valid days). Each source's day window is the 00Z window moved to t
     V2A_TAG=2run python -m scripts.update20_inputs [START END]       (resumable)
     V2A_TAG=2run python -m scripts.update20_inputs d1 [START END]    (Day 1 16Z option (a) inputs -> update16a/)
     V2A_TAG=2run python -m scripts.update20_inputs d45 [START END]   (Days 4-5 inputs -> update45/: 12Z GEFS d15 base,
-        gefs_agree, ext CAPE max, member peak 6-h; 06Z AI fields and AIGEFS peak 6-h; the EPS is the 00Z D run's file)
+        gefs_agree, ext CAPE max, member peak 6-h; 06Z AIFS ENS ep; 00Z AIGEFS (06Z history stops at f90, 12Z arrives
+        19:17Z); the EPS is the 00Z D run's file)
 """
 import os
 
@@ -21,6 +22,7 @@ import datetime as dt
 import sys
 
 import numpy as np
+from scipy import ndimage as ndi
 
 from ero import config as C, grid, stack
 
@@ -221,12 +223,28 @@ def one45(s):
             R[f"{day}_gf_peak6"] = m6.max(1).mean(0) / 25.4
         else:
             R[f"{day}_gefs_agree"] = R[f"{day}_gf_peak6"] = nan
-    _shift(6)
+    # AIFS ENS ep: 06Z D (its day index = the 06Z run's 24-h windows, as for Days 2-3). AIGEFS: the 00Z D run - the 06Z
+    # history stops at f90 and the 12Z run arrives 19:17Z, so Days 4-5 keep the nightly's AIGEFS (stack.ai_fields).
+    _shift(0)
+    pe = aiens.path("aifsens_ep", i06)
     for day in (4, 5):
-        for k, v in stack.ai_fields(i06, day).items():
+        f = stack.ai_fields(d, day)  # 00Z: AIGEFS keys (and ep keys, replaced below)
+        if pe.exists():
+            with np.load(pe) as z:
+                th = list(z["thresholds_mm"])
+                for t in (25, 50, 100):
+                    f[f"aifsens_ep_p{t}"] = z["prob"][th.index(t), day - 1].astype(np.float32) / 100
+            for t in (25, 50, 100):
+                k = f"aifsens_ep_p{t}"
+                f[k + "_nmax"] = ndi.maximum_filter(f[k], size=5, mode="nearest")
+            f["aifsens_missing"] = np.zeros((grid.NY, grid.NX), np.float32)
+        else:
+            for k in [k for k in f if k.startswith("aifsens")]:
+                f[k] = nan if k != "aifsens_missing" else np.ones((grid.NY, grid.NX), np.float32)
+        for k, v in f.items():
             R[f"{day}_{k}"] = np.asarray(v, np.float32)
         R[f"{day}_aigefs_std"] = R[f"{day}_ag_peak6"] = nan
-        p = aiens.path("aigefs", i06)
+        p = aiens.path("aigefs", d)
         if p.exists():
             with np.load(p) as z:
                 fa = list(z["fhrs"])
@@ -235,7 +253,6 @@ def one45(s):
                     m6 = np.nan_to_num(z["mem_apcp"][:, [fa.index(h) for h in win]].astype(np.float32))
                     R[f"{day}_aigefs_std"] = m6.sum(1).std(0) / 25.4
                     R[f"{day}_ag_peak6"] = m6.max(1).mean(0) / 25.4
-    _shift(0)
     out.parent.mkdir(exist_ok=True)
     part = out.with_name(out.stem + ".partial.npz")
     np.savez_compressed(part, **{k: np.asarray(v, np.float32) for k, v in R.items()})

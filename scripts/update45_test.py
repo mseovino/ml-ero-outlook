@@ -3,8 +3,8 @@
 Current = the deployed Days 4-5 base E2 (section 66: v1.2 design + the previous day's 12Z EPS block, refit with the
 same folds as scripts/dc66.py), then W (WEST Oct-May maps, LOMO) and G. Candidate T45 (start ~16:50Z; the 12Z AIFS
 Single of T2 is not a Days 4-5 input, so T1 = T2 here): the same E2 design refit on the update-time inputs -
-12Z D GEFS (v1.0 d15 base, gefs_agree, extended CAPE max, member peak 6-h), 06Z D AIGEFS / AIFS ENS ep (v1.2 AI fields,
-AIGEFS peak 6-h), and the 00Z D EPS (12 h newer than the 12Z D-1 run the nightly uses; available ~08Z)
+12Z D GEFS (v1.0 d15 base, gefs_agree, extended CAPE max, member peak 6-h), 06Z D AIFS ENS ep, the 00Z D AIGEFS (the
+06Z history stops at f90; 12Z arrives 19:17Z), and the 00Z D EPS (12 h newer than the 12Z D-1 run the nightly uses)
 (scripts/update20_inputs.py d45). Not refreshed: ptype add-ons. Compared on the same rows (inits with all inputs).
 Pass (section 50 criteria, Days 4-5) vs the current: (1) impact-truth fair BSS (FFW + UFVS reports, as section 66)
 improves; (2) weighted event CSI (v2w) >= 1.00x; (3) 15%-level event POD >= 0.97x; (4) office-scale gap not worse by
