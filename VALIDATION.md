@@ -3341,3 +3341,27 @@ by the score distribution; then the CAPE-conditional calibration candidate is cl
 **Descriptive:** O/E of the unadjusted score by CAPE band within score strata (.15-.25, .25-.40, >= .40) - the direct
 "controlled for score" view; the fitted CAPE effect (M1 log-odds shift vs CAPE, with fold spread); log loss alongside
 Brier. Prohibited: choosing knots, bands or cutoffs after seeing results; any live use of the fitted models.
+
+**Section 83 outcome (2026-10-31, output/capecal83.txt): NOT INCREMENTAL by the pre-registered rule - but the verdict's
+stated meaning ("the gradient is explained by the score distribution") is contradicted by the descriptive view; design
+weakness recorded, candidate not closed on that reading.** Population check passed; non-West 80,881 rows (CAPE < 100:
+3,905), 330 valid days. FFG: Brier M0 .15275 -> M1 .15271, P(M1 better) 71% (criterion 1 fails); reliability at CAPE
+0-50 / 50-100 O/E M0 .64 / .86 -> M1 .93 / .92 (passes); consistency fails narrowly (NE+SE +.00005). Impact: Brier
+.13578 -> .13554, P 86% (fails); reliability M0 .25 / .56 -> M1 .94 / .75 (passes); consistency fails narrowly (warm
++.000008). Fitted CAPE effect (log-odds vs CAPE 1000, median over folds): FFG 25 J/kg -0.42, 50 -0.19, 75 -0.08, 100
+-0.02; impact 25 -1.53, 50 -0.76, 75 -0.36, 100 -0.16, 150 -0.04 (stable across folds).
+**Controlled for score (descriptive; mean score matched within strata to +-.005):** impact O/E at score .15-.25 by CAPE
+0-50 / 50-100 / 100-200 / >= 200 = .21 / .37 / .62 / .72; .25-.40: .12 / .51 / .79 / .74; >= .40: .09 / .28 / .57 / .75.
+FFG: .62 / .76 / .89 / .81; .33 / .65 / .97 / .87; .40 / .68 / .78 / .85. The CAPE gradient persists at equal score: CAPE
+carries outcome information beyond the score, much more for flash-flood impact than for FFG exceedance.
+**Design weakness (stated, not used to change the verdict):** criterion 1 scored Brier over the whole population, 95%
+of it on the >= 100 J/kg plateau where M1 cannot differ from M0, so a large, localized effect (< 5% of rows) could not
+reach P >= 0.95; criteria 2 and the strata show the effect. A follow-up would have to score where the effect lives
+(CAPE < 100 or < 200), which is motivated by this result and therefore needs out-of-sample replication on data after
+2026-10-04 before it counts.
+WEST east of 117W (descriptive): impact passes all three (Brier .14328 -> .14056, P 98%; O/E .22 / .66 -> .81 / 1.01;
+consistent); FFG does not (non-monotone, M1 worse).
+Reading: probability (FFG) and threat (impact) separate here - low CAPE among low-rate cells moves FFG exceedance
+modestly (log-odds -0.2 at 50 J/kg) but flash-flood impact strongly (-0.8 at 50, -1.5 at 25). For the 11/02 SD/MN
+eastern cells (51-68 J/kg) that is roughly .48 -> ~.44-.46 on the FFG scale, while their impact expectation is about
+halved: the case's problem is mostly a threat question, not an FFG-calibration one.
