@@ -3516,3 +3516,40 @@ guess, shadow}, F-SHARED = F >= 0.40 and WPC >= Moderate, F-ONLY = F >= 0.40 and
 LIVE-SHARED (live >= 0.40 and WPC >= Moderate) is tracked through the shadow: retained (shadow >= 0.40) vs dropped,
 with impact yield, FFW and FFG for each part. Likewise LIVE-ONLY cells retained vs dropped by the shadow. The
 historical ~1.9x WPC area is an expectation, not a target.
+
+### 81 deployment test — pre-registered 2026-10-31 (time in the commit), before any shadow day has final UFVS (forecaster's bounds)
+
+**Candidate (shadow definition 2, frozen):** FFG map of the pre-rule score (scripts/ffg_cal80.json, sha256
+918c2b2013a3...); D2b-governed cells <= 0.39; cells the live HIGH gate passed (>= 0.70) kept; then the section 33b
+small-area rule (same parameters, same order as live: cap -> HIGH -> small-area rule), applied to the shadow's own grid
+(scripts/ffg80.py shadow81; archived as day{1,2,3}_ffg81.npz with the pre-rule-33b grid kept). Definition 1 (no
+small-area rule, day{d}_ffg80.npz) is superseded and never enters the sample; the only run built under it (10/31) was
+rebuilt from archived inputs under definition 2. **Comparator:** the live first guess as issued; for calibration, the
+frozen FFG-calibrated display of the live score (p_ffg), never the raw union-scale probability against FFG truth.
+**Sample and endpoint (unchanged from section 81):** live runs from the 2026-10-31 00Z init, Days 1-3, valid dates with
+final UFVS; evaluated once at >= 60 final-UFVS valid dates or 2027-03-01, whichever is later; no early stop, no
+extension. Runs whose shadow cannot be reproduced exactly from archived inputs are marked and excluded, never kept
+under another definition.
+**All criteria mandatory; an inconclusive criterion is not a pass; failure = no promotion, the failed trade-off
+recorded, no automatic new research section.** Intervals: 2,000 resamples of 7-day valid-date blocks (seed 81),
+paired (live and shadow resampled together).
+1. **FFG calibration:** national bins [.05, .15), [.15, .25), [.25, .40), [.40, .55), [.55, 1] of the shadow, each with
+   >= 200 cells and >= 10 systems: |forecast - observed| <= .10; and no material deterioration against p_ffg: shadow
+   FFG Brier - p_ffg FFG Brier <= +0.001 (point; "material" fixed at 0.001 here).
+2. **Moderate impact yield** (FFW or reports; FFW alone reported): shadow Moderate+ > live Moderate+, paired 95% interval
+   of the difference entirely above 0.
+3. **Moderate FFG-verified fraction:** shadow > live, paired 95% interval entirely above 0.
+4. **Shared Moderate retention:** of the frozen live-WPC shared set (live Moderate+ and WPC 08Z Moderate+ on the same
+   valid day and lead), area with shadow Moderate+ >= 60%; cell-count retention reported.
+5. **FFG detection retention:** of 40% FFG events (practically perfect, sigma 2.5, components >= 3 cells, near = 100 km,
+   as section 80) detected by live Moderate+, >= 70% also detected by shadow Moderate+; events lost and gained
+   reported as counts.
+6. **Regional reliability:** per region (NE / SE / MDWST / PLAINS / WEST), shadow 40%+ bin with >= 200 cells and >= 10
+   systems: not a clear failure, where clear failure = the 95% interval of observed - forecast lies entirely outside
+   [-.10, +.10]; unsupported regions reported as inconclusive (not a failure by themselves, not a pass for the region).
+7. **Forecaster review:** REVIEW81.md has at least one line for every run with a Moderate-category difference;
+   explicit sign-off recorded; no unresolved recurring pattern of areas the forecaster would still highlight.
+**Reported, not criteria:** section 81 addenda (shared / solo split with frozen membership, LIVE-SHARED and LIVE-ONLY
+retained vs dropped, impact and FFW numerators / denominators), union and ARI scores, by lead, region and month.
+**Decision:** promote only if 1-7 all pass and sign-off is recorded; promotion follows the deploy procedure with its
+own double checks.

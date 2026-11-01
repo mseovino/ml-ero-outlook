@@ -2,8 +2,10 @@
 P(Stage IV > FFG within 25 mi) = one isotonic map per lead applied to the Layer 1 score before any low-instability
 rule. Never changes the live first guess.
     V2A_TAG=2run python -m scripts.ffg80 fit          -> scripts/ffg_cal80.json (frozen maps, tracked)
-    python -m scripts.ffg80 live [YYYYMMDD]           -> output/live/<init>/day{1,2,3}_ffg80.npz (FFG probability and
-                                                          the shadow FFG first guess); default: runs lacking the file
+    python -m scripts.ffg80 live [YYYYMMDD]           -> output/live/<init>/day{1,2,3}_ffg81.npz (FFG probability, the
+                                                          shadow before and after the section 33b small-area rule);
+                                                          default: runs from 2026-10-31 lacking the file
+(day{d}_ffg80.npz = the first shadow definition, without the small-area rule; superseded 2026-10-31, never mixed in.)
 """
 import datetime as dt
 import hashlib
@@ -76,23 +78,35 @@ def shadow(day, prob, precap, capped):
     return np.where(prob >= 0.70, prob, f).astype(np.float32), f
 
 
+def shadow81(day, prob, precap, capped):
+    """Section 81 shadow, definition 2 (2026-10-31): shadow() then the live small-area rule (section 33b), same
+    parameters and order as the live first guess (cap -> HIGH -> small-area rule). Returns (post, pre, ffg)."""
+    from scripts.live_modelb import small_rule
+    pre, f = shadow(day, prob, precap, capped)
+    return small_rule(pre), pre, f
+
+
+DEF = "section 81 shadow definition 2: FFG map of the pre-rule score; D2b-governed cells <= 0.39; live HIGH (>= 0.70) kept; section 33b small-area rule"
+FIRST = "20261031"
+
+
 def live(init=None):
-    runs = [init] if init else sorted(p.name for p in LIVE.iterdir() if p.is_dir() and len(p.name) == 8 and p.name.isdigit())
+    runs = [init] if init else sorted(p.name for p in LIVE.iterdir() if p.is_dir() and len(p.name) == 8 and p.name.isdigit() and p.name >= FIRST)
     sha = hashlib.sha256(MAP.read_bytes()).hexdigest()
     for s in runs:
         d0 = LIVE / s
         for day in (1, 2, 3):
-            src, dst = d0 / f"day{day}_modelb20.npz", d0 / f"day{day}_ffg80.npz"
+            src, dst = d0 / f"day{day}_modelb20.npz", d0 / f"day{day}_ffg81.npz"
             if dst.exists() and not init or not src.exists():
                 continue
             with np.load(src) as z:
                 if "precap" not in z.files or "capped" not in z.files:
                     continue
                 prob, precap, capped = z["prob"].astype(float), z["precap"].astype(float), z["capped"].astype(bool)
-            sh, f = shadow(day, prob, precap, capped)
+            sh, sh0, f = shadow81(day, prob, precap, capped)
             L = grid.land_mask()
             np.savez_compressed(dst, ffg=np.where(L, ffg_prob(day, precap), 0).astype(np.float32), shadow=np.where(L, sh, 0),
-                                map_sha=np.array(sha))
+                                shadow_pre33b=np.where(L, sh0, 0), map_sha=np.array(sha), definition=np.array(DEF))
             print(f"ffg80 {s} day{day}: FFG max {np.nanmax(np.where(L, f, 0)):.2f}; shadow cells >= 40% {int((L & (sh >= 0.40)).sum())} "
                   f"(live first guess {int((L & (prob >= 0.40)).sum())})", flush=True)
 

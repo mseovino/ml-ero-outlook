@@ -34,7 +34,7 @@ def report(s=None):
         W = {}
     out = [f"Shadow review, run {s} 00Z (live first guess vs FFG-scale shadow; VALIDATION.md section 81). Display only."]
     for day in (1, 2, 3):
-        fl, fs = LIVE / s / f"day{day}_modelb20.npz", LIVE / s / f"day{day}_ffg80.npz"
+        fl, fs = LIVE / s / f"day{day}_modelb20.npz", LIVE / s / f"day{day}_ffg81.npz"
         if not (fl.exists() and fs.exists()):
             out.append(f"\nDay {day}: not available ({'no live file' if not fl.exists() else 'no shadow file'})")
             continue

@@ -360,7 +360,7 @@ def export(s):
         dd["fields"] = guidance(s, day, raw)
         if day <= 3 and pre is not None:  # sections 80-81: FFG-calibrated probability and the shadow first guess (display only)
             try:
-                sh, fp = ffg80.shadow(day, fg, pre, capped)
+                sh, _, fp = ffg80.shadow81(day, fg, pre, capped)
                 for key, arr in (("p_ffg", fp), ("fg_ffg", sh)):
                     fld = field(key, np.where(L, arr, np.nan))
                     if fld is not None:
