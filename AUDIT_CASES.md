@@ -92,6 +92,6 @@ was going to show 15-20 in, wherever it put the storms. It is a likelihood miss 
 (persistence of a near-stationary storm), not a calibration or category-rule error. Still, a Marginal was arguable and
 WPC issued one; ours sat just under the 5% threshold. Not a trigger for a rule or threshold change. Consequence axis:
 an extreme overshoot (~4x the 6-h FFG) over a tiny footprint - the test case for Stage A's cell-max vs upper-percentile
-coverage control (EXPERIMENTS.md, consequence axis). Section 81: a shared detection miss (live, shadow, WPC category
-above none only for WPC). Score with the 11/02 SD/MN case when UFVS is final: Stage IV > FFG / > 5-yr ARI within 25 mi,
+coverage control (EXPERIMENTS.md, consequence axis). Section 81: missed by both live and shadow (no category); WPC had
+Marginal. Score with the 11/02 SD/MN case when UFVS is final: Stage IV > FFG / > 5-yr ARI within 25 mi,
 FFW / FFW emergency, LSRs, sub-daily Stage IV peak vs MRMS.
