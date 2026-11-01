@@ -851,3 +851,11 @@ or event footprint, and the relationship is read both within storms and across s
 maxima and more reports" cannot pass as dose-response. Order: feasibility (matching 1 / 3 / 6-h Stage IV and FFG) ->
 exposure definition (native-resolution overshoot with FFG level, coverage and storm-size controls) -> Stage A ->
 Stage B only if Stage A succeeds; a negative result at any stage stops the line.
+
+## D1a (section 86 Day 1 16Z option (a)) event CSI loss, by level / region / season / size (2026-11-01, descriptive)
+output/d1a_diag86.txt (same event scoring as section 86, Day 1). Hits are equal or higher at every level (5%: 884 ->
+909 of 1199; 15% 657 -> 665; 25% 416 -> 412; 40% 186 -> 190 of 247). The CSI loss is all false-alarm objects: 25%
+305 -> 330, 40% 229 -> 262, concentrated in small objects (< 10 cells: 40% FA 150 -> 181, 25% 193 -> 210), warm season
+(40% FA 148 -> 183; warm 40% CSI .418 -> .376, cool .326 -> .367) and MDWST / NE / SE at 40% (FA 39 -> 61, 17 -> 25,
+48 -> 58). Large events improve (40% CSI .847 -> .909). Fewer cells >= 15% but more objects: the update fragments into
+small warm-season Slight/Moderate spots, the section 49 signature, now from the 06Z inputs. No rule from this.
