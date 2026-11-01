@@ -63,3 +63,7 @@ calibrated FFG probability does not by itself set the category (WPC SOP reserves
 ARI only + no flash impact -> union event right, formal FFG event not; FFG yes + flash impact -> Moderate signal
 defensible despite non-convective rain; ARI yes + flash impact without FFG -> note FFG's local miss; neither rainfall
 threshold -> event forecast wrong. One event: it illustrates, it does not demonstrate.
+Rule-edge note 2026-10-31 (before verification): the (E) cells meet D2b's low-rate condition (Day 3 peak 6-h 19.5-24.0
+mm < 25.4) and escape it only on GEFS CAPE max 51-68 J/kg (threshold 50); governed neighbours 29-48. The surviving
+Moderate sits on the CAPE edge of the existing rule, not in a new class. Not a reason to move the threshold from one
+case; any change would be a D2b amendment evaluated like section 71.
