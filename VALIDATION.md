@@ -3402,3 +3402,29 @@ ECMWF ENS switch changes the live score version then); the 11/02 SD/MN case is o
 date with the same builders; per-run eligibility inputs (pre-rule score, GEFS CAPE max, peak rates, HIGH exemption)
 kept for every run from 2026-10-05 - local inputs exist for most runs to date, but the cloud keeps only rolling state,
 so an archive-only nightly step is proposed (forecaster's OK pending; it does not change any forecast).
+
+**Section 84 amendment (2026-10-31, forecaster's review; before any replication outcome is read).**
+(a) **Stopping rule - fixed date replaces first crossing:** the first-month-end-with-support rule let the impact-event
+count (part of the primary outcome) choose the evaluation date, a form of outcome-dependent stopping that the block
+bootstrap does not correct. Replaced by one fixed analysis: valid dates 2026-10-05 .. 2027-07-31, evaluated once
+after the truths are final (target 2027-08-31); the three support requirements are checked at that date only; unmet ->
+INCONCLUSIVE, no extension, no interim support counts. Projection for that window: roughly 30-40 systems and ~80 valid
+days with affected cells, impact events well above 40.
+(b) **Score configurations reported separately:** before and after 2027-06-01 (dormant Jun-Sep ECMWF ENS switch), each
+with its own cells / days / systems / events and all primary measures; a pooled result never stands alone.
+REPLICATED additionally requires that no configuration with >= 10 systems has M1 Brier worse than M0 (point) in
+affected cells; otherwise at most PARTIAL.
+(c) **Archive in place (forecaster's OK 2026-10-31):** scripts/elig84.py, nightly step after the FFG step (--recent:
+the last 3 days), writes output/live/<init>/day{1,2,3}_elig84.npz: full-precision pre-rule score, GEFS CAPE max, the
+peak-rate fields (AIFS / AIGEFS ratios, FFG6, HRRR peak 1-h on Day 1), severity, the HIGH exemption, the Pacific
+exclusion, every component mask and the composite eligible / governed / affected masks, with provenance (init, lead,
+valid period, code commit, model, tau, thresholds, grid checksum, SHA-256 of the score file and both input files).
+Append-only (never rewrites an archive file); failures append to day{d}_elig84_MISSING.txt (missing is never read as
+"not eligible"); a failure only adds to FAILED_STEPS and cannot affect the forecast. Each file records whether the
+reconstructed governed mask equals the run's own capped mask: true for all 47 lead-runs archived so far.
+(d) **Coverage of 2026-10-05 .. 10-30 (known before outcomes):** runs 10-07 .. 10-13 have no Days 1-3 v2.0 files;
+the pre-rule score is not archived before 10-30 and the verified recomputation (map_export; must reproduce the
+archived first guess exactly) fails for most runs 10-14 .. 10-24 (code / model changes since), so those lead-runs are
+recorded MISSING and excluded as missing. Archived: 10-16 D3, 10-17 D2-3, 10-18 D1-3, 10-19 D1-2, 10-24 D3, and every
+lead-run from 10-25 on. The backfilled files are on the laptop (the cloud keeps the nightly ones; the laptop mirror
+never overwrites local files).
