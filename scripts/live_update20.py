@@ -1,8 +1,9 @@
 """Days 2-3 daytime update, display only (VALIDATION.md section 86 T1; forecaster's OK 2026-11-01 for an experimental
 probability layer): the current Days 1-3 stack (v2.0 HFA + urban) refit on the inputs available at ~16:50Z - 12Z GEFS,
 06Z AIGEFS / AIFS ENS ep / AIFS Single, 00Z FFG - then the live Model B pipeline (low-rate maps refitted on the T1
-out-of-sample predictions, G-conv / D2b with the 12Z GEFS CAPE, Model B, small-area rule). Categories are not
-validated (section 86: office-scale gap fails; section 87 tests a category step); the issued first guess is unchanged.
+out-of-sample predictions, then Q (section 87/87b: quantile match to the 00Z first guess, before any doctrine rule),
+G-conv / D2b with the 12Z GEFS CAPE, Model B, small-area rule). Categories shown since 2026-11-02 (sections 87 / 87b,
+forecaster's OK); the issued first guess is unchanged.
     V2A_TAG=2run python -m scripts.live_update20 fit         -> models/stack_u20t1.json, models/lowrate_cal_u20t1.json
     V2A_TAG=2run python -m scripts.live_update20 [YYYY-MM-DD]  -> output/updates/<D>_u20/day{2,3}_modelb20.npz
 """
@@ -22,7 +23,7 @@ from ero import config as C, grid, stack
 
 MODEL = C.MODELS / "stack_u20t1.json"
 MAPS = C.MODELS / "lowrate_cal_u20t1.json"
-QMAP = C.MODELS / "qmap_u20t1.json"  # section 87/87b Q tables; used only where q_lowrate is patched in (not live)
+QMAP = C.MODELS / "qmap_u20t1.json"  # section 87/87b Q tables (live in the afternoon update since 2026-11-02)
 LIVE, UPD = C.OUTPUT / "live", C.OUTPUT / "updates"
 V20_U = C.PROCESSED / "v20_inputs_live_u20"
 INGR_U = C.PROCESSED / "ingr_inputs_u20"
@@ -281,7 +282,8 @@ def run(init):
     out.mkdir(parents=True)
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d} 00Z",
             "update": "Days 2-3 update T1 (12Z GEFS, 06Z AIGEFS / AIFS ENS / AIFS Single, 00Z FFG); display only",
-            "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "maps_sha256": hashlib.sha256(MAPS.read_bytes()).hexdigest()}
+            "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "maps_sha256": hashlib.sha256(MAPS.read_bytes()).hexdigest(),
+            "qmap_sha256": hashlib.sha256(QMAP.read_bytes()).hexdigest()}
     meta["inputs"] = fetch(init)
     bad = [k for k, v in meta["inputs"].items() if v != "ok"]
     cache = U.OUT / f"{s}.npz"
@@ -302,18 +304,27 @@ def run(init):
         X = grid_X(init, day, cache, V20_U / f"{s}.npz", q)
         p = np.where(L, stack.predict(model, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
         np.savez_compressed(out / f"day{day}_v20.npz", prob=p, stack=np.array(MODEL.name))
-    saved = live_modelb.V20_INPUTS, live_modelb.LOWRATE, ne_fix.OUT_DIR
+    saved = live_modelb.V20_INPUTS, live_modelb.LOWRATE, ne_fix.OUT_DIR, live_modelb.lowrate
     live_modelb.V20_INPUTS, live_modelb.LOWRATE, ne_fix.OUT_DIR = V20_U, MAPS, INGR_U
+    live_modelb.lowrate = q_lowrate(saved[3])  # low-rate maps -> Q; doctrine, HIGH gate, small-area rule unchanged after it
     try:
         live_modelb.run(init, out, v12_dir=archive, v20_dir=out, base="v20")
     finally:
-        live_modelb.V20_INPUTS, live_modelb.LOWRATE, ne_fix.OUT_DIR = saved
+        live_modelb.V20_INPUTS, live_modelb.LOWRATE, ne_fix.OUT_DIR, live_modelb.lowrate = saved
     for p in out.glob("day[145]*"):
         p.unlink()  # Days 2-3 only (live_modelb also re-derives the 00Z Days 4-5)
-    meta["max_prob"] = {}
+    meta["max_prob"], meta["invariants"] = {}, {}
+    mb = json.loads((out / "meta_modelb20.json").read_text())
     for day in (2, 3):
         with np.load(out / f"day{day}_modelb20.npz") as zz:
             meta["max_prob"][str(day)] = round(float(zz["prob"][L].max()), 3)
+            md = mb["days"][str(day)]
+            assert "Q (" in (md["lowrate_map"] or ""), f"day {day}: Q did not run before doctrine"
+            v = {"governed_above_0.39": int((zz["capped"] & L & (zz["prob"] > 0.39 + 1e-6)).sum()),  # section 87b P3
+                 "high_category_mismatch": int(((zz["prob"] >= 0.70) != (zz["cat"] == 4))[L].sum()),
+                 "high_not_gated": int((L & (zz["prob"] >= 0.70)).sum()) - md["modelb_high_cells"]}
+            meta["invariants"][str(day)] = v
+            assert not any(v.values()), f"day {day}: doctrine invariant violated {v}"
     meta["status"] = "ok"
     (out / "meta_update.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"Days 2-3 update written to {out}: {meta['max_prob']}", flush=True)

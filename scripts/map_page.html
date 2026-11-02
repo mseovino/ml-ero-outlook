@@ -288,6 +288,9 @@ function draw() {
     layers.push(L.geoJSON({ type: "FeatureCollection", features: feats }, { renderer: svgR, interactive: false,
       style: f => ({ fillColor: sp.colors[f.properties.band] || "transparent", fillOpacity: S.op, color: outline ? "rgba(0,0,0,0.32)" : "transparent", weight: outline ? 0.6 : 0 }) }));
   }
+  const fl = S.base !== "none" && D.fields && D.fields[S.base] && D.fields[S.base].lines;  // category outlines of a field (Days 2-3 update)
+  if (fl) layers.push(L.geoJSON({ type: "FeatureCollection", features: fl }, { renderer: svgR, interactive: false,
+    style: f => ({ fill: false, color: dark ? "#d2a8f0" : "#6a2c91", weight: f.properties.cat >= 3 ? 2.2 : 1.5, dashArray: f.properties.cat === 1 ? "4 3" : null, opacity: 0.95 }) }));
   if (S.fgl) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.fg.lines }, { renderer: svgR, interactive: false,
     style: f => ({ fill: false, color: dark ? "#f2f2f2" : "#1d1f22", weight: f.properties.cat >= 3 ? 2 : 1.4, dashArray: f.properties.cat === 1 ? "4 3" : null, opacity: 0.85 }) }));
   if (S.capped && D.capped) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.capped.cells }, { renderer: svgR, interactive: false,
@@ -330,6 +333,7 @@ function legend(D) {
   if (S.capped && D.capped) keys.push(`<span class="k"><span class="ksw hsw"></span>${ruleText(D)}</span>`);
   if (S.sup && D.support && D.support.n) keys.push(`<span class="k"><span class="ksw ssw"></span>limited calibration support</span>`);
   if (S.wpc && S.cyc) keys.push(...[1, 2, 3, 4].map(c => `<span class="k"><span class="kln" style="border-color:${CCOL[c]}"></span>WPC ${CATN[c]}</span>`));
+  if (S.base !== "none" && D.fields && D.fields[S.base] && D.fields[S.base].lines) keys.push(`<span class="k"><span class="kln" style="border-color:${dark ? "#d2a8f0" : "#6a2c91"}"></span>update categories (dashed = MRGL)</span>`);
   if (S.fgl) keys.push(`<span class="k"><span class="kln" style="border-color:${dark ? "#f2f2f2" : "#1d1f22"}"></span>first guess</span>`);
   if (S.obs && D.obs) keys.push(`<span class="k"><span class="ksw" style="background:${dark ? "#f2f2f2" : "#16191d"};width:9px;height:9px;border-radius:50%"></span>observed</span>`);
   html += `<div class="keys">${keys.join("")}</div>`;
