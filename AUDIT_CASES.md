@@ -204,3 +204,22 @@ rain, but fast storm motion is expected to offset it; localized flooding most li
 rounds Monday afternoon-night. Bearing on the case: the live stack has no storm-motion term (section 34 Northeast
 storm-motion inputs not adopted) and training / repeat rounds is a doctrine item still to develop - if coverage
 verifies but impacts stay localized, note whether the motion/training distinction explains the gap.
+
+### East-central FL coast (Palm Bay / Space Coast) flash flood emergency, 2026-11-02 (recorded ~17Z, before any verification)
+Forecaster report (truth not yet in): WPC Day 1 raised to Moderate for coastal FL, and a flash flood emergency issued
+near Palm Bay for 20-25 in of rain. About 9 in fell before 12Z 11/02 and the rest after, with heavy rain still going
+at 12Z, so the event spans two Day 1 periods. Ours at the Palm Bay cell (28.0N 80.5W) and the coastal FL box max
+(26.5-29.5N, 81.5-79.8W); none of these cells was D2b-governed:
+| Valid period | Run | Palm Bay cell | Box max |
+|---|---|---|---|
+| 12Z 11/01 - 12Z 11/02 (~9 in) | 00Z 11/01 Day 1 | .57 Moderate | .57 (3 Moderate cells) |
+| 12Z 11/02 - 12Z 11/03 (most of it) | 00Z 10/31 Day 3 | .19 Slight | .25 (27.0N 80.0W) |
+| | 17Z 10/31 update Day 3 | .25 Slight | .40 |
+| | 00Z 11/01 Day 2 | .33 Slight | .67 Moderate (2 cells, 27.0N 80.0W) |
+| | 00Z 11/02 Day 1 | .38 Slight | .38 (Moderate dropped) |
+Reading before verification: the first period had Moderate on the right cell; for the main period we held Palm Bay
+at Slight at every lead and the Day 2 Moderate sat about 1 degree south, then dropped at Day 1, while WPC went up to
+Moderate. 20-25 in and an emergency are magnitude / consequence, which no part of our stack (an exceedance
+probability) represents. Score both periods per lead once Stage IV and final UFVS are in: exceedance coverage
+(likelihood), placement of the Day 2 Moderate vs the Palm Bay maximum, and impact severity (FFE, report counts)
+separately. Contrast with KS / KC the same day: there WPC was below us; here WPC finished above us.
