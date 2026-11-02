@@ -146,3 +146,14 @@ WPC's issuance is ~17 h newer than our 00Z run; the 11/02 run's Day 2 is the lik
 Score when final: Kansas City Moderate per cell as the SD/MN (E) outcome grid (FFG / 5-yr ARI / flash-flood impact
 within 25 mi), live vs shadow vs WPC Marginal; Day 3 - which Slight (WPC KY/TN or ours Mid-South) verified on FFG /
 ARI / FFW+LSR. Contiguous areas: each is one event, illustrative only. No rule change from either.
+Addendum 2026-11-02 ~01Z (before verification): WPC 20Z Day 2 (valid 12Z 11/02 - 12Z 11/03), forecaster-shared ERD,
+paraphrased: still Marginal; trimmed east (WI and the IA/MO Mississippi Valley; HREF/REFS show little chance of
+> 1 in/hr); Dakotas / northern MN remain a focus near the trowal; best > 1 in/hr chance in the KS/MO/OK/TX warm sector
+late Monday, CAM neighbourhood probabilities 40-70% for > 2 in over SE KS / E OK / N TX, modest > 3 in over NE OK / far
+SE KS; a small upgrade possible there pending CAM trends (dry soils, urban concern). WPC grid cells MRGL 08Z -> 20Z:
+WI/IA/MO valley 51 -> 14; Kansas City / SE KS-NE OK / E OK-N TX all MRGL, no Slight.
+Ours, Days 2-3 afternoon update (section 86 T1, display only, first cloud run 11/01): Moderate cells by box, 00Z ->
+update: Kansas City 38.5-40N 96-94W 3 -> 7; SE KS / NE OK 36-38N 97-94.5W 2 -> 16 (max .42 -> .52); E OK / N TX
+33-36N 0 -> 2; Dakotas / N MN 3 -> 4; WI/IA/MO valley max .15 both. The update moved the core south into WPC's
+possible-upgrade zone (Moderate 36.0-39.0N 94.5-96.5W, max .52 at 38.5N 95.5W). Score with the Kansas City case: per
+box, 00Z vs update vs WPC 20Z Marginal (FFG / 5-yr ARI / flash-flood impact within 25 mi).
