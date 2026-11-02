@@ -157,3 +157,13 @@ update: Kansas City 38.5-40N 96-94W 3 -> 7; SE KS / NE OK 36-38N 97-94.5W 2 -> 1
 33-36N 0 -> 2; Dakotas / N MN 3 -> 4; WI/IA/MO valley max .15 both. The update moved the core south into WPC's
 possible-upgrade zone (Moderate 36.0-39.0N 94.5-96.5W, max .52 at 38.5N 95.5W). Score with the Kansas City case: per
 box, 00Z vs update vs WPC 20Z Marginal (FFG / 5-yr ARI / flash-flood impact within 25 mi).
+
+### SE Florida coast, valid 2026-11-01 and 2026-11-02 (forecaster note 2026-11-02: WPC at 25% for coastal SE FL)
+Our first guess over coastal SE FL (25.0-27.3N, 79.9-80.9W, 8 land cells), max probability by lead:
+- valid 11/01: Day 5 (10/28) .18 -> Day 4 (10/29) .48 -> Day 3 .49 -> Day 2 .67 -> Day 1 .67. WPC: Marginal at Days 4-3
+  (08Z), Slight from the Day 3 20Z issuance on.
+- valid 11/02: Day 5 .15 -> Day 4 .17 -> Day 3 (10/31) .28 -> Day 2 (11/01) .69 (HIGH-gate held at .69). WPC Slight
+  from Day 3 08Z on.
+We reached Slight-or-higher from Day 4 (valid 11/01), ahead of WPC, but at Moderate on Days 1-2 where WPC held Slight
+(forecaster quotes 25%). Score both valid days per lead on the three truths once final UFVS is in: early detection
+(Day 4-5 lead) and the Moderate-vs-Slight level separately (likelihood vs consequence).
