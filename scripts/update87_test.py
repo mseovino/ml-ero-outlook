@@ -276,7 +276,9 @@ def main():
                 v20 = cur13.copy(); v20[m1] = cand[dv][m1]; v20[m23] = cand["T1+Q"][m23]
                 v12 = cur45.copy(); v12[m45] = cand["T45+Q"][m45]
                 cache(dv.replace("+", "p"), v20, v12)
-        st = builds(jobs, "ufvs_v2w_masked")
+        st = {}  # one builds() call per scope: its collision guard compares Day 1 grids across the jobs of a call
+        for scope in ("all", "held"):
+            st.update(builds([j for j in jobs if j[0].startswith(scope + "_")], "ufvs_v2w_masked"))
         for scope, rows in (("all", np.ones(len(y), bool)), ("held", hold)):
             s0 = st[f"{scope}_current"][1]
             for k, (days, bm) in blocks.items():
