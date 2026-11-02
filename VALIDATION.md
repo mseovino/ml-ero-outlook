@@ -3861,3 +3861,40 @@ reports both versions.
 casualties / report counts combine; the association statistic and its pass / fail threshold per duration; how a
 relationship at one duration or one region is qualified; seeds / bootstrap count. The 2026 provisional sample uses
 the same exposure rules with LSR / FFW records in place of NCEI and is reported separately.
+
+## 88 step 2a. Amendments to the exposure definition (forecaster, 2026-11-02) — frozen (time in the commit), before any record-level matching or Stage A
+Written after the gridded build was started and before any impact record was read; the gridded build reads only
+Stage IV and FFG. Where this conflicts with step 2, this wins.
+**Confirmed as written:** local q6 QC (an internal consistency check of the hourly reconstruction, not independent
+validation); isolated-spike rule, primary keeps values; FFG < 2.5 mm sensitivity (report how often it changes the
+maximum exposure); 40-km footprint primary; NCEI primary and 2026 provisional kept separate.
+**Clarified:** (rule 4) when a re-fetched hour's checksum changes, both versions are kept (old file renamed with its
+sha256 prefix), and the manifest records both checksums, both retrieval times and which version is used. (rule 5) a
+pixel is isolated only if all 8 neighbours are valid and each < 25% of it - a missing neighbour never counts as low;
+the hourly pixel is flagged first, then every rolling window containing it (implemented this way in
+scripts/s88/exposure.py). Added: a 20-km footprint sensitivity (spatial dilution).
+**A1. Spatiotemporal coverage.** For every eligible window end of a record (rule 11 time range), spatial coverage =
+valid pixels (rain and FFG valid for that window, `valid{d}` masks) / footprint pixels inside the FFG domain (HRAP pixels
+with an FFG pixel within 5 km). A window is evaluated only if spatial coverage >= 0.80 (sensitivity 0.95). The record's
+temporal coverage = evaluated windows / eligible windows; the record's exposure for d is valid only if temporal
+coverage >= 0.75. Maxima, percentiles and area fractions are taken over evaluated windows only. Both coverages are
+recorded. Replaces the single coverage ratio of rule 11(d).
+**A2. Exceedance objects with distance-tested, time-coherent connectivity.** Nodes are exceedance windows (pixel,
+window end time; valid, R_d >= 1; `exc{d}`), not daily time-maxima. Two nodes are linked if their pixel centres are
+<= 40 km apart (great-circle, HRAP centres) and their window ends are <= 3 h apart. An object is a connected component
+with >= 3 distinct pixels. Implemented as a distance graph (KD-tree pair search on 3-D unit vectors); the threshold is
+verified by test: every linked pair <= 40 km and <= 3 h, and on sampled days a brute-force check finds no pair of
+nodes in different objects within 40 km and 3 h. Replaces "8-connected after a 40-km dilation" in rule 12. Object
+metrics (rule 12) are computed over the object's nodes.
+**A3. Event clusters across ERO days.** The graph of A2 is built on the continuous timeline (all days, per duration).
+Event cluster = a connected component over the whole period; daily object = a connected component of the graph
+restricted to one ERO day's windows (12Z-12Z), carrying its cluster ID. Daily objects are the forecast-day units;
+**event clusters are the primary bootstrap blocks** (NCEI EPISODE_ID merges are a sensitivity grouping, not a
+substitute). Cluster duration and span are reported; a chain-through cluster is reported, not cut.
+**A4. Record search duration.** Each record carries its number of eligible window ends and its search duration
+[BEGIN - 3 h, END]. Stage A must account for duration explicitly (step 3 rule). Pre-set sensitivity: a fixed window
+[BEGIN - 3 h, BEGIN + 3 h] for every record.
+**Binding on step 3:** an exceedance object or cluster with no record is "no record", never severity 0 - no recorded
+impact is not evidence of no impact. FFG level, storm size (object area / duration), reporting coverage and exposure
+duration are controlled or stratified so none can pass as dose-response. A relationship at one duration or one region
+is reported as such, not generalized; a negative Stage A ends the line.
