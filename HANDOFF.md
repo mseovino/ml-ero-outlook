@@ -92,7 +92,9 @@ scheduled tasks are still registered (state Ready); retiring them needs the user
 - Case review once final UFVS is in (~11/03-11/07; AUDIT_CASES.md): KC / SE KS / NE OK (we carried Moderate, WPC
   Slight, forecaster ~25%), Dakotas / MN D2b case, Palm Bay FL (valid 11/01 likely hit: Slight from Day 4, Moderate
   from Day 2; valid 11/02 likely category miss), also SE FL and MS/LA (provisional miss).
-- Section 88 step 1 (archive feasibility) recorded; step 2 needs hourly Stage IV (download pending the user's OK).
+- Section 88 consequence axis: **Stage A NEGATIVE (2026-11-02)** - no duration passed the frozen test; the line ends
+  (no Stage B). Hourly Stage IV 2024-10-11..2026-11-02 and the gridded R fields remain on disk (data/raw/stage4_01h,
+  data/processed/s88). A new consequence question would need its own pre-registration on independent data.
 - Section 84 readout ~2027-08-31. Doctrine items noted, not active: training / repeat rounds (no storm-motion term
   live; section 34 not adopted).
 - Offered, parked (not priorities): P3 on the 11/01 afternoon run; ranking WPC-vs-ours disagreement; WPC reissue
