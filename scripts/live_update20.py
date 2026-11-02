@@ -22,6 +22,7 @@ from ero import config as C, grid, stack
 
 MODEL = C.MODELS / "stack_u20t1.json"
 MAPS = C.MODELS / "lowrate_cal_u20t1.json"
+QMAP = C.MODELS / "qmap_u20t1.json"  # section 87/87b Q tables; used only where q_lowrate is patched in (not live)
 LIVE, UPD = C.OUTPUT / "live", C.OUTPUT / "updates"
 V20_U = C.PROCESSED / "v20_inputs_live_u20"
 INGR_U = C.PROCESSED / "ingr_inputs_u20"
@@ -75,6 +76,27 @@ def grid_X(init, day, cache, v20_file, q05_file):
     return np.hstack([X, H, U])
 
 
+def t1_frame(fr, m23):
+    """frame() with the T1 v2.0 inputs and the 12Z GEFS CAPE / PWAT on the Days 2-3 update rows (section 86 frame_for)."""
+    from scripts.ne_analogs import V20
+    from scripts.update20_test import U20
+    fr = fr.copy()
+    sel = np.flatnonzero(fr.day.isin([2, 3]).to_numpy() & m23[fr.k.values])
+    for init, j in fr.iloc[sel].groupby("init").indices.items():
+        rr = sel[j]
+        v, c = np.load(C.PROCESSED / "v20_inputs_u20t1" / f"{init}.npz"), np.load(U20 / f"{init}.npz")
+        for day, jj in fr.iloc[rr].groupby("day").indices.items():
+            r2 = rr[jj]
+            iy, ix = fr.iy.values[r2], fr.ix.values[r2]
+            for k in V20:
+                if f"{int(day)}_{k}" in v.files:
+                    fr.iloc[r2, fr.columns.get_loc(k)] = v[f"{int(day)}_{k}"][iy, ix]
+            for k in ("cape_max", "pwat_mean"):
+                if f"{int(day)}_{k}" in c.files:
+                    fr.iloc[r2, fr.columns.get_loc(k)] = c[f"{int(day)}_{k}"][iy, ix]
+    return fr
+
+
 def fit():
     """Frozen T1 stack (all rows, capped map from the fit-period out-of-sample predictions, as hfa.fit) and its low-rate
     maps (as hfa.maps, on the T1 out-of-sample predictions and the T1 regime inputs)."""
@@ -126,19 +148,7 @@ def fit():
     MODEL.write_text(json.dumps(model, indent=1), encoding="utf-8")
     np.savez_compressed(C.PROCESSED / "u20t1_oof.npz", p_v20=oof)
     # maps on the T1 out-of-sample predictions with the T1 regime inputs (Days 2-3 rows)
-    fr = frame()
-    sel = np.flatnonzero(fr.day.isin([2, 3]).to_numpy() & m23[fr.k.values])
-    for init, j in fr.iloc[sel].groupby("init").indices.items():
-        rr = sel[j]
-        v, c = np.load(C.PROCESSED / "v20_inputs_u20t1" / f"{init}.npz"), np.load(U20 / f"{init}.npz")
-        for day, jj in fr.iloc[rr].groupby("day").indices.items():
-            r2 = rr[jj]
-            iy, ix = fr.iy.values[r2], fr.ix.values[r2]
-            for k in V20:
-                if f"{int(day)}_{k}" in v.files:
-                    fr.iloc[r2, fr.columns.get_loc(k)] = v[f"{int(day)}_{k}"][iy, ix]
-            for k in ("cape_max", "pwat_mean"):
-                fr.iloc[r2, fr.columns.get_loc(k)] = c[f"{int(day)}_{k}"][iy, ix]
+    fr = t1_frame(frame(), m23)
     fr["p_v20"] = oof[fr.k.values]
     regional = full_maps(fr)
     yw, _ = truth_labels("ufvs_v2w_masked", z)
@@ -157,6 +167,84 @@ def fit():
     MAPS.write_text(json.dumps(cfg, indent=1))
     for p in (MODEL, MAPS):
         print(f"saved {p} sha256 {hashlib.sha256(p.read_bytes()).hexdigest()}", flush=True)
+
+
+def fit_q():
+    """Section 87b Q tables: per (day, region, season) the T1 update's probability before any doctrine rule (T1
+    out-of-sample + the deployed low-rate maps, LOMO) vs the 00Z first guess's (hfa_u_oof, same maps), all section 87
+    rows; stored as the mid-rank levels of the update's 1001 quantiles and the 00Z's 1001 quantiles (as update87_test.qmap)."""
+    os.environ["ERO_TRUTH"] = "ufvs_v2w_masked"
+    from scripts import fit_v12, hfa
+    from scripts.early_detect import CACHE
+    from scripts.ec_instability import deployed
+    from scripts.fit_v12r import group_of
+    from scripts.ne_analogs import frame
+    from scripts.truth_v2w_maps import truth_labels
+    from scripts.update20_test import x12_rows
+    from scripts.update87_test import QS, REGS, WARM
+    z = np.load(CACHE)
+    df, Xc = fit_v12.load("v10")
+    yw, _ = truth_labels("ufvs_v2w_masked", z)
+    _, have = x12_rows(df, Xc, (2, 3))
+    m23 = have & np.isfinite(z["p_v20"])
+    raw0 = np.load(hfa.OOF_U)["p_v20"].astype(float)
+    rT = np.load(C.PROCESSED / "u20t1_oof.npz")["p_v20"].astype(float)
+
+    def dep(f, raw):
+        f = f.copy()
+        f["p_v20"] = raw[f.k.values]
+        return deployed(f, raw, yw)
+    fr = frame()
+    dep0, depT = dep(fr, raw0), dep(t1_frame(fr, m23), rT)
+    grp = group_of(grid.LATS[z["iy"]], grid.LONS[z["ix"]])
+    warm = np.isin((z["valid"] // 100) % 100, WARM)
+    tables = {}
+    for d in (2, 3):
+        for reg in REGS:
+            for ws in (False, True):
+                g = m23 & (z["day"] == d) & (grp == reg) & (warm == ws) & np.isfinite(depT) & np.isfinite(dep0)
+                if g.sum() < 1000:
+                    continue
+                xu, x0 = np.quantile(depT[g], QS), np.quantile(dep0[g], QS)
+                uv, first = np.unique(xu, return_index=True)
+                last = np.r_[first[1:] - 1, len(xu) - 1]
+                tables[f"{d}_{reg}_{'warm' if ws else 'cool'}"] = {"n": int(g.sum()), "uv": uv.tolist(),
+                                                                  "lev": ((QS[first] + QS[last]) / 2).tolist(), "x0": x0.tolist()}
+    QMAP.write_text(json.dumps({"section": "87 / 87b (Q before doctrine)", "warm_months": list(WARM),
+                                "fitted_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "tables": tables}), encoding="utf-8")
+    print(f"saved {QMAP} ({len(tables)} tables) sha256 {hashlib.sha256(QMAP.read_bytes()).hexdigest()}", flush=True)
+    return dep0, depT, m23, z, grp
+
+
+def q_apply(init, day, pa, cfg=None):
+    """Q on one land grid (section 87b live order: after the low-rate maps, before doctrine). Returns (prob, info)."""
+    from scripts.fit_v12r import group_of
+    cfg = cfg or json.loads(QMAP.read_text())
+    season = "warm" if (init + dt.timedelta(days=day - 1)).month in cfg["warm_months"] else "cool"
+    grp = group_of(grid.LAT2D, grid.LON2D)
+    L = grid.land_mask()
+    out = pa.astype(float).copy()
+    n = 0
+    for reg in np.unique(grp[L]):
+        t = cfg["tables"].get(f"{day}_{reg}_{season}")
+        m = L & (grp == reg) & np.isfinite(out)
+        if t is None or not m.any():
+            continue
+        out[m] = np.interp(np.interp(out[m], t["uv"], t["lev"]), np.linspace(0, 1, len(t["x0"])), t["x0"])
+        n += int(m.sum())
+    return out.astype(np.float32), f"Q ({season}): {n} cells, max {float(pa[L].max()):.2f}->{float(out[L].max()):.2f}"
+
+
+def q_lowrate(orig):
+    """live_modelb.lowrate followed by Q for Days 2-3 - patched in only by the 87b harness (and, if the forecaster
+    approves, by the display-only update); doctrine, the HIGH gate and the small-area rule run after it unchanged."""
+    def f(init, day, pa, maps=None):
+        p, info = orig(init, day, pa, maps)
+        if day in (2, 3):
+            p, qi = q_apply(init, day, p)
+            info = f"{info}; {qi}"
+        return p, info
+    return f
 
 
 def fetch(init):
@@ -234,6 +322,8 @@ def run(init):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["fit"]:
         fit()
+    elif sys.argv[1:2] == ["fitq"]:
+        fit_q()
     else:
         d = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.datetime.now(dt.timezone.utc).date()
         run(dt.datetime.combine(d, dt.time(0)))

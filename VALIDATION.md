@@ -3715,3 +3715,18 @@ Pass of P2 and P3 (P1 with the live order = 0) -> T1+Q categories go on the disp
   change: 0.14 cap all D2 +.000 / D3 -.018, held -.002 / +.006; D2b all +.000 / -.018, held -.003 / +.006. Impact BSS
   and weighted CSI up in every seed (e.g. D2b all seed 3 .0752 -> .0794, CSI .3123 -> .3203).
 P3 (live invariants) next; categories stay off the public layer until P3 passes and the forecaster decides.
+
+**87b outcome P3 (run 2026-11-02, output/p3_87b.txt):** on the 10/31 afternoon update - *deviation from the rule
+text:* the 11/01 afternoon run's inputs exist only in the cloud state, so P3 ran on 10/31, the most recent afternoon
+update held locally (no download); 11/01 / 11/02 to follow if the forecaster wants them. Q tables:
+models/qmap_u20t1.json (20 groups; fitted on all section 87 rows before any doctrine rule; not used live).
+- Harness without Q reproduces the archived 10/31 update exactly (prob, cat, precap, capped).
+- With Q (low-rate -> Q -> doctrine -> HIGH gate -> small-area rule, unchanged live_modelb code via a wrapper around
+  the low-rate step): regime cells above 0.39 - 0 (Day 2: Q left 43 regime cells above 0.39 and D2b lowered all 43);
+  prob >= .70 vs HIGH category mismatches 0; >= .70 cells not kept by the HIGH gate 0.
+  Categories without -> with Q: Day 2 MRGL 131->150, SLGT 234->239, MDT 76->71; Day 3 MRGL 382->425, SLGT 318->274,
+  MDT 1->0.
+- Synthetic: a regime cell forced to 0.60 before doctrine came out 0.39, a non-regime non-HIGH cell forced to 0.80
+  came out 0.69, both days.
+**P3 PASS (10/31). With P1 and P2, section 87b passes.** Categories remain off the public layer: display is the
+forecaster's decision (DOCTRINE.md status, 2026-11-02).

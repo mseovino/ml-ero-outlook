@@ -1,0 +1,22 @@
+Section 87b P3: live invariants, afternoon update 20261031 (scripts/p3_87b.py; rules in VALIDATION.md section 87b).
+Q tables qmap_u20t1.json: 20 (day, region, season) groups
+1. harness without Q reproduces the archived update exactly: True
+  Q day 2: regime cells 2174 (governed 173); regime cells above 0.39 0; prob >= .70 vs HIGH category mismatches 0; >= .70 cells not kept by the HIGH gate 0; >= .70 while HIGH-ineligible 0; max 0.69, Moderate cells 71; order low-rate -> Q -> doctrine: True
+      low-rate/Q: R-east: 529 regime cells, max 0.81->0.81; Q (cool): 3467 cells, max 0.81->0.77
+      doctrine: G-conv D2b: 173 low-instability cells limited to Slight (43 lowered to 0.39)
+  Q day 3: regime cells 2193 (governed 82); regime cells above 0.39 0; prob >= .70 vs HIGH category mismatches 0; >= .70 cells not kept by the HIGH gate 0; >= .70 while HIGH-ineligible 0; max 0.40, Moderate cells 0; order low-rate -> Q -> doctrine: True
+      low-rate/Q: R-east: 644 regime cells, max 0.49->0.49; Q (cool): 3467 cells, max 0.49->0.40
+      doctrine: G-conv D2b: 82 low-instability cells limited to Slight (0 lowered to 0.39)
+2. invariants with Q (live order): hold
+  day 2 categories without -> with Q: MRGL 131->150, SLGT 234->239, MDT 76->71, HIGH 0->0
+  day 3 categories without -> with Q: MRGL 382->425, SLGT 318->274, MDT 1->0, HIGH 0->0
+3. synthetic day 2: regime cell (41.00N 106.00W) forced 0.60 -> 0.39 (expect 0.39); non-regime cell (36.00N 103.00W) forced 0.80 -> 0.69 (expect 0.69): ok
+3. synthetic day 3: regime cell (40.50N 85.00W) forced 0.60 -> 0.39 (expect 0.39); non-regime cell (38.50N 96.00W) forced 0.80 -> 0.69 (expect 0.69): ok
+  synth day 2: regime cells 2174 (governed 174); regime cells above 0.39 0; prob >= .70 vs HIGH category mismatches 0; >= .70 cells not kept by the HIGH gate 0; >= .70 while HIGH-ineligible 0; max 0.69, Moderate cells 72; order low-rate -> Q -> doctrine: True
+      low-rate/Q: R-east: 529 regime cells, max 0.81->0.81; Q (cool): 3467 cells, max 0.81->0.77
+      doctrine: G-conv D2b: 174 low-instability cells limited to Slight (44 lowered to 0.39)
+  synth day 3: regime cells 2193 (governed 83); regime cells above 0.39 0; prob >= .70 vs HIGH category mismatches 0; >= .70 cells not kept by the HIGH gate 0; >= .70 while HIGH-ineligible 0; max 0.69, Moderate cells 1; order low-rate -> Q -> doctrine: True
+      low-rate/Q: R-east: 644 regime cells, max 0.49->0.49; Q (cool): 3467 cells, max 0.49->0.40
+      doctrine: G-conv D2b: 83 low-instability cells limited to Slight (1 lowered to 0.39)
+
+P3 20261031: PASS (harness reproduces live: True; invariants with Q: True; synthetic: True)
