@@ -198,3 +198,9 @@ Forecaster, refined (same day, before verification): Moderate could verify on *c
 impacts are not expected to reach Moderate level (consequence). Score the two separately: exceedance coverage in the
 box on v2w / official truth vs our .55-.69, and impact severity (FFW / report counts, any significant-impact reports)
 vs a Moderate-impact benchmark.
+WFO Tulsa AFD 11/02 (paraphrased; context only, never a model input): main line develops just west late afternoon and
+sweeps east overnight, mainly damaging wind / leading-edge tornado threat; PW near seasonal maxima supports efficient
+rain, but fast storm motion is expected to offset it; localized flooding most likely where NE Oklahoma gets multiple
+rounds Monday afternoon-night. Bearing on the case: the live stack has no storm-motion term (section 34 Northeast
+storm-motion inputs not adopted) and training / repeat rounds is a doctrine item still to develop - if coverage
+verifies but impacts stay localized, note whether the motion/training distinction explains the gap.
