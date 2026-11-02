@@ -4068,3 +4068,21 @@ blocks, unknown damage as S0, WFO damage-reporting exclusion, S0 + S1 merged, al
 - Records excluded by A1 (0.75 temporal coverage: a pragmatic eligibility rule, not a physical threshold).
 - BEGIN-timing diagnostic (step 2b): peak timing over [BEGIN - 24 h, END + 6 h], with the duration-dependent search
   opportunity reported; never used to move windows.
+
+**88 BEGIN-timing diagnostic, result (2026-11-02, severity-blind; scripts/s88/timing.py, output/s88_timing.txt).**
+5,456 records; search [BEGIN - 24 h, END + 6 h]; peak = window end of the footprint's max R_d (R_d < 1 included).
+Search opportunity: 21 h before the fixed window for all records, after it median 4 h (p90 8 h).
+| d | before | within BEGIN +- 3 h | after | peak - BEGIN median (IQR) |
+|---|---|---|---|---|
+| 1 h | 17.5% | 75.4% | 6.6% | -0.5 h (-2.0 to +0.5) |
+| 3 h | 12.2% | 77.0% | 10.3% | +0.6 h (-0.8 to +1.7) |
+| 6 h | 10.2% | 59.0% | 30.3% | +1.9 h (+0.3 to +3.5) |
+Regions similar (WEST has the most "before": 21% / 19% / 16%); records with <= 6 h after-window search give the same
+picture. Magnitude, among primary records (fixed-window max >= 1): search max / fixed max median 1.00 at all d, p90
+1.10 / 1.13 / 1.57. Sample membership: records with fixed max < 1 but search max >= 1: 8.2% / 7.4% / 7.2% (split
+before / after 269 / 177, 214 / 190, 149 / 242).
+Reading (no rule changed): BEGIN is a good anchor for 1-h and 3-h peaks. The 6-h "after" share is mostly the
+window-end convention - a 6-h window ending 4-5 h after BEGIN still holds rain from around BEGIN - and the fixed
+window's 6-h maximum is the same as the search maximum for most records (median ratio 1.00), but under-states it by
+>= 57% for the top tenth. Primary rules stand as frozen; the [BEGIN - 3 h, END] sensitivity already scored in Stage A
+covers part of this, and the 6-h result is to be read with this note.
