@@ -167,3 +167,18 @@ Our first guess over coastal SE FL (25.0-27.3N, 79.9-80.9W, 8 land cells), max p
 We reached Slight-or-higher from Day 4 (valid 11/01), ahead of WPC, but at Moderate on Days 1-2 where WPC held Slight
 (forecaster quotes 25%). Score both valid days per lead on the three truths once final UFVS is in: early detection
 (Day 4-5 lead) and the Moderate-vs-Slight level separately (likelihood vs consequence).
+
+#### Addendum 2026-11-02 08Z: valid 11/02 at Day 1 (KC / Dakotas / SE FL)
+WPC 08Z Day 1 (paraphrased from the forecaster's internal graphic, not reproduced): Slight over SE KS / SW MO / NE OK
+and the SE FL coast; Marginal corridor from the eastern Dakotas / MN through MO / AR into N TX. Ours, valid 11/02
+(cells: Slight+ / Moderate, max):
+| Box | 00Z 11/01 Day 2 | 17Z update Day 2 (display only) | 00Z 11/02 Day 1 | FFG-scale Day 1 |
+|---|---|---|---|---|
+| Dakotas / N MN | 135 / 3, .42 | 127 / 4, .44 | 59 / 0, .34 | 24 >= 15%, .25 |
+| Kansas City | 27 / 3, .55 | 26 / 7, .52 | 24 / 16, .69 | 23 / 10, .62 |
+| SE KS / NE OK / SW MO | 44 / 3, .42 | 44 / 20, .52 | 49 / 23, .67 | 43 / 12, .54 |
+| E OK / N TX / AR | 53 / 0, .33 | 39 / 2, .41 | 52 / 5, .50 | 32 / 0, .39 |
+| SE FL coast | 8 / 5, .69 | 8 / 3, .52 | 8 / 5, .69 | 8 / 5, .69 |
+Dakotas came down sharply at Day 1 (toward WPC Marginal); the KC / SE KS core went up to Moderate (39 cells, .67-.69)
+where WPC has Slight. The afternoon update had already moved the core south into SE KS (Moderate 3 -> 20) but did not
+anticipate the Dakotas drop. Score per box: 00Z Day 2, 17Z update, 00Z Day 1, FFG-scale, WPC 08Z / 20Z.
