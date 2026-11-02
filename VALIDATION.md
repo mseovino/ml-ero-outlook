@@ -3668,3 +3668,16 @@ block. The same five, computed the same way, must also hold on the held-back row
 passing, highest seed-mean impact fair BSS; within 0.0005 the simpler (S < Q < S+Q). A pass makes the block's
 categories a candidate for live with the forecaster's OK; the display-only probability layer does not depend on it.
 Script: scripts/update87_test.py -> output/update87_test.txt.
+
+**87 outcome (run 2026-11-02, output/update87_test.txt):**
+- **Day 1: no candidate passes.** All three (D1a+S, D1a+Q, D1a+S+Q) improve impact fair BSS in every seed and both
+  scopes, but fail (2) weighted CSI (e.g. seed 0 all-rows D1a+S .3767 -> .3768 passes, but seed 1 .3775 -> .3668 fails;
+  held-back .5603 -> .5316) and (3) 40% POD in at least one seed. Neither the step-down nor the quantile match recovers
+  the Day 1 CSI.
+- **Days 2-3: T1+Q PASSES** in all-rows and held-back. All-rows seed-mean BSS .0765 -> .0800, CSI higher in all four
+  seeds (+.004 to +.009), 40% POD .381-.409 -> .381-.403 (within 0.97x), seed-mean gap change D2 +.002, D3 -.018.
+  Held-back: BSS .0848 -> .0912, gap change D2 -.008, D3 +.010. The quantile match fixes the office-scale gap that
+  failed T1 in section 86 / dc86 without giving up its skill.
+- **Days 4-5: T45+Q fails** (all-rows (2), (4) Day 4 +.025, (5); held-back (1), (2), (5)).
+Decision state: T1+Q is a candidate for live Days 2-3 afternoon categories, **pending the forecaster's OK**; nothing
+changed live. The truth in these verdicts is UFVS-v2w events and impact-weighted fair BSS, as in sections 50 / 86.

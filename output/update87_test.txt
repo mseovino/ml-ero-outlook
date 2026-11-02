@@ -1,0 +1,66 @@
+Section 87: update category step (scripts/update87_test.py; rules in VALIDATION.md section 87).
+
+== seed 0
+reproduction: seed 0 Days 1-3 refit vs hfa_u_oof max |diff| 0.00e+00
+all  D1a+S   : impact BSS 0.1112 -> 0.1230; CSI 0.3767 -> 0.3768; POD40 0.753 -> 0.757; West 0.778 -> 0.757; gap D1 0.195 -> 0.198
+all  D1a+Q   : impact BSS 0.1112 -> 0.1224; CSI 0.3767 -> 0.3707; POD40 0.753 -> 0.745; West 0.778 -> 0.783; gap D1 0.195 -> 0.193
+all  D1a+S+Q : impact BSS 0.1112 -> 0.1213; CSI 0.3767 -> 0.3760; POD40 0.753 -> 0.733; West 0.778 -> 0.783; gap D1 0.195 -> 0.190
+all  T1+Q    : impact BSS 0.0764 -> 0.0795; CSI 0.3134 -> 0.3200; POD40 0.381 -> 0.383; West 0.634 -> 0.652; gap D2 0.099 -> 0.106, D3 0.108 -> 0.099
+all  T45+Q   : impact BSS 0.0327 -> 0.0335; CSI 0.1822 -> 0.1791; POD15 0.486 -> 0.503; West 0.377 -> 0.396; gap D4 0.234 -> 0.259, D5 0.513 -> 0.506
+held D1a+S   : impact BSS 0.1300 -> 0.1377; CSI 0.5603 -> 0.5316; POD40 0.833 -> 0.800; West 0.780 -> 0.758; gap D1 0.141 -> 0.131
+held D1a+Q   : impact BSS 0.1300 -> 0.1382; CSI 0.5603 -> 0.5130; POD40 0.833 -> 0.778; West 0.780 -> 0.780; gap D1 0.141 -> 0.123
+held D1a+S+Q : impact BSS 0.1300 -> 0.1370; CSI 0.5603 -> 0.5260; POD40 0.833 -> 0.767; West 0.780 -> 0.780; gap D1 0.141 -> 0.119
+held T1+Q    : impact BSS 0.0848 -> 0.0906; CSI 0.4655 -> 0.4746; POD40 0.382 -> 0.382; West 0.670 -> 0.703; gap D2 0.084 -> 0.082, D3 0.075 -> 0.095
+held T45+Q   : impact BSS 0.0376 -> 0.0373; CSI 0.2346 -> 0.2247; POD15 0.425 -> 0.438; West 0.373 -> 0.367; gap D4 0.168 -> 0.195, D5 0.041 -> 0.045
+
+== seed 1
+all  D1a+S   : impact BSS 0.1109 -> 0.1239; CSI 0.3775 -> 0.3668; POD40 0.725 -> 0.773; West 0.772 -> 0.757; gap D1 0.187 -> 0.218
+all  D1a+Q   : impact BSS 0.1109 -> 0.1208; CSI 0.3775 -> 0.3707; POD40 0.725 -> 0.737; West 0.772 -> 0.757; gap D1 0.187 -> 0.179
+all  D1a+S+Q : impact BSS 0.1109 -> 0.1197; CSI 0.3775 -> 0.3721; POD40 0.725 -> 0.717; West 0.772 -> 0.757; gap D1 0.187 -> 0.180
+all  T1+Q    : impact BSS 0.0763 -> 0.0796; CSI 0.3126 -> 0.3187; POD40 0.381 -> 0.381; West 0.660 -> 0.650; gap D2 0.102 -> 0.108, D3 0.120 -> 0.110
+all  T45+Q   : impact BSS 0.0328 -> 0.0343; CSI 0.1825 -> 0.1751; POD15 0.487 -> 0.494; West 0.380 -> 0.374; gap D4 0.222 -> 0.271, D5 0.517 -> 0.529
+held D1a+S   : impact BSS 0.1290 -> 0.1404; CSI 0.5485 -> 0.5246; POD40 0.800 -> 0.789; West 0.780 -> 0.758; gap D1 0.135 -> 0.151
+held D1a+Q   : impact BSS 0.1290 -> 0.1363; CSI 0.5485 -> 0.5221; POD40 0.800 -> 0.767; West 0.780 -> 0.758; gap D1 0.135 -> 0.092
+held D1a+S+Q : impact BSS 0.1290 -> 0.1346; CSI 0.5485 -> 0.5211; POD40 0.800 -> 0.733; West 0.780 -> 0.758; gap D1 0.135 -> 0.101
+held T1+Q    : impact BSS 0.0845 -> 0.0905; CSI 0.4665 -> 0.4722; POD40 0.382 -> 0.388; West 0.698 -> 0.692; gap D2 0.081 -> 0.080, D3 0.084 -> 0.108
+held T45+Q   : impact BSS 0.0375 -> 0.0382; CSI 0.2325 -> 0.2252; POD15 0.425 -> 0.432; West 0.367 -> 0.345; gap D4 0.127 -> 0.125, D5 0.541 -> 0.043
+
+== seed 2
+all  D1a+S   : impact BSS 0.1131 -> 0.1220; CSI 0.3773 -> 0.3769; POD40 0.777 -> 0.749; West 0.767 -> 0.767; gap D1 0.206 -> 0.193
+all  D1a+Q   : impact BSS 0.1131 -> 0.1238; CSI 0.3773 -> 0.3657; POD40 0.777 -> 0.769; West 0.767 -> 0.762; gap D1 0.206 -> 0.209
+all  D1a+S+Q : impact BSS 0.1131 -> 0.1232; CSI 0.3773 -> 0.3689; POD40 0.777 -> 0.773; West 0.767 -> 0.762; gap D1 0.206 -> 0.208
+all  T1+Q    : impact BSS 0.0770 -> 0.0802; CSI 0.3180 -> 0.3224; POD40 0.409 -> 0.403; West 0.655 -> 0.652; gap D2 0.104 -> 0.105, D3 0.140 -> 0.118
+all  T45+Q   : impact BSS 0.0328 -> 0.0340; CSI 0.1817 -> 0.1774; POD15 0.488 -> 0.498; West 0.385 -> 0.388; gap D4 0.214 -> 0.219, D5 0.523 -> 0.497
+held D1a+S   : impact BSS 0.1321 -> 0.1351; CSI 0.5597 -> 0.5335; POD40 0.844 -> 0.789; West 0.780 -> 0.758; gap D1 0.153 -> 0.126
+held D1a+Q   : impact BSS 0.1321 -> 0.1408; CSI 0.5597 -> 0.5141; POD40 0.844 -> 0.833; West 0.780 -> 0.758; gap D1 0.153 -> 0.150
+held D1a+S+Q : impact BSS 0.1321 -> 0.1405; CSI 0.5597 -> 0.5202; POD40 0.844 -> 0.833; West 0.780 -> 0.758; gap D1 0.153 -> 0.147
+held T1+Q    : impact BSS 0.0853 -> 0.0918; CSI 0.4826 -> 0.4854; POD40 0.438 -> 0.433; West 0.698 -> 0.703; gap D2 0.086 -> 0.085, D3 0.125 -> 0.125
+held T45+Q   : impact BSS 0.0376 -> 0.0383; CSI 0.2337 -> 0.2252; POD15 0.429 -> 0.431; West 0.373 -> 0.367; gap D4 0.147 -> 0.126, D5 0.041 -> 0.040
+
+== seed 3
+all  D1a+S   : impact BSS 0.1131 -> 0.1223; CSI 0.3804 -> 0.3784; POD40 0.761 -> 0.741; West 0.762 -> 0.778; gap D1 0.189 -> 0.191
+all  D1a+Q   : impact BSS 0.1131 -> 0.1216; CSI 0.3804 -> 0.3701; POD40 0.761 -> 0.737; West 0.762 -> 0.751; gap D1 0.189 -> 0.182
+all  D1a+S+Q : impact BSS 0.1131 -> 0.1210; CSI 0.3804 -> 0.3760; POD40 0.761 -> 0.729; West 0.762 -> 0.751; gap D1 0.189 -> 0.182
+all  T1+Q    : impact BSS 0.0763 -> 0.0806; CSI 0.3129 -> 0.3223; POD40 0.385 -> 0.403; West 0.660 -> 0.650; gap D2 0.109 -> 0.102, D3 0.143 -> 0.114
+all  T45+Q   : impact BSS 0.0328 -> 0.0342; CSI 0.1825 -> 0.1779; POD15 0.485 -> 0.495; West 0.382 -> 0.360; gap D4 0.206 -> 0.229, D5 0.536 -> 0.542
+held D1a+S   : impact BSS 0.1313 -> 0.1369; CSI 0.5608 -> 0.5313; POD40 0.833 -> 0.789; West 0.780 -> 0.780; gap D1 0.138 -> 0.124
+held D1a+Q   : impact BSS 0.1313 -> 0.1381; CSI 0.5608 -> 0.5209; POD40 0.833 -> 0.789; West 0.780 -> 0.747; gap D1 0.138 -> 0.111
+held D1a+S+Q : impact BSS 0.1313 -> 0.1373; CSI 0.5608 -> 0.5289; POD40 0.833 -> 0.767; West 0.780 -> 0.747; gap D1 0.138 -> 0.114
+held T1+Q    : impact BSS 0.0844 -> 0.0919; CSI 0.4646 -> 0.4831; POD40 0.388 -> 0.433; West 0.703 -> 0.703; gap D2 0.104 -> 0.076, D3 0.132 -> 0.125
+held T45+Q   : impact BSS 0.0376 -> 0.0385; CSI 0.2353 -> 0.2274; POD15 0.425 -> 0.423; West 0.373 -> 0.328; gap D4 0.183 -> 0.070, D5 1.042 -> 0.039
+
+== verdicts
+D1a+S    all : (1) True (2) False (3) False (4) True [seed-mean gap change D1 +0.006] (5) True -> fail
+D1a+S    held: (1) True (2) False (3) False (4) True [seed-mean gap change D1 -0.009] (5) True -> fail
+D1a+Q    all : (1) True (2) False (3) False (4) True [seed-mean gap change D1 -0.004] (5) True -> fail
+D1a+Q    held: (1) True (2) False (3) False (4) True [seed-mean gap change D1 -0.023] (5) True -> fail
+D1a+S+Q  all : (1) True (2) False (3) False (4) True [seed-mean gap change D1 -0.004] (5) True -> fail
+D1a+S+Q  held: (1) True (2) False (3) False (4) True [seed-mean gap change D1 -0.021] (5) True -> fail
+T1+Q     all : (1) True (2) True (3) True (4) True [seed-mean gap change D2 +0.002, D3 -0.018] (5) True -> pass
+T1+Q     held: (1) True (2) True (3) True (4) True [seed-mean gap change D2 -0.008, D3 +0.010] (5) True -> pass
+T45+Q    all : (1) True (2) False (3) True (4) False [seed-mean gap change D4 +0.025, D5 -0.004] (5) False -> fail
+T45+Q    held: (1) False (2) False (3) True (4) True [seed-mean gap change D4 -0.027, D5 -0.375] (5) False -> fail
+
+Day 1: no candidate passes
+Days 2-3: T1+Q PASSES; Days 4-5: T45+Q fails
+A pass is a candidate for live categories only with the forecaster's OK.
