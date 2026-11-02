@@ -223,3 +223,7 @@ Moderate. 20-25 in and an emergency are magnitude / consequence, which no part o
 probability) represents. Score both periods per lead once Stage IV and final UFVS are in: exceedance coverage
 (likelihood), placement of the Day 2 Moderate vs the Palm Bay maximum, and impact severity (FFE, report counts)
 separately. Contrast with KS / KC the same day: there WPC was below us; here WPC finished above us.
+Earlier leads for the first period (valid 12Z 11/01 - 12Z 11/02, ~9 in), Palm Bay cell / box max: Day 5 (00Z 10/28)
+.15 Marginal / .18; Day 4 (10/29) .38 Slight / .48 with 2 Moderate cells; Day 3 (10/30) .39 Slight / .39; Day 2
+(10/31) .53 Moderate / .60, 4 Moderate cells; Day 1 (11/01) .57 Moderate. Forecaster's view (2026-11-02): on that
+period we were ahead of and above WPC - a win on likelihood for one day, with magnitude / impacts outside the stack.
