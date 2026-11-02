@@ -1,0 +1,97 @@
+Hourly Stage IV inventory for VALIDATION.md section 88 (2026-11-02)
+manifest C:\Users\matthew.eovino\Documents\ml-ero-outlook\data\raw\stage4_01h\manifest.csv: 18078 expected, 18074 ok, 4 not ok (4.13 GB)
+  2026-11-02T21Z: missing (404)
+  2026-11-02T22Z: missing (404)
+  2026-11-02T23Z: missing (404)
+  2026-11-03T00Z: missing (404)
+manifest sha256 14575a25647f9de3f504ee2b33d2e80cd150c653a861600dcf63d568970e0c77
+grib_meta sha256 5dbe322a67d7976379afc101d97275683511599ecc0140c03c732cac0d82c20a
+
+GRIB metadata summary (hourly Stage IV):
+messages 18074 files 18074 multi-message files 0
+stepType: accum=18074
+startStep: 0=18074
+endStep: 1=18074
+stepUnits: 1=18074
+lengthOfTimeRange: 1=18074
+indicatorOfUnitForTimeRange: 1=18074
+shortName: tp=18074
+name: Total Precipitation=18074
+units: kg m**-2=18074
+gridType: polar_stereographic=18074
+Nx: 1121=18074
+Ny: 881=18074
+bitmapPresent: 1=18074
+missingValue: 9999=18074
+numberOfValues: 590556=17923; 507526=128; 546524=13; 551558=5; 587977=2; 479553=1 ...
+packingType: grid_complex_spatial_differencing=18074
+centre: kwbc=18074
+subCentre: 4=18074
+generatingProcessIdentifier: 182=18074
+discipline: 0=18074
+parameterCategory: 1=18074
+parameterNumber: 8=18074
+typeOfStatisticalProcessing: 1=18074
+metadata end == filename hour: 18074 of 18074 ; interval hours: {1.0: 18074}
+Empty DataFrame
+Columns: [valid_end_utc, dataDate, dataTime, startStep, endStep]
+Index: []
+numberOfMissing min 397045 median 397045.0 max 527791
+n_eq_missingValue min 397045 median 397045.0 max 527791
+n_negative min 0 median 0.0 max 0
+min_valid range 0.0 0.0 ; max_valid range 1.0 327.625
+max_valid > 150 mm/h:         valid_end_utc max_valid
+3181   2025-02-20T08Z   277.625
+3407   2025-03-01T18Z   327.625
+4622   2025-04-21T09Z   206.875
+5875   2025-06-12T14Z     173.5
+5877   2025-06-12T16Z   156.625
+7506   2025-08-19T13Z   155.375
+8753   2025-10-10T12Z   150.875
+8754   2025-10-10T13Z   158.125
+8797   2025-10-12T08Z   154.125
+9149   2025-10-27T00Z   173.125
+12988  2026-04-04T23Z    153.75
+12989  2026-04-05T00Z     204.5
+13110  2026-04-10T01Z    161.25
+13180  2026-04-12T23Z    184.25
+14187  2026-05-24T22Z   154.375
+15376  2026-07-13T11Z   185.875
+15602  2026-07-22T21Z     164.5
+15758  2026-07-29T09Z   167.375
+17100  2026-09-23T07Z   155.875
+17286  2026-10-01T01Z     217.5
+17418  2026-10-06T13Z    150.25
+17419  2026-10-06T14Z  152.4375
+17420  2026-10-06T15Z     153.0
+17535  2026-10-11T10Z     178.5
+18036  2026-11-01T07Z     202.0
+18037  2026-11-01T08Z   159.625
+18038  2026-11-01T09Z   171.875
+18039  2026-11-01T10Z    172.75
+files with missing count > median+50k: 131
+        valid_end_utc n_eq_missingValue max_valid
+18072  2026-11-02T19Z            527791    65.125
+18032  2026-11-01T03Z            513111   110.625
+17905  2026-10-26T20Z            508048     16.75
+864    2024-11-15T19Z            480075     1.375
+865    2024-11-15T20Z            480075      2.25
+866    2024-11-15T21Z            480075       2.0
+867    2024-11-15T22Z            480075     1.125
+868    2024-11-15T23Z            480075     2.625
+
+Native FFG metadata summary:
+752 files
+(1, 'accum', 0, 1, 'kg m**-2', 1082, 794, 1, 9999) 752
+(3, 'accum', 0, 3, 'kg m**-2', 1082, 794, 1, 9999) 752
+(6, 'accum', 0, 6, 'kg m**-2', 1082, 794, 1, 9999) 752
+(12, 'accum', 0, 12, 'kg m**-2', 1082, 794, 1, 9999) 752
+(24, 'accum', 0, 24, 'kg m**-2', 1082, 794, 1, 9999) 752
+ 1 h: missing px min/median/max 372322/372442/382486; value min 0.00 max 276.0 mm; files with values <= 0: 0 (max count 0)
+ 3 h: missing px min/median/max 372322/372442/382486; value min 1.00 max 300.0 mm; files with values <= 0: 0 (max count 0)
+ 6 h: missing px min/median/max 372322/372442/382486; value min 1.00 max 327.0 mm; files with values <= 0: 0 (max count 0)
+12 h: missing px min/median/max 812959/842564/857887; value min 2.56 max 327.0 mm; files with values <= 0: 0 (max count 0)
+24 h: missing px min/median/max 827454/859108/859108; value min 3.00 max 327.0 mm; files with values <= 0: 0 (max count 0)
+
+[exited with code 0]
+24-h FFG field all-masked in 717 files; 1/3/6-h populated in all 752; missing issuance 2026-11-01

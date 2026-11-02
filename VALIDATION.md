@@ -3777,3 +3777,87 @@ association statistic, pass / fail threshold, seeds / resampling) written here b
   Stage A without a different exposure definition (to be decided before step 2, not after).
 Feasibility verdict: **feasible for d = 6 h with local data only in a weaker form (fixed blocks); feasible for d = 1,
 3, 6 h as specified once hourly Stage IV for 2024-10-11 onward is downloaded (~4 GB).**
+
+**Forecaster's decisions (2026-11-02, after step 1):** hourly Stage IV approved and downloaded. Stage A stays inside
+the period with contemporaneous FFG; no reconstructed or surrogate FFG for older Stage IV years (R_d is undefined
+without FFG, and an estimated threshold would change the exposure). Samples: **primary** 2024-10-11 to 2025-12-31
+with NCEI Storm Events; **2026 provisional**, local LSRs / FFWs, kept separate and never pooled with NCEI (different
+reporting and ascertainment); revisit when 2026 NCEI data are published.
+
+**Step 1b, hourly archive (2026-11-02; `scripts/st4_hourly.py`; data/raw/stage4_01h/manifest.csv, grib_meta.csv;
+summary output/st4_hourly_inventory.txt):** expected 18,078 hour-ending timestamps = 18,072 (753 days, 2024-10-11 01Z
+to 2026-11-03 00Z) + 6 padding hours (2024-10-10 19Z-24Z). Retrieved 2026-11-02 ~21:20Z: 18,074 present (4.13 GB, each
+with size and SHA-256), 4 not yet posted (2026-11-02 21Z-11-03 00Z, 404; outside the primary sample). GRIB metadata of
+every file (not the filename): one message each; stepType accum, startStep 0 / endStep 1 h, i.e. the 1-h total ending
+at the filename hour (18,074 of 18,074 agree); tp, kg m-2 (= mm); polar-stereographic HRAP 1121 x 881; bitmap present,
+missingValue 9999 for masked pixels; no negative values; complex-packed (values in 1/8-mm steps at the top end).
+Baseline masked pixels 397,045 (outside the Stage IV domain); 131 hours carry > 50,000 extra masked pixels (partial
+mosaics, e.g. 2024-11-15 19Z on, and the newest hours, 11/01 03Z, 11/02 19Z, which are provisional - Stage IV hourly
+is revised as RFCs report). Hourly maxima above 150 mm occur in 28 hours, the largest 327.6 mm (2025-03-01 18Z) and
+277.6 mm (2025-02-20 08Z) - cool-season values that may be artifacts; handled by the QC rule below, not by editing.
+FFG (native 00Z files, 752): every file holds 1-, 3-, 6-, 12- and 24-h FFG (accum, 0-d h, kg m-2, 1082 x 794, bitmap,
+missingValue 9999); 1-, 3- and 6-h fields are populated in all 752 (masked pixels 372,322-382,486, stable); the 24-h
+field is entirely masked in 717 files (not used). No value <= 0; the 1-h minimum is 0.0001 mm and values < 2.5 mm are
+rare (0-2 pixels per sampled file). The one missing issuance is 2026-11-01 00Z (2026 provisional sample only).
+
+## 88 step 2. Exposure definition — frozen 2026-11-02 (time in the commit), before any overshoot value is compared with any impact
+Nothing below may be changed after an overshoot-impact pairing is computed; a change needs a new dated section that
+reports both versions.
+**Rainfall (Q_d).**
+1. Hourly fields only: the 1-h total ending at hour H (from the GRIB metadata above). A pixel is valid in an hour if
+   its bitmap is set (value != 9999) and the value is >= 0.
+2. Rolling sums Q_d(H) = sum of the d hourly fields ending H-d+1 .. H, for d = 1, 3, 6, at every hour H. A pixel is
+   valid for a window only if valid in all d hours; a missing hourly file invalidates every window that contains it,
+   at every pixel. Missing rain is never filled with zero, interpolated, or taken from another product.
+3. The fixed 6-h products are QC only: for each ERO day, max over the four synoptic blocks of Q_6 from hourly vs the
+   local `stage4/st4_<D>.npz` q6 (same blocks), on pixels valid in both; report median and 99th-percentile absolute
+   difference and the days with > 5% of valid pixels differing by more than max(2 mm, 10%). Never used to change Q_d.
+4. Provisional hours: before Stage A is run, re-fetch every hourly file whose valid time was < 30 days before its
+   first retrieval; record any changed SHA-256 in the manifest; Stage A uses the re-fetched version. (Affects the 2026
+   provisional sample only.)
+5. QC of extreme values (no edits): a pixel-window is an *isolated spike* if Q_1 >= 75 mm and every one of its 8
+   neighbours has Q_1 < 25% of it in the same hour. Primary analysis keeps all values; pre-set sensitivity drops every
+   window containing an isolated spike. Spike counts are reported with every result.
+**Flash flood guidance (FFG_d).**
+6. FFG_1, FFG_3, FFG_6 from the native 00Z 5-km files (kg m-2), matched to d. Vintage (primary): the latest 00Z
+   issuance at or before the start of the window (window [H-d, H]); one fixed snapshot per window; its age =
+   window start - issuance time (0-23 h) is recorded. If that day's file is missing, the window is invalid (no fallback
+   to an older issuance). Pre-set sensitivity: windows that cross 00Z (start < 00Z < end) recomputed with the issuance
+   at the window end; reported side by side, primary unchanged.
+7. Grid: the Stage IV HRAP grid is the analysis grid. Each HRAP pixel takes FFG from the nearest native FFG pixel
+   (great-circle distance between the two grids' pixel centres; no smoothing, no interpolation). The pixel's FFG is
+   valid only if that FFG pixel is unmasked, > 0, and within 5 km; else invalid. The FFG-valid mask is stored.
+   Pre-set sensitivity: pixels with FFG_d < 2.5 mm also invalid (near-zero guidance would dominate R_d).
+8. R_d = Q_d / FFG_d on pixels valid for both. FFG_d at the pixel is carried with every exposure (FFG level as a
+   stratifier / covariate, so "dose" is overshoot, not low-threshold places).
+**Impact records (primary sample).**
+9. NCEI Storm Events details, EVENT_TYPE Flash Flood (primary) and Flood (reported separately), 2024-10-11 to
+   2025-12-31, CONUS only (Stage IV domain; AST / SST / HST / GST zones excluded). Times converted from CZ_TIMEZONE
+   (standard-time offsets as given, e.g. CST-6) to UTC. FLOOD_CAUSE "Dam / Levee Break" excluded; "Snow Melt" and
+   "Burn Area" kept but flagged. Location = begin point; the end point is a pre-set sensitivity (neither point is ever
+   chosen by its exposure).
+10. Severity fields carried, not yet combined (combining them is a step 3 rule): DAMAGE_PROPERTY + DAMAGE_CROPS
+   (parsed K/M/B), INJURIES / DEATHS direct + indirect, and the event narrative is not used.
+**Matching exposure to records.**
+11. Footprint: HRAP pixels within 40 km (25 mi, the ERO neighbourhood) of the record's point. Time: windows ending in
+   [BEGIN - 3 h, END] (UTC). Exposure metrics per record and d over that space-time footprint:
+   (a) primary: max R_d over valid pixel-windows;
+   (b) sensitivity: 90th percentile over the footprint's valid pixels of each pixel's time-max R_d;
+   (c) sensitivity: fraction of the footprint's valid pixels with time-max R_d >= k, k = 1, 1.5, 2, 3;
+   (d) recorded: valid pixel count n, coverage = n / land pixels in the footprint, FFG_d at the max pixel and the
+       footprint-median FFG_d, FFG age, isolated-spike flag.
+   Coverage rule: the record's exposure for d is valid only if coverage >= 0.80 (primary); sensitivity at >= 0.95.
+**Exceedance population (so dose-response is read among exceedances, including those with no record).**
+12. For each ERO day (12Z-12Z) and d: pixels whose time-max R_d >= 1 and whose time-max window is valid. An
+   *exceedance system* is a connected set of such pixels after joining pixels within 40 km of each other (8-connected
+   on the HRAP grid after a 40-km dilation), with >= 3 exceeding pixels; per system the same metrics (a)-(d) over its
+   exceeding pixels plus area (pixels >= 1). Records are assigned to a system if their footprint touches it and their
+   time window overlaps the day; a record touching two systems is assigned to both and flagged.
+13. Sampling unit = the storm system: primary = exceedance system (rule 12), sensitivity = NCEI EPISODE_ID (systems
+   that share an episode merged). Uncertainty by resampling whole systems (block bootstrap), never pixels or records.
+   Within-system reading uses records inside a system; across-system reading uses one value per system - both kept,
+   so "bigger storms have higher maxima and more reports" cannot pass as dose-response.
+**Not decided here (step 3, Stage A rules, written before Stage A is run):** the severity scale and how damage /
+casualties / report counts combine; the association statistic and its pass / fail threshold per duration; how a
+relationship at one duration or one region is qualified; seeds / bootstrap count. The 2026 provisional sample uses
+the same exposure rules with LSR / FFW records in place of NCEI and is reported separately.
