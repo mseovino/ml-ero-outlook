@@ -182,3 +182,11 @@ and the SE FL coast; Marginal corridor from the eastern Dakotas / MN through MO 
 Dakotas came down sharply at Day 1 (toward WPC Marginal); the KC / SE KS core went up to Moderate (39 cells, .67-.69)
 where WPC has Slight. The afternoon update had already moved the core south into SE KS (Moderate 3 -> 20) but did not
 anticipate the Dakotas drop. Score per box: 00Z Day 2, 17Z update, 00Z Day 1, FFG-scale, WPC 08Z / 20Z.
+WPC 08Z Day 1 ERD (paraphrased): Slight for the Florida east coast (Space Coast to SE FL; persistent easterly flow,
+HREF/REFS localized > 3 in likely) and for E KS / W MO / E OK (strong SW low-level jet ahead of a Plains shortwave,
+PW ~1.75 in, more than one round plus possible training; HREF/REFS high neighborhood probabilities of > 3 in and
+20-30+% of exceeding 3-h FFG 00-06Z). Marginal maintained for the northern Plains / upper Midwest: widespread 1-2 in,
+but limited instability expected to keep rates in check. Ours at Day 1: Dakotas / N MN 59 Slight+ cells, 29 of them
+D2b-governed (low instability, limited to Slight; none was headed for Moderate) - the same reasoning as WPC's Marginal,
+but our doctrine stops at Slight, not Marginal. KC / SE KS / NE OK: 73 Slight+ cells, none D2b-governed; same area as
+WPC's Slight, but we carry Moderate. SE FL: 19 Slight+ cells, same area, Moderate in 5.
