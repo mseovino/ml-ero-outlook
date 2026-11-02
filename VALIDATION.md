@@ -3898,3 +3898,25 @@ substitute). Cluster duration and span are reported; a chain-through cluster is 
 impact is not evidence of no impact. FFG level, storm size (object area / duration), reporting coverage and exposure
 duration are controlled or stratified so none can pass as dose-response. A relationship at one duration or one region
 is reported as such, not generalized; a negative Stage A ends the line.
+
+## 88 step 2b. Amendment A4-r (forecaster, 2026-11-02) — frozen (time in the commit), before any record-level matching or Stage A
+**A4 as frozen in step 2a (retained for the record):** "Each record carries its number of eligible window ends and its
+search duration [BEGIN - 3 h, END]. Stage A must account for duration explicitly (step 3 rule). Pre-set sensitivity:
+a fixed window [BEGIN - 3 h, BEGIN + 3 h] for every record."
+**Replaced by A4-r:** primary record search window = the fixed **[BEGIN - 3 h, BEGIN + 3 h]** (UTC) for every record;
+**sensitivity = [BEGIN - 3 h, END]**. Record duration (END - BEGIN) is **not a covariate in the primary model**; the
+number of eligible window ends and the sensitivity window's duration are still recorded.
+**Why changed:** NCEI END can reflect flood persistence, recession or when impacts were resolved, so record duration
+is partly an outcome; adjusting for it could condition on part of the consequence and remove a real signal. The fixed
+window gives every record the same temporal opportunity to produce an extreme overshoot.
+**Diagnostic added (before Stage A, never used to move windows or redefine exposure):** distribution of the observed
+rainfall-peak timing (window end of the record footprint's max R_d over [BEGIN - 24 h, END + 6 h]) relative to NCEI
+BEGIN, by duration and region; share of peaks before, within and after the fixed window. It tests whether BEGIN is a
+reasonable anchor; it reads no severity field.
+**Also fixed here (confirming the step 3 draft choices):** A2 40-km link distance stays primary; object size
+distribution reported before any join; 20-km link distance a pre-set sensitivity. A3 clusters use the same temporal
+coherence (40 km, 3 h); the largest cluster's share of systems and of exceedance area is reported, so one persistent
+regime cannot silently dominate the within-system analysis. A1's 0.75 temporal-coverage minimum is a pragmatic
+eligibility rule, not a physically derived threshold; the number of records it excludes is reported.
+Still held: no pairing or Stage A until the severity scale, association statistic, pass thresholds and bootstrap
+design (step 3) are frozen.
