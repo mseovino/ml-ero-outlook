@@ -148,7 +148,7 @@ scheduled tasks are still registered (state Ready); retiring them needs the user
 - Scheduled tasks (see the table above: 03:15 archive, 04:15 scoring, 04:45 HREF, 18:30 viewer) run on the laptop; re-create them on
   a new machine (`scripts/live_archive.py`, `scripts/score_live.py`, `scripts/href_capture.py`, `scripts/viewer.py`).
 
-## Session log 2026-10-14 (kept current because the app hung/restarted several times; read this first)
+## Session log 2026-10-14 (history)
 - LIVE from the 2026-10-15 03:15 run: low-rate map R-east (section 36b) + cool-season West map (36c) in
   models/lowrate_cal.json ("live": true), applied in scripts/live_modelb.lowrate to v2.0 Days 1-3.
 - Truth v2w (West Oct-May without ST4 > ARI-only hits; user decision) = internal truth option ERO_TRUTH=ufvs_v2w_masked.
@@ -168,7 +168,7 @@ scheduled tasks are still registered (state Ready); retiring them needs the user
 - 14:45 EDT: git works again (commit b3928db: section 39 outcome + this log). Impact layer dry-run on a scratch copy of
   the Oct 14 run OK (Day 1 max .57, OK-focused; NW CO and the MO-OH Valley corridor drop out) -> nightly hook safe.
 
-## Session log 2026-10-15 (read first)
+## Session log 2026-10-15 (history)
 - LIVE in the first guess from the 2026-10-16 03:15 run (Days 1-3): R-east low-rate maps (36b) + cool-season West map
   (36c) [models/lowrate_cal.json] + doctrine gate G-conv (42) [models/doctrine_gate.json, scripts/live_modelb.doctrine]
   + Model B HIGH gate + small-area rule. Impact layer display only. Dryness shadow (40b) live as a viewer row
