@@ -3681,3 +3681,27 @@ Script: scripts/update87_test.py -> output/update87_test.txt.
 - **Days 4-5: T45+Q fails** (all-rows (2), (4) Day 4 +.025, (5); held-back (1), (2), (5)).
 Decision state: T1+Q is a candidate for live Days 2-3 afternoon categories, **pending the forecaster's OK**; nothing
 changed live. The truth in these verdicts is UFVS-v2w events and impact-weighted fair BSS, as in sections 50 / 86.
+
+## 87b. T1+Q and the doctrine gate (forecaster's condition 2026-11-02) — written before any 87b result
+Forecaster's approval of Days 2-3 T1+Q categories (display-only afternoon layer) is contingent on proving that Q does
+not unintentionally override the existing doctrine gate: G-conv with the D2b ceiling (Days 1-3 low-instability cells
+limited to Slight, min(p, 0.39)), the Model B HIGH gate (D4) and the small-area rule.
+Problem as tested: section 87 applied Q *after* the doctrine cap (harness with_gconv, old 0.14 cap). A quantile map
+after the gate can move a governed cell back across the gate, and the live gate is D2b, not the 0.14 cap.
+**Live design (fixed here):** Days 2-3 afternoon chain = stack -> low-rate maps -> **Q** -> doctrine (G-conv/D2b,
+unchanged code) -> Model B HIGH gate -> small-area rule. Q tables are fitted on probabilities *before* any doctrine
+rule (update deployed vs 00Z deployed, per day / region / season, section 87 rows), so they do not depend on the cap
+version, and every doctrine rule sees Q's output exactly as it sees a 00Z probability.
+**Checks (script scripts/dc87.py -> output/dc87.txt; seeds 0-3; all rows and held-back rows):**
+- P1 (why the order matters, descriptive): with the tested order (Q after the cap), count regime cells (GEFS CAPE < 50,
+  low rates, not Pacific, not a HIGH candidate before Q) that Q put above the doctrine value: >= 0.15 under the 0.14
+  cap, >= 0.40 under D2b. With the live order the same count must be 0 (by construction; computed, not assumed).
+- P2 (rescore with the live order): T1 -> Q (pre-doctrine) -> doctrine vs the current 00Z product -> doctrine, the five
+  section 87 criteria (seed-mean office gap), under both the 0.14 cap (section 87 harness) and the D2b ceiling (live).
+  **Must pass in both scopes under both cap versions.**
+- P3 (live, by construction): on the 11/01 afternoon run (and 11/02 when it exists): the doctrine mask recomputed on the
+  final probabilities has no cell above 0.39; no cell >= 0.70 that the HIGH gate did not keep; doctrine, HIGH gate and
+  small-area rule are the unchanged live_modelb functions running after Q; and a synthetic test (a regime cell forced to
+  0.60 and a HIGH-gated cell forced to 0.80 before the doctrine step) comes out at 0.39 and 0.69.
+Pass of P2 and P3 (P1 with the live order = 0) -> T1+Q categories go on the display-only afternoon layer with the label
+"categories verified (sections 87/87b)". Fail -> the layer stays probabilities-only and the result is reported.
