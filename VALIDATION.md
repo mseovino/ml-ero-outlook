@@ -3730,3 +3730,16 @@ models/qmap_u20t1.json (20 groups; fitted on all section 87 rows before any doct
   came out 0.69, both days.
 **P3 PASS (10/31). With P1 and P2, section 87b passes.** Categories remain off the public layer: display is the
 forecaster's decision (DOCTRINE.md status, 2026-11-02).
+
+**87b live record, first live run (added 2026-11-02 ~21Z; output/u20_record_20261102.txt).** The 11/02 16:50Z afternoon
+update (cloud run 41485380237, finished 16:55Z, no failed steps) was rechecked from its archive by
+scripts/u20_record.py on a runner (diag run 41522130281; state asset state-20261102T1654Z.tar.gz sha256 131b3c2c...,
+static.tar.gz 5d1eaaa5..., 78,231,897 B). Q table hash in the run's record = models/qmap_u20t1.json in git and in the
+static bundle (458c6a3b...). Both days: low-rate -> Q (cool) -> G-conv/D2b order confirmed from the run's own step
+records; independent recheck governed above 0.39 / HIGH mismatch / not HIGH-gated / HIGH while ineligible all 0, equal
+to the run's own invariants. Day 2 max .309 (MRGL 382, SLGT 84), Day 3 max .262 (MRGL 147, SLGT 36); D2b governed 8 / 15
+cells, none lowered. The public map's 11/02 fg_u20 grid and category outlines (built 16:53Z) are byte-identical to
+those recomputed from the archived probabilities. **RECORD PASS.** A quiet day (no Moderate, no HIGH candidate), so it
+confirms the order, hashes and publication path, not behaviour near the 0.39 ceiling; that is covered by P3 (10/31,
+43 cells lowered) and the per-run asserts. The run's "update" label still read "display only"; corrected for later
+runs in a140602 (wording only). Sections 87/87b entries above describe the state at the time of each result.
