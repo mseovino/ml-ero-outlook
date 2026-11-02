@@ -1,0 +1,15 @@
+d = 1 h, link 40 km / 3 h: 87886 runs, 2672626 edges; max edge distance 40.00 km, max edge time gap 3 h (OK)
+  daily objects (>= 3 px): 3530; pixels per object median 7, p90 36, p99 222, max 4229
+  event clusters: 3401; objects per cluster median 1, max 6; duration (h) median 2, p99 13, max 30
+  largest cluster (by unique pixels): 4229 px = 5.6% of cluster pixel-area, 1 objects = 0.0% of objects, duration 11 h, window ends from 2025-04-05 21Z
+  brute-force check on sampled days: 0 close pairs in different objects
+d = 3 h, link 40 km / 3 h: 183053 runs, 8239478 edges; max edge distance 40.00 km, max edge time gap 3 h (OK)
+  daily objects (>= 3 px): 4991; pixels per object median 8, p90 58, p99 390, max 7124
+  event clusters: 4565; objects per cluster median 1, max 9; duration (h) median 3, p99 18, max 75
+  largest cluster (by unique pixels): 7124 px = 4.5% of cluster pixel-area, 1 objects = 0.0% of objects, duration 17 h, window ends from 2025-04-05 17Z
+  brute-force check on sampled days: 0 close pairs in different objects
+d = 6 h, link 40 km / 3 h: 182870 runs, 11360951 edges; max edge distance 40.00 km, max edge time gap 3 h (OK)
+  daily objects (>= 3 px): 3947; pixels per object median 9, p90 75, p99 524, max 10645
+  event clusters: 3358; objects per cluster median 1, max 6; duration (h) median 6, p99 24, max 57
+  largest cluster (by unique pixels): 14626 px = 10.2% of cluster pixel-area, 6 objects = 0.2% of objects, duration 45 h, window ends from 2025-04-04 15Z
+  brute-force check on sampled days: 0 close pairs in different objects

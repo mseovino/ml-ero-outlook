@@ -1,0 +1,7 @@
+NCEI Flash Flood rows 2024-2025 files: 10054; begin (UTC) 2024-10-11 .. 2025-12-31: 5680; CONUS: 5467; without dam / levee breaks: 5456 (snowmelt 2, burn area 48 flagged)
+d = 1 h: records 5456; A1-valid (temporal coverage >= 0.75) 5424, excluded by A1 32 (of which no FFG-domain pixels in the footprint: 0); **primary (valid, max R_d >= 1) 2662** (48.8%); in a kept daily object 2189, max window in a < 3-px fragment 473; valid with R_d < 1: 2762
+  event clusters holding primary records: 686; largest cluster holds 71 primary records = 2.7% (cluster 2534); top 5 share 9.8%; clusters with >= 2 primary records: 391
+d = 3 h: records 5456; A1-valid (temporal coverage >= 0.75) 5425, excluded by A1 31 (of which no FFG-domain pixels in the footprint: 0); **primary (valid, max R_d >= 1) 3465** (63.5%); in a kept daily object 2950, max window in a < 3-px fragment 515; valid with R_d < 1: 1960
+  event clusters holding primary records: 835; largest cluster holds 191 primary records = 5.5% (cluster 1527); top 5 share 11.6%; clusters with >= 2 primary records: 489
+d = 6 h: records 5456; A1-valid (temporal coverage >= 0.75) 5425, excluded by A1 31 (of which no FFG-domain pixels in the footprint: 0); **primary (valid, max R_d >= 1) 3248** (59.5%); in a kept daily object 2794, max window in a < 3-px fragment 454; valid with R_d < 1: 2177
+  event clusters holding primary records: 676; largest cluster holds 250 primary records = 7.7% (cluster 1111); top 5 share 15.6%; clusters with >= 2 primary records: 415
