@@ -1,0 +1,117 @@
+Section 88 Stage A (frozen rules: VALIDATION.md section 88 step 3, a8e6e60). Truth: NCEI Storm Events Flash Flood severity (composite ordinal; S0 = no reported consequence), 2024-10-11 to 2025-12-31, among records with observed R_d >= 1.
+Records 5456; severity unknown (blank / unparseable damage, no casualties) 0; levels all records: S0 4023, S1 1053, S2 256, S3 62, S4 62; CPI factor 2024 -> 2025 1.02631
+WFO '0.00K' share among no-casualty records: median 85%; WFOs with >= 20 such records and >= 90%: 28 (AKQ, BMX, BOX, BUF, CHS, CTP, DVN, EPZ, EWX, FGZ, FSD, HUN, ILX, LMK, LUB, LWX, LZK, MHX, MOB, MPX, MRX, OHX, OKX, RLX, SGF, SHV, SJT, TAE)
+
+================ d = 1 h ================
+Primary sample: 2662 records (fragment-area 473), 686 event clusters + 0 singleton blocks; levels S0 1926, S1 525, S2 124, S3 44, S4 43
+    cross-check: statsmodels OrderedModel point estimate +0.0138 vs own fitter +0.0139
+[1] ordinal log R_1 coefficient +0.014 (95% CI -0.448 to +0.510); PO check cut slopes S>=1: -0.060, S>=2: +0.611, S>=3: +1.859, S>=4: +1.436 -> FAILS
+    replacement S>=3 logit: +1.859 (95% CI +0.683 to +3.082)
+[2] within-storm equal-weight mean tau-b -0.006 (90% CI -0.112 to +0.102); 91 clusters, 1015 records, 12211 pairs - limited within-storm evidence (CI crosses 0)
+[3] dose shape: mean severity rank by R quartile [1300.4, 1364.9, 1406.2, 1254.2]; largest reversal 2.28 bootstrap SD -> FAILS
+[4] FFG_1 tertiles: T1 -0.113, T2 -0.043, T3 +0.018 -> FAILS
+    sensitivity p90              n= 2662: +0.107 (95% CI -0.280 to +0.540)
+    sensitivity frac R>=1.5      n= 2662: -1.891 (95% CI -6.464 to +2.140)
+    sensitivity 20-km footprint  n= 2056: +0.003 (95% CI -0.519 to +0.560)
+    sensitivity [BEGIN-3h, END]  n= 2642: +0.161 (95% CI -0.292 to +0.694)
+    sensitivity spike-dropped    n= 2662: +0.014 (95% CI -0.448 to +0.510)
+    sensitivity 0.95 coverage    n= 2611: -0.025 (95% CI -0.501 to +0.462)
+[5] robustness: positive in 4 of 6; confidently negative: False -> ok
+PASS(1) = False  [criteria 1-5: [True, False, False, False, True]]
+    region NE     n= 1173: -0.548 (95% CI -1.511 to +0.336)
+    region SE     n=  284: +0.169 (95% CI -1.144 to +1.783)
+    region MDWST  n=  471: +0.960 (95% CI +0.088 to +2.345)
+    region PLAINS n=  523: +0.173 (95% CI -1.265 to +1.368)
+    region WEST   n=  211: +0.131 (95% CI -1.904 to +1.541)
+  reported, not scored:
+    FFG < 2.5 mm dropped         n= 2662: -0.049 (-0.499 to +0.457)
+    end-of-window issuance       n= 2662: +0.014 (-0.448 to +0.510)
+    record END point             n= 2657: +0.055 (-0.381 to +0.568)
+    20-km link (blocks, area)    n= 2662: -0.039 (-0.555 to +0.491)
+    EPISODE_ID blocks            n= 2662: +0.014 (-0.419 to +0.479)
+    unknown damage as S0         n= 2662: +0.014 (-0.448 to +0.510)
+    WFO 0.00K exclusion          n= 1365: -0.137 (-0.743 to +0.668)
+    S0 + S1 merged               n= 2662: +0.665 (-0.029 to +1.445)
+    fragment records excluded    n= 2189: -0.044 (-0.531 to +0.483)
+    seed 88 (reproducibility)    n= 2662: +0.014 (-0.424 to +0.525)
+    all records (R_d < 1 incl.)  n= 5415: +0.256 (+0.062 to +0.484)
+  secondary: log1p(damage 2025 $) OLS slope on log R +0.014; any injury / death: 47 records, logit slope +1.502
+  Model Q vs Model R (same sample, same non-FFG covariates; mean held-out log score per record): Q -0.8382, R -0.8368 (R higher). Conditional on the shared R-defined geometry; not evidence that R adds information independent of Q.
+  across-storm (descriptive, not evidence of dose-response): 686 clusters, records per cluster median 2; Spearman(cluster gridded max R, fraction S3/S4) +0.143
+
+================ d = 3 h ================
+Primary sample: 3465 records (fragment-area 515), 835 event clusters + 0 singleton blocks; levels S0 2478, S1 693, S2 190, S3 54, S4 50
+    cross-check: statsmodels OrderedModel point estimate +0.2434 vs own fitter +0.2434
+[1] ordinal log R_3 coefficient +0.243 (95% CI -0.193 to +0.716); PO check cut slopes S>=1: +0.125, S>=2: +0.895, S>=3: +2.349, S>=4: +1.550 -> FAILS
+    replacement S>=3 logit: +2.349 (95% CI +1.292 to +3.279)
+[2] within-storm equal-weight mean tau-b +0.117 (90% CI +0.037 to +0.198); 118 clusters, 1519 records, 31763 pairs
+[3] dose shape: mean severity rank by R quartile [1710.4, 1766.9, 1773.3, 1681.5]; largest reversal 1.15 bootstrap SD -> FAILS
+[4] FFG_3 tertiles: T1 +0.366, T2 -0.750, T3 +0.787 -> FAILS
+    sensitivity p90              n= 3465: +0.142 (95% CI -0.240 to +0.561)
+    sensitivity frac R>=1.5      n= 3465: -0.241 (95% CI -2.661 to +2.959)
+    sensitivity 20-km footprint  n= 2878: +0.152 (95% CI -0.342 to +0.669)
+    sensitivity [BEGIN-3h, END]  n= 3354: +0.356 (95% CI -0.061 to +0.872)
+    sensitivity spike-dropped    n= 3465: +0.243 (95% CI -0.193 to +0.716)
+    sensitivity 0.95 coverage    n= 3384: +0.174 (95% CI -0.267 to +0.643)
+[5] robustness: positive in 5 of 6; confidently negative: False -> ok
+PASS(3) = False  [criteria 1-5: [True, True, False, False, True]]
+    region NE     n= 1415: -0.004 (95% CI -1.056 to +0.970)
+    region SE     n=  454: +1.234 (95% CI +0.388 to +2.325)
+    region MDWST  n=  638: +1.182 (95% CI +0.124 to +2.674)
+    region PLAINS n=  685: +0.029 (95% CI -1.013 to +0.934)
+    region WEST   n=  273: +0.429 (95% CI -1.095 to +1.762)
+  reported, not scored:
+    FFG < 2.5 mm dropped         n= 3465: +0.232 (-0.207 to +0.702)
+    end-of-window issuance       n= 3694: -0.110 (-0.306 to +0.101)
+    record END point             n= 3470: +0.194 (-0.227 to +0.676)
+    20-km link (blocks, area)    n= 3465: +0.297 (-0.145 to +0.801)
+    EPISODE_ID blocks            n= 3465: +0.243 (-0.278 to +0.749)
+    unknown damage as S0         n= 3465: +0.243 (-0.193 to +0.716)
+    WFO 0.00K exclusion          n= 1761: +0.188 (-0.396 to +0.966)
+    S0 + S1 merged               n= 3465: +0.999 (+0.355 to +1.631)
+    fragment records excluded    n= 2950: +0.250 (-0.212 to +0.735)
+    seed 88 (reproducibility)    n= 3465: +0.243 (-0.206 to +0.702)
+    all records (R_d < 1 incl.)  n= 5419: +0.195 (-0.020 to +0.444)
+  secondary: log1p(damage 2025 $) OLS slope on log R +0.396; any injury / death: 55 records, logit slope +1.539
+  Model Q vs Model R (same sample, same non-FFG covariates; mean held-out log score per record): Q -0.8559, R -0.8536 (R higher). Conditional on the shared R-defined geometry; not evidence that R adds information independent of Q.
+  across-storm (descriptive, not evidence of dose-response): 835 clusters, records per cluster median 2; Spearman(cluster gridded max R, fraction S3/S4) +0.181
+
+================ d = 6 h ================
+Primary sample: 3248 records (fragment-area 454), 676 event clusters + 0 singleton blocks; levels S0 2354, S1 617, S2 176, S3 55, S4 46
+    cross-check: statsmodels OrderedModel point estimate +0.0037 vs own fitter +0.0037
+[1] ordinal log R_6 coefficient +0.004 (95% CI -0.471 to +0.534); PO check cut slopes S>=1: -0.129, S>=2: +0.863, S>=3: +2.051, S>=4: +1.394 -> FAILS
+    replacement S>=3 logit: +2.051 (95% CI +1.075 to +2.853)
+[2] within-storm equal-weight mean tau-b +0.043 (90% CI -0.038 to +0.125); 121 clusters, 1706 records, 49586 pairs - limited within-storm evidence (CI crosses 0)
+[3] dose shape: mean severity rank by R quartile [1634.3, 1613.0, 1639.7, 1611.0]; largest reversal 0.33 bootstrap SD -> FAILS
+[4] FFG_6 tertiles: T1 -0.241, T2 -1.588, T3 +0.926 -> FAILS
+    sensitivity p90              n= 3248: -0.077 (95% CI -0.581 to +0.425)
+    sensitivity frac R>=1.5      n= 3248: +0.433 (95% CI -2.504 to +3.510)
+    sensitivity 20-km footprint  n= 2700: -0.021 (95% CI -0.553 to +0.543)
+    sensitivity [BEGIN-3h, END]  n= 3072: +0.312 (95% CI -0.180 to +0.984)
+    sensitivity spike-dropped    n= 3248: +0.004 (95% CI -0.471 to +0.534)
+    sensitivity 0.95 coverage    n= 3167: -0.090 (95% CI -0.579 to +0.445)
+[5] robustness: positive in 3 of 6; confidently negative: False -> FAILS
+PASS(6) = False  [criteria 1-5: [True, True, False, False, False]]
+    region NE     n= 1361: -0.529 (95% CI -1.666 to +0.501)
+    region SE     n=  449: +0.622 (95% CI -0.623 to +1.736)
+    region MDWST  n=  626: +0.461 (95% CI -0.924 to +1.870)
+    region PLAINS n=  601: -0.172 (95% CI -1.195 to +0.681)
+    region WEST   n=  211: +1.093 (95% CI -1.071 to +3.160)
+  reported, not scored:
+    FFG < 2.5 mm dropped         n= 3248: +0.005 (-0.471 to +0.537)
+    end-of-window issuance       n= 3678: -0.224 (-0.365 to -0.076)
+    record END point             n= 3251: -0.033 (-0.526 to +0.474)
+    20-km link (blocks, area)    n= 3248: -0.016 (-0.528 to +0.533)
+    EPISODE_ID blocks            n= 3248: +0.004 (-0.566 to +0.591)
+    unknown damage as S0         n= 3248: +0.004 (-0.471 to +0.534)
+    WFO 0.00K exclusion          n= 1614: +0.486 (-0.138 to +1.219)
+    S0 + S1 merged               n= 3248: +0.946 (+0.328 to +1.495)
+    fragment records excluded    n= 2794: -0.034 (-0.548 to +0.530)
+    seed 88 (reproducibility)    n= 3248: +0.004 (-0.482 to +0.519)
+    all records (R_d < 1 incl.)  n= 5421: +0.096 (-0.093 to +0.322)
+  secondary: log1p(damage 2025 $) OLS slope on log R -0.037; any injury / death: 50 records, logit slope +1.416
+  Model Q vs Model R (same sample, same non-FFG covariates; mean held-out log score per record): Q -0.8421, R -0.8407 (R higher). Conditional on the shared R-defined geometry; not evidence that R adds information independent of Q.
+  across-storm (descriptive, not evidence of dose-response): 676 clusters, records per cluster median 2; Spearman(cluster gridded max R, fraction S3/S4) +0.234
+
+STAGE A: NEGATIVE. Passing durations: none; inconclusive: none; confidently negative: none. The consequence line ends (no Stage B).
+Truth: NCEI Storm Events Flash Flood severity (composite ordinal; S0 = no reported consequence), 2024-10-11 to 2025-12-31, among records with observed R_d >= 1. Not run here (secondary, outside the verdict): FFW outcome, recorded-yield curve, 2026 provisional sample.

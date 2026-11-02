@@ -4086,3 +4086,33 @@ window-end convention - a 6-h window ending 4-5 h after BEGIN still holds rain f
 window's 6-h maximum is the same as the search maximum for most records (median ratio 1.00), but under-states it by
 >= 57% for the top tenth. Primary rules stand as frozen; the [BEGIN - 3 h, END] sensitivity already scored in Stage A
 covers part of this, and the 6-h result is to be read with this note.
+
+## 88 Stage A outcome (run 2026-11-02 ~23:00-23:50Z; code dec188e committed before any severity field was read; output/s88_stage_a.txt)
+Truth: NCEI Storm Events Flash Flood severity (composite ordinal; S0 = no reported consequence), 2024-10-11 to
+2025-12-31, among records with observed R_d >= 1. Fitter validated against statsmodels OrderedModel (point estimates
+agree to 1e-4 on every primary fit) and sklearn; per-record exposure recomputed from raw files matches the placement
+for 100% of primary records.
+Records 5,456: S0 4,023, S1 1,053, S2 256, S3 62, S4 62; "unknown" 0 (NCEI writes 0.00K, never blank - as anticipated).
+28 WFOs meet the 0.00K exclusion rule (>= 20 no-casualty records, >= 90% 0.00K); median WFO share 85%.
+| d | n (S3+S4) | ordinal log R coef (95% CI) | PO check | primary after PO: S>=3 logit (95% CI) | [2] within-storm tau (90% CI), clusters | [3] dose shape (mean rank by R quartile) | [4] FFG tertiles | [5] robustness | PASS |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 h | 2,662 (S3/S4 see file) | +0.014 (-0.45, +0.51) | fails (cut slopes -0.06 / +0.61 / +1.86 / +1.44) | +1.86 (+0.68, +3.08) ok | -0.006 (-0.11, +0.10), 91 - **fail** | 1300 / 1365 / 1406 / 1254, reversal 2.3 SD - **fail** | -0.11 / -0.04 / +0.02 - **fail** | 4 of 6 positive - ok | **no** |
+| 3 h | 3,465 (54 + 50) | +0.243 (-0.19, +0.72) | fails (+0.13 / +0.90 / +2.35 / +1.55) | +2.35 (+1.29, +3.28) ok | +0.117 (+0.04, +0.20), 118 - ok | 1710 / 1767 / 1773 / 1682, reversal 1.15 SD - **fail** | +0.37 / -0.75 / +0.79 - **fail** | 5 of 6 - ok | **no** |
+| 6 h | 3,248 | +0.004 (-0.47, +0.53) | fails (-0.13 / +0.86 / +2.05 / +1.39) | ok (CI > 0) | +0.043 (-0.04, +0.13), 121 - ok (direction; limited evidence) | 1634 / 1613 / 1640 / 1611 - **fail** | -0.24 / -1.59 / +0.93 - **fail** | 3 of 6 - **fail** | **no** |
+**STAGE A: NEGATIVE.** No duration passes; none is confidently negative; none inconclusive. **Under the frozen rule,
+the consequence-axis line ends here (no Stage B).**
+Recorded, not part of the verdict and not to be used to reopen it:
+- In all three durations the proportional-odds assumption fails the same way: the log R slope is ~0 at S >= 1 and
+  rises to +1.9 to +2.3 at S >= 3. The composite ordinal coefficient is near zero; the association, where present, is
+  at the consequential end only (injury / death / >= $1M), which rests on 104-124 S3 / S4 records. Consistent with the
+  0.00K encoding diluting the low end (S0 + S1 merged sensitivity: +0.67 / +1.00 / +0.95, CI > 0 at 3 h and 6 h;
+  reported, not scored) and with the secondary any-injury-or-death logit slopes (+1.50 / +1.54 / +1.42).
+- Text ambiguity flagged during the run (before the 3-h and 6-h results): after a PO failure the S >= 3 logit replaces
+  the ordinal coefficient "in criterion 1" only; criteria 3-5 were applied as written (composite rank, ordinal
+  coefficient). Recomputing them on the S >= 3 outcome after seeing these results would be post hoc; not done.
+- Regions (ordinal, primary sample): MDWST positive with CI > 0 at 1 h and 3 h, SE at 3 h; NE negative point estimates
+  at 1 h and 6 h. Q vs R held-out log score: R marginally higher at every d (differences ~0.001-0.002 per record).
+  Across-storm Spearman (cluster gridded max R vs fraction S3 / S4): +0.14 / +0.18 / +0.23 (descriptive).
+- Not run (secondary, outside the verdict): FFW outcome, recorded-yield curve, 2026 provisional sample.
+Any further consequence work would be a new question with its own pre-registration on independent data (e.g. the
+2026 NCEI records when published), decided by the forecaster - not a continuation of this test.
