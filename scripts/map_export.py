@@ -370,7 +370,7 @@ def export(s):
                         dd["fields"][key] = fld
             except Exception:
                 traceback.print_exc()
-        if day in (2, 3):  # section 86 T1 Days 2-3 update (display only; scripts/live_update20.py, ~16:50Z cloud run)
+        if day in (2, 3):  # Days 2-3 afternoon update, T1+Q (sections 86/87/87b; scripts/live_update20.py, ~16:50Z cloud run)
             fu = C.OUTPUT / "updates" / f"{s}_u20" / f"day{day}_modelb20.npz"
             try:
                 if fu.exists():

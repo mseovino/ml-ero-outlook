@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "nightly = full run; viewer = refresh viewer + site only; update16 = informal Day 1 16Z update (14:30Z); update20 = Days 2-3 update (16:50Z, display only)"
+        description: "nightly = full run; viewer = refresh viewer + site only; update16 = informal Day 1 16Z update (14:30Z); update20 = Days 2-3 update (16:50Z, experimental T1+Q, category outlines)"
         type: choice
         options: [nightly, viewer, update16, update20]
         default: nightly
@@ -113,7 +113,7 @@ jobs:
           set -o pipefail
           python -m scripts.live_update 2>&1 | tee logs/update16.log || echo "FAILED_STEPS=${FAILED_STEPS:-} update16" >> "$GITHUB_ENV"
 
-      - name: Days 2-3 update (12Z GEFS + 06Z AI; display only, VALIDATION.md section 86 T1)
+      - name: Days 2-3 update (12Z GEFS + 06Z AI; experimental T1+Q, VALIDATION.md sections 86/87/87b)
         if: env.MODE == 'update20'
         run: |
           set -o pipefail

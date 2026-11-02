@@ -1,6 +1,6 @@
-"""Days 2-3 daytime update, display only (VALIDATION.md section 86 T1; forecaster's OK 2026-11-01 for an experimental
-probability layer): the current Days 1-3 stack (v2.0 HFA + urban) refit on the inputs available at ~16:50Z - 12Z GEFS,
-06Z AIGEFS / AIFS ENS ep / AIFS Single, 00Z FFG - then the live Model B pipeline (low-rate maps refitted on the T1
+"""Days 2-3 daytime update, experimental (VALIDATION.md section 86 T1 + sections 87/87b Q; forecaster's OK 2026-11-01 for
+the probability layer, 2026-11-02 for its category outlines): the current Days 1-3 stack (v2.0 HFA + urban) refit on
+the inputs available at ~16:50Z - 12Z GEFS, 06Z AIGEFS / AIFS ENS ep / AIFS Single, 00Z FFG - then the live Model B pipeline (low-rate maps refitted on the T1
 out-of-sample predictions, then Q (section 87/87b: quantile match to the 00Z first guess, before any doctrine rule),
 G-conv / D2b with the 12Z GEFS CAPE, Model B, small-area rule). Categories shown since 2026-11-02 (sections 87 / 87b,
 forecaster's OK); the issued first guess is unchanged.
@@ -281,7 +281,7 @@ def run(init):
         shutil.rmtree(out)
     out.mkdir(parents=True)
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d} 00Z",
-            "update": "Days 2-3 update T1 (12Z GEFS, 06Z AIGEFS / AIFS ENS / AIFS Single, 00Z FFG); display only",
+            "update": "Days 2-3 update T1+Q (12Z GEFS, 06Z AIGEFS / AIFS ENS / AIFS Single, 00Z FFG); experimental, categories on the afternoon layer (sections 87/87b)",
             "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "maps_sha256": hashlib.sha256(MAPS.read_bytes()).hexdigest(),
             "qmap_sha256": hashlib.sha256(QMAP.read_bytes()).hexdigest()}
     meta["inputs"] = fetch(init)
