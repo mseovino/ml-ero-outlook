@@ -3705,3 +3705,13 @@ version, and every doctrine rule sees Q's output exactly as it sees a 00Z probab
   0.60 and a HIGH-gated cell forced to 0.80 before the doctrine step) comes out at 0.39 and 0.69.
 Pass of P2 and P3 (P1 with the live order = 0) -> T1+Q categories go on the display-only afternoon layer with the label
 "categories verified (sections 87/87b)". Fail -> the layer stays probabilities-only and the result is reported.
+
+**87b outcome P1/P2 (run 2026-11-02, output/dc87.txt):**
+- P1: with the tested order (Q after the cap), Q put regime cells above the doctrine value in most seeds - 0.14 cap:
+  7 / 70 / 55 / 53 cells (seeds 0-3, all rows; held-back 0 / 11 / 15 / 2); D2b: 1 / 5 / 32 / 0 into Moderate (held-back
+  0 / 4 / 32 / 0). The forecaster's concern was real for the order as tested. With the live order (Q before doctrine):
+  0 in every seed, scope and cap version.
+- P2: T1 -> Q -> doctrine **passes all five criteria in both scopes under both cap versions.** Seed-mean office gap
+  change: 0.14 cap all D2 +.000 / D3 -.018, held -.002 / +.006; D2b all +.000 / -.018, held -.003 / +.006. Impact BSS
+  and weighted CSI up in every seed (e.g. D2b all seed 3 .0752 -> .0794, CSI .3123 -> .3203).
+P3 (live invariants) next; categories stay off the public layer until P3 passes and the forecaster decides.

@@ -1,0 +1,50 @@
+Section 87b: T1+Q and the doctrine gate (scripts/dc87.py; rules in VALIDATION.md section 87b).
+
+== seed 0
+reproduction: seed 0 Days 1-3 refit vs hfa_u_oof max |diff| 0.00e+00
+P1 cap014 all : regime cells 1216273; above doctrine value (>= 0.15) - tested order 7 (of which Day 2 5), live order 0
+P1 cap014 held: regime cells 161781; above doctrine value (>= 0.15) - tested order 0 (of which Day 2 0), live order 0
+P1 D2b    all : regime cells 1216273; above doctrine value (>= 0.40) - tested order 1 (of which Day 2 1), live order 0
+P1 D2b    held: regime cells 161781; above doctrine value (>= 0.40) - tested order 0 (of which Day 2 0), live order 0
+P2 cap014 all : impact BSS 0.0764 -> 0.0793; CSI 0.3134 -> 0.3209; POD40 0.381 -> 0.387; West 0.634 -> 0.652; gap D2 0.099 -> 0.106, D3 0.108 -> 0.105
+P2 cap014 held: impact BSS 0.0848 -> 0.0908; CSI 0.4655 -> 0.4780; POD40 0.382 -> 0.393; West 0.670 -> 0.703; gap D2 0.084 -> 0.084, D3 0.075 -> 0.095
+P2 D2b    all : impact BSS 0.0754 -> 0.0784; CSI 0.3129 -> 0.3197; POD40 0.381 -> 0.387; West 0.639 -> 0.658; gap D2 0.101 -> 0.108, D3 0.110 -> 0.107
+P2 D2b    held: impact BSS 0.0838 -> 0.0900; CSI 0.4652 -> 0.4781; POD40 0.382 -> 0.393; West 0.676 -> 0.709; gap D2 0.085 -> 0.084, D3 0.076 -> 0.096
+
+== seed 1
+P1 cap014 all : regime cells 1216270; above doctrine value (>= 0.15) - tested order 70 (of which Day 2 22), live order 0
+P1 cap014 held: regime cells 161778; above doctrine value (>= 0.15) - tested order 11 (of which Day 2 11), live order 0
+P1 D2b    all : regime cells 1216270; above doctrine value (>= 0.40) - tested order 5 (of which Day 2 5), live order 0
+P1 D2b    held: regime cells 161778; above doctrine value (>= 0.40) - tested order 4 (of which Day 2 4), live order 0
+P2 cap014 all : impact BSS 0.0763 -> 0.0795; CSI 0.3126 -> 0.3189; POD40 0.381 -> 0.385; West 0.660 -> 0.650; gap D2 0.102 -> 0.108, D3 0.120 -> 0.110
+P2 cap014 held: impact BSS 0.0845 -> 0.0906; CSI 0.4665 -> 0.4724; POD40 0.382 -> 0.388; West 0.698 -> 0.698; gap D2 0.081 -> 0.080, D3 0.084 -> 0.109
+P2 D2b    all : impact BSS 0.0753 -> 0.0786; CSI 0.3119 -> 0.3175; POD40 0.381 -> 0.385; West 0.666 -> 0.652; gap D2 0.104 -> 0.110, D3 0.122 -> 0.112
+P2 D2b    held: impact BSS 0.0835 -> 0.0898; CSI 0.4666 -> 0.4727; POD40 0.382 -> 0.388; West 0.703 -> 0.698; gap D2 0.082 -> 0.081, D3 0.085 -> 0.109
+
+== seed 2
+P1 cap014 all : regime cells 1216271; above doctrine value (>= 0.15) - tested order 55 (of which Day 2 34), live order 0
+P1 cap014 held: regime cells 161779; above doctrine value (>= 0.15) - tested order 15 (of which Day 2 15), live order 0
+P1 D2b    all : regime cells 1216271; above doctrine value (>= 0.40) - tested order 32 (of which Day 2 24), live order 0
+P1 D2b    held: regime cells 161779; above doctrine value (>= 0.40) - tested order 32 (of which Day 2 24), live order 0
+P2 cap014 all : impact BSS 0.0770 -> 0.0801; CSI 0.3180 -> 0.3223; POD40 0.409 -> 0.405; West 0.655 -> 0.652; gap D2 0.104 -> 0.096, D3 0.140 -> 0.117
+P2 cap014 held: impact BSS 0.0853 -> 0.0920; CSI 0.4826 -> 0.4873; POD40 0.438 -> 0.444; West 0.698 -> 0.709; gap D2 0.086 -> 0.105, D3 0.125 -> 0.125
+P2 D2b    all : impact BSS 0.0759 -> 0.0793; CSI 0.3176 -> 0.3211; POD40 0.409 -> 0.405; West 0.663 -> 0.663; gap D2 0.105 -> 0.098, D3 0.142 -> 0.119
+P2 D2b    held: impact BSS 0.0843 -> 0.0912; CSI 0.4829 -> 0.4875; POD40 0.438 -> 0.444; West 0.709 -> 0.720; gap D2 0.087 -> 0.106, D3 0.126 -> 0.126
+
+== seed 3
+P1 cap014 all : regime cells 1216270; above doctrine value (>= 0.15) - tested order 53 (of which Day 2 25), live order 0
+P1 cap014 held: regime cells 161778; above doctrine value (>= 0.15) - tested order 2 (of which Day 2 2), live order 0
+P1 D2b    all : regime cells 1216270; above doctrine value (>= 0.40) - tested order 0 (of which Day 2 0), live order 0
+P1 D2b    held: regime cells 161778; above doctrine value (>= 0.40) - tested order 0 (of which Day 2 0), live order 0
+P2 cap014 all : impact BSS 0.0763 -> 0.0803; CSI 0.3129 -> 0.3216; POD40 0.385 -> 0.401; West 0.660 -> 0.652; gap D2 0.109 -> 0.105, D3 0.143 -> 0.108
+P2 cap014 held: impact BSS 0.0844 -> 0.0920; CSI 0.4646 -> 0.4769; POD40 0.388 -> 0.416; West 0.703 -> 0.703; gap D2 0.104 -> 0.077, D3 0.132 -> 0.110
+P2 D2b    all : impact BSS 0.0752 -> 0.0794; CSI 0.3123 -> 0.3203; POD40 0.385 -> 0.401; West 0.666 -> 0.658; gap D2 0.111 -> 0.107, D3 0.144 -> 0.109
+P2 D2b    held: impact BSS 0.0834 -> 0.0912; CSI 0.4637 -> 0.4773; POD40 0.388 -> 0.416; West 0.709 -> 0.709; gap D2 0.105 -> 0.077, D3 0.132 -> 0.110
+
+== verdicts (P2)
+T1+Q live order cap014 all : (1) True (2) True (3) True (4) True [seed-mean gap change D2 +0.000, D3 -0.018] (5) True -> pass
+T1+Q live order cap014 held: (1) True (2) True (3) True (4) True [seed-mean gap change D2 -0.002, D3 +0.006] (5) True -> pass
+T1+Q live order D2b    all : (1) True (2) True (3) True (4) True [seed-mean gap change D2 +0.000, D3 -0.018] (5) True -> pass
+T1+Q live order D2b    held: (1) True (2) True (3) True (4) True [seed-mean gap change D2 -0.003, D3 +0.006] (5) True -> pass
+
+P2: T1+Q with Q before doctrine PASSES (both scopes, both cap versions required)
