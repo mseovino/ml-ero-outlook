@@ -3648,3 +3648,23 @@ West Jun-Sep POD up. DC3 office gap, current / T1: cool D2 .175 / .193, D3 .160 
 .125. Reading: the T1 skill and event gains are robust; T1's categories are consistently a little hotter vs WPC at
 office scale (gap +.01 to +.06 in every split), and the seed-only spread of the gap (~.03-.05) is wider than the .02
 allowance. Next step needs a new pre-registered test (update-specific category mapping; office gap judged across seeds).
+
+## 87. Update category step (follow-up to 86) — written 2026-11-01 (time in the commit), before any 87 result
+Motivation (section 86 + EXPERIMENTS 2026-11-01): every update raised skill (P(worse) 0%), but categories ran hotter at
+office scale (Days 2-5) or fragmented into small warm-season false-alarm spots (Day 1); the office gap moves ~.03-.05
+with the subsample seed alone. Base candidates unchanged from section 86 (D1a Day 1, T1 Days 2-3, T45 Days 4-5; same
+inputs, refits, deployed pipelines). Category steps, applied to the final first-guess probabilities:
+- **Q (quantile match):** per (lead day, region NE/SE/MDWST/PLAINS/WEST, season cool Oct-May / warm Jun-Sep), the
+  update's probabilities are mapped onto the 00Z first guess's distribution (p' = F00^-1(F_upd(p)), 1001 quantiles):
+  the update keeps its ranking, the category frequencies follow the validated 00Z product. Out of sample: fit-period
+  rows by leave-one-valid-month-out, held-back rows (inits >= 2026-07-01) with the whole fit period.
+- **S (fragment step-down, Day 1 only):** warm-season (Jun-Sep valid) Day 1 grids; 8-connected objects of cells >= 40%,
+  then >= 15%, with < 10 cells and no 00Z first-guess cell at that level within 100 km -> capped at 0.39 / 0.14.
+Candidates: Day 1 D1a+S, D1a+Q, D1a+S+Q; Days 2-3 T1+Q; Days 4-5 T45+Q.
+**Pass (each candidate):** seeds 0-3 (current and candidate refit with the same seed): (1) impact fair BSS improves,
+(2) weighted event CSI (v2w) >= 1.00x, (3) 40%-level event POD (Days 4-5: 15%) >= 0.97x, (5) WEST Jun-Sep 15%-level POD
+>= 0.95x - each in all four seeds; (4) office gap: the seed-mean of (candidate - current) <= 0.02 on each day of the
+block. The same five, computed the same way, must also hold on the held-back rows alone (forward check). Day 1: among
+passing, highest seed-mean impact fair BSS; within 0.0005 the simpler (S < Q < S+Q). A pass makes the block's
+categories a candidate for live with the forecaster's OK; the display-only probability layer does not depend on it.
+Script: scripts/update87_test.py -> output/update87_test.txt.
