@@ -4116,3 +4116,10 @@ Recorded, not part of the verdict and not to be used to reopen it:
 - Not run (secondary, outside the verdict): FFW outcome, recorded-yield curve, 2026 provisional sample.
 Any further consequence work would be a new question with its own pre-registration on independent data (e.g. the
 2026 NCEI records when published), decided by the forecaster - not a continuation of this test.
+
+**Section 88 closed (forecaster, 2026-11-02).** Stage A is closed as negative; Stage B is not run. The association at
+the severe-impact end (S >= 3) stays a documented observation, not an operational finding, and supports no impact-
+severity adjustment in the ERO system. Data and code are kept as completed research: data/raw/stage4_01h (hourly
+Stage IV with manifest), data/raw/census_cenpop, data/processed/s88 (gridded R fields, objects, placement, Stage A
+tables), scripts/st4_hourly.py and scripts/s88/. Reopening requires a genuinely new, pre-registered hypothesis tested
+on independent data.
