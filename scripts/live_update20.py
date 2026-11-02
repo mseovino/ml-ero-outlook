@@ -1,0 +1,239 @@
+"""Days 2-3 daytime update, display only (VALIDATION.md section 86 T1; forecaster's OK 2026-11-01 for an experimental
+probability layer): the current Days 1-3 stack (v2.0 HFA + urban) refit on the inputs available at ~16:50Z - 12Z GEFS,
+06Z AIGEFS / AIFS ENS ep / AIFS Single, 00Z FFG - then the live Model B pipeline (low-rate maps refitted on the T1
+out-of-sample predictions, G-conv / D2b with the 12Z GEFS CAPE, Model B, small-area rule). Categories are not
+validated (section 86: office-scale gap fails; section 87 tests a category step); the issued first guess is unchanged.
+    V2A_TAG=2run python -m scripts.live_update20 fit         -> models/stack_u20t1.json, models/lowrate_cal_u20t1.json
+    V2A_TAG=2run python -m scripts.live_update20 [YYYY-MM-DD]  -> output/updates/<D>_u20/day{2,3}_modelb20.npz
+"""
+import os
+
+os.environ.setdefault("V2A_TAG", "2run")
+
+import datetime as dt
+import hashlib
+import json
+import shutil
+import sys
+
+import numpy as np
+
+from ero import config as C, grid, stack
+
+MODEL = C.MODELS / "stack_u20t1.json"
+MAPS = C.MODELS / "lowrate_cal_u20t1.json"
+LIVE, UPD = C.OUTPUT / "live", C.OUTPUT / "updates"
+V20_U = C.PROCESSED / "v20_inputs_live_u20"
+INGR_U = C.PROCESSED / "ingr_inputs_u20"
+FH = list(range(6, 91, 6))
+XFH = [6, 18, 30, 42, 54, 66, 78, 90]
+
+
+def t1_v20(src, cache, dst):
+    """The 00Z v2.0 inputs file with the T1 rate keys (06Z AIFS Single, 06Z AIGEFS peak 6-h), as update20_test.write_v20."""
+    f, u = dict(np.load(src)), np.load(cache)
+    for d in (1, 2, 3):
+        f[f"{d}_aifs_tot"], f[f"{d}_aifs_pk6"] = u[f"{d}_aifs_tot_t1"], u[f"{d}_aifs_pk6_t1"]
+        f[f"{d}_r_aifs_pk6"] = f[f"{d}_aifs_pk6"] / f[f"{d}_ffg6"]
+        if f"{d}_ag_peak6" in u.files:
+            f[f"{d}_r_ag_pk6"] = u[f"{d}_ag_peak6"] * 25.4 / f[f"{d}_ffg6"]
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(dst, **{k: np.asarray(v, np.float32) for k, v in f.items()})
+
+
+def t1_ingr(src, cache, dst):
+    f, u = dict(np.load(src)), np.load(cache)
+    for d in (2, 3):
+        for k in ("cape_max", "pwat_mean"):
+            f[f"{d}_{k}"] = u[f"{d}_{k}"]
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(dst, **{k: np.asarray(v, np.float32) for k, v in f.items()})
+
+
+def grid_X(init, day, cache, v20_file, q05_file):
+    """Full design matrix (NY*NX rows) for one Days 2-3 grid, identical in construction to the section 86 T1 rows."""
+    from scripts import hfa
+    from scripts.fit_v20 import NAMES, columns
+    from scripts.live_v12 import addon_A
+    from ero.stack import V12_BASE, V12_FEATS, v12_design
+    from scipy import ndimage as ndi
+    u, f = np.load(cache), np.load(v20_file)
+    g = {k: u[f"{day}_{k}"].astype(np.float32) for k in V12_BASE}
+    g.update({k: u[f"{day}_{k}"] for k in ("aifsens_missing", "aigefs_missing")})
+    g["gefs_missing"] = np.full((grid.NY, grid.NX), float(np.isnan(g["gefs_agree"]).all()), np.float32)
+    for k in V12_BASE:
+        g[k + "_nmax"] = np.where(np.isnan(g[k]), np.nan, ndi.maximum_filter(np.nan_to_num(g[k], nan=-1), size=5, mode="nearest"))
+    X12 = v12_design(np.nan_to_num(u[f"{day}_base"]).ravel(), {k: g[k].ravel() for k in V12_FEATS if k != "base"})
+    X12 = np.hstack([X12, addon_A(init, day).reshape(-1, 3)])
+    gv = lambda k: f[f"{day}_{k}"].ravel() if f"{day}_{k}" in f.files else None
+    X = np.hstack([X12, columns(gv, day, grid.NY * grid.NX)])
+    g5 = lambda k: u[k].astype(float) if k.endswith("g5_mean24_in") and k in u.files else None
+    H = hfa.grid_columns(day, hfa.getter(v20_file), g5, hfa.getter(q05_file))
+    off = X12.shape[1]
+    iy0, ix0 = np.divmod(np.arange(grid.NY * grid.NX), grid.NX)
+    U = hfa.urban_columns(iy0, ix0, X[:, off + NAMES.index("r_aifs_pk6")], X[:, off + NAMES.index("r_ag_pk6")])
+    return np.hstack([X, H, U])
+
+
+def fit():
+    """Frozen T1 stack (all rows, capped map from the fit-period out-of-sample predictions, as hfa.fit) and its low-rate
+    maps (as hfa.maps, on the T1 out-of-sample predictions and the T1 regime inputs)."""
+    os.environ["ERO_TRUTH"] = "ufvs_v2w_masked"
+    from scripts import fit_v12, fit_v20, hfa
+    from scripts.early_detect import CACHE
+    from scripts.fit_v12_addons import addon_matrix
+    from scripts.lowrate_cal import CANDS, K, fit_map, full_maps, regime
+    from scripts.ne_analogs import V20, frame
+    from scripts.stack_alternatives import lr_fit
+    from scripts.truth_v2w_maps import truth_labels
+    from scripts.update20_test import U20, hfa_rows, x12_rows
+    z = np.load(CACHE)
+    df, Xc = fit_v12.load("v10")
+    assert (df.init.values == z["init"]).all()
+    y = z["label"].astype(float)
+    A, _, _ = addon_matrix(df)
+    fit_v20.fit = lr_fit(1.0)
+    X12, have = x12_rows(df, Xc, (2, 3))
+    sfx0 = fit_v20.SFX
+    fit_v20.SFX = "_u20t1"
+    V = fit_v20.v20_matrix(df)
+    fit_v20.SFX = sfx0
+
+    def g5(i):
+        p = U20 / f"{i}.npz"
+        if not p.exists():
+            return None
+        u = np.load(p)
+        return lambda k: u[k].astype(float) if k.endswith("g5_mean24_in") and k in u.files else None
+    X = np.hstack([X12, A, V, hfa_rows(df, C.PROCESSED / "v20_inputs_u20t1", g5)])
+    off = Xc.shape[1] + A.shape[1]
+    X = np.hstack([X, hfa.urban_columns(df.iy.values, df.ix.values, X[:, off + fit_v20.NAMES.index("r_aifs_pk6")],
+                                        X[:, off + fit_v20.NAMES.index("r_ag_pk6")])])
+    base = json.loads(hfa.MODEL_U.read_text())
+    model = {"feats": base["feats"], "base": "v10", "hfa": True, "urban": True, "days": {},
+             "variant": "Days 2-3 update T1 (VALIDATION.md section 86): v2.0 HFA + urban refit on 12Z GEFS + 06Z AI inputs; display only"}
+    oof = np.load(hfa.OOF_U)["p_v20"].astype(float)
+    m23 = have & np.isfinite(z["p_v20"])
+    for day in (2, 3):
+        fit_v12.rng = np.random.default_rng(0)
+        p, _, _, mapping = fit_v20.preds(X, y, df, day, True)
+        mm = m23 & (df.day == day).to_numpy()
+        oof[mm] = p[mm]
+        dd = (df.day == day).to_numpy() & have
+        lr = fit_v20.fit(X[dd], y[dd])
+        model["days"][str(day)] = {"intercept": float(lr.intercept_[0]), "coef": [float(c) for c in lr.coef_[0]], **mapping}
+    assert all(len(w["coef"]) == len(model["feats"]) for w in model["days"].values())
+    MODEL.write_text(json.dumps(model, indent=1), encoding="utf-8")
+    np.savez_compressed(C.PROCESSED / "u20t1_oof.npz", p_v20=oof)
+    # maps on the T1 out-of-sample predictions with the T1 regime inputs (Days 2-3 rows)
+    fr = frame()
+    sel = np.flatnonzero(fr.day.isin([2, 3]).to_numpy() & m23[fr.k.values])
+    for init, j in fr.iloc[sel].groupby("init").indices.items():
+        rr = sel[j]
+        v, c = np.load(C.PROCESSED / "v20_inputs_u20t1" / f"{init}.npz"), np.load(U20 / f"{init}.npz")
+        for day, jj in fr.iloc[rr].groupby("day").indices.items():
+            r2 = rr[jj]
+            iy, ix = fr.iy.values[r2], fr.ix.values[r2]
+            for k in V20:
+                if f"{int(day)}_{k}" in v.files:
+                    fr.iloc[r2, fr.columns.get_loc(k)] = v[f"{int(day)}_{k}"][iy, ix]
+            for k in ("cape_max", "pwat_mean"):
+                fr.iloc[r2, fr.columns.get_loc(k)] = c[f"{int(day)}_{k}"][iy, ix]
+    fr["p_v20"] = oof[fr.k.values]
+    regional = full_maps(fr)
+    yw, _ = truth_labels("ufvs_v2w_masked", z)
+    fw = fr.copy()
+    fw["label"] = yw[fw.k.values]
+    seasonal = {}
+    for day in (1, 2, 3):
+        d = fw[(fw.day == day) & (fw.p_v20 >= 0.05) & (fw.region == "WEST") & fw.month.isin([10, 11, 12, 1, 2, 3, 4, 5])]
+        d = d[regime(day, d).to_numpy()]
+        seasonal[str(day)] = list(fit_map(d.p_v20.values, d.label.values, d.valid.values))
+    old = json.loads((C.MODELS / "lowrate_cal.json").read_text())
+    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    cfg = {**old, "maps": regional, "K": K, "section": "86 T1 (Days 2-3 update, display only): 36b R-east", "deployed_utc": now,
+           "seasonal": {"WEST": {**old["seasonal"]["WEST"], "maps": seasonal, "section": "86 T1: 36c", "deployed_utc": now}}}
+    assert cfg["candidate"] == "R-east" and list(CANDS["R-east"]) == cfg["groups"]
+    MAPS.write_text(json.dumps(cfg, indent=1))
+    for p in (MODEL, MAPS):
+        print(f"saved {p} sha256 {hashlib.sha256(p.read_bytes()).hexdigest()}", flush=True)
+
+
+def fetch(init):
+    from ero import aiens, aifs_single, gefs, gefs3
+    i12, i06 = init.replace(hour=12), init.replace(hour=6)
+    st = {}
+    for name, fn in (("gefs_12z", lambda: gefs.download_cycle(i12, fhrs=FH)),
+                     ("gefs_12z_extras", lambda: gefs.download_extras(i12, xfhrs=XFH)),
+                     ("gefs3_12z", lambda: gefs3.download_operational_cycle(i12, fhrs=FH)),
+                     ("aigefs_06z", lambda: aiens.download_aigefs(i06, fhrs=FH)),
+                     ("aifsens_ep_06z", lambda: aiens.download_ep("aifsens_ep", i06)),
+                     ("aifs_single_06z", lambda: aifs_single.download(i06))):
+        try:
+            fn()
+            st[name] = "ok"
+        except Exception as e:
+            st[name] = f"FAILED ({str(e)[:120]})"
+    return st
+
+
+def run(init):
+    from scripts import ffg_q05, live_modelb, ne_fix
+    from scripts import update20_inputs as U
+    from scripts.predict_base_2026 import PLAN, _init_worker
+    s = f"{init:%Y%m%d}"
+    archive = LIVE / s
+    src_v20 = C.PROCESSED / "v20_inputs_live_2run" / f"{s}.npz"
+    src_ing = ne_fix.OUT_DIR / f"{s}.npz"
+    if not (archive.exists() and src_v20.exists() and src_ing.exists()):
+        raise SystemExit(f"{s}: the 00Z run's archive / inputs are missing; the nightly run must come first")
+    out = UPD / f"{s}_u20"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d} 00Z",
+            "update": "Days 2-3 update T1 (12Z GEFS, 06Z AIGEFS / AIFS ENS / AIFS Single, 00Z FFG); display only",
+            "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "maps_sha256": hashlib.sha256(MAPS.read_bytes()).hexdigest()}
+    meta["inputs"] = fetch(init)
+    bad = [k for k, v in meta["inputs"].items() if v != "ok"]
+    cache = U.OUT / f"{s}.npz"
+    if cache.exists():
+        cache.unlink()
+    _init_worker(PLAN["v10"])
+    meta["cache"] = U.one(s)
+    if bad or meta["cache"] != "ok":
+        meta["status"] = f"not produced: inputs {bad or 'ok'}, cache {meta['cache']}"
+        (out / "meta_update.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+        raise SystemExit(meta["status"])
+    t1_v20(src_v20, cache, V20_U / f"{s}.npz")
+    t1_ingr(src_ing, cache, INGR_U / f"{s}.npz")
+    q = ffg_q05.q05_for(init.date())
+    model = json.loads(MODEL.read_text())
+    L = grid.land_mask()
+    for day in (2, 3):
+        X = grid_X(init, day, cache, V20_U / f"{s}.npz", q)
+        p = np.where(L, stack.predict(model, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+        np.savez_compressed(out / f"day{day}_v20.npz", prob=p, stack=np.array(MODEL.name))
+    saved = live_modelb.V20_INPUTS, live_modelb.LOWRATE, ne_fix.OUT_DIR
+    live_modelb.V20_INPUTS, live_modelb.LOWRATE, ne_fix.OUT_DIR = V20_U, MAPS, INGR_U
+    try:
+        live_modelb.run(init, out, v12_dir=archive, v20_dir=out, base="v20")
+    finally:
+        live_modelb.V20_INPUTS, live_modelb.LOWRATE, ne_fix.OUT_DIR = saved
+    for p in out.glob("day[145]*"):
+        p.unlink()  # Days 2-3 only (live_modelb also re-derives the 00Z Days 4-5)
+    meta["max_prob"] = {}
+    for day in (2, 3):
+        with np.load(out / f"day{day}_modelb20.npz") as zz:
+            meta["max_prob"][str(day)] = round(float(zz["prob"][L].max()), 3)
+    meta["status"] = "ok"
+    (out / "meta_update.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(f"Days 2-3 update written to {out}: {meta['max_prob']}", flush=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["fit"]:
+        fit()
+    else:
+        d = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.datetime.now(dt.timezone.utc).date()
+        run(dt.datetime.combine(d, dt.time(0)))

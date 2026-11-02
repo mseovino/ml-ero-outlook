@@ -192,6 +192,8 @@ FIELDS = {
                   fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_ffg": dict(label="FFG-scale first guess (shadow, experimental)", group="Outlook", unit="%", pal="prob", fmt="pct",
                    levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
+    "fg_u20": dict(label="Days 2-3 update, ~17Z (experimental: 12Z GEFS + 06Z AI; probabilities verified, categories not)",
+                   group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "q_aigefs": dict(label="AIGEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
                      levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
     "q_aifs": dict(label="AIFS 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
@@ -366,6 +368,16 @@ def export(s):
                     fld = field(key, np.where(L, arr, np.nan))
                     if fld is not None:
                         dd["fields"][key] = fld
+            except Exception:
+                traceback.print_exc()
+        if day in (2, 3):  # section 86 T1 Days 2-3 update (display only; scripts/live_update20.py, ~16:50Z cloud run)
+            fu = C.OUTPUT / "updates" / f"{s}_u20" / f"day{day}_modelb20.npz"
+            try:
+                if fu.exists():
+                    with np.load(fu) as zu:
+                        fld = field("fg_u20", np.where(L, zu["prob"].astype(float), np.nan))
+                    if fld is not None:
+                        dd["fields"]["fg_u20"] = fld
             except Exception:
                 traceback.print_exc()
         try:  # limited calibration support (display only; section 72 strata): probabilities and categories untouched

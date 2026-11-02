@@ -7,16 +7,16 @@
 name: nightly
 
 on:
-  # Scheduled by cron-job.org (workflow_dispatch with inputs.mode): 07:05Z nightly, 07:45Z retry, 14:30Z update16,
-  # 22:30Z viewer. GitHub's own schedule was removed 2026-10-22 (its runs fired hours late and duplicated these).
+  # Scheduled by cron-job.org (workflow_dispatch with inputs.mode): 07:05Z nightly, 07:45Z retry, 08:50Z viewer,
+  # 14:30Z update16, 16:50Z update20, 22:30Z viewer. GitHub's own schedule was removed 2026-10-22 (its runs fired hours late and duplicated these).
   push:
     branches: ["run/**"]   # on demand from the laptop with git only: run/nightly[-YYYY-MM-DD] or run/viewer
   workflow_dispatch:
     inputs:
       mode:
-        description: "nightly = full run; viewer = refresh viewer + site only; update16 = informal Day 1 16Z update (14:30Z)"
+        description: "nightly = full run; viewer = refresh viewer + site only; update16 = informal Day 1 16Z update (14:30Z); update20 = Days 2-3 update (16:50Z, display only)"
         type: choice
-        options: [nightly, viewer, update16]
+        options: [nightly, viewer, update16, update20]
         default: nightly
       init:
         description: "init date YYYY-MM-DD for live_archive (blank = latest 00Z)"
@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
-      MODE: ${{ startsWith(github.ref_name, 'run/viewer') && 'viewer' || startsWith(github.ref_name, 'run/update16') && 'update16' || inputs.mode || 'nightly' }}
+      MODE: ${{ startsWith(github.ref_name, 'run/viewer') && 'viewer' || startsWith(github.ref_name, 'run/update16') && 'update16' || startsWith(github.ref_name, 'run/update20') && 'update20' || inputs.mode || 'nightly' }}
       INIT: ${{ inputs.init }}
       PYTHONUNBUFFERED: "1"
       PYTHONFAULTHANDLER: "1"
@@ -112,6 +112,12 @@ jobs:
         run: |
           set -o pipefail
           python -m scripts.live_update 2>&1 | tee logs/update16.log || echo "FAILED_STEPS=${FAILED_STEPS:-} update16" >> "$GITHUB_ENV"
+
+      - name: Days 2-3 update (12Z GEFS + 06Z AI; display only, VALIDATION.md section 86 T1)
+        if: env.MODE == 'update20'
+        run: |
+          set -o pipefail
+          python -m scripts.live_update20 2>&1 | tee logs/update20.log || echo "FAILED_STEPS=${FAILED_STEPS:-} update20" >> "$GITHUB_ENV"
 
       - name: Shadow review report rerun with the WPC 08Z issuance (the nightly report precedes it; display only)
         if: env.MODE != 'nightly'
