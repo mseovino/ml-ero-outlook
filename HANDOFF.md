@@ -1,17 +1,83 @@
-# Handoff: state of the ML ERO project (written 2026-10-07 evening)
+# Handoff: state of the ML ERO project (first written 2026-10-07; current state updated 2026-11-02)
 
-For a new Claude Code session (e.g. on the home PC): read this, README.md, VALIDATION.md and EXPERIMENTS.md first.
+For a new Claude Code session: read "Current state" below first, then DOCTRINE.md (decisions and their status),
+VALIDATION.md (pre-registered tests and outcomes), AUDIT_CASES.md (live cases) and README.md. The sections after
+"Current state" are dated history; where they disagree with it, "Current state" wins.
 
 ## Rules from the user (non-negotiable)
-- Never delete anything without the user's explicit OK (rename/move aside instead); don't fill the disk (stop below
-  ~150 GB free). Nothing goes online except code/docs pushed to the user's PRIVATE backup repo
-  https://github.com/mseovino/ml-ero-outlook (approved 2026-10-08; data/models/output stay local).
-- Disk: user authorized (2026-10-08) deleting superseded, regenerable data if free space nears 100 GB (act at
-  120 GB): v3_ante tables, dataset.parquet, then tables replaced by an adopted retrain. Log each deletion here.
-- Check every long job (watchdogs in `scripts/watchdog.py`, monitors); never let a failure sit unnoticed.
-- Verification must be provably correct before any claim. Pre-register rules before experiments (VALIDATION.md §10).
+- Never delete anything without the user's explicit OK (rename/move aside instead).
+- Disk: superseded, regenerable data may be deleted if free space falls below ~120 GB; never go below 100 GB. Log
+  each deletion here.
+- Online: only the PRIVATE repo https://github.com/mseovino/ml-ero-outlook (code/docs; models and rolling state as
+  private release assets for the cloud run; Actions logs) and the PUBLIC map site
+  https://mseovino.github.io/ml-ero-site/map/ (rendered products only, marked experimental, not an official NWS/WPC
+  product). Never publish internal NWS/WPC graphics or chat screenshots the forecaster shares; NWS text (MPDs, ERDs,
+  AFDs) is paraphrased, never redistributed, and never a model input.
+- Downloads to the laptop need the user's explicit OK (state source and size). The laptop cannot install gh (org
+  policy); do not work around it - everything goes through git branches (see "Cloud nightly pipeline").
+- Nothing live changes without the user's OK. After a clear pass and rigorous double checks, deploy directly (no new
+  shadow). Model A never sees WPC outlooks; category / severity judgment is Model B and doctrine.
+- Check every job (monitors); never let a failure sit unnoticed. Failure-handling tests run on copies (the original
+  Stage IV store was lost to a test on 2026-10-24).
+- Verification must be provably correct before any claim. Pre-register rules before experiments (VALIDATION.md §10);
+  compare all candidates under a pre-declared selection rule with seed checks. Record decisions in DOCTRINE.md (status
+  table) separately from statistical records in VALIDATION.md, and name the truth in every verdict. Keep likelihood
+  (probability) and consequence (impacts) separate.
 
-## First guess (user's goal, 2026-10-12): a field to look at, put down, then tweak
+## Current state (2026-11-02) - read this first
+**00Z issued first guess (cloud, 07:05Z nightly + 07:45Z retry; unchanged by anything below):**
+- Days 1-3: v2.0 HFA + urban stack (`models/V20_STACK` -> `stack_v20_hfa_u_2run.json`; sections 54, 56) -> low-rate
+  maps (`models/lowrate_cal.json`; 36b R-east, 36c cool-season West) -> doctrine G-conv with the D2b ceiling
+  (low-instability cells limited to Slight, min(p, 0.39); section 71; `models/doctrine_gate.json`) -> Model B HIGH
+  gate -> small-area rule (`scripts/live_modelb.py`). Day 3 HIGH off since 2026-10-22.
+- Days 4-5: E2 base (section 66; the previous day's 12Z EPS, falls back to v1.2), 0.14 low-instability cap.
+- Dormant: the section 55b summer switch (`models/V20_SEASONAL.json`) activates 2027-06-01; before then recheck 2025
+  vs 2026 and refit HFA + urban + ENS (ticket in "Cloud nightly pipeline").
+- Display only on the map: FFG-calibrated probability (sections 79-81, decision support), impact layer, limited
+  calibration support flag (section 72).
+
+**Days 2-3 afternoon update (cloud, 16:50Z, mode update20; experimental; `scripts/live_update20.py`):**
+- T1 stack on 12Z GEFS + 06Z AI inputs (section 86) -> T1 low-rate maps -> **Q** (quantile match to the 00Z first
+  guess per day / region / season; `models/qmap_u20t1.json`, sha256 458c6a3b...) -> the unchanged doctrine
+  (G-conv/D2b) -> Model B HIGH gate -> small-area rule. The run fails rather than publish if Q did not run or any
+  doctrine / HIGH invariant is violated (recorded in `meta_update.json`: `qmap_sha256`, `invariants`).
+- Category outlines on the map layer "Days 2-3 update" (purple, dashed = Marginal), drawn only for runs with Q.
+  Approved by the forecaster 2026-11-02 after section 87b (P1-P3) passed.
+- **The 2026-11-02 16:50Z run is the first verified live T1+Q category-outline publication.** It was rechecked from
+  its archive by `scripts/u20_record.py` on a runner (VALIDATION.md section 87b live record;
+  `output/u20_record_20261102.txt`): the Q hash matches git and the static bundle, the order is confirmed, all
+  invariants are 0, and the public grid and outlines are identical to the archived probabilities.
+- **Qualification:** 11/02 was a quiet day (max .31 / .26, no Moderate, no HIGH candidate, no cell lowered by D2b),
+  so it confirms the order, hashes and publication path, not behaviour at the 0.39 ceiling. That rests on the 10/31
+  stress test (section 87b P3: the harness reproduced the archived update exactly; Q left 43 Day 2 regime cells above
+  0.39 and D2b lowered all 43; synthetic cells 0.60 -> 0.39 and 0.80 -> 0.69) and on the per-run asserts. Recheck a
+  later run with `python -m scripts.u20_record YYYY-MM-DD [map.json]` through a diag/* branch (the update's inputs
+  exist only in the cloud state).
+- Not adopted (section 87): Day 1 update categories (failed criteria 2-3) and Days 4-5 T45+Q.
+
+**Kept separate from the afternoon update (neither changed by it):**
+- The 00Z issued first guess above.
+- Section 81: the FFG-scale first guess stays in shadow (`shadow81.txt` on the status branch). Category promotion
+  only through the section 81 deployment test at its endpoint (live days only, >= 60 final-UFVS days or 2027-03-01,
+  whichever is later; that test is pre-registered separately); the early-promotion path was dropped (forecaster,
+  2026-11-01).
+
+**Other live jobs:** informal Day 1 16Z update (14:30Z, mode update16; not validated); viewer + public map at 22:30Z
+(provisional verification after WPC's ~21Z posting). Triggers: cron-job.org only. The four laptop "ML ERO ..."
+scheduled tasks are still registered (state Ready); retiring them needs the user's OK.
+
+**Open / next:**
+- Scoring once final UFVS is in (~11/03-11/07), per lead, coverage and impacts separately (AUDIT_CASES.md): KC / SE
+  KS (we carried Moderate, WPC Slight, forecaster ~25%), the Dakotas D2b case, Palm Bay FL (valid 11/01 likely hit:
+  Slight from Day 4, Moderate from Day 2; valid 11/02 likely category miss), SE FL, SD/MN, MS/LA (provisional miss).
+- Section 84 (prospective replication of the section 83 CAPE relationship) readout ~2027-08-31; section 81 keeps
+  accumulating.
+- Doctrine items to develop: training / repeat rounds (no storm-motion term live; section 34 not adopted). Magnitude
+  and impacts are outside the stack.
+- Offered, not started: P3 on the 11/01 afternoon run; ranking WPC-vs-ours disagreement; WPC reissue counts; the 16Z
+  Day 1 update on the map; a ~16Z viewer job; deleting the stray release asset static-20261102T002345Z.tar.gz (needs OK).
+
+## First guess (user's goal, 2026-10-12): a field to look at, put down, then tweak (history; see Current state)
 - **(since 2026-10-13, early-detection scorecard, VALIDATION.md section 33) THE first guess = v2.0 base (Days 1-3; Days 4-5 v1.2) + Model B HIGH gate** (`day{N}_modelb20.npz`). The v1.2-based version below is now "Old first guess" behind the viewer toggle.
 - First guess (v1.2 base, old) = v1.2 (live) categories + Model B HIGH gate (`scripts/live_modelb.py`, archive hook, switch
   `models/ENABLE_MODELB`, config `models/modelb_shadow.json`): HIGH only where Model B's P(>= 100-yr within 100 km)
@@ -21,7 +87,7 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 - Evaluation phase (no new models) ~3-4 weeks: decisions ~Oct 26 (v2.0 vs v1.2 base) and ~Nov 9 (v1.2L/v2.0L,
   Model B HIGH calls). Next capability step after that: v2.1 (12Z/18Z HRRR updates + hi-res Day 2).
 
-## Current model (updated 2026-10-11)
+## Model as of 2026-10-11 (history; superseded by Current state)
 - **v1.2 = the live first guess** (since the 2026-10-09 run): forward-model base + AIFS ENS/AIGEFS + GEFS member
   agreement + precip-type add-on, Days 1-5 (`scripts/live_v12.py`, `models/stack_v12.json`, VALIDATION.md section 17).
   Switch: `models/ENABLE_V12`.
@@ -47,7 +113,7 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 - Frozen precipitation: `ero/ptype.py` builds per-day MRMS frozen fraction (PrecipFlag snow + typed precip at surface
   temp <= 0 C, weighted by MRMS Pass2 QPE), 0.1-degree boxes, 2021+. Applied (section 11).
 
-## Scheduled tasks (Windows Task Scheduler; laptop must be on, awake, online)
+## Laptop scheduled tasks (history: the cloud pipeline runs these jobs since 2026-10-19; tasks still registered)
 | Task | Time (local) | What |
 |---|---|---|
 | ML ERO live archive | 3:15 am | all versions incl. v2.0 shadow -> output/live/<init>/ |
@@ -55,7 +121,7 @@ For a new Claude Code session (e.g. on the home PC): read this, README.md, VALID
 | ML ERO HREF capture | 4:45 am | HREF ffri/eas/lpmm/pmmn -> data/processed/href (no public archive exists) |
 | ML ERO viewer refresh | 6:30 pm | provisional verification after WPC's ~21Z posting |
 
-## Roadmap (agreed 2026-10-11)
+## Roadmap (agreed 2026-10-11; history)
 1. **v2.0 shadow** >= 2 weeks; judge the West (Oct 10-11 Rachel) on WPC's UFVS; then live with the user's OK.
 2. **v2.1 update versions**: Day 1 16Z/01Z (12Z/18Z HRRR + observed MRMS so far) and Days 2-5 2030Z (12Z GEFS + 12Z AI).
    Needs the 12Z/18Z HRRR history (same pipeline, ~40-50 GB transfer). Rules first.
