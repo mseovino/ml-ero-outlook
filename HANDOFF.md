@@ -1,8 +1,21 @@
 # Handoff: state of the ML ERO project (first written 2026-10-07; current state updated 2026-11-02)
 
-For a new Claude Code session: read "Current state" below first, then DOCTRINE.md (decisions and their status),
-VALIDATION.md (pre-registered tests and outcomes), AUDIT_CASES.md (live cases) and README.md. The sections after
-"Current state" are dated history; where they disagree with it, "Current state" wins.
+For a new Claude Code session: read "Direction" and "Current state" below first, then DOCTRINE.md (decisions and
+their status), VALIDATION.md (pre-registered tests and outcomes), AUDIT_CASES.md (live cases) and README.md. Dated
+session logs and the October roadmap were moved verbatim to HANDOFF_HISTORY.md on 2026-11-02; where anything there
+disagrees with this file, this file wins.
+
+## Direction (forecaster, 2026-11-02)
+Stabilize the deployed system, accumulate independent verification, and investigate the gap between flood
+likelihood and flood consequence. **Not a broad model-tuning phase.** No deployment change follows from the 11/02
+record (it shows correct execution and publication, not better forecasts that day).
+| Priority | Work | Decision it informs |
+|---|---|---|
+| 1 | Each nightly: manifest passes, workflow completes, run health reported; degraded inputs reported as DEGRADED, never treated as equivalent | Is the deployed pipeline healthy? |
+| 2 | Final-truth review of the active cases (Dakotas / MN 11/02, Palm Bay both 12Z-12Z periods, KC / SE KS / NE OK), three questions kept apart: (1) exceedance probability right? (2) footprint right? (3) did magnitude / duration produce impacts consistent with the risk? An impact hit does not validate the likelihood, and a UFVS exceedance does not validate the consequence category | Where the model is actually strong / weak |
+| 3 | Consequence axis, Stage A (VALIDATION.md section 88): does observed overshoot R_d = Stage IV / FFG over d = 1, 3, 6 h show a dose-response with impacts (reports and damage primary; FFWs secondary, QPE / FFG-dependent)? Storm systems are the sampling unit. Order: archive feasibility -> exposure definition -> Stage A -> Stage B (forecast conditional overshoot) only if Stage A supports it. **A negative Stage A ends the line** | Can overshoot explain impact severity? |
+| 4 | Section 81 continues prospectively; rules, sample and endpoint frozen (>= 60 final-UFVS days or 2027-03-01, whichever is later); no early promotion or extension; not altered by T1+Q or by the consequence work | Should FFG-based categories ever be promoted? |
+| 5 | Collect cases only: CAPE-conditional calibration of low-rate cells (independent Plains / upper-Midwest cases, replicate on post-10/04 data before pre-registering; section 84), ensemble threshold-exceedance inputs, Moderate-footprint analysis (peripheral area vs real risk WPC does not outline) | Future improvements, none live now |
 
 ## Rules from the user (non-negotiable)
 - Never delete anything without the user's explicit OK (rename/move aside instead).
@@ -24,7 +37,16 @@ VALIDATION.md (pre-registered tests and outcomes), AUDIT_CASES.md (live cases) a
   table) separately from statistical records in VALIDATION.md, and name the truth in every verdict. Keep likelihood
   (probability) and consequence (impacts) separate.
 
-## Current state (2026-11-02) - read this first
+## Current state (2026-11-02) - held configuration
+| Product | Status |
+|---|---|
+| 00Z first guess, Days 1-3 | v2.0 HFA + urban system (below), held |
+| 00Z first guess, Days 4-5 | E2, held |
+| Afternoon Days 2-3 | T1+Q, Q before doctrine, approved category outlines |
+| Afternoon Day 1 | No update-category candidate passed (section 87) |
+| Afternoon Days 4-5 | T45+Q failed validation; not adopted |
+| Section 81 | Independent FFG-calibrated probability and category-promotion evaluation continues |
+
 **00Z issued first guess (cloud, 07:05Z nightly + 07:45Z retry; unchanged by anything below):**
 - Days 1-3: v2.0 HFA + urban stack (`models/V20_STACK` -> `stack_v20_hfa_u_2run.json`; sections 54, 56) -> low-rate
   maps (`models/lowrate_cal.json`; 36b R-east, 36c cool-season West) -> doctrine G-conv with the D2b ceiling
@@ -66,43 +88,20 @@ VALIDATION.md (pre-registered tests and outcomes), AUDIT_CASES.md (live cases) a
 (provisional verification after WPC's ~21Z posting). Triggers: cron-job.org only. The four laptop "ML ERO ..."
 scheduled tasks are still registered (state Ready); retiring them needs the user's OK.
 
-**Open / next:**
-- Scoring once final UFVS is in (~11/03-11/07), per lead, coverage and impacts separately (AUDIT_CASES.md): KC / SE
-  KS (we carried Moderate, WPC Slight, forecaster ~25%), the Dakotas D2b case, Palm Bay FL (valid 11/01 likely hit:
-  Slight from Day 4, Moderate from Day 2; valid 11/02 likely category miss), SE FL, SD/MN, MS/LA (provisional miss).
-- Section 84 (prospective replication of the section 83 CAPE relationship) readout ~2027-08-31; section 81 keeps
-  accumulating.
-- Doctrine items to develop: training / repeat rounds (no storm-motion term live; section 34 not adopted). Magnitude
-  and impacts are outside the stack.
-- Offered, not started: P3 on the 11/01 afternoon run; ranking WPC-vs-ours disagreement; WPC reissue counts; the 16Z
-  Day 1 update on the map; a ~16Z viewer job; deleting the stray release asset static-20261102T002345Z.tar.gz (needs OK).
-
-## First guess (user's goal, 2026-10-12): a field to look at, put down, then tweak (history; see Current state)
-- **(since 2026-10-13, early-detection scorecard, VALIDATION.md section 33) THE first guess = v2.0 base (Days 1-3; Days 4-5 v1.2) + Model B HIGH gate** (`day{N}_modelb20.npz`). The v1.2-based version below is now "Old first guess" behind the viewer toggle.
-- First guess (v1.2 base, old) = v1.2 (live) categories + Model B HIGH gate (`scripts/live_modelb.py`, archive hook, switch
-  `models/ENABLE_MODELB`, config `models/modelb_shadow.json`): HIGH only where Model B's P(>= 100-yr within 100 km)
-  >= that lead's bar, v1.2 >= 40% and >= 3 connected cells (Days 1 and 3); Days 2, 4, 5 capped at MDT (gated cells shown
-  at 69%). Viewer: first-guess row on top with notes when Model B removed/added HIGH; severity maps in "Why / why not
-  HIGH"; challengers v2.0, v1.2L, v2.0L in shadow; older versions behind "show other versions".
-- Evaluation phase (no new models) ~3-4 weeks: decisions ~Oct 26 (v2.0 vs v1.2 base) and ~Nov 9 (v1.2L/v2.0L,
-  Model B HIGH calls). Next capability step after that: v2.1 (12Z/18Z HRRR updates + hi-res Day 2).
-
-## Model as of 2026-10-11 (history; superseded by Current state)
-- **v1.2 = the live first guess** (since the 2026-10-09 run): forward-model base + AIFS ENS/AIGEFS + GEFS member
-  agreement + precip-type add-on, Days 1-5 (`scripts/live_v12.py`, `models/stack_v12.json`, VALIDATION.md section 17).
-  Switch: `models/ENABLE_V12`.
-- Also archived nightly for comparison: v1.0 (GEFS-only blend; Days 4-5 = the Days 1-5 model), v1.1, v1.4c
-  (experimental, `models/ENABLE_V14`).
-- **v2.0 = shadow, not live** (VALIDATION.md sections 25-26): Stage A LightGBM on the HRRR time-lagged set (2-run:
-  18Z D-1 + 00Z, `models/v2a_hrrr_lgbm_2run.txt`) + Stage B stack with FFG ratios and AIFS Single, Days 1-3
-  (`scripts/live_v20.py`, `models/stack_v20_shadow_2run.json`, switch `models/ENABLE_V20`, variant `models/V20_VARIANT`).
-  Large backtest gains (Day 1 fair BSS .118 -> .144) but failed section 25 check 3 on 0.01-level differences;
-  path to live = >= 2-week shadow under the amended +-0.02 tolerance, user's OK. Open concern: much hotter out west
-  on the post-TC Rachel case (Oct 9-11) -> judge on WPC's verification for Oct 10-11.
-- Viewer: `output/viewer/index.html` (all versions, area-matched and hybrid category views with >= 3-cell rule and
-  low-support hatching, provisional verification, live reliability table). Rebuilt nightly, 6:30 pm, after scoring.
+**Open (in the priority order above):**
+- Case review once final UFVS is in (~11/03-11/07; AUDIT_CASES.md): KC / SE KS / NE OK (we carried Moderate, WPC
+  Slight, forecaster ~25%), Dakotas / MN D2b case, Palm Bay FL (valid 11/01 likely hit: Slight from Day 4, Moderate
+  from Day 2; valid 11/02 likely category miss), also SE FL and MS/LA (provisional miss).
+- Section 88 step 1 (archive feasibility) recorded; step 2 needs hourly Stage IV (download pending the user's OK).
+- Section 84 readout ~2027-08-31. Doctrine items noted, not active: training / repeat rounds (no storm-motion term
+  live; section 34 not adopted).
+- Offered, parked (not priorities): P3 on the 11/01 afternoon run; ranking WPC-vs-ours disagreement; WPC reissue
+  counts; the 16Z Day 1 update on the map; a ~16Z viewer job; deleting the stray release asset
+  static-20261102T002345Z.tar.gz (needs OK).
 
 ## Verification truth (important)
+- Current verdicts use UFVS-v2w (West Oct-May without ST4-only hits; `ERO_TRUTH=ufvs_v2w_masked`) with
+  impact-weighted fair BSS, plus FFG truth / impacts where a section says so; every verdict names its truth.
 - UFVS from WPC GeoJSON: `data/processed/ufvs_v2_masked.npz` = all layers with frozen-precip mask (primary since §11); `ufvs_v2.npz` = all layers unmasked, `ufvs_ffg.npz` = ST4>FFG only (what WPC's
   daily images print), `ufvs.npz` = old buggy build (kept for reference). Env `ERO_UFVS_PATH` selects one.
 - Full audit 2026-10-11 (VALIDATION.md section 24): WPC's printed coverages and BSS reproduced, timing peak at
@@ -113,87 +112,19 @@ scheduled tasks are still registered (state Ready); retiring them needs the user
 - Frozen precipitation: `ero/ptype.py` builds per-day MRMS frozen fraction (PrecipFlag snow + typed precip at surface
   temp <= 0 C, weighted by MRMS Pass2 QPE), 0.1-degree boxes, 2021+. Applied (section 11).
 
-## Laptop scheduled tasks (history: the cloud pipeline runs these jobs since 2026-10-19; tasks still registered)
-| Task | Time (local) | What |
-|---|---|---|
-| ML ERO live archive | 3:15 am | all versions incl. v2.0 shadow -> output/live/<init>/ |
-| ML ERO live scoring | 4:15 am | final-UFVS scores -> output/live/scores_v2.csv, viewer rebuild |
-| ML ERO HREF capture | 4:45 am | HREF ffri/eas/lpmm/pmmn -> data/processed/href (no public archive exists) |
-| ML ERO viewer refresh | 6:30 pm | provisional verification after WPC's ~21Z posting |
-
-## Roadmap (agreed 2026-10-11; history)
-1. **v2.0 shadow** >= 2 weeks; judge the West (Oct 10-11 Rachel) on WPC's UFVS; then live with the user's OK.
-2. **v2.1 update versions**: Day 1 16Z/01Z (12Z/18Z HRRR + observed MRMS so far) and Days 2-5 2030Z (12Z GEFS + 12Z AI).
-   Needs the 12Z/18Z HRRR history (same pipeline, ~40-50 GB transfer). Rules first.
-3. **Model B, category guidance — a separate model** (user decision): Model A (v1.2/v2.x) never sees WPC's outlooks
-   and stays an independent probability forecast. Model B maps A's probabilities + a severity signal (NCEI Storm Events
-   2002-2025: damage/injuries/deaths/rescues) + WPC's earlier outlooks + WPC's learned habits to suggested categories
-   ("likely but not severe -> MDT, not HIGH"). Judged on verification and agreement with WPC's issuance.
-   Working definition from WPC practice (local notes: output/notes/wpc_ero_training_deck.md): HIGH needs both P >= 70%
-   and high confidence in >= 100-yr ARI rain (24 h generally, 6 h urban) -> needs 100-yr ARI grids (NOAA Atlas 14).
-6. **WPC's prototype verification site** (test_scripts/ero-verification): 2.5-km layers incl. PP under
-   verification/ero_verif_updated/geojson/<end>/<layer>_s<start>_e<end>.geojson. Validate against the current source
-   before using (it is a prototype); natural basis for scoring on WPC's grid.
-4. **Before sharing anything**: score on WPC's ~10-km grid; compare with CSU-MLP via WPC's printed site scores
-   (`data/raw/site_scores`); CSU's own pages (schumacher.atmos.colostate.edu/hilla/csu_mlp) for case maps.
-5. **Next summer**: Southeast warm-season recalibration with two summers of AI data (section 23 note: no more tuning
-   on the Jul-Oct 2026 held-back months). Optional: NWM soil saturation if FFG-based v2.x still errs on soils.
-
 ## Gotchas learned the hard way
 - ECMWF `.index` files before ~mid-2026 are several sub-indexes concatenated (offsets restart at 0): `aiens.download_ep`
   shifts each segment. The AWS bucket throttles ("SlowDown"); the Google mirror doesn't.
 - NOAA AIGEFS `.idx` offsets are wrong for 2026-04-01..16: `aiens._scan_for_apcp` walks the GRIB headers instead.
 - PowerShell `*>` writes UTF-16 logs; the watchdog decodes them.
 - Write files with `encoding="utf-8"` (Windows cp1252 default breaks on symbols).
-- Scheduled tasks (see the table above: 03:15 archive, 04:15 scoring, 04:45 HREF, 18:30 viewer) run on the laptop; re-create them on
-  a new machine (`scripts/live_archive.py`, `scripts/score_live.py`, `scripts/href_capture.py`, `scripts/viewer.py`).
-
-## Session log 2026-10-14 (history)
-- LIVE from the 2026-10-15 03:15 run: low-rate map R-east (section 36b) + cool-season West map (36c) in
-  models/lowrate_cal.json ("live": true), applied in scripts/live_modelb.lowrate to v2.0 Days 1-3.
-- Truth v2w (West Oct-May without ST4 > ARI-only hits; user decision) = internal truth option ERO_TRUTH=ufvs_v2w_masked.
-- Not adopted: 36 (national refit), 37 (impact gate), 38 (WPC-habit layer), 39 (AIGEFS fallback). Trade-off table for the
-  habit trim: output/habit_tradeoff.txt (user leaning: off or X=.5; undecided).
-- Findings: WPC 0.66x our skill on UFVS, ~1x on FFW (output/philosophy_test.txt); WPC prefers impact-backed hits 2-4x
-  (output/impact_preference.txt); our MDT 3-13x WPC's area (output/ffw_yardsticks.txt).
-- Viewer: by-valid-day progression (Day 5 -> Day 1, first guess + WPC 08Z categories + verification).
-- Open plan (agreed with user): (1) impact layer in the viewer, display only (output/impact_layer.txt exists — check
-  status); (2) AIGEFS fallback = section 39, done, not adopted; (3) after verification (Oct 13 tonight, Oct 14 tomorrow
-  ~21Z): re-score OK ring vs core, S MO-WV corridor, N New England, NW CO, Days 2-3 top end; Oct 15 W TX; (4) inputs:
-  30-60 day Stage IV dryness, snow fraction (data/processed/terrain_hyps.npz ready); (5) park "train on impacts".
-- Case notes: output/case_log.md (local, not in git).
-- 14:29 EDT: claude.exe hung and was closed by Windows; since then .git/index and .git/COMMIT_EDITMSG are held by the
-  kernel (PID 4) -> commits fail. Section 39 outcome text sits uncommitted in VALIDATION.md. After a reboot: commit it
-  (git add VALIDATION.md && git add -f output/aigefs_fallback.txt && commit/push).
-- 14:45 EDT: git works again (commit b3928db: section 39 outcome + this log). Impact layer dry-run on a scratch copy of
-  the Oct 14 run OK (Day 1 max .57, OK-focused; NW CO and the MO-OH Valley corridor drop out) -> nightly hook safe.
-
-## Session log 2026-10-15 (history)
-- LIVE in the first guess from the 2026-10-16 03:15 run (Days 1-3): R-east low-rate maps (36b) + cool-season West map
-  (36c) [models/lowrate_cal.json] + doctrine gate G-conv (42) [models/doctrine_gate.json, scripts/live_modelb.doctrine]
-  + Model B HIGH gate + small-area rule. Impact layer display only. Dryness shadow (40b) live as a viewer row
-  [models/ENABLE_V20D, stack_v20_dry_2run.json, day{N}_v20d / day{N}_modelb20d]; enters the first guess only after >= 21
-  live days not worse on the two-truth scorecard (standing standard). Check the first 2026-10-16 run's meta files
-  (meta_modelb20.json: lowrate_map, doctrine_gate; meta_v20.json: v20d_max_prob) and the viewer rows.
-- Not adopted today: 40 (dryness+snow on v2w refit; confounded), 41 (low-impact cap, too small), 43 (WPC-weighted truth
-  collapses categories); impact-calibrated category view withdrawn (MDT on 20/373 days). 40b failed its own rule by
-  .0007 = noise (bootstrap SD .0026) -> shadow.
-- Standing evaluation standard (VALIDATION.md, before section 44): impact-primary, detection protected, coverage cost
-  <= 3%. Use it for every new test.
-- Findings: office-scale categories ~one level hot vs WPC (output/office_scale.txt); 45% of our SLGT+ objects unmatched
-  vs 15% WPC; WPC ~30-50 km east bias, ours smaller (output/displacement.txt); WPC's UFVS LSRFLASH == USGS files.
-  SUPERSEDED 2026-10-16 (position bug): ~half a category hot; 30-33% unmatched vs 18% WPC; see EXPERIMENTS correction.
-- Viewer: sticky bar, prev/next, slider, arrow keys, M toggles run/valid-day view; two-truth scorecard; progression view.
-- New data: data/raw/nws_cwa (CWA bounds), data/raw/watch_iem (flood watches), data/raw/ffw_iem(+_live), dryness
-  (data/processed/st4_cell_daily.npz, dryness/), snowfrac/, terrain_hyps.npz.
-- Pending: Oct 14 provisional UFVS (~21Z Oct 15) and the W TX Oct 15 re-score (after 12Z Oct 16; ring vs core, impact
-  layer vs first guess, our 26-35 MDT cells vs WPC's 13). Ideas not started: HREF Day-1 input (needs history), PW
-  standardized anomaly, training index (Corfidi angle + inflow), IEM LSR typetext for flash vs flood.
-- Case notes: output/case_log.md (local). WPC training material summaries: output/notes/wpc_ero_training_deck.md (local).
+- The old laptop scheduled tasks (03:15 archive, 04:15 scoring, 04:45 HREF, 18:30 viewer; HANDOFF_HISTORY.md) are
+  superseded by the cloud pipeline; they are still registered on the laptop until the user agrees to retire them.
+- Static bundle: pack to a file named exactly `static.tar.gz` (the cloud downloads that asset name).
 
 ## Cloud nightly pipeline (2026-10-19)
 The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,
-triggered only by cron-job.org workflow_dispatch: 07:05Z nightly + 07:45Z retry + 14:30Z update16 + 22:30Z viewer;
+triggered only by cron-job.org workflow_dispatch: 07:05Z nightly + 07:45Z retry + 14:30Z update16 + 16:50Z update20 + 22:30Z viewer;
 GitHub's own schedule removed 2026-10-22 - its runs fired hours late), so the laptop need not be on. Development, refits, reruns and model versions
 stay on the laptop.
 - State between runs: private releases `static` (models/ + 6 fixed inputs; re-upload after any deployment:

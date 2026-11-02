@@ -3743,3 +3743,37 @@ those recomputed from the archived probabilities. **RECORD PASS.** A quiet day (
 confirms the order, hashes and publication path, not behaviour near the 0.39 ceiling; that is covered by P3 (10/31,
 43 cells lowered) and the per-run asserts. The run's "update" label still read "display only"; corrected for later
 runs in a140602 (wording only). Sections 87/87b entries above describe the state at the time of each result.
+
+## 88. Consequence axis: does observed rainfall overshoot of FFG explain impact severity? — step 1 written 2026-11-02, before any exposure or impact association is computed
+**Question (forecaster, 2026-11-02):** an exceedance is not a uniform event. Does observed overshoot
+R_d = (Stage IV rain over d) / (FFG over d), d = 1, 3, 6 h, have a measurable dose-response with actual impacts?
+Order, each step gated by the previous: (1) archive feasibility; (2) exposure definition (native-grid overshoot,
+FFG level, valid-pixel coverage, spatial matching to impact locations); (3) Stage A: overshoot magnitude vs impact
+severity, storm systems (NCEI episodes / contiguous event clusters) as the independent sampling unit; (4) Stage B,
+forecasting conditional overshoot, only if Stage A supports the relationship. Primary outcome: reports and damage
+(NCEI Storm Events: damage, injuries, deaths; LSRs where Storm Events is not yet published); secondary: FFWs, whose
+issuance itself depends on radar QPE and FFG (stated with every FFW result). **A negative Stage A ends this line.**
+Nothing live changes; Model A is untouched. Steps 2-3 get their own rules (exposure definition, severity scale,
+association statistic, pass / fail threshold, seeds / resampling) written here before any association is read.
+
+**Step 1, archive feasibility (inventory of local holdings 2026-11-02; no outcome read):**
+- FFG, native: `data/raw/ffg/5kmffg_<YYYYMMDD>00.grb2`, 2024-10-11 to 2026-11-02, 752 files (1 day missing), 00Z
+  issuance only; each holds 1-, 3-, 6-, 12- and 24-h FFG on a 1082 x 794 polar-stereographic ~5-km grid (kg m-2).
+  Limitation: one issuance per day (RFCs update ~6-hourly), so later-in-period FFG changes are not represented.
+  `data/processed/ffg` is the 0.5-degree reduction (not usable for native exposure).
+- Stage IV, local: `data/processed/stage4/st4_<D>.npz`, 2002-07-01 to 2026-10-31, native HRAP 881 x 1121 (~4.7 km,
+  lat/lon in hrap_latlon.npz), float16: q24 (12Z-12Z) and q6 = max of the four *fixed* synoptic 6-h blocks. No 1-h
+  or 3-h, and no running 6-h max (a fixed-block max can split a 6-h burst and under-state R_6).
+- Stage IV hourly is available from the same IEM archive (`ST4.<YYYYMMDDHH>.01h.grib`, ~0.22 MB each; 06h ~0.34 MB).
+  For the native-FFG period 2024-10-11 to 2026-11-02 (~18,300 hours) that is ~4 GB, from which running 1-, 3- and
+  6-h maxima can be built consistently. **Download not done: needs the forecaster's OK.**
+- Common grid: Stage IV HRAP and FFG polar-stereographic are both ~4-5 km but different projections; step 2 will
+  map FFG to HRAP pixels by nearest neighbour (no smoothing of FFG) and carry an FFG-valid mask.
+- Impacts: NCEI Storm Events details 2002-2025 local (2025 file c20260819); Flash Flood / Flood rows with begin lat /
+  lon in the native-FFG overlap: 2024-10-11 to 2024-12-31 535 rows (287 flash, 101 episodes); 2025 7,654 rows (5,393
+  flash, 1,651 episodes). 2026 Storm Events not yet published -> 2026 relies on LSRs / FFWs (IEM, local) until it is.
+  Overlap with full damage fields ~15 months, ~1,750 episodes - adequate in count for an episode-level Stage A, but a
+  single season-cycle plus a cool-season tail; the long Stage IV record (2002-) has no native FFG, so it cannot extend
+  Stage A without a different exposure definition (to be decided before step 2, not after).
+Feasibility verdict: **feasible for d = 6 h with local data only in a weaker form (fixed blocks); feasible for d = 1,
+3, 6 h as specified once hourly Stage IV for 2024-10-11 onward is downloaded (~4 GB).**
