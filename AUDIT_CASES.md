@@ -194,3 +194,7 @@ Forecaster's judgment at forecast time (2026-11-02, before any verification; a f
 Slight earlier than WPC added it (likely placement disagreement); a high-end Slight (~25%) is justified; our 55-69% and
 Moderate are too high. Score three probability levels for the E KS / W MO / E OK box on the three truths: WPC 08Z
 (15% band), forecaster ~25%, ours (.55 at Day 2, .67-.69 at Day 1); and reliability of our .55+ cells in this event.
+Forecaster, refined (same day, before verification): Moderate could verify on *coverage* (likelihood; maybe ~55%), but
+impacts are not expected to reach Moderate level (consequence). Score the two separately: exceedance coverage in the
+box on v2w / official truth vs our .55-.69, and impact severity (FFW / report counts, any significant-impact reports)
+vs a Moderate-impact benchmark.
