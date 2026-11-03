@@ -4209,3 +4209,56 @@ proposed estimand would be biased toward the null and the test uninformative. It
 makes the .15 / .25 / .40 bands meaningless - section 70 used the top 3% of the score instead. Sample A's score, by
 contrast, is the live Layer 1 trained on rainfall-based UFVS truth, not impacts. Protocol not frozen; redesign of B's
 score pending the forecaster's decision.
+
+## 89 Step 2. Held-out test on Sample B — protocol FROZEN 2026-11-03 (time in the commit), before any Sample B warning outcome is read
+**Decision (forecaster, 2026-11-03):** use a rainfall-trained score for B; the stored FFW-trained score is unsuitable.
+This is a **new Sample B experiment**, not a replication of section 70's score analysis. **Question:** among cells
+given comparable probabilities of exceeding a rainfall threshold by a model trained on rainfall verification, do
+D2b-regime cells have lower flash-flood warning yield than other cells? It does not test whether rainfall is forecast
+equally well in the two groups. Section 84 untouched; **no operational change follows from a pass** (a pass supports
+further consideration of a narrower D2b doctrine only).
+**B1. Rows.** refcst68_rows (GEFSv12 reforecast, valid 2007-10-01..2019-06-04, cool season as stored), Days 1-3,
+CONUS land cells; Pacific cells (WEST west of 117W) excluded as in the live gate.
+**B2. Rainfall target (score training truth and coverage outcome).** ERO day (12Z-12Z) of the row's valid date, local
+Stage IV daily files (data/processed/stage4/st4_<D>.npz: q24, q6 = max of the four fixed 6-h blocks). Pixel hit =
+q24 > max(ARI5_24, 25.4 mm) or q6 > max(ARI5_6, 25.4 mm), with ARI5 from data/processed/stage4/ari5_empirical.npz -
+exactly ero.stage4.exceedance_points' rule. Cell target = 1 if any hit pixel lies within 40 km of the 0.5-degree cell
+centre. Missing: no Stage IV file for the day -> row excluded; < 80% of the HRAP pixels within 40 km valid (finite q24
+and finite ARI) -> row excluded. Note: ARI5 was estimated from 2002-2024 Stage IV, which includes B's years - a
+climatological threshold, no warning information.
+**B3. Predictors (forecast-time only).** section 68's FEATS: apcp_mean24, apcp_max24, apcp_peak6, apcp_f1in, ivt,
+cl_speed, upslope, cape, pwat (GEFSv12 reforecast member statistics), lat, lon, elev, doy_sin, doy_cos, day. No Stage
+IV, warning or post-event variable. apcp_peak6 is the forecast member-mean peak 6-h APCP (not Stage IV).
+**B4. Score.** LightGBM with section 68's PARAMS (seed 0, deterministic), objective binary on the B2 target;
+leave-one-season-out (season = Oct-Jun; every row scored by a model that never trained on its season). Fold manifest:
+rows and positives per fold, model sha256, score array sha256. Reproducibility: the whole fit repeated with seed 0
+must reproduce the scores exactly (max |diff| = 0); a seed-1 fit is reported (score correlation, band agreement).
+**Calibration check** (rainfall target, outcome-free for warnings): pooled O/E of the B2 target in each band within
+[0.80, 1.25], and per held-out season band O/E reported (median, IQR). Pooled band O/E outside the range -> STOP,
+INCONCLUSIVE (the bands' scale is not reliable). Reproducibility failure -> STOP, INCONCLUSIVE.
+**B5. Groups.** Score >= .15. G (regime) = day-max CAPE < 50 J/kg and forecast member-mean peak 6-h APCP < 25.4 mm (the
+section 70 / live low-rate convention); N = all other rows with score >= .15. Bands on the B4 score: .15-.25, .25-.40,
+>= .40.
+**B6. Blocks.** Deterministic 7-day temporal blocks counted from 2007-10-01 (B's first valid date; the same
+first-valid-date anchoring as sample A). All rows and warnings in a block stay together; blocks are never connected
+across boundaries. Called 7-day blocks, not storms. Reported: eligible blocks, blocks with G rows, blocks with G
+warnings (the last only at the support gate).
+**B7. Common support (outcome-free; before any warning is read).** Every band needs >= 10 blocks with G rows and >= 10
+blocks with N rows. If any band fails -> STOP, INCONCLUSIVE (no band is dropped from the estimand).
+**B8. Standardization weights (outcome-free; frozen at this step):** w_b = (n_G,b / N_G + n_N,b / N_N) / 2 on rows, from
+the B4 score and B5 regime only. Recorded before the support gate.
+**B9. Support gate (the single outcome-derived count before the analysis):** (i) blocks with G rows >= 40 (no outcome);
+(ii) then the number of G blocks containing >= 1 FFW >= 20. Comparison-group counts reported. If (i) or (ii) fails ->
+STOP, INCONCLUSIVE; nothing else about warnings is read.
+**B10. Estimand.** Per band, O/E_X,b = (FFW events) / (summed B4 score) for X = G, N. Standardized S_X = sum_b w_b O/E_X,b;
+primary = S_G / S_N. Secondary (reported): unstandardized aggregate O/E ratio; the same standardized ratio on the B2
+rainfall target (Stage IV / ARI coverage - built from the same Stage IV used to train the score, so not independent of
+score construction, and not FFG or UFVS coverage); by region and lead (point estimates).
+**B11. Uncertainty.** 5,000 bootstrap replicates of the 7-day blocks, seed 8902; 90% interval = 5th-95th percentiles.
+**B12. Verdict.** PASS: 90% upper bound of S_G / S_N < 0.70 and the band ratio O/E_G,b / O/E_N,b < 1 (point) in every
+band with >= 10 G blocks - a consistency requirement, not separately powered tests (band intervals reported, not
+required to exclude 1). FAIL: support passed, criteria not met. INCONCLUSIVE: any STOP above.
+**B13. Limitations (stated with every result):** cool season only; FFW issuance partly depends on radar QPE vs FFG, so
+the outcome is not independent of the meteorological inputs; B's rainfall coverage is Stage IV / ARI, not FFG / UFVS,
+and is not independent of the score; a pass shows a warning-yield difference, not equal operational rainfall
+coverage and not the correct operational category.
