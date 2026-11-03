@@ -236,3 +236,9 @@ carried Moderate (.55-.69) over KC / SE KS and the forecaster judged ~25%. The r
 limited training) matches the Tulsa AFD's fast-motion argument and the missing storm-motion / training term in our
 stack. Score the box against all four levels (our Moderate, WPC 08Z Slight, WPC 01Z Marginal, forecaster ~25%) on
 final UFVS: coverage (likelihood) and impacts (consequence) separately.
+Spotter flash-flood report shared by the forecaster (not an LSR / NCEI record yet; reporter not recorded): ~02:21Z
+11/03 (8:21 PM CST 11/02), Belle Plaine KS (Sumner Co., ~37.4N 97.3W), 4-5 in of water over the curb - nuisance /
+urban street flooding, consistent with WPC 01Z's "isolated, rate-driven urban" wording. Ours at that cell: 00Z 11/01
+Day 2 .20 Slight; 00Z 11/02 Day 1 .27 Slight (max .40 within ~55 km); FFG-scale Day 1 .14 (max .22). It sits on the
+western edge, outside our KC / SE KS Moderate core. One report: a coverage data point when UFVS is final, not
+evidence for either level by itself.
