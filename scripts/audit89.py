@@ -156,13 +156,13 @@ def main():
     yV = yw[k][rows].astype(float)
     imp, _, _ = impact_labels(pd.DataFrame({"valid": v, "iy": iy, "ix": ix}))
     Y = {"coverage FFG": yF, "coverage v2w": yV, "impact (FFW or reports)": imp.astype(float)}
-    sid, nst = storms(v, iy, ix)
+    sid, nst = storms(v, iy, ix, window=7)  # amendment S1: 7-day blocks primary
     gs = np.unique(sid[g])
     log(f"Rows {len(rows)} (G {int(g.sum())}, N {int((~g).sum())}, N_low {int(nlow.sum())}); valid days {len(np.unique(v))}; "
         f"storm systems {nst}, with any G row {len(gs)}")
     sz = np.bincount(sid)
-    log(f"Storm size (rows): median {np.median(sz):.0f}, p90 {np.percentile(sz, 90):.0f}, max {sz.max()} "
-        f"({sz.max() / len(rows):.1%} of rows)")
+    log(f"Storm systems (amendment S1: 7-day blocks): rows per system median {np.median(sz):.0f}, p90 {np.percentile(sz, 90):.0f}, "
+        f"max {sz.max()} ({sz.max() / len(rows):.1%} of rows); largest system's share of G rows {np.bincount(sid[g]).max() / g.sum():.1%}")
     for tn, y in Y.items():
         log(f"\n== {tn} ==")
         for line in oe_table(p, y, g, sid, nst, np.ones(len(p), bool), "all regions, Days 1-3"):
@@ -171,6 +171,12 @@ def main():
         keep = g | nlow
         for line in oe_table(p, y, g, sid, nst, keep, "G vs N_low (low rate, CAPE >= 50)"):
             log(line)
+    log("\n== Sensitivity of the pooled G vs N ratio to the storm definition (reported only; never selected by result) ==")
+    for nm, kw in (("3-day blocks", {"window": 3}), ("same-day only", {"cross_day": False})):
+        s2, n2 = storms(v, iy, ix, **kw)
+        for tn, y in Y.items():
+            for line in oe_table(p, y, g, s2, n2, np.ones(len(p), bool), f"{nm}, {tn}"):
+                log(line)
     log("\n== Breakdowns, impact truth (point estimates; bootstrap only for the pooled tables above) ==")
     yI = Y["impact (FFW or reports)"]
     warm = np.isin(np.array([todate(x).month for x in v]), [5, 6, 7, 8, 9])
