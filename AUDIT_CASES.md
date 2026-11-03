@@ -245,3 +245,10 @@ evidence for either level by itself.
 Forecaster's impression while the event was still ongoing (night of 11/02-11/03, before any verification): "quite
 underwhelming overall". An observation of impacts in progress, not truth; score coverage (Stage IV / UFVS) and
 impacts (LSR / FFW / NCEI) separately once final.
+In-event (night 11/02-11/03, forecaster reading preliminary Stage IV; not truth): max ~2.7 in just west of Watertown
+SD; Plains rates ~1-1.5 in/hr on a fast-moving line. Against the 00Z 11/02 FFG (HRAP-matched, median / min within
+40 km): Watertown 1-h 1.50 / 1.34, 3-h 1.77 / 1.65, 6-h 2.17 / 2.01 in (ours Day 1 .17 Slight, D2b region; FFG-scale
+.04) - 2.7 in could exceed the 6-h FFG locally only if it fell within ~6 h. KC 1-h 1.81 / 1.57, 3-h 2.32 / 2.05;
+SE KS 1-h 1.89 / 1.57, 3-h 2.32 / 2.01; Wichita 1-h 2.05 / 1.65; NE OK 1-h 2.13 / 1.34 in - 1-1.5 in/hr on a
+progressive line sits below the 1-h FFG almost everywhere and needs to linger to reach the 3-h FFG; ours Day 1 there
+.50-.69 Moderate (FFG-scale .34-.47).
