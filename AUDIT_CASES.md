@@ -278,3 +278,25 @@ window, plus UFVS report layers where posted; data/processed/ffw_live/20261031.n
 Joaquin box and only 4 west of 114W, all at Las Vegas (36-36.5N, 115-115.5W) - inside our southern-NV Slight. So the
 Sierra Moderate has provisional UFVS coverage (1 cell inside, 4 within one cell) but no warnings or reports:
 consequence did not support a Moderate, as the forecaster judged. Recheck on final UFVS report layers.
+
+### Provisional UFVS, valid 12Z 11/02 - 12Z 11/03 (recorded 2026-11-03 22:50Z; provisional, not final truth)
+Source: public map, "UFVS provisional (posted Nov 03 21:09Z) [from WPC's later-lead copies: vday4, vday5]" - the
+vday1 copy was missing and was recovered from later-lead copies. 93 observed 0.5-degree cells CONUS.
+| Forecast | obs in SLGT+ (SLGT+ area) | obs in MDT (MDT area) | obs outside MRGL+ |
+|---|---|---|---|
+| ours 00Z 11/02 Day 1 | 35 (255) | 9 (45) | 27 |
+| ours 00Z 11/01 Day 2 | 49 (395) | 8 (13) | 32 |
+| ours 17Z 11/01 update Day 2 | 43 (338) | 7 (30) | 36 |
+| ours 00Z 10/31 Day 3 | 42 (348) | 4 (7) | 28 |
+| FFG-scale Day 1 (shadow) | 26 (156) | 8 (25) | 34 |
+| WPC 08Z / 16Z / 01Z | 12 (36) / 20 (72) / 16 (22) | 0 / 3 (3) / 0 | 48 / 37 / 54 |
+- **KC / SE KS / NE OK / W MO:** 10 obs cells. Ours Day 1: Moderate 37 cells holding 5 obs, Slight+ 108 holding 9.
+  WPC: 08Z Slight+ 23 holding 3, 16Z 48 holding 4, 01Z none. Coverage was low for our Moderate (5 / 37) - a
+  likelihood overforecast as well as the consequence one the forecaster expected; WPC's Marginal at 01Z missed 1
+  cluster near 38.2N 95.2W (4 cells, ours .67).
+- **Dakotas / MN (the D2b case):** 27 obs cells (24 near 44.7N 98.4W, Watertown area). Ours Day 1 Slight+ 63 cells,
+  all D2b-limited, holding 12; WPC Marginal throughout (0 in Slight+). On coverage the governed Slight beat Marginal.
+- **Florida east coast (Palm Bay second period):** 16 obs cells; ours Slight+ 18 holding 13, Moderate 3 holding 3;
+  WPC 16Z Moderate 3 cells, Slight+ 14 of 18 obs-holding. Both caught it.
+- **Unforecast by all:** AZ / NM clusters (8 cells near 36.8N 107.6W, 7 near 32.8N 110.3W; ours <= 3%).
+Impacts (FFW / report layers) not separated here; score coverage and impacts per lead on final UFVS.
