@@ -266,3 +266,15 @@ Moderate (area 117). WPC 08Z: 126 inside Slight+ (288), 44 inside Moderate (77);
 Main clusters: SW CO 61 cells (ours max .69 / mean .35; WPC Moderate), central AZ 53 (ours .69 / .54; WPC
 Moderate), Florida east coast 27 (ours .67 / .27; WPC Slight - the Palm Bay first period), N MS / AL / TN 9 (ours .03;
 WPC Marginal - a miss), SD 7 (ours .11; WPC Marginal). Score on final UFVS per lead, coverage and impacts separately.
+**California Moderate, valid 10/31 - forecaster's notes at forecast time (from the session record, 10/31 01:49-07:43Z):**
+asked whether the Day 2 25% / Moderate in California was mostly snow (the run's precipitation type said rain in the
+~600-m foothill Moderate cells; only the high Sierra was partly snow); noted Fresno guidance split - 00Z RRFS 0.17 in,
+HRRR 0.12, HREF / REFS 0.2 vs IFS / AIFS 0.67 (the Day 2 model sees no CAM input); then "CA is still too high ... we
+are adding a MRGL now, so a slight is defensible; 25 / MDT, likely not", ranking the Day 1 CA Moderate second among
+that run's problems. Diagnosis then: cells west of 117W are exempt from the doctrine gate; 6-h QPF ~0.4-0.5 in vs
+6-h FFG ~2.1-2.3 in; the California prior was historically calibrated on v2w (impact rate .29 at >= .40 in the Sierra
+band). **Impact check (2026-11-03):** the local impact-truth cache for valid 10/31 (IEM storm-based FFWs in the 12Z-12Z
+window, plus UFVS report layers where posted; data/processed/ffw_live/20261031.npz) has 0 cells in the Sierra / San
+Joaquin box and only 4 west of 114W, all at Las Vegas (36-36.5N, 115-115.5W) - inside our southern-NV Slight. So the
+Sierra Moderate has provisional UFVS coverage (1 cell inside, 4 within one cell) but no warnings or reports:
+consequence did not support a Moderate, as the forecaster judged. Recheck on final UFVS report layers.
