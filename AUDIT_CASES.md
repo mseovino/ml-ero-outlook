@@ -300,3 +300,11 @@ vday1 copy was missing and was recovered from later-lead copies. 93 observed 0.5
   WPC 16Z Moderate 3 cells, Slight+ 14 of 18 obs-holding. Both caught it.
 - **Unforecast by all:** AZ / NM clusters (8 cells near 36.8N 107.6W, 7 near 32.8N 110.3W; ours <= 3%).
 Impacts (FFW / report layers) not separated here; score coverage and impacts per lead on final UFVS.
+Forecaster's reading of the 11/02 provisional (2026-11-03): the KC / SE KS Moderate busted on coverage as well as on
+impacts; a KC / SE KS Slight was still a fair call even though it did not verify as one; the Dakotas / MN should not
+have been above Marginal (a forecaster judgment against the doctrine's Slight ceiling - one case, no threshold
+change). AZ / NM clusters: nothing on MRMS per the forecaster. Local hourly Stage IV for 13Z-20Z 11/02 only (later
+hours not downloaded): NW NM / SW CO box max 0.22 in, but its 6-h FFG drops to 0.24 in (near-zero guidance pixels) -
+a candidate ST4 > FFG artifact against very low FFG; SE AZ box max 0.28 in vs 6-h FFG >= 1.50 in (no exceedance in
+those hours). Check which UFVS layer produced these cells when the final posts (the provisional came from WPC's
+vday4 / vday5 copies).
