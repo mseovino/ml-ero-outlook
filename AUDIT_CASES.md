@@ -242,3 +242,6 @@ urban street flooding, consistent with WPC 01Z's "isolated, rate-driven urban" w
 Day 2 .20 Slight; 00Z 11/02 Day 1 .27 Slight (max .40 within ~55 km); FFG-scale Day 1 .14 (max .22). It sits on the
 western edge, outside our KC / SE KS Moderate core. One report: a coverage data point when UFVS is final, not
 evidence for either level by itself.
+Forecaster's impression while the event was still ongoing (night of 11/02-11/03, before any verification): "quite
+underwhelming overall". An observation of impacts in progress, not truth; score coverage (Stage IV / UFVS) and
+impacts (LSR / FFW / NCEI) separately once final.
