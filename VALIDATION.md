@@ -4200,3 +4200,12 @@ consequence gap is much larger than the coverage gap. Implied impact rates in G:
 **Candidate narrower hypothesis for Step 2 (not frozen; protocol to be agreed):** at matched probability, low-CAPE /
 low-rate (D2b-regime) cells have a lower flash-flood warning rate than other cells. Sample B can test the warning side
 only (qualification 1) and FFW depends partly on QPE vs FFG (qualification 2). Sample B remains closed.
+
+**89 Step 2 design problem found before freezing (2026-11-03; no Sample B outcome read).** Sample B's stored base
+probability (refcst70_base_p, section 68's model) is a leave-one-season-out LightGBM trained **on FFW truth** with
+`cape` and `apcp_peak6` among its features (scripts/refcst68.py FEATS). It therefore already prices the regime's
+lower warning yield: O/E of FFW against that score is near 1 for regime and non-regime cells by construction, so the
+proposed estimand would be biased toward the null and the test uninformative. Its scale (FFW prevalence 0.4%) also
+makes the .15 / .25 / .40 bands meaningless - section 70 used the top 3% of the score instead. Sample A's score, by
+contrast, is the live Layer 1 trained on rainfall-based UFVS truth, not impacts. Protocol not frozen; redesign of B's
+score pending the forecaster's decision.
