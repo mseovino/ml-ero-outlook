@@ -4177,3 +4177,26 @@ independent storm (storms can cross block boundaries; separate systems can share
 only and never selected by result:* 3-day blocks and same-day-only components. The sealed first-run output
 (output/sealed/audit89_v1_UNREAD*) is excluded from all analysis. Sample B stays closed until the Step 2 hypothesis
 and complete test protocol are frozen.
+
+**89 Step 1 result (audit, sample A, descriptive; run 2026-11-03 with amendment S1; output/audit89.txt).** Discovery
+only - section 83's rows - not confirmation. Population check passed. 146,933 rows over 364 valid days; G 3,394 rows
+(D2b-governed), N 143,539; 929 storm systems (7-day blocks), 128 with G rows; largest system 4.4% of rows, 8.9% of G.
+O/E of the pre-rule score, G vs N, ratio with storm-block 90% interval, per stratum .15-.25 / .25-.40 / >= .40:
+| Truth | G O/E | N O/E | ratio G/N [90%] | G storms (with event) |
+|---|---|---|---|---|
+| FFG coverage | .58 / .62 / .73 | .77 / .81 / .81 | .76 [.53, .99] / .76 [.34, 1.14] / .90 [.39, 1.26] | 126 (41) / 61 (26) / 22 (12) |
+| v2w coverage | .79 / .81 / .96 | 1.05 / 1.02 / .95 | .76 [.58, .94] / .79 [.44, 1.12] / 1.01 [.58, 1.31] | 126 (51) / 61 (30) / 22 (14) |
+| Impact (FFW or reports) | .20 / .14 / .11 | .71 / .73 / .74 | **.28 [.19, .39] / .19 [.12, .28] / .15 [.06, .27]** | 126 (26) / 61 (12) / 22 (7) |
+Unchanged against N_low (low rate, CAPE >= 50) and under the 3-day and same-day storm sensitivities (impact ratios
+.27-.28 / .18-.19 / .15). Impact ratio below 1 in every region with G rows (NE .10-.16, MDWST .24-.28, PLAINS
+.07-.23, WEST .15-.22; SE too small), both seasons (warm .06-.26, cool .23-.39) and all three leads. Coverage
+differences are smaller and mixed: FFG ratio below 1 in NE / MDWST / PLAINS and the cool season, near or above 1 in the
+WEST and the warm season.
+**Reading:** at matched pre-rule probability, D2b-governed cells verify on rainfall coverage modestly less than other
+cells (FFG / v2w ratio ~.75-1.0, intervals mostly including 1 above the lowest stratum), but their flash-flood impact
+rate is about one-fifth (ratio .15-.28, every interval well below 1, on 45 G storms with an impact event in total). The
+consequence gap is much larger than the coverage gap. Implied impact rates in G: ~4% (.15-.25), ~4% (.25-.40), ~6%
+(>= .40) - against ~13-38% in N. This restates section 83's gradient in Slight-specific, storm-grouped form.
+**Candidate narrower hypothesis for Step 2 (not frozen; protocol to be agreed):** at matched probability, low-CAPE /
+low-rate (D2b-regime) cells have a lower flash-flood warning rate than other cells. Sample B can test the warning side
+only (qualification 1) and FFW depends partly on QPE vs FFG (qualification 2). Sample B remains closed.
