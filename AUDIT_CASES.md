@@ -252,3 +252,17 @@ SD; Plains rates ~1-1.5 in/hr on a fast-moving line. Against the 00Z 11/02 FFG (
 SE KS 1-h 1.89 / 1.57, 3-h 2.32 / 2.01; Wichita 1-h 2.05 / 1.65; NE OK 1-h 2.13 / 1.34 in - 1-1.5 in/hr on a
 progressive line sits below the 1-h FFG almost everywhere and needs to linger to reach the 3-h FFG; ours Day 1 there
 .50-.69 Moderate (FFG-scale .34-.47).
+
+### Provisional UFVS check, valid 10/31 (California / Nevada) and valid 11/01 (recorded 2026-11-03; provisional, not final truth)
+Source: the public map's provisional UFVS layers (posted 11/02 21:01-21:04Z), 0.5-degree cells, 00Z Day 1 first guess.
+**Valid 12Z 10/31 - 12Z 11/01, CA / NV (west of 114W):** ours carried a Moderate in the Sierra foothills (6 cells near
+37.2N 119.6W, max .50; Pacific cells exempt from the doctrine gate) inside a 16-cell Slight; WPC had Marginal only
+(08Z / 16Z / 01Z). Provisional obs: 25 cells in the box; 1 inside our Moderate, 4 within one cell of it, 4 inside its
+Slight. Southern NV (36.8N 114.8W): our 6-cell Slight (max .36) caught 6 obs cells (10 within one cell); WPC
+Marginal. LA basin (33.8N 117.9W): our 5-cell Slight, no obs (false alarm). Misses: central NV 9 cells (ours .05).
+Earlier leads over the Sierra area: Day 2 .47, Day 3 .39, Day 4 .15.
+**Valid 12Z 11/01 - 12Z 11/02, CONUS:** 193 obs cells. Ours 00Z Day 1: 130 inside Slight+ (area 277 cells), 71 inside
+Moderate (area 117). WPC 08Z: 126 inside Slight+ (288), 44 inside Moderate (77); WPC 01Z: 133 / 36 (296 / 69).
+Main clusters: SW CO 61 cells (ours max .69 / mean .35; WPC Moderate), central AZ 53 (ours .69 / .54; WPC
+Moderate), Florida east coast 27 (ours .67 / .27; WPC Slight - the Palm Bay first period), N MS / AL / TN 9 (ours .03;
+WPC Marginal - a miss), SD 7 (ours .11; WPC Marginal). Score on final UFVS per lead, coverage and impacts separately.
