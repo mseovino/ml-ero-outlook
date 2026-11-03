@@ -4167,3 +4167,13 @@ written its report when it was stopped; that report and its log are sealed unrea
 (audit89_v1_UNREAD*). Truth-free diagnostic of alternatives (sizes only, AUDIT89_DIAG): 7-day calendar blocks - 929
 systems (128 with G), largest 4.4% of rows / 8.9% of G rows; 3-day blocks - 1,147 (146), 2.3% / 9.0%; same-day only -
 1,951 (185), 0.9% / 5.8%. Awaiting the forecaster's choice; recorded as a dated amendment before the audit is rerun.
+
+**89 Step 1 amendment S1 (forecaster, 2026-11-03) — frozen before any outcome is read.** *Original:* storm systems =
+3-D connected components over the whole period. *Rejected because* it chained persistent regimes (one system 29.3%
+of rows, 21.3% of G rows, 65 valid days), unacceptable as a bootstrap block. *Primary now:* connected components
+(same 3x3x3 connectivity) within fixed 7-day calendar blocks counted from the first valid date - largest system 4.4%
+of rows, 8.9% of G rows. This is a practical resampling unit, not a claim that each block is one meteorologically
+independent storm (storms can cross block boundaries; separate systems can share a block). *Sensitivities, reported
+only and never selected by result:* 3-day blocks and same-day-only components. The sealed first-run output
+(output/sealed/audit89_v1_UNREAD*) is excluded from all analysis. Sample B stays closed until the Step 2 hypothesis
+and complete test protocol are frozen.
