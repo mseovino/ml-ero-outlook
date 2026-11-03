@@ -4123,3 +4123,39 @@ severity adjustment in the ERO system. Data and code are kept as completed resea
 Stage IV with manifest), data/raw/census_cenpop, data/processed/s88 (gridded R fields, objects, placement, Stage A
 tables), scripts/st4_hourly.py and scripts/s88/. Reopening requires a genuinely new, pre-registered hypothesis tested
 on independent data.
+
+## 89. D2b audit (Dakotas 11/02 concern) and a held-out test of a narrower hypothesis — frozen 2026-11-03 (time in the commit), before any audit result
+**Decisions (forecaster, 2026-11-03):** sample architecture approved (draft output/s89_draft.md at 584c8c8); Step 1
+audit authorized; **Step 2 not authorized until its complete test protocol is frozen**; even a positive Step 2 supports
+only further consideration of a narrower D2b doctrine - it establishes a consequence difference, not the correct
+operational category, and never by itself justifies a live Marginal ceiling. **Section 84 stays frozen and
+independent**; no valid day after 2026-10-04 enters any statistic here. Nothing live changes.
+**Samples (fixed):** A = live-model out-of-sample rows, Days 1-3, valid 2025-07-02..2026-10-04 (sections 80-83 rows) -
+discovery / audit only, never confirmation (section 83 already examined these data). B = GEFSv12 reforecast 2007-10..
+2019-06, cool season, Days 1-3 (refcst68_rows, refcst70_base_p) - held-out test. C = live D2b-governed cases after
+2026-10-04 - case log in AUDIT_CASES.md only, never pooled.
+**Qualifications (forecaster):**
+1. B has warning truth only, no FFG / UFVS coverage truth. A positive B result supports a regime-warning relationship;
+   it does not show lower impacts at equivalent rainfall coverage - which matters for any Marginal-ceiling question.
+2. FFW issuance partly depends on rainfall relative to FFG, so the B outcome is not independent of the meteorological
+   inputs. Held-out years give independence from earlier analyses, not from this measurement limitation. Stated with
+   every B result.
+3. Step 2's full protocol - estimand, matching procedure, minimum effective storm count, bootstrap method, pass
+   threshold - is frozen before any B outcome is read.
+4. Storm systems are the independent units; grid-cell rows are not. Reports lead with storm counts and storm-level
+   uncertainty.
+**Step 1 (audit, sample A, descriptive) - specification:**
+- Base filter (as section 83): Days 1-3, pre-rule score >= .15, CAPE and rate known, not Pacific (WEST west of 117W),
+  not HIGH-exempt. **G** = D2b-governed (low rate and CAPE < 50; checked equal to doctrine_gate.gates' conv mask).
+  **N** = base-filter rows not in G. Secondary contrast: N_low = low-rate rows with CAPE >= 50 (isolates CAPE).
+- Truths, kept apart: coverage - FFG (ufvs_ffg_masked, layer 0 of ufvs_layers79) and v2w; impact - FFW or reports
+  (impact_gate.impact_labels).
+- Estimand per truth and pre-rule score stratum (.15-.25, .25-.40, >= .40): O/E of the pre-rule score in G and in N
+  (observed events / summed score), and the ratio O/E_G / O/E_N; mean score per group reported (matching by O/E plus
+  the reported means).
+- Storm systems: connected components over unique (valid date, cell) of G union N, linking 8-neighbour cells on the
+  same valid date and the same or neighbouring cell on consecutive valid dates; every lead's row at a cell-date shares
+  its system. Uncertainty: storm-block bootstrap, 5,000 resamples, seed 89, 90% intervals.
+- Reported: storm counts (all, G, G with >= 1 impact event) per stratum; by region (NE, SE, MDWST, PLAINS, WEST east of
+  117W) and season (warm May-Sep, cool Oct-Apr); Days 1-3 pooled and per day.
+- Output: a written narrower hypothesis for Step 2, or a statement that the audit does not support one.
