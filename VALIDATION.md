@@ -4159,3 +4159,11 @@ discovery / audit only, never confirmation (section 83 already examined these da
 - Reported: storm counts (all, G, G with >= 1 impact event) per stratum; by region (NE, SE, MDWST, PLAINS, WEST east of
   117W) and season (warm May-Sep, cool Oct-Apr); Days 1-3 pooled and per day.
 - Output: a written narrower hypothesis for Step 2, or a statement that the audit does not support one.
+
+**89 Step 1, storm-definition problem found before any outcome was read (2026-11-03).** The frozen storm definition
+(3-D connected components over the whole period) chains persistent regimes: one system holds 29.3% of all rows and
+21.3% of G rows, spanning 65 valid days - unusable as a bootstrap block (qualification 4). The first run had already
+written its report when it was stopped; that report and its log are sealed unread in output/sealed/
+(audit89_v1_UNREAD*). Truth-free diagnostic of alternatives (sizes only, AUDIT89_DIAG): 7-day calendar blocks - 929
+systems (128 with G), largest 4.4% of rows / 8.9% of G rows; 3-day blocks - 1,147 (146), 2.3% / 9.0%; same-day only -
+1,951 (185), 0.9% / 5.8%. Awaiting the forecaster's choice; recorded as a dated amendment before the audit is rerun.
