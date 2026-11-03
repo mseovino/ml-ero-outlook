@@ -227,3 +227,12 @@ Earlier leads for the first period (valid 12Z 11/01 - 12Z 11/02, ~9 in), Palm Ba
 .15 Marginal / .18; Day 4 (10/29) .38 Slight / .48 with 2 Moderate cells; Day 3 (10/30) .39 Slight / .39; Day 2
 (10/31) .53 Moderate / .60, 4 Moderate cells; Day 1 (11/01) .57 Moderate. Forecaster's view (2026-11-02): on that
 period we were ahead of and above WPC - a win on likelihood for one day, with magnitude / impacts outside the stack.
+WPC 01Z Day 1 update, valid 12Z 11/02 - 12Z 11/03 (paraphrased from the ERD the forecaster shared; not reproduced):
+the Plains Slight was removed. Localized flash flooding still possible overnight from TX into IA; the early-evening
+risk focused on a low-level convergence axis from western KS into southern NE as instability eroded; later the
+strongest storms from TX into MO, with some early training but a mainly progressive line, keeping the threat
+isolated and largely rate-driven / urban. Bearing on the case: by 01Z WPC was at Marginal where our 00Z 11/02 Day 1
+carried Moderate (.55-.69) over KC / SE KS and the forecaster judged ~25%. The removal reason (progressive line,
+limited training) matches the Tulsa AFD's fast-motion argument and the missing storm-motion / training term in our
+stack. Score the box against all four levels (our Moderate, WPC 08Z Slight, WPC 01Z Marginal, forecaster ~25%) on
+final UFVS: coverage (likelihood) and impacts (consequence) separately.
