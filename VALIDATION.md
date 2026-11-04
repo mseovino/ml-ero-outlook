@@ -4350,3 +4350,40 @@ positive in every region and truth; POD ratios .99 (PLAINS / MDWST) but NE FFG-c
 and impact .897 - the NE is also where the candidate removes the most Slight-level coverage detections (314 -> 246).
 Limitation: one cool season - within-season variability only; between-season variability is not represented, so
 these durations are a planning guide, not a precise end date.
+
+**90 20-block design check (forecaster's condition, run before freezing; design only).** P(fail | material) at exactly
+20 blocks: PLAINS impact BSS 98% / POD 100%, FFG-coverage BSS 86% / POD 100%; MDWST 99% / 100%, 98% / 100%; P(fail |
+none) 0% and | small <= 1% in both. All four measures >= 80% in the Plains -> the 20-block floor is retained. (NE at 20
+blocks: 15-29%.)
+
+## 90 protocol — FROZEN 2026-11-04 (time in the commit), before any prospective outcome exists (forecaster's approval 2026-11-04)
+**Scope:**
+| Region (fit_v12r.group_of) | Treatment | Possible outcome |
+|---|---|---|
+| PLAINS | Oct 1 - Apr 30, Days 1-3 | independently eligible for Marginal-ceiling consideration |
+| MDWST | Oct 1 - Apr 30, Days 1-3 | independently eligible for Marginal-ceiling consideration |
+| NE | **not testable in this window** (power analysis: excessive uncertainty; exploratory coverage loss) - not a FAIL | no category change; Slight ceiling and consequence note unchanged |
+| Tier A pooled (PLAINS + MDWST, NE reported) | reported only | cannot authorize adoption |
+**Products:** current = live 00Z issued first guess, Days 1-3 (D2b .39 ceiling); candidate = the same with governed D2b
+cells in PLAINS / MDWST, valid Oct 1 - Apr 30, at min(pre-rule probability, .14), then the unchanged HIGH gate and
+small-area rule. The experimental afternoon T1+Q product is excluded. Computed counterfactually each night from the
+archived run (scripts/s90_log.py); nothing published.
+**Window:** start = the first complete eligible 00Z forecast after this freeze with logging running; period 1 = the rest
+of the 2026-27 cool season through 2027-04-30; period 2 = 2027-10-01..2028-04-30; **fixed end 2028-04-30** (last valid
+date); final analysis once verification is mature (~mid-May 2028). No early stopping; no extension without a formal
+amendment.
+**Truths:** impact primary = FFW + flash-flood reports (impact_gate.impact_labels, as section 71); coverage primary =
+ufvs_ffg_masked (final UFVS). Reported: impact + areal Flood Warning; v2w; and every result split before / after the
+consequence note's effective date (2026-11-04 07:05Z build) - the whole window is after it. Warning issuance can respond
+to the note; the impact truth includes FFW, so this is stated with every impact result.
+**Measures and failure criteria (unchanged):** per region, 14-day valid-date blocks; delta fair BSS (candidate - current)
+on each truth - fail if P(delta < -0.002) >= 80%; Slight-level POD ratio (candidate / current, events in p >= .15) on
+each truth - fail if P(ratio < 0.95) >= 80%. Bootstrap: 5,000 replicates of the 14-day blocks, seed 9090.
+**Support minimums per region (else INCONCLUSIVE):** valid 14-day blocks >= 20; impact-event blocks >= 14; FFG-event
+blocks >= 18; impact events >= 2,200; FFG events >= 4,000; current Slight-level impact detections >= 1,250; current
+Slight-level FFG detections >= 2,200 (current forecast's detections; candidate counts reported).
+**Verdict per region:** PASS = support met and none of the four failure criteria triggered; FAIL = any criterion
+triggered; INCONCLUSIVE = support unmet. Diagnostics (CSI, false alarms, firing frequency, pre-cap bins) and
+sensitivities reported, never scored. **Adoption:** each region independently; a PASS in one region with FAIL or
+INCONCLUSIVE in the other gives no multi-region rule; any narrower adoption needs a separate explicit decision. No live
+change until then. Section 84 frozen and independent (date overlap disclosed).

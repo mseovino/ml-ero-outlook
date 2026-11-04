@@ -6,60 +6,72 @@ Limitation: sample A holds one cool season (Oct 2025 - Apr 2026, plus 1-4 Oct 20
 impact: valid days 163, 14-day blocks 12, event-bearing blocks 12, events 4092, Slight-level detections current 2139 / candidate 2111
    observed (exploratory, discovery data): delta fair BSS +0.00306 (P(< -0.002) 0%); POD ratio 0.987 (P(< 0.95) 1%)
    1 season(s) (12 blocks): SE BSS 0.00122, SE log POD 0.0093 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 1%; material: fail BSS 86% / POD 100%
-   2 season(s) (24 blocks): SE BSS 0.00070, SE log POD 0.0049 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 96% / POD 100%
-   3 season(s) (36 blocks): SE BSS 0.00053, SE log POD 0.0037 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 99% / POD 100%
-   4 season(s) (48 blocks): SE BSS 0.00044, SE log POD 0.0031 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+   20 blocks (20 blocks): SE BSS 0.00079, SE log POD 0.0055 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 94% / POD 100%
+   2 season(s) (24 blocks): SE BSS 0.00068, SE log POD 0.0047 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 97% / POD 100%
+   3 season(s) (36 blocks): SE BSS 0.00053, SE log POD 0.0038 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 99% / POD 100%
+   4 season(s) (48 blocks): SE BSS 0.00045, SE log POD 0.0031 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
 FFG coverage: valid days 163, 14-day blocks 12, event-bearing blocks 12, events 6363, Slight-level detections current 3320 / candidate 3217
-   observed (exploratory, discovery data): delta fair BSS +0.00189 (P(< -0.002) 0%); POD ratio 0.969 (P(< 0.95) 14%)
-   1 season(s) (12 blocks): SE BSS 0.00079, SE log POD 0.0244 | none: fail BSS 0% / POD 1%; small (inside margins): fail BSS 1% / POD 3%; material: fail BSS 95% / POD 100%
-   2 season(s) (24 blocks): SE BSS 0.00049, SE log POD 0.0123 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 1%; material: fail BSS 100% / POD 100%
-   3 season(s) (36 blocks): SE BSS 0.00039, SE log POD 0.0088 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
-   4 season(s) (48 blocks): SE BSS 0.00034, SE log POD 0.0075 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+   observed (exploratory, discovery data): delta fair BSS +0.00189 (P(< -0.002) 0%); POD ratio 0.969 (P(< 0.95) 15%)
+   1 season(s) (12 blocks): SE BSS 0.00078, SE log POD 0.0205 | none: fail BSS 0% / POD 1%; small (inside margins): fail BSS 1% / POD 3%; material: fail BSS 95% / POD 100%
+   20 blocks (20 blocks): SE BSS 0.00056, SE log POD 0.0132 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 1%; material: fail BSS 99% / POD 100%
+   2 season(s) (24 blocks): SE BSS 0.00049, SE log POD 0.0117 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 1%; material: fail BSS 100% / POD 100%
+   3 season(s) (36 blocks): SE BSS 0.00039, SE log POD 0.0089 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+   4 season(s) (48 blocks): SE BSS 0.00033, SE log POD 0.0074 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+-> at the 20-block floor, P(fail | material): impact BSS 94% / POD 100%; FFG coverage BSS 99% / POD 100%
 -> seasons needed for >= 80% failure of the material scenario on all four measures: 1
 
 ==== PLAINS ====
 impact: valid days 163, 14-day blocks 12, event-bearing blocks 9, events 1387, Slight-level detections current 778 / candidate 772
    observed (exploratory, discovery data): delta fair BSS +0.00060 (P(< -0.002) 0%); POD ratio 0.992 (P(< 0.95) 0%)
-   1 season(s) (12 blocks): SE BSS 0.00084, SE log POD 0.0039 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 93% / POD 100%
-   2 season(s) (24 blocks): SE BSS 0.00053, SE log POD 0.0024 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 99% / POD 100%
+   1 season(s) (12 blocks): SE BSS 0.00080, SE log POD 0.0039 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 94% / POD 100%
+   20 blocks (20 blocks): SE BSS 0.00061, SE log POD 0.0028 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 98% / POD 100%
+   2 season(s) (24 blocks): SE BSS 0.00052, SE log POD 0.0024 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 99% / POD 100%
    3 season(s) (36 blocks): SE BSS 0.00042, SE log POD 0.0019 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
-   4 season(s) (48 blocks): SE BSS 0.00036, SE log POD 0.0016 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+   4 season(s) (48 blocks): SE BSS 0.00035, SE log POD 0.0016 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
 FFG coverage: valid days 163, 14-day blocks 12, event-bearing blocks 11, events 2553, Slight-level detections current 1366 / candidate 1356
    observed (exploratory, discovery data): delta fair BSS +0.00125 (P(< -0.002) 0%); POD ratio 0.993 (P(< 0.95) 0%)
-   1 season(s) (12 blocks): SE BSS 0.00143, SE log POD 0.0027 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 2% / POD 0%; material: fail BSS 76% / POD 100%
-   2 season(s) (24 blocks): SE BSS 0.00097, SE log POD 0.0017 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 89% / POD 100%
-   3 season(s) (36 blocks): SE BSS 0.00076, SE log POD 0.0014 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 95% / POD 100%
-   4 season(s) (48 blocks): SE BSS 0.00066, SE log POD 0.0012 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 98% / POD 100%
+   1 season(s) (12 blocks): SE BSS 0.00148, SE log POD 0.0026 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 2% / POD 0%; material: fail BSS 75% / POD 100%
+   20 blocks (20 blocks): SE BSS 0.00106, SE log POD 0.0019 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 86% / POD 100%
+   2 season(s) (24 blocks): SE BSS 0.00095, SE log POD 0.0017 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 90% / POD 100%
+   3 season(s) (36 blocks): SE BSS 0.00077, SE log POD 0.0014 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 95% / POD 100%
+   4 season(s) (48 blocks): SE BSS 0.00064, SE log POD 0.0012 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 98% / POD 100%
+-> at the 20-block floor, P(fail | material): impact BSS 98% / POD 100%; FFG coverage BSS 86% / POD 100%
 -> seasons needed for >= 80% failure of the material scenario on all four measures: 2
 
 ==== MDWST ====
 impact: valid days 163, 14-day blocks 12, event-bearing blocks 9, events 2414, Slight-level detections current 1235 / candidate 1226
    observed (exploratory, discovery data): delta fair BSS +0.00213 (P(< -0.002) 0%); POD ratio 0.993 (P(< 0.95) 0%)
-   1 season(s) (12 blocks): SE BSS 0.00071, SE log POD 0.0066 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 1%; material: fail BSS 96% / POD 100%
-   2 season(s) (24 blocks): SE BSS 0.00045, SE log POD 0.0038 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
-   3 season(s) (36 blocks): SE BSS 0.00035, SE log POD 0.0029 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
-   4 season(s) (48 blocks): SE BSS 0.00029, SE log POD 0.0025 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+   1 season(s) (12 blocks): SE BSS 0.00080, SE log POD 0.0073 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 95% / POD 100%
+   20 blocks (20 blocks): SE BSS 0.00050, SE log POD 0.0043 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 99% / POD 100%
+   2 season(s) (24 blocks): SE BSS 0.00045, SE log POD 0.0037 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+   3 season(s) (36 blocks): SE BSS 0.00036, SE log POD 0.0029 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+   4 season(s) (48 blocks): SE BSS 0.00030, SE log POD 0.0025 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
 FFG coverage: valid days 163, 14-day blocks 12, event-bearing blocks 11, events 3081, Slight-level detections current 1640 / candidate 1615
-   observed (exploratory, discovery data): delta fair BSS +0.00165 (P(< -0.002) 0%); POD ratio 0.985 (P(< 0.95) 1%)
-   1 season(s) (12 blocks): SE BSS 0.00097, SE log POD 0.0117 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 3% / POD 1%; material: fail BSS 90% / POD 100%
-   2 season(s) (24 blocks): SE BSS 0.00063, SE log POD 0.0072 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 99% / POD 100%
-   3 season(s) (36 blocks): SE BSS 0.00052, SE log POD 0.0058 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
-   4 season(s) (48 blocks): SE BSS 0.00043, SE log POD 0.0050 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+   observed (exploratory, discovery data): delta fair BSS +0.00165 (P(< -0.002) 0%); POD ratio 0.985 (P(< 0.95) 2%)
+   1 season(s) (12 blocks): SE BSS 0.00095, SE log POD 0.0118 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 3% / POD 2%; material: fail BSS 90% / POD 100%
+   20 blocks (20 blocks): SE BSS 0.00071, SE log POD 0.0083 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 98% / POD 100%
+   2 season(s) (24 blocks): SE BSS 0.00063, SE log POD 0.0075 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 1% / POD 0%; material: fail BSS 99% / POD 100%
+   3 season(s) (36 blocks): SE BSS 0.00051, SE log POD 0.0059 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+   4 season(s) (48 blocks): SE BSS 0.00044, SE log POD 0.0049 | none: fail BSS 0% / POD 0%; small (inside margins): fail BSS 0% / POD 0%; material: fail BSS 100% / POD 100%
+-> at the 20-block floor, P(fail | material): impact BSS 99% / POD 100%; FFG coverage BSS 98% / POD 100%
 -> seasons needed for >= 80% failure of the material scenario on all four measures: 1
 
 ==== NE ====
 impact: valid days 163, 14-day blocks 12, event-bearing blocks 7, events 291, Slight-level detections current 126 / candidate 113
-   observed (exploratory, discovery data): delta fair BSS +0.00944 (P(< -0.002) 30%); POD ratio 0.897 (P(< 0.95) 63%)
-   1 season(s) (12 blocks): SE BSS 0.01476, SE log POD 0.2260 | none: fail BSS 22% / POD 14%; small (inside margins): fail BSS 24% / POD 14%; material: fail BSS 29% / POD 15%
-   2 season(s) (24 blocks): SE BSS 0.00976, SE log POD 0.1897 | none: fail BSS 15% / POD 9%; small (inside margins): fail BSS 17% / POD 10%; material: fail BSS 26% / POD 14%
-   3 season(s) (36 blocks): SE BSS 0.00801, SE log POD 0.1425 | none: fail BSS 14% / POD 7%; small (inside margins): fail BSS 17% / POD 8%; material: fail BSS 27% / POD 16%
-   4 season(s) (48 blocks): SE BSS 0.00700, SE log POD 0.1068 | none: fail BSS 14% / POD 7%; small (inside margins): fail BSS 17% / POD 8%; material: fail BSS 29% / POD 20%
+   observed (exploratory, discovery data): delta fair BSS +0.00944 (P(< -0.002) 30%); POD ratio 0.897 (P(< 0.95) 65%)
+   1 season(s) (12 blocks): SE BSS 0.01469, SE log POD 0.2397 | none: fail BSS 21% / POD 12%; small (inside margins): fail BSS 24% / POD 16%; material: fail BSS 30% / POD 17%
+   20 blocks (20 blocks): SE BSS 0.01122, SE log POD 0.2140 | none: fail BSS 18% / POD 12%; small (inside margins): fail BSS 19% / POD 12%; material: fail BSS 26% / POD 15%
+   2 season(s) (24 blocks): SE BSS 0.00986, SE log POD 0.1883 | none: fail BSS 15% / POD 9%; small (inside margins): fail BSS 18% / POD 10%; material: fail BSS 26% / POD 14%
+   3 season(s) (36 blocks): SE BSS 0.00814, SE log POD 0.1294 | none: fail BSS 15% / POD 7%; small (inside margins): fail BSS 17% / POD 9%; material: fail BSS 28% / POD 18%
+   4 season(s) (48 blocks): SE BSS 0.00684, SE log POD 0.0960 | none: fail BSS 13% / POD 7%; small (inside margins): fail BSS 17% / POD 9%; material: fail BSS 30% / POD 25%
 FFG coverage: valid days 163, 14-day blocks 12, event-bearing blocks 9, events 729, Slight-level detections current 314 / candidate 246
-   observed (exploratory, discovery data): delta fair BSS +0.00340 (P(< -0.002) 33%); POD ratio 0.783 (P(< 0.95) 98%)
-   1 season(s) (12 blocks): SE BSS 0.00837, SE log POD 0.2866 | none: fail BSS 14% / POD 10%; small (inside margins): fail BSS 17% / POD 11%; material: fail BSS 28% / POD 14%
-   2 season(s) (24 blocks): SE BSS 0.00542, SE log POD 0.1436 | none: fail BSS 11% / POD 9%; small (inside margins): fail BSS 15% / POD 11%; material: fail BSS 31% / POD 23%
-   3 season(s) (36 blocks): SE BSS 0.00442, SE log POD 0.1004 | none: fail BSS 10% / POD 8%; small (inside margins): fail BSS 14% / POD 12%; material: fail BSS 34% / POD 31%
-   4 season(s) (48 blocks): SE BSS 0.00375, SE log POD 0.0830 | none: fail BSS 9% / POD 8%; small (inside margins): fail BSS 13% / POD 11%; material: fail BSS 37% / POD 36%
+   observed (exploratory, discovery data): delta fair BSS +0.00340 (P(< -0.002) 29%); POD ratio 0.783 (P(< 0.95) 98%)
+   1 season(s) (12 blocks): SE BSS 0.00810, SE log POD 0.2672 | none: fail BSS 15% / POD 10%; small (inside margins): fail BSS 18% / POD 11%; material: fail BSS 28% / POD 15%
+   20 blocks (20 blocks): SE BSS 0.00607, SE log POD 0.1733 | none: fail BSS 12% / POD 10%; small (inside margins): fail BSS 15% / POD 11%; material: fail BSS 29% / POD 19%
+   2 season(s) (24 blocks): SE BSS 0.00544, SE log POD 0.1469 | none: fail BSS 12% / POD 9%; small (inside margins): fail BSS 15% / POD 11%; material: fail BSS 30% / POD 22%
+   3 season(s) (36 blocks): SE BSS 0.00433, SE log POD 0.1024 | none: fail BSS 10% / POD 9%; small (inside margins): fail BSS 14% / POD 12%; material: fail BSS 34% / POD 29%
+   4 season(s) (48 blocks): SE BSS 0.00372, SE log POD 0.0825 | none: fail BSS 9% / POD 9%; small (inside margins): fail BSS 14% / POD 12%; material: fail BSS 36% / POD 36%
+-> at the 20-block floor, P(fail | material): impact BSS 26% / POD 15%; FFG coverage BSS 29% / POD 19%
 -> seasons needed for >= 80% failure of the material scenario on all four measures: > 4
 
 Weakest region sets the duration: {'Tier A pooled': 1, 'PLAINS': 2, 'MDWST': 1, 'NE': None}

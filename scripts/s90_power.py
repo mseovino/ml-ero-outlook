@@ -103,8 +103,8 @@ def main():
             dP = np.where(np.isfinite(dP), dP, np.nan)
             log(f"   observed (exploratory, discovery data): delta fair BSS {obs[0]:+.5f} (P(< -0.002) {np.mean(dB < -M_BSS):.0%}); "
                 f"POD ratio {np.exp(obs[1]):.3f} (P(< 0.95) {np.nanmean(dP < M_POD):.0%})")
-            for kseas in (1, 2, 3, 4):
-                n = kseas * nb
+            for kseas in (1, "20 blocks", 2, 3, 4):  # forecaster 2026-11-04: check the exact 20-block floor
+                n = 20 if kseas == "20 blocks" else kseas * nb
                 pk = rng.integers(0, nb, (NSIM, n))
                 sB = (1 - E1[pk, 0].sum(1) / E1[pk, 1].sum(1)) - (1 - E0[pk, 0].sum(1) / E0[pk, 1].sum(1))
                 with np.errstate(divide="ignore", invalid="ignore"):
@@ -118,7 +118,9 @@ def main():
                     failP = np.nanmean(np.log(ret) + devP <= M_POD - Z80 * seP)
                     row.append(f"{sn}: fail BSS {failB:.0%} / POD {failP:.0%}")
                     stats[(tn, kseas, sn)] = (failB, failP)
-                log(f"   {kseas} season(s) ({n} blocks): SE BSS {seB:.5f}, SE log POD {seP:.4f} | " + "; ".join(row))
+                log(f"   {kseas if isinstance(kseas, str) else str(kseas) + ' season(s)'} ({n} blocks): SE BSS {seB:.5f}, SE log POD {seP:.4f} | " + "; ".join(row))
+        f20 = {tn: stats[(tn, "20 blocks", "material")] for tn in ("impact", "FFG coverage")}
+        log(f"-> at the 20-block floor, P(fail | material): " + "; ".join(f"{tn} BSS {v[0]:.0%} / POD {v[1]:.0%}" for tn, v in f20.items()))
         ks = [ks_ for ks_ in (1, 2, 3, 4) if all(min(stats[(tn, ks_, "material")]) >= 0.80 for tn in ("impact", "FFG coverage"))]
         need[rn] = ks[0] if ks else None
         log(f"-> seasons needed for >= 80% failure of the material scenario on all four measures: {need[rn] if need[rn] else '> 4'}")
