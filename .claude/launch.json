@@ -4,8 +4,30 @@
     {
       "name": "ero-viewer",
       "runtimeExecutable": ".venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "http.server", "8777", "--bind", "127.0.0.1", "--directory", "output/viewer"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8777",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "output/viewer"
+      ],
       "port": 8777
+    },
+    {
+      "name": "map-note-test",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8778",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/MATTHE~1.EOV/AppData/Local/Temp/claude/02726b98b4bf579a/81da1e02-b746-41c9-8a36-739e9c1e8263/scratchpad/maptest"
+      ],
+      "port": 8778
     }
   ]
 }

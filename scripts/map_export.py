@@ -324,6 +324,11 @@ def export(s):
     rec = {"init": s, "lat0": float(grid.LATS[0]), "lon0": float(grid.LONS[0]), "dlat": float(grid.LATS[1] - grid.LATS[0]),
            "dlon": float(grid.LONS[1] - grid.LONS[0]), "ny": grid.NY, "nx": grid.NX, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ"),
            "wet": None, "days": {}, "specs": {k: {kk: vv for kk, vv in v.items()} for k, v in FIELDS.items()}}
+    # D2b consequence note scope (doctrine proposal v2, forecaster 2026-11-04; display only, forecaster readout):
+    # Plains (NGP, SGP), Midwest, Northeast and West east of 117W, all seasons; no Southeast, no Pacific
+    reg = grid.region_of(grid.LAT2D, grid.LON2D)
+    scope = np.isin(reg, ["NGP", "SGP", "MDWST", "NE"]) | (np.isin(reg, ["ROCK", "SW"]) & (grid.LON2D >= -117))
+    rec["note_scope"] = b64((scope & L).astype(np.uint8))
     if ratio is not None and np.isfinite(ratio[L]).any():
         rec["wet"] = {"bands": bands(np.where(L, ratio, 0), WET_LEVELS),
                       "grid": b64(np.where(np.isfinite(ratio), np.clip(np.rint(ratio * 10), 0, 254), 255)),

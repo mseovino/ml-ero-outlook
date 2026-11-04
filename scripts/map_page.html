@@ -265,6 +265,7 @@ function draw() {
   const D = DATA.days[S.day]; if (!D) return;
   $("days").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.d === S.day));
   grids = { fg: dec(D.fg.grid), pre: D.pre ? dec(D.pre.grid) : null, cap: D.capped ? dec(D.capped.grid) : null, sup: D.support ? dec(D.support.grid) : null,
+            scope: DATA.note_scope ? dec(DATA.note_scope) : null,
             obs: D.obs ? dec(D.obs.grid) : null, wet: DATA.wet ? dec(DATA.wet.grid) : null, wetmm: DATA.wet ? dec(DATA.wet.mm) : null, wpc: {}, f: {} };
   for (const [k, v] of Object.entries(D.fields || {})) grids.f[k] = dec(v.grid);
   const cycs = Object.keys(D.wpc || {});
@@ -376,6 +377,10 @@ function readout(e) {
       + ` This is about the recent calibration sample only: the underlying models were trained on 2002-2024 and likely include comparable weather. `
       + `Display only: the probability and category are unchanged.</div>`;
   }
+  // D2b consequence note (doctrine proposal v2, forecaster 2026-11-04): governed D2b cells in scope; display only
+  if (grids.cap && grids.cap[k] && D.capped.rule === "d2b" && grids.scope && grids.scope[k] === 1)
+    sup += `<div class="sup"><b>Lower-consequence regime</b>Low CAPE and low forecast rainfall rates are associated with lower `
+      + `flash-flood warning and impact yield than other cells at comparable rainfall probabilities. The rainfall probability is unchanged.</div>`;
   $("readout").innerHTML = `<div class="h">Day ${S.day} &middot; ${fmtDate(D.valid, true)}<small>${lat.toFixed(1)}&deg;N ${Math.abs(lon).toFixed(1)}&deg;W</small></div>` +
     sec("Outlook", out) + sup + sec("Rainfall guidance", gd) + sec("Hydrology & instability", hy) + sec("Context", ctx);
   $("readout").style.display = "block";
