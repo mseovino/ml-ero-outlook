@@ -2,6 +2,8 @@
 model. REFS (RRFS-based ensemble, SCN 26-48) replaces HREF (planned Oct 6, slipped to Nov 2026); captured from
 2026-10-20 to overlap with HREF: same products and keys, forecast hours 1-60, from refs/prod, else refs/para (the
 file records which) -> data/processed/refs/refs_<YYYYMMDDHH>.npz.
+HREF (with NAM, HiResW ARW and SREF) was retired 2026-11-04 (forecaster); NOMADS href/prod ends at href.20261103, so
+HREF cycles from 11/04 on report FAILED / missing in the log (not a step failure). REFS continues from refs/prod.
 
 For each 00Z/12Z cycle still on NOMADS and not yet captured: products ffri (P > FFG, P > 2/5/10/100-yr ARI), eas
 (neighbourhood P of 1-24 h QPF thresholds), lpmm and pmmn (probability-matched QPF), forecast hours 1-48.

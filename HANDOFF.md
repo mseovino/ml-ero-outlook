@@ -123,6 +123,10 @@ scheduled tasks are still registered (state Ready); retiring them needs the user
 - The old laptop scheduled tasks (03:15 archive, 04:15 scoring, 04:45 HREF, 18:30 viewer; HANDOFF_HISTORY.md) are
   superseded by the cloud pipeline; they are still registered on the laptop until the user agrees to retire them.
 - Static bundle: pack to a file named exactly `static.tar.gz` (the cloud downloads that asset name).
+- 2026-11-04: HREF, NAM, HiResW ARW and SREF retired operationally (forecaster), replaced by RRFS / REFS. None is a
+  live model input (HREF / REFS were capture-only); REFS capture continues from refs/prod. **HRRR is a live input**
+  (Day 1 inputs and the HRRR-based Stage A) and was still produced on 11/04 (00Z on AWS); if HRRR is retired later,
+  Day 1 loses those inputs - watch run health / input warnings and plan the replacement before it happens.
 
 ## Cloud nightly pipeline (2026-10-19)
 The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,
