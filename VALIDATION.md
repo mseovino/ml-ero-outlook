@@ -4395,3 +4395,16 @@ small-area rule and checks that the current rebuild reproduces the archived firs
 is reported). Tested on a scratch copy of the 11/02 run: Days 1-3 reproduce exactly; 79 governed PLAINS / MDWST cells,
 all Slight -> Marginal under the candidate. **Start of the prospective window: the 2026-11-04 00Z run (07:05Z nightly),
 if its log reproduces; otherwise the first later init that does.**
+
+**90 logger correction (forecaster's review 2026-11-04, before any cloud run of the logger).** The first version wrote
+its record even when a lead was missing or did not reproduce, and a retry then treated the file's existence as
+completion (false-success path). Fixed in scripts/s90_log.py: preflight of the run metadata and all three lead files
+before anything is computed or written; the canonical record (s90_log.npz + s90_log_meta.json with status "complete")
+is written only when all three leads reproduce, via temporary files with the metadata last; failed attempts and any
+invalid canonical pair are kept for audit in output/live/<init>/s90_log_failed/ (unique microsecond stamps, never
+overwritten); an existing record counts as done only after verify() checks status, all three lead checks and the
+record's checksum against its metadata. Failure-and-retry tests on a scratch copy of 11/02: old-format record ->
+quarantined and rebuilt; missing lead -> no canonical record, audit kept, retry after restore succeeds; tampered status
+and tampered record bytes -> detected, quarantined, rebuilt; altered archived lead -> MISMATCH, no canonical record;
+three rapid failures -> three separate audit copies. **The 11/04 run becomes the official start only after this
+corrected logger writes a verified record for it with all three leads reproducing.**
