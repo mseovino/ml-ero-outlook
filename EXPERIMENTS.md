@@ -859,3 +859,31 @@ output/d1a_diag86.txt (same event scoring as section 86, Day 1). Hits are equal 
 (40% FA 148 -> 183; warm 40% CSI .418 -> .376, cool .326 -> .367) and MDWST / NE / SE at 40% (FA 39 -> 61, 17 -> 25,
 48 -> 58). Large events improve (40% CSI .847 -> .909). Fewer cells >= 15% but more objects: the update fragments into
 small warm-season Slight/Moderate spots, the section 49 signature, now from the 06Z inputs. No rule from this.
+
+## REFS / RRFS transition plan (forecaster, 2026-11-04) and RRFS archive assessment
+Context: HREF, NAM, HiResW ARW and SREF retired 2026-11-04, replaced by RRFS / REFS; HRRR continues for now but will be
+retired with RRFSv2 (not soon). The aim is to preserve and expose REFS's convection-allowing view **without conflating
+it with the existing probability model**, then test for genuinely incremental skill once verification has accumulated.
+| Priority | Work | Disposition |
+|---|---|---|
+| 1 | REFS P(> FFG) and P(> 5-yr ARI) map layers | **Done 2026-11-04** (commit 43ee118), display only, Days 1-2 |
+| 2 | HREF / REFS overlap comparison | Limited transition study (below); descriptive |
+| 3 | RRFS retrospective archive assessment | Begun 2026-11-04 (below) |
+| 4 | REFS incremental-input evaluation | After adequate seasonal coverage, ~September 2027; pre-registered |
+| 5 | RRFS Day 1 replacement model (for HRRR's retirement) | Only after sufficient retrospective or prospective training data |
+| 6 | RRFSv2 adaptation | Design for version changes (relative features, recalibration step, post-upgrade check); implementation deferred |
+**Archive assessment (S3 listings only, nothing downloaded, 2026-11-04):**
+- `s3://noaa-rrfs-pds/retro_output_final/` - deterministic RRFS retrospectives only, three ~1-month periods: summer
+  2023-07-01.. (31 days), winter 2024-01-08.. (32 days), spring 2024-05-02.. (30 days); cycles 00/06/12/18Z; CONUS
+  `rrfs.tCCz.prslev.fNNN.conus.grib2` f000-f084 with .idx (byte-range access to APCP possible). About 93 days in
+  total, no ensemble: enough for a feature / calibration sanity study, not for training a Day 1 replacement.
+- `s3://noaa-rrfs-ops-pds/` - operational archive: `rrfs` and `refs` from 2026-08-12, `rrfsens` from 2026-09-09, to
+  today (plus `firewx`). This, with our nightly REFS capture, is the real training history; it grows daily.
+- Implication: a Day 1 RRFS replacement (priority 5) cannot be trained on retrospectives alone; it needs the
+  operational archive to accumulate (a full warm + cool season, as for priority 4). The retrospectives can still test
+  whether RRFS APCP-derived features behave like the HRRR ones the current Day 1 uses (distribution, placement).
+**Priority 2, transition study (to be specified before it is run):** the HREF / REFS overlap is the 48 HREF cycles held
+locally (2026-10-10 .. 11-03), all with REFS for the same cycles. Descriptive: per cycle and lead, compare REFS and
+HREF P(> FFG) and P(> 5-yr ARI) fields (correlation, area >= 10 / 30 / 50%), and their verification on final UFVS (FFG
+layer) and impact truth where final, with the first guess as reference. Purpose: document how the replacement differs
+(location, magnitude, coverage) for forecasters; no model use. Sample is ~3 weeks, so no skill claims.
