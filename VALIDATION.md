@@ -4309,3 +4309,28 @@ re-exporting the archived runs too.** For verification, forecasts are "note visi
 issuances before it could not have seen the note. Region codes follow the project's CSU-MLP approximation, in which
 "NE" covers everything east of 84W - including peninsular Florida, eastern Georgia and the Carolinas - and "SE" is the
 Gulf / Deep South west of 84W; the note's scope follows the evidence's codes.
+
+## 90. Tier A non-inferiority check (Marginal ceiling .14 vs current Slight ceiling .39; D2b-regime cells, Plains / Midwest / Northeast, Days 1-3, Oct 1 - Apr 30) — margins and power design fixed 2026-11-04 (time in the commit), before the power analysis is run
+Draft: output/s90_draft.md. **Margins (forecaster, set before any power computation; never relaxed using sample A's
+observed effects):**
+| Measure | Max acceptable degradation | Failure criterion |
+|---|---|---|
+| Slight-level impact detection POD (events in p >= .15) | 5% relative loss | P(POD ratio candidate / current < 0.95) >= 80% |
+| Slight-level FFG-coverage detection POD | 5% relative loss | P(POD ratio < 0.95) >= 80% |
+| Impact fair BSS | 0.002 absolute | P(delta BSS < -0.002) >= 80% |
+| FFG-coverage fair BSS | 0.002 absolute | P(delta BSS < -0.002) >= 80% |
+Truths: impact primary = FFW + flash-flood reports (as section 71); coverage primary = ufvs_ffg_masked. Reported
+sensitivities: impact + areal Flood Warning; v2w. Diagnostics (CSI, false alarms, firing frequency, pre-cap bins)
+reported, never added as pass criteria. **Regional:** the pooled Tier A population and each region (fr.region codes
+PLAINS, MDWST, NE - frozen mapping, scripts/fit_v12r.group_of) are evaluated separately; each region must have
+adequate support and pass both truth dimensions before its ceiling can be considered; a partial result authorizes no
+three-region rule (a narrower regional adoption would need explicit approval). Section 90 may overlap section 84's
+dates; it is a separate analysis (own hypothesis, data products, frozen protocol) and never modifies section 84.
+**Power analysis (authorized):** sample A (live history 2025-07-02..2026-10-04; its cool season Oct 2025 - Apr 2026)
+for design only, not confirmation; paired current vs candidate on the same rows; 14-day valid-date blocks (section
+71); accrual per region; simulated prospective durations of 1-4 cool seasons; operating characteristics under three
+scenarios - none (delta BSS 0, POD retention 1.00), small inside margins (-0.001, 0.975), material (-0.004, 0.90);
+target >= 80% probability of failing the material scenario, with the pass probability under none and small reported;
+the weakest-supported region sets the duration and minimums. Limitation stated with the result: one cool season gives
+within-season block variability only, not between-season variability. No Tier A category change until the
+prospective validation passes and is separately approved.
