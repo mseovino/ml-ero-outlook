@@ -14,3 +14,26 @@ B7 band 0.40-1.00: G rows 9163 in 265 blocks; N rows 6762 in 239 blocks
 B8 weights (frozen): 0.6274, 0.2614, 0.1113
 B9(i) G blocks 397 -> OK
 Checks complete. Warning outcomes not read. Next stage (test) only on the forecaster's go.
+B9(ii) G blocks with >= 1 FFW: 132 -> OK (comparison: N blocks 370, with >= 1 FFW 232; FFW NaN rows 0)
+
+FFW warning yield (primary): standardized ratio S_G / S_N = 0.129 (90% 0.103 to 0.156); unstandardized aggregate ratio 0.119 (90% 0.091 to 0.151)
+    band 0.15-0.25: G O/E 0.108 (events 677), N O/E 0.762 (events 10177); ratio 0.142 (90% 0.115 to 0.170)
+    band 0.25-0.40: G O/E 0.089 (events 470), N O/E 0.826 (events 6030); ratio 0.108 (90% 0.084 to 0.136)
+    band 0.40-1.00: G O/E 0.071 (events 336), N O/E 0.654 (events 2220); ratio 0.108 (90% 0.048 to 0.180)
+
+Stage IV / ARI coverage (secondary): standardized ratio S_G / S_N = 0.995 (90% 0.920 to 1.075); unstandardized aggregate ratio 0.990 (90% 0.913 to 1.072)
+    band 0.15-0.25: G O/E 0.987 (events 6176), N O/E 0.982 (events 13111); ratio 1.005 (90% 0.924 to 1.093)
+    band 0.25-0.40: G O/E 0.972 (events 5108), N O/E 1.022 (events 7465); ratio 0.951 (90% 0.864 to 1.049)
+    band 0.40-1.00: G O/E 0.963 (events 4579), N O/E 0.915 (events 3105); ratio 1.052 (90% 0.944 to 1.171)
+
+B12 VERDICT: PASS - 90% upper bound 0.156 < 0.70; band ratios < 1 in every band with >= 10 G blocks ([397, 356, 265]): True
+Breakdowns (point estimates, standardized FFW ratio with the frozen weights):
+    region NE   : G rows   5388, G events   259; ratio 0.363
+    region SE   : G rows   1309, G events   297; ratio 0.728
+    region MDWST: G rows   1524, G events   203; ratio 0.410
+    region PLAINS: G rows   1830, G events    87; ratio 0.290
+    region WEST : G rows  48733, G events   637; ratio 0.208
+    Day 1       : G rows  20624, G events   463; ratio 0.108
+    Day 2       : G rows  19907, G events   493; ratio 0.127
+    Day 3       : G rows  18253, G events   527; ratio 0.157
+Limitations: cool season only; FFW issuance partly depends on radar QPE vs FFG (not independent of the meteorological inputs); B's coverage is Stage IV / ARI (not FFG / UFVS) and not independent of the score; the B regime covers ~37% of score >= .15 rows (cool-season low CAPE is common) - broader than the live gate's typical use; a pass shows a warning-yield difference only, not equal operational coverage or the correct operational category.

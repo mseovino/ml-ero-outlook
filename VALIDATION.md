@@ -4270,3 +4270,26 @@ band agreement .996. Calibration (pooled target O/E by band): .983 / 1.002 / .94
 medians .949 / .980 / .893. B5: G 58,784 rows, N 101,493 (score >= .15). B6: 400 eligible blocks, 397 with G, 370 with
 N. B7 common support: G / N blocks per band 397 / 368, 356 / 331, 265 / 239 - passes. B8 weights frozen: .6274 /
 .2614 / .1113. B9(i): 397 G blocks >= 40 - passes. Next: B9(ii) and B10-B12 (reads FFW) only on the forecaster's go.
+
+**89 Step 2 outcome (run 2026-11-04, code 94c82c2 committed before it ran; output/s89b.txt). Truth: FFW (IEM storm-based
+warnings as stored in refcst68_rows), GEFSv12 reforecast cool seasons 2007-10..2019-06, Days 1-3, cells with
+rainfall-trained score >= .15.**
+- B9(ii) support: 132 G blocks with >= 1 FFW (>= 20 required); comparison 232 of 370 N blocks.
+- **Primary: standardized FFW O/E ratio G / N = 0.129 (90% 0.103 to 0.156).** Unstandardized 0.119 (0.091 to 0.151).
+  Bands: .142 (.115-.170) / .108 (.084-.136) / .108 (.048-.180), all < 1.
+- **B12 VERDICT: PASS** (upper bound 0.156 < 0.70; band ratios < 1 in all three bands, 397 / 356 / 265 G blocks).
+- Secondary, Stage IV / ARI coverage: standardized ratio 0.995 (0.920 to 1.075); bands 1.005 / .951 / 1.052 - at equal
+  rainfall-exceedance probability the two groups verify on rainfall alike (not independent of the score, and not FFG /
+  UFVS coverage).
+- Breakdowns (point): regions NE .36, SE .73, MDWST .41, PLAINS .29, WEST .21; Days 1 / 2 / 3 .11 / .13 / .16.
+**Qualification recorded with the verdict (not used to change it):** 83% of G rows are WEST (48,733 of 58,784; cool-
+season low CAPE is common there), while N is mostly eastern, and the protocol did not stratify by region. The pooled
+0.129 is below every single-region ratio, so part of it is region composition. Within every region the ratio is still
+below 1, but the effect is weaker outside the West (SE .73, MDWST .41, NE .36, PLAINS .29). Limitations B13 apply
+(cool season only; FFW depends partly on QPE vs FFG; Stage IV / ARI coverage not FFG / UFVS and not independent of the
+score; B's regime broader than the live gate's typical use).
+**Reading, per the forecaster's decision:** a held-out, independent-years result that, at matched rainfall-exceedance
+probability, low-CAPE / low-rate cells carry far lower flash-flood-warning yield while verifying on rainfall about
+equally - consistent with the Step 1 audit (A: impact ratio .15-.28, coverage ratio ~.76-1.0). It supports further
+consideration of a narrower D2b doctrine (a consequence difference), not a live Marginal ceiling or any operational
+category by itself. Section 84 untouched. No live change.
