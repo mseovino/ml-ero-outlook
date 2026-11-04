@@ -89,6 +89,12 @@ jobs:
           set -o pipefail
           python -m scripts.elig84 --recent 2>&1 | tee logs/elig84.log || echo "FAILED_STEPS=${FAILED_STEPS:-} elig84" >> "$GITHUB_ENV"
 
+      - name: Section 90 counterfactual log (archive only; never changes or publishes a forecast)
+        if: env.MODE == 'nightly'
+        run: |
+          set -o pipefail
+          python -m scripts.s90_log 2>&1 | tee logs/s90_log.log || echo "FAILED_STEPS=${FAILED_STEPS:-} s90_log" >> "$GITHUB_ENV"
+
       - name: Shadow review report (live vs FFG-scale shadow; display only, VALIDATION.md section 81)
         if: env.MODE == 'nightly'
         run: |

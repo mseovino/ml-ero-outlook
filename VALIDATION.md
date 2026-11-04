@@ -4387,3 +4387,11 @@ triggered; INCONCLUSIVE = support unmet. Diagnostics (CSI, false alarms, firing 
 sensitivities reported, never scored. **Adoption:** each region independently; a PASS in one region with FAIL or
 INCONCLUSIVE in the other gives no multi-region rule; any narrower adoption needs a separate explicit decision. No live
 change until then. Section 84 frozen and independent (date overlap disclosed).
+
+**90 logging implemented (2026-11-04; scripts/s90_log.py, nightly step after the section 84 archive).** One immutable
+record per init (output/live/<init>/s90_log.npz + s90_log_meta.json; never rewritten once present), carried in the
+cloud state with the archive. Rebuilds current and candidate from the archived run through the unchanged gate and
+small-area rule and checks that the current rebuild reproduces the archived first guess (a mismatch fails the step and
+is reported). Tested on a scratch copy of the 11/02 run: Days 1-3 reproduce exactly; 79 governed PLAINS / MDWST cells,
+all Slight -> Marginal under the candidate. **Start of the prospective window: the 2026-11-04 00Z run (07:05Z nightly),
+if its log reproduces; otherwise the first later init that does.**
