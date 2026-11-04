@@ -4334,3 +4334,19 @@ target >= 80% probability of failing the material scenario, with the pass probab
 the weakest-supported region sets the duration and minimums. Limitation stated with the result: one cool season gives
 within-season block variability only, not between-season variability. No Tier A category change until the
 prospective validation passes and is separately approved.
+
+**90 power analysis result (run 2026-11-04, scripts/s90_power.py, output/s90_power.txt; sample A, design only).**
+Sample A's cool season: 163 valid days, 12 fourteen-day blocks per region. Operating characteristics of the frozen
+failure rules (block resampling of sample A, scenarios imposed as shifts; normal approximation to the 80% rule):
+- **PLAINS:** P(fail | material) >= 80% on all four measures needs **2 seasons** (FFG-coverage BSS 76% at 1 season, 89% at 2,
+  95% at 3); P(fail | none or small) <= 2%. Per season: 12 blocks, 9 impact-event blocks, 11 FFG-event blocks.
+- **MDWST:** 1 season suffices (material 90-100%; none / small <= 3%). Per season: 12 blocks, 9 / 11 event blocks.
+- **NE:** **not reachable within 4 seasons** - material-scenario failure probability 15-37% at 4 seasons; and P(fail | none)
+  7-22% (block SEs ~10x the other regions: 291 impact events and 7 impact-event blocks in the season). The NE cannot
+  be validated by this design in a practical window.
+- Pooled Tier A: 1 season.
+Exploratory only (discovery data, not used for margins or design): observed candidate-minus-current fair BSS was
+positive in every region and truth; POD ratios .99 (PLAINS / MDWST) but NE FFG-coverage POD ratio .783 (P(< .95) 98%)
+and impact .897 - the NE is also where the candidate removes the most Slight-level coverage detections (314 -> 246).
+Limitation: one cool season - within-season variability only; between-season variability is not represented, so
+these durations are a planning guide, not a precise end date.
