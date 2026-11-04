@@ -202,6 +202,10 @@ FIELDS = {
                    levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
     "q_hrrr": dict(label="HRRR 24-h QPF (Day 1)", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
                    levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
+    "p_refs_ffg": dict(label="REFS max P(rain > FFG), 1 / 3 / 6-h windows (00Z REFS; display only)", group="Rainfall guidance",
+                       unit="%", pal="seq", fmt="pct", levels=[0.1, 0.3, 0.5, 0.7, 0.9, 1.01], s=0.01, o=0),
+    "p_refs_ari5": dict(label="REFS max P(rain > 5-yr ARI), 1-24-h windows (00Z REFS; display only)", group="Rainfall guidance",
+                        unit="%", pal="seq", fmt="pct", levels=[0.1, 0.3, 0.5, 0.7, 0.9, 1.01], s=0.01, o=0),
     "p_ens1": dict(label="AIFS ENS P(24-h >= 1 in)", group="Rainfall guidance", unit="%", pal="seq", fmt="pct",
                    levels=[0.1, 0.3, 0.5, 0.7, 0.9, 1.01], s=0.01, o=0),
     "r_pk6": dict(label="Peak 6-h AI rain / 6-h FFG", group="Hydrology & instability", unit="x FFG", pal="ratio", fmt="x",
@@ -266,6 +270,32 @@ def guidance(s, day, raw=None):
     ae = tryload(C.DATA / "ai" / f"aifsens_ep_{s}00.npz")
     if ae is not None and day in list(ae["days"]) and 25 in list(ae["thresholds_mm"]):
         out["p_ens1"] = ae["prob"][list(ae["thresholds_mm"]).index(25), list(ae["days"]).index(day)] / 100.0
+    # REFS flash-flood guidance (forecaster 2026-11-04, display only; not a model input): 00Z REFS of the run date,
+    # max over the cell (0.5-degree max of REFS's neighbourhood probabilities) and over every window inside the
+    # 12Z-12Z valid period (Day 1 = f12-36, Day 2 = f36-60); <= -5 is REFS fill (a fixed set of ~23 coastal / lakeshore
+    # cells) -> missing, values in (-5, 0) are packing noise around zero -> 0
+    rf = tryload(C.PROCESSED / "refs" / f"refs_{s}00.npz")
+    if rf is not None and day <= 2:
+        lo_h, hi_h = 12 + 24 * (day - 1), 36 + 24 * (day - 1)
+
+        def refs_max(prefix, thresholds):
+            vals = []
+            for kk in rf.files:
+                parts = kk.split("|")
+                if kk.startswith(prefix) and kk.endswith("|max") and parts[3] in thresholds:
+                    a, b = (int(x) for x in parts[2].split("-"))
+                    if lo_h <= a and b <= hi_h:
+                        vals.append(np.where(rf[kk] <= -5, np.nan, np.maximum(rf[kk], 0)))  # -10 = fill; small negatives = packing noise at 0
+            if not vals:
+                return None
+            with np.errstate(all="ignore"):
+                return np.fmax.reduce(vals) / 100.0
+        q_ = refs_max("ffri|ppffg|", ("1000", "3000", "6000"))
+        if q_ is not None:
+            out["p_refs_ffg"] = q_
+        q_ = refs_max("ffri|tp|", ("5000",))
+        if q_ is not None:
+            out["p_refs_ari5"] = q_
     s5 = tryload(C.PROCESSED / "sev5_inputs" / f"{s}.npz")
     if s5 is not None and f"{day}_g5_mean24_in" in s5.files:
         out["q_gefs"] = s5[f"{day}_g5_mean24_in"].astype(float)
