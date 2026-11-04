@@ -1,68 +1,63 @@
-# Doctrine proposal (draft, not adopted): regional treatment of D2b low-instability cells (2026-11-04)
+# Doctrine proposal: regional treatment of D2b low-instability cells (v2, 2026-11-04; forecaster's decisions carried in)
 
-Status: **draft for the forecaster; no live change.** Evidence: VALIDATION.md section 89 (Step 1 audit, sample A =
-live history 2025-07..2026-10, discovery; Step 2 held-out, sample B = 2007-2019 reforecast, cool season, FFW, PASS).
-Section 84 stays frozen and independent. This proposal is separate from that evidence and needs its own decision and,
-for any category change, its own pre-registered check.
+Status: **proposal; no live change.** Evidence: VALIDATION.md section 89. That is the Step 1 audit (sample A = live
+history 2025-07..2026-10, discovery) and the Step 2 held-out test (sample B = 2007-2019 reforecast, cool season,
+FFW), which passed. Section 84 stays frozen and independent.
+
+**The key doctrine distinction:**
+- **Tier A tests whether the first-guess rainfall probability should be reduced.**
+- **Tier B communicates lower expected consequences without reducing that probability.**
 
 ## Principles
-1. **Likelihood and consequence stay separate.** The probability answers "will rain exceed the threshold near here?".
-   The consequence note answers "if it does, how likely is it to matter?". A low consequence is never expressed by
-   quietly lowering the probability.
-2. **Regional, not universal.** The evidence differs by region, and in one region the two truths point different ways.
-3. **Forecaster discretion is preserved.** The first guess offers guidance; the category stays the forecaster's call.
+1. Likelihood and consequence stay separate. A low consequence is never expressed by quietly lowering the probability.
+2. Regional, not universal.
+3. Forecaster discretion is preserved: the first guess is guidance, and the category is the forecaster's call.
 
 ## Evidence by region (D2b-regime cells vs other cells at matched probability)
-Ratios of observed-to-expected, regime / other. A = live history (coverage FFG; impact = FFW or reports), per
-probability band .15-.25 / .25-.40 / >= .40. B = reforecast cool season, FFW only, standardized.
+**A** = live history: ratios of observed-to-expected, regime / other, per probability band .15-.25 / .25-.40 / >= .40.
+Coverage = FFG; impact = FFW or reports. Discovery sample, regional rows small; band intervals not computed regionally.
 
-| Region | A coverage (FFG) | A impact | B warnings (cool) | Regime blocks in A, per band (with impact) | Reading |
-|---|---|---|---|---|---|
-| Plains | .76 / .28 / .26 | .23 / .15 / .07 | .29 | 20 (2) / 12 (1) / 3 (1) | likelihood **and** consequence lower; small |
-| Midwest | .60 / .44 / - | .28 / .24 / - | .41 | 31 (7) / 12 (3) / 2 (0) | likelihood and consequence lower; small |
-| Northeast | .62 / .44 / .74 | .14 / .10 / .16 | .36 | 43 (5) / 15 (2) / 5 (1) | likelihood and consequence lower |
-| West (east of 117W) | .85 / 1.37 / 1.41 | .22 / .20 / .15 | .21 | 50 (8) / 25 (7) / 14 (5) | **coverage at or above parity; consequence much lower** |
-| Southeast | 1.78 / .73 / 3.26 | .73 / 0 / 0 | .73 | 16 (5) / 6 (0) / 1 (0) | too little regime data; weakest B effect |
-| Pacific (west of 117W) | - | - | - | - | outside the D2b gate; out of scope |
+**B** = reforecast, cool season, FFW only. Standardized ratio with 7-day-block 90% interval (frozen weights, 5,000
+replicates, seed 8902). This is a reported-only regional addendum, not part of the B12 verdict. The pooled PASS is
+West-dominated and **does not by itself validate any regional change**.
 
-By season (A, all regions): warm - coverage ~parity (.86 / 1.13 / 1.14), impact .26 / .19 / .06; cool - coverage lower
-(.65 / .33 / .47), impact .36 / .23 / .39. B is cool season only.
+| Region | A coverage (FFG) | A impact | A regime blocks per band (with impact) | B FFW ratio [90%] | B regime blocks per band (with FFW) | Reading |
+|---|---|---|---|---|---|---|
+| Plains | .76 / .28 / .26 | .23 / .15 / .07 | 20 (2) / 12 (1) / 3 (1) | **.29 [.20, .41]** | 111 (24) / 64 (13) / 17 (4) | coverage and consequence lower |
+| Midwest | .60 / .44 / - | .28 / .24 / - | 31 (7) / 12 (3) / 2 (0) | **.41 [.29, .57]** | 119 (29) / 58 (21) / 17 (3) | coverage and consequence lower |
+| Northeast | .62 / .44 / .74 | .14 / .10 / .16 | 43 (5) / 15 (2) / 5 (1) | **.36 [.27, .48]** | 265 (44) / 181 (24) / 109 (7) | coverage and consequence lower |
+| West (east of 117W) | .85 / 1.37 / 1.41 | .22 / .20 / .15 | 50 (8) / 25 (7) / 14 (5) | **.21 [.12, .31]** | 359 (27) / 303 (24) / 209 (16) | coverage at or above parity; consequence lower |
+| Southeast | 1.78 / .73 / 3.26 | .73 / 0 / 0 | 16 (5) / 6 (0) / 1 (0) | .73 [.54, .93] | 109 (39) / 65 (30) / 19 (13) | too little A data; weakest B effect |
+| Pacific (west of 117W) | - | - | - | - | - | outside the D2b gate; out of scope |
 
-Caveats:
-- A's regional rows are small: 5-50 regime blocks per band, 0-8 with an impact, so regional point estimates are noisy.
-  A is also section 83's discovery sample.
-- B's pooled 0.13 is West-dominated (83% of its regime rows). Use the regional B values, not the pooled one.
+Notes:
+- B's regional upper bounds are below 1 everywhere, and below 0.70 for the Plains, Midwest, Northeast and West.
+- Regime blocks with an FFW in the >= .40 band are few outside the West and Northeast (3-4).
 - FFW issuance partly depends on QPE vs FFG.
+- B has no FFG or UFVS coverage truth, so A is the only source for the coverage side of Tier A.
 
-## Proposed doctrine, by tier
-**Tier A - Plains, Midwest, Northeast (cool season Oct-Apr): candidate for a category change, needs a test first.**
-- Both truths are lower: rainfall coverage at about .3-.7 of other cells, impact or warning yield at about .1-.4.
-- Candidate rule: D2b-regime cells capped at **Marginal** (.14) in these regions in the cool season, instead of the
-  current Slight ceiling (.39). This partly reverts to the pre-section-71 cap, for these regions only.
-- Not adopted on this evidence. It requires a pre-registered, section-71-style non-inferiority check of the regional
-  rule against current D2b, on both truths (FFG coverage and impact), at the live scale, before any live use.
-- The 11/02 Dakotas case is the motivating example; it is not evidence in that check.
+## Decisions (forecaster, 2026-11-04)
+| Item | Decision |
+|---|---|
+| Consequence note | Forecaster readout only; **not** the public map (experimental decision support, easily misread as a probability change or a precise impact probability) |
+| Note content | Qualitative, region-aware, rainfall probability unchanged; no hard-coded "one-fifth". Regional numbers live in supporting forecaster documentation (this table) |
+| Tier A candidate | **Marginal ceiling (.14)** for D2b-regime cells, Plains / Midwest / Northeast |
+| Tier A validation | Pre-registered non-inferiority check against the current Slight ceiling (.39), on **both** rainfall coverage and impact |
+| Tier A season | **October 1 - April 30.** May is outside Tier A until evidence supports it |
+| Tier B | West (east of 117W) all seasons, and Tier A regions May-Sep: consequence note only, D2b Slight ceiling unchanged |
+| Southeast | No change |
+| Adoption | No live change before a successful validation and the forecaster's approval. A failed or inconclusive Tier A check means **no category change**; it does not authorize a Slight-with-note alternative by default |
 
-**Tier B - West east of 117W (all seasons) and warm-season Tier A regions: consequence note only.**
-- Rainfall coverage is at or above parity (West, and warm-season pooled), so lowering the probability is not
-  supported. The current D2b Slight ceiling stays.
-- Add a **consequence note** to D2b-regime cells on the map and readout, for example "low-CAPE / low-rate regime:
-  historically ~1/5 of the usual flash-flood impact yield at this probability".
-- Display only. It informs the forecaster's category choice and changes no number.
+**Note wording (forecaster):**
+> Lower-consequence regime: Low CAPE and low forecast rainfall rates are associated with lower flash-flood warning and
+> impact yield than other cells at comparable rainfall probabilities. The rainfall probability is unchanged.
 
-**Tier C - Southeast: no change.** Too little regime data, and the weakest held-out effect.
+The note shows for D2b-regime cells in Tier A and Tier B regions only, not the Southeast.
 
-**Everywhere:** the first guess stays guidance. The note informs the forecaster; it never forces a category.
-
-## What adopting each piece would take
-| Piece | Live effect | Requirement before live |
-|---|---|---|
-| Consequence note (Tier B, could also cover Tier A) | display only | forecaster's OK; wording reviewed; no number changes |
-| Regional Marginal ceiling (Tier A, cool season) | changes first-guess categories | pre-registered non-inferiority check on both truths, then forecaster's OK; deploy per the usual manifest / static procedure |
-| Southeast | none | - |
-
-## Open questions for the forecaster
-- Does the consequence note belong on the public map, or only in the forecaster readout?
-- Should Tier A's candidate ceiling be Marginal, or "Slight with the note"? The evidence shows a consequence
-  difference; the category is a doctrine judgment.
-- Season boundary for Tier A: Oct-Apr (as in sample A) or Oct-May (WPC's cool season in other sections)?
+## Next steps
+1. **Tier A non-inferiority check: pre-registration to be drafted (section 90).** The open design question is the
+   data. Sample A is the discovery sample. Sample B has no FFG / UFVS coverage truth and its regime is broader. The
+   live period after 2026-10-04 belongs to section 84. The draft will set out these options and their trade-offs
+   before anything is run.
+2. **Consequence note in the forecaster readout:** wording and placement decided. Implementation awaits the
+   forecaster's go, as a display-only change, with no first-guess number changed.

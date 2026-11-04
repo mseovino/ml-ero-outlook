@@ -39,7 +39,7 @@ def sha(a):
 
 
 def load_rows(cols):
-    assert "ffw" not in cols or sys.argv[1] == "test", "FFW must not be read before the test stage"
+    assert "ffw" not in cols or sys.argv[1] in ("test", "regions"), "FFW must not be read before the test stage"
     t = pq.read_table(ROWS, columns=cols).to_pandas()
     return t
 
@@ -256,6 +256,42 @@ def test():
         "warning-yield difference only, not equal operational coverage or the correct operational category.")
 
 
+
+def regions():
+    """Reported-only addendum (forecaster, 2026-11-04): per-region standardized FFW ratio with support counts and
+    7-day-block bootstrap intervals (same weights, 5,000 replicates, seed 8902 per region). Not part of the verdict."""
+    t = frame(with_ffw=True)
+    z = np.load(OUT / "groups.npz")
+    G, N, blk, q = z["G"], z["N"], z["blk"], z["q"].astype(float)
+    w = np.array(json.load(open(OUT / "weights_b8.json"))["weights"])
+    f = np.nan_to_num(t.ffw.to_numpy(float))
+    band = np.digitize(q, [0.25, 0.40])
+    reg = grid.region_of(t.lat.values, t.lon.values)
+    grp5 = np.select([np.isin(reg, ["PCST", "SW", "ROCK"]), np.isin(reg, ["NGP", "SGP"])], ["WEST", "PLAINS"], reg)
+    log("\nRegional addendum (reported only, not part of the B12 verdict): standardized FFW ratio, frozen weights, 7-day blocks")
+    for r in ("NE", "SE", "MDWST", "PLAINS", "WEST"):
+        m = grp5 == r
+        ub, bi = np.unique(blk[m & (G | N)], return_inverse=True)
+        mm = m & (G | N)
+        cols = []
+        for b in range(3):
+            for grp in (G, N):
+                k = (grp & (band == b))[mm]
+                cols += [np.bincount(bi[k], weights=f[mm][k], minlength=len(ub)), np.bincount(bi[k], weights=q[mm][k], minlength=len(ub))]
+        M = np.column_stack(cols)
+
+        def st(s):
+            s = s.reshape(3, 4)
+            with np.errstate(all="ignore"):
+                return (w @ (s[:, 0] / s[:, 1])) / (w @ (s[:, 2] / s[:, 3]))
+        rng = np.random.default_rng(8902)
+        bs = [st(np.bincount(rng.integers(0, len(ub), len(ub)), minlength=len(ub)) @ M) for _ in range(5000)]
+        gbl = [len(np.unique(blk[m & G & (band == b)])) for b in range(3)]
+        gev = [len(np.unique(blk[m & G & (band == b) & (f > 0)])) for b in range(3)]
+        log(f"  {r:6s}: ratio {st(M.sum(0)):.3f} (90% {np.nanpercentile(bs, 5):.3f} to {np.nanpercentile(bs, 95):.3f}); G rows "
+            f"{int((m & G).sum())}, G blocks per band {gbl}, G blocks with FFW per band {gev}, G events {int(f[m & G].sum())}")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "target":
@@ -266,3 +302,5 @@ if __name__ == "__main__":
         checks()
     elif cmd == "test":  # forecaster's go: 2026-11-04
         test()
+    elif cmd == "regions":  # reported-only addendum, forecaster 2026-11-04
+        regions()

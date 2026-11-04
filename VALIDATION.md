@@ -4293,3 +4293,9 @@ probability, low-CAPE / low-rate cells carry far lower flash-flood-warning yield
 equally - consistent with the Step 1 audit (A: impact ratio .15-.28, coverage ratio ~.76-1.0). It supports further
 consideration of a narrower D2b doctrine (a consequence difference), not a live Marginal ceiling or any operational
 category by itself. Section 84 untouched. No live change.
+
+**89 Step 2 regional addendum (reported only, not part of the B12 verdict; forecaster's request 2026-11-04;
+`python -m scripts.s89b regions`).** Standardized FFW ratio per region, frozen weights, 7-day blocks, 5,000 replicates,
+seed 8902: NE .363 [.274, .479]; SE .728 [.544, .933]; MDWST .410 [.288, .570]; PLAINS .290 [.199, .408]; WEST .208
+[.116, .306]. Regime blocks with an FFW per band: NE 44 / 24 / 7, SE 39 / 30 / 13, MDWST 29 / 21 / 3, PLAINS 24 / 13 / 4,
+WEST 27 / 24 / 16. The pooled PASS is West-dominated and does not by itself validate any regional change.

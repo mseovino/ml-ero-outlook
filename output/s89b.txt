@@ -37,3 +37,10 @@ Breakdowns (point estimates, standardized FFW ratio with the frozen weights):
     Day 2       : G rows  19907, G events   493; ratio 0.127
     Day 3       : G rows  18253, G events   527; ratio 0.157
 Limitations: cool season only; FFW issuance partly depends on radar QPE vs FFG (not independent of the meteorological inputs); B's coverage is Stage IV / ARI (not FFG / UFVS) and not independent of the score; the B regime covers ~37% of score >= .15 rows (cool-season low CAPE is common) - broader than the live gate's typical use; a pass shows a warning-yield difference only, not equal operational coverage or the correct operational category.
+
+Regional addendum (reported only, not part of the B12 verdict): standardized FFW ratio, frozen weights, 7-day blocks
+  NE    : ratio 0.363 (90% 0.274 to 0.479); G rows 5388, G blocks per band [265, 181, 109], G blocks with FFW per band [44, 24, 7], G events 259
+  SE    : ratio 0.728 (90% 0.544 to 0.933); G rows 1309, G blocks per band [109, 65, 19], G blocks with FFW per band [39, 30, 13], G events 297
+  MDWST : ratio 0.410 (90% 0.288 to 0.570); G rows 1524, G blocks per band [119, 58, 17], G blocks with FFW per band [29, 21, 3], G events 203
+  PLAINS: ratio 0.290 (90% 0.199 to 0.408); G rows 1830, G blocks per band [111, 64, 17], G blocks with FFW per band [24, 13, 4], G events 87
+  WEST  : ratio 0.208 (90% 0.116 to 0.306); G rows 48733, G blocks per band [359, 303, 209], G blocks with FFW per band [27, 24, 16], G events 637
