@@ -4408,3 +4408,10 @@ quarantined and rebuilt; missing lead -> no canonical record, audit kept, retry 
 and tampered record bytes -> detected, quarantined, rebuilt; altered archived lead -> MISMATCH, no canonical record;
 three rapid failures -> three separate audit copies. **The 11/04 run becomes the official start only after this
 corrected logger writes a verified record for it with all three leads reproducing.**
+
+**90 official start: init 20261104 (00Z 2026-11-04), recorded 2026-11-04.** Nightly run 41788731377 (finished 07:05Z,
+no failed steps, run health COMPLETE, no manifest problems, no input warnings); logs/s90_log.log from the corrected
+logger (e47d998 or later): "s90_log 20261104: 9 governed PLAINS / MDWST cells, category changed 9; reproduction all
+three leads 'reproduces the archived first guess'; verified complete record", no FAILED line. The prospective window
+runs from this init to the fixed end 2028-04-30. Consequence note and REFS layers confirmed on the public map
+(20261104.json has note_scope and the p_refs fields; map built 2026-11-04 08:52Z).
