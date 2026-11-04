@@ -4262,3 +4262,11 @@ required to exclude 1). FAIL: support passed, criteria not met. INCONCLUSIVE: an
 the outcome is not independent of the meteorological inputs; B's rainfall coverage is Stage IV / ARI, not FFG / UFVS,
 and is not independent of the score; a pass shows a warning-yield difference, not equal operational rainfall
 coverage and not the correct operational category.
+
+**89 Step 2, warning-free stages (run 2026-11-03/04; output/s89b.txt; no FFW value read).** B2 target: 2,967 valid
+days (158 without Stage IV), 11.06M valid cell-days, 0.63% positive. B4: 24,962,281 Days 1-3 rows, 12 held-out
+seasons, 146,632 positives; seed-0 refit identical (max |diff| 0, score sha256 6d9c3c5c...); seed 1 correlation .968,
+band agreement .996. Calibration (pooled target O/E by band): .983 / 1.002 / .943 - all within [0.80, 1.25]; per-season
+medians .949 / .980 / .893. B5: G 58,784 rows, N 101,493 (score >= .15). B6: 400 eligible blocks, 397 with G, 370 with
+N. B7 common support: G / N blocks per band 397 / 368, 356 / 331, 265 / 239 - passes. B8 weights frozen: .6274 /
+.2614 / .1113. B9(i): 397 G blocks >= 40 - passes. Next: B9(ii) and B10-B12 (reads FFW) only on the forecaster's go.

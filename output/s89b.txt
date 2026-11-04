@@ -1,0 +1,16 @@
+B2 target: 2967 valid days, 158 without a Stage IV file; cell-days valid 11056256, positive 69958 (0.0063); sha256 c939332064d512bd
+B4 fit s0a (seed 0): rows 24962281, seasons 12, score sha256 6d9c3c5c79c0874b, positives 146632
+B4 fit s0b (seed 0): rows 24962281, seasons 12, score sha256 6d9c3c5c79c0874b, positives 146632
+B4 fit s1 (seed 1): rows 24962281, seasons 12, score sha256 e18fb6a86862c5fe, positives 146632
+B4 reproducibility: seed-0 refit max |diff| 0.0 -> OK
+    seed 1 (reported): correlation 0.9680, band agreement 0.9963
+B4 calibration band 0.15-0.25: rows 103576, pooled target O/E 0.983; per season median 0.949 IQR 0.884-1.032
+B4 calibration band 0.25-0.40: rows 40776, pooled target O/E 1.002; per season median 0.980 IQR 0.908-1.109
+B4 calibration band 0.40-1.00: rows 15925, pooled target O/E 0.943; per season median 0.893 IQR 0.791-1.084
+B5 groups: G rows 58784, N rows 101493; B6 blocks: eligible 400, with G rows 397, with N rows 370
+B7 band 0.15-0.25: G rows 32719 in 397 blocks; N rows 70857 in 368 blocks
+B7 band 0.25-0.40: G rows 16902 in 356 blocks; N rows 23874 in 331 blocks
+B7 band 0.40-1.00: G rows 9163 in 265 blocks; N rows 6762 in 239 blocks
+B8 weights (frozen): 0.6274, 0.2614, 0.1113
+B9(i) G blocks 397 -> OK
+Checks complete. Warning outcomes not read. Next stage (test) only on the forecaster's go.
