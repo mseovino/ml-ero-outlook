@@ -4299,3 +4299,13 @@ category by itself. Section 84 untouched. No live change.
 seed 8902: NE .363 [.274, .479]; SE .728 [.544, .933]; MDWST .410 [.288, .570]; PLAINS .290 [.199, .408]; WEST .208
 [.116, .306]. Regime blocks with an FFW per band: NE 44 / 24 / 7, SE 39 / 30 / 13, MDWST 29 / 21 / 3, PLAINS 24 / 13 / 4,
 WEST 27 / 24 / 16. The pooled PASS is West-dominated and does not by itself validate any regional change.
+
+**D2b consequence note implemented (forecaster's go 2026-11-04; commit 269ed5f pushed 2026-11-04 02:25Z).** Display
+only, in the map's click / hover readout (forecaster's choice; no map layer or annotation): shown for governed D2b
+cells inside the scope grid (`note_scope` in each map JSON: region codes NGP, SGP, MDWST, NE, and ROCK / SW east of
+117W; SE and Pacific excluded), wording as approved. No probability, category, threshold or forecast-generation change.
+**Effective date: the first public map build after the push - the 07:05Z nightly of 2026-11-04 (00Z 11/04 run),
+re-exporting the archived runs too.** For verification, forecasts are "note visible" from that build on; WPC
+issuances before it could not have seen the note. Region codes follow the project's CSU-MLP approximation, in which
+"NE" covers everything east of 84W - including peninsular Florida, eastern Georgia and the Carolinas - and "SE" is the
+Gulf / Deep South west of 84W; the note's scope follows the evidence's codes.
