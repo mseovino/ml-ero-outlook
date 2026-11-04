@@ -94,8 +94,8 @@ def target():
         f"positive {int((Y == 1).sum())} ({(Y == 1).sum() / max((Y >= 0).sum(), 1):.4f}); sha256 {sha(Y)[:16]}")
 
 
-def frame():
-    t = load_rows(FEATS + ["valid", "iy", "ix"])
+def frame(with_ffw=False):
+    t = load_rows(FEATS + ["valid", "iy", "ix"] + (["ffw"] if with_ffw else []))
     m = base_mask(t)
     t = t[m].reset_index(drop=True)
     z = np.load(OUT / "target_b2.npz")
@@ -184,6 +184,78 @@ def checks():
     log("Checks complete. Warning outcomes not read. Next stage (test) only on the forecaster's go.")
 
 
+def test():
+    """B9(ii) support gate, then B10-B12 (frozen protocol). Reads FFW."""
+    t = frame(with_ffw=True)
+    z = np.load(OUT / "groups.npz")
+    G, N, blk, q = z["G"], z["N"], z["blk"], z["q"].astype(float)
+    assert len(G) == len(t), "row alignment with the checks stage failed"
+    assert np.array_equal(q.astype(np.float32), np.load(OUT / "score_s0a.npy")), "score mismatch"
+    w = np.array(json.load(open(OUT / "weights_b8.json"))["weights"])
+    f = t.ffw.to_numpy(float)
+    nanf = int(np.isnan(f).sum())
+    f = np.nan_to_num(f)
+    y = t.y.to_numpy(float)
+    gw = len(np.unique(blk[G & (f > 0)]))
+    log(f"B9(ii) G blocks with >= 1 FFW: {gw} -> {'OK' if gw >= 20 else 'FAIL - STOP, INCONCLUSIVE'} "
+        f"(comparison: N blocks {len(np.unique(blk[N]))}, with >= 1 FFW {len(np.unique(blk[N & (f > 0)]))}; FFW NaN rows {nanf})")
+    if gw < 20:
+        return
+    ub, bi = np.unique(blk, return_inverse=True)
+    band = np.digitize(q, [0.25, 0.40])  # 0, 1, 2 for rows with q >= .15
+    def mats(o):
+        cols = []
+        for b in range(3):
+            for grp in (G, N):
+                m = grp & (band == b)
+                cols += [np.bincount(bi[m], weights=o[m], minlength=len(ub)), np.bincount(bi[m], weights=q[m], minlength=len(ub))]
+        return np.column_stack(cols)  # per block: [O_G,b0 E_G,b0 O_N,b0 E_N,b0 | b1 | b2]
+    def stats(s):
+        s = s.reshape(3, 4)
+        oeG, oeN = s[:, 0] / s[:, 1], s[:, 2] / s[:, 3]
+        return (w @ oeG) / (w @ oeN), oeG / oeN, (s[:, 0].sum() / s[:, 1].sum()) / (s[:, 2].sum() / s[:, 3].sum())
+    rng = np.random.default_rng(8902)
+    res = {}
+    for nm, o in (("FFW warning yield (primary)", f), ("Stage IV / ARI coverage (secondary)", y)):
+        M = mats(o)
+        prim, bands, unstd = stats(M.sum(0))
+        boots = []
+        for _ in range(5000):
+            c = np.bincount(rng.integers(0, len(ub), len(ub)), minlength=len(ub))
+            boots.append(stats(c @ M))
+        bp = np.array([b[0] for b in boots]); bb = np.array([b[1] for b in boots]); bu = np.array([b[2] for b in boots])
+        lo, hi = np.nanpercentile(bp, [5, 95])
+        res[nm] = (prim, lo, hi, bands)
+        s = M.sum(0).reshape(3, 4)
+        log(f"\n{nm}: standardized ratio S_G / S_N = {prim:.3f} (90% {lo:.3f} to {hi:.3f}); unstandardized aggregate ratio "
+            f"{unstd:.3f} (90% {np.nanpercentile(bu, 5):.3f} to {np.nanpercentile(bu, 95):.3f})")
+        for b, (lo_, hi_) in enumerate(BANDS):
+            log(f"    band {lo_:.2f}-{min(hi_, 1):.2f}: G O/E {s[b, 0] / s[b, 1]:.3f} (events {int(s[b, 0])}), N O/E {s[b, 2] / s[b, 3]:.3f} "
+                f"(events {int(s[b, 2])}); ratio {bands[b]:.3f} (90% {np.nanpercentile(bb[:, b], 5):.3f} to {np.nanpercentile(bb[:, b], 95):.3f})")
+    prim, lo, hi, bands = res["FFW warning yield (primary)"]
+    gb = [len(np.unique(blk[G & (band == b)])) for b in range(3)]
+    cons = all(bands[b] < 1 for b in range(3) if gb[b] >= 10)
+    verdict = "PASS" if hi < 0.70 and cons else "FAIL"
+    log(f"\nB12 VERDICT: {verdict} - 90% upper bound {hi:.3f} {'<' if hi < 0.70 else '>='} 0.70; band ratios < 1 in every band "
+        f"with >= 10 G blocks ({gb}): {cons}")
+    reg = grid.region_of(t.lat.values, t.lon.values)
+    grp5 = np.select([np.isin(reg, ["PCST", "SW", "ROCK"]), np.isin(reg, ["NGP", "SGP"])], ["WEST", "PLAINS"], reg)
+    log("Breakdowns (point estimates, standardized FFW ratio with the frozen weights):")
+    for nm, m in [(f"region {r}", grp5 == r) for r in ("NE", "SE", "MDWST", "PLAINS", "WEST")] + [(f"Day {d}", t.day.values == d) for d in (1, 2, 3)]:
+        s = np.zeros((3, 4))
+        for b in range(3):
+            for j, grp in enumerate((G, N)):
+                mm = m & grp & (band == b)
+                s[b, 2 * j], s[b, 2 * j + 1] = f[mm].sum(), q[mm].sum()
+        with np.errstate(all="ignore"):
+            r_ = (w @ (s[:, 0] / s[:, 1])) / (w @ (s[:, 2] / s[:, 3]))
+        log(f"    {nm:12s}: G rows {int((m & G).sum()):6d}, G events {int(s[:, 0].sum()):5d}; ratio {r_:.3f}")
+    log("Limitations: cool season only; FFW issuance partly depends on radar QPE vs FFG (not independent of the meteorological "
+        "inputs); B's coverage is Stage IV / ARI (not FFG / UFVS) and not independent of the score; the B regime covers ~37% of "
+        "score >= .15 rows (cool-season low CAPE is common) - broader than the live gate's typical use; a pass shows a "
+        "warning-yield difference only, not equal operational coverage or the correct operational category.")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "target":
@@ -192,5 +264,5 @@ if __name__ == "__main__":
         fit(int(sys.argv[2]), sys.argv[3])
     elif cmd == "checks":
         checks()
-    else:
-        raise SystemExit("the test stage is not implemented until the forecaster's go")
+    elif cmd == "test":  # forecaster's go: 2026-11-04
+        test()
