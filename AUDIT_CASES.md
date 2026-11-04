@@ -308,3 +308,34 @@ hours not downloaded): NW NM / SW CO box max 0.22 in, but its 6-h FFG drops to 0
 a candidate ST4 > FFG artifact against very low FFG; SE AZ box max 0.28 in vs 6-h FFG >= 1.50 in (no exceedance in
 those hours). Check which UFVS layer produced these cells when the final posts (the provisional came from WPC's
 vday4 / vday5 copies).
+
+### Tennessee Valley Moderate vs WPC Marginal, valid 12Z 11/04 - 12Z 11/05 (recorded 2026-11-04 ~17Z; at forecast time, no verification)
+Raised by the forecaster as the same pattern as the KC / SE KS case: ours Moderate, WPC Marginal, a progressive
+system. WPC 08Z / 16Z Marginal for the Ohio / Tennessee Valleys and southern Appalachians (and SE Florida). Their
+reasoning, paraphrased from the ERD the forecaster shared (not reproduced): slow-moving front with pre-frontal
+PW ~1.75 in; 1-1.5 in/hr rates possible; very dry antecedent soils after a mostly rainless second half of October;
+instability mostly under 1,000 J/kg, which limits rates; somewhat higher risk in southern Appalachian upslope terrain.
+Ours, 00Z 11/04 Day 1 (from the public map JSON): 3 Moderate cells, all at 86.5W, 35.5-36.5N (Nashville area),
+.40 / .48 / .40 (36.0N is the .48 cell), inside a 51-cell Slight (34.5-48.5N, 93.0-83.5W). Doctrine D2b did not act
+on them: GEFS max CAPE was 240-440 J/kg, above the gate's < 50 J/kg condition (D2b governed 9 other cells, lowering
+none). At the Moderate cells:
+| Guidance | Value |
+|---|---|
+| HRRR 24-h QPF | 1.20-1.36 in |
+| GEFS mean 24-h QPF | 0.82-1.60 in |
+| AIFS / AIGEFS 24-h | 0.92-1.06 / 0.66-0.76 in |
+| 6-h FFG | 3.2-3.3 in |
+| Peak 6-h AI rain / 6-h FFG | 0.24-0.29 |
+| REFS max P(rain > FFG) / P(> 5-yr ARI) | .05-.11 / .06-.08 |
+| AIFS ENS P(24-h >= 1 in) | .26-.29 |
+| FFG-scale probability (shadow, display) | .31-.39 Slight |
+| Impact layer (display) | .16-.23 |
+| 30-day Stage IV / normal (to 12Z 11/03) | 0.6-0.9 (46-68 mm) |
+Every rainfall-against-FFG signal sits at Marginal to low Slight. The Moderate comes from the v2.0 likelihood model
+itself, not from the QPF. The previous day repeated it one degree west: 00Z 11/03 Day 1 had a Moderate cell at 35.5N 87.5W
+(.45) and 13 cells .30-.45 across middle TN / north MS / north AL. The provisional obs on the map for that day
+(MRMS stand-in) had none in TN: the 27 obs cells were in AR, KS / MO / NE and SE FL. Also, valid 11/01 had 9
+unforecast obs cells in N MS / AL / TN (ours .03). The region is not one where we are uniformly high. Common to this case and KC / SE KS:
+progressive forcing, QPF well under FFG, and no storm-motion / training or antecedent-soil term in the stack. One more
+case, not a basis for a threshold change. Score on final UFVS, coverage and impacts separately, with 11/03 and 11/04
+together as a pair.
