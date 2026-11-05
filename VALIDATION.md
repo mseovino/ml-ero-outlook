@@ -4680,3 +4680,32 @@ Region x season impact fair BSS:
 The verdict stands under its rules. Excluding the West, or limiting CPC to the SE / PLAINS / MDWST, would be a
 post-hoc variant chosen from this table: it needs its own pre-registration, and under the standing standard >= 21
 live days not worse on the two-truth scorecard before entering the first guess.
+
+## 95. CPC soil moisture input outside the West (post-hoc variant of 94) — written 2026-11-05 (time in the commit), before any fit
+**Status: post-hoc.** Chosen after seeing section 94, where both candidates failed only rule (6), cool-season WEST.
+The forecaster OK'd writing it up on 2026-11-05. Under the standing standard, a pass here does not enter the first
+guess directly. It runs as a shadow and needs >= 21 live days not worse on the two-truth scorecard (coverage and
+impacts), then the forecaster's OK.
+**Incumbent:** as section 94 (deployed HFA + U2, deployed maps, live D2b).
+**Candidates:** section 94's S1 / S2 columns, applied only outside the West:
+- E = 1 where fit_v12r.group_of(cell) != "WEST", else 0. This is the same WEST group used by rules (5) and (6).
+- **(S1E)** (c_pct - .5) x E, (c_pct3x3 - .5) x E, c_missing x E. Centred, so WEST rows carry exactly 0 in every CPC
+  column.
+- **(S2E)** S1E + (c_pct - .5) x E x r_aifs_pk6 and (c_pct - .5) x E x r_ag_pk6 (float32).
+- WEST probabilities still move slightly, because every coefficient is refit jointly. That is the point of rule (6),
+  which is kept.
+- Everything else is as section 94: the CPC percentile definition and fill, Stage B refit, design, folds, seeds,
+  labels and maps, Days 1-3.
+
+**Rules:** section 56 rules (1)-(7) against the incumbent, unchanged; reproduction <= 1e-6 or void.
+- Selection: the highest pooled impact fair BSS among passing candidates. Within 0.0005 of the incumbent, the
+  incumbent stays; within 0.0005 of each other, S1E is chosen.
+- Reported: region x season and 2025 / 2026 as in 94, plus the West's change from the incumbent.
+
+**If one passes:**
+- the section 54 double checks (seeds 0 / 1 / 2, months, held-back Jul-Oct 2026, region x season, reliability, live
+  run);
+- then a shadow first guess in the nightly, with CPC fetched (init - 2 file) and the 2015-2024 climatology in the
+  static bundle, for >= 21 live days;
+- then the forecaster's OK.
+Days 4-5 and the dormant summer stack are unchanged.
