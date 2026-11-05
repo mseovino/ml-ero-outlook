@@ -4556,3 +4556,25 @@ Value for a row:
 - its percentile among the 2015-2024 values for calendar days within +-15 days at the same cell.
 Dry if the percentile is <= P, with P in {30, 20, 10}. Selection and the decision rule are the same as Part A.
 Part B is reported against Part A, and either passing is only a proposal.
+**93 Part A result (2026-11-05; output/s93_seed9191.txt, seed check s93_seed9192.txt): FAIL for R30 and R60 at every
+threshold. No change proposed.** Seed 9192 makes the same selection (None for both).
+
+| Measure <= D | Share of Moderate rows | v2w freq dry (90% upper) | v2w freq not dry | Delta Brier (90% upper) | Impact freq dry / not dry |
+|---|---|---|---|---|---|
+| R30 .75 | 27% | .490 (.519) | .500 | +.000027 (+.000045) | .324 / .396 |
+| R30 .50 | 14% | .523 (.560) | .493 | +.000023 (+.000039) | .345 / .382 |
+| R30 .35 | 9% | .558 (.602) | .491 | +.000017 (+.000030) | .367 / .378 |
+| R60 .75 | 17% | .439 (.474) | .509 | +.000003 (+.000012) | .280 / .396 |
+| R60 .50 | 6% | .476 (.548) | .498 | +.000004 (+.000014) | .346 / .379 |
+| R60 .35 | 2% (14 blocks) | .571 (.601) | .495 | +.000005 (+.000010) | .444 / .375 |
+
+Among Moderate rows, both R30 and R60 have a median of 1.1.
+Secondary readings (not decision criteria; exploratory):
+- R60 <= .75 is the strongest dry signal in sections 91-93: v2w O/E .87, impact .28 against .40, FFG coverage .36
+  against .43. Even so, it stays above the .40 bound, and the Brier change is about zero.
+- It is regional:
+  - lower east of the Plains and in the West: MDWST .38 vs .48, SE .36 vs .46, NE .44 vs .56, WEST .39 vs .52;
+  - higher in the PLAINS: .54 vs .52, and .62-.64 at the driest thresholds (dry Plains Moderates verify more often).
+- Pooling hides the two opposing directions.
+Any regional dry rule would be a new, separately pre-registered hypothesis tested prospectively. It cannot be selected
+from this table.
