@@ -4610,3 +4610,44 @@ Reading: dry soil lowers how often a Moderate verifies by about 10% relative, ma
 This is consistent with the forecasters' reasoning, but it is a calibration shift, not a Moderate-to-Slight category
 error. If used, it would be a probability adjustment or a model input (CPC percentile; section 40b came close with
 Stage IV), tested by a new pre-registered fit, not by a category rule from this table.
+
+## 94. CPC soil moisture as a v2.0 input (follow-up to 93 Part B) — written 2026-11-05 (time in the commit), before any fit
+**Motivation:** section 93 Part B found dry-soil Moderates verify at O/E .87-.90, strongest in the SE and NE. That is
+a calibration shift, so the right test is an input, not a category rule (forecaster OK 2026-11-05: "go ahead with the
+CPC input test"). Section 40b (Stage IV dryness as an input) improved BSS but missed CSI by .0007. CPC adds a soil
+bucket and evaporation.
+**Incumbent:** the deployed v2.0 HFA + U2 (models/stack_v20_hfa_u_2run.json) and its first guess, with the deployed
+maps (ec_instability.deployed) and the live D2b ceiling (doctrine_gate conv cells at min(p, .39)), exactly as
+scripts/urban59.py except D2b replacing the retired G-conv 0.14.
+**Data:** CPC global daily soil moisture (scripts/cpc_soil.py; 2025 reprocessed annual archive, 2026 as-issued). The
+per-cell percentile is the section 93 Part B definition (init - 2 day value vs 2015-2024 +-15 calendar days, at 00Z the
+as-issued lag), the same for every lead day of an init. A missing percentile (some coastal cells, < 5%) is filled with
+50 and flagged.
+**Candidates** (HFA + U2 Stage B refit, same design, folds, seeds, labels and maps as sections 56 / 59; Days 1-3 only):
+- **(S1)** + c_pct (percentile / 100), its 3x3-cell mean, and c_missing.
+- **(S2)** S1 + c_pct x r_aifs_pk6 and c_pct x r_ag_pk6 (float32, as hfa.urban_columns), so soil state can modulate
+  the response to the AI peak 6-h rain / FFG ratios.
+
+**Rules:** section 56 rules (1)-(7), unchanged, against the incumbent:
+- (1) impact fair BSS better on each of Days 1-3, with P(worse) < 20% pooled;
+- (2) weighted event CSI >= 1.00x;
+- (3) 40% POD >= 0.97x;
+- (4) Day 1 office gap not worse by > 0.02;
+- (5) WEST Jun-Sep POD >= 0.95x;
+- (6) cool-season WEST and PLAINS not worse;
+- (7) v2w fair BSS pooled not lower.
+
+**Gates:**
+- The incumbent refit must reproduce data/processed/hfa_oof (U) exactly (max |diff| <= 1e-6), else void.
+- Selection: the highest pooled impact BSS among passing candidates. Within 0.0005 of the incumbent, the incumbent
+  stays; within 0.0005 of each other, the simpler S1 is chosen.
+
+**Reported:**
+- region x season;
+- 2025 (reprocessed CPC) and 2026 (as-issued) separately;
+- the 11/03 - 11/04 TN cells (outside sample A; descriptive only).
+
+**Before any live use:**
+- A pass gets the section 54 double checks (seeds, months, held-back, region x season, reliability, live run).
+- It then needs the forecaster's OK and the CPC climatology in the static bundle.
+- Days 4-5 and the summer seasonal stack are unchanged.
