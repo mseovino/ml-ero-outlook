@@ -407,3 +407,39 @@ verified poorly". That was premature. Current state:
 Reading so far: right place, no impacts. Exceedance coverage (Stage IV against the ~3.3 in 6-h FFG and ARI) is
 unknown until final UFVS. Score it with likelihood and consequence kept separate. This is consistent with section 93's
 dry-soil reading (fewer impacts per heavy-rain placement).
+
+## Southern New England Day 2 Moderate (55-69%), run 11/05 00Z, valid 12Z 11/06 - 12Z 11/07
+**Forecaster's concern (11/05, paraphrased):** a 55% core over that large an area looks too high. WPC had just added
+a Slight. Models show several inches with some CAPE, and the limited calibration support flag covers part of the area.
+It has barely rained there in about three weeks. Above Slight is possible, but not a 55% area that big. RRFS showed
+6-7 in totals with 1-1.5 in/h rates. That is one model, but with training it could cause problems; most likely
+localized. Framed as coverage vs impacts.
+**Ours (first guess Day 2):** 57 cells >= 15%, 15 cells >= 40% (40.0-42.5N, 74.0-70.5W: Long Island, CT, RI, SE MA),
+7 cells >= 55%, max .69. All NE group. The D2b ceiling limited 20 low-instability cells (2 lowered to .39). No HIGH.
+Layer medians in the >= 40% area:
+
+| Layer | Median (max) |
+|---|---|
+| v1.0 base | .31 (.34) |
+| v1.2 | .54 (.65) |
+| v2.0 raw | .60 (.77) |
+| First guess | .55-.69 core (low-rate map max .77 -> .73) |
+| Impact layer | .31 (.47) |
+
+**Inputs in the area:**
+- AIFS 24-h total 43.7 mm median (56 max), 6-h peak 16.5 mm (21.8).
+- FFG 6 / 3 / 1-h 83 / 68 / 55 mm median: high, consistent with the dry spell.
+- AI 6-h peak / FFG ratio .20-.26.
+- CPC soil moisture (11/03, the section 97 input) 52nd-67th percentile, near normal. The CPC bucket's long memory does
+  not show the three dry weeks. The S2E shadow would therefore not lower this case on dryness.
+- Local Stage IV ends 10/21, so the dry spell is unconfirmed here.
+
+**Reading (before verification):** the Moderate is driven by the stack layers (v1.0 .31 -> v2.0 .60) with AI rates
+far under a high FFG. This is the known Layer-1 pattern: high totals become excessive exceedance probability. The
+coverage-vs-impacts question is open: localized training under RRFS-like rates could exceed FFG in spots without the
+footprint a 55% core implies.
+**Score on final UFVS, keeping these separate:**
+- coverage within 40 km at the 40% / 55% cells;
+- FFW / LSR impacts;
+- WPC's issuances at 08Z / 16Z / 01Z.
+Pair with the TN 11/03-11/04 cases (dry antecedent, Moderate, no impacts so far).
