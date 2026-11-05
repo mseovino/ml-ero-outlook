@@ -4471,3 +4471,29 @@ proposed.**
 - Lowest regional frequencies for r < .25: SE .41 and WEST .41. MDWST .44, PLAINS .52, NE .55.
 - The TN and KC busts are therefore not explained by rain-to-FFG ratio alone. Untested candidates are storm motion /
   training (cl_speed, corfidi in the frame) and antecedent soil.
+
+## 92. Fast-motion Moderate check (follow-up to 91; the forecasters' storm-motion / training reasoning in the KC and TN busts) — protocol FROZEN 2026-11-05 (time in the commit), before any outcome is computed
+**Question:** on sample A, do cells the live first guess puts at Moderate verify at only Slight rates when the system
+is fast-moving? The forecasters argued this for KC / SE KS (storm motions 40-60 kt, limited training) and for TN
+(progressive line). Discovery data. **Nothing goes live**; a pass is a proposal to the forecaster only.
+Everything is as in section 91 except the stratifier:
+- rows, current product, HIGH exemption, truths, measures (a)-(d), blocks, bootstrap and seeds (9191, check 9192)
+  are unchanged;
+- (a) and (b) compare Moderate rows that are fast (F) against Moderate rows that are not fast, instead of by r.
+
+**92.1 Measures, both declared now** (GEFS ensemble mean, section 34's ne_fix definitions, frame columns, m/s):
+- M1 = cl_speed, the mean 700/500/300 hPa wind speed (cloud-layer steering);
+- M2 = corfidi, |cloud-layer wind - 850 hPa wind| (a Corfidi-type propagation proxy; larger = less back-building).
+A row is eligible if the measure is finite.
+**92.2 Candidate.** Fast-Moderate rows are current >= .40, measure >= T, and not HIGH-exempt; they are set to .39.
+- M1: T in {15, 20, 25} m/s (~29 / 39 / 49 kt).
+- M2: T in {10, 15, 20} m/s.
+**92.3 Decision.**
+- A (measure, T) PASSES on section 91.7's criteria (i)-(iii): >= 200 rows in >= 20 blocks, O upper 90% < .40, and
+  delta Brier upper 90% <= 0.
+- Within a measure, the selected T is the lowest passing T such that every higher T also passes.
+- If both measures select a T, the one with the more negative delta Brier point estimate is preferred, and both
+  are reported.
+- None passing: no change proposed.
+- Seed 9192 must reproduce the selection, otherwise INCONCLUSIVE.
+- Day, region, the FFG-coverage and impact truths, and the share of Moderate-level hits lost are reported.
