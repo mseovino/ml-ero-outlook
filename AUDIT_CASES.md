@@ -339,3 +339,47 @@ unforecast obs cells in N MS / AL / TN (ours .03). The region is not one where w
 progressive forcing, QPF well under FFG, and no storm-motion / training or antecedent-soil term in the stack. One more
 case, not a basis for a threshold change. Score on final UFVS, coverage and impacts separately, with 11/03 and 11/04
 together as a pair.
+**Forecaster reasoning at the time, KC / SE KS (11/02) and TN (11/03, 11/04)** (pulled 2026-11-05 from the IEM AFOS
+archive: WPC ERDs, MPDs, AFDs from OHX / HUN / MEG / PAH / EAX / TOP / ICT / TSA; paraphrased, not reproduced, not a model input):
+- **MPDs:** none covered KC / SE KS on 11/02 or middle TN on 11/03 - 11/04. On 11/03, MPD 1552 (15-20Z, NE TX to W AR)
+  and 1553 (22-04Z, E AR / N LA / NW MS / W TN) cited back-building and training, PW 1.8-2.1 in, MLCAPE 500-1,500, and
+  CAM 2-3 in maxima mostly within ~2 h.
+- **KC / SE KS, 11/02:**
+  - EAX and TOP: storm motions of 40-60 kt on a progressive system limit training and the flash-flood concern, even
+    with PW near the daily record.
+  - WPC 08Z / 16Z: Slight, on HREF / REFS neighborhood P(> 3-h FFG) of 20-30%.
+  - WPC 01Z: removed the Slight (progressive line).
+- **TN, 11/03 (WPC Slight, not Marginal):**
+  - WPC 16Z: storm forward motion may limit the threat; Slight kept because REFS / HREF showed widespread 1-2 in.
+  - WPC 01Z: the line was progressive and observed rates were below the HRRR. WPC judged the HRRR overdone and the
+    threat mainly localized urban, considered dropping to Marginal, and kept a lower-end Slight for possible
+    overnight training.
+  - OHX: low (10-20%) flash-flood risk; the concern was training along the boundary; hi-res P(> 2 in) 60-80% west
+    of I-65.
+  - PAH: progressive enough, with dry antecedent soils, to prevent a significant flood risk.
+  - HUN: Slight; locally up to 4 in possible.
+- **TN, 11/04:**
+  - WPC Marginal throughout: dry antecedent soils after a mostly rainless second half of October; instability
+    mostly < 1,000 J/kg limits rates; the terrain of the southern Appalachians called out as somewhat higher risk.
+  - OHX: flooding risk low; brief rates of 0.5 in+; "wet ground" after the overnight rain could allow localized
+    flooding.
+  - WPC 01Z: Marginal kept from north GA into the southern Appalachians on a convective uptick with brief
+    training.
+
+The reasons the forecasters gave cluster on four things:
+- (1) storm motion / training (progressive systems, limited training);
+- (2) antecedent soil;
+- (3) instability capping rates;
+- (4) real-time evidence that the CAMs were too wet.
+
+Our stack has (3) only through D2b's CAPE < 50, has no (1) or (2), and cannot use (4) at 00Z. These are hypotheses
+from the text, not a diagnosis.
+**North GA flash flood, valid 11/04 (forecaster, ~02:30Z 11/05, ongoing):** just west of Blue Ridge GA. MRMS ~3-3.5
+in/hr and 5.5 in in 3 h. A considerable-tag FFW (FFC) covered NW Fannin / N-central Gilmer until 05:30Z: 3-4 in had
+fallen, with 1.5-2.5 in/hr expected. Ours at 35.0N 84.5W: Day 1 .14 Marginal (.21 Slight within one cell), Day 2 .14,
+Day 3 .14. WPC Marginal at every cycle, with terrain called out at 08Z. Guidance at the cell:
+- HRRR 0.98 in, AIFS 0.86 in, GEFS 0.52 in against a 6-h FFG of 4.4 in (ratio 0.10);
+- REFS P(> FFG) .00, FFG-scale .10, CAPE 84 J/kg.
+
+No guidance input showed this. It was a localized terrain-locked training event inside a Marginal, as both
+products had it.
