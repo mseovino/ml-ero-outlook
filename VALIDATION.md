@@ -4837,3 +4837,50 @@ reproduce section 95 (.0873 / .0885 / .0885).
 
 S2E's West loss is the weak point: P(delta < 0) is 87%, though P(delta < -.002) is 42%, under the 80% screen. The shadow should
 watch the cool-season West. Both qualify for the shadow route only (post-hoc).
+
+## 98. Overnight discovery: high-total, low-rate regime, coverage vs impacts — written 2026-11-05 (time in the commit), before any number
+**Status: discovery,** except part E, which is a pre-registered test run only if part B triggers it. The forecaster
+asked (2026-11-05) for overnight checks of the impression that we run hot on high totals over long-duration regimes.
+Nothing goes live. A pass anywhere needs the section 54 double checks and the forecaster's OK.
+**Common definitions:**
+- Forecast = the deployed first-guess chain on sample A: OOF HFA + U2 -> deployed() -> D2b (as section 95 "current").
+  Categories: MRGL [.05, .15), SLGT [.15, .40), MDT [.40, .70), HIGH >= .70. Days 1-3.
+- Truths:
+  - coverage = ufvs_v2w_masked labels (the official target);
+  - FFG coverage = ufvs_layers79 Z[:, 0];
+  - impacts = FFW or report layers (impact_gate.impact_labels);
+  - impact yield = P(impact | coverage hit).
+- Rate regime: r = max(r_aifs_pk6, r_ag_pk6), the AI 6-h peak over 6-h FFG. LR: r < .35; MR: .35-.70; HR: >= .70.
+- Total bins: AI 24-h total (expm1(l_aifs_tot) x 25.4 mm) < 1 in, 1-2, 2-3, >= 3 in.
+- HT (the "high-total, long-duration" regime) = total >= 2 in and r < .35.
+- Uncertainty: 14-day valid-day block bootstrap, 1000 replicates, rng 9898.
+
+**A. Live record (runs 2026-10-07 to the latest with a finished window; first guess as issued):**
+- Truths: coverage = the viewer's truth (ero.provisional.truth: final UFVS, else provisional; MRMS stand-in days are
+  dropped); impacts = FFW (scripts/live_twotruth.ffw_grids) or UFVS report layers.
+- Per category: n, mean forecast, coverage frequency, impact frequency, impact yield. WPC 08Z alongside on the same
+  day-leads.
+- The backtest comparison uses the same viewer-style truth on Oct-Nov 2025 valid days (final UFVS).
+- Reading A: "live hot on coverage at MDT+" if the live MDT+ coverage frequency is below .5 x the 2025 Oct-Nov
+  backtest's, with a 90% upper bound below it.
+
+**B. Backtest regime anatomy (sample A):** for regime (LR / MR / HR) x total bin x category, report n, mean forecast,
+each truth's frequency, O/E on coverage, and impact yield. Also pooled and by region x season for HT vs HR.
+- Reading B1: a cell of the table is "hot on coverage" if O/E < .85 with a 90% upper bound < 1.0, on >= 15 independent
+  valid days.
+- Reading B2: HT is "impact-poor" at a category if its impact frequency is < .7 x HR's at the same category.
+
+**C. Attribution (descriptive):** for MDT+ cells, HT vs HR, the mean logit contribution by feature group of the deployed
+stack (models/stack_v20_hfa_u_2run.json, per day). Contribution = coef x (x - the day's training mean). Groups: v1.2
+core, addon A, AI totals / peaks, AI ratios, FFG, HRRR (Day 1), HFA, urban.
+
+**D. Impact layer (scripts/impact_layer.py, out-of-fold as its fit):** in HT vs HR (first-guess base >= 15%), report
+reliability on impacts and impact-resolution skill. Reading D: "the impact layer already carries the HT impact deficit"
+if its HT O/E on impacts is within [.85, 1.15] while the first guess's HT impact frequency is below its HR one.
+
+**E. Conditional test (run only if B1 flags HT at SLGT or MDT, pooled):**
+- T1 = a regime recalibration on HT cells with forecast >= .05: lower-only Platt map (lowrate_cal.fit_map) fit on the
+  coverage labels, leave-one-month-out, applied after deployed() and before D2b.
+- Judged by section 56 rules (1)-(5), (6') and (7) against "current"; within 0.0005 the incumbent stays.
+- If B1 flags nothing, T1 is not run. The reading is then that coverage is calibrated in HT and the gap is on the impact
+  axis (a consequence question, not a probability fix).
