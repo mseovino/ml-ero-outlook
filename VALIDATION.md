@@ -4578,3 +4578,35 @@ Secondary readings (not decision criteria; exploratory):
 - Pooling hides the two opposing directions.
 Any regional dry rule would be a new, separately pre-registered hypothesis tested prospectively. It cannot be selected
 from this table.
+**93 Part B result (2026-11-05; output/s93b_seed9191.txt, seed check s93b_seed9192.txt): FAIL at every threshold. No
+change proposed.**
+- Data: CPC global daily soil moisture, downloaded with the forecaster's approval (1.2 GB, data/raw/cpc_soil;
+  scripts/cpc_soil.py builds data/processed/cpc_soil_cells.npz).
+- Coverage: 4,294 days, 2015-01-01 to 2026-10-04.
+- Eligible: 15,300 non-exempt Moderate rows. Some coastal cells lack four finite CPC cells.
+- Seed 9192 makes the same selection (None).
+
+| Percentile <= P | Share of Moderate rows | v2w freq dry (90% upper) | v2w freq not dry | 2025 reprocessed / 2026 as-issued | Delta Brier (90% upper) | Impact dry / not dry |
+|---|---|---|---|---|---|---|
+| 30 | 37% | .449 (.466) | .525 | .389 (n 749) / .459 (n 4,882) | +.000010 (+.000018) | .336 / .392 |
+| 20 | 27% | .444 (.467) | .517 | .409 / .447 | +.000005 (+.000013) | .331 / .386 |
+| 10 | 18% | .437 (.467) | .510 | .418 / .439 | +.000001 (+.000008) | .340 / .378 |
+
+Secondary readings (not decision criteria; exploratory):
+- This is the most consistent signal in sections 91-93, and the same direction at every threshold:
+  - dry Moderates verify at O/E .87-.90, against .98-.99 for the rest;
+  - FFG coverage is .37-.38 against .43-.44;
+  - impacts are .33-.34 against .38-.39.
+- Even so, the upper bound stays above .40, so dry Moderates still verify as Moderate on average. Lowering them to
+  Slight leaves Brier about neutral (+.000001 at P <= 10).
+- By region:
+  - SE: dry .36-.39 against not dry .52-.59, the largest gap; TN is in this region.
+  - NE: .44-.48 against .59-.62.
+  - WEST at P <= 30: .40 against .52.
+  - PLAINS and MDWST: about equal.
+- Sample A's 2026 was dry by CPC (median Moderate-row percentile 42), so most dry rows are 2026 (as-issued).
+
+Reading: dry soil lowers how often a Moderate verifies by about 10% relative, mainly in the Southeast and Northeast.
+This is consistent with the forecasters' reasoning, but it is a calibration shift, not a Moderate-to-Slight category
+error. If used, it would be a probability adjustment or a model input (CPC percentile; section 40b came close with
+Stage IV), tested by a new pre-registered fit, not by a category rule from this table.
