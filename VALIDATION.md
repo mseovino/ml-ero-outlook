@@ -4918,3 +4918,40 @@ by region rather than by regime: SE cool SLGT+, O/E .75 in both HT [.44, .94] an
 - Judged by section 56 rules (1)-(5), (6') and (7). Within 0.0005 the incumbent stays.
 - Being post-hoc, a pass qualifies only for the shadow route (>= 21 live runs, two-truth scorecard, then the
   forecaster's OK).
+**Section 98 outcome (2026-11-05; output/s98a.txt, output/s98b.txt):**
+- **A (live record, 57 day-leads, valid 10/14-11/02):** live MDT coverage .449, impacts .370, impact yield .67; SLGT
+  .199 / .138; MRGL .128 / .076.
+  - Reading A: not hot on coverage. The Oct-Nov 2025 backtest gives MDT+ .621 on the same truth, and the live value
+    is not below half of that.
+  - The block CIs are degenerate: about 20 valid days make fewer than two 14-day blocks.
+  - WPC 08Z on the same day-leads: MDT .589 / .508 (4 days), SLGT .269 / .233. Our MDT+ area share is 3x WPC's;
+    MDT+ coverage POD .131 vs .057.
+- **B (regime anatomy):** coverage is calibrated in every rate x total tercile at SLGT and MDT+. Reading B1 flags
+  nothing pooled, so part E (T1) was not run.
+  - HT MDT+ O/E .98 [.81, 1.15]; HR MDT+ .96 [.91, 1.00].
+  - Reading B2: HT is not impact-poor (MDT+ impact frequency .394 vs .369).
+  - Caveat: the AI 24-h total proved a weak multi-inch proxy (top tercile from .63 in), which led to section 99b.
+  - Regional exceptions: SE cool (HT and HR both O/E .75) and WEST cool HT (n 56).
+- **C (attribution):** in Day 1 MDT+ cells, the v1.2 core contributes about +3 logits in both regimes. HT gets more
+  from the HRRR (+1.93 vs +1.50) and less from the AI totals (+1.13 vs +1.53).
+- **D (impact layer):** HT O/E .84 [.64, 1.02], HR 1.00. The impact layer resolves impacts better than first-guess
+  categories (.026 vs .008 HT; .080 vs .068 HR). Reading D not established, because the first guess's HT impact
+  frequency is not below HR.
+
+**Section 99a / 99b outcome (output/s99.txt):**
+- **99a, cool-season hot at SLGT+: SE only.**
+  - SE: SLGT+ O/E .76 [.66, .83], MDT+ .66 [.52, .74], every lead .75-.77, on 88 days.
+  - WEST cool SLGT .82 [.66, .98] and Day 1 .78. NE cool Day 1 .78 [.54, .98]. Neither region is flagged at SLGT+.
+  - PLAINS cool MDT+ under-forecasts (1.17).
+  - Warm season is calibrated everywhere (1.00-1.06), except WEST at 1.13.
+  - 99c runs T2-SE.
+- **99b (Day 1, HRRR):** at the same HRRR total and category, coverage is calibrated (O/E .9-1.05 in most cells), but
+  rows with HRRR 1-h peak / FFG1 < .35 are **impact-poor** (Reading B2).
+  - SLGT, < 1 in: .111 vs .163.
+  - SLGT, 1-2 in: .079 vs .167.
+  - SLGT, 2-3 in: .084 vs .156.
+  - MDT+, < 1 in: .241 vs .379.
+  - Low-rate MDT+ with < 1 in is also hot on coverage (.80).
+  - Cool-season HRRR >= 2 in, low rate, SLGT+: O/E .66 [.39, 1.12] (n 148).
+  - Reading: the high-total, low-rate impression is mainly an **impact-yield** gap at calibrated coverage, plus a
+    cool-season SE coverage over-forecast.
