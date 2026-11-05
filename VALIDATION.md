@@ -4955,3 +4955,24 @@ by region rather than by regime: SE cool SLGT+, O/E .75 in both HT [.44, .94] an
   - Cool-season HRRR >= 2 in, low rate, SLGT+: O/E .66 [.39, 1.12] (n 148).
   - Reading: the high-total, low-rate impression is mainly an **impact-yield** gap at calibrated coverage, plus a
     cool-season SE coverage over-forecast.
+**Section 99c outcome (output/s99e.txt): T2-SE fails rule (2) only. The incumbent stays.**
+- T2-SE mapped 27,642 rows, mean change -.028. Pooled fair BSS gains: impact .0873 -> .0878, v2w .1144 -> .1147,
+  official .1210 -> .1214; office gap .196 -> .190.
+- Event CSI .3333 -> .3331 fails (2), and 40% POD .505 -> .501.
+- **SE cool impact fair BSS gets worse: .0538 -> .0512 (P(worse) 100%).** Lowering the SE cool-season probabilities
+  to fix coverage costs impact skill in the same region. This is the coverage-vs-impacts conflict in its plainest form.
+- Descriptive comparison with WPC on the same rows (Days 1-3, coverage / impacts; WPC MDT n is small):
+
+| Region, season | Our SLGT | WPC SLGT | Our MDT | WPC MDT |
+|---|---|---|---|---|
+| SE cool | .175 / .112 | .165 / .121 | .333 / .210 (n 999) | .368 / .421 (n 19) |
+| MDWST cool | — | — | .440 / .315 (n 802) | .714 / .571 (n 14) |
+| NE cool | — | — | 127 cells | none |
+| WEST cool | — | — | .472 / .317 (n 2191) | .471 / .581 (n 172) |
+
+- **Reading:** the SE cool-season Slight over-forecast is shared with WPC's own Slight, so it is a regime / truth
+  property, not ours alone.
+- What separates us from WPC is the **Moderate footprint and its impact yield.** Our cool-season Moderates are 10-50x
+  WPC's in area, with coverage in or near band but impacts at about half of WPC's. This is the probability-only MDT vs
+  WPC's high-end-impact MDT difference (DOCTRINE; "Moderate footprint vs WPC"). It is a category-definition question,
+  which probability recalibration cannot fix (sections 74, 91-93, 98, 99c).
