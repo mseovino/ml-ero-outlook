@@ -383,3 +383,18 @@ Day 3 .14. WPC Marginal at every cycle, with terrain called out at 08Z. Guidance
 
 No guidance input showed this. It was a localized terrain-locked training event inside a Marginal, as both
 products had it.
+**Update, ~04Z 11/05 (forecaster shared the FFC warning extension; paraphrased):** at 03:47Z 11/05, FFC upgraded the
+warning to a **Flash Flood Emergency** for southern Fannin and northern Gilmer counties (Blue Ridge, Higdon, Colwell),
+extended to 06:30Z. Details:
+- source: law enforcement, reporting mudslides and a water rescue;
+- rain: 5-6 in had fallen, with 1-3 in more possible;
+- damage-threat tag: catastrophic.
+Forecast state is unchanged from the entry above. Ours: Day 1 .14 Marginal at the cell (.21 Slight one cell away),
+Day 2 .14, Day 3 .14. WPC: Marginal at every cycle, terrain risk called out. No input showed a signal: 24-h QPF
+0.5-1.0 in against a 6-h FFG of 4.4 in, and REFS P(> FFG) .00.
+Reading: an extreme-magnitude, terrain-anchored training event inside a Marginal. On likelihood, both products put
+it at Marginal, consistent with the guidance. The magnitude and consequence (emergency, rescues, mudslides) are
+outside what an exceedance probability represents, as with Palm Bay. A clear contrast with the TN Moderate one to two
+degrees west on the same day, which looks to have verified poorly. Score both on final UFVS together. Record the
+emergency as a high-end impact case for the consequence axis (section 88 was closed on Stage A; this is a case, not
+a reopening).
