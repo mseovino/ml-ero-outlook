@@ -4736,3 +4736,31 @@ Reading: the CPC gain outside the West is robust across sections 94 and 95, and 
 .3410, 40% POD .533). The rule (6) failure persists without any CPC signal in the West, which points to West
 sensitivity to any refit. Whether rule (6) fails on a null refit (a no-information column) is untested. That would be
 a check of the rule's noise floor, not a new candidate. Sections 94 and 95 stand as FAIL under their rules.
+
+## 96. Null-refit check of rule (6) — written 2026-11-05 (time in the commit), before any fit
+**Status: a check of the rule, not a candidate.** The forecaster asked for it on 2026-11-05 after section 95. Nothing
+here can enter the first guess, and the section 94 and 95 verdicts stand whatever it shows. Any change to rule (6)
+would be a separate decision by the forecaster, written down before it is used, and would apply to future tests only.
+**Question:** how often does rule (6) (cool-season WEST and PLAINS impact fair BSS, fail if P(worse) >= 50%) fail when
+the refit adds a column set that carries no information about the truth?
+**Null columns:** S2E's exact five columns (section 95), built from CPC grids whose dates are shuffled:
+- each init's CPC percentile grid is replaced by the grid of another init, drawn by a random permutation of the unique
+  inits (numpy default_rng(seed), seeds 1-10, one permutation per seed);
+- spatial structure, the value distribution, the missing pattern, the E mask (zero in the WEST) and the products with
+  r_aifs_pk6 / r_ag_pk6 are kept; only the link between the soil state and that day's rain is broken.
+**Pipeline:** identical to section 95 for each draw: Stage B refit Days 1-3 (same folds, fit_v12.rng seed 0),
+deployed() maps refit on the draw's out-of-fold v2.0, live D2b, against the same incumbent.
+**Anchor:** the real S2E is run first in the same script; its cool-WEST impact fair BSS must reproduce .1753 and its
+pooled .0885 (to 4 decimals) or the check is void.
+**Bootstrap:** p_worse as in section 95 (14-day blocks, 1000 replicates), with fit_v12_addons.rng reset to
+default_rng(9191) before every comparison, so every draw is scored on the same resamples.
+**Reported per draw:** cool WEST and cool PLAINS impact fair BSS and P(worse); rule (6) pass / fail; pooled impact fair
+BSS and P(worse); MDWST warm (the other region S2E worsened).
+**Reading, fixed now:**
+- (a) Rule (6) false-fail rate = share of the 10 null draws failing rule (6). >= 3 / 10: rule (6) fails often on refit
+  noise alone and cannot by itself separate a real West loss from a refit at this size. <= 1 / 10: the section 94 / 95
+  West failures are not ordinary refit noise. 2 / 10: inconclusive.
+- (b) S2E's cool WEST change (.1770 -> .1753, -.0017) against the null draws' changes: within the null range if at
+  least 2 of the 10 draws drop as much or more.
+- (c) Descriptive: S2E's pooled impact gain (+.0012) against the null draws' pooled changes. A gain larger than every
+  null draw is evidence the CPC signal is real outside the West.
