@@ -4709,3 +4709,30 @@ impacts), then the forecaster's OK.
   static bundle, for >= 21 live days;
 - then the forecaster's OK.
 Days 4-5 and the dormant summer stack are unchanged.
+**Section 95 outcome (2026-11-05, output/s95.txt): no candidate passes; the incumbent stays.** Both fail rule (6)
+only, on cool-season WEST impact fair BSS: .1770 -> S1E .1762 (P(worse) 78%), S2E .1753 (90%).
+- WEST rows carried 0 in every CPC column (checked in the run), so the West still got worse with no CPC input there.
+- The likely route is indirect: the joint refit of the Stage B coefficients, and the 36c West cool-season map, which
+  deployed() refits on each candidate's out-of-fold v2.0. This is not established here.
+- Reproduction exact (0.00e+00).
+
+| Measure | Current | S1E | S2E |
+|---|---|---|---|
+| Impact fair BSS, Day 1 / 2 / 3 | .1107 / .0825 / .0684 | .1125 / .0832 / .0697 | .1122 / .0835 / .0695 |
+| Impact fair BSS, pooled (P(worse)) | .0873 | .0885 (0%) | .0885 (0%) |
+| v2w fair BSS, pooled | .1144 | .1151 | .1155 |
+| Official fair BSS, pooled | .1210 | .1219 | .1221 |
+| Weighted event CSI / 40% POD | .3333 / .505 | .3340 / .495 | .3410 / .533 |
+| Day 1 office gap | .196 | .195 | .192 |
+| WEST Jun-Sep POD | .687 | .694 | .689 |
+
+Region x season impact fair BSS:
+- S2E: SE warm .0859 -> .0891, SE cool .0538 -> .0562, PLAINS warm .0906 -> .0924, PLAINS cool .1074 -> .1102,
+  MDWST cool .0599 -> .0619, NE cool .0833 -> .0857.
+- Worse: MDWST warm (82%) and WEST cool (90%).
+- By CPC source: 2025 .0796 -> .0808; 2026 .0923 -> .0941 / .0942.
+
+Reading: the CPC gain outside the West is robust across sections 94 and 95, and S2E is the strongest overall (CSI
+.3410, 40% POD .533). The rule (6) failure persists without any CPC signal in the West, which points to West
+sensitivity to any refit. Whether rule (6) fails on a null refit (a no-information column) is untested. That would be
+a check of the rule's noise floor, not a new candidate. Sections 94 and 95 stand as FAIL under their rules.
