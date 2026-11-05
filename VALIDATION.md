@@ -4651,3 +4651,32 @@ as-issued lag), the same for every lead day of an init. A missing percentile (so
 - A pass gets the section 54 double checks (seeds, months, held-back, region x season, reliability, live run).
 - It then needs the forecaster's OK and the CPC climatology in the static bundle.
 - Days 4-5 and the summer seasonal stack are unchanged.
+**Section 94 outcome (2026-11-05, output/s94.txt): no candidate passes; the incumbent stays.** Both S1 and S2 fail
+rule (6) only, on cool-season WEST impact fair BSS: .1770 -> S1 .1762 (P(worse) 69%), S2 .1756 (74%); the rule fails
+at P(worse) >= 50%.
+- Reproduction: incumbent refit vs hfa_u_oof max |diff| 0.00e+00.
+- CPC missing (filled 50) on 5.2% of Days 1-3 rows; median percentile .40.
+
+| Measure | Current | S1 | S2 |
+|---|---|---|---|
+| Impact fair BSS, Day 1 (P(worse)) | .1107 | .1132 (0%) | .1125 (2%) |
+| Impact fair BSS, Day 2 | .0825 | .0831 (17%) | .0834 (11%) |
+| Impact fair BSS, Day 3 | .0684 | .0694 (2%) | .0695 (1%) |
+| Impact fair BSS, pooled | .0873 | .0887 (1%) | .0886 (2%) |
+| v2w fair BSS, pooled | .1144 | .1155 | .1153 |
+| Official fair BSS, pooled | .1210 | .1223 | .1225 |
+| Weighted event CSI / 40% POD | .3333 / .505 | .3349 / .503 | .3352 / .502 |
+| Day 1 office gap | .196 | .192 | .189 |
+| WEST Jun-Sep POD | .687 | .680 | .671 |
+
+Every other rule holds for both candidates.
+Region x season impact fair BSS:
+- better: SE warm .0859 -> .0897, SE cool .0538 -> .0555 / .0560, PLAINS warm .0906 -> .0945, PLAINS cool .1074 ->
+  .1094 / .1084, MDWST cool .0599 -> .0619 / .0622;
+- slightly worse: MDWST warm, NE warm / cool, WEST warm / cool (P(worse) 63-88%).
+- By CPC source: 2025 (reprocessed) .0796 -> .0806 / .0808 (P(worse) 13%); 2026 (as-issued) .0923 -> .0944 / .0941
+  (0%).
+
+The verdict stands under its rules. Excluding the West, or limiting CPC to the SE / PLAINS / MDWST, would be a
+post-hoc variant chosen from this table: it needs its own pre-registration, and under the standing standard >= 21
+live days not worse on the two-truth scorecard before entering the first guess.
