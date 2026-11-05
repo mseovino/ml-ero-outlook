@@ -4454,3 +4454,20 @@ seed 9191, one-sided 90% bounds.
 - None passing: no change proposed, and the cases stay logged.
 - Seed check: rerun with seed 9192. The selection must be identical, or the result is INCONCLUSIVE.
 - The 11/02 KC / SE KS and 11/03 / 11/04 TN cases are reported for the selected t, as illustration only.
+**91 result (2026-11-05; output/s91_seed9191.txt, seed check s91_seed9192.txt): FAIL at every threshold. No change
+proposed.**
+- Sample A has 16,416 non-exempt current-Moderate rows (v2w frequency .497 against a mean forecast of .523).
+- A low ratio is the normal state of a Moderate cell, not a marker of busts.
+- Seed 9192 makes the same selection (None).
+
+| t | Share of Moderate rows with r < t | v2w freq, r < t (90% upper) | v2w freq, r >= t | Delta Brier (90% upper) |
+|---|---|---|---|---|
+| .25 | 73% | .465 (.482) | .584 | +.000026 (+.000045) |
+| .35 | 91% | .482 (.499) | .652 | +.000055 (+.000079) |
+| .50 | 98% | .494 (.509) | .689 | +.000077 (+.000106) |
+
+- Low-ratio Moderate cells verify near Moderate rates (O/E .93-.95), so lowering them to Slight worsens Brier.
+- FFG coverage does separate the two groups: r < .25 gives .38 against .51. Impact frequency does not (.38 against .36).
+- Lowest regional frequencies for r < .25: SE .41 and WEST .41. MDWST .44, PLAINS .52, NE .55.
+- The TN and KC busts are therefore not explained by rain-to-FFG ratio alone. Untested candidates are storm motion /
+  training (cl_speed, corfidi in the frame) and antecedent soil.
