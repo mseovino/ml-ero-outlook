@@ -4764,3 +4764,17 @@ BSS and P(worse); MDWST warm (the other region S2E worsened).
   least 2 of the 10 draws drop as much or more.
 - (c) Descriptive: S2E's pooled impact gain (+.0012) against the null draws' pooled changes. A gain larger than every
   null draw is evidence the CPC signal is real outside the West.
+**Section 96 outcome (2026-11-05, output/s96.txt):** the anchor reproduced section 95 (cool WEST .1753, pooled .0885).
+- (a) **Rule (6) fails in 7 / 10 null draws** (cool WEST alone 4 / 10, cool PLAINS the rest). Under the reading
+  fixed above, rule (6) fails often on refit noise alone and cannot by itself separate a real West loss from a refit.
+- (b) S2E's cool WEST change (-.0017) is **outside the null range by the fixed reading**: 1 / 10 draws dropped as much
+  or more (seed 2, -.0019). It is borderline: two other draws dropped .0013 and .0012 (seeds 6 and 9), and
+  null cool WEST changes ran from -.0019 to +.0027.
+- (c) S2E's pooled impact gain (+.0013) is **larger than every null draw** (null min -.0009, median +.0001, max
+  +.0005): the CPC signal outside the West is real, not a refit artefact.
+- Null MDWST warm changes ran -.0018 to +.0008, so S2E's -.0007 there is inside refit noise.
+
+Reading: rule (6) as written (P(worse) >= 50% in either of two region-seasons) is close to a coin toss per region for
+any refit, so it rejects most candidates regardless of merit. S2E's West loss is at the edge of what noise produces.
+Sections 94 and 95 stand as FAIL. Whether to revise rule (6) for future tests is the forecaster's decision; nothing
+changes until it is written down separately.
