@@ -213,6 +213,12 @@ def main():
                         run_modelb(init, tmp, base=f"v20{kind}")
                     except Exception as e:
                         print(f"ECMWF {kind} shadow first guess failed: {e}")
+            for b in ("v20cpc", "v20cpc1"):  # section 97 shadow (CPC soil moisture); never affects the first guess above
+                if (tmp / f"day1_{b}.npz").exists():
+                    try:
+                        run_modelb(init, tmp, base=b)
+                    except Exception as e:
+                        print(f"CPC shadow first guess ({b}) failed: {e}")
         if "Model B (v2.0 base)" not in comp:
             comp["Model B (v2.0 base)"] = "failed: no v2.0 grid (v2.0 did not run)" if (C.MODELS / "ENABLE_MODELB").exists()                 else "skipped (switched off)"
     except Exception as e:

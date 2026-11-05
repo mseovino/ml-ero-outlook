@@ -160,6 +160,17 @@ def run(init, out, variant=None, update=None):
                 meta[f"v20{kind}_model_sha256"] = hashlib.sha256(ECM[kind].read_bytes()).hexdigest()
             except Exception as e:
                 meta[f"v20{kind}"] = f"skipped ({str(e)[:100]})"
+    v20cpc, maxes_c, pct_cpc = None, {}, None
+    if (C.MODELS / "ENABLE_V20CPC").exists() and use == "2run" and update is None:
+        try:  # section 97 shadow: v2.0 HFA + U2 + CPC soil moisture outside the West (S2E, S1E); never affects the v2.0 output
+            from scripts import cpc97
+            from scripts.cpc_soil import live_grid
+            pct_cpc, meta["v20cpc_input"] = live_grid(int(s))
+            v20cpc = {k: json.loads(cpc97.MODEL[k].read_text()) for k in cpc97.KINDS}
+            meta["v20cpc_model_sha256"] = {k: hashlib.sha256(cpc97.MODEL[k].read_bytes()).hexdigest() for k in cpc97.KINDS}
+        except Exception as e:
+            meta["v20cpc"] = f"skipped ({str(e)[:100]})"
+            v20cpc = None
     if v20x:
         from scripts.ne_fix import OUT_DIR as INGR, build_one
         if not (INGR / f"{s}.npz").exists():
@@ -185,6 +196,7 @@ def run(init, out, variant=None, update=None):
             if v < 0.5:
                 meta.setdefault("input_warnings", []).append(f"Day {day}: {k} on {v:.0%} of land cells")
         used = mb_path.name  # the Stage B stack behind this day's grid (live_modelb picks the matching maps)
+        H_u = None  # HFA + urban columns of this day (section 97 shadow base), set only when the U2 path ran
         if mb.get("hfa"):  # section 54 (HFA): + HRRR placement, low-end FFG, forecast antecedent (scripts/hfa.py)
             from scripts import hfa
             H, st = hfa.live_columns(init, day, idir / f"{s}.npz")
@@ -202,6 +214,7 @@ def run(init, out, variant=None, update=None):
                         off = X12.shape[1]
                         iy0, ix0 = np.divmod(np.arange(grid.NY * grid.NX), grid.NX)
                         H = np.hstack([H, hfa.urban_columns(iy0, ix0, X[:, off + NAMES.index("r_aifs_pk6")], X[:, off + NAMES.index("r_ag_pk6")])])
+                        H_u = H
                     except Exception as e:  # urban grid unavailable: plain HFA for this day
                         mday = json.loads(hfa.MODEL.read_text())
                         used = hfa.MODEL.name
@@ -229,6 +242,19 @@ def run(init, out, variant=None, update=None):
             p = np.where(L, stack.predict(mb, day, X).reshape(grid.NY, grid.NX), 0).astype(np.float32)
         np.savez_compressed(out / f"day{day}_v20.npz", prob=p, stack=np.array(used))
         meta.setdefault("stack_by_day", {})[str(day)] = used
+        if v20cpc is not None:
+            try:
+                if H_u is None:
+                    raise RuntimeError("no HFA + urban columns this day (FFG missing or urban failed)")
+                off = X12.shape[1]
+                for kind, mk in v20cpc.items():
+                    Cc = cpc97.grid_columns(kind, pct_cpc, X[:, off + NAMES.index("r_aifs_pk6")], X[:, off + NAMES.index("r_ag_pk6")])
+                    pc = np.where(L, stack.predict(mk, day, np.hstack([X, H_u, Cc])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                    np.savez_compressed(out / f"day{day}_v20{cpc97.KINDS[kind]}.npz", prob=pc, stack=np.array(cpc97.MODEL[kind].name))
+                    maxes_c.setdefault(kind, {})[day] = round(float(pc[L].max()), 3)
+            except Exception as e:
+                meta["v20cpc"] = f"failed day {day} ({str(e)[:100]})"
+                v20cpc = None
         if v20d is not None:
             try:
                 pd_ = np.where(L, stack.predict(v20d[0], day, np.hstack([X, v20d[1]])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
@@ -284,6 +310,8 @@ def run(init, out, variant=None, update=None):
         meta["v20d_max_prob"] = maxes_d
     for kind, mxs in maxes_x.items():
         meta[f"v20{kind}_max_prob"] = mxs
+    if maxes_c:
+        meta["v20cpc_max_prob"] = maxes_c
     (out / "meta_v20.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"v2.0 ({use}) written to {out}: " + ", ".join(f"day{k} max {v:.2f}" for k, v in maxes.items()), flush=True)
     return meta

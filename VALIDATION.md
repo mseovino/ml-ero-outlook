@@ -4835,5 +4835,5 @@ reproduce section 95 (.0873 / .0885 / .0885).
 | WEST cool | S2E | .1770 -> .1753 (-.0017) | -.0034 / -.0018 / +.0006 | 42% |
 | PLAINS cool | S2E | .1074 -> .1102 (+.0028) | -.0040 / +.0037 / +.0079 | 10% |
 
-S2E's West loss is the weak point: P(delta < 0) 87%, below the 80% screen on the .002 margin, but the shadow should
+S2E's West loss is the weak point: P(delta < 0) is 87%, though P(delta < -.002) is 42%, under the 80% screen. The shadow should
 watch the cool-season West. Both qualify for the shadow route only (post-hoc).

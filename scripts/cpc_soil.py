@@ -4,7 +4,9 @@ annual archives, read in memory, never extracted) and daily2026/w.<date>.tif (20
 .25 / .75 degrees, so each of our cells takes the mean of the four CPC cells whose centres lie within 0.5 degree (protocol
 93 Part B); a cell needs all four finite.
     python -m scripts.cpc_soil build      -> data/processed/cpc_soil_cells.npz (dates, W [ndays, NY, NX], source flag)
-    percentile_grid(init) -> percentile (0-100) of the init - 2 day value vs 2015-2024 values within +-15 calendar days
+    python -m scripts.cpc_soil clim       -> data/processed/cpc_soil_clim.npz (2015-2024 only; static bundle, section 97)
+    Pct().grid(init) -> percentile (0-100) of the init - 2 day value vs 2015-2024 values within +-15 calendar days
+    live_grid(init)  -> the same from the live file (fetched; section 97 shadow), or None when the file is unavailable
 """
 import datetime as dt
 import io
@@ -17,6 +19,9 @@ from ero import config as C, grid
 
 RAW = C.DATA / "raw" / "cpc_soil"
 OUT = C.PROCESSED / "cpc_soil_cells.npz"
+CLIM = C.PROCESSED / "cpc_soil_clim.npz"
+LIVE = RAW / "live"
+URL = "https://ftp.cpc.ncep.noaa.gov/wd51yf/global_daily/GeoTIFF/w.{d}.tif"
 CLIM_YEARS = range(2015, 2025)
 
 
@@ -75,21 +80,33 @@ def build():
     print(f"cpc: {len(dates)} days {dates[0]}-{dates[-1]}; land cells finite on last day {np.isfinite(W[-1][L]).mean():.0%}", flush=True)
 
 
+def clim():
+    z = np.load(OUT)
+    y = z["dates"] // 10000
+    k = (y >= CLIM_YEARS[0]) & (y <= CLIM_YEARS[-1])
+    np.savez_compressed(CLIM, dates=z["dates"][k], W=z["W"][k])
+    print(f"cpc clim: {int(k.sum())} days -> {CLIM} ({CLIM.stat().st_size / 1e6:.0f} MB)", flush=True)
+
+
 class Pct:
-    def __init__(self):
-        z = np.load(OUT)
+    def __init__(self, path=OUT):
+        z = np.load(path)
         self.dates, self.W = z["dates"], z["W"]
         self.pos = {int(d): i for i, d in enumerate(self.dates)}
         doy = np.array([dt.date(d // 10000, d // 100 % 100, d % 100).timetuple().tm_yday for d in self.dates])
         self.doy = doy
         self.clim = (self.dates // 10000 >= CLIM_YEARS[0]) & (self.dates // 10000 <= CLIM_YEARS[-1])
 
-    def grid(self, init):
+    def grid(self, init, value=None):
+        """value: the init - 2 day cell grid from elsewhere (the live file); default the stored day."""
         d = dt.date(init // 10000, init // 100 % 100, init % 100) - dt.timedelta(days=2)
-        k = self.pos.get(int(f"{d:%Y%m%d}"))
-        if k is None:
-            return None
-        v = self.W[k]
+        if value is None:
+            k = self.pos.get(int(f"{d:%Y%m%d}"))
+            if k is None:
+                return None
+            v = self.W[k]
+        else:
+            v = value
         dd = np.abs(self.doy - d.timetuple().tm_yday)
         dd = np.minimum(dd, 365 - dd)
         sel = self.clim & (dd <= 15)
@@ -100,6 +117,37 @@ class Pct:
         return np.where(ok & np.isfinite(v), p, np.nan)
 
 
+def fetch(init):
+    """The init - 2 day CPC file into data/raw/cpc_soil/live (fetched each run; not kept in the state bundle); path or None."""
+    import requests
+    d = dt.date(init // 10000, init // 100 % 100, init % 100) - dt.timedelta(days=2)
+    LIVE.mkdir(parents=True, exist_ok=True)
+    f = LIVE / f"w.{d:%Y%m%d}.tif"
+    if f.exists() and f.stat().st_size > 0:
+        return f
+    for _ in range(3):
+        try:
+            r = requests.get(URL.format(d=f"{d:%Y%m%d}"), timeout=60)
+            if r.status_code == 200 and r.content[:2] in (b"II", b"MM"):
+                f.write_bytes(r.content)
+                return f
+            if r.status_code == 404:
+                return None
+        except requests.RequestException:
+            pass
+    return None
+
+
+def live_grid(init):
+    """(percentile grid 0-100 with NaN, status) for the live run: live file vs the static 2015-2024 climatology."""
+    f = fetch(init)
+    if f is None:
+        return None, "missing (CPC file unavailable; filled .5, c_missing 1)"
+    return Pct(CLIM).grid(init, cells(_read(f.read_bytes()))), f"ok ({f.name})"
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["build"]:
         build()
+    elif sys.argv[1:] == ["clim"]:
+        clim()

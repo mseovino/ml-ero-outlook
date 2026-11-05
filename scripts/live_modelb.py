@@ -260,9 +260,10 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
     m = json.loads(mpath.read_text())
     v12_dir = Path(v12_dir or out)
     v20_dir = Path(v20_dir or out)
-    sfx = {"v12": "", "v20": "20", "v20d": "20d", "v20ec": "20ec", "v20ens": "20ens"}[base]
+    sfx = {"v12": "", "v20": "20", "v20d": "20d", "v20ec": "20ec", "v20ens": "20ens", "v20cpc": "20cpc", "v20cpc1": "20cpc1"}[base]
     blabel = {"v12": "v1.2", "v20": "v2.0 (Days 4-5: v1.2)", "v20d": "v2.0 + dryness shadow (Days 4-5: v1.2)",
-              "v20ec": "v2.0 + ECMWF HRES MUCAPE shadow (Days 4-5: v1.2)", "v20ens": "v2.0 + ECMWF ENS MUCAPE shadow (Days 4-5: v1.2)"}[base]
+              "v20ec": "v2.0 + ECMWF HRES MUCAPE shadow (Days 4-5: v1.2)", "v20ens": "v2.0 + ECMWF ENS MUCAPE shadow (Days 4-5: v1.2)",
+              "v20cpc": "v2.0 HFA + urban + CPC S2E shadow (Days 4-5: as live)", "v20cpc1": "v2.0 HFA + urban + CPC S1E shadow (Days 4-5: as live)"}[base]
     v20b = base.startswith("v20")
     L = grid.land_mask()
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d %HZ}",
@@ -285,6 +286,9 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             from scripts import hfa
             seas = hfa.seasonal((init + dt.timedelta(days=day - 1)).date())
             mp = C.MODELS / seas["lowrate"] if seas is not None and stk == seas["stack"] else None
+            if base in ("v20cpc", "v20cpc1"):  # section 97 shadow: the maps refit on that stack's out-of-fold v2.0
+                from scripts import cpc97
+                mp = cpc97.MAPS["S2E" if base == "v20cpc" else "S1E"]
             pa, lr_info = lowrate(init, day, pa, mp)
             if mp is not None:
                 lr_info = f"{lr_info} [maps {mp.name}]"
@@ -313,7 +317,7 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
                             tau=np.float32(tau if tau is not None else np.nan), precap=precap, capped=capped)
         v = init + dt.timedelta(days=day - 1)
         when = f"12Z {v:%a %b %d} - 12Z {v + dt.timedelta(days=1):%a %b %d}"
-        plot.ero_map(prob, f"{ {'20d': 'First guess + dryness (shadow)', '20ec': 'First guess + ECMWF HRES CAPE (shadow)', '20ens': 'First guess + ECMWF ENS CAPE (shadow)'}.get(sfx, 'First guess' if sfx else 'Old first guess (v1.2 base)')} Day {day}: {pv.stem.split('_')[1]} + Model B HIGH gate  {when}",
+        plot.ero_map(prob, f"{ {'20d': 'First guess + dryness (shadow)', '20ec': 'First guess + ECMWF HRES CAPE (shadow)', '20ens': 'First guess + ECMWF ENS CAPE (shadow)', '20cpc': 'First guess + CPC soil moisture S2E (shadow)', '20cpc1': 'First guess + CPC soil moisture S1E (shadow)'}.get(sfx, 'First guess' if sfx else 'Old first guess (v1.2 base)')} Day {day}: {pv.stem.split('_')[1]} + Model B HIGH gate  {when}",
                      out / f"day{day}_modelb{sfx}.png")
         if str(day) in m["days"] and not sfx:  # same severity for both bases; drawn once
             sev_map(sev, tau if elig else None, f"Model B severity Day {day}  {when}", out / f"day{day}_modelb_sev.png")
