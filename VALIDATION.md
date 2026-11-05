@@ -4884,3 +4884,14 @@ if its HT O/E on impacts is within [.85, 1.15] while the first guess's HT impact
 - Judged by section 56 rules (1)-(5), (6') and (7) against "current"; within 0.0005 the incumbent stays.
 - If B1 flags nothing, T1 is not run. The reading is then that coverage is calibrated in HT and the gap is on the impact
   axis (a consequence question, not a probability fix).
+**Section 98 amendment (2026-11-05, before reading the B / C / D tables):** the fixed rate bins were degenerate.
+- The AI 6-h peak / 6-h FFG ratio rarely exceeds .35: MDT+ forecasts have median .16 and 95th percentile .35, so HR
+  (>= .70) held 0.00% of rows and LR almost all.
+- The first run printed only the row count and the B1 line ("FLAGGED SLGT"), on those degenerate bins, before it was
+  stopped. That line is void.
+- **Replacement, fixed now:** bins are terciles computed among SLGT+ forecasts (f >= .15) per day (Days 1-3).
+  - Rate: LR = bottom tercile of r, HR = top tercile.
+  - Total: high = top tercile of the AI 24-h total.
+  - HT = high total and LR; HR as defined.
+  - The total x regime table uses total terciles (low / mid / high) by rate tercile. Everything else is unchanged.
+- The B1 flag from the degenerate run is not used to decide part E. Part E follows the rerun's B1 on these bins.
