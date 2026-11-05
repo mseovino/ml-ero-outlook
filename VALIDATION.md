@@ -4895,3 +4895,26 @@ if its HT O/E on impacts is within [.85, 1.15] while the first guess's HT impact
   - HT = high total and LR; HR as defined.
   - The total x regime table uses total terciles (low / mid / high) by rate tercile. Everything else is unchanged.
 - The B1 flag from the degenerate run is not used to decide part E. Part E follows the rerun's B1 on these bins.
+
+## 99. Follow-ups from section 98 (post-hoc, chosen after seeing the section 98 B tables) — written 2026-11-05 (time in the commit), before any 99 number
+**Why:** in section 98 B, the AI totals proved a poor "multi-inch" proxy. The SLGT+ top tercile of the AI 24-h total
+starts at only .63-.67 in (AI deterministic totals run low). The tables also showed the one clear coverage over-forecast
+by region rather than by regime: SE cool SLGT+, O/E .75 in both HT [.44, .94] and HR [.63, .90].
+**99a (discovery):** Oct-May valid days, Days 1-3, the deployed chain as section 98.
+- Per region (fit_v12r.group_of): SLGT [.15, .40), MDT+ (>= .40), and SLGT+.
+- Report n, independent days, mean forecast, coverage frequency, O/E with block-bootstrap 90% CI (rng 9898), impact
+  frequency and yield.
+- Reading 99a: a region is "cool-season hot" at SLGT+ if O/E < .85 with a 90% upper bound < 1.0 on >= 15 days.
+**99b (discovery, Day 1):** the HRRR as the multi-inch proxy (realistic totals).
+- Bins: HRRR 24-h total (hrrr_tot, mm) < 1 / 1-2 / 2-3 / >= 3 in, crossed with the HRRR 1-h peak / FFG1 (r_hrrr_pk1)
+  < .35 vs >= .35.
+- Per category, the same measures. Same B1 / B2 readings as section 98 (B2 compares the < .35 rows with the >= .35
+  rows at the same total and category).
+**99c (test, run only for regions that 99a flags):**
+- T2 = a lower-only Platt map (lowrate_cal.fit_map) for that region's Oct-May cells with forecast >= .05.
+- Leave-one-month-out on the coverage labels, applied after deployed() and before D2b. This is the section 36c form,
+  without the low-rate regime restriction.
+- One candidate per flagged region, plus T2-all (all flagged regions together) when two or more are flagged.
+- Judged by section 56 rules (1)-(5), (6') and (7). Within 0.0005 the incumbent stays.
+- Being post-hoc, a pass qualifies only for the shadow route (>= 21 live runs, two-truth scorecard, then the
+  forecaster's OK).
