@@ -4415,3 +4415,42 @@ logger (e47d998 or later): "s90_log 20261104: 9 governed PLAINS / MDWST cells, c
 three leads 'reproduces the archived first guess'; verified complete record", no FAILED line. The prospective window
 runs from this init to the fixed end 2028-04-30. Consequence note and REFS layers confirmed on the public map
 (20261104.json has note_scope and the p_refs fields; map built 2026-11-04 08:52Z).
+
+## 91. Low rain-to-FFG Moderate check (TN Valley 11/03 - 11/04 and KC / SE KS 11/02 busts) — protocol FROZEN 2026-11-05 (time in the commit), before any outcome is computed
+**Motivation (forecaster, 2026-11-04):** two clear Moderate busts in a row. The 00Z 11/04 Day 1 Moderate over middle
+TN had peak 6-h AI rain / 6-h FFG 0.24-0.29, and so did the 11/03 repeat. That makes the KC / SE KS case the second
+pattern of this kind (AUDIT_CASES). The forecaster's view is that two cases are not enough on their own, but are worth checking
+for a change that could be made now. **Question:** on sample A, do cells the live first guess puts at Moderate
+(>= .40) while the AI rainfall guidance is far below FFG verify at Moderate rates, or only at Slight rates?
+Discovery data, chosen because of the cases. The motivating cases are post-10/04 and are not in sample A. Section 84
+is not touched. **Nothing goes live from this section.** A pass is a proposal to the forecaster only. It would then
+need a doctrine decision and a prospective log in the style of section 90.
+**91.1 Rows.** The early_detect out-of-fold cache (sample A, valid <= 20261004), Days 1-3, land cells, built as in
+scripts/s90_power.py:
+- pre-rule = ec_instability.deployed(...);
+- current = pre-rule with the live D2b ceiling (doctrine_gate conv cells at min(p, .39)).
+**91.2 Ratio.** r = fmax(r_aifs_pk6, r_ag_pk6), the map's "Peak 6-h AI rain / 6-h FFG". A row with r missing is not
+eligible.
+**91.3 Candidate.** Low-ratio Moderate (LRM) rows are current >= .40 and r < t, excluding the Model B HIGH-exempt cells
+(doctrine_gate HIGH_TAU rule: day d, sev >= tau_d, pre-rule >= .40). Candidate = current with LRM rows at .39 (Slight
+ceiling). Thresholds t in {.25, .35, .50}, declared now. The Pacific is not excluded, so the West is reported
+separately.
+**91.4 Truth.**
+- Primary: ufvs_v2w_masked cell labels (the model's calibration truth).
+- Secondary, reported only: FFG-coverage layer (ufvs_layers79 Z[:, 0]) and impact labels (impact_gate.impact_labels).
+**91.5 Measures** (per t, Days 1-3 pooled, also by day and region):
+- (a) O = observed v2w frequency in LRM rows, against their mean forecast;
+- (b) the same for Moderate rows with r >= t (contrast);
+- (c) delta Brier (candidate - current) over all eligible Days 1-3 rows;
+- (d) Moderate-level hits lost: v2w events in LRM rows, as a share of v2w events in all current >= .40 rows.
+**91.6 Uncertainty.** 7-day valid-date blocks anchored on the first valid date. Block bootstrap with 5,000 replicates,
+seed 9191, one-sided 90% bounds.
+**91.7 Decision rule.**
+- A threshold t PASSES if all three hold:
+  - (i) support: >= 200 LRM rows in >= 20 blocks;
+  - (ii) the upper 90% bound of O in LRM rows is < .40;
+  - (iii) the upper 90% bound of delta Brier is <= 0.
+- Selection: the largest t that passes and whose smaller thresholds also pass.
+- None passing: no change proposed, and the cases stay logged.
+- Seed check: rerun with seed 9192. The selection must be identical, or the result is INCONCLUSIVE.
+- The 11/02 KC / SE KS and 11/03 / 11/04 TN cases are reported for the selected t, as illustration only.
