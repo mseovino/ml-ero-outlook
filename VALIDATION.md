@@ -4778,3 +4778,50 @@ Reading: rule (6) as written (P(worse) >= 50% in either of two region-seasons) i
 any refit, so it rejects most candidates regardless of merit. S2E's West loss is at the edge of what noise produces.
 Sections 94 and 95 stand as FAIL. Whether to revise rule (6) for future tests is the forecaster's decision; nothing
 changes until it is written down separately.
+
+## 97. Rule (6) revision and the CPC (S2E) shadow — written 2026-11-05 (time in the commit), before any number below is computed
+**Decision (forecaster, 2026-11-05):** revise rule (6) for future input tests, and shadow S2E in the nightly.
+**Why:** section 96. Rule (6) as written (fail if P(worse) >= 50% in cool WEST or cool PLAINS) failed 7 / 10 refits
+that carried no information. The same rule failed earlier candidates on changes of .0002 (e.g. section 57: WEST cool
+.1783 -> .1781 at 56%).
+**Rule (6') (replaces (6) in the section 56 rule set for tests written after this commit):**
+- a stratum (cool-season WEST, cool-season PLAINS; Oct-May valid months as in (6)) fails when P(delta < -0.002) >= 80%;
+- delta = impact fair BSS(candidate) - impact fair BSS(incumbent);
+- 14-day valid-day blocks, 1000 replicates, rng default_rng(9191) reset before each stratum.
+- The margin .002 and the 80% screen are DOCTRINE.md's non-inferiority form for cool-season strata. Section 96's null
+  changes ran down to -.0019 (WEST cool) and -.0015 (PLAINS cool), so .002 sits just outside refit noise.
+- A test with a different column structure from S2E should also run its own null (section 96 form) and report it.
+- Earlier rule (6) verdicts (sections 55b-95) are not reopened.
+
+**Re-reading S1E / S2E under (6') is post-hoc** (the rule was written after seeing them). A pass cannot enter the first
+guess. It only qualifies the candidate for the standing shadow route.
+- Computed from the saved section 95 grids (data/processed/early_detect_preds_s95_*.npz), with no refit.
+- Reported: delta, its 5 / 50 / 95% quantiles, P(delta < -.002) for both strata, and the (6') verdict. Rules (1)-(5)
+  and (7) are as section 95 (both passed).
+
+**Shadow (regardless of the post-hoc re-read, per the forecaster):**
+- Primary: S2E.
+- S1E alongside, because section 95's written tie-break (within .0005 of each other, S1E is chosen) would pick it: .0885
+  vs .0885 pooled.
+- Production fits are as scripts/hfa.fit (urban=True) plus the CPC columns, on the same sample A. Their low-rate maps
+  are refit on each one's out-of-fold v2.0, as scripts/hfa.maps.
+- **Fit check before going live:** the production out-of-fold v2.0 run through deployed() + D2b must reproduce section
+  95's saved grids to <= 1e-6 on Days 1-3.
+- Live CPC input:
+  - the init - 2 day file from ftp.cpc.ncep.noaa.gov/wd51yf/global_daily/GeoTIFF/w.<YYYYMMDD>.tif;
+  - percentile against the 2015-2024 climatology, which ships in the static bundle as
+    data/processed/cpc_soil_clim.npz;
+  - the live percentile must equal scripts/cpc_soil.Pct on archived 2026 days (<= 1e-6);
+  - missing file -> c_missing = 1 and the percentile filled with .5, as in training. This is recorded in the meta file.
+- Nightly chain:
+  - live_v20 writes day{1,2,3}_v20cpc.npz (S2E) and day{1,2,3}_v20cpc1.npz (S1E);
+  - live_modelb runs each through the live chain (its own low-rate maps, D2b, Model B HIGH gate, section 33b
+    small-area rule) to day{d}_modelb20cpc.npz and day{d}_modelb20cpc1.npz;
+  - Jun-Sep valid days are not covered: the shadow has no seasonal stack, and runs end before June;
+  - never changes the first guess, the map or the site.
+- **Endpoint:** >= 21 live 00Z runs with final (or provisional, flagged) UFVS.
+  - Two-truth scorecard (coverage and impacts, Days 1-3) of S2E vs the live first guess.
+  - S2E passes if not worse on both truths: category-resolution skill and SLGT+ / MDT+ POD and precision, each not
+    lower by more than its 21-day block-bootstrap 80% screen.
+  - Then the forecaster's OK.
+  - S1E is reported alongside for information.
