@@ -4522,3 +4522,37 @@ matters on the consequence side (fewer impacts per exceedance). That belongs on 
 category rule from this test. Sections 91 and 92 together leave the KC and TN busts unexplained by any single
 forecast-time stratifier available. Antecedent soil is untested; it needs a soil-moisture source. The busts stay
 logged as cases.
+
+## 93. Dry-antecedent Moderate check (follow-up to 91 / 92; antecedent soil was the forecasters' remaining reason in the TN busts) — protocol FROZEN 2026-11-05 (time in the commit), before any outcome is computed
+**Question:** on sample A, do current-Moderate cells on dry ground verify at only Slight rates? Discovery data.
+**Nothing goes live**; a pass is a proposal to the forecaster only.
+Everything is as in section 92 (rows, current product, HIGH exemption, truths, measures (a)-(d), blocks, seeds 9191 /
+9192, criteria 91.7 (i)-(iii)) except the stratifier. The candidate sets dry Moderate rows to .39.
+Context:
+- Section 40b tested the same Stage IV dryness as a v2.0 model input. It was not adopted: fair BSS improved, but CSI
+  missed its bar by .0007.
+- This section asks a narrower category question and does not reopen 40b.
+- RFC FFG already reflects soil state (high FFG on dry soils), so some of the dryness is already in the stack through
+  the FFG ratios.
+
+**Part A (local data, no download).** scripts/build_dryness grids for the row's init. The stratifier is the 30-day
+Stage IV ratio R30 = exp(d30) = (s30 + 5) / (n30 + 5) (ending 12Z init - 1, 2002-2024 normal, the map's "30-day
+Stage IV / normal"); R60 likewise. Measures, both declared:
+- M1 = R30;
+- M2 = R60.
+Dry if R <= D, with D in {0.75, 0.50, 0.35}. A row is eligible if R is finite (d_missing false). Selection within a
+measure: the highest D that passes such that every lower D also passes. If both measures select, the one with the
+more negative delta Brier is preferred.
+
+**Part B (only after the forecaster approves the download; design fixed now).** CPC global daily leaky-bucket soil
+moisture, 0.5 degree (ftp.cpc.ncep.noaa.gov/wd51yf/global_daily). Sources:
+- 2026: the as-issued daily GeoTIFFs (GeoTIFF/w.<date>.tif);
+- 2025: the annual archive clim/w.2025.tif.tar.gz. These are reprocessed values, not as-issued; this is disclosed,
+  and both periods are reported separately.
+- Normal: clim/w.2015-2024.
+Value for a row:
+- the file dated init - 2 days (the as-issued lag at 00Z);
+- the mean of the CPC cells whose centres lie within 0.5 degree of our cell centre;
+- its percentile among the 2015-2024 values for calendar days within +-15 days at the same cell.
+Dry if the percentile is <= P, with P in {30, 20, 10}. Selection and the decision rule are the same as Part A.
+Part B is reported against Part A, and either passing is only a proposal.
