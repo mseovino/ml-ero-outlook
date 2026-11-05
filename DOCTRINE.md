@@ -139,3 +139,10 @@ equivalent because both pass the same margin.
 
 **Live audit.** Every day a rule fires goes on a case list with what verified on all three views. Review after 10
 firing days or at 2027-06-01, whichever comes first; drop the rule if the cases go clearly against it.
+
+## Input-test rule (6') and the CPC shadow (forecaster, 2026-11-05)
+
+| Item | Disposition |
+|---|---|
+| Rule (6), cool WEST / PLAINS | **Revised to (6')** for input tests written after 2026-11-05 (VALIDATION.md section 97): fail when P(delta < -.002) >= 80%, the non-inferiority form above. Section 96 showed the old P(worse) >= 50% form failed 7 / 10 no-information refits. Earlier verdicts are not reopened |
+| CPC soil moisture outside the West (S2E; S1E alongside) | **Shadow** in the nightly from the first run after the static upload (VALIDATION.md section 97). Never changes the first guess or the site. Endpoint: >= 21 live runs not worse on the two-truth scorecard, then the forecaster's OK. Watch the cool-season West (S2E -.0017 in the backtest) |

@@ -4825,3 +4825,15 @@ guess. It only qualifies the candidate for the standing shadow route.
     lower by more than its 21-day block-bootstrap 80% screen.
   - Then the forecaster's OK.
   - S1E is reported alongside for information.
+**Section 97 re-read (2026-11-05, output/s97.txt): S1E and S2E both pass rule (6'), post-hoc.** The saved grids
+reproduce section 95 (.0873 / .0885 / .0885).
+
+| Stratum | Candidate | Impact fair BSS | 5 / 50 / 95% delta | P(delta < -.002) |
+|---|---|---|---|---|
+| WEST cool | S1E | .1770 -> .1762 (-.0009) | -.0026 / -.0009 / +.0014 | 14% |
+| PLAINS cool | S1E | .1074 -> .1104 (+.0031) | -.0010 / +.0031 / +.0052 | 3% |
+| WEST cool | S2E | .1770 -> .1753 (-.0017) | -.0034 / -.0018 / +.0006 | 42% |
+| PLAINS cool | S2E | .1074 -> .1102 (+.0028) | -.0040 / +.0037 / +.0079 | 10% |
+
+S2E's West loss is the weak point: P(delta < 0) 87%, below the 80% screen on the .002 margin, but the shadow should
+watch the cool-season West. Both qualify for the shadow route only (post-hoc).
