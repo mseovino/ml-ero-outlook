@@ -398,3 +398,12 @@ outside what an exceedance probability represents, as with Palm Bay. A clear con
 degrees west on the same day, which looks to have verified poorly. Score both on final UFVS together. Record the
 emergency as a high-end impact case for the consequence axis (section 88 was closed on Stage A; this is a case, not
 a reopening).
+**Correction and update, TN valid 11/04 (~04Z 11/05).** The north GA entry above said the TN Moderate "looks to have
+verified poorly". That was premature. Current state:
+- **Placement (forecaster's view):** the Day 1 Moderate lined up well with the heaviest rain in central TN.
+- **Warnings (IEM storm-based warnings, 12Z 11/04 - 12Z 11/05):** no FFW or flood advisory from OHX, HUN, MEG, PAH,
+  LMK, JKL or MRX. The only FF warnings in the East were FFC's (Blue Ridge) and one in Puerto Rico.
+- **Reports (IEM LSRs, same offices and window):** 3 reports, all wind (HUN, MRX), none flood or rain.
+Reading so far: right place, no impacts. Exceedance coverage (Stage IV against the ~3.3 in 6-h FFG and ARI) is
+unknown until final UFVS. Score it with likelihood and consequence kept separate. This is consistent with section 93's
+dry-soil reading (fewer impacts per heavy-rain placement).
