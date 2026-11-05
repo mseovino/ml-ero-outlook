@@ -4497,3 +4497,28 @@ A row is eligible if the measure is finite.
 - None passing: no change proposed.
 - Seed 9192 must reproduce the selection, otherwise INCONCLUSIVE.
 - Day, region, the FFG-coverage and impact truths, and the share of Moderate-level hits lost are reported.
+**92 result (2026-11-05; output/s92_seed9191.txt, seed check s92_seed9192.txt): FAIL for both measures at every
+threshold. No change proposed.** Seed 9192 makes the same selection (None for both). In sample A, fast-moving Moderate
+cells verify at Moderate coverage rates, the same as slow ones.
+
+| Measure >= T | Share of Moderate rows | v2w freq fast (90% upper) | v2w freq not fast | Delta Brier (90% upper) | Impact freq fast / not fast |
+|---|---|---|---|---|---|
+| cl_speed 15 | 52% | .499 (.521) | .495 | +.000049 (+.000071) | .363 / .392 |
+| cl_speed 20 | 31% | .499 (.527) | .496 | +.000031 (+.000050) | .354 / .387 |
+| cl_speed 25 | 20% | .529 (.562) | .489 | +.000026 (+.000043) | .351 / .383 |
+| corfidi 10 | 57% | .500 (.520) | .494 | +.000053 (+.000077) | .354 / .408 |
+| corfidi 15 | 31% | .504 (.531) | .494 | +.000034 (+.000053) | .333 / .397 |
+| corfidi 20 | 15% | .516 (.557) | .494 | +.000018 (+.000034) | .325 / .386 |
+
+Among Moderate rows, cl_speed has a median of 15.3 m/s and corfidi 11.1 m/s.
+The secondary readings (not decision criteria) are:
+- Impact frequency is consistently lower in fast Moderate rows, by 3-8 points, with the largest gap at the corfidi
+  thresholds. FFG coverage does not differ.
+- Small regional subsets with low fast frequencies: NE corfidi >= 20 .34 (n 102); SE corfidi >= 15 .36 (n 364).
+  These are exploratory only.
+
+Reading: across sample A, storm motion does not separate Moderate cells by rainfall exceedance. If it matters, it
+matters on the consequence side (fewer impacts per exceedance). That belongs on the consequence axis, not as a
+category rule from this test. Sections 91 and 92 together leave the KC and TN busts unexplained by any single
+forecast-time stratifier available. Antecedent soil is untested; it needs a soil-moisture source. The busts stay
+logged as cases.
