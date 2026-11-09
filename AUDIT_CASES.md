@@ -598,3 +598,18 @@ Category each truth supports, judged on the event area:
 Reading: on impacts, our misses are mostly on the high side, in the coverage-above-impacts group (dry / stratiform /
 progressive). WPC's are mostly on the low side, in small high-end events and Florida. Both miss the one- to two-cell
 extreme events. This is a classification for the forecaster to check, not a rule input.
+
+**Bearing on the section 99 product question (recorded 2026-11-09; scripts/audit_lowrate_note.py, audit_impact_layer.py).**
+Day 1 only, 10/31 - 11/06 boxes with local inputs (11/01 and 11/04 lack HRRR inputs on the laptop):
+- **Day 1 low-rate note (HRRR peak 1-h / FFG1 < .35):** it would have flagged 10-18% of Slight+ cells in KC, SE KS,
+  the Sierra and SNE, 0% in the TN boxes, and 83% only in the Dakotas. Flagged cells were not impact-poorer: pooled
+  86 flagged cells coverage .22 / impacts .10 vs 301 unflagged .19 / .07 (impact yield .32 vs .30). The note would not
+  have marked this stretch's coverage-above-impacts events; the HRRR rate signal was high at KC / TN, where WPC judged
+  the HRRR overdone.
+- **Impact layer (display) at Day 1 Slight+ cells, 22 boxes:** correlation with observed impacts .55 vs .48 for the
+  first guess. Low where impacts were nil in stratiform / desert regimes (Dakotas .05, Sierra .08, southern NV .05) and
+  Nashville (.11), but too low where impacts were high (SW CO .12 vs .58 observed, central AZ .30 vs .89, SNE .14 vs .41,
+  N GA .11 vs .43) and not low at the KC / SE KS / TN busts (.15-.30 with zero impacts).
+- The largest error group (KC / SE KS / TN, dry soils, progressive) busted on coverage as well as impacts: a likelihood
+  problem, not the impact gap. Its candidate inputs are antecedent soil (the CPC shadow, running) and storm motion /
+  training (untested since section 34).
