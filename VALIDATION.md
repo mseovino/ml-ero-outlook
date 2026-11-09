@@ -5161,3 +5161,49 @@ or neither do.
   never a probability change.
 - Non-survival means section 100's impact separation is explained by probability, region, lead or season mix.
 - Either way this is the discovery sample; prospective confirmation would be a section 90-style live log.
+**101 result (2026-11-09; output/s101_seed9191.txt, seed check s101_seed9192.txt, identical labels):**
+- **MDT: does not survive controls** (FFW carries what remains).
+- **SLGT: survives controls** (FFW and reports both carry it, through different factors).
+
+Standardized ratios (SIR, observed / expected from N rates in the same probability bin x region x day x season
+stratum; 80% intervals):
+
+| Band | Outcome | SIR_J | SIR_R | SIR_S |
+|---|---|---|---|---|
+| MDT | combined impact | .77 [.64, .90] | .88 [.78, 1.01] | .93 [.86, 1.01] |
+| MDT | FFW only | .75 [.60, .93] | .83 [.69, 1.09] | .95 [.87, 1.04] |
+| MDT | report only | .82 [.58, 1.02] | .95 [.81, 1.14] | .72 [.60, .85] |
+| MDT | v2w coverage | .88 [.78, .95] | 1.03 [.95, 1.11] | .92 [.86, .96] |
+| MDT | FFG coverage | .80 [.70, .87] | 1.07 [.97, 1.16] | .90 [.84, .95] |
+| SLGT | combined impact | .67 [.60, .75] | .77 [.68, .86] | .98 [.91, 1.05] |
+| SLGT | FFW only | .64 [.56, .72] | .61 [.53, .69] | 1.01 [.94, 1.08] |
+| SLGT | report only | .69 [.57, .92] | 1.63 [1.32, 1.90] | .73 [.63, .89] |
+| SLGT | v2w coverage | .92 [.84, 1.00] | .98 [.91, 1.04] | .99 [.94, 1.04] |
+| SLGT | FFG coverage | .84 [.76, .94] | .88 [.81, .96] | .96 [.91, 1.02] |
+
+**MDT fails two criteria:**
+- (i) Only 66% of J rows fall in strata with >= 30 N rows (n 1,118 matched, 46 blocks). J Moderates sit in unusual
+  probability / region / season combinations, which is itself part of the section 100 contrast.
+- (ii) The SIR_J 90th percentile is .90 (bar .80).
+- Leave-one-region-out stays below 1 everywhere, but without the Plains it is .92.
+- By season: the warm season alone is .94 and the cool season alone .71. The residual Moderate effect is cool-season
+  and Plains-weighted.
+
+**SLGT:** robust. Leave-one-region-out .64-.69; warm alone .61, cool alone .74.
+
+**Components diverge (the forecaster's concern, confirmed):**
+- FFW reductions follow residence time: SLGT FFW R .61 ≈ J .64, while S is 1.01.
+- Report reductions follow dry soil: S .72-.73.
+- Residence-only cells have *more* reports at Slight (1.63). Fast, low-instability or long-duration cells may draw
+  reports that warnings do not, or this may be a reporting-density effect. It is unexplained.
+- The combined impact label hides two opposite behaviours. Any follow-up keeps FFW and reports apart.
+
+**Reading:**
+- The section 100 Moderate impact separation (.64) is largely probability / region / lead / season mix. After
+  controls a residual remains (.77, mostly FFW, mostly cool season and Plains) that does not meet the bar.
+- At Slight, a residence-driven reduction in FFW yield of about a third survives every control and robustness cut.
+- Research-only, per DOCTRINE (2026-11-09). There is no case yet for a Moderate consequence note.
+- If anything is designed, it is a Slight-band, FFW-specific, residence-time diagnostic under its own protocol and the
+  forecaster's OK.
+- The coverage side (MDT v2w SIR_J .88, FFG .80) stays a likelihood question for an independently specified
+  evaluation.
