@@ -5207,3 +5207,60 @@ stratum; 80% intervals):
   forecaster's OK.
 - The coverage side (MDT v2w SIR_J .88, FFG .80) stays a likelihood question for an independently specified
   evaluation.
+
+## 102. Prospective log of the section 100 classes — protocol FROZEN 2026-11-09 (time in the commit), before the first logged run
+**Purpose:** independent confirmation of the one section 101 result that survived controls: lower FFW yield in Slight
+cells with unfavorable residence time (J and R). It also accrues the Moderate and coverage readings as secondary
+evidence. Forecaster-approved 2026-11-09. **Archive only: never changes, displays or publishes a forecast.**
+
+**102.1 Record (scripts/s102_log.py, nightly step after the section 90 log).**
+- Scope: each 00Z init from **20261110** on, Days 1-3, the first guess as issued (day{d}_modelb20.npz, prob).
+- One immutable record per init: output/live/<init>/s102_log.npz + s102_log_meta.json, carried by the state bundle.
+  An existing record is never rewritten.
+- Grids per lead:
+  - class code: 0 J, 1 R, 2 S, 3 N, -1 ineligible;
+  - the factor values: corfidi, cape_max, r = fmax(r_aifs_pk6, r_ag_pk6), CPC percentile;
+  - prob;
+  - HIGH-exempt flag (doctrine_gate HIGH_TAU on the record's severity / precap).
+- Factors exactly as section 100.2, from the live inputs:
+  - ingredient file (scripts/ne_fix, same build as sample A);
+  - v2.0 live inputs;
+  - cpc_soil.live_grid (the S2E shadow's path; its columns matched training exactly, section 97).
+- A missing input makes that lead's grid ineligible and is recorded in the meta. A failure never affects the run.
+- Valid dates <= 20261109 are never used: the 10/31 - 11/06 cases motivated the hypothesis.
+
+**102.2 Truths (at scoring, once each valid day's UFVS is final, >= 5 days after valid):**
+- FFW: storm-based FFW cells in the 12Z-12Z window (live_twotruth.ffw_grids).
+- Reports: UFVS report layers (LSRFLASH | LSRREG | USGS).
+- Supplementary: IEM flood LSRs, reported only, because the UFVS report layers are thin (AUDIT_CASES 2026-11-09).
+- Coverage: final official UFVS (provisional.truth, final only).
+
+**102.3 Endpoints.**
+- **Primary:** Slight band (.15 <= p < .40, not HIGH-exempt), FFW only:
+  - SIR_J = observed J FFW cells / expected from N rates;
+  - strata: forecast bin [.15, .25), [.25, .40) x region (5) x lead day (3);
+  - season is added as a stratum only if the window crosses Jun-Sep;
+  - strata need >= 20 N rows.
+- **Co-primary:** SIR_R, same construction (section 101 found residence time carries the Slight FFW effect).
+- **Secondary, reported only:**
+  - Slight reports-only and combined SIRs;
+  - the Moderate band (bins [.40, .50), [.50, .60), [.60, 1]), all outcomes;
+  - coverage SIRs.
+
+**102.4 Evaluation time (no interim looks at the endpoints):**
+- at the first nightly after both hold:
+  - (a) >= 2,000 eligible matched J Slight rows;
+  - (b) >= 30 distinct valid days with J Slight rows;
+- or on 2027-04-30, whichever comes first.
+- Only the counts in (a)-(b) are monitored before then.
+
+**102.5 Decision.**
+- Uncertainty: 7-day valid-date block bootstrap, 5,000 replicates, seed 9191 (check 9192), 80% intervals.
+- **Confirmed** if:
+  - SIR_J (FFW) point <= 0.80 and 90th percentile < 1.0;
+  - and >= 70% of J Slight rows are matched;
+  - "confirmed for R" in the same way.
+- **Not confirmed** otherwise. If the support counts were not reached by 2027-04-30: **insufficient**.
+- Seed 9192 must give the same label, otherwise INCONCLUSIVE.
+- Confirmation would allow designing a Slight-band, FFW-specific residence-time diagnostic, under its own protocol and
+  the forecaster's OK. It is never a probability change.
