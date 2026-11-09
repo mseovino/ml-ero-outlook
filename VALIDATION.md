@@ -5264,3 +5264,40 @@ evidence. Forecaster-approved 2026-11-09. **Archive only: never changes, display
 - Seed 9192 must give the same label, otherwise INCONCLUSIVE.
 - Confirmation would allow designing a Slight-band, FFW-specific residence-time diagnostic, under its own protocol and
   the forecaster's OK. It is never a probability change.
+
+## 103. Scoring specification for the section 97 CPC shadow endpoint — written 2026-11-09 (time in the commit), before any shadow day has a final truth or any shadow score is computed
+Section 97's endpoint says S2E passes if it is "not worse on both truths ... each [measure] not lower by more than its
+21-day block-bootstrap 80% screen". A 21-day block over about 21 valid days is a single block, and POD / precision have
+no DOCTRINE margin. The script (scripts/score_cpc_shadow.py) therefore fixes the following now. The forecaster may
+amend it before the endpoint is reached; it is never changed after seeing shadow scores.
+
+**103.1 Pairs and gate:**
+- Pairs: 00Z inits >= 20261107 (the first shadow run) whose day{d}_modelb20cpc.npz (S2E), day{d}_modelb20cpc1.npz
+  (S1E) and day{d}_modelb20.npz (live) exist, Days 1-3.
+- Jun-Sep valid days are excluded (the shadow does not cover them).
+- An init counts once all three leads have a truth:
+  - final UFVS, or provisional UFVS flagged (as section 97);
+  - MRMS stand-ins are not used.
+- **Gate:** >= 21 counted inits. Before the gate the script reports counts only, never a score (no interim looks).
+
+**103.2 Truths (the standing two-truth scorecard, scripts/live_twotruth):**
+- coverage: UFVS (provisional.truth) on land;
+- impacts: FFW cells | UFVS report layers;
+- supplementary, reported only: IEM flood LSRs.
+
+**103.3 Measures, each truth, Days 1-3 pooled (also by day, and cool-season WEST, the watch item; reported):**
+- category resolution skill (live_twotruth.res_skill on the 5 categories);
+- SLGT+ POD and precision;
+- MDT+ POD and precision.
+These are the section 97 list.
+
+**103.4 Screen:**
+- delta = S2E - live for each measure (10: 5 measures x 2 truths).
+- Valid-day blocks of 3 consecutive days, so one synoptic system mostly stays in one block. 2,000 replicates,
+  default_rng(9191).
+- A measure **fails** when P(delta < 0) >= 80%. The margin is 0: "not worse" read literally, since no DOCTRINE margin
+  exists for POD / precision.
+- **S2E passes** when no measure fails on either truth. Then it goes to the forecaster's OK.
+- Every measure reports the delta, its 5 / 50 / 95% quantiles and P(delta < 0), plus the counts behind it (inits,
+  valid days, blocks, cells per category).
+- S1E: the same table, for information only.
