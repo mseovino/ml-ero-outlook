@@ -613,3 +613,66 @@ Day 1 only, 10/31 - 11/06 boxes with local inputs (11/01 and 11/04 lack HRRR inp
 - The largest error group (KC / SE KS / TN, dry soils, progressive) busted on coverage as well as impacts: a likelihood
   problem, not the impact gap. Its candidate inputs are antecedent soil (the CPC shadow, running) and storm motion /
   training (untested since section 34).
+
+### Meteorological reading of the 10/31 - 11/06 cases from the written discussions (recorded 2026-11-09)
+Sources: WPC ERDs and MPDs and WFO AFDs, IEM AFOS archive (scripts/fetch_discussions.py; local excerpts via
+scripts/digest_discussions.py, git-ignored). Paraphrased; never a model input.
+
+**What the forecasters reasoned about, by event:**
+- **S New England / NJ, 11/06 (coverage Moderate, impacts Slight):**
+  - Setup: a stalled front with flow parallel to it gave training. PW near +3 SD, 40-45 kt LLJ, right-rear quadrant
+    of a 100+ kt jet.
+  - Every office (BOX, OKX, PHI, ALY, GYX) cited 2-3 weeks of dry weather, high FFG and long duration with mostly
+    light-to-moderate rates. Rain was called "beneficial", with no natural-stream flash flooding expected.
+  - BOX named the exact failure mode a day ahead: urban / poor-drainage flooding in New Bedford, Fall River and
+    Providence, worsened by leaf-clogged drains; small streams would need 4+ in.
+  - WPC 01Z: rates mostly at or below 0.5 in/hr, so the concern was cumulative.
+  - The NJ shore morning burst (0.5-1 in in 15 min, MPD) was the one convective surprise.
+- **KC / SE KS / NE OK, 11/02 (coverage Marginal-Slight, impacts none):**
+  - EAX, TOP, ICT, OUN and TSA all expected a fast QLCS (storm motion 40-60 kt) with little training. PW was near
+    record, but motion offset it.
+  - SGF: D3-D4 drought, flooding minimal even with higher totals.
+  - WPC removed the Slight at 01Z (progressive line, isolated rate-driven urban threat only).
+- **Dakotas / MN, 11/02 (coverage Slight, impacts none):**
+  - MPX, FSD, ABR and FGF: widespread 1-3 in from WAA and deformation, but no convective rates.
+  - The rain fell into a drought-stricken area: dormant vegetation, unfrozen ground, soil recharge. FSD said rivers
+    would need 2.5-4 in for action stage.
+  - Only ponding was expected.
+- **Sierra / southern NV, 10/31:**
+  - Sierra: HNX treated it as a wetting rain with no flood concern; rates 0.1-0.33 in/hr.
+  - Southern NV: VEF's flash-flood concern was confined to the convective Mohave County / Colorado River Valley
+    period and burn scars. The night turned to stratiform rain.
+- **TN, 11/03 - 11/04 (already recorded above):** progressive system, dry antecedent, instability capping rates, and
+  observed rates below the HRRR.
+- **Arizona / SW Colorado, 11/01 (Moderate on both axes):**
+  - An atmospheric river onto soils already saturated by 2-3 wet months and Tropical Storm Vance's remnants.
+  - Flow perpendicular to the Mogollon Rim and San Juans, with repeat-hit burn scars.
+  - FGZ: "less rain than usual" would cause problems.
+- **Florida east coast, 11/01 - 11/02 (Moderate on both axes):**
+  - Soils saturated by many consecutive days of rain, the urban I-95 corridor, 2+ in PW.
+  - Persistent easterly frictional convergence with backbuilding and slow cells along outflow boundaries; MPDs
+    cite 2-4 in/hr.
+- **Poplarville MS / central LA, 10/31 (impacts above coverage):**
+  - MPDs: weak kinematics with veering, marginal supercells turning right and becoming nearly stationary (< 10 kt),
+    2-3+ in/hr. A cell persisting over an hour was the significant risk.
+- **North GA, 11/04 (impacts above coverage):** terrain-locked training under 3+ in/hr (recorded above).
+
+**Overarching principle (a hypothesis, not a result):**
+- Flash-flood impact follows two things:
+  1. how long intense rain sits over one spot (rate x residence time: storm motion, training, backbuilding,
+     stationarity);
+  2. how receptive the surface is (antecedent wetness, impervious urban area, steep terrain, burn scars).
+- Area-mean 24-h rainfall is not one of them. The forecasters reasoned on exactly these two every time:
+  - When both were unfavorable (fast or long-duration-light rain on dry, dormant or rural ground), coverage verified
+    at best and impacts did not: KC, TN, Dakotas, Sierra, SNE outside the cities.
+  - When both were favorable (training or stalling on saturated, urban or steep ground), impacts verified even where
+    coverage was one or two cells: Florida, the Mogollon Rim / San Juans, Poplarville, Blue Ridge.
+- The first guess is driven mostly by daily totals relative to FFG (the Layer-1 pattern). It sees residence time only
+  through rate inputs; there is no motion or training term. It sees receptivity only as far as FFG and the CPC shadow
+  encode it.
+- Sections 92 (storm motion alone) and 93 (dry soil alone) each found a small effect in the expected direction:
+  - fast Moderates: impacts 3-8 points lower;
+  - dry Moderates: O/E .87-.90 vs .98-.99.
+  Neither was large enough alone. The discussions suggest the factors act together: forecasters never cite one alone
+  ("progressive *and* dry", "long duration *and* dry", "saturated *and* urban *and* training"). The untested
+  hypothesis is the joint condition.
