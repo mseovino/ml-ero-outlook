@@ -43,7 +43,8 @@ def env_for(lab):
               "ERO_PWAT_VALID_MONTH", "ERO_FC_ANTE", "ERO_LEAD_DAYS", "ERO_TRUTH"):
         e.pop(k, None)
     e.update(LABSETS[lab])
-    e.update(ERO_SE_LOCAL="1", ERO_LABELS3_PATH=str(S / f"labels_{lab}.npz"),
+    # 84: the reused 2025 test table (10/07) holds the hours <= 84 pseudo-elevation; train / valid must match it
+    e.update(ERO_SE_LOCAL="1", ERO_ELEV_MAX_FH="84", ERO_LABELS3_PATH=str(S / f"labels_{lab}.npz"),
              ERO_CLIM3_PATH=str(C.MODELS / "pwat_clim3_forward.npz"), PYTHONPATH=str(C.ROOT))
     for k in ("ERO_UFVS_PATH", "CAL3_START", "CAL3_END", "CAL3_OUT"):
         e.pop(k, None)

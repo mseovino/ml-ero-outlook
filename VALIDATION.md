@@ -5394,3 +5394,15 @@ calibration tables had been built):**
   then B1, B5, then B3, then B4.
 - Machinery check result so far: with the switches off the rebuilt label set b0 equals the deployed forward labels
   on all 8,324 days (0 differing cells, 2012 included).
+
+**104.9 Machinery correction, 2026-11-09, before any candidate score (only B0 seed 0 existed; no candidate model):**
+- Check 2 of 104.6 failed: the rebuilt B0 did not reproduce the existing forward predictions (max |diff| 0.325,
+  correlation 0.984, 1,497 trees vs 1,581).
+- Cause: the rebuilt train / valid tables differed from the 10/07 tables only in elev, elev_std5, slope,
+  upslope_mflux_max and warm_cloud_depth. The pseudo-elevation averages surface pressure over every cached hour;
+  hours 90-132 were appended on 10/08. The reused 2025 test table (10/07) holds the hours <= 84 convention, so
+  the first build trained on one convention and tested on the other.
+- Fix: the driver sets ERO_ELEV_MAX_FH=84 for every table (the section 57 switch). Nothing else changes. The first
+  B0 run is void and kept aside (data/processed/s104/_allhours_*, output/s104_*_allhours.*); its numbers are not used.
+- Added check before any training: the rebuilt b0 seed-0 train / valid tables must equal data/processed/v3
+  train.parquet / valid.parquet on every column.
