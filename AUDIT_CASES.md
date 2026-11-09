@@ -19,14 +19,14 @@ probability credible against the official target; (2) did that event represent a
 
 | Run | Day (valid) | Population | Note | Verified (official / impact / expanded) |
 |---|---|---|---|---|
-| 2026-10-31 | D1 (10/31) | D2b | 10 cells N Arizona raised to Slight (1 lowered to .39) | pending |
-| 2026-10-31 | D2 (11/01) | D2b; Southwest low instability | 172 governed cells AZ/UT/NM/NV (44 lowered to .39); SW cells up to 69% before rule | pending |
-| 2026-10-31 | D3 (11/02) | D2b; limited calibration support | 79 governed cells 43-48.5N (all raised to Slight); Dakotas/MN core 59% flagged (above the sample's 54% max); stack amplification diagnosed (EXPERIMENTS.md 2026-10-31) | pending |
-| 2026-10-31 | D1 (10/31) | Southwest low instability | Arizona up to 57% (CAPE 60-80, not governed by D2b) | pending |
-| 2026-10-31 | D1 (10/31) | none (missed event) | Southern MS / SE LA (Poplarville): every cell 3.6-4.9%, below Marginal; WPC Marginal; flash flood emergency (see below) | pending |
-| 2026-10-31 | D1 (10/31) | none (missed event) | Central LA (Turkey Creek - Glenmora): cells 0.7-1.6%; WPC none at 08Z, Marginal ~30 mi east at 16Z; ~15 in in 6 h (see below) | pending |
-| 2026-11-01 | D2 (11/02) | none (Moderate vs WPC Marginal) | Eastern KS / western MO (Kansas City): 5 Moderate cells .42-.55; FFG scale .34-.41 (shadow keeps 1); WPC Marginal (see below) | pending |
-| 2026-11-01 | D3 (11/03) | none (placement) | WPC Slight western KY / middle TN where ours is Marginal (max 14%); our Slight 100-150 mi SW in the Mid-South (max 22%) | pending |
+| 2026-10-31 | D1 (10/31) | D2b | 10 cells N Arizona raised to Slight (1 lowered to .39) | final UFVS in; not scored in the 11/09 batch |
+| 2026-10-31 | D2 (11/01) | D2b; Southwest low instability | 172 governed cells AZ/UT/NM/NV (44 lowered to .39); SW cells up to 69% before rule | final 11/01: central AZ ours D1 Moderate cov .66 / imp .91 (WPC .76 / 1.00); SW CO imp .64 (WPC .79) |
+| 2026-10-31 | D3 (11/02) | D2b; limited calibration support | 79 governed cells 43-48.5N (all raised to Slight); Dakotas/MN core 59% flagged (above the sample's 54% max); stack amplification diagnosed (EXPERIMENTS.md 2026-10-31) | final 11/02: 28 cov cells (FFG 25), 0 impacts; D3 Moderate cov .57; (E) FFG yes, ARI no, no flash impact |
+| 2026-10-31 | D1 (10/31) | Southwest low instability | Arizona up to 57% (CAPE 60-80, not governed by D2b) | final UFVS in; not scored in the 11/09 batch |
+| 2026-10-31 | D1 (10/31) | none (missed event) | Southern MS / SE LA (Poplarville): every cell 3.6-4.9%, below Marginal; WPC Marginal; flash flood emergency (see below) | final: 4 cov / 4 imp cells, 1 FFE; ours D1 max .049, WPC Marginal |
+| 2026-10-31 | D1 (10/31) | none (missed event) | Central LA (Turkey Creek - Glenmora): cells 0.7-1.6%; WPC none at 08Z, Marginal ~30 mi east at 16Z; ~15 in in 6 h (see below) | final: 5 cov / 4 imp cells; ours <= .06 D1-3, WPC none D1; missed by both |
+| 2026-11-01 | D2 (11/02) | none (Moderate vs WPC Marginal) | Eastern KS / western MO (Kansas City): 5 Moderate cells .42-.55; FFG scale .34-.41 (shadow keeps 1); WPC Marginal (see below) | final: 5 cov cells (FFG), 0 impacts; ours D1 Moderate 16 cells cov .19; busted on both |
+| 2026-11-01 | D3 (11/03) | none (placement) | WPC Slight western KY / middle TN where ours is Marginal (max 14%); our Slight 100-150 mi SW in the Mid-South (max 22%) | final: neither verified (KY/TN no obs; Mid-South 2 ARI cells, no impacts) |
 
 ### Pre-verification note, 2026-10-31 (written before any 11/02 verification exists)
 WPC Day 3 (valid 12Z 11/02 - 12Z 11/03): Slight Florida I-95 corridor; Marginal eastern SD - MN - WI - U.P. (2-4 in comma
@@ -443,3 +443,79 @@ footprint a 55% core implies.
 - FFW / LSR impacts;
 - WPC's issuances at 08Z / 16Z / 01Z.
 Pair with the TN 11/03-11/04 cases (dry antecedent, Moderate, no impacts so far).
+**Provisional check (recorded 2026-11-08; UFVS provisional posted 11/07 20:26Z, not final):** of the 15 cells >= 40%,
+7 verified (coverage .47, impacts .47); of the 7 cells >= 55%, 5 verified (.71 / .71). Northern New England Slight+
+(18 cells at Day 2) had no observations. Southern New England coverage was mostly report-driven (ST4 > FFG in 3 cells,
+ARI in 3): ~35 urban flood LSRs (New Bedford / Fall River / Westport / Wareham 01-03Z, Providence, Cape Cod) and one
+BOX FFW; NJ shore 8 LSRs 12-13Z. WPC 08Z Day 2 Slight 3 cells (all verified; 3 of 17 obs cells inside). Urban,
+nuisance-to-moderate impacts, not high-end. The preliminary UFVS LSRFLASH layer was empty (placeholder); the IEM flood
+LSRs added no new cells. Rescore on final UFVS (after 00Z 11/11).
+
+## Final UFVS scoring, valid 10/31 - 11/04 (recorded 2026-11-09; scripts/audit_final_1104.py -> output/audit_final_1104.txt)
+Coverage = final UFVS (Stage IV > FFG / > 5-yr ARI, LSR, USGS). Impacts = storm-based FFW in the 12Z-12Z window | UFVS
+report layers | IEM flood LSRs (coastal / tidal excluded), 0.5-degree land cells. "Hit" = share of forecast cells
+holding an observation; "+1" = within one cell. Ours = 00Z first guess as issued; WPC = 08Z. The 11/04 final came only
+from WPC's later-lead copies, which differ (vday2 used): read 11/04 with that caveat. Boxes as in each entry. Every
+area is one or two contiguous events: illustrative, not a test; no rule or threshold change from these.
+
+**CONUS, Day 1** (area cells / coverage cells inside / impact cells inside):
+
+| Valid | Observed (cov / imp) | Ours SLGT+ | Ours MDT+ | WPC SLGT+ | WPC MDT+ |
+|---|---|---|---|---|---|
+| 10/31 | 63 / 19 | 68 / 24 / 4 | 15 / 3 / 0 | 23 / 7 / 2 | - |
+| 11/01 | 190 / 130 | 277 / 130 / 107 | 116 / 71 / 65 | 288 / 125 / 112 | 77 / 44 / 42 |
+| 11/02 | 94 / 46 | 251 / 35 / 13 | 45 / 9 / 3 | 36 / 11 / 10 | - |
+| 11/03 | 39 / 12 | 110 / 4 / 0 | 1 / 0 / 0 | 42 / 0 / 2 | - |
+| 11/04 | 13 / 7 | 50 / 3 / 3 | 3 / 0 / 0 | - | - |
+
+On 11/01 (a big western / Florida day) we matched WPC at Slight+ and caught more in Moderate (71 vs 44 coverage cells,
+65 vs 42 impact cells, on 116 vs 77 cells). On 11/02 - 11/04 (progressive Plains / Tennessee Valley systems) our
+Slight+ area was 2.5-7x WPC's and held 3-14% coverage and 0-5% impacts: the "running hot" pattern, by area.
+
+**Per case:**
+- **Southern MS (Poplarville), 10/31:** 4 coverage cells (FFG and ARI), 4 impact cells, 6 FFWs incl. 1 emergency,
+  8 flood LSRs. Ours Day 1 max .049 (no category), Day 2 Marginal (10 cells, .40 hit), Days 4-5 Slight (all 4 obs
+  inside). WPC Marginal Days 1-2 and 4-5. Day 1 a likelihood miss just under Marginal, as recorded.
+- **Central LA (Turkey Creek), 10/31:** 5 coverage (ARI 5, FFG 3), 4 impact cells. Ours <= .06 Days 1-3 (one Marginal
+  cell at Day 3, verified), Marginal Days 4-5; WPC Marginal Days 2 and 4-5, none Day 1. Missed by both at Day 1.
+- **Sierra foothills, 10/31:** 4 coverage cells (ARI 4, FFG 1), **0 impacts** (no FFW, no LSR). Our Moderate 6 cells
+  hit .17 strict (1.00 within one cell), Slight 7 hit .43; WPC Marginal 18 hit .17. Coverage near our Moderate,
+  consequence nil: the forecaster's "25 / MDT, likely not" holds on impacts.
+- **Southern NV, 10/31:** 10 coverage (ARI), 4 impact cells (Las Vegas FFWs). Our Slight 9 cells hit .89 coverage /
+  .22 impacts; WPC Marginal throughout. **LA basin:** our 5-cell Slight, nothing observed.
+- **SE FL coast / Palm Bay first period, 11/01:** SE FL 7 coverage / 4 impact cells; FL east coast box 18 / 12. Ours
+  Slight+ at Days 1-4 held 15-18 of 18 coverage and 11-12 of 12 impact cells; Moderate 4-5 cells hit 1.00 on both. WPC
+  Marginal at Days 3-4 (none inside Slight+), Slight Days 1-2 (10 of 18). Early and right on both axes.
+- **SW Colorado, 11/01:** 28 coverage, 17 impact cells, 35 flood LSRs. Day 1 ours Moderate 14 cells hit 1.00 coverage /
+  .64 impacts; WPC Moderate 19, 1.00 / .79. At Days 3-5 WPC led (Moderate Day 3, Slight Day 4) while ours was mostly
+  Marginal. **Central AZ:** 21 coverage / 32 impact cells (15 FFWs); Day 1 both Moderate (ours 32 cells .66 / .91,
+  WPC 21 cells .76 / 1.00); WPC Slight from Day 5, ours Slight+ only from Day 3. In the West we were 1-2 days later.
+- **N MS / AL / TN, 11/01:** 9 coverage (FFG), 4 impact cells. Ours <= .09; WPC Marginal Days 1 and 3. Missed by both.
+- **Kansas City / SE KS / NE OK / E OK, 11/02:** coverage 5 cells in KC (all FFG) and 4 in SE KS; **0 impact cells, no
+  FFW, no flood LSR** in the three boxes. Ours Day 1 Moderate KC 16 cells hit .19 (.69 within one cell), SE KS 23 hit
+  .17; E OK / N TX 5 Moderate + 37 Slight with nothing observed. WPC 08Z Slight KC 3 cells (.33), SE KS 21 (.14).
+  Coverage busted at our Moderate and at WPC's Slight; impacts nil for both. The forecaster's reading (Moderate too
+  high; even the Slight did not verify) stands on final truth.
+- **Dakotas / N MN (D2b / stratiform case), 11/02:** 28 coverage cells (FFG 25, ARI 7), **0 impacts.** Ours Day 1
+  Slight 63 (all D2b-limited) hit .19 and held 12 of 28; WPC Marginal 171 hit .12, none in Slight+. Day 3 Moderate
+  7 cells hit .57. **(E) outcome grid:** 2 of 4 cells FFG yes, ARI no, flash impact no -> the fixed reading: "a
+  calibrated FFG probability does not by itself set the category". The Slight holds on coverage; the forecaster's
+  "not above Marginal" holds on consequence.
+- **SE FL / Palm Bay second period, 11/02:** FL east coast 13 coverage / 13 impact cells, 19 FFWs incl. 1 emergency.
+  Ours Day 1 Slight+ held 10 of 13 coverage and 11 of 13 impact cells (Moderate 1 cell); WPC 08Z 7 and 9. Our Day 2
+  Moderate (3 cells, south of Palm Bay) hit 1.00. Day 3 ours max .28 (4 of 13) vs WPC Slight (7 of 13).
+- **11/03, Day 3 placement and TN:** the W KY / middle TN box (WPC's Day 3 Slight) and middle TN / N MS / N AL had **no
+  coverage and no impacts**; the Mid-South box had 2 ARI cells and no impacts. Day 1 ours Slight 33 + Moderate 1 in
+  middle TN, WPC Slight 18: both busted; neither Day 3 Slight verified.
+- **Middle TN (Nashville Moderate), 11/04:** **no coverage and no impacts** in 30 cells (11/04 caveat above). Ours
+  Moderate 3 / Slight 18; WPC Marginal 21. The heaviest rain did not reach FFG or the 5-yr ARI anywhere in the box.
+- **North GA (Blue Ridge), 11/04:** 5 coverage cells (all ARI), 5 impact cells, 5 FFWs incl. 2 emergency, 29 flood
+  LSRs. Ours Slight 7 cells (max .21) held 3-4 of 5 at Days 1-3; WPC Marginal 12 (none in Slight+).
+
+**Reading:** two different failure shapes. (1) Progressive Plains / Tennessee Valley systems on dry soils (KC 11/02,
+TN 11/03 - 11/04): our Moderate and Slight were too high on coverage *and* impacts; WPC's Slight was also too high on
+11/02 - 11/03 but over a much smaller area. (2) Stratiform / low-impact regimes (Dakotas 11/02, Sierra 10/31):
+coverage verified at roughly our level with no flash impacts - the category-definition gap of section 99, not
+miscalibration. Where it was convective and wet (Florida, SW CO, AZ) our Moderates verified on both axes; in the West
+WPC led us by 1-2 days. Both shapes argue for keeping likelihood and consequence separate (the open section 99
+product question); none of it is a basis for a rule change.
