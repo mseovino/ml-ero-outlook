@@ -4976,3 +4976,64 @@ by region rather than by regime: SE cool SLGT+, O/E .75 in both HT [.44, .94] an
   WPC's in area, with coverage in or near band but impacts at about half of WPC's. This is the probability-only MDT vs
   WPC's high-end-impact MDT difference (DOCTRINE; "Moderate footprint vs WPC"). It is a category-definition question,
   which probability recalibration cannot fix (sections 74, 91-93, 98, 99c).
+
+## 100. Joint residence-time x receptivity check (from the forecasters' reasoning in the 10/31 - 11/06 cases) — protocol FROZEN 2026-11-09 (time in the commit), before any outcome is computed
+**Motivation (AUDIT_CASES, "Meteorological reading", 2026-11-09):** in the written discussions, forecasters judged
+flash-flood potential on two things together:
+- how long intense rain stays over a point (storm motion, training, stalling, rate);
+- how receptive the surface is (antecedent wetness).
+They never cite either alone. Sections 92 (storm motion) and 93 (dry soil) each tested one factor and found small
+effects in the expected direction. **Question:** in sample A, do Slight+ cells where *both* factors are
+unfavorable verify clearly lower on coverage and/or impacts than cells where neither is, and by more than either
+factor alone? Discovery data; the hypothesis comes from post-10/04 cases, not in sample A. Section 84 is untouched.
+**Nothing goes live.** A signal is a proposal only; any use needs its own pre-registered fit or consequence-axis
+design.
+
+**100.1 Rows.** As sections 91-93:
+- early_detect out-of-fold cache (sample A), Days 1-3, valid <= 20261004, land cells;
+- current product = deployed v2.0 chain with the D2b ceiling; Model B HIGH-exempt rows excluded;
+- current >= .15, in two bands: SLGT (.15 <= p < .40) and MDT (p >= .40).
+A row is eligible only if corfidi, cape_max, r = fmax(r_aifs_pk6, r_ag_pk6) and the CPC percentile are all finite.
+
+**100.2 Factors (fixed now, thresholds taken from sections 91-93 / D2b, not fitted):**
+- Residence unfavorable, RU = (corfidi >= 15 m/s), the section 92 middle threshold (fast, little back-building), OR
+  (cape_max < 250 J/kg AND r < .25), i.e. long-duration light rain: weak instability and peak 6-h AI rain under a
+  quarter of 6-h FFG.
+- Receptivity unfavorable, SU = CPC soil-moisture percentile <= 30 (section 93 Part B; scripts/cpc_soil Pct.grid
+  of the init, as live).
+- Classes: J = RU and SU (joint); R = RU only; S = SU only; N = neither.
+- Reported only, the favorable corner: F = corfidi < 10 and cape_max >= 250 and CPC >= 70.
+
+**100.3 Truths:**
+- v2w (ufvs_v2w_masked), the calibration truth;
+- FFG coverage (ufvs_layers79 Z[:, 0]);
+- impacts (impact_gate.impact_labels: FFW + UFVS reports).
+
+**100.4 Measures per band x class:**
+- rows, blocks, mean forecast E;
+- v2w O and O/E;
+- FFG-coverage frequency;
+- impact frequency I and impact per unit forecast I/E;
+- impact yield (impact frequency among v2w-hit rows).
+- Ratios against N:
+  - q_cov(X) = (O/E)_X / (O/E)_N;
+  - q_imp(X) = (I/E)_X / (I/E)_N, for X in {J, R, S}.
+- Uncertainty: 7-day valid-date blocks; 5,000 block-bootstrap replicates resampling blocks jointly for all classes;
+  seed 9191, check 9192; two-sided 80% intervals (10th / 90th percentiles).
+- Secondary, reported only: delta Brier over all eligible Days 1-3 rows if MDT-band J rows were set to .39; and J
+  rows by day and region.
+
+**100.5 Decision (MDT band primary; SLGT band reported the same way, secondary):**
+- Support: J has >= 200 rows in >= 20 blocks.
+- Coverage signal: q_cov(J) 90th percentile < 0.90, and the point q_cov(J) < both q_cov(R) and q_cov(S).
+- Impact signal: q_imp(J) 90th percentile < 0.80, and the point q_imp(J) < both q_imp(R) and q_imp(S).
+- Outcome labels:
+  - "joint coverage signal" and/or "joint impact signal" if support plus the respective condition hold;
+  - otherwise "no joint signal".
+- Seed 9192 must give the same labels, otherwise INCONCLUSIVE.
+- Reading fixed now:
+  - an impact signal without a coverage signal is consequence-axis evidence (category definition / Model B), not
+    a probability adjustment;
+  - a coverage signal is a likelihood-input candidate, needing a pre-registered fit as sections 94-95 did.
+  - The 10/31 - 11/06 cases are classified by the same factors for illustration only, from the live inputs where
+    available.
