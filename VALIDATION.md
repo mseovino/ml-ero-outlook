@@ -5087,3 +5087,77 @@ laptop):**
     noted in the case entry.
 - Both point to measurement limits (residence proxy, short-memory dryness), not to the principle. Any follow-up fit
   must declare its measures in advance; these two observations are post-hoc.
+
+**Forecaster review of section 100 (2026-11-09).** The forecaster's statement of the finding:
+> In the discovery sample, the prespecified joint residence-time and soil-receptivity classification identifies a
+> subset of Moderate cells with lower coverage and impact yield than cells with neither factor. The impact separation
+> is also present at Slight, where residence time alone explains most of it.
+
+Strictly research-only, with these qualifications:
+- **Not independent confirmation.** Sample A is the discovery sample. The thresholds come from sections 91-93 and the
+  motivation from the recent cases. The seed check confirms the bootstrap's stability, not the meteorology.
+- **Intervals are conditional.** They are conditional on this sample and classification. 66 seven-day blocks are not
+  66 independent episodes. Threshold, model-version, truth-definition and regional uncertainty are not in them.
+- **The coverage effect is a calibration shift, not a category error.** J Moderates verify at .41 against .50, and
+  lowering them to .39 is Brier-neutral. It must not become a probability ceiling or a category-suppression rule.
+- **Keep the impact truths separate.** The combined impact label merges FFWs and reports, which are neither uniform
+  nor independent. Follow-ups report the components separately.
+- **The proxies' blind spots stay unfixed for now.** Corfidi in KC; CPC memory in SNE. The measures are not changed
+  after seeing these cases.
+- **Moderate and Slight differ.** The interaction matters at Moderate; residence time dominates at Slight. No single
+  universal interaction is to be assumed for both.
+- **The favorable corner does not prove causality.** Its higher yield and J's lower yield may both reflect omitted
+  environmental or geographic variables.
+
+**Order of work:**
+1. Consequence side first (section 101).
+2. The likelihood side (an RU x SU stack interaction) only if the coverage signal survives an independently specified
+   evaluation, in its own pre-registered fit.
+
+## 101. Consequence-side control check of the section 100 joint classification — protocol FROZEN 2026-11-09 (time in the commit), before any outcome is computed
+**Question:** do J cells keep a lower impact yield than N cells once forecast probability, region, lead day and season
+are held fixed? Which impact component (FFW or report) carries the effect? Research only: same discovery sample A,
+not independent confirmation. **Nothing goes live.**
+
+**101.1 Rows and factors.** Exactly as in section 100: same rows, the frozen RU / SU definitions, and classes
+J / R / S / N. No measure is changed.
+- Primary: MDT band, J vs N.
+- Secondary: SLGT band, J vs N and R vs N, where residence time is expected to dominate (from section 100).
+
+**101.2 Strata:**
+- forecast bin: MDT [.40, .50), [.50, .60), [.60, 1]; SLGT [.15, .25), [.25, .40);
+- x region (NE, SE, MDWST, PLAINS, WEST);
+- x lead day (1, 2, 3);
+- x season (cool Oct-May, warm Jun-Sep).
+
+**101.3 Indirect standardization:**
+- For each stratum s with >= 30 N rows: rate_N,s = outcome_N,s / n_N,s.
+- For class X: expected E_X = sum over matched strata of n_X,s x rate_N,s.
+- SIR_X = observed_X / E_X, over matched rows only.
+- The matched share of X rows is reported.
+
+**101.4 Outcomes, each standardized separately:**
+- combined impact (impact_labels);
+- FFW only;
+- report only;
+- coverage, secondary: v2w and FFG coverage (ufvs_layers79 Z[:, 0]).
+
+**101.5 Uncertainty.** 7-day valid-date blocks; 5,000 block-bootstrap replicates. Stratum counts are summed per block,
+and rates and SIRs are recomputed per replicate. Seed 9191, check 9192. 80% intervals (10th / 90th percentiles).
+
+**101.6 Robustness, reported:** combined-impact SIR_J with each region left out in turn, and with each season left out.
+
+**101.7 Decision (MDT band, combined impact).** "Consequence signal survives controls" if all hold:
+- (i) matched J rows >= 200 in >= 20 blocks, and >= 70% of J rows matched;
+- (ii) the SIR_J 90th percentile < 0.80 (the section 100 bar);
+- (iii) the SIR_J point estimate < 1 in every leave-one-region-out run.
+Otherwise "does not survive controls". Seed 9192 must give the same label, otherwise INCONCLUSIVE.
+
+**Components.** A component carries the effect if its SIR_J 90th percentile < 1. Report whether FFW, reports, both
+or neither do.
+
+**Reading fixed now:**
+- Survival supports designing a display-only consequence note under its own protocol and the forecaster's OK. It is
+  never a probability change.
+- Non-survival means section 100's impact separation is explained by probability, region, lead or season mix.
+- Either way this is the discovery sample; prospective confirmation would be a section 90-style live log.

@@ -140,6 +140,17 @@ equivalent because both pass the same margin.
 **Live audit.** Every day a rule fires goes on a case list with what verified on all three views. Review after 10
 firing days or at 2027-06-01, whichever comes first; drop the rule if the cases go clearly against it.
 
+## Residence-time x receptivity finding (forecaster, 2026-11-09)
+
+| Item | Decision |
+|---|---|
+| Status of section 100 | Research-only discovery result on sample A, not independent confirmation |
+| Probability use | None: the coverage effect is a calibration shift (Brier-neutral at .39); no ceiling or category-suppression rule |
+| Next step | Consequence side first (section 101: controls for probability, region, lead, season; FFW and reports separately) |
+| Likelihood side | Only after the coverage signal survives an independently specified evaluation, in its own pre-registered fit |
+| Bands | Moderate primary; Slight secondary (residence time dominates there); no single universal interaction assumed |
+| Measures | RU / SU frozen as in section 100; known proxy blind spots (Corfidi at KC, CPC memory in SNE) not fixed post hoc |
+
 ## Input-test rule (6') and the CPC shadow (forecaster, 2026-11-05)
 
 | Item | Disposition |
