@@ -5037,3 +5037,53 @@ A row is eligible only if corfidi, cape_max, r = fmax(r_aifs_pk6, r_ag_pk6) and 
   - a coverage signal is a likelihood-input candidate, needing a pre-registered fit as sections 94-95 did.
   - The 10/31 - 11/06 cases are classified by the same factors for illustration only, from the live inputs where
     available.
+**100 result (2026-11-09; output/s100_seed9191.txt, seed check s100_seed9192.txt, identical labels):**
+- **MDT band: joint coverage signal and joint impact signal.**
+- **SLGT band: joint impact signal only.**
+- 150,568 eligible Slight+ rows; 66 blocks.
+
+| Band | Class | Rows | Mean fcst | v2w O/E | FFG cov | Impact freq | q_cov vs N [80%] | q_imp vs N [80%] |
+|---|---|---|---|---|---|---|---|---|
+| MDT | J (both unfavorable) | 1,701 | .501 | .81 | .327 | .262 | .81 [.75, .89] | .64 [.54, .76] |
+| MDT | R (residence only) | 3,918 | .544 | .98 | .437 | .345 | .98 [.93, 1.05] | .78 [.69, .88] |
+| MDT | S (dry only) | 3,927 | .503 | .93 | .400 | .368 | .93 [.89, .98] | .90 [.83, .98] |
+| MDT | N (neither) | 5,750 | .519 | 1.00 | .448 | .425 | 1 | 1 |
+| MDT | F (favorable corner) | 967 | .507 | .96 | .424 | .456 | .96 [.89, 1.03] | 1.10 [1.00, 1.20] |
+| SLGT | J | 17,448 | .226 | .92 | .145 | .107 | .84 [.79, .91] | .60 [.54, .68] |
+| SLGT | R | 21,971 | .233 | 1.00 | .166 | .116 | .92 [.88, .97] | .64 [.57, .72] |
+| SLGT | S | 45,013 | .227 | 1.03 | .173 | .174 | .95 [.91, 1.00] | .98 [.91, 1.06] |
+| SLGT | N | 50,840 | .227 | 1.09 | .193 | .177 | 1 | 1 |
+| SLGT | F | 10,784 | .223 | 1.14 | .204 | .217 | 1.05 [1.00, 1.09] | 1.25 [1.17, 1.31] |
+
+- At Moderate the factors combine: J is lower than either factor alone on both truths. Coverage .81 vs .98 / .93;
+  impacts .64 vs .78 / .90.
+- At Slight, residence time carries most of the impact effect (R .64, J .60) and dry soil adds little.
+- The favorable corner has 10-25% *more* impacts per unit forecast than N.
+- J by day (MDT): O/E .87 / .74 / .72 and I/E .56 / .43 / .55 on Days 1 / 2 / 3.
+- J by region (MDT, O/E against N): NE .73 vs 1.29, SE .69 vs 1.00, WEST .73 vs .82, PLAINS .88 vs 1.03, MDWST 1.03
+  vs .93 (MDWST is the exception).
+- Secondary: setting MDT-band J rows to .39 is Brier-neutral (-.000001 [-.000005, +.000003]). J Moderates still
+  verify at .41 on v2w (forecast .50), so on coverage this is a calibration shift (about -19%), not a category error.
+
+**Reading:**
+- The forecasters' joint reasoning holds up in sample A, and more strongly than either single factor did in
+  sections 92-93.
+- On coverage it is a likelihood-input candidate. It would need a pre-registered fit (an RU x SU interaction in the
+  v2.0 stack), as in sections 94-95.
+- On impacts it is the largest consequence-side separation found so far: 36-40% fewer impacts per unit forecast, at
+  both Slight and Moderate. It is evidence for the consequence axis (Model B / impact layer / a display note), not
+  for a probability rule.
+- Nothing goes live from this section.
+
+**Case illustration (output/s100_cases.txt; Day 1 Slight+ cells, live inputs; 11/01 and 11/04 inputs not on the
+laptop):**
+- TN 11/03: J in 32-55% of cells, the rest S (CPC 0-7th percentile).
+- Florida 11/02: all N, with 38-43% in the favorable corner.
+- Dakotas 11/02: J 10%, R 49%.
+- The factors as frozen miss two cases:
+  - KC 11/02: 85% N. Corfidi only ~11 m/s: a strong LLJ aligned with the cloud-layer flow keeps the Corfidi proxy
+    low, even though cells moved 40-60 kt. Cloud-layer speed would have flagged it.
+  - S New England 11/06: 91% R but not dry. CPC 52nd percentile; its long memory misses the three dry weeks, as
+    noted in the case entry.
+- Both point to measurement limits (residence proxy, short-memory dryness), not to the principle. Any follow-up fit
+  must declare its measures in advance; these two observations are post-hoc.
