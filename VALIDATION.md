@@ -5301,3 +5301,79 @@ These are the section 97 list.
 - Every measure reports the delta, its 5 / 50 / 95% quantiles and P(delta < 0), plus the counts behind it (inits,
   valid days, blocks, cells per category).
 - S1E: the same table, for information only.
+
+## 104. Base v3 forward retest of the two 2026-11-09 audit findings (region map, report labels before 2007) — written 2026-11-09 (time in the commit), before any candidate label, table, model or score exists
+The forecaster asked (2026-11-09) to start whatever needs a retest or retrain and to implement only if the result is
+good. This section fixes Stage 1. Stage 1 changes nothing live. No number below exists yet.
+
+**104.0 What is known before the test (diagnosis only, no score):**
+- Region map: `ero/grid.region_of` calls every cell east of 84W "NE" at any latitude. It sets the per-region Stage IV
+  label scale and the `region_id` feature. `scripts/fit_v12r.csu_region` is the second, sane map already in the repo.
+- Report labels: before 2007 `CZ_TIMEZONE` is mostly a bare abbreviation ("CST", "EST", ...). `ero/labels.load_reports`
+  reads only a numeric suffix ("CST-6"), so those rows get no date and are dropped: 0 report rows for 2003 and 2005,
+  964 for 2006, 14,803 for 2008.
+- Coordinates are also sparse early (flood rows with coordinates: 2003 309 of 6,195; 2005 4,204 of 5,576; 2006 1,413
+  of 3,868; 2007 all). A timezone fix can recover most of 2005-2006 and little of 2002-2004.
+- `lat` and `lon` are model features, so the `region_id` part of the map fix may matter little; the label scale is
+  the larger lever.
+
+**104.1 Candidates (v3 forward framework of scripts/run_v3, periods unchanged):**
+- **B0** as deployed (reproduction and reference).
+- **B1** one region map: `csu_region` for the label scale (refit by scripts/calibrate3 on 2024-06-15 .. 2024-12-31,
+  same rule) and for `region_id`.
+- **B2** report timezone fallback: a bare abbreviation maps to its standard offset (EST -5, CST -6, MST -7, PST -8,
+  AST -4, HST -10, SST -11, AKST -9); rows with any other value stay dropped and are counted. Scale as B0.
+- **B3** = B1 + B2.
+- **B4** = B3 with training rows from init 2005-01-01 (the B3 table, filtered).
+- Fixed for all: train 2002-07-01 .. 2023-05-31, early stop 2023-06-01 .. 2024-05-31, refit on both at best_iter x
+  1.05, ero.train3.PARAMS, neg_keep 0.2, `models/pwat_clim3_forward.npz`, the default ARI and its ratio cache, the
+  newest local Storm Events file per year (no download).
+- Test features: the existing `data/processed/v3/test.parquet` (labels are not used at test time); only `region_id`
+  is replaced for B1 / B3 / B4.
+
+**104.2 Truth and rows:** UFVS on land, valid days 2025-01-01 .. 2025-12-31 that UFVS covers, 00Z inits, Days 1-3,
+every land cell. The same rows for every candidate.
+
+**104.3 Primary measure:** Brier skill of the raw model probability after an out-of-sample isotonic map.
+- Why: candidates have different label rates; the live chain recalibrates downstream, so the question is resolution,
+  not the raw level.
+- Per lead day, 2-fold by valid month: fit isotonic on odd months, apply to even, and the reverse.
+- BSS = 1 - sum(SE) / sum(SE_ref), reference = the lead day's sample base rate. Days 1-3 pooled.
+- delta = candidate - B0 (same seed).
+- Uncertainty: blocks of 7 consecutive valid days, 2,000 replicates, default_rng(104); the isotonic maps are not
+  refitted inside replicates.
+
+**104.4 Secondary (reported, no rule):** raw BSS; AUPRC; reliability (observed frequency where the calibrated value
+is >= 5 / 15 / 40%, with counts); by lead day; warm (May-Sep) / cool; West (lon < -104) / East; the cells whose
+region differs between the two maps (the "changed" stratum: the Southeast coast and Florida, plus the 95-94W strip
+south of 36.5N); label rates by year for each label set; best iteration; calibration scales.
+
+**104.5 Selection rule:**
+- A candidate **passes** when all hold:
+  - (a) pooled delta > 0 with P(delta > 0) >= 90%;
+  - (b) no lead day has P(delta < 0) >= 80%;
+  - (c) the changed stratum does not have P(delta < 0) >= 80%;
+  - (d) delta > 0 also at seeds 1 and 2 (candidate seed s vs B0 seed s).
+- Seeds: seed 0 = PARAMS as deployed and table seed 0. Seed s in (1, 2) = LightGBM `seed=s` and table seed s (a new
+  negative sample). All five candidates run at seed 0. Seeds 1-2 run for B0 and for the candidate with the largest
+  seed-0 delta among those passing (a)-(c); if it fails (d), the next one.
+- **Winner:** the passing candidate with the largest seed-0 delta. A simpler passing candidate (B1 or B2 before B3
+  before B4) within 0.002 BSS of it wins instead.
+- No candidate passes: nothing changes. The two defects stay documented; whether to fix them anyway for correctness
+  is the forecaster's decision.
+
+**104.6 Machinery checks before any candidate score:**
+- Switches off: `REGION_ID` and the rebuilt labels equal the deployed ones (labels: outside 2012, where a newer
+  Storm Events file exists locally; the 2012 difference is reported).
+- B0 seed 0 against the existing `data/processed/v3/test_pred.parquet`: the difference in the primary measure is
+  reported; B0 as rebuilt is the reference.
+- B0 vs B0 (identical inputs): every delta exactly 0.
+
+**104.7 Caveats, stated now:**
+- 2025 was already used to choose v3 and the blend; it is not untouched. This is a paired comparison on it, not a
+  new skill estimate.
+- Stage 1 tests the v3 half alone. Live is a 50/50 blend with v2, which also uses `region_id` and its own labels.
+- A pass is not a deployment. Stage 2 (final base refit, base predictions for the stacking sample, v1.2 / v2.0 / HFA /
+  urban stacks, low-rate maps, Model B check, forward re-verification) needs the forecaster's OK and its own
+  pre-registered section.
+- All outputs go to `data/processed/s104/` and `output/s104_*.txt`. Nothing under `models/` is written.
