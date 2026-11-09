@@ -61,7 +61,9 @@ REGIONS = ["PCST", "SW", "ROCK", "NGP", "SGP", "MDWST", "SE", "NE"]
 
 
 def region_of(lat, lon):
-    """Approximation of the 8 CSU-MLP regions."""
+    """Approximation of the 8 CSU-MLP regions. Known issue (2026-11-09 audit): every cell east of 84W is "NE" at any
+    latitude (Florida, the Georgia coast, the Carolinas). The label scale and REGION_ID of the trained models depend
+    on this exact map: do not change it without a retrain (HANDOFF.md, open issues)."""
     r = np.full(np.shape(lat), "NE", dtype=object)
     r[(lon < -84) & (lat < 36.5)] = "SE"
     r[(lon >= -95) & (lon < -84) & (lat >= 36.5)] = "MDWST"

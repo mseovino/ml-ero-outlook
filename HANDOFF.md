@@ -128,6 +128,27 @@ scheduled tasks are still registered (state Ready); retiring them needs the user
   (Day 1 inputs and the HRRR-based Stage A) and was still produced on 11/04 (00Z on AWS); if HRRR is retired later,
   Day 1 loses those inputs - watch run health / input warnings and plan the replacement before it happens.
 
+## Open issues from the 2026-11-09 independent audit (not fixed; each needs a forecaster decision)
+Fixed on 2026-11-09 (code only, probabilities unchanged): run health now sees incomplete 18Z/00Z HRRR, a low-CAPE
+rule that could not be applied or judged, missing Model B severity inputs and an AIGEFS with fewer than 31 members;
+the public map header shows a stale newest run and a degraded run. Tests: `python -m unittest discover -s tests -v`.
+Still open:
+- **Region map.** `ero/grid.region_of` calls every cell east of 84W "NE" at any latitude (Florida, the Georgia
+  coast, the Carolinas). It sets the per-region Stage IV label scale (`ero/labels3.py`, `scripts/calibrate3.py`) and
+  the `REGION_ID` feature. The trained models depend on it: do not edit it without a pre-registered retrain.
+- **Report labels before 2007.** The report layer of `labels3.npz` is empty for 2002-2005 and nearly empty in 2006
+  (cause not confirmed; possibly Storm Events rows without coordinates). "Consistent 2002 onward" is not true for it.
+- **Shipped is not what was scored.** The shipped stack coefficients are refit on fit + held-back rows, and the
+  shipped isotonic map was fitted to scores of the leave-month-out models.
+- **Section 103 screen.** 10 measures, margin 0, P(delta<0) >= 80%, about 8 blocks: with no real difference each
+  measure fails about 20% of the time. The protocol is frozen; only the forecaster may amend it, before the endpoint.
+- **Model B HIGH threshold.** Day 1 tau ranged .36 to .59 over five seeds of v0.4d; live uses .405.
+- **Scores.** `scripts/score_live.py` computes a Brier score on the stepped display value of `day{N}_modelb20.npz`;
+  the "fair categorical BSS" / `res_skill` are blind to calibration; no area weighting.
+- **"corfidi" (sections 100-102)** is a proxy: 3-level cloud layer without 850 hPa, two times a day, ensemble-mean
+  winds, missing -> 0. The frozen 15 m/s threshold refers to this proxy, not the standard Corfidi vector.
+- **Nightly workflow** continues after a failed step and always publishes; the page header is now the safeguard.
+
 ## Cloud nightly pipeline (2026-10-19)
 The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,
 triggered only by cron-job.org workflow_dispatch: 07:05Z nightly + 07:45Z retry + 14:30Z update16 + 16:50Z update20 + 22:30Z viewer;

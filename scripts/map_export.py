@@ -430,6 +430,19 @@ def export(s):
     return rec
 
 
+def run_health(s):
+    """Health of an archived run for the page (2026-11-09 audit): status + the first warnings; None for runs archived
+    before run health existed (2026-10-24)."""
+    try:
+        h = json.loads((LIVE / s / "meta.json").read_text()).get("health")
+    except Exception:
+        return None
+    if not h:
+        return None
+    bad = [f"{k}: {v}" for k, v in h.get("components", {}).items() if v != "ok" and not str(v).startswith("skipped")]
+    return {"status": h.get("status"), "notes": [str(w)[:160] for w in (bad + h.get("warnings", []))[:4]]}
+
+
 def main(n=7):
     OUT.mkdir(parents=True, exist_ok=True)
     runs = sorted((p.name for p in LIVE.iterdir() if p.is_dir() and len(p.name) == 8 and p.name.isdigit()
@@ -439,7 +452,7 @@ def main(n=7):
         try:
             rec = export(s)
             (OUT / f"{s}.json").write_text(json.dumps(rec, separators=(",", ":")), encoding="utf-8")
-            done.append({"init": s, "days": sorted(rec["days"])})
+            done.append({"init": s, "days": sorted(rec["days"]), "health": run_health(s)})
             print(f"map: {s} ({(OUT / f'{s}.json').stat().st_size / 1e3:.0f} kB)", flush=True)
         except Exception:
             traceback.print_exc()

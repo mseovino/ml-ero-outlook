@@ -36,7 +36,14 @@ def finalize(init, tmp, out, attempt, comp, ai_status, probs):
     from scripts import run_health as RH
     warnings = [f"{k}: {v}" for k, v in ai_status.items() if v != "ok"]  # lagged / missing AI feeds
     try:
-        warnings += json.loads((tmp / "meta_v20.json").read_text()).get("input_warnings", [])
+        mv = json.loads((tmp / "meta_v20.json").read_text())
+        warnings += mv.get("input_warnings", [])
+        if mv.get("warning") and not any(mv["warning"] in w for w in warnings):  # legacy key (2026-11-09 audit)
+            warnings.append(mv["warning"])
+    except Exception:
+        pass
+    try:  # the live first guess: low-CAPE rule / Model B inputs that could not be applied (scripts/live_modelb.py)
+        warnings += json.loads((tmp / "meta_modelb20.json").read_text()).get("input_warnings", [])
     except Exception:
         pass
     health = {"status": RH.status(comp, warnings, probs), "components": comp, "warnings": warnings,
@@ -107,6 +114,11 @@ def main():
                      ("aigefs", lambda: aiens.download_aigefs_fallback(init))):
         try:
             _, note = fn()
+            if name == "aigefs":  # >= 10 complete members are accepted (ero/aiens.py); fewer than all 31 is a warning
+                with np.load(aiens.path("aigefs", init)) as z:
+                    nmem = len(z["members"])
+                if nmem < len(aiens.AIGEFS_MEMBERS):
+                    note = "; ".join(x for x in (note, f"{nmem} of {len(aiens.AIGEFS_MEMBERS)} members") if x)
             ai_status[name] = "ok" if note is None else note
         except Exception as e:
             ai_status[name] = f"FAILED: {e}"[:300]

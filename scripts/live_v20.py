@@ -100,6 +100,9 @@ def run(init, out, variant=None, update=None):
         meta["warning"] = "06Z/12Z HRRR incomplete; Stage A inputs degraded"
     if update is None and (miss.get("00", 24) or miss.get("18", 24)):
         meta["warning"] = "18Z/00Z HRRR incomplete; Stage A inputs degraded"
+        # 2026-11-09 audit: run health reads input_warnings only; without this a one-run HRRR day was COMPLETE
+        meta.setdefault("input_warnings", []).append(
+            f"Day 1: {meta['warning']} (missing hours by run {miss})")
     meta["variant_used"] = use
     hours = ("06", "12") if update == "16z" else ("18", "00", "06") if use == "3run" else ("18", "00")
     mb, booster, mb_path, ma_path = models(use)

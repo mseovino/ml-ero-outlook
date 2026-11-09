@@ -167,11 +167,13 @@ def lowrate(init, day, pa, maps=None):
 DOCTRINE = C.MODELS / "doctrine_gate.json"
 
 
-def doctrine(init, day, pa, sev, tau, elig, keep=None):
+def doctrine(init, day, pa, sev, tau, elig, keep=None, miss=None):
     """Section 42 G-conv (adopted 2026-10-15): cells >= 15% -> 0.14 where GEFS day-max CAPE < 50 J/kg and rates are
     below the doctrine (Day 1 HRRR peak 1-h < 12.7 mm; Days 2-3 max(AIFS, AIGEFS peak 6-h) < 25.4 mm). Exempt: WEST
     west of 117W, Model B HIGH candidates (severity >= tau and >= 40%). Missing inputs -> unchanged.
-    keep: optional list; the probability the cap acts on is appended (interactive map, 2026-10-30)."""
+    keep: optional list; the probability the cap acts on is appended (interactive map, 2026-10-30).
+    miss: optional list; the number of land cells >= 15% (outside the exemptions) where CAPE or the rate is missing,
+    so the rule could not be judged there, is appended (run health, 2026-11-09). Probabilities are not affected."""
     if keep is not None:
         keep.append(pa)
     if not DOCTRINE.exists() or not json.loads(DOCTRINE.read_text()).get("live"):
@@ -202,6 +204,8 @@ def doctrine(init, day, pa, sev, tau, elig, keep=None):
         pac = (group_of(grid.LAT2D, grid.LON2D) == "WEST") & (grid.LON2D < -117)
         ex = (elig & (tau is not None)) & (np.nan_to_num(sev) >= (tau if tau is not None else 9)) & (pa >= 0.40)
         m = (pa >= 0.15) & np.isfinite(cape) & (cape < 50) & np.isfinite(rate) & low & ~pac & ~ex
+        if miss is not None:
+            miss.append(int(((pa >= 0.15) & grid.land_mask() & ~pac & ~ex & ~(np.isfinite(cape) & np.isfinite(rate))).sum()))
     if keep is not None:
         keep.append(m)
     if ceiling is not None:
@@ -268,7 +272,8 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
     L = grid.land_mask()
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d %HZ}",
             "model": cfg["model"], "model_sha256": hashlib.sha256(mpath.read_bytes()).hexdigest(),
-            "high_days": cfg["high_days"], "days": {}}
+            "high_days": cfg["high_days"], "days": {}, "input_warnings": []}
+    warn = meta["input_warnings"]  # read by live_archive.finalize for the live base (run health, 2026-11-09)
     for day in (1, 2, 3, 4, 5):
         pv = v20_dir / f"day{day}_{base}.npz" if v20b and day <= 3 else v12_dir / f"day{day}_v12.npz"
         e2 = False
@@ -296,6 +301,9 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
         tau = None
         if str(day) in m["days"]:
             X, iy, ix = design(init, day, m["cols"])
+            fmiss = float(X[:, len(NAMES)].mean())  # the "inputs missing" flag column built in design()
+            if fmiss > 0.5:
+                warn.append(f"Day {day}: Model B severity inputs missing on {fmiss:.0%} of land cells")
             s, tau = severity(m, day, X)
             sev[:] = 0
             sev[iy, ix] = s
@@ -303,7 +311,12 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
         dg_info = None
         keep = []
         if v20b and day <= 3:
-            pa, dg_info = doctrine(init, day, pa, sev, tau, elig, keep)
+            nmiss = []
+            pa, dg_info = doctrine(init, day, pa, sev, tau, elig, keep, nmiss)
+            if dg_info.startswith("no "):
+                warn.append(f"Day {day}: low-CAPE rule not applied ({dg_info})")
+            elif nmiss and nmiss[0]:
+                warn.append(f"Day {day}: low-CAPE rule could not be judged on {nmiss[0]} cells >= 15% (CAPE or rate missing)")
         elif v20b and day >= 4:
             pa, dg_info = doctrine45(init, day, pa, e2, keep)
         precap = (keep[0] if keep else pa).astype(np.float32)  # what the model said before the low-CAPE rule (map layer)

@@ -100,7 +100,7 @@ select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); ba
 .leaflet-bar { border: 1px solid var(--line) !important; box-shadow: var(--shadow) !important; border-radius: 10px !important; overflow: hidden; }
 @media (max-width: 760px) {
   .top { gap: 6px; padding: 6px 8px; }
-  .brand span, .pill .long { display: none; }
+  .brand span:not(.keep), .pill .long { display: none; }
   .seg { order: 5; width: 100%; }
   .layers { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 14px 14px 0 0; display: none; z-index: 1002; }
   .layers.open { display: block; }
@@ -155,7 +155,7 @@ const CCOL = [null, "#2e9e2e", "#d4a800", "#d62728", "#c31fc0"];
 const TAGC = [null, "#8fd18f", "#f2e35e", "#e5534b", "#e043d1"];
 const $ = id => document.getElementById(id);
 const S = { run: null, day: 1, base: "fg", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, op: 0.75 };
-let RUNS = [], DATA = null, grids = {}, layers = [];
+let RUNS = [], BUILT = "", DATA = null, grids = {}, layers = [];
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
 function readHash() {
@@ -233,8 +233,29 @@ async function loadRuns() {
   $("run").innerHTML = RUNS.map(x => `<option value="${x.init}">${x.init.slice(4, 6)}/${x.init.slice(6)} 00Z run</option>`).join("");
   if (!RUNS.find(x => x.init === S.run)) S.run = RUNS.length ? RUNS[0].init : null;
   $("run").value = S.run;
-  $("built").textContent = `updated ${r.built}`;
+  BUILT = r.built;
   if (S.run) await loadRun();
+}
+// Header line (2026-11-09 audit): the newest run's date, whether it is the run expected by now, and run health.
+// "updated <export time>" alone looked fresh even when the nightly run had failed and an older run was shown.
+function headerNote() {
+  const el = $("built");
+  if (!RUNS.length) { el.textContent = "no runs"; return; }
+  const now = new Date();
+  const exp = new Date(now.getTime() - (now.getUTCHours() >= 10 ? 0 : 864e5));  // the nightly finishes by ~08Z; expect today's 00Z run from 10Z
+  const want = exp.toISOString().slice(0, 10).replace(/-/g, "");
+  const newest = RUNS[0].init, cur = RUNS.find(x => x.init === S.run) || RUNS[0];
+  const parts = [], tip = [];
+  let warn = false;
+  if (newest < want) { parts.push(`STALE: newest run ${newest.slice(4, 6)}/${newest.slice(6)} 00Z`); tip.push(`The ${want.slice(4, 6)}/${want.slice(6)} 00Z run is not here; the nightly run may have failed.`); warn = true; }
+  const h = cur.health;
+  if (h && h.status && h.status !== "COMPLETE") { parts.push(`run ${h.status.toLowerCase()}`); tip.push(...(h.notes || [])); warn = true; }
+  parts.push(`page built ${BUILT}`);
+  el.textContent = parts.join(" \u00b7 ");
+  el.title = tip.join("\n");
+  el.style.color = warn ? "var(--warn)" : "";
+  el.style.fontWeight = warn ? "600" : "";
+  el.classList.toggle("keep", warn);
 }
 async function loadRun() {
   DATA = await fetch(`${S.run}.json`, { cache: "no-store" }).then(x => x.json());
@@ -245,6 +266,7 @@ async function loadRun() {
     return `<button data-d="${d}" ${v ? "" : "disabled"}>Day ${d}<small>${v ? fmtDate(v.valid) : "-"}</small></button>`;
   }).join("");
   $("days").querySelectorAll("button").forEach(b => b.onclick = () => { S.day = +b.dataset.d; draw(); });
+  headerNote();
   draw();
 }
 
