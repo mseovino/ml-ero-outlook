@@ -58,12 +58,32 @@ def fine_land_mask(lons, lats):
 
 
 REGIONS = ["PCST", "SW", "ROCK", "NGP", "SGP", "MDWST", "SE", "NE"]
+import os as _os
+REGION_MAP = _os.environ.get("ERO_REGION_MAP", "")  # "" = as deployed
+
+
+def region_csu(lat, lon):
+    """The map of scripts/fit_v12r.csu_region (Southeast coast and Florida are "SE"). Used only when
+    ERO_REGION_MAP=csu."""
+    lat, lon = np.asarray(lat), np.asarray(lon)
+    r = np.full(lat.shape, "SE", dtype=object)
+    r[(lon >= -95) & (lon < -80.5) & (lat >= 36.5)] = "MDWST"
+    r[(lon >= -80.5) & (lat >= 36.5)] = "NE"
+    r[(lon >= -104) & (lon < -95) & (lat >= 40)] = "NGP"
+    r[(lon >= -104) & (lon < -95) & (lat < 40)] = "SGP"
+    r[(lon >= -117) & (lon < -104) & (lat >= 38)] = "ROCK"
+    r[(lon >= -117) & (lon < -104) & (lat < 38)] = "SW"
+    r[lon < -117] = "PCST"
+    return r
 
 
 def region_of(lat, lon):
     """Approximation of the 8 CSU-MLP regions. Known issue (2026-11-09 audit): every cell east of 84W is "NE" at any
     latitude (Florida, the Georgia coast, the Carolinas). The label scale and REGION_ID of the trained models depend
-    on this exact map: do not change it without a retrain (HANDOFF.md, open issues)."""
+    on this exact map: do not change it without a retrain (HANDOFF.md, open issues).
+    ERO_REGION_MAP=csu (experiments only, VALIDATION 104; default off) switches to region_csu."""
+    if REGION_MAP == "csu":
+        return region_csu(lat, lon)
     r = np.full(np.shape(lat), "NE", dtype=object)
     r[(lon < -84) & (lat < 36.5)] = "SE"
     r[(lon >= -95) & (lon < -84) & (lat >= 36.5)] = "MDWST"

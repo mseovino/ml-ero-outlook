@@ -5377,3 +5377,20 @@ south of 36.5N); label rates by year for each label set; best iteration; calibra
   urban stacks, low-rate maps, Model B check, forward re-verification) needs the forecaster's OK and its own
   pre-registered section.
 - All outputs go to `data/processed/s104/` and `output/s104_*.txt`. Nothing under `models/` is written.
+
+**104.8 Amendment, 2026-11-09, before any candidate table, model or score exists (only the label sets b0-b3 and the
+calibration tables had been built):**
+- Found while refitting the scale: `models/labels3_scale.json` (and `labels3_scale_final.json`) were fitted on
+  `ufvs.npz`, the UFVS build from before the truth fix of commit ec1cfb5 (FFG gap bands included, point layers
+  missed). The same script on the corrected `ufvs_v2.npz`, deployed map, gives MDWST 1.0, NE 1.0, NGP 1.0, PCST 1.15,
+  ROCK 1.3, SE 0.9, SGP 0.9, SW 1.5 (deployed: 1.15, 1.15, 1.15, 1.75, 1.75, 0.9, 1.0, 2.0). On `ufvs.npz` it
+  reproduces the deployed values exactly. The labels were never refitted after the truth fix.
+- So B1 as written changes two things (map and calibration truth). Two candidates are added to separate them:
+  - **B0c** deployed map, scale refitted on the corrected UFVS (same window and rule).
+  - **B5** = B0c + the timezone fallback.
+- B1, B3, B4 stay as written (csu map, scale refitted on the corrected UFVS). The map effect alone is B1 - B0c
+  (reported, same bootstrap). B2 keeps the deployed scale.
+- Selection rule unchanged; every candidate is compared with B0. Simplicity order for the 0.002 tie rule: B0c, B2,
+  then B1, B5, then B3, then B4.
+- Machinery check result so far: with the switches off the rebuilt label set b0 equals the deployed forward labels
+  on all 8,324 days (0 differing cells, 2012 included).

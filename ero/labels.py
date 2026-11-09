@@ -18,7 +18,19 @@ LABELS_PATH = Path(os.environ["ERO_LABELS_PATH"]) if os.environ.get("ERO_LABELS_
 REPORTS_PATH = C.PROCESSED / "flash_flood_reports.parquet"
 
 
+SE_LOCAL = os.environ.get("ERO_SE_LOCAL") == "1"  # experiments: newest local file per year, no network
+TZ_FALLBACK = os.environ.get("ERO_SE_TZ_FALLBACK") == "1"  # VALIDATION 104 B2; default off = as deployed
+TZ_STD = {"EST": -5, "CST": -6, "MST": -7, "PST": -8, "AST": -4, "HST": -10, "SST": -11, "AKST": -9}
+
+
 def download_storm_events(years):
+    if SE_LOCAL:
+        paths = []
+        for y in years:
+            names = sorted(C.RAW.glob(f"StormEvents_details-ftp_v1.0_d{y}_c*.csv.gz"))
+            if names:
+                paths.append(names[-1])
+        return paths
     listing = requests.get(SE_DIR, timeout=60).text
     paths = []
     for y in years:
@@ -42,7 +54,14 @@ def load_reports(paths):
     df = df[df.EVENT_TYPE.isin(["Flash Flood", "Flood"])].copy()  # UFVS uses both Flood and Flash Flood LSRs
 
     # CZ_TIMEZONE looks like "CST-6": local = UTC + offset
-    offset = pd.to_timedelta(df.CZ_TIMEZONE.str.extract(r"([+-]?\d+)$")[0].astype(float), unit="h")
+    hours = df.CZ_TIMEZONE.str.extract(r"([+-]?\d+)$")[0].astype(float)
+    if TZ_FALLBACK:  # before 2007 most rows carry a bare abbreviation ("CST"): no numeric suffix, the row was dropped
+        fb = df.CZ_TIMEZONE.str.strip().str.upper().map(TZ_STD)
+        n0 = int(hours.isna().sum())
+        hours = hours.fillna(fb)
+        print(f"  report timezone fallback: {n0 - int(hours.isna().sum())} rows recovered, {int(hours.isna().sum())} still "
+              f"without an offset", flush=True)
+    offset = pd.to_timedelta(hours, unit="h")
     fmt = "%d-%b-%y %H:%M:%S"
     t0 = pd.to_datetime(df.BEGIN_DATE_TIME, format=fmt) - offset
     t1 = pd.to_datetime(df.END_DATE_TIME, format=fmt) - offset
