@@ -19,10 +19,10 @@ probability credible against the official target; (2) did that event represent a
 
 | Run | Day (valid) | Population | Note | Verified (official / impact / expanded) |
 |---|---|---|---|---|
-| 2026-10-31 | D1 (10/31) | D2b | 10 cells N Arizona raised to Slight (1 lowered to .39) | final UFVS in; not scored in the 11/09 batch |
+| 2026-10-31 | D1 (10/31) | D2b | 10 cells N Arizona raised to Slight (1 lowered to .39) | final: governed cells coverage .60 (6 of 10), impacts .20 (2); WPC MRGL 3 / SLGT 7 on them; Slight right on impacts, coverage at Moderate level |
 | 2026-10-31 | D2 (11/01) | D2b; Southwest low instability | 172 governed cells AZ/UT/NM/NV (44 lowered to .39); SW cells up to 69% before rule | final 11/01: central AZ ours D1 Moderate cov .66 / imp .91 (WPC .76 / 1.00); SW CO imp .64 (WPC .79) |
 | 2026-10-31 | D3 (11/02) | D2b; limited calibration support | 79 governed cells 43-48.5N (all raised to Slight); Dakotas/MN core 59% flagged (above the sample's 54% max); stack amplification diagnosed (EXPERIMENTS.md 2026-10-31) | final 11/02: 28 cov cells (FFG 25), 0 impacts; D3 Moderate cov .57; (E) FFG yes, ARI no, no flash impact |
-| 2026-10-31 | D1 (10/31) | Southwest low instability | Arizona up to 57% (CAPE 60-80, not governed by D2b) | final UFVS in; not scored in the 11/09 batch |
+| 2026-10-31 | D1 (10/31) | Southwest low instability | Arizona up to 57% (CAPE 60-80, not governed by D2b) | final: 9 cells >= 40% (central AZ) coverage .22 (.89 within one cell), impacts 0; WPC SLGT on 8; Moderate too high on both |
 | 2026-10-31 | D1 (10/31) | none (missed event) | Southern MS / SE LA (Poplarville): every cell 3.6-4.9%, below Marginal; WPC Marginal; flash flood emergency (see below) | final: 4 cov / 4 imp cells, 1 FFE; ours D1 max .049, WPC Marginal |
 | 2026-10-31 | D1 (10/31) | none (missed event) | Central LA (Turkey Creek - Glenmora): cells 0.7-1.6%; WPC none at 08Z, Marginal ~30 mi east at 16Z; ~15 in in 6 h (see below) | final: 5 cov / 4 imp cells; ours <= .06 D1-3, WPC none D1; missed by both |
 | 2026-11-01 | D2 (11/02) | none (Moderate vs WPC Marginal) | Eastern KS / western MO (Kansas City): 5 Moderate cells .42-.55; FFG scale .34-.41 (shadow keeps 1); WPC Marginal (see below) | final: 5 cov cells (FFG), 0 impacts; ours D1 Moderate 16 cells cov .19; busted on both |
@@ -519,3 +519,82 @@ coverage verified at roughly our level with no flash impacts - the category-defi
 miscalibration. Where it was convective and wet (Florida, SW CO, AZ) our Moderates verified on both axes; in the West
 WPC led us by 1-2 days. Both shapes argue for keeping likelihood and consequence separate (the open section 99
 product question); none of it is a basis for a rule change.
+
+### Southwest D2b rows on final UFVS (recorded 2026-11-09; scripts/audit_d2b_sw.py -> output/audit_d2b_sw.txt)
+- **10/31 Day 1, Arizona (147 land cells):** 22 coverage cells (ARI 20, FFG 6), 4 impact cells, 3 FFWs, 1 flood LSR.
+  - D2b-governed (N AZ, 10 cells, .15-.39, 1 lowered from .45): coverage .60 (.90 within one cell), impacts .20.
+    WPC 08Z on them: Marginal 3, Slight 7.
+  - Ungoverned >= 40% (central AZ / Phoenix, 9 cells, .40-.57): coverage .22 strict (.89 within one cell), impacts 0.
+    WPC Slight on 8 of them. Ungoverned >= 15%: 34 cells, coverage .35, impacts .03.
+  - Our Slight+ held 18 of 22 coverage and 3 of 4 impact cells; WPC Slight+ 7 and 2.
+- **11/01 Day 2 (10/31 run), AZ / UT / NM / NV (775 cells):** 144 coverage, 104 impact cells, 29 FFWs, 94 flood LSRs.
+  - D2b-governed 172 cells (.16-.39; 44 lowered from up to .77): coverage .40 (.74 within one cell), impacts .33. WPC
+    08Z had 46 of them at Moderate, 108 at Slight. On this day the governed cells verified at Moderate-level coverage
+    and Slight-to-Moderate impacts: D2b held them low. One event day (section 73 population); illustrative only.
+  - Ungoverned >= 40% (53 cells): coverage .55, impacts .60.
+
+### UFVS impact layers vs the impact truth used here (recorded 2026-11-09; scripts/audit_impact_sources.py)
+UFVS posts LSRFLASH, LSRREG, USGS and MPING (MPING was an empty placeholder on every day here; ERO and PP layers are
+forecasts). FFWs are not in UFVS. The UFVS report layers are much sparser than the IEM LSR archive: valid 10/31 CONUS
+0 UFVS report cells vs 13 IEM-LSR and 18 FFW cells; 11/01 29 vs 77 / 114; 11/04 2 vs 5 / 5. UFVS reports were zero at
+Poplarville, Turkey Creek, southern NV and north GA (the last with two flash flood emergencies). LSRFLASH was nearly
+always empty (1-2 cells CONUS per day). UFVS-only impacts would miss most of these events, so impacts here stay
+FFW | UFVS reports | IEM flood LSRs. Why the UFVS LSR layers are thin (filtering or ingest) is unknown.
+
+### Coverage vs impacts by event (recorded 2026-11-09; Claude's classification for the forecaster to check)
+Category each truth supports, judged on the event area:
+- Coverage: hit rate of our Day 1 top-category cells against the ERO bands (5-15 / 15-40 / 40-70 / 70+).
+- Impacts (WPC SOP terms):
+  - none: no FFW or flood LSR;
+  - Marginal: isolated nuisance;
+  - Slight: scattered, localized, mostly urban / street;
+  - Moderate: numerous impacts or significant ones (emergency, rescues, homes), even if localized.
+
+| Event (valid) | Ours D1 / WPC 08Z D1 | Coverage | Coverage supports | Impacts | Impacts support |
+|---|---|---|---|---|---|
+| Poplarville MS (10/31) | none (.049) / MRGL | 4 of 12 box cells | Slight | FFE, 6 FFWs, 8 LSRs | Moderate (localized, high-end) |
+| Turkey Creek LA (10/31) | none / none | 5 of 9 | Slight | 2 FFWs, 1 LSR | Slight |
+| Sierra foothills (10/31) | MDT / MRGL | MDT .17 (1.00 within one cell), SLGT .43 | Slight | none | none |
+| Southern NV (10/31) | SLGT / MRGL | .89 | Moderate | 2 FFWs (Las Vegas), 1 LSR | Slight |
+| LA basin (10/31) | SLGT / MRGL | 0 | none | none | none |
+| N AZ D2b cells (10/31) | SLGT (D2b) / MRGL-SLGT | .60 | Moderate | 2 cells | Marginal-Slight |
+| Central AZ >= 40% (10/31) | MDT / SLGT | .22 (.89 within one cell) | Slight | none in those cells | Marginal |
+| FL Palm Bay first period (11/01) | MDT / SLGT | MDT 1.00, SLGT 1.00 | Moderate | 8 FFWs, 10 LSRs, ~9 in | Moderate |
+| SW Colorado (11/01) | MDT / MDT | 1.00 | Moderate | 2 FFWs, 35 LSRs | Moderate |
+| Central AZ (11/01) | MDT / MDT | .66 | Moderate | 15 FFWs, 24 LSRs | Moderate |
+| SW D2b-governed, Day 2 (11/01) | SLGT (D2b) / mostly SLGT, 46 MDT | .40 | Moderate (low end) | .33 | Slight-Moderate |
+| N MS / AL / TN (11/01) | none / MRGL | 9 cells (FFG) | Slight | 2 FFWs, 5 LSRs | Marginal-Slight |
+| Kansas City (11/02) | MDT / SLGT | MDT .19, SLGT .50 | Slight | none | none |
+| SE KS / NE OK (11/02) | MDT / SLGT | MDT .17, SLGT 0 | Marginal-Slight | none | none |
+| E OK / N TX (11/02) | MDT + SLGT / SLGT | 0 | none | none | none |
+| Dakotas / N MN (11/02) | SLGT (D2b) / MRGL | .19 | Slight | none | none |
+| FL Palm Bay second period + SE FL (11/02) | SLGT (1 MDT; D2 MDT 3) / SLGT | SLGT .69, MDT 1.00 | Moderate | 19 FFWs incl. FFE, 20-25 in | Moderate (high-end) |
+| Middle TN / W KY (11/03) | SLGT + 1 MDT / SLGT | 0 | none | none | none |
+| Mid-South (11/03) | SLGT / SLGT | 0 (.14 within one cell) | Marginal | none | none |
+| Nashville (11/04) | MDT / MRGL | 0 | none | none | none |
+| North GA Blue Ridge (11/04) | SLGT (.21) / MRGL | .43 | Slight | 2 FFEs, 5 FFWs, 29 LSRs | Moderate (localized, high-end) |
+| S New England (11/06, provisional) | D2 MDT / D2 SLGT | MDT .47, >= 55% .71 | Moderate | ~35 urban LSRs, 1 FFW | Slight |
+
+**Groups:**
+- **Coverage and impacts agree (9):** both Florida periods, SW CO, central AZ 11/01 (all Moderate); Turkey Creek
+  (Slight); LA basin, E OK / N TX, TN 11/03, Nashville (none).
+- **Coverage above impacts (9):** Sierra, southern NV, N AZ D2b, central AZ 10/31, KC, SE KS, Dakotas, SNE; plus SW D2b
+  11/01 by half a category. Rain exceeded FFG / ARI more than it caused flash flooding. These are the
+  category-definition cases: dry, stratiform, terrain-desert or urban-nuisance.
+- **Impacts above coverage (2):** Poplarville and north GA. One- to two-cell, extreme, terrain- or storm-locked events
+  with emergencies.
+
+**Our Day 1 category against the impact category:**
+- Right: FL first period, SW CO, central AZ 11/01.
+- Too high: Sierra, central AZ 10/31, KC, SE KS, E OK, TN 11/03, Nashville, Dakotas, LA basin, SNE (Days 1-2), southern
+  NV (Slight vs Slight-, about right).
+- Too low: Poplarville, Turkey Creek, N MS / AL / TN, north GA, FL second period at Day 1, SW D2b 11/01 (partly).
+
+**WPC 08Z Day 1 against the impact category:**
+- Right: SW CO, central AZ 11/01, Dakotas (Marginal vs none), Sierra (Marginal vs none, close), Nashville (Marginal).
+- Too high: KC, SE KS, E OK, TN 11/03, Mid-South, LA basin (Marginal).
+- Too low: Poplarville, Turkey Creek, N GA, both Florida periods at 08Z.
+
+Reading: on impacts, our misses are mostly on the high side, in the coverage-above-impacts group (dry / stratiform /
+progressive). WPC's are mostly on the low side, in small high-end events and Florida. Both miss the one- to two-cell
+extreme events. This is a classification for the forecaster to check, not a rule input.
