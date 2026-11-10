@@ -5435,3 +5435,40 @@ calibration tables had been built):**
   MDWST; the refit moves NE 1.15 -> 1.0 and SGP 1.0 -> 0.9). A per-region refit
   (West only) is a new hypothesis born from these results; it needs its own pre-registered section and a truth it
   has not seen, not a rerun on 2025.
+
+## 105. Audit H1 stage 1: size of the gap between the shipped stack coefficients and the scored ones — written 2026-11-10 (time in the commit), before any number is computed
+Audit 4.1: the frozen stack coefficients are refit on fit + held-back rows (`fit(X[d], y[d])`), while the
+held-back score and the calibration map come from fit-period models. The shipped file has no score of its own.
+The live Days 4-5 inputs (AIFS ENS and others) are kept only in the cloud state, so a live-day replay is not possible
+on the laptop. Stage 1 measures the gap on the rows the fits used; a live-day replay (stage 2) is only proposed if
+the gap is material.
+
+**105.1 Stacks:** the two in the live chain.
+- v2.0 HFA + urban, `models/stack_v20_hfa_u_2run.json` (Days 1-3), rows / columns / labels as `scripts/hfa.fit(urban=True)`.
+- v1.2, `models/stack_v12.json` (variant core+A, Days 1-5; live for Days 4-5 and Model B Days 4-5), rows / columns /
+  labels as `scripts/fit_v12_addons` with tag v10.
+
+**105.2 Models compared, per stack and day (the shipped map applied to every one, np.interp on calib_x / calib_y):**
+- SHIP: the coefficients in the file.
+- SCORED: refit on fit-period rows (init <= 20260630) with the same fit function. For v2.0 the negative-subsample RNG
+  replays the deployed sequence (reset to default_rng(0) per day, LOMO fits, then fit period), so SCORED is exactly
+  the model behind the deployed held-back score. For v1.2 the deployed sequence cannot be replayed without the full
+  section 17 run; SCORED uses seeds 0-2 and the result is the mean.
+- NOISE floor: all-rows refits at seeds 1-3 compared with SHIP (what a different negative subsample alone does).
+
+**105.3 Machinery check, before any gap is read:** v2.0: replaying the deployed sequence, the all-rows refit must
+equal the shipped coefficients (max |diff| < 1e-6). If it fails, the data has drifted since 10/24: stop and report.
+v1.2: SHIP's probabilities must lie within the NOISE spread (mean |dp| SHIP vs refit not more than 2x the spread
+between refits); otherwise stop and report.
+
+**105.4 Measures, on held-back rows (init >= 20260701) and on fit-period rows, per day:**
+- mean |p_SHIP - p_SCORED| and its 99th percentile;
+- flip share: among cells with p >= 0.05 in either, the share whose category (5 / 15 / 40 / 70%) differs;
+- the same two against the NOISE floor;
+- held-back plain Brier and fair categorical BSS of SCORED (out of sample) and SHIP (in sample on these rows, flagged).
+
+**105.5 Rule:** the gap is **negligible** when, for every day of both stacks, on held-back rows, the flip share
+SHIP vs SCORED is <= 1% or <= 2x the NOISE flip share, and mean |dp| <= 0.002. Then H1 is closed for the current files:
+the held-back score stands for what ships, and only the process change for future deploys remains (forecaster's
+call). Otherwise the gap is **material**, and stage 2 (a cloud replay of SHIP vs SCORED on the archived live days)
+is written as its own section. No live change in either case.
