@@ -137,8 +137,9 @@ the public map header shows a stale newest run and a degraded run. Tests: `pytho
 Still open:
 - **Region map and pre-2007 report labels: retested in VALIDATION 104 (2026-11-09), no candidate passed, base
   unchanged.** `region_of` still calls every cell east of 84W "NE"; switching the labels to the csu map lowered skill
-  (B1 - B0c -0.0016). The empty pre-2007 report layer was Storm Events time zones like "EST" with no numeric offset
-  (`ERO_SE_TZ_FALLBACK=1` recovers 26,877 rows); recovering them gave no signal. Side finding: the deployed label
+  (B1 - B0c -0.0016). Part of the empty pre-2007 report layer is Storm Events time zones like "EST" with no numeric
+  offset (`ERO_SE_TZ_FALLBACK=1` recovers 26,877 rows: 2005-06 report rate .0004 -> .0035, 2002-04 only -> .0003,
+  so not the whole cause); recovering them gave no signal. Side finding: the deployed label
   scale was fitted on the pre-fix `ufvs.npz`; a refit helps the West, hurts the 340 changed cells. Not adopted; a
   West-only refit would need its own section and unseen truth. Switches stay default-off (`ERO_REGION_MAP`,
   `ERO_SE_TZ_FALLBACK`, `ERO_SE_LOCAL`). Gotcha: rebuilding the 10/07 v3 tables needs `ERO_ELEV_MAX_FH=84` (104.9).
