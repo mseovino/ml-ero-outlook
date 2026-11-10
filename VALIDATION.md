@@ -5546,3 +5546,8 @@ group; how many bags define tau; the section 30b pass checks of each new bag (re
 - Next (stage 2, its own section, nothing live): score SHIP vs SCORED on archived live days since each freeze. That
   needs the live inputs in the cloud state, so it would run as a branch-triggered cloud job. Process change for future
   deploys ("freeze what was scored", or one nested fit) is the forecaster's call.
+
+**106.5 Machinery correction, 2026-11-10, before any section 106 measure was read:** the first run failed 106.2 by a
+constant +0.0029 on all four published values. Cause: sections 54 and 56 ran with ERO_TRUTH=ufvs_v2w_masked, which
+sets the row climatology (the BSS reference); the rescoring ran with the default truth. Fix: the script sets the same
+ERO_TRUTH. The first output is kept aside (output/s106_*_wrongclim.*) and not used.

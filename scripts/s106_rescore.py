@@ -4,6 +4,8 @@
 import os
 
 os.environ.setdefault("V2A_TAG", "2run")
+if __name__ == "__main__":
+    os.environ["ERO_TRUTH"] = "ufvs_v2w_masked"  # as sections 54 / 56: clim (the BSS reference) comes from this truth
 
 import datetime as dt
 
