@@ -143,13 +143,18 @@ Still open:
   scale was fitted on the pre-fix `ufvs.npz`; a refit helps the West, hurts the 340 changed cells. Not adopted; a
   West-only refit would need its own section and unseen truth. Switches stay default-off (`ERO_REGION_MAP`,
   `ERO_SE_TZ_FALLBACK`, `ERO_SE_LOCAL`). Gotcha: rebuilding the 10/07 v3 tables needs `ERO_ELEV_MAX_FH=84` (104.9).
-- **Shipped is not what was scored.** The shipped stack coefficients are refit on fit + held-back rows, and the
-  shipped isotonic map was fitted to scores of the leave-month-out models.
+- **Shipped is not what was scored (VALIDATION 105, 2026-11-10: gap MATERIAL).** The shipped stack coefficients are
+  refit on fit + held-back rows; the map belongs to the fit-period models. Measured: probabilities differ little
+  (mean 0.002-0.003) but 9-17% of cells >= 5% change category vs the scored model (subsample noise 1-4%), so the
+  held-back scores do not stand for the shipped v2.0 / v1.2 files. Stage 2 (score both on archived live days) needs
+  the cloud state: a branch-triggered cloud job, not yet written. `scripts/s105_ship_gap.py`.
 - **Section 103 screen.** 10 measures, margin 0, P(delta<0) >= 80%, about 8 blocks: with no real difference each
   measure fails about 20% of the time. The protocol is frozen; only the forecaster may amend it, before the endpoint.
 - **Model B HIGH threshold.** Day 1 tau ranged .36 to .59 over five seeds of v0.4d; live uses .405.
 - **Scores.** `scripts/score_live.py` computes a Brier score on the stepped display value of `day{N}_modelb20.npz`;
-  the "fair categorical BSS" / `res_skill` are blind to calibration; no area weighting.
+  the "fair categorical BSS" / `res_skill` are blind to calibration; no area weighting. VALIDATION 106 (2026-11-10):
+  the section 54 (HFA) and 56 (urban) verdicts hold under plain BSS and an out-of-sample categorical BSS
+  (`scripts/s106_rescore.py`, needs ERO_TRUTH=ufvs_v2w_masked as those sections). Report those beside the fair BSS.
 - **"corfidi" (sections 100-102)** is a proxy: 3-level cloud layer without 850 hPa, two times a day, ensemble-mean
   winds, missing -> 0. The frozen 15 m/s threshold refers to this proxy, not the standard Corfidi vector.
 - **Nightly workflow** continues after a failed step and always publishes; the page header is now the safeguard.
