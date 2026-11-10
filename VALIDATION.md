@@ -5406,3 +5406,31 @@ calibration tables had been built):**
   B0 run is void and kept aside (data/processed/s104/_allhours_*, output/s104_*_allhours.*); its numbers are not used.
 - Added check before any training: the rebuilt b0 seed-0 train / valid tables must equal data/processed/v3
   train.parquet / valid.parquet on every column.
+
+**104.10 Result, 2026-11-09 (seed 0, output/s104_score.txt): no candidate passes; nothing changes.**
+- Machinery: checks 1 and 2 OK after 104.9 (rebuilt B0 = the existing forward predictions on all 3,744,360 rows,
+  max |diff| 0; 1,581 trees). Rows 3,744,360, 361 valid days, 53 blocks, 67,503 events. B0 cal-BSS 0.1345.
+
+| candidate | pooled delta | P(>0) | Day 1 / 2 / 3 delta | changed cells delta, P(<0) | (a) | (b) | (c) |
+|---|---|---|---|---|---|---|---|
+| B0c | +0.0048 | 94% | +0.0073 / +0.0052 / +0.0020 | -0.0046, 99% | pass | pass | fail |
+| B1 | +0.0032 | 82% | +0.0051 / +0.0027 / +0.0018 | -0.0047, 99% | fail | pass | fail |
+| B2 | +0.0006 | 73% | +0.0004 / +0.0018 / -0.0003 | -0.0018, 87% | fail | pass | fail |
+| B3 | +0.0040 | 86% | +0.0079 / +0.0035 / +0.0007 | -0.0048, 98% | fail | pass | fail |
+| B4 | +0.0038 | 83% | +0.0067 / +0.0040 / +0.0008 | -0.0054, 99% | fail | pass | fail |
+| B5 | +0.0045 | 92% | +0.0069 / +0.0043 / +0.0024 | -0.0042, 99% | pass | pass | fail |
+
+- Rule (c) fails for every candidate, so no seed check is run (104.5) and the base stays as deployed. The queued
+  B0 seeds 1-2 were stopped: without a passing candidate they have no use under the rule.
+- Reported, no rule:
+  - Region map alone (B1 - B0c): pooled -0.0016, P(<0) 92%; cool season -0.0066, P(<0) 100%. The csu map in
+    the labels does not help; the audit finding on the map is a consistency issue, not a skill issue here.
+  - Timezone fallback alone (B2): +0.0006, P(>0) 73%; with the refitted scale (B5 - B0c) about -0.0003. No signal.
+  - Refitted label scale (B0c): the gain is West (+0.0205, P(>0) 100%) and warm season (+0.0056, 100%); East
+    -0.0017 (P(<0) 65%); the changed-cells stratum loses (-0.0046, 99%). Raw BSS +0.0097 (mean probability
+    0.0175 vs 0.0122, observed 0.0180): much of the raw gain is the label rate moving toward the UFVS rate.
+  - Start year 2005 (B4 - B3): -0.0002. No signal.
+- Open, not decided here: the deployed label scale was fitted on the pre-fix UFVS file. B0c says a refit helps the
+  West and hurts the changed cells (mostly SE / SGP, where the refit lowers the scale to 0.9). A per-region refit
+  (West only) is a new hypothesis born from these results; it needs its own pre-registered section and a truth it
+  has not seen, not a rerun on 2025.
