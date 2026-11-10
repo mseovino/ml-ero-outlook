@@ -125,6 +125,16 @@ This separates "does the rule suppress forecasts of flash flooding" from "does i
 more broadly". FA.W is not part of the primary target: Flood Warnings and Flash Flood Warnings are different products,
 and merging them would change the question being evaluated.
 
+## Ship what was scored (forecaster, 2026-11-10)
+
+From the next model deploy on (base, stack, map or Model B), the file that goes live is the model whose score was
+reported, with its own calibration map. Either freeze the fit-period model that was scored on the held-back rows, or
+fit coefficients and map together on all rows with one nested procedure (leave-one-month-out over every month) and
+report that procedure's score. Refitting the coefficients on more rows after scoring, with a map from other models,
+is no longer allowed. Reason: VALIDATION.md section 105 - the shipped v2.0 / v1.2 stacks put 9-17% of cells >= 5% in a
+different category than the scored models, so their published held-back scores do not describe them. Files live on
+2026-11-10 stay as they are (more recent data; no evidence they are worse; a live-day comparison would be underpowered).
+
 ## Acceptance (non-inferiority, pre-declared)
 
 For each stratum, delta = fair BSS(doctrine) - fair BSS(baseline) on primary truth, 14-day block bootstrap. A stratum
