@@ -21,6 +21,8 @@ record (it shows correct execution and publication, not better forecasts that da
 - Never delete anything without the user's explicit OK (rename/move aside instead).
 - Disk: superseded, regenerable data may be deleted if free space falls below ~120 GB; never go below 100 GB. Log
   each deletion here.
+  - 2026-11-10 (user OK): deleted the section 104 train / valid tables under `data/processed/s104/` (17.3 GB, all
+    regenerable with `scripts/s104_base.py`); kept models, predictions, label sets, scales. Free 127 -> 143 GB.
 - Online: only the PRIVATE repo https://github.com/mseovino/ml-ero-outlook (code/docs; models and rolling state as
   private release assets for the cloud run; Actions logs) and the PUBLIC map site
   https://mseovino.github.io/ml-ero-site/map/ (rendered products only, marked experimental, not an official NWS/WPC
@@ -133,11 +135,13 @@ Fixed on 2026-11-09 (code only, probabilities unchanged): run health now sees in
 rule that could not be applied or judged, missing Model B severity inputs and an AIGEFS with fewer than 31 members;
 the public map header shows a stale newest run and a degraded run. Tests: `python -m unittest discover -s tests -v`.
 Still open:
-- **Region map.** `ero/grid.region_of` calls every cell east of 84W "NE" at any latitude (Florida, the Georgia
-  coast, the Carolinas). It sets the per-region Stage IV label scale (`ero/labels3.py`, `scripts/calibrate3.py`) and
-  the `REGION_ID` feature. The trained models depend on it: do not edit it without a pre-registered retrain.
-- **Report labels before 2007.** The report layer of `labels3.npz` is empty for 2002-2005 and nearly empty in 2006
-  (cause not confirmed; possibly Storm Events rows without coordinates). "Consistent 2002 onward" is not true for it.
+- **Region map and pre-2007 report labels: retested in VALIDATION 104 (2026-11-09), no candidate passed, base
+  unchanged.** `region_of` still calls every cell east of 84W "NE"; switching the labels to the csu map lowered skill
+  (B1 - B0c -0.0016). The empty pre-2007 report layer was Storm Events time zones like "EST" with no numeric offset
+  (`ERO_SE_TZ_FALLBACK=1` recovers 26,877 rows); recovering them gave no signal. Side finding: the deployed label
+  scale was fitted on the pre-fix `ufvs.npz`; a refit helps the West, hurts the 340 changed cells. Not adopted; a
+  West-only refit would need its own section and unseen truth. Switches stay default-off (`ERO_REGION_MAP`,
+  `ERO_SE_TZ_FALLBACK`, `ERO_SE_LOCAL`). Gotcha: rebuilding the 10/07 v3 tables needs `ERO_ELEV_MAX_FH=84` (104.9).
 - **Shipped is not what was scored.** The shipped stack coefficients are refit on fit + held-back rows, and the
   shipped isotonic map was fitted to scores of the leave-month-out models.
 - **Section 103 screen.** 10 measures, margin 0, P(delta<0) >= 80%, about 8 blocks: with no real difference each
