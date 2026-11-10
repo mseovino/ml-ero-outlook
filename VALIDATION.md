@@ -5613,3 +5613,9 @@ candidate's train / valid row counts printed.
 - **Stage 2 (only after a pass, its own section, the forecaster's OK before anything goes live):** rebuild the live
   v3 final with the winning scale, re-derive the stacks and maps on the new base under the DOCTRINE "ship what was
   scored" rule, and test the full chain against the live chain before any deploy.
+
+**108.7 Amendment, 2026-11-10, before any section 108 label exists:** the 108.5 label check is wrong as written.
+labels3 applies the scale of the Stage IV box's region and then marks cells within 40 km, so cells just outside
+PCST / ROCK / SW can take a western box's label. The check becomes: w equals b0 on every cell more than one grid
+cell (0.5 degree, > 40 km) from any PCST / ROCK / SW cell, on every day. The number of differing cells inside the
+West and in the one-cell border band is reported.
