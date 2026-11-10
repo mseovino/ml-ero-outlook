@@ -5431,6 +5431,7 @@ calibration tables had been built):**
     0.0175 vs 0.0122, observed 0.0180): much of the raw gain is the label rate moving toward the UFVS rate.
   - Start year 2005 (B4 - B3): -0.0002. No signal.
 - Open, not decided here: the deployed label scale was fitted on the pre-fix UFVS file. B0c says a refit helps the
-  West and hurts the changed cells (mostly SE / SGP, where the refit lowers the scale to 0.9). A per-region refit
+  West and hurts the changed cells (340 land cells: 297 deployed-NE, 43 deployed-SGP; csu puts 221 in SE and 119 in
+  MDWST; the refit moves NE 1.15 -> 1.0 and SGP 1.0 -> 0.9). A per-region refit
   (West only) is a new hypothesis born from these results; it needs its own pre-registered section and a truth it
   has not seen, not a rerun on 2025.
