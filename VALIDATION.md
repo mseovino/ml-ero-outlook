@@ -5551,3 +5551,18 @@ group; how many bags define tau; the section 30b pass checks of each new bag (re
 constant +0.0029 on all four published values. Cause: sections 54 and 56 ran with ERO_TRUTH=ufvs_v2w_masked, which
 sets the row climatology (the BSS reference); the rescoring ran with the default truth. Fix: the script sets the same
 ERO_TRUTH. The first output is kept aside (output/s106_*_wrongclim.*) and not used.
+
+**106.6 Result, 2026-11-10 (output/s106_rescore.txt): both verdicts HOLD.** Machinery exact after 106.5 (0.0810 / 0.0865,
+0.0865 / 0.0887). 33 calendar blocks.
+- Section 54 (current -> HFA), impact pooled: plain BSS .0651 -> .0699, out-of-sample categorical .0799 -> .0856 (both
+  P(worse) 0%); every day and every truth better (smallest: Day 1 plain impact, P(worse) 2%).
+- Section 56 (HFA -> U2), impact pooled: plain .0699 -> .0724, out-of-sample categorical .0856 -> .0877 (P(worse) 0%).
+  On v2w and official the gain is small (plain +.0007 / +.0005; official Day 2 plain P(worse) 15%), but nowhere is U2
+  worse with P >= 80%.
+- The fair BSS is about .0005-.0015 above the out-of-sample categorical score (own-sample frequencies flatter it
+  slightly) and moves the same way in all 24 rows.
+- Reliability: on v2w / official both chains are close to calibrated (40-70%: fc .507 obs .480 v2w / .507 official).
+  On impact truth every bin verifies about 30% below the forecast (15-40%: fc .229 obs .160). That is expected:
+  the probabilities target coverage, not impacts. U2 lowers the 40%+ forecasts slightly and keeps calibration.
+- Reading: the categorical scores did not hide a calibration loss in these two adoptions. The audit's concern stands
+  as a method point (report P / X beside the fair BSS from now on), not as a reason to reopen either verdict.
