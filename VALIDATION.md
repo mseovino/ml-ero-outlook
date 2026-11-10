@@ -5472,3 +5472,30 @@ SHIP vs SCORED is <= 1% or <= 2x the NOISE flip share, and mean |dp| <= 0.002. T
 the held-back score stands for what ships, and only the process change for future deploys remains (forecaster's
 call). Otherwise the gap is **material**, and stage 2 (a cloud replay of SHIP vs SCORED on the archived live days)
 is written as its own section. No live change in either case.
+
+## 106. Audit H2: two past verdicts rescored with calibration-sensitive measures — written 2026-11-10 (time in the commit), before any number is computed
+Audit 5.1: the fair categorical BSS gives each category the verifying sample's own frequency, so it cannot see a
+calibration error. Report only: no verdict is reopened, nothing live changes.
+
+**106.1 Verdicts:** the two live adoptions decided on that score, from their saved full-chain predictions (Days 1-3):
+- section 54: current = `early_detect_preds_s49_current.npz`, candidate HFA = `early_detect_preds_s54_HFA.npz`;
+- section 56: current = `early_detect_preds_s56_current.npz`, candidate U2 = `early_detect_preds_s56_U2.npz`.
+Truths as those sections: impact (FFW + UFVS reports, `impact_gate.impact_labels`), v2w (`ufvs_v2w_masked`), official
+(cache label). Rows: Days 1-3 with a finite current probability (as the sections).
+
+**106.2 Machinery check first:** recomputing the published pooled impact fair BSS from the saved files must give
+section 54 current 0.0810 / HFA 0.0865 and section 56 current 0.0865 / U2 0.0887, each within 0.0005. Otherwise stop
+and report.
+
+**106.3 Measures, per truth, pooled and per day, current vs candidate:**
+- (P) plain Brier skill of the probability, reference = the row's climatology (`clim`, as the fair BSS);
+- (X) out-of-sample categorical BSS: each category (5 / 15 / 40 / 70%) gets its observed frequency from the other
+  calendar months (leave-one-month-out), not from the verifying rows;
+- reliability: mean forecast and observed frequency in [5,15), [15,40), [40,70), [70,100] %, with counts;
+- the published fair BSS beside them.
+Bootstrap P(candidate worse): 14-day calendar blocks of valid dates, 2,000 replicates, a local default_rng(106) per
+comparison (audit H4), number of blocks printed.
+
+**106.4 Reading (pre-declared):** on the primary truth (impact, pooled), a verdict **flips** if P or X shows the
+candidate worse with P(worse) >= 80%; it **weakens** if P or X has the candidate lower but P(worse) < 80%; otherwise it
+**holds**. The v2w and official rows are reported the same way.
