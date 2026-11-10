@@ -5566,3 +5566,50 @@ ERO_TRUTH. The first output is kept aside (output/s106_*_wrongclim.*) and not us
   the probabilities target coverage, not impacts. U2 lowers the 40%+ forecasts slightly and keeps calibration.
 - Reading: the categorical scores did not hide a calibration loss in these two adoptions. The audit's concern stands
   as a method point (report P / X beside the fair BSS from now on), not as a reason to reopen either verdict.
+
+## 108. West label-scale refit, forward test on 2026 — written 2026-11-10 (time in the commit), before any label, table, model or score of this section exists
+Origin: section 104.10 (a hypothesis from 2025 results). Refitting the per-region Stage IV label scale on the
+corrected UFVS (`ufvs_v2.npz`) helped the West clearly in 2025 (B0c: West +0.0205, P(>0) 100%) but not the East. 2025
+is used up for this question; this section tests it on 2026, which no label-scale choice has seen. Base (v3 half) only;
+the forecaster asked for the best live model, so a pass leads to Stage 2 (below), not to a live change by itself.
+
+**108.1 Framework (v3 forward, shifted one year):**
+- train 2002-07-01 .. 2024-05-31; early stop on 2024-06-01 .. 2025-12-31; refit on both at best_iteration x 1.05;
+- test inits 2026-01-01 .. 2026-10-04 (the last final UFVS day), 00Z, Days 1-3;
+- fixed as section 104: ero.train3.PARAMS, neg_keep 0.2, `models/pwat_clim3_forward.npz`, default ARI, newest local
+  Storm Events file per year (ERO_SE_LOCAL=1), deployed region map, no time-zone fallback;
+- every table (train, valid, test) built with ERO_ELEV_MAX_FH=84 (104.9);
+- one 2026 test table shared by all candidates.
+Outputs only under data/processed/s108/ and output/s108_*.
+
+**108.2 Candidates (label scale per region; order MDWST, NE, NGP, PCST, ROCK, SE, SGP, SW):**
+- **B0**: deployed `models/labels3_scale.json` (1.15, 1.15, 1.15, 1.75, 1.75, 0.9, 1.0, 2.0); label set = s104 b0.
+- **W**: deployed except the three western regions take the 104.8 refit values: PCST 1.15, ROCK 1.3, SW 1.5.
+- **B0c**: full refit `data/processed/s104/scale_refit.json` (1.0, 1.0, 1.0, 1.15, 1.3, 0.9, 0.9, 1.5); label set = s104 b0c.
+W is new; b0 and b0c are reused (built 2002-07-01 .. 2025-12-31, the span this section needs).
+
+**108.3 Truth, rows, measure:** UFVS (`ufvs_v2.npz`) on land, valid days in 2026-01-01 .. 2026-10-04 that UFVS covers;
+the same rows for all candidates. Primary measure and bootstrap exactly as 104.3: Brier skill after an
+out-of-sample isotonic map (per lead day, 2-fold by valid-month parity), reference = the lead day's base rate,
+delta = candidate - B0 (same seed), 7-day valid blocks, 2,000 replicates, default_rng(108). Secondary (reported): raw
+BSS, AUPRC, reliability at 5 / 15 / 40%, by day, warm (May-Sep) / cool, West (lon < -104) / East, by region of the
+deployed map, label rates, best iteration.
+
+**108.4 Selection rule:**
+- pass = (a) pooled delta > 0 with P(delta > 0) >= 90%; (b) no lead day with P(delta < 0) >= 80%; (c) the East stratum
+  (lon >= -104) not P(delta < 0) >= 80%; (d) delta > 0 at seeds 1 and 2 (seed s = LightGBM seed=s + table seed s).
+- Seeds 1-2 are run for B0 and the best seed-0 candidate that passes (a)-(c).
+- Winner: largest seed-0 delta among passers; W wins a tie within 0.002 (it changes three values, B0c six).
+- No pass: nothing changes, and the 104.10 West signal is recorded as not confirmed.
+
+**108.5 Machinery checks before any candidate score:** B0 vs B0 every delta exactly 0; label set w equals b0 on every
+cell outside PCST / ROCK / SW (deployed map) on every day; test table rows equal across candidates (one file); each
+candidate's train / valid row counts printed.
+
+**108.6 Caveats, stated now:**
+- 2026 rows were used to fit and check the v1.2 / v2.0 stacks, but not for any base label choice.
+- The test covers Jan - early Oct only (no Nov - Dec); the warm season is included.
+- v3 half only: the live base is the 50/50 v2 + v3 blend with stacks and maps on top.
+- **Stage 2 (only after a pass, its own section, the forecaster's OK before anything goes live):** rebuild the live
+  v3 final with the winning scale, re-derive the stacks and maps on the new base under the DOCTRINE "ship what was
+  scored" rule, and test the full chain against the live chain before any deploy.
