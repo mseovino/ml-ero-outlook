@@ -5499,3 +5499,26 @@ comparison (audit H4), number of blocks printed.
 **106.4 Reading (pre-declared):** on the primary truth (impact, pooled), a verdict **flips** if P or X shows the
 candidate worse with P(worse) >= 80%; it **weakens** if P or X has the candidate lower but P(worse) < 80%; otherwise it
 **holds**. The v2w and official rows are reported the same way.
+
+## 107. Audit R5: does bagging stabilise the Model B HIGH threshold (tau)? — written 2026-11-10 (time in the commit), before any new fit
+Audit 4.4: Day 1 tau of v0.4d (100-km target, LightGBM, inputs d) is .405 / .398 / .588 for single fits with seeds
+7 / 101 / 202 and .375 / .362 for the two section 32 bags of 5 (base seeds 1 / 2); Day 2 tau is undefined in 3 of 5.
+Live uses the seed-7 single fit (.405, Day 1 HIGH only). Model B only; research; no live change from this section.
+
+**107.1 New fits:** three more bags of 5, exactly as section 32 (`scripts/fit_modelb3`, MODELB_V03_VARIANT=d,
+MODELB_TARGET_KM=100, MODELB_V03_MODEL=lgbm, MODELB_V03_BAG=5, Days 1-3), base seeds 3, 4, 5 (members disjoint from
+bags 1 and 2). Outputs: models/modelb_v04d_r100_lgbm_s{3,4,5}_bag5*.{json,txt} and output/..._checks.txt (new file
+names; the live model files are not touched).
+
+**107.2 Measures:** per day, tau of the five bags (1-5) and of the three singles; range and standard deviation of each
+group; how many bags define tau; the section 30b pass checks of each new bag (reported).
+
+**107.3 Reading (pre-declared):**
+- Day 1 tau is **stable under bagging** if the range over the five bags is <= 0.05 (a third of the singles' range
+  .190) AND all five define tau.
+- Day 3 the same with range <= 0.03.
+- Day 2: reported only; "defined in k of 5 bags".
+- If Day 1 is stable, the follow-up proposal (its own section, the forecaster's OK) is to replace the live seed-7
+  single fit by a bag with tau from that bag. The live tau would move from .405 toward the bag median, and the HIGH
+  count on archived days would be reported before any change. If not stable, the live configuration stays and the
+  instability is documented as a known limit of the HIGH gate.
