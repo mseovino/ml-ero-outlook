@@ -5522,3 +5522,27 @@ group; how many bags define tau; the section 30b pass checks of each new bag (re
   single fit by a bag with tau from that bag. The live tau would move from .405 toward the bag median, and the HIGH
   count on archived days would be reported before any change. If not stable, the live configuration stays and the
   instability is documented as a known limit of the HIGH gate.
+
+**105.6 Result, 2026-11-10 (output/s105_ship_gap.txt): gap MATERIAL on every day of both stacks -> stage 2 needed.**
+- Machinery OK: v2.0 replay reproduces the shipped coefficients and map exactly (max |diff| 0) on Days 1-3; v1.2
+  SHIP sits within the refit noise on Days 1-5.
+- Held-back rows, SHIP vs SCORED (vs the NOISE floor of a different negative subsample):
+
+| stack, day | mean abs dp | flips | NOISE flips | held-back Brier SHIP (in sample) / SCORED | fair cat BSS SHIP / SCORED |
+|---|---|---|---|---|---|
+| v2.0 D1 | 0.0020 | 8.8% | 3.0% | .02485 / .02493 | .1662 / .1656 |
+| v2.0 D2 | 0.0019 | 8.9% | 4.1% | .02632 / .02640 | .1228 / .1208 |
+| v2.0 D3 | 0.0024 | 10.8% | 3.8% | .02703 / .02714 | .0963 / .0937 |
+| v1.2 D1 | 0.0022 | 10.2% | 2.4% | .02608 / .02619 | .1272 / .1236 |
+| v1.2 D2 | 0.0025 | 12.4% | 1.3% | .02696 / .02710 | .1044 / .1018 |
+| v1.2 D3 | 0.0028 | 14.6% | 1.5% | .02774 / .02789 | .0785 / .0741 |
+| v1.2 D4 | 0.0030 | 15.9% | 1.7% | .02834 / .02848 | .0597 / .0556 |
+| v1.2 D5 | 0.0031 | 17.1% | 2.1% | .02889 / .02905 | .0356 / .0309 |
+
+  (v1.2 SCORED = mean of seeds 0-2.) Fit-period rows show the same pattern (flips 8-13%).
+- Reading: the probability shift is small (mean 0.002-0.003, p99 about 0.03), but 9-17% of cells at 5% or more
+  change category, 3-10 times the subsample noise. So the deployed held-back score does not stand for the shipped
+  files. SHIP looks better on the held-back rows only because it was fit on them, so that is not evidence either way.
+- Next (stage 2, its own section, nothing live): score SHIP vs SCORED on archived live days since each freeze. That
+  needs the live inputs in the cloud state, so it would run as a branch-triggered cloud job. Process change for future
+  deploys ("freeze what was scored", or one nested fit) is the forecaster's call.
