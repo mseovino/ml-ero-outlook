@@ -5690,3 +5690,43 @@ reported.** The script printed "NOT CONCENTRATED" by default; that label is wron
   impact truth. That is a calibration-to-target question, not a ceiling question.
 - Any rule from this needs its own section, data it has not seen (prospective days or a held-out season) and the
   DOCTRINE acceptance test.
+
+## 110. Doctrine D2b ceiling extended to the Pacific (low-CAPE atmospheric rivers) — written 2026-11-11 (time in the commit), before any number is computed
+Forecaster (2026-11-11): Pacific low-CAPE AR first guesses of 55-69% where WPC has nothing are "overdone in terms of actual
+flash flooding, impacts". Reports and FFWs in the West may not be representative, so the forecaster does not want to
+retarget the model on them (that is why Stage IV / UFVS exist). Section 109 (descriptive, post hoc): in Pacific 40%+
+cells with CAPE < 50 the chain verifies official .79, v2w .58, impact .34 at a mean forecast .59. Decision for this test:
+keep Model A and its truth unchanged; treat it as doctrine. D2b (Slight ceiling for low instability and low rates,
+Days 1-3) exempted Pacific cells in section 42; this section tests removing that exemption. Nothing goes live without the
+forecaster's OK. The data were seen in section 109 (in-sample, as section 71 was), so a pass is a non-inferiority
+screen, not independent proof. The live cases go on the DOCTRINE live-audit list either way.
+
+**110.1 Current:** the live Days 1-3 chain = section 71 D2b (deployed HFA + urban stack, maps, G-conv cells set to
+min(pre-rule, 0.39)), rebuilt from hfa_u_oof as section 71. Reproduction check first: it must equal
+`early_detect_preds_s71_D2b.npz` (max |diff| < 1e-6; that file equals the section 99e current), else stop.
+
+**110.2 Candidates (Days 1-3; Pacific = WEST and lon < -117; HIGH candidates exempt as in D2b: Day 1 / 3 severity >= tau
+and pre-rule >= 0.40):**
+- **P1:** Pacific cells with pre-rule >= 0.15, GEFS CAPE < 50 and D2b's own rate test (Day 1 HRRR peak 1-h < 12.7 mm;
+  Days 2-3 max(AIFS, AIGEFS) peak 6-h < 25.4 mm) get min(pre-rule, 0.39).
+- **P2:** the same with the rate test replaced by r = max(AIFS, AIGEFS peak 6-h) / 6-h FFG < 0.5 (all three days).
+Everything else as current.
+
+**110.3 Acceptance (DOCTRINE, as section 71):**
+- impact fair BSS (primary truth) not worse beyond m with P(delta < -m) >= 80%: m = .001 all, .002 cool, .002 WEST cool;
+- (2) weighted event CSI (v2w) >= 0.98x;
+- (3) 40% POD (v2w) >= 0.99x;
+- (4) Day-1 systems peak-right not down by more than max(5 points, 2 systems) in any region;
+- (5) WEST Jun-Sep 15% POD >= 0.95x.
+- **Stated now:** lowering 40%+ cells to 39% lowers v2w 40% POD by construction, so (3), and possibly (2), may fail.
+  These are guardrails on the coverage truth the forecaster says overstates flash flooding here.
+- **Reading:**
+  - all pass -> recommend adoption (forecaster's OK);
+  - impact margins pass and only (2) / (3) fail -> "impact-acceptable with a measured coverage cost", reported, the
+    forecaster decides;
+  - impact margins fail -> not adopted.
+- **Selection:** larger pooled impact fair BSS delta; within 0.0005, P1 (one rate test for all regions).
+
+**110.4 Reported:** plain BSS and out-of-sample categorical BSS (section 106) on impact, v2w and official; changed cells per
+day and month, their verification on each truth, and WPC's category in them; Pacific cool-season stratum; the 11/11
+Day 3 California case replayed (cells changed).
