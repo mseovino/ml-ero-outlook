@@ -5671,3 +5671,22 @@ calendar blocks, 2,000 replicates, default_rng(109)) 5-95% interval for the impa
 r < 0.5 and CAPE < 50 is below 0.6x its value for r >= 1 (any CAPE) and the two 5-95% intervals do not overlap, and
 the same holds in at least two of the four regions with >= 100 cells each. Otherwise it is **not concentrated**
 (the impact shortfall is general, not specific to this setup).
+
+**109.5 Result, 2026-11-11 (output/s109_impact_gap.txt): the 109.4 test is NOT EVALUABLE as declared; descriptive pattern
+reported.** The script printed "NOT CONCENTRATED" by default; that label is wrong and is not used.
+- Design error: the declared comparison stratum (r >= 1) has fewer than 100 cells at 40%+ in every region (AI peak 6-h
+  rain at 0.25 degree almost never reaches 6-h FFG: 98% of 40%+ cells have r < 0.5). So r does not separate
+  setups; CAPE does.
+- Descriptive (post hoc, research only). Within r < 0.5 the impact shortfall grows as CAPE falls, in every region:
+  - impact obs/fc at 40%+, all regions: CAPE < 50 0.56 (5-95% 0.43-0.67), 50-250 0.64, >= 250 0.76 (0.67-0.83);
+  - official obs/fc at the same time: 1.32 / 1.03 / 0.96. Rain verifies more than forecast; impacts much less.
+  - At 15-40%: East 0.38 / 0.59 / 0.83; WEST other 0.13 / 0.65 / 0.87; PLAINS 0.35 / 0.44 / 0.52.
+- The setup is mostly Pacific: 48% of Pacific 40%+ cells are r < 0.5 with CAPE < 50 (other regions 0-4%). That is the
+  region the D2b G-conv rule exempts (section 42: Pacific atmospheric rivers).
+  - Pacific 40%+ at CAPE < 50: fc .59, official .79, v2w .58, impact .34;
+  - WPC had none 23%, MRGL 41%, SLGT 35% there.
+- Context (section 47): capping the West cool-season top end lost impact skill (0.0810 -> 0.0796), because a .34 impact
+  rate is still far above climatology. The cells are rightly high relative to other cells; the level is too high on
+  impact truth. That is a calibration-to-target question, not a ceiling question.
+- Any rule from this needs its own section, data it has not seen (prospective days or a held-out season) and the
+  DOCTRINE acceptance test.
