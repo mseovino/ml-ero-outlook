@@ -174,6 +174,14 @@ def run(init, out, variant=None, update=None):
         except Exception as e:
             meta["v20cpc"] = f"skipped ({str(e)[:100]})"
             v20cpc = None
+    s112, maxes_s = None, {}
+    if (C.MODELS / "ENABLE_S112").exists() and use == "2run" and update is None:
+        try:  # section 113 shadow: P(impact) and P(impact or FFG exceedance) on the live HFA + urban design; never affects v2.0
+            s112 = {k: json.loads((C.MODELS / f"stack_s112_{k}.json").read_text()) for k in ("I", "U")}
+            meta["s112_model_sha256"] = {k: hashlib.sha256((C.MODELS / f"stack_s112_{k}.json").read_bytes()).hexdigest() for k in ("I", "U")}
+        except Exception as e:
+            meta["s112"] = f"skipped ({str(e)[:100]})"
+            s112 = None
     if v20x:
         from scripts.ne_fix import OUT_DIR as INGR, build_one
         if not (INGR / f"{s}.npz").exists():
@@ -258,6 +266,26 @@ def run(init, out, variant=None, update=None):
             except Exception as e:
                 meta["v20cpc"] = f"failed day {day} ({str(e)[:100]})"
                 v20cpc = None
+        if s112 is not None:
+            try:
+                if H_u is None:
+                    raise RuntimeError("no HFA + urban columns this day (FFG missing or urban failed)")
+                XH = np.hstack([X, H_u])
+                pr = {k: np.where(L, stack.predict(s112[k], day, XH).reshape(grid.NY, grid.NX), 0).astype(np.float32) for k in ("I", "U")}
+                np.savez_compressed(out / f"day{day}_s112.npz", pI=pr["I"], pU=pr["U"])
+                for w, tag in ((0.25, "w25"), (0.50, "w50")):
+                    pw = (w * pr["I"] + (1 - w) * pr["U"]).astype(np.float32)
+                    np.savez_compressed(out / f"day{day}_v20s112{tag}.npz", prob=pw, stack=np.array("stack_s112_I+U"))
+                    maxes_s.setdefault(tag, {})[day] = round(float(pw[L].max()), 3)
+                if used == mb_path.name:  # parity guard (113.1): this code path with the live stack must reproduce p
+                    pp = np.where(L, stack.predict(mday, day, XH).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                    dmax = float(np.max(np.abs(pp - p)))
+                    meta.setdefault("s112_parity", {})[str(day)] = dmax
+                    if dmax >= 1e-5:
+                        meta.setdefault("shadow_warnings", []).append(f"Day {day}: s112 parity {dmax:.2e} (shadow path differs from live)")
+            except Exception as e:
+                meta["s112"] = f"failed day {day} ({str(e)[:100]})"
+                s112 = None
         if v20d is not None:
             try:
                 pd_ = np.where(L, stack.predict(v20d[0], day, np.hstack([X, v20d[1]])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
@@ -315,6 +343,8 @@ def run(init, out, variant=None, update=None):
         meta[f"v20{kind}_max_prob"] = mxs
     if maxes_c:
         meta["v20cpc_max_prob"] = maxes_c
+    if maxes_s:
+        meta["s112_max_prob"] = maxes_s
     (out / "meta_v20.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"v2.0 ({use}) written to {out}: " + ", ".join(f"day{k} max {v:.2f}" for k, v in maxes.items()), flush=True)
     return meta

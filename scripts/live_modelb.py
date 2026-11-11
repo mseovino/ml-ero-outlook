@@ -264,10 +264,13 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
     m = json.loads(mpath.read_text())
     v12_dir = Path(v12_dir or out)
     v20_dir = Path(v20_dir or out)
-    sfx = {"v12": "", "v20": "20", "v20d": "20d", "v20ec": "20ec", "v20ens": "20ens", "v20cpc": "20cpc", "v20cpc1": "20cpc1"}[base]
+    sfx = {"v12": "", "v20": "20", "v20d": "20d", "v20ec": "20ec", "v20ens": "20ens", "v20cpc": "20cpc", "v20cpc1": "20cpc1",
+           "v20s112w25": "20s112w25", "v20s112w50": "20s112w50"}[base]
     blabel = {"v12": "v1.2", "v20": "v2.0 (Days 4-5: v1.2)", "v20d": "v2.0 + dryness shadow (Days 4-5: v1.2)",
               "v20ec": "v2.0 + ECMWF HRES MUCAPE shadow (Days 4-5: v1.2)", "v20ens": "v2.0 + ECMWF ENS MUCAPE shadow (Days 4-5: v1.2)",
-              "v20cpc": "v2.0 HFA + urban + CPC S2E shadow (Days 4-5: as live)", "v20cpc1": "v2.0 HFA + urban + CPC S1E shadow (Days 4-5: as live)"}[base]
+              "v20cpc": "v2.0 HFA + urban + CPC S2E shadow (Days 4-5: as live)", "v20cpc1": "v2.0 HFA + urban + CPC S1E shadow (Days 4-5: as live)",
+              "v20s112w25": "section 113 shadow: .25 P(impact) + .75 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)",
+              "v20s112w50": "section 113 shadow: .50 P(impact) + .50 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)"}[base]
     v20b = base.startswith("v20")
     L = grid.land_mask()
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d %HZ}",
@@ -294,9 +297,12 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             if base in ("v20cpc", "v20cpc1"):  # section 97 shadow: the maps refit on that stack's out-of-fold v2.0
                 from scripts import cpc97
                 mp = cpc97.MAPS["S2E" if base == "v20cpc" else "S1E"]
-            pa, lr_info = lowrate(init, day, pa, mp)
-            if mp is not None:
-                lr_info = f"{lr_info} [maps {mp.name}]"
+            if base.startswith("v20s112"):  # section 113: the maps are excluded from the shadow products
+                lr_info = "maps excluded (section 113)"
+            else:
+                pa, lr_info = lowrate(init, day, pa, mp)
+                if mp is not None:
+                    lr_info = f"{lr_info} [maps {mp.name}]"
         sev = np.full((grid.NY, grid.NX), np.nan, np.float32)
         tau = None
         if str(day) in m["days"]:
