@@ -5730,3 +5730,27 @@ Everything else as current.
 **110.4 Reported:** plain BSS and out-of-sample categorical BSS (section 106) on impact, v2w and official; changed cells per
 day and month, their verification on each truth, and WPC's category in them; Pacific cool-season stratum; the 11/11
 Day 3 California case replayed (cells changed).
+
+**110.5 Result, 2026-11-11 (output/pac110.txt): neither candidate is adopted (impact margins fail in the cool season);
+nothing changes.**
+- Reproduction exact: the rebuilt current equals the section 71 D2b chain (= live), max |diff| 0.
+- Lowered cells (pre-rule > 39%): P1 771 rows on 39 days, P2 1,247 on 44, all but 2 in the cool season.
+  - Pre-rule mean .58. Verified official .77, v2w .59 / .57, impact .35 / .33.
+  - WPC had none 31% / 24%, MRGL 45% / 42%, SLGT 23% / 34%.
+- Impact fair BSS, delta (P(delta < -m)):
+  - all: -0.0006 (18% / 27%), pass;
+  - cool: -0.0039 / -0.0047 (84% / 85%), **fail**;
+  - WEST cool: -0.0161 / -0.0182 (99% / 96%), **fail**;
+  - Pacific cool (reported): -0.019.
+- Guardrails all pass:
+  - CSI .3333 -> .3337 / .3348;
+  - 40% POD .505 -> .503 / .502;
+  - Day-1 systems and WEST summer POD pass.
+- Plain BSS on impact improves (.0705 -> .0711 / .0718): the ceiling brings these cells closer to their impact rate.
+  The categorical score falls because the cells, which verify impacts at .33-.35, are merged into Slight, where ordinary
+  cells verify about .16. Reading: the chain ranks these cells correctly (the most impact-prone in the cool-season
+  Pacific) but sets their level too high on impact truth. A ceiling fixes the level by discarding the ranking, as in
+  section 47.
+- WPC's outlook in the same cells (none / MRGL in 69-76%) is as far below their impact rate as the first guess is above it.
+- Open ideas, not decided: a display label for these cells (no probability change), or an impact-calibration layer that
+  keeps the ranking (its own section, on data not yet seen).
