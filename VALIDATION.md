@@ -5913,3 +5913,53 @@ Plain BSS, pooled:
   U +.0024, glaring 498, Day 3 detection 57% at area 119). That weight was declared report-only. Choosing it now, on the
   data that showed it, is the selection the two reviews warned against. A weight test needs data not yet seen, i.e.
   the winter's live days.
+
+## 113. Prospective shadow of the two-model target (weights 0.25 and 0.50) — written 2026-11-11 (time in the commit), before any shadow model is fitted or any shadow day exists
+Section 112 failed at w = .5 (U cool loss, Day 3 detection -4 points). w = .25 looked better on every gated quantity,
+but post hoc. This section tests both weights on days no choice has seen. Research shadow: never affects the first
+guess. Shadow, not a direct deploy, because no candidate has passed a frozen test.
+
+**113.1 Shadow models (fitted once, before the first shadow day):**
+- Targets I and U as 112.1, same design and procedure as 112.2, applied to all backtest rows: coefficients on all
+  rows; capped map on the all-month leave-one-month-out raw out-of-fold predictions (the DOCTRINE "one nested
+  procedure").
+- Files: models/stack_s112_I.json, models/stack_s112_U.json.
+- Live (`scripts/live_v20.py`, switch models/ENABLE_S112): P(I) and P(U) computed once per init and day on the same
+  design matrix as the live HFA + urban stack, written to day{d}_s112.npz.
+  - Combined products: day{d}_v20s112w25.npz = .25 P(I) + .75 P(U) and day{d}_v20s112w50.npz.
+  - Each goes through `live_modelb` as the live first guess does, except the low-rate maps: D2b ceiling, Model B HIGH
+    gate, small-area rule -> day{d}_modelb20s112w25 / w50.
+- Nightly parity guard: the same code path applied to the live stack file must reproduce day{d}_v20 (max |diff| < 1e-5);
+  the result is written to meta and a failure is a run-health warning.
+
+**113.2 Pairs and truths:**
+- 00Z inits from the first shadow run on, Days 1-3; an init counts once all three leads have final UFVS (no
+  provisional, no MRMS).
+- Control: the live first guess (day{d}_modelb20).
+- Truths: I = FFW cells or UFVS report layers; U = I or the UFVS layers Stage IV > FFG, LSR flash / regular, USGS
+  (recurrence-only = 0); official reported.
+
+**113.3 Endpoint:**
+- the later of 60 counted inits and 2027-02-28; if 60 inits are not reached by 2027-04-30, evaluate then and mark
+  strata without support as inconclusive;
+- before the endpoint, counts only (no score);
+- blocks: 3 consecutive valid days, 2,000 replicates, default_rng(113).
+
+**113.4 Gates, each weight against the control (plain BSS, reference = lead-day mean of the truth):**
+- (1) I: delta > 0 with P(delta > 0) >= 90%;
+- (2) U: P(delta < -m) < 80%, with m = .001 all, .002 cool, .002 WEST cool (DOCTRINE);
+- (3) per lead day and per region group (Pacific, WEST other, PLAINS, MDWST, SE, NE): no I or U delta with
+  P(delta < -.002) >= 80%; a stratum with < 10 blocks is "inconclusive", not a pass;
+- (4) glaring cells (>= 40%, WPC none) <= control;
+- (5) Day 3 impact-event detection (day x region events with >= 3 impact cells, an impact cell at >= 15%) not lower
+  than control by more than 3 points, at an equal or smaller >= 15% area.
+- The combined value is checked for calibration on its own truth C_w = w I + (1 - w) U (reported, not gated); the
+  weights are not compared on their combined score.
+
+**113.5 Reading:**
+- one weight passes -> it is the candidate for Stage 2;
+- both pass -> the forecaster chooses (the weight is a product choice), shown side by side;
+- none passes -> the two-model target is not adopted;
+- inconclusive strata are listed.
+- Stage 2 (its own section, the forecaster's OK) would combine the passing target with section 108 W in one rebuild
+  of base and stack, verified against the live chain. The two gains are not assumed additive.
