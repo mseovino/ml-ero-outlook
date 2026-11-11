@@ -5775,3 +5775,33 @@ official minus recurrence-only hits where the stored layers allow it, else offic
 - (3) Early detection: for impact events (valid day-region groups with >= 3 impact cells), the share caught at >= 15%
   in at least one cell at Day 3 / Day 2 / Day 1, live vs WPC SLGT+.
 The proxy keeps the live ranking; a rebuild on a target can change ranking, so (2) bounds the calibration side only.
+
+**111.3 Result, 2026-11-11 (output/s111_target.txt), descriptive:** 4,077,192 rows, 403 valid days; the five stored
+layers reproduce the official label on every row.
+- (1) Glaring disagreements (first guess >= 40%, WPC none): 684 cells on 97 days (4.2% of 40%+ cells).
+  - 518 of them are Pacific; they verify impact .18 / .26 / .34 on Days 1 / 2 / 3, all regions .23.
+  - Mirror (WPC SLGT+, first guess < 5%): 3,641 cells, impact .04.
+- (2) Recalibration proxy (plain BSS on official / A / B / C):
+
+| product | official | A | B (impact) | C |
+|---|---|---|---|---|
+| live | .1657 | .1409 | .0918 | .1618 |
+| cal -> official | .1667 | .1262 | .0748 | .1512 |
+| cal -> A | .1528 | .1476 | .1085 | .1613 |
+| cal -> B | .1354 | .1318 | .1237 | .1585 |
+| cal -> C | .1545 | .1389 | .1141 | .1683 |
+
+  - Glaring cells: live 684, cal -> A 519, B 280, C 583.
+  - 11/11-type cells (Pacific, cool, Day 3, live .55-.69; 74 cells on 17 days, verified official .65, A .46, impact .36)
+    map to .68 (A), .51 (B), .62 (C): on other months of this single cool season, similar cells verified impacts about half
+    the time.
+- (3) Impact events caught at >= 15% (1,177 events):
+
+| | Day 3 | Day 2 | Day 1 |
+|---|---|---|---|
+| live | 52% | 59% | 67% |
+| cal -> C | 47% | 54% | 63% |
+| cal -> B | 35% | 44% | 52% |
+| WPC SLGT+ | 23% | 33% | 45% |
+
+  Detection alone ignores the larger area that buys it.
