@@ -5863,3 +5863,22 @@ valid day.
 - All pass -> the forecaster decides on deployment under the standing rule (clear pass + double checks); a passing
   screen is labelled as such in DOCTRINE / HANDOFF.
 - Any fail -> nothing changes, and the failing criteria are reported.
+
+**108.8 Seed-0 screen, 2026-11-11 (output/s108_score.txt):** both candidates pass (a)-(c); W goes to the seed check
+(largest delta, and simpler).
+- Machinery: B0 vs B0 every delta 0; label set w differs from b0 only in the West (51,042 cell-days) and the
+  one-cell border band (438), 0 elsewhere.
+- Rows 2,870,676, 277 valid days, 40 blocks, 60,111 events. B0 cal-BSS .1117.
+
+| | W | B0c |
+|---|---|---|
+| pooled delta (P(>0)) | +.0092 (100%) | +.0077 (100%) |
+| Day 1 / 2 / 3 | +.0094 / +.0090 / +.0091 | +.0074 / +.0082 / +.0074 |
+| West / East | +.0317 / +.0008 (P(<0) 23%) | +.0261 / +.0008 (24%) |
+| warm / cool | +.0108 / +.0029 | +.0091 / +.0021 |
+| PCST / SW / ROCK | +.0241 / +.0156 / +.0452 | +.0137 / +.0160 / +.0377 |
+| NGP / SGP / MDWST | +.0010 / +.0019 / **-.0033 (P(<0) 95%)** | -.0023 / +.0003 / -.0013 |
+| SE / NE | +.0069 / +.0008 | +.0206 / **-.0039 (P(<0) 100%)** |
+
+- W's MDWST loss is not a gate (the rule's (c) is the East stratum, which passes). It is reported and checked at seeds 1-2.
+- Seeds 1-2 next for B0 and W (108.4 (d)).
