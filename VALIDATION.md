@@ -5805,3 +5805,61 @@ layers reproduce the official label on every row.
 | WPC SLGT+ | 23% | 33% | 45% |
 
   Detection alone ignores the larger area that buys it.
+
+## 112. One target, two models: Days 1-3 stack rebuilt on impact and impact-or-FFG-exceedance (retrospective development screen) — written 2026-11-11 (time in the commit), before any fit, table or score
+Origin: DESIGN_TARGET.md (forecaster, 2026-11-11), revised after two external reviews. The 16 months used here were
+seen in sections 106-111, so this is a **retrospective development screen**, not independent evidence. The winter's
+live cases are the independent check (DOCTRINE live audit). Nothing goes live without the forecaster's OK.
+
+**112.1 Targets (per cell and valid day, Days 1-3):**
+- I = impact: an FFW cell, or a UFVS report (`impact_gate.impact_labels`).
+- U = I, or a UFVS hit without a recurrence-only layer: Stage IV > FFG, LSR flash / regular or USGS
+  (`ufvs_layers79.npz` layers 0, 2, 3, 4). Recurrence-only hits count 0.
+- Precedence: I implies U by definition.
+- C truth = I, else 0.5 if U (fractional).
+- Combined forecast: C_w = w P(I) + (1 - w) P(U). w = 0.5 is primary; 0.25 / 0.75 are reported only.
+- Semantics: P(I) and P(U) are probabilities; C_w is a graded hazard estimate, not a probability of FFG exceedance.
+  Categories drawn from C_w at 5 / 15 / 40 / 70 are C-based guidance (a stated product choice).
+
+**112.2 Models (identical procedure for every target):**
+- Design: the deployed v2.0 HFA + urban stack (`scripts/hfa.fit(urban=True)` columns, lr_fit(1.0), negative
+  subsample default_rng(0) per day) and the capped calibration map.
+- Fitted once per target: official (**baseline**: the same procedure on the current target, so the comparison isolates
+  the target), I and U.
+- Procedure: leave one month out over all months of the backtest; each month gets coefficients from the other months.
+  Its map is fitted on the other months' out-of-fold predictions; that month's own truth is never used.
+- This is the single nested procedure that DOCTRINE "ship what was scored" allows. A shipped file would be the same
+  procedure applied to all rows, with this score reported.
+- Downstream for all products: the D2b ceiling (G-conv cells -> min(p, 0.39), section 71 rule) on the product.
+  Model B and the small-area rule are unchanged, as in sections 71 / 110.
+- **Maps ablation:**
+  - M0: no low-rate maps.
+  - M1: deployed map design applied to each component, refit leave one month out against that component's own truth
+    (R-east regional on all regime cells; West Oct-May regime map).
+  - The baseline gets M1 against its deployed truths (official / v2w): that is the live design (110.1).
+  - Primary candidate C-M0; C-M1 reported, and kept only if it beats C-M0 on C.
+
+**112.3 Measures (rows: Days 1-3, cells with a live forecast, layer days):**
+- plain BSS (reference = lead-day mean of that truth) on C, I, U, A (= U), official;
+- reliability (5 / 15 / 40 / 70 bins) on each truth;
+- per lead day, per region group (Pacific / WEST other / PLAINS / MDWST / SE / NE) and per season;
+- glaring cells (>= 40%, WPC none);
+- Day 3 / 2 / 1 impact-event detection (day x region events with >= 3 impact cells, an impact cell at >= 15%) together
+  with the area at >= 15% (cells per day) and the share of >= 15% cells without U;
+- monotonicity: share and size of P(I) > P(U);
+- the label-composition table (I, U-only, recurrence-only, FFW share of I) by region x season.
+Uncertainty: 14-day calendar blocks, 2,000 replicates, default_rng(112). Day x region events are counted once per
+valid day.
+
+**112.4 Acceptance (C-M0 at w = 0.5 vs the baseline):**
+- (a) C plain BSS delta > 0 with P(delta > 0) >= 90%;
+- (b) I plain BSS delta > 0 with P(delta > 0) >= 90%;
+- (c) U not worse: P(delta < -m) < 80%, with m = .001 all, .002 cool, .002 WEST cool (DOCTRINE margins);
+- (d) per lead day and per region group, no C or I delta with P(delta < -.002) >= 80%;
+- (e) glaring cells not more than the baseline's;
+- (f) Day 3 impact-event detection not lower than the baseline's by more than 3 points at an equal or smaller
+  >= 15% area (reported with the area).
+- Official UFVS is reported, not gated.
+- All pass -> the forecaster decides on deployment under the standing rule (clear pass + double checks); a passing
+  screen is labelled as such in DOCTRINE / HANDOFF.
+- Any fail -> nothing changes, and the failing criteria are reported.
