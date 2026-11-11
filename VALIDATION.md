@@ -5619,3 +5619,25 @@ labels3 applies the scale of the Stage IV box's region and then marks cells with
 PCST / ROCK / SW can take a western box's label. The check becomes: w equals b0 on every cell more than one grid
 cell (0.5 degree, > 40 km) from any PCST / ROCK / SW cell, on every day. The number of differing cells inside the
 West and in the one-cell border band is reported.
+
+**107.4 Result, 2026-11-11 (models/modelb_v04d_r100_lgbm_s{1..5}_bag5.json, output/modelb_v04d_r100_lgbm_s*_bag5_checks.txt):**
+
+| fit | Day 1 tau | Day 2 tau | Day 3 tau | 30b checks D1 / D2 / D3 |
+|---|---|---|---|---|
+| single seed 7 (live) | .405 | .400 | .133 | pass / pass / pass |
+| single seed 101 | .398 | - | .127 | pass / fail / pass |
+| single seed 202 | .588 | - | .127 | pass / fail / pass |
+| bag 1 | .375 | - | .100 | pass / fail / pass |
+| bag 2 | .362 | .435 | .112 | pass / fail / pass |
+| bag 3 | .426 | - | .096 | pass / fail / pass |
+| bag 4 | .432 | .365 | .120 | pass / pass / pass |
+| bag 5 | .415 | .346 | .092 | pass / pass / pass |
+
+- **Day 1: NOT stable under bagging** (107.3). The five bags range .362-.432 (range .070 > .05; sd .032, median .415)
+  against the singles' .398-.588 (range .190). Bagging narrows the spread by about two thirds but not to the declared bar.
+  The live .405 lies inside the bag range, near its median.
+- **Day 3: stable** (range .028 <= .03; median .100). Every bag sits below every single fit (.127-.133). Day 3 HIGH
+  is off live, so nothing follows from this now.
+- Day 2: tau defined in 3 of 5 bags (.346-.435), with 2 passing every 30b check.
+- Reading (107.3): the live configuration stays. The Day 1 HIGH bar is uncertain by roughly +/- .035 even with bagging;
+  this is documented as a known limit of the HIGH gate. No follow-up deploy proposal.
