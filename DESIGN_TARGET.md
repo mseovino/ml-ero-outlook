@@ -61,7 +61,22 @@ ensembles agree on a strong AR, history so far says Slight-to-Moderate impact ri
 the forecaster's knowledge (snow level, antecedent, basin response) is the adjustment. A map label for these cells can
 show that context without changing a number.
 
-## 4. Proposal
+## 4. Revised proposal (after two external reviews; pre-registered as VALIDATION.md section 112)
+
+- **Two binary models, not a fractional label.** P(I) = impact (FFW or report); P(U) = impact or FFG exceedance (no
+  recurrence-only hits). The combined value C_w = w P(I) + (1 - w) P(U) equals the expected fractional C label exactly.
+  Both parts stay real, calibrated probabilities; w becomes a display weight (0.5 primary) that needs no retraining.
+- **Semantics.** C_w is a graded excessive-rainfall hazard estimate built from impact probability and impact-or-FFG-
+  exceedance probability. It is not a probability of FFG exceedance or of flash flooding. Categories drawn from it at
+  5 / 15 / 40 / 70% are C-based guidance; the map notes must say so.
+- **Fair baseline.** The same procedure trained on official UFVS, so the test isolates the target.
+- **Maps ablation.** No maps vs maps refit month by month on each component's own truth.
+- **Retrospective development screen.** These months were already seen in sections 106-111; this winter's live cases
+  are the independent check.
+
+The original single-label version is kept below for the record.
+
+### Original proposal (superseded)
 
 1. **Choose C** as the one training target for the Days 1-3 stack. Fractional labels: impact = 1, FFG exceedance only =
    0.5, recurrence only = 0. It is the closest single number to "FFG exceedance and impacts, WPC style" without trusting
