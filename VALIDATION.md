@@ -5754,3 +5754,24 @@ nothing changes.**
 - WPC's outlook in the same cells (none / MRGL in 69-76%) is as far below their impact rate as the first guess is above it.
 - Open ideas, not decided: a display label for these cells (no probability change), or an impact-calibration layer that
   keeps the ranking (its own section, on data not yet seen).
+
+## 111. Target choice: numbers for the design note (descriptive, no rule) — written 2026-11-11 (time in the commit), before any number is computed
+Forecaster (2026-11-11): the goal is a first guess for WPC that detects events earlier and does better, without cases like
+the 11/11 Day 3 (55% where WPC had nothing). Before choosing one training target (DESIGN_TARGET.md), the note needs
+numbers. Descriptive only; nothing changes; no section 100-103 endpoint is computed.
+
+**111.1 Rows:** the live Days 1-3 chain on the backtest (`early_detect_preds_s71_D2b.npz` = live, reproduced in 110.1),
+forecast finite. Truths: official (cache label), A = v2w nationwide (UFVS hit only with Stage IV > FFG or a report;
+`ufvs_v2w_masked` is that rule for the cool-season West only, so A uses ufvs_v2w_masked in the WEST Oct-May and, elsewhere,
+official minus recurrence-only hits where the stored layers allow it, else official, stated in the output), B = impact
+(FFW or report), C = blend (B, or 0.5 credit for an A hit without impact; used as a fractional outcome).
+
+**111.2 Measures:**
+- (1) Glaring disagreements: cells with first guess >= 40% where WPC had no category, per day and region (Pacific split
+  from WEST), how many, on how many days, verified on each truth; the mirror (WPC SLGT+ where the first guess < 5%).
+- (2) Recalibration proxy: the live chain mapped to each target by isotonic regression per lead day x region x season,
+  leave-one-month-out. Reported: plain BSS and fair BSS of each recalibrated product on each truth (a target x truth
+  table), the glaring count of each, and the 11/11-type cell (Pacific, cool, Day 3, live 0.55-0.69) under each.
+- (3) Early detection: for impact events (valid day-region groups with >= 3 impact cells), the share caught at >= 15%
+  in at least one cell at Day 3 / Day 2 / Day 1, live vs WPC SLGT+.
+The proxy keeps the live ranking; a rebuild on a target can change ranking, so (2) bounds the calibration side only.
