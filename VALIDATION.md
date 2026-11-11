@@ -5641,3 +5641,33 @@ West and in the one-cell border band is reported.
 - Day 2: tau defined in 3 of 5 bags (.346-.435), with 2 passing every 30b check.
 - Reading (107.3): the live configuration stays. The Day 1 HIGH bar is uncertain by roughly +/- .035 even with bagging;
   this is documented as a known limit of the HIGH gate. No follow-up deploy proposal.
+
+## 109. Where does the first guess overforecast impacts? Rate-to-FFG ratio x instability (descriptive) — written 2026-11-11 (time in the commit), before any number is computed
+Forecaster (2026-11-11, after the 11/11 Day 3 California case): the pattern "strong, consistent heavy-rain signal, AI peak
+6-h rain well below 6-h FFG, very low instability; calibrated on rainfall truth, too high on impact truth" has been seen
+in many cases. Section 106 showed that the deployed chain verifies about 30% below its forecast on impact truth in every
+probability bin. This section asks whether that shortfall is concentrated in the stratum above. Descriptive only:
+no rule, no probability change. A doctrine candidate, if any, gets its own section and the DOCTRINE acceptance test.
+Not an interim look at sections 100-102: different strata, backtest rows only, none of their endpoints is computed.
+
+**109.1 Rows:** the deployed chain's out-of-sample backtest predictions (`early_detect_preds_s56_U2.npz`, the section 56
+U2 = live design), Days 1-3, forecast >= 15%, frame rows of `ne_analogs.frame` (ingredients present). Truths: official
+(cache label), v2w, impact (as section 106). ERO_TRUTH=ufvs_v2w_masked for the climatology, as section 106.
+
+**109.2 Strata (fixed now):**
+- ratio r = max(AIFS, AIGEFS peak 6-h rain) / 6-h FFG (the D2b inputs): < 0.5, 0.5-1, >= 1;
+- instability: GEFS CAPE max < 50, 50-250, >= 250 J/kg;
+- forecast band: 15-40%, 40%+;
+- region: Pacific (WEST and lon < -117, the D2b exemption), rest of WEST, PLAINS, the other groups pooled as East;
+- season: cool (Oct-May), warm.
+
+**109.3 Measures, per stratum:** cells, valid days, mean forecast, observed frequency on each truth, the ratio
+observed / forecast on each truth, impact ratio divided by official ratio (the "rain verifies, flooding does not" gap),
+and WPC's category mix in those cells (none / MRGL / SLGT / MDT+) where WPC is known. Day-block bootstrap (14-day
+calendar blocks, 2,000 replicates, default_rng(109)) 5-95% interval for the impact ratio. Also: the share of all
+40%+ cells that fall in r < 0.5 and CAPE < 50.
+
+**109.4 Reading (pre-declared):** the pattern is **concentrated** if, in the 40%+ band, the impact ratio for
+r < 0.5 and CAPE < 50 is below 0.6x its value for r >= 1 (any CAPE) and the two 5-95% intervals do not overlap, and
+the same holds in at least two of the four regions with >= 100 cells each. Otherwise it is **not concentrated**
+(the impact shortfall is general, not specific to this setup).
