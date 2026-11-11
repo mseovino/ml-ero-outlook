@@ -5882,3 +5882,34 @@ valid day.
 
 - W's MDWST loss is not a gate (the rule's (c) is the East stratum, which passes). It is reported and checked at seeds 1-2.
 - Seeds 1-2 next for B0 and W (108.4 (d)).
+
+**112.5 Result, 2026-11-11 (output/s112_target.txt): C-M0 (primary) FAILS (c) and (f); C-M1 fails the same; nothing
+changes.** Retrospective screen, 4,077,192 rows, 33 blocks.
+- Machinery: I <= U on every row. P(I) > P(U) on 5.4% of rows, mean excess .0006, max .17 (not clipped).
+
+Plain BSS, pooled:
+
+| product | C | I | U | official | glaring | Day 3 detection / 15% area (cells/day) |
+|---|---|---|---|---|---|---|
+| baseline (official, same procedure) | .1606 | .0891 | .1732 | .1650 | 746 | 57% / 133 |
+| C-M0 (w .5) | .1729 | .1218 | .1703 | .1532 | 323 | 53% / 99 |
+| C-M1 (w .5, maps) | .1729 | .1228 | .1697 | .1524 | 302 | 52% / 96 |
+| C-M0 w .25 (reported only) | .1711 | .1092 | .1756 | .1586 | 498 | 57% / 119 |
+| C-M0 w .75 (reported only) | .1699 | .1289 | .1615 | .1444 | 243 | 48% / 78 |
+| live | .1618 | .0918 | .1732 | .1657 | 684 | 52% / 117 |
+
+- C-M0 gates:
+  - (a) C +.0123, P(>0) 100%: pass;
+  - (b) I +.0327 (Pacific +.113, PLAINS +.061), P(>0) 100%: pass;
+  - **(c) U fail**: pooled -.0029 (P(<-.001) 88%), cool -.0119, WEST cool -.0150, WEST other -.0113;
+  - (d) days / regions pass;
+  - (e) glaring 746 -> 323: pass;
+  - **(f) fail**: Day 3 detection 57% -> 53% (-4 points against the 3 allowed), at a 26% smaller 15% area.
+- Calibration: C-M0 is calibrated on C in every bin (15-40%: fc .230, C .230; 40-70%: .497 / .501).
+- The maps add nothing on C (C-M1 = C-M0 to 4 decimals); under 112.2 they would not be kept.
+- Label composition: Pacific cool impacts are 75% reports, 25% FFW (elsewhere FFW is 53-97% of I); Pacific cool
+  recurrence-only hits (.0118) outnumber impacts (.0094).
+- **Post hoc, not a result:** at w = .25 every gated quantity moves the right way against the baseline (C +.0105, I +.020,
+  U +.0024, glaring 498, Day 3 detection 57% at area 119). That weight was declared report-only. Choosing it now, on the
+  data that showed it, is the selection the two reviews warned against. A weight test needs data not yet seen, i.e.
+  the winter's live days.
