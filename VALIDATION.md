@@ -5963,3 +5963,14 @@ guess. Shadow, not a direct deploy, because no candidate has passed a frozen tes
 - inconclusive strata are listed.
 - Stage 2 (its own section, the forecaster's OK) would combine the passing target with section 108 W in one rebuild
   of base and stack, verified against the live chain. The two gains are not assumed additive.
+
+**108.9 Seed check, 2026-11-11 (output/s108_seeds_W.txt): W PASSES section 108 (rule (d) met).**
+- W - B0 at the same seed, pooled: +.0092 / +.0096 / +.0099, each P(>0) 100%.
+- Every lead day positive at every seed (+.0080 to +.0110).
+- West +.0317 / +.0334 / +.0314; East +.0008 / +.0007 / +.0018.
+- **MDWST is consistently worse:** -.0033 / -.0042 / -.0034, P(<0) 95 / 99 / 97%. Not a 108 gate, and MDWST's own
+  scale is unchanged, so the loss is the shared model shifting toward the western labels. It is a real effect and must
+  be a named check in Stage 2. SE consistently better (+.0069 / +.0066 / +.0127).
+- Reading (108.4): W is the winner. Stage 2 (its own section, the forecaster's OK) rebuilds the live v3 final with W's
+  scale and re-derives the downstream chain. Per 113.5, it is combined with the two-model target only if that shadow
+  passes; otherwise Stage 2 for W alone. Nothing is live yet.
