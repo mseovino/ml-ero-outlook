@@ -450,6 +450,20 @@ ARI in 3): ~35 urban flood LSRs (New Bedford / Fall River / Westport / Wareham 0
 BOX FFW; NJ shore 8 LSRs 12-13Z. WPC 08Z Day 2 Slight 3 cells (all verified; 3 of 17 obs cells inside). Urban,
 nuisance-to-moderate impacts, not high-end. The preliminary UFVS LSRFLASH layer was empty (placeholder); the IEM flood
 LSRs added no new cells. Rescore on final UFVS (after 00Z 11/11).
+**Final UFVS rescore (recorded 2026-11-13; output/case_sne1106/audit_final_1104.txt, scripts/audit_final_1104 boxes):**
+- Box 40.0-42.5N 74.0-70.5W, 32 land cells: coverage obs 7 (Stage IV > FFG 3, > ARI 3, reports 7); impact cells 9;
+  41 flood LSRs; 2 FFWs.
+- Day 2 (run 11/05), ours: Moderate 15 cells -> coverage .40 (within one cell .73), impacts .47 (.87); Slight 10 cells ->
+  .10 / .20; POD at Slight+ 7/7 coverage, 9/9 impacts. WPC 08Z: Slight 3 cells (all verified); POD 3/7, 3/9.
+- Day 1: ours Moderate 6 cells .67 / .67, WPC Slight 6 cells .67 / .67; POD ours 7/7, WPC 4/7.
+- Earlier leads: ours Slight+ covered all 7 coverage cells from Day 4 (WPC 0/7 at Days 3-5).
+- Final vs provisional: Moderate coverage .47 -> .40 (impacts .47 unchanged).
+- NJ shore (39.0-40.5N 75.0-73.5W): 6 impact cells from 12 LSRs and 2 FFWs, no UFVS coverage cell. Ours Day 2
+  Slight / Moderate held all 6; WPC Day 2 none, Day 1 Marginal.
+- N New England (42.5-45.5N 73.5-69.0W): 1 obs cell. Ours Day 2 Slight+ 14 cells, 1 hit. Over-forecast there.
+- Reading: the southern New England Moderate verified at the low end of Moderate (.40 coverage, .47 impacts). The
+  forecaster's view (Slight-to-low-Moderate, localized urban flooding) fits the outcome about as well as ours. Ours
+  caught every impact cell, with more area; WPC was more precise but caught a third. Urban, nuisance-to-moderate impacts.
 
 ## Final UFVS scoring, valid 10/31 - 11/04 (recorded 2026-11-09; scripts/audit_final_1104.py -> output/audit_final_1104.txt)
 Coverage = final UFVS (Stage IV > FFG / > 5-yr ARI, LSR, USGS). Impacts = storm-based FFW in the 12Z-12Z window | UFVS
