@@ -189,6 +189,15 @@ stay on the laptop.
   24-h probabilities; data/ai/ifsens_ep12_<init>.npz pulled nightly by scripts/eps12_pull.pull), models/stack_e2.json,
   W maps "w_maps_e2" in models/d45_fixes.json; falls back to v1.2 + w_maps when the EPS file is missing (run DEGRADED).
   EPS history 2023-01-18 onward is local (2023 0.4-deg files from the Planetary Computer mirror; Feb 2024 missing).
+- 2026-11-13: SHADOW deployed (forecaster OK 2026-11-11, conditional on the section 108 seed check and both shadow fits;
+  both met): VALIDATION 113 two-model target shadow. models/ENABLE_S112 + stack_s112_I.json / stack_s112_U.json in the
+  static bundle (sha256 bd46cae4f738..., manifest note in models/MANIFEST.json). Nightly writes day{d}_s112.npz (P(impact),
+  P(impact or FFG exceedance)), day{d}_v20s112w25 / w50 and day{d}_modelb20s112w25 / w50 (D2b + HIGH gate + small-area
+  rule, no low-rate maps). meta_v20 "s112_parity" must stay < 1e-5 (shadow path vs live). First guess unchanged.
+  Endpoint: the later of 60 counted inits and 2027-02-28; counts only before (scoring script still to write).
+- 2026-11-11: section 108 W (West-only label-scale refit) PASSED the seed check (+.0092 / .0096 / .0099 on 2026); MDWST
+  consistently -.003 to -.004. Not live: Stage 2 (rebuild base + chain) needs its own section and OK, combined with the
+  two-model target if the 113 shadow passes. Section 112 (two-model target, w .5) failed its retrospective gates.
 - DEPLOY PROCEDURE (since 2026-10-24): after ANY change in models/ or a static data file: `python -m scripts.run_health write
   "<what was approved>"`, then pack-static + cloud_upload static. The cloud blocks the archive if the bundle differs from
   models/MANIFEST.json (missing / changed / unexpected files); the site then shows STALE. Run health per run in meta.json.
