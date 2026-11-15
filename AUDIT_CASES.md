@@ -708,3 +708,7 @@ on final.
   came in at .29-.44 in the Moderate cells: Slight-to-Moderate impact rates, no FFWs, urban roadway flooding. The 55-69%
   overstated the impact level, as the backtest predicted. WPC's "nothing" missed both the heavy-rain footprint and every
   impact cell. The 113 shadow was not running for this init (deployed 11/13).
+- Forecaster's assessment (2026-11-15): this should have been a solid Slight. WPC added a Marginal at the 16Z Day 1
+  update (not in the scorecard, which uses 08Z). The verification fits that call: impact rates .29-.44 in our Moderate
+  cells and .12-.18 in our Slight cells are Slight-level impact risk over a broad area. Ours put the right area too
+  high, WPC's 08Z put it too low.
