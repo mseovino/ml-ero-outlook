@@ -712,3 +712,16 @@ on final.
   update (not in the scorecard, which uses 08Z). The verification fits that call: impact rates .29-.44 in our Moderate
   cells and .12-.18 in our Slight cells are Slight-level impact risk over a broad area. Ours put the right area too
   high, WPC's 08Z put it too low.
+
+## Prospective: California and SE Florida, Days 4-5 from 11/15 (valid 11/18 and 11/19) — logged 2026-11-15, before verification
+- WPC (forecaster, 11/15): introducing Slight for California and for SE Florida on Days 4 and 5.
+- Ours, 00Z 11/15:
+  - California Day 4 (valid 11/18): 115 cells Marginal+, 77 Slight+, 22 Moderate, max .69 (38.5N 122.5W; pre-rule 1.00,
+    Days 4-5 have no HIGH).
+  - California Day 5 (valid 11/19): 125 / 71 / 11, max .50 (33.5N 117.5W).
+  - SE Florida Day 4: 17 / 12 / 3, max .60 (26.0N 80.0W).
+  - SE Florida Day 5: 13 / 5 / 0, max .20.
+- The 11/14 run already had California Day 4 Slight+ in 3 cells and Day 5 in 42 cells (max .69 / .63). SE Florida
+  Day 4 had 6 cells, max .26.
+- Same areas as WPC; ours carries Moderate cores where WPC has Slight (the 11/13 pattern). Score on both truths when
+  final UFVS posts: coverage, impacts, and WPC's category at each lead.
