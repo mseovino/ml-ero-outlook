@@ -690,3 +690,21 @@ scripts/digest_discussions.py, git-ignored). Paraphrased; never a model input.
   Neither was large enough alone. The discussions suggest the factors act together: forecasters never cite one alone
   ("progressive *and* dry", "long duration *and* dry", "saturated *and* urban *and* training"). The untested
   hypothesis is the joint condition.
+
+## Northern / central California AR, valid 12Z 11/13 - 12Z 11/14 (first guess Day 3 55-69%, WPC none) — provisional UFVS, recorded 2026-11-15
+Forecaster's concern (11/11): Day 3 at 55% with HIGH before the gate, while WPC had nothing. "Not a helpful first guess."
+Scored with scripts/audit_final_1104 boxes on the provisional UFVS posted 11/14 21:03Z (output/case_ca1113/); rescore
+on final.
+- Box 36.5-40.5N 124.5-119.0W, 84 land cells: coverage obs 56 (Stage IV > FFG 31, > ARI 53, reports 15); impact cells
+  16 (no FFW; 52 IEM flood LSRs, mostly Bay Area roadway / urban flooding, e.g. I-680 Walnut Creek, Hwy 1 Montara,
+  101 Corte Madera, Hwy 9 Felton; some tide-related).
+- WPC 08Z: no category at any lead, Days 1-5.
+- Ours:
+  - Day 3 (run 11/11): Moderate 38 cells -> coverage .92, impacts .29 (within one cell .53); Slight 30 -> .67 / .17.
+  - Day 2: Moderate 18 -> 1.00 / .44; Slight 44 -> .80 / .18.
+  - Day 1: Moderate 32 -> .97 / .41; Slight 26 -> .73 / .12.
+  - POD at Slight+: coverage 55/56 (Day 3), impacts 16/16 at Days 1-3 and 15/16 at Day 4.
+- Reading: as in sections 109-111, the rainfall side verified almost everywhere (.92 at Day 3 Moderate). Impacts
+  came in at .29-.44 in the Moderate cells: Slight-to-Moderate impact rates, no FFWs, urban roadway flooding. The 55-69%
+  overstated the impact level, as the backtest predicted. WPC's "nothing" missed both the heavy-rain footprint and every
+  impact cell. The 113 shadow was not running for this init (deployed 11/13).
