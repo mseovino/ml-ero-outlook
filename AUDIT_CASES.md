@@ -741,3 +741,42 @@ and our 55% area is large.
   WPC 08Z Slight 25 cells; forecaster internal 25%. In our >= 55% cells, the section 113 shadow gives P(impact) median
   .35 and P(impact or FFG exceedance) .58. Shadow products: w .25 has 19 cells >= 55% (median .42), w .50 has 17 (.37).
 - Score all of these on both truths at final UFVS.
+
+### WPC ERD reasoning, 11/15 - 11/18 (paraphrased; IEM AFOS QPFERD in data/raw/discussions/fl_west_1114_1118/; recorded 2026-11-18)
+**Eastern Florida (multi-day event, valid 11/17 - 11/21):**
+- WPC's progression (08Z): Marginal at Days 3-5 from 11/14 and 11/15 → Slight at Days 2-5 from 11/16 → Moderate on
+  Day 2 from 11/17 → Moderate on Days 1, 2 and 3 on 11/18 (Space / Treasure Coasts, then the Space and southern First
+  Coasts). At the 16Z 11/18 update the Slight was expanded to Homestead, with a "higher-end Slight" from Fort Lauderdale
+  to Miami and a possible special upgrade to Moderate there.
+- Setup cited:
+  - a southern-stream wave cutting off over Florida, then a coastal low on Friday;
+  - post-frontal low-level easterlies against westerlies aloft (anti-parallel flow), giving coastal convergence and
+    back-building / training bands;
+  - PW 1.25-1.75 in; CAPE 1000-2000 J/kg off the warm Gulf Stream; rates 2-3 in/h;
+  - totals 3-5 in, later 5-10 in+; 48-72-h totals possibly over a foot;
+  - major river flooding on the St. Johns, so later days need little extra rain.
+- WPC said explicitly that the global guidance and the NBM (areal 1-2 in) were slow to resolve the mesoscale banding.
+  The Moderate rested on the environment, the hi-res guidance and the multi-day antecedent rain.
+- **Why ours lagged:** in our east-coast corridor the AI ensemble peak 6-h rain was only 11-26 mm against a 6-h FFG of
+  about 110-130 mm (ratio <= .23); GEFS CAPE max 370-870.
+  - Days 2-5 have no convection-allowing input, so they see the same smoothed global signal WPC discounted.
+  - Day 1 (HRRR) had a peak 1-h rain of 87 mm on 11/18, and our Day 1 rose to .69.
+  - The 11/17 Day 1 miss (raw .21, removed by the small-area rule) was on the south-Florida part of the event.
+  - Antecedent accumulation enters our model only through the forecast-antecedent (HFA) inputs, not observed multi-day
+    totals or river stage.
+- Future: a CAM-based Day 2 signal (REFS / RRFS), and multi-day observed antecedent rain, are the two inputs this case
+  argues for. Neither is a rule now; log it for the consequence / input work.
+
+**California (AR valid 11/18 - 11/19):**
+- WPC: Slight for the central Coast Ranges and Bay Area from 11/15 (Day 4); southern California Transverse /
+  Peninsular Ranges Slight on 11/19 (burn scars, LA basin).
+- Reasoning cited:
+  - progressive, category-1 AR (IVT 500-750+ kg/m/s);
+  - most rain in 3-6 h with the front;
+  - RRFS 1 in/h rates and 4-6 in locally south of the Bay Area (50-90% chance of > 5 in);
+  - snow levels low for an AR (~5,000-6,000 ft), keeping the Sierra mostly snow, with isolated flooding in the
+    foothills and San Joaquin Valley.
+- Ours: max .69 in the central coast at Days 1-3 (AI 6-h ratio up to .45-.50, CAPE 90-160). Forecaster internal 25%.
+  Same direction as 11/13: the AI signal supports the footprint, but WPC's limiting factors (short duration, low snow
+  level, category-1 strength) are not in our level. The low snow level is a variable our inputs lack (no snow-cover /
+  snow-level field).
