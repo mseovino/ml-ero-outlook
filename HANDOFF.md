@@ -159,6 +159,31 @@ Still open:
   winds, missing -> 0. The frozen 15 m/s threshold refers to this proxy, not the standard Corfidi vector.
 - **Nightly workflow** continues after a failed step and always publishes; the page header is now the safeguard.
 
+## Possible future checks (logged, not scheduled)
+
+- **WPC High Risk days list, 2010-2023 (from the forecaster, 2026-11-18).**
+  - **Contents.** About 190 High Risk days, one row each: issuance day/time, states, Storm Data fatalities, injuries,
+    property and crop damage. Events count if in or near the High or the contiguous Slight/Moderate area, 12Z-12Z.
+  - **File.** `data/raw/wpc_high_risk/highriskdays.tsv`. Git-ignored, so it ships in neither the repo nor the static
+    bundle; the original is in the forecaster's Downloads.
+  - **Not an impact label.** It is the same NCEI Storm Data we already hold per event, summed by day and state list;
+    section 88 Stage A used those fields and was negative. It holds only days WPC chose for a High, so training on it
+    would break the Model A/B separation.
+  - **Possible use: an evaluation-only stress test of the HIGH and Moderate calls.** Did the base model reach 40% or
+    70% on these days, and where? This needs base-model forecasts for 2010-2023; whether they exist or can be
+    regenerated from the 2002+ setup is not checked yet.
+  - **Day assignment.**
+    - Before May 2015, Day 1 issuances were rolling (06Z/15Z valid to 12Z; 18Z/03Z valid to 00Z). The file marks
+      "Initial" vs "Update" and notes some short-lived Highs. Treat Update rows and the 06-15Z-only notes as
+      uncertain by half a day.
+    - From 2015 the column holds the issuance Day and hour. Day 0 / 01Z is the mid-period update and is not comparable
+      to our Day 1; use initial Day 1-3 issuances only.
+    - Highs issued only on special updates are excluded.
+  - **Already visible: High-day outcomes are very skewed.** A few tropical systems (Harvey, Louisiana 2016, Irene, Ida)
+    dominate damage and deaths, and many Highs had no deaths and under $1M damage. This is consistent with keeping
+    severity as a separate judgment (Model B / forecaster).
+  - **Priority.** Below the current direction (stabilize, verify, section 113 shadow).
+
 ## Cloud nightly pipeline (2026-10-19)
 The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,
 triggered only by cron-job.org workflow_dispatch: 07:05Z nightly + 07:45Z retry + 14:30Z update16 + 16:50Z update20 + 22:30Z viewer;
