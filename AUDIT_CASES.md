@@ -708,6 +708,8 @@ on final.
   came in at .29-.44 in the Moderate cells: Slight-to-Moderate impact rates, no FFWs, urban roadway flooding. The 55-69%
   overstated the impact level, as the backtest predicted. WPC's "nothing" missed both the heavy-rain footprint and every
   impact cell. The 113 shadow was not running for this init (deployed 11/13).
+- **Final UFVS (rescored 2026-11-18): unchanged from provisional.** Day 3 Moderate coverage .92, impacts .29; Day 1-2
+  Moderate .97-1.00 / .41-.44; POD at Slight+ 55/56 and 16/16; WPC none at all leads.
 - Forecaster's assessment (2026-11-15): this should have been a solid Slight. WPC added a Marginal at the 16Z Day 1
   update (not in the scorecard, which uses 08Z). The verification fits that call: impact rates .29-.44 in our Moderate
   cells and .12-.18 in our Slight cells are Slight-level impact risk over a broad area. Ours put the right area too
@@ -780,3 +782,11 @@ and our 55% area is large.
   Same direction as 11/13: the AI signal supports the footprint, but WPC's limiting factors (short duration, low snow
   level, category-1 strength) are not in our level. The low snow level is a variable our inputs lack (no snow-cover /
   snow-level field).
+
+## South Texas, valid 11/08 (found in a final-UFVS scan 11/07 - 11/13, recorded 2026-11-18)
+- Ours Moderate core near 27N 98W: Day 1 16 cells, coverage .94, impacts .62; Day 2 21 cells, .62 / .43.
+- WPC 08Z Slight (57 cells at Day 1, 49 at Day 2): .47 / .42 and .51 / .43.
+- Observed: 31 coverage cells, 24 impact cells.
+- Reading: a Moderate that verified at Moderate-to-high level on both truths, while WPC carried Slight. A rare case where
+  the impact rate supported our Moderate. Valid 11/09 in the same area: ours Moderate 8 cells, coverage .50, impacts 0.
+- Other final days 11/07 and 11/10 - 11/12 had no Moderate of note.
