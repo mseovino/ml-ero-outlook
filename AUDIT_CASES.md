@@ -790,3 +790,20 @@ and our 55% area is large.
 - Reading: a Moderate that verified at Moderate-to-high level on both truths, while WPC carried Slight. A rare case where
   the impact rate supported our Moderate. Valid 11/09 in the same area: ours Moderate 8 cells, coverage .50, impacts 0.
 - Other final days 11/07 and 11/10 - 11/12 had no Moderate of note.
+
+## SE coast Day 4, init 11/18 (valid 12Z 11/21 - 12Z 11/22): WPC Slight, first guess nothing (logged 2026-11-18, before verification)
+- WPC 08Z Day 4: Slight 22 cells, 29.0-33.5N 82.0-79.0W (NE Florida, Georgia and South Carolina coasts); Marginal+ 71.
+- ERD reasoning (paraphrased): a surface low off the Florida east coast is drawn north by a neutral-to-negative-tilt
+  trough. The 00Z GFS is deeper, faster and farther west (much wetter inland on Day 5); the ECMWF / UKMET keep the low
+  near the coast and turn it out to sea. The heavy-rain event already under way in eastern Florida continues north.
+- Ours, every layer low inside WPC's Slight:
+  - v1.0 base (GEFS) max .02 (v3 part .065);
+  - v1.2 (AI ensembles + GEFS) max .08;
+  - E2 (+ EPS) .064;
+  - the small-area rule removed 16 cells, leaving a final max .049.
+  - No doctrine cap acted ("G: 0 cells capped").
+- Reading: the miss is upstream, in the ensemble inputs, not in a gate. A coastal-low track with large spread (GFS west,
+  ECMWF / UKMET out to sea) dilutes the ensemble probabilities our Days 4-5 base is built on. The multi-day Florida
+  antecedent rain WPC leans on is not a Day 4-5 input. Same family as the 11/19 - 11/20 Florida lag.
+- The AI-ensemble input fields for this init are only in the cloud state, so their values were not checked here. Score
+  on both truths at final UFVS.
