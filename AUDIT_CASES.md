@@ -725,3 +725,19 @@ on final.
   Day 4 had 6 cells, max .26.
 - Same areas as WPC; ours carries Moderate cores where WPC has Slight (the 11/13 pattern). Score on both truths when
   final UFVS posts: coverage, impacts, and WPC's category at each lead.
+
+## Florida and California, inits 11/15 - 11/18 (logged 2026-11-18, before verification)
+Forecaster (11/18): lots of Moderate in Florida Days 1-3 and WPC had it before us; internal 25% for California Day 1,
+and our 55% area is large.
+- **Florida, by valid day (ours max / Moderate cells vs WPC 08Z):**
+  - valid 11/18: D4 .60 / 3 (WPC MRGL), D3 .44 / 3 (WPC SLGT), D2 .67 / 5 (WPC MDT 4), D1 .69 / 8 (WPC MDT 4).
+    Ours had the Moderate first here.
+  - valid 11/19: D4 .16 (WPC SLGT 6), D3 .26 (WPC SLGT 15), D2 .52 / 2 (WPC MDT 5). WPC led by about two days.
+  - valid 11/20: D5 .19 (WPC SLGT 13), D4 .32 (WPC SLGT 20), D3 .58 / 2 (WPC MDT 7). WPC led by about two days,
+    with a larger Moderate.
+  - valid 11/17: D2 .33 (WPC SLGT 12); D1 .05 (WPC SLGT 17). The Day 1 raw v2.0 was only .21, and the small-area rule
+    removed it. A Day 1 miss to score.
+- **California Day 1, init 11/18:** ours 82 cells Slight+, 56 Moderate, 46 at >= 55% (median of the Slight+ cells .57);
+  WPC 08Z Slight 25 cells; forecaster internal 25%. In our >= 55% cells, the section 113 shadow gives P(impact) median
+  .35 and P(impact or FFG exceedance) .58. Shadow products: w .25 has 19 cells >= 55% (median .42), w .50 has 17 (.37).
+- Score all of these on both truths at final UFVS.
