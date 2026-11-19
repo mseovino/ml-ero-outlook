@@ -829,3 +829,31 @@ and our 55% area is large.
   - Was the High footprint reached (Moderate coverage inside the High)?
   - What did the impacts show?
   - Was the SoCal 55% a repeat of the Pacific over-forecast?
+- **WPC ERD reasoning, 11/19 Day 1, 08Z and 16Z (paraphrased).**
+  - **16Z High for Brevard County, coordinated with MLB.**
+    - Driven by impacts already happening (water rescues, many streets flooded, water in homes, all-time record
+      flooding) and by steady rain continuing through the day and night into 11/20.
+    - Rates are not expected to be notable, with instability below about 500 J/kg; brief inch-plus rates are possible.
+    - The risk rises from duration alone, because any more rain lands on record flooding with nowhere to go.
+    - West Palm to Fort Lauderdale is a watch area: near-stationary cells with brief 1 in/h rates, with higher
+      instability in south Florida.
+  - **08Z higher-end Moderate (Cocoa Beach, Melbourne, Fort Pierce).**
+    - Anti-parallel flow; PW 1.75-2 in; ML CAPE 500-1000; short training bands; 4 in/h possible in theory.
+    - 00Z REFS gave >= 50% for 8 in or more, which WPC discounted for its high bias.
+    - Ground primed by the heavy rain 16-19 days earlier; St. Johns flood wave still moving north; recent 3-6 in of
+      rain; 12-17 in between Hollywood and Pembroke Pines raising Broward sensitivity.
+    - Compared with the mid-November 2023 east Florida event and the event 2-3 weeks earlier.
+    - Areas expanded west to account for recent rain.
+  - **California.**
+    - 08Z: Slight unchanged for the LA Basin. Transverse Ranges drainage of 1-2 in, much of it in 3-6 h; burn scars;
+      widely scattered flash flooding at most.
+    - 16Z: Slight trimmed from Point Conception to Oxnard as the steadiest rain moved east; 3/4 in/h possible.
+- **Our reading.**
+  - This High is an impacts-in-progress and duration call on saturated, record-flooded ground. None of the inputs that
+    drive it are in our model: observed ongoing flooding, multi-day antecedent rain beyond what FFG carries, river
+    stage, low-rate long duration.
+  - Our probability model keys on rates versus FFG. A first guess of 40-57% with no HIGH is the expected limit of the
+    design, not a failed gate. The D2b low-CAPE ceiling did not act (precap = final .565).
+  - California is the opposite: we are high where WPC expects short-duration 1-2 in totals.
+  - Candidate for later study, Day 1 only and research only: an "ongoing impacts / antecedent multi-day QPE" input
+    (Stage IV 3-14 day totals, active FFWs at issuance). Not a change now.
