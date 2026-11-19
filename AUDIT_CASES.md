@@ -857,3 +857,13 @@ and our 55% area is large.
   - California is the opposite: we are high where WPC expects short-duration 1-2 in totals.
   - Candidate for later study, Day 1 only and research only: an "ongoing impacts / antecedent multi-day QPE" input
     (Stage IV 3-14 day totals, active FFWs at issuance). Not a change now.
+- **Day 2, valid 11/20: WPC added a High (afternoon 11/19). Ours:**
+  - **00Z Day 2 final .533**, peak 27.0N 80.0W, 4 cells >= 40%.
+    - v2.0 raw .674; the low-rate map cut it (precap = final).
+    - Section 113 shadow (no maps): pI .64, pU .73, w25 .69, w50 .67.
+  - **11/18 00Z Day 3 final .58**, raw .75.
+  - **Days 2-3 update (~17Z, 12Z GEFS + 06Z AI, experimental T1+Q).**
+    - Day 2 max .69, with a 55% band over Brevard, Volusia, Orange and Seminole (27.9-29.3N, 80.6-81.7W).
+    - Model B: base >= 70% on 6 cells, severity max .064 vs tau .40, so HIGH 0 and the display is held at 69%.
+  - **Reading.** On Day 2 the probability side reached High range; only the Model B severity gate held it below. The
+    shadow targets agree with that probability level.
