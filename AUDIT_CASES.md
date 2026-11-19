@@ -807,3 +807,25 @@ and our 55% area is large.
   antecedent rain WPC leans on is not a Day 4-5 input. Same family as the 11/19 - 11/20 Florida lag.
 - The AI-ensemble input fields for this init are only in the cloud state, so their values were not checked here. Score
   on both truths at final UFVS.
+
+## East-central Florida, valid 11/19 (WPC HIGH at the 16Z update), logged before verification
+- **WPC.** The forecaster's internal max was 55%; 16Z Day 1 has a High on the east-central coast inside a Moderate,
+  with a Slight up the coast to NE Florida. Southern California is a Slight.
+- **Ours, 00Z run, Day 1.**
+  - Peak .565 near Brevard (27.5-28.5N, 80.5W): 3 cells >= 55%, 8 cells >= 40%, none >= 70%.
+  - By lead: Day 3 .26, Day 2 .52, Day 1 .57.
+  - Model B severity .007 vs Day 1 tau .405, so no HIGH.
+  - Shadow components in the core: pI about .39, pU about .60 (w25 .557, w50 .521).
+  - Inputs: CAPE 200-330, HRRR rate 80-117. The run was flagged DEGRADED (AIFS ENS lagged 12 h, AIGEFS lagged 6 h,
+    06Z HRRR missing so 18Z/00Z used).
+- **Ours, 16Z informal update (06Z + 12Z HRRR).**
+  - Florida core still 40-55% with a thin 55% strip on the coast; no 70%.
+  - Nationally: Day 1 v2.0 max .80, Model B severity max .10, HIGH 0, one base cell >= 70%. These look like
+    Southern California, where the update has 55%+ around Los Angeles and 40%+ in central California, against WPC's
+    Slight/Marginal there.
+- **Why ours lagged here (from the 11/15-11/18 ERD notes):** mesoscale training, Gulf Stream instability and
+  multi-day antecedent rain, which our inputs do not carry.
+- **Score at final UFVS on both truths.** Questions for that check:
+  - Was the High footprint reached (Moderate coverage inside the High)?
+  - What did the impacts show?
+  - Was the SoCal 55% a repeat of the Pacific over-forecast?
