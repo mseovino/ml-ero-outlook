@@ -867,3 +867,38 @@ and our 55% area is large.
     - Model B: base >= 70% on 6 cells, severity max .064 vs tau .40, so HIGH 0 and the display is held at 69%.
   - **Reading.** On Day 2 the probability side reached High range; only the Model B severity gate held it below. The
     shadow targets agree with that probability level.
+
+## Valid 11/18 (12Z 11/18 - 12Z 11/19) on PROVISIONAL UFVS (posted 11/19 20:57Z), scored 2026-11-20
+Script: scratchpad v1118.py / v1118b.py (monkeypatch of scripts/audit_final_1104). Output in output/case_v1118/.
+
+**Impact truths.**
+- **Broad:** FFW, UFVS report layers, or any IEM flood LSR. On this day 175 of the 181 LSRs were "FLOOD", mostly
+  roadway flooding in the Bay Area and Sacramento Valley.
+- **Strict:** FFW, LSR flash flood, or a UFVS flash report.
+
+**California (34-41.5N, 124.5-117.5W).** 78 coverage cells, 42 broad-impact cells, 14 strict (11 of them FFW; most
+FFWs were LOX overnight on SLO / Santa Barbara County).
+
+| | ours Day 1 | WPC Day 1 |
+|---|---|---|
+| Area | Moderate 56 cells, Slight 26 | Slight 25 cells |
+| Coverage | Moderate .96, Slight .54 | Slight 1.00 |
+| Broad impacts | Moderate .71 | Slight .92 |
+| Strict impacts | **Moderate .23**, Slight .04 | **Slight .52** |
+| POD Slight+ | broad 42/42, strict 14/14 | broad 23/42, strict 13/14 |
+
+- Days 2-3 look the same. Ours: Moderate strict .20 / .29, POD strict 13-14/14. WPC: strict .52 / .63, POD 13 and
+  12/14.
+- **Reading.**
+  - On flash-flood impacts, WPC's tight Slight caught nearly as many events as our broad Moderate, at more than twice
+    the hit rate. Our Moderate verified at about Slight level (.2-.3), matching the forecaster's internal 25%.
+  - Our broad-impact lead comes almost entirely from roadway-flooding LSRs outside the WPC Slight.
+  - Same pattern as 11/11 and 11/13.
+
+**Florida east coast (25-30.5N, 82-79.8W).** 15 coverage cells, 11 broad, 9 strict.
+- Day 1: ours Moderate 8 cells, coverage 1.00, strict .50, POD strict 7/9. WPC Moderate 4 cells, coverage 1.00,
+  strict .75, POD 8/9.
+- Day 3: ours POD strict 9/9 vs WPC 4/9. Ours led at Days 3-5 for this valid day.
+- Comparable at Day 1, with WPC tighter.
+
+Re-score at final UFVS.
