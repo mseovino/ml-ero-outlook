@@ -93,3 +93,27 @@ The original single-label version is kept below for the record.
 Open choices for the forecaster:
 - the 0.5 weight;
 - whether C applies nationwide or only where reports are sparse.
+
+## 5. The product definition from WPC training (forecaster, 2026-11-23; paraphrased)
+
+- **Technical definition.** The probability of rainfall exceeding FFG within 25 miles (40 km) of a point, with
+  categories at 5 / 15 / 40 / 70%. "Excessive rainfall" traces to a late-1970s NWS memo: rainfall above RFC FFG.
+- **In practice.** The ERO is the national flash-flood outlook. Its aim is to help users plan for the daily
+  likelihood of flash flooding and its scale and intensity, that is, impacts. FFG is one tool, not the target.
+- **FFG is asymmetric.** Low FFG is a good reason to consider an upgrade. High FFG deserves less weight, because
+  convective heavy rain often overwhelms it.
+- **Truth varies by region.** The same rain has different impacts in different climates (2 in / 3 h in Salt Lake
+  City vs Miami). Reporting practice also varies: the same flooded intersection can be logged as "Flood" by one office
+  and "Flash Flood" by another.
+
+What this means for us:
+- It supports dropping recurrence-only hits (Stage IV > ARI alone). They are neither FFG exceedance nor impacts.
+- It supports a target that leads with impacts and carries FFG exceedance as the second component (sections 112-113).
+- It warns against a "strict" impact truth based on the LSR type (FLOOD vs FLASH FLOOD), because that label depends on
+  the office. FFWs vary by office too. Any impact truth needs a regional-culture caveat.
+- The FFG asymmetry matches two of our case types:
+  - Florida, November 2026: high FFG overwhelmed by training convection; we lagged.
+  - Pacific low-CAPE ARs: a 6-h peak of 0.3-0.4 of FFG, yet we run 55%+.
+  A model that weights FFG the same way in convective and stratiform regimes gets both wrong.
+- Scale and intensity (Moderate / High) are part of the product, not only occurrence. This is consistent with keeping
+  the severity judgment (Model B / forecaster) separate from the probability.

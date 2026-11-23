@@ -902,3 +902,8 @@ FFWs were LOX overnight on SLO / Santa Barbara County).
 - Comparable at Day 1, with WPC tighter.
 
 Re-score at final UFVS.
+
+Caveat (added 11/23, after the forecaster shared the WPC training text, DESIGN_TARGET.md section 5): the strict
+measure depends on the LSR type, which is an office reporting choice. The same flooded road can be FLOOD at one office
+and FLASH FLOOD at another. Read strict vs broad as a range, not as the right truth. The FFW-only count (11 of the 14
+strict cells) is the least office-dependent part.
