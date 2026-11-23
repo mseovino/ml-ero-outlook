@@ -115,9 +115,20 @@ def b64(a):
     return base64.b64encode(np.ascontiguousarray(a, dtype=np.uint8).tobytes()).decode()
 
 
+def below_level(enc, a, levels, s=0.01, o=0.0):
+    """Keep rounding from lifting a value over a contour level it does not reach (e.g. the small-area rule's 0.049
+    would round to 5 and read as MRGL on hover while the bands, drawn from the true value, show nothing)."""
+    enc = enc.copy()
+    for lv in levels:
+        t = (lv - o) / s
+        m = np.isfinite(a) & (a < lv) & (enc >= t) & (enc != 255)
+        enc[m] = np.ceil(t) - 1
+    return enc
+
+
 def pct(p):
     p = np.asarray(p, float)
-    return np.where(np.isfinite(p), np.clip(np.rint(p * 100), 0, 100), 255)
+    return below_level(np.where(np.isfinite(p), np.clip(np.rint(p * 100), 0, 100), 255), p, PROB_LEVELS)
 
 
 def precap_for(s, day, z):
@@ -226,6 +237,7 @@ def field(key, arr):
     if not np.isfinite(a[L]).any():
         return None
     enc = np.where(np.isfinite(a), np.clip(np.rint((a - sp["o"]) / sp["s"]), 0, 254), 255)
+    enc = below_level(enc, a, [lv for lv in sp["levels"] if abs(lv) < 1e8], sp["s"], sp["o"])
     fill = sp["levels"][0] - abs(sp["levels"][0]) - 1 if key == "chg" else 0.0
     return {"bands": bands(np.where(np.isfinite(a), a, fill), sp["levels"], 0.03, 0.01) if key != "chg" else bands_div(a, sp["levels"]),
             "grid": b64(enc)}
