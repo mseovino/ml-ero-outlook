@@ -932,3 +932,18 @@ The forecaster issued the 16Z Day 1 update.
 
 **At final UFVS:** check whether the Keys verify on coverage with zero FFWs and zero flash LSRs. That would show
 directly how much our coverage scores depend on rain that no one warns on.
+
+**Northern California, same issuance (the forecaster's first ERO, sent about 16Z).**
+- **North end:** the Marginal was pulled back to the CA/OR border. MFR had at most about 1 in for southern Curry and
+  0.25-0.33 in north of Cape Blanco, with no rain-flood mention; the 12Z HRRR had Curry about 1.2 in at 0.3-0.5 in/hr.
+  I suggested trimming to about Cape Mendocino. The forecaster kept Del Norte and northern Humboldt (HRRR about 1 in,
+  0.5-0.9 in/hr peaks, possible older burn scars).
+- **South end:** the Marginal was pulled out of the immediate Bay Area and now ends around western Marin. That followed
+  MTR's Slack note: they asked WPC to keep their QPF about where it is, since their QPF was halved overnight while
+  still under a Marginal, and they asked for confidence in the Marginal. MTR had not answered the forecaster's AWIPS
+  collab proposal when the ERD went out. The 12Z HRRR had under 0.1 in south of SF through 12Z, about 0.9 in over the
+  Marin, SF and Sonoma coast box with 1+ in/hr point rates around 08-10Z, and about 0.3-0.4 in over NE Napa and Lake.
+- **Ours (00Z):** 24-36% (Slight range) from Mendocino to Marin, plus 18% on the SF Peninsula. This is our known hot
+  regime: low-CAPE, fast Pacific front.
+- **At final UFVS:** check whether anything verifies south of the Golden Gate or in SW Oregon (tests the trims), and
+  check strict and broad impacts within the remaining Marginal.
