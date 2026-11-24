@@ -907,3 +907,28 @@ Caveat (added 11/23, after the forecaster shared the WPC training text, DESIGN_T
 measure depends on the LSR type, which is an office reporting choice. The same flooded road can be FLOOD at one office
 and FLASH FLOOD at another. Read strict vs broad as a range, not as the right truth. The FFW-only count (11 of the 14
 strict cells) is the least office-dependent part.
+
+## Day 1 valid 11/24 (12Z 11/24 - 12Z 11/25): Florida Keys Slight considered, Marginal kept (logged 2026-11-24)
+The forecaster issued the 16Z Day 1 update.
+
+**Evidence for a Keys Slight.**
+- 12Z HRRR: half-degree cell means 3.6-3.8 in over the Lower and Middle Keys, hourly point maxima about 5 in.
+- 12Z RRFS (forecaster's image): Marathon 5.28, Key Largo 2.95, Homestead 1.61, Miami 0.89, Fort Lauderdale 1.06.
+  The 06Z RRFS had Marathon 2.07, Homestead 0.39, Miami 0.15, with its main maximum on the Broward and Palm Beach
+  coast. The 12Z run shifted the axis southwest onto the Keys and south Miami-Dade, toward the HRRR.
+- Ours (00Z, modelb20): 31-32% at the Keys and south Miami-Dade, 25% Broward and Palm Beach (Slight range).
+- KEY expects 2-4 in, locally 4-6. MFL Flood Watch (metro Palm Beach, Broward, Miami-Dade) from 00Z 11/25. MLB Flood
+  Watch (Treasure Coast, Brevard, Okeechobee) from 06Z.
+
+**Decision: Marginal kept.** The trainer and the shift lead advised it:
+- KEY does not issue FFWs in the Keys, so a Keys Slight could verify only on QPE coverage, never on impacts. Expected
+  flooding there is nuisance and tidal (king tides).
+- The mainland Flood Watches reflect how sensitive the ground is, not expected impacts.
+
+**Why it matters for us.**
+- This is the reporting-culture point (DESIGN_TARGET.md section 5) at the forecast step, not only at verification.
+- The model has no input for office warning practice. An office or region factor is a Model B / Stage 2 candidate;
+  the Keys are a clean test.
+
+**At final UFVS:** check whether the Keys verify on coverage with zero FFWs and zero flash LSRs. That would show
+directly how much our coverage scores depend on rain that no one warns on.
