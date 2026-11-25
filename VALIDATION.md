@@ -6194,3 +6194,29 @@ Truth I, Days 1-3 pooled unless stated; WPC BSS .0719:
   - too many small, isolated warm-season SLGT areas that do not verify.
 - Both look addressable within the overlay: a lower MRGL line, plus a small-area rule at SLGT like the deployed MRGL
   rule. That is a new pre-registered section (115b) if the forecaster agrees. Nothing is selected from 115.
+
+## 115b. Phase 1b: candidate C plus a Slight small-area rule and a lower Marginal line — written 2026-11-25 (time in the commit), before any variant is computed
+The forecaster approved this round on 2026-11-25 ("try it") after 115.3. Input: the section 115 C grids,
+leave-one-month-out and unchanged. Two post-processing rules target the two items C failed:
+- P4 (busts): 52% of C's ML-only SLGT+ busts were 10 cells or smaller.
+- P5 (MRGL+ POD): WPC's MRGL area is 64% larger.
+
+Neither rule is fitted, so no data is used beyond choosing among the pre-declared variants. That choice uses the
+same sample, which makes this a development screen. Phase 2 (prospective) is the independent check.
+
+**115b.1 Rules (applied per valid day and lead day, Days 1-5):**
+- **S(N), the SLGT small-area rule.** It mirrors the deployed MRGL rule:
+  - group the SLGT+ cells (p >= .15, land) by connecting cells within 60 km;
+  - a group with fewer than N cells and a peak below .40 has its cells set to min(p, .149).
+- **M(t), the lower MRGL line.** Cells with t <= p < .05 are raised to .05, so the MRGL line sits at t.
+- The order is S, then M.
+
+**115b.2 Variants:** C+S(8)+M(.04), C+S(8)+M(.03), C+S(15)+M(.04), C+S(15)+M(.03). C itself is the reference.
+
+**115b.3 Selection:**
+- The 115.2 rule applies unchanged: the 114.4 gates on truth I, with P3 gated at SLGT+ only, and no P2 / P4
+  reversal under I-strict, I-rain0.5 or I-rain2.0.
+- Among passers, the highest Days 1-3 BSS of category values wins.
+- Within .002, the smaller change wins: t = .04 before .03, then N = 8 before 15.
+- If none passes: report the failing items. Nothing is selected, and the forecaster decides.
+- The selected variant's verdict is rechecked with bootstrap seeds 1 and 2 and must not change.
