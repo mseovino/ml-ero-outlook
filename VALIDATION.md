@@ -6119,3 +6119,42 @@ not gated, because of the small sample.
   - P3 at MRGL+ becomes report-only;
   - P3 at SLGT+ stays gated;
   - the original result (MRGL+ fails) stays in this record.
+
+## 115. Impact-scale first guess, Phase 1: overlay candidates (retrospective development screen) — written 2026-11-25 (time in the commit), before any candidate is fitted or scored
+Origin: section 114.6. The raw chain ranks better than WPC but draws its category lines too low. Phase 1 tests
+overlays that keep the ranking and move the lines. The sample is the same 2025-07 .. 2026-10 period. Every fit is
+leave one calendar month out, so each month's grids come from coefficients fitted without that month. This is a
+development screen; Phase 2 (prospective) is the independent check. Nothing goes live without the forecaster's OK.
+
+**115.1 Candidates** (inputs: the section 114 ML grids p; target: truth I; per lead day 1-5):
+- **A** (impact recalibration): isotonic regression of I on p, per lead day.
+- **B** (regional recalibration): isotonic regression per lead day x region (section 114 regions, Pacific split)
+  x season (cool Oct-May / warm). A stratum with under 200 impact cells in the training months falls back to A.
+- **C** (regional plus impact factors):
+  - Logistic regression per lead day on:
+    - logit(p), clipped to .001-.999;
+    - the urban share (`urban_frac.npz` u_frac_n3);
+    - the 30-day dryness d30 for the init (`dryness/<init>.npz`);
+    - an office factor = log((impact cells + 5g) / (Stage IV > FFG cells + 5)) per CWA, over the training months
+      only (g = their pooled ratio; cells outside a CWA get log g);
+    - one-hot region x season.
+  - Then isotonic regression on the training months' logistic outputs, fitted within the training months.
+- All candidates map to categories at 5 / 15 / 40 / 70. The small-area rule is not re-applied after recalibration;
+  that is the same for every candidate.
+
+**115.2 Selection rule (fixed now):**
+- A candidate passes if it meets section 114.4 on truth I. P3 is gated at SLGT+ only (114.6 amendment). Also,
+  I-strict and I-rain0.5 / I-rain2.0 must not reverse its P2 or P4. A reversal is flagged; it does not pass silently.
+- **Among passers:** the highest Days 1-3 BSS of category values wins. Within .002 of each other, the simpler
+  (A before B before C) wins.
+- **If none passes:** the failing items are reported for each candidate, and none is selected. The next step is
+  then the forecaster's decision.
+- **Seed check:** the fits are deterministic; the bootstrap behind P2 and the intervals is rerun with seeds 1 and 2,
+  and the verdict must not change.
+- Also reported, not gated:
+  - category areas against WPC's;
+  - the MRGL+ lead;
+  - Days 4-5 under the same rule;
+  - the office table;
+  - the 11/11 Pacific Day 3 and 11/18 California cells, where they fall in the sample (they do not: the sample ends
+    2026-10-04).
