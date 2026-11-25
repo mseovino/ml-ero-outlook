@@ -177,7 +177,7 @@ def blocks_of(v):
     return (o - dt.date(2025, 7, 2).toordinal()) // 14
 
 
-def score(ML, W, dates, T, REG, CWA, truth="I", full=True):
+def score(ML, W, dates, T, REG, CWA, truth="I", full=True, seed=0):
     """All section 114 measures for ML vs WPC on one truth. Returns a dict of results (and logs if full)."""
     recs = assemble(ML, W, dates, T)
     Y = T[truth]
@@ -197,7 +197,7 @@ def score(ML, W, dates, T, REG, CWA, truth="I", full=True):
         if acc[d]["y"]:
             S[d] = {k: np.concatenate(x) for k, x in acc[d].items()}
     pools = {f"Day {d}": [d] for d in S} | {"Days 1-3": [d for d in (1, 2, 3) if d in S]}
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(seed)
 
     def pooled(ds):
         return {k: np.concatenate([S[d][k] for d in ds]) for k in S[ds[0]]}, np.concatenate(

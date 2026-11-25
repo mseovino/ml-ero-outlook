@@ -6220,3 +6220,28 @@ same sample, which makes this a development screen. Phase 2 (prospective) is the
 - Within .002, the smaller change wins: t = .04 before .03, then N = 8 before 15.
 - If none passes: report the failing items. Nothing is selected, and the forecaster decides.
 - The selected variant's verdict is rechecked with bootstrap seeds 1 and 2 and must not change.
+
+**115b.4 Result, 2026-11-25 (output/s115b_rules.txt). Selection: no variant passes, so none is selected and the
+forecaster decides. C reproduces 115.3 exactly (Days 1-3 BSS .1245).**
+
+Truth I; WPC Days 1-3 BSS .0719, MRGL+ POD .781, SLGT+ busts (WPC only) shown in each row:
+
+| | BSS | MRGL+ POD | SLGT+ lead median / mean / earlier-later | SLGT+ busts ML-only vs WPC-only, Day 1 / 2 / 3 | MDT+ busts, Day 1 / 2 / 3 |
+|---|---|---|---|---|---|
+| C | .1245 | .735 | +1 / +1.39 / 56-6% | 106/84, 134/71, 162/73 | 51/10, 43/3, 29/2 |
+| S8+M.04 | .1240 | .778 | 0 / +1.08 / 48-9% | 77/93, 102/77, 122/74 | unchanged |
+| S8+M.03 | .1191 | .826 | 0 / +1.08 / 48-9% | 77/93, 102/77, 122/74 | unchanged |
+| S15+M.04 | .1244 | .778 | 0 / +0.84 / 43-12% | 53/103, 60/81, 68/79 | unchanged |
+| S15+M.03 | .1195 | .826 | 0 / +0.84 / 43-12% | 53/103, 60/81, 68/79 | unchanged |
+
+- **S15+M.03 is the closest variant.**
+  - It passes: P1 on every day (SLGT .23, MDT+ .48); P2 on every day (Day 1 .146 vs .091, Day 2 .116 vs .070, Day 3
+    .097 vs .054); P4 at SLGT+ (fewer ML-only busts than WPC-only on each day); and P5 pooled and on Days 2-3.
+  - It fails: P5 on Day 1 (.849 vs .853); P3 (SLGT+ median gain 0, mean +0.84 days, earlier in 43% of events and later
+    in 12%); and P4 at MDT+.
+- No variant changes the MDT+ busts. S(N) only acts on groups peaking below .40, so MDT+ was out of its reach by
+  design. That was an omission in 115b.1, not a test of an MDT rule.
+- **Trade-off shown by the variants.** Removing small isolated SLGT areas cuts busts below WPC's, but it also removes
+  early detections: many events first appear at Day 3-5 as small SLGT areas. The SLGT+ lead goes from +1.39 to +0.84
+  days mean, with the median from +1 to 0. Within this sample, P3 and P4 at SLGT+ were not met together by any rule
+  tried.
