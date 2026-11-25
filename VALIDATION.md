@@ -6245,3 +6245,30 @@ Truth I; WPC Days 1-3 BSS .0719, MRGL+ POD .781, SLGT+ busts (WPC only) shown in
   early detections: many events first appear at Day 3-5 as small SLGT areas. The SLGT+ lead goes from +1.39 to +0.84
   days mean, with the median from +1 to 0. Within this sample, P3 and P4 at SLGT+ were not met together by any rule
   tried.
+
+## 115c. Phase 1c: Moderate small-area rule on top of S15 + M, with the forecaster's lead/bust priority — written 2026-11-25 (time in the commit), before any variant is computed
+**Forecaster decision (2026-11-25, after 115b.4): fewer busts take priority over a full-day lead.** P3 at SLGT+
+changes, prospectively for this and later rounds, from "median gain >= 1 day" to both:
+- the share of events caught earlier than WPC is at least twice the share caught later;
+- the mean gain is at least +0.5 days.
+Every other 114.4 item is unchanged. The forecaster also approved this round, aimed at the MDT+ busts that 115b left
+untouched.
+
+**115c.1 Rules:**
+- **D(N), the MDT small-area rule.** Group the MDT+ cells (p >= .40, land) by connecting cells within 60 km. A group
+  with fewer than N cells and a peak below .70 has its cells set to min(p, .399).
+- It is applied after S(15), then M(t).
+
+**115c.2 Variants:** S15 + D(5) + M(.03), S15 + D(10) + M(.03), S15 + D(5) + M(.025), S15 + D(10) + M(.025).
+- M(.025) is included because S15 + M(.03) missed Day 1 MRGL+ POD by .004 (.849 vs .853). D cannot change MRGL+.
+- Reference: S15 + M(.03) from 115b.
+
+**115c.3 Selection:**
+- A variant passes 114.4 on truth I with the amended P3, and has no P2 / P4 reversal under I-strict, I-rain0.5 or
+  I-rain2.0.
+- Among passers, the highest Days 1-3 BSS of category values wins.
+- Within .002, the smaller change wins: t = .03 before .025, then N = 5 before 10.
+- The selected variant's verdict is rechecked with bootstrap seeds 1 and 2.
+- If none passes: report and stop for the forecaster.
+- **A passing variant becomes the Phase 2 candidate:** a prospective shadow layer on the map. It needs the
+  forecaster's OK and its own deployment checks. Nothing goes live from this section.
