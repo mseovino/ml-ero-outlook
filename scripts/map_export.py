@@ -203,6 +203,8 @@ FIELDS = {
                   fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_ffg": dict(label="FFG-scale first guess (shadow, experimental)", group="Outlook", unit="%", pal="prob", fmt="pct",
                    levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
+    "fg_imp": dict(label="Impact-scale first guess (shadow, experimental; outlines = categories; VALIDATION 115c)",
+                   group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_u20": dict(label="Days 2-3 update, ~17Z (experimental: 12Z GEFS + 06Z AI; outlines = categories, verified sections 87/87b)",
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "q_aigefs": dict(label="AIGEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
@@ -430,6 +432,17 @@ def export(s):
                         dd["fields"]["fg_u20"] = fld
             except Exception:
                 traceback.print_exc()
+        fi = C.OUTPUT / "live" / s / f"day{day}_impactov.npz"  # impact-scale shadow (display only; scripts/live_impact_overlay.py)
+        try:
+            if fi.exists():
+                with np.load(fi) as zi:
+                    gi = np.where(L, zi["prob"].astype(float), np.nan)
+                fld = field("fg_imp", gi)
+                if fld is not None:
+                    fld["lines"] = lines(np.nan_to_num(gi, nan=0.0))
+                    dd["fields"]["fg_imp"] = fld
+        except Exception:
+            traceback.print_exc()
         try:  # limited calibration support (display only; section 72 strata): probabilities and categories untouched
             sup = support72.layer(day, valid.month, pre if pre is not None else fg, raw.get("cape"), raw.get("r_pk6"))
         except Exception:

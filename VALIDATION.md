@@ -6296,3 +6296,31 @@ forecaster decides.** The reference S15 + M(.03) reproduces 115b.4 (BSS .1195).
   The remaining MDT+ excess is small in absolute terms (14 region-days over 384 days) but real (about 1.8x WPC).
 - The honest next test is prospective: Phase 2, a display-only shadow on independent days, with the MDT+ bust count
   as a named watch item. That is the forecaster's call.
+
+**115c.5 Phase 2 deployment, 2026-11-25 (forecaster OK: "let's do the display only shadow").**
+- **Model.** `models/impact_overlay.json` (sha256 48b45ca1...): candidate C fitted on all 16 months, plus S(15),
+  D(10) and M(.025). Per-cell office factors and region labels are stored in the file, so the cloud needs no
+  shapefiles.
+- **Live.** `scripts/live_impact_overlay.py`, a nightly step after the live archive. It reads `day{d}_modelb20.npz`
+  (the issued first guess, unchanged) and the init's dryness, and writes `day{d}_impactov.npz` and
+  `meta_impactov.json`. Map field `fg_imp`, with category outlines.
+- **Checks, all exact:**
+  - stand-alone apply vs the fit-time in-sample values on every backtest day, Days 1-5: max |diff| 0, after fixing
+    float32 inputs (float64 gave .0024 through near-vertical isotonic steps);
+  - stored per-cell factors vs the shapefile path: 0;
+  - rules() vs the 115b/c functions on all 1,919 C grids: 0;
+  - the live script on a scratch copy of 20261124 reproduces the hindcast, and its input files are byte-identical
+    afterwards.
+- **Static bundle** re-uploaded (manifest 251 files; upload run 45725042045, success).
+- **Known differences from the backtest:**
+  - Days 1-3 live input includes the Model B HIGH gate. The backtest p was D2b plus the small-area rule; the HIGH gate
+    only lowers cells at .70 or above, which are rare.
+  - Days 4-5 live input is `day{4,5}_modelb20` rather than the section 66 E2 p_v12 used in the backtest.
+- **Hindcast 00Z 11/24** (output/shadow_hindcast_20261124.png), against the forecaster's issued outlook:
+  - Day 1 MRGL only (California, Florida, Olympics);
+  - Day 2 SLGT over SE FL and the Olympics, but only MRGL on the Carolina coast (forecaster SLGT; next day 25%);
+  - Day 3 SLGT from VA to NYC with a small MDT core near NJ / NYC (forecaster MRGL; next day SLGT DE-NJ-NYC).
+  - Not yet verified.
+- **Phase 2 endpoint, fixed now:** 30 live days or 2027-01-31, whichever is later. Scored by the section 114 rule
+  (P3 as amended in 115c) on final UFVS-era truth against WPC's issued outlooks. Named watch items: MDT+ busts, and
+  coastal-Carolina-type SE cool-season under-forecasts (11/25 hindcast).

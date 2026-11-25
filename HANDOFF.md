@@ -59,6 +59,8 @@ record (it shows correct execution and publication, not better forecasts that da
   vs 2026 and refit HFA + urban + ENS (ticket in "Cloud nightly pipeline").
 - Display only on the map: FFG-calibrated probability (sections 79-81, decision support), impact layer, limited
   calibration support flag (section 72).
+- Display only: **impact-scale first guess shadow** (VALIDATION 115c / Phase 2, from 2026-11-26 07:05Z): 
+  `scripts/live_impact_overlay.py` -> day{d}_impactov.npz, map layer fg_imp; model models/impact_overlay.json.
 
 **Days 2-3 afternoon update (cloud, 16:50Z, mode update20; experimental; `scripts/live_update20.py`):**
 - T1 stack on 12Z GEFS + 06Z AI inputs (section 86) -> T1 low-rate maps -> **Q** (quantile match to the 00Z first

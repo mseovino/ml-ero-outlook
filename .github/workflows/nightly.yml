@@ -83,6 +83,13 @@ jobs:
           set -o pipefail
           python -m scripts.ffg80 live 2>&1 | tee logs/ffg80.log || echo "FAILED_STEPS=${FAILED_STEPS:-} ffg80" >> "$GITHUB_ENV"
 
+      - name: Impact-scale first guess shadow (display only; VALIDATION.md 115c, Phase 2)
+        if: env.MODE == 'nightly'
+        run: |
+          set -o pipefail
+          case "$GITHUB_REF_NAME" in run/nightly-*) INIT="${GITHUB_REF_NAME#run/nightly-}"; INIT="${INIT//-/}";; esac
+          python -m scripts.live_impact_overlay ${INIT:-} 2>&1 | tee logs/impactov.log || echo "FAILED_STEPS=${FAILED_STEPS:-} impactov" >> "$GITHUB_ENV"
+
       - name: Section 84 eligibility archive (archive only; never changes a forecast)
         if: env.MODE == 'nightly'
         run: |

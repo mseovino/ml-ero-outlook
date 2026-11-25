@@ -1,0 +1,134 @@
+"""Impact-scale first guess (VALIDATION.md 115-115c; display-only shadow, Phase 2): candidate C fitted on all
+16 months, then S(15) SLGT small-area, D(10) MDT small-area and M(.025) MRGL line.
+    python -m scripts.impact_overlay fit     -> models/impact_overlay.json (+ in-sample consistency check)
+    apply_init(init, probs) -> {day: grid}   (probs = {day: the live chain's final prob grid}, Days 1-5)
+"""
+import json
+import sys
+
+import numpy as np
+from scipy import ndimage as ndi
+
+from ero import config as C, grid
+
+MODEL = C.ROOT / "models" / "impact_overlay.json"
+L = grid.land_mask()
+COOL = (10, 11, 12, 1, 2, 3, 4, 5)
+
+
+def _logit(p):
+    q = np.clip(p, 1e-3, 0.999)
+    return np.log(q / (1 - q))
+
+
+def _feats(p, u, d30, fac, strata, ust):
+    # float32 inputs, exactly as in the fit (the isotonic map has near-vertical steps, so precision matters)
+    p, u, d30 = (np.asarray(a, np.float32) for a in (p, u, d30))
+    oh =(strata[:, None] == np.asarray(ust, object)[None, :]).astype(np.float64)
+    return np.column_stack([_logit(p), u, d30, fac, oh])
+
+
+def fit():
+    from sklearn.isotonic import IsotonicRegression
+    from sklearn.linear_model import LogisticRegression
+    from scripts import s114_scorecard as S
+    from scripts.s115_overlay import rows, office_counts
+    dates, T, _ = S.load_truth()
+    ML = S.ml_grids()
+    REG, CWA = S.regions(), S.offices()
+    R = rows(ML, dates, T, REG)
+    OC, cw = office_counts(dates, T, CWA)
+    tot = sum(OC.values())
+    g = tot[:, 0].sum() / max(tot[:, 1].sum(), 1)
+    fac = np.log((tot[:, 0] + 5 * g) / (tot[:, 1] + 5))
+    ids = sorted(set(CWA[S.LAND].tolist()) - {""})
+    cell_fac = np.where(cw.ravel() >= 0, fac[np.clip(cw.ravel(), 0, None)], np.log(g))
+    strata = np.array([f"{a}|{b}" for a, b in zip(R["reg"], R["season"])], object)
+    ust = sorted(np.unique(strata).tolist())
+    model = {"office_ids": ids, "office_factor": fac.tolist(), "office_global": float(np.log(g)), "strata": ust,
+             "rules": {"S_n": 15, "D_n": 10, "M_t": 0.025, "buf_km": 60.0}, "days": {},
+             "source": "VALIDATION 115/115c; fitted on all months 2025-07..2026-10"}
+    check = {}
+    for d in range(1, 6):
+        m = R["d"] == d
+        X = _feats(R["p"][m], R["u"][m], R["d30"][m], cell_fac[R["cell"][m]], strata[m], ust)
+        lr = LogisticRegression(C=1.0, max_iter=500).fit(X, R["y"][m])
+        z = lr.predict_proba(X)[:, 1]
+        iso = IsotonicRegression(y_min=0, y_max=1, out_of_bounds="clip").fit(z, R["y"][m])
+        model["days"][str(d)] = {"coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0]),
+                                 "iso_x": iso.X_thresholds_.tolist(), "iso_y": iso.y_thresholds_.tolist()}
+        check[d] = (m, iso.predict(z))
+        print(f"day {d}: {m.sum():,} rows fitted", flush=True)
+    MODEL.write_text(json.dumps(model), encoding="utf-8")
+    # consistency: the stand-alone apply path must reproduce the fit-time in-sample values on every row
+    mx = 0.0
+    regs = S.regions()
+    for d, (m, ref) in check.items():
+        idx = np.flatnonzero(m)
+        for v in np.unique(R["v"][idx])[:: 7]:
+            sel = idx[R["v"][idx] == v]
+            init = None
+            a = np.full(grid.NY * grid.NX, np.nan); a[R["cell"][sel]] = R["p"][sel]
+            d30 = np.zeros(grid.NY * grid.NX); d30[R["cell"][sel]] = R["d30"][sel]
+            out = calibrate(a.reshape(grid.NY, grid.NX), d, int(v), d30.reshape(grid.NY, grid.NX), model, regs, CWA)
+            mx = max(mx, float(np.nanmax(np.abs(out.ravel()[R["cell"][sel]] - ref[np.searchsorted(idx, sel)]))))
+    print(f"consistency (apply vs fit, every 7th valid day): max |diff| {mx:.2e}", flush=True)
+    assert mx < 1e-9, "apply path does not reproduce the fit"
+
+
+def _strata_grid(valid, regs):
+    mon = valid // 100 % 100
+    season = "cool" if mon in COOL else "warm"
+    return np.where(regs != "", np.char.add(np.char.add(regs.astype(str), "|"), season), "").astype(object)
+
+
+def calibrate(p, day, valid, d30, model, regs=None, cwa=None):
+    """Candidate C value grid for one lead day (NaN where p is NaN). With regs / cwa None, the per-cell region labels
+    and office factors stored in the model file are used (live: no shapefiles needed)."""
+    md = model["days"][str(day)]
+    if cwa is None:
+        fac = np.array(model["cell_factor"]).reshape(grid.NY, grid.NX)
+        regs = np.array(model["cell_region"], object).reshape(grid.NY, grid.NX)
+    else:
+        fac_of = dict(zip(model["office_ids"], model["office_factor"]))
+        fac = np.vectorize(lambda c: fac_of.get(c, model["office_global"]))(cwa)
+    U = np.load(C.PROCESSED / "urban_frac.npz")["u_frac_n3"]
+    st = _strata_grid(valid, regs)
+    m = np.isfinite(p) & L
+    X = _feats(p[m], U[m], np.nan_to_num(d30[m]), fac[m], st[m], model["strata"])
+    z = 1 / (1 + np.exp(-(X @ np.array(md["coef"]) + md["intercept"])))
+    out = np.full(p.shape, np.nan)
+    out[m] = np.interp(z, md["iso_x"], md["iso_y"])
+    return out
+
+
+def _small(p, lo, hi_peak, cap, n_min, buf):
+    q = np.where(np.isfinite(p), p, 0.0)
+    m = (q >= lo) & L
+    if not m.any():
+        return p
+    b = grid.points_within(grid.LAT2D[m], grid.LON2D[m], km=buf) & L
+    lab, n = ndi.label(b, structure=np.ones((3, 3)))
+    out = p.copy()
+    for k in range(1, n + 1):
+        g = (lab == k) & m
+        if g.sum() < n_min and q[g].max() < hi_peak:
+            out[g] = np.minimum(out[g], cap)
+    return out
+
+
+def rules(c, model):
+    r = model["rules"]
+    c = _small(c, 0.15, 0.40, 0.149, r["S_n"], r["buf_km"])   # S: SLGT small-area
+    c = _small(c, 0.40, 0.70, 0.399, r["D_n"], r["buf_km"])   # D: MDT small-area
+    return np.where(np.isfinite(c) & (c >= r["M_t"]) & (c < 0.05), 0.05, c)  # M: MRGL line
+
+
+def apply_init(init, probs, valid_of, d30):
+    """probs {day: final live prob grid}; valid_of {day: valid YYYYMMDD}; d30 grid for the init -> {day: grid}."""
+    model = json.loads(MODEL.read_text())
+    return {d: rules(calibrate(p, d, valid_of[d], d30, model), model) for d, p in probs.items()}
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "fit":
+    fit()
