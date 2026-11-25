@@ -6184,8 +6184,8 @@ Truth I, Days 1-3 pooled unless stated; WPC BSS .0719:
 - **Offices under C, SLGT+ frequency vs WPC:** MFL .16 vs .04; BIS .10 vs .06; GJT .16 vs .10; MTR .55 vs .50.
   The office factor raises the low-warning offices toward the band.
 - **Where C's ML-only SLGT+ busts fall (Days 1-3, 402 region-days):**
-  - 83% are in the warm season, led by WEST other (monsoon) 93, SE 75, PLAINS 60, NE 41 and MDWST 45;
-  - 84% are region-days where WPC had nothing at SLGT+;
+  - 80% are in the warm season (Jun-Sep), led by WEST other (monsoon) 93, SE 75, PLAINS 60, MDWST 45 and NE 41;
+  - 83% are region-days where WPC had nothing at SLGT+;
   - the median bust area is 10 cells, and 52% are 10 cells or smaller.
 
 *Reading:*
