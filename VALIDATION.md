@@ -6158,3 +6158,39 @@ development screen; Phase 2 (prospective) is the independent check. Nothing goes
   - the office table;
   - the 11/11 Pacific Day 3 and 11/18 California cells, where they fall in the sample (they do not: the sample ends
     2026-10-04).
+
+**115.3 Result, 2026-11-25 (output/s115_overlay.txt; leave-one-month-out grids data/processed/s115_{A,B,C}.npz).
+Selection: no candidate passes, so none is selected and the next step is the forecaster's decision. The raw chain
+reproduces 114.6 exactly (Days 1-3 BSS .0662).**
+
+Truth I, Days 1-3 pooled unless stated; WPC BSS .0719:
+
+| | raw | A | B | C |
+|---|---|---|---|---|
+| BSS of category values | .0662 | .0981 | .1067 | **.1245** |
+| SLGT / MDT+ impact frequency | .155 / .374 | .210 / .483 | .214 / .481 | .222 / .481 |
+| SLGT+ area (WPC 82k) | 156k | 85k | 82k | 92k |
+| SLGT+ POD (WPC .310) | .500 | .344 | .350 | .410 |
+| MRGL+ POD (WPC .781) | .805 | .705 | .720 | .735 |
+| SLGT+ lead: median gain / mean / share earlier | +1 / +1.51 / 62% | 0 / +.72 / 42% | 0 / +.85 / 46% | **+1 / +1.39 / 56%** |
+| ML-only vs WPC-only busts, SLGT+ Day 1 / 2 / 3 | 219/55, 261/47, 252/56 | 116/83, 142/65, 150/70 | 107/78, 133/71, 138/66 | 106/84, 134/71, 162/73 |
+| same at MDT+ | 136/5, 80/4, 39/2 | - | 34/11, 28/4, 34/3 | 51/10, 43/3, 29/2 |
+
+- **C** passes P1 (reliability) and P2 (skill) on Days 1-3 and on each day, with P(ML <= WPC) 0% everywhere. It
+  passes P3 (SLGT+ lead). It fails P4 (busts) and P5 (MRGL+ POD: .735 vs .781 overall; Day 1 .768 vs .853).
+- **C on Days 4-5 (reported):** BSS .078 vs .042 and .057 vs .026.
+- **B** passes P1 and P2 but fails P3, P4 and P5. **A** fails P3, P4 and P5.
+- No sensitivity truth reverses P2 or P4 for any candidate.
+- **Offices under C, SLGT+ frequency vs WPC:** MFL .16 vs .04; BIS .10 vs .06; GJT .16 vs .10; MTR .55 vs .50.
+  The office factor raises the low-warning offices toward the band.
+- **Where C's ML-only SLGT+ busts fall (Days 1-3, 402 region-days):**
+  - 83% are in the warm season, led by WEST other (monsoon) 93, SE 75, PLAINS 60, NE 41 and MDWST 45;
+  - 84% are region-days where WPC had nothing at SLGT+;
+  - the median bust area is 10 cells, and 52% are 10 cells or smaller.
+
+*Reading:*
+- C is closest. It beats WPC on skill (about 1.7x), on reliability and on the SLGT+ lead, and it misses on two things:
+  - a narrower MRGL than WPC (WPC's MRGL area is 64% larger and verifies lower, .065 vs .086);
+  - too many small, isolated warm-season SLGT areas that do not verify.
+- Both look addressable within the overlay: a lower MRGL line, plus a small-area rule at SLGT like the deployed MRGL
+  rule. That is a new pre-registered section (115b) if the forecaster agrees. Nothing is selected from 115.
