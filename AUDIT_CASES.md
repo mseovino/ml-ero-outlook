@@ -947,3 +947,15 @@ directly how much our coverage scores depend on rain that no one warns on.
   regime: low-CAPE, fast Pacific front.
 - **At final UFVS:** check whether anything verifies south of the Golden Gate or in SW Oregon (tests the trims), and
   check strict and broad impacts within the remaining Marginal.
+
+**Follow-up, 11/25 (next day's issuances, another forecaster).**
+- Day 1 (15:42Z 11/25): 25% along the NC coast into far SE VA; Slight for SE FL/Miami.
+- Day 2 (19:49Z 11/25, valid 11/26-11/27): Slight for DE and NJ into NYC.
+- The 11/24 forecaster had considered all three and held: Slight at a normal level for the Carolinas, Marginal for metro
+  SE FL, and upgrade language only for NYC, pending instability.
+- Ours (~17Z 11/24 update) had flagged all three areas:
+  - Day 2: Cape Fear 56%, Onslow/Carteret 42%, Upper Keys/Homestead 56%, Broward/Palm Beach 42%.
+  - Day 3: central NJ 59%, NYC 53%.
+- **At final UFVS:** score the 11/24 forecaster version, the 11/25 upgrades and ours for valid 11/25 and 11/26. This
+  tests whether the Day 2-3 lead had enough signal to upgrade a day earlier, or whether the shorter-lead CAM consensus
+  and instability information were needed.
