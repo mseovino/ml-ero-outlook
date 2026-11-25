@@ -184,6 +184,49 @@ Still open:
     severity as a separate judgment (Model B / forecaster).
   - **Priority.** Below the current direction (stabilize, verify, section 113 shadow).
 
+## Impact-scale first guess (forecaster goal, 2026-11-25) - plan, Phase 0 not started
+**Goal (the forecaster's words, paraphrased).** A first guess the forecaster could issue as-is, with categories meaning
+what an ERO means in impact terms (MRGL and SLGT included, not only MDT/HIGH), with better skill and lead time than
+WPC.
+
+**Why.** On 11/24-25 the model flagged all three of WPC's next-day upgrades a day early (NC coast, metro SE FL,
+NJ-NYC), but at coverage-scale magnitudes the forecaster cannot distribute (55% VA-NYC on Day 2). The forecaster's
+11/24 calls were impact-driven throughout: Keys, Bay Area, Columbia, sandy soils, Norfolk tides (AUDIT_CASES 11/24).
+
+**Architecture.** Start with an overlay on the current model:
+- recalibrate to impact truth;
+- add a few impact factors: urban sensitivity, office warning practice, soil type and dryness.
+Retrain only if the overlay cannot pass the scorecard. The coverage model stays untouched for UFVS.
+
+**Phase 0: scorecard and baseline, run on the 2025-26 archive for ours and WPC Days 1-5.** Decisions so far:
+- **Impact truth.** Proposed, awaiting the forecaster's OK; the strict-only variant is reported as a sensitivity run.
+  - Core: FFW polygons, flash-flood LSRs and UFVS flash reports within 25 mi.
+  - Plus "FLOOD" LSRs only when rain-driven: MRMS heavy rain in or next to the cell within a few hours of the
+    report. This handles the FLOOD vs FLASH FLOOD office-culture split without letting in river or tidal flooding.
+- **No-warning areas (e.g. the Keys).** Keep them in. Shared busts are allowed (see the bust rule), and the results
+  are broken down by office so a low-warning office shows up. On 11/25 WPC issued a SE FL Slight under an FFA with
+  no FFWs; check how it verified.
+- **WPC comparison.** Use issued categories only; the internal percentages are not available. Score both products
+  in categories, with ours binned at 5/15/40/70:
+  - reliability: does each category's area verify within its band;
+  - critical success index (CSI) and probability of detection (POD) per threshold;
+  - a ranked score using the same category-to-value mapping for both products.
+- **Lead time.** The target is a median gain of at least 1 day per impact event, at MRGL+ and SLGT+, from Day 5
+  down to Day 1.
+- **Busts.** These are paired:
+  - a bust is a region-day at SLGT+ (separately at MDT+) with an impact hit rate below the category floor;
+  - shared busts are acceptable;
+  - the requirement is ML-only busts no more than WPC-only busts.
+- **Pass/fail.** All thresholds are written down before any candidate is scored. Seed checks as usual.
+
+**Phase 1.** Compare overlay candidates (raw, simple recalibration, regional, regional plus impact factors) with a
+selection rule declared in advance. The winner is a shadow map layer.
+
+**Phase 2.** Prospective use on shifts, with the endpoint set in advance (about 30 days or a set number of SLGT+
+days).
+
+**Phase 3.** Retrain only if needed.
+
 ## Cloud nightly pipeline (2026-10-19)
 The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,
 triggered only by cron-job.org workflow_dispatch: 07:05Z nightly + 07:45Z retry + 14:30Z update16 + 16:50Z update20 + 22:30Z viewer;
