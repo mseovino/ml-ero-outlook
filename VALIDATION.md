@@ -6049,3 +6049,73 @@ not gated, because of the small sample.
 - If it already passes, the overlay's job is display only.
 - Otherwise the failing items name what the Phase 1 overlay must fix.
 - No candidate is built in this section.
+
+**114.6 Result, 2026-11-25 (output/s114_scorecard.txt; truth cache data/processed/s114_truth.npz).**
+
+*Reproduction checks, all exact:*
+- I-broad equals FFW or `ufvs_reports` (the section 111 truth B) on every cell of 457 days.
+- I-strict equals FFW or LSRFLASH.
+- I-strict is within I, and I within I-broad, on every day.
+- LSRREG: 3,614 reports; 2,888 pass the 1-inch rain test (12.7 mm: 3,126; 50.8 mm: 2,116); no day lacked Stage IV.
+
+*Baseline, raw ML chain vs WPC, truth I, Days 1-3 pooled (384 days):*
+
+| measure | ML | WPC |
+|---|---|---|
+| MRGL impact frequency (band 5-15%) | .057 | .065 |
+| SLGT impact frequency (band 15-40%) | .155 [.143, .168] | .200 |
+| MDT+ impact frequency (band 40%+) | .374 [.339, .407] | .452 |
+| BSS of category values | .0662 | .0719 (P(ML <= WPC) 78%) |
+| fair BSS (resolution) | .1067 | .0871 |
+| SLGT+ POD / CSI / area | .500 / .151 / 156k | .310 / .144 / 82k |
+| MDT+ POD / CSI / area | .110 / .093 / 16k | .029 / .028 / 3.5k |
+
+- **By day.**
+  - BSS of category values: ML is below WPC on Day 1 (.083 vs .091) and Day 2 (.060 vs .070). Day 3 is about
+    level (.056 vs .054). Days 4-5 are well below (.025 vs .042; .010 vs .026).
+  - Fair BSS: ML is higher on every day 1-5.
+- **Lead time (1,017 impact events).**
+  - SLGT+: median gain +1 day, mean +1.51; ML earlier in 62% of events, later in 3%. Never caught: ML 23%, WPC 49%.
+  - MRGL+: median gain 0, mean +0.43; WPC already catches 90% of events at MRGL+, at a mean lead of 3.9 days.
+- **Busts, both / ML only / WPC only.**
+  - SLGT+: Day 1 89 / 219 / 55; Day 2 68 / 261 / 47; Day 3 46 / 252 / 56.
+  - MDT+: Day 1 9 / 136 / 5; Day 2 2 / 80 / 4; Day 3 1 / 39 / 2.
+- **114.4 rule on the baseline:**
+  - P1 (reliability) fails on Days 1-3 pooled and on Days 1 and 2. ML's MDT+ sits below the band, while WPC's sits
+    inside it.
+  - P2 (skill) fails on Days 1-3 pooled and on each of Days 1, 2 and 3.
+  - P3 passes at SLGT+ and fails at MRGL+.
+  - P4 (busts) fails at SLGT+ and at MDT+.
+  - P5 (detection) passes except on Day 1 (POD .823 vs .853).
+- **Sensitivities.**
+  - I-rain0.5, I-rain2.0 and I-broad give the same pattern.
+  - I-strict widens the BSS gap: ML .033 vs WPC .059, P 100%. ML's SLGT area verifies more often through
+    rain-driven FLOOD reports than through FFWs or flash reports.
+  - No sensitivity reverses P2 or P4 (both fail everywhere).
+- **Offices (Days 1-3, SLGT+ impact frequency, ML vs WPC).** Most offices are similar (RLX .35 / .40, EWX .30 / .32,
+  OUN .17 / .17). Low verifiers:
+  - BIS .03 / .06;
+  - MFL .10 (318 cells) / .04 (70 cells);
+  - KEY: no rows in the sample (no SLGT+ by either product).
+  - MTR .37 / .50.
+
+*Reading (descriptive; no candidate is built in this section):*
+- (1) **The earlier "one category too hot" description does not hold on average.** On impact truth, ML's SLGT
+  verifies at about 15% and its MDT+ at about 37%: the bottom of each band. WPC sits mid-band (20%, 45%).
+  The 11/18 and 11/24 cases were real but not typical.
+- (2) **The problem is area, not discrimination.**
+  - ML issues about twice WPC's SLGT+ area and about 4.6 times its MDT+ area.
+  - That buys much higher POD and a 1-day SLGT+ lead.
+  - It also produces four to five times WPC's busts at SLGT+, and about 25 times at MDT+.
+  - Fair BSS is higher on every day, so the ranking is better. The losses are where the category lines sit.
+- (3) **Phase 1's job** is to move the lines so that each category verifies mid-band and ML-only busts drop to WPC's
+  level, while keeping as much of the SLGT+ lead as possible. That is a recalibration / thresholding overlay; the
+  ranking does not need to change.
+
+*Rule issue found on reading:*
+- P3 at MRGL+ cannot be met for most events. Leads are capped at Day 5, and WPC already has MRGL at Day 4-5 for most
+  events (mean 3.9 days), so a median gain of 1 day is out of reach whatever the product.
+- **Amendment (post hoc, recorded as such):**
+  - P3 at MRGL+ becomes report-only;
+  - P3 at SLGT+ stays gated;
+  - the original result (MRGL+ fails) stays in this record.
