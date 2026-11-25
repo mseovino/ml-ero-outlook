@@ -184,7 +184,7 @@ Still open:
     severity as a separate judgment (Model B / forecaster).
   - **Priority.** Below the current direction (stabilize, verify, section 113 shadow).
 
-## Impact-scale first guess (forecaster goal, 2026-11-25) - plan, Phase 0 not started
+## Impact-scale first guess (forecaster goal, 2026-11-25) - Phase 0 done (VALIDATION 114), Phase 1 screened (115: C closest, none passes; 115b awaits OK)
 **Goal (the forecaster's words, paraphrased).** A first guess the forecaster could issue as-is, with categories meaning
 what an ERO means in impact terms (MRGL and SLGT included, not only MDT/HIGH), with better skill and lead time than
 WPC.
