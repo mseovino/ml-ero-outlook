@@ -6272,3 +6272,27 @@ untouched.
 - If none passes: report and stop for the forecaster.
 - **A passing variant becomes the Phase 2 candidate:** a prospective shadow layer on the map. It needs the
   forecaster's OK and its own deployment checks. Nothing goes live from this section.
+
+**115c.4 Result, 2026-11-25 (output/s115c_rules.txt). Selection: no variant passes, so none is selected and the
+forecaster decides.** The reference S15 + M(.03) reproduces 115b.4 (BSS .1195).
+
+| variant | BSS D1-3 | Day 1 MRGL+ POD (WPC .853) | MDT+ busts ML-only vs WPC-only, Day 1 / 2 / 3 | failing items |
+|---|---|---|---|---|
+| S15+M.03 (ref) | .1195 | .849 | 51/10, 43/3, 29/2 | P5 Day 1, P4 MDT+ |
+| S15+D5+M.03 | .1190 | .849 | 41/10, 30/4, - | P5 Day 1, P4 MDT+ |
+| S15+D5+M.025 | .1151 | .861 | 41/10, 30/4, - | P4 MDT+ |
+| S15+D10+M.03 | .1190 | .849 | 16/11, 10/4, 6/3 | P5 Day 1, P4 MDT+ |
+| S15+D10+M.025 | .1150 | .861 | 16/11, 10/4, 6/3 | **P4 MDT+ only** |
+
+- **S15 + D10 + M(.025) passes every item except P4 at MDT+** (32 vs 18 over Days 1-3). Days 1-3 against WPC:
+  - BSS .115 vs .072, P(ML <= WPC) 0% on each day;
+  - SLGT / MDT+ impact frequency .23 / .48 or above;
+  - MRGL+ POD .850 vs .781 (Day 1 .861 vs .853);
+  - SLGT+ ML-only busts 53 / 60 / 68 vs WPC-only 103 / 81 / 79;
+  - SLGT+ lead mean +0.84 days, earlier in 43% of events and later in 12%;
+  - MDT+ area 6.8k vs 3.5k cells, POD .061 vs .029.
+- No sensitivity truth reverses P2 or P4.
+- **Reading.** This is the third rule round on the same 16 months. Further tuning here risks fitting the sample.
+  The remaining MDT+ excess is small in absolute terms (14 region-days over 384 days) but real (about 1.8x WPC).
+- The honest next test is prospective: Phase 2, a display-only shadow on independent days, with the MDT+ bust count
+  as a named watch item. That is the forecaster's call.
