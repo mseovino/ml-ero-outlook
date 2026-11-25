@@ -5974,3 +5974,78 @@ guess. Shadow, not a direct deploy, because no candidate has passed a frozen tes
 - Reading (108.4): W is the winner. Stage 2 (its own section, the forecaster's OK) rebuilds the live v3 final with W's
   scale and re-derives the downstream chain. Per 113.5, it is combined with the two-model target only if that shadow
   passes; otherwise Stage 2 for W alone. Nothing is live yet.
+
+## 114. Impact-scale first guess, Phase 0: impact scorecard and baseline (ML vs WPC, Days 1-5) — written 2026-11-25 (time in the commit), before any number is computed
+Origin: HANDOFF "Impact-scale first guess" (forecaster, 2026-11-25). Goal: a first guess the forecaster could issue as
+is, in categories that mean what an ERO means in impact terms (all categories), with better skill and lead time than
+WPC. Phase 0 is descriptive (the baseline). It fixes the truth, the scorecard and the pass rule that Phase 1 candidates
+will be judged by. Nothing changes live.
+
+**114.1 Truth (per 0.5-degree cell and ERO day 12Z-12Z).** The forecaster agreed this impact truth on 2026-11-25.
+- **I (primary)** = any of:
+  - an FFW cell (`ffw_truth.npz`: polygon intersects the cell while valid);
+  - a UFVS LSR flash-flood report within 40 km (layer LSRFLASH);
+  - a UFVS LSR flood report (layer LSRREG) that is rain-driven: native Stage IV 24-h total (`stage4/st4_<d>.npz`,
+    q24) of at least 25.4 mm within 25 km of the report, on the same ERO day. A report passing that test counts
+    within 40 km, as UFVS does.
+- Why the rain test: offices differ in whether a rain-flooded road is logged as FLOOD or FLASH FLOOD. The test keeps
+  rain-driven FLOOD reports and drops river, tidal and snowmelt reports on days without heavy rain.
+- **Sensitivity truths (reported, not gated):**
+  - I-strict = FFW or LSR flash only;
+  - I-rain0.5 and I-rain2.0 = the rain test at 12.7 mm and 50.8 mm;
+  - I-broad = FFW or any UFVS report (LSRFLASH, LSRREG, USGS; the section 111 truth B).
+- Days with no UFVS layers or no FFW grid are excluded. Days whose Stage IV file is missing use I-strict for that day;
+  the count of such days is reported.
+
+**114.2 Products and rows.**
+- **ML.** The 00Z live chain on the backtest:
+  - Days 1-3: `early_detect_preds_s71_D2b.npz` p_v20, with the deployed small-area rule (`early_detect_smallarea.
+    small_rule`) applied per init and day;
+  - Days 4-5: `early_detect_preds_s71d45_current.npz` p_v12 (section 66 E2, as reproduced in section 71);
+  - categories at 5 / 15 / 40 / 70.
+- **Known gap in the ML product.** The Model B HIGH gate is not applied, so HIGH is pooled into MDT+ for all gated
+  measures.
+- **WPC.** The issued category from `wpc_ero_d15.npz`, same valid day and lead day.
+- **Rows.** CONUS land cells where both products and the truth exist, valid days 2025-07-02 .. 2026-10-04.
+- **Category values for Brier measures (same mapping for both products):** none .01, MRGL .10, SLGT .25, MDT .50,
+  HIGH .75.
+
+**114.3 Measures (each Day 1-5, Days 1-3 pooled, by region; uncertainty from 14-day block bootstrap, 1000 draws,
+seed 0):**
+- (a) **Reliability.** Impact frequency inside each category's area, against the ERO bands: MRGL 5-15%, SLGT 15-40%,
+  MDT+ at least 40%. Reported with the 90% interval.
+- (b) **Skill.** Brier skill score of the category values; reference = lead-day mean of the truth. Fair BSS
+  (section 111 definition) is also reported.
+- (c) **Detection.** POD and CSI of impact cells at MRGL+, SLGT+ and MDT+, with the area forecast at each level.
+- (d) **Lead time.**
+  - An impact event is a valid day x region (section 111 regions, Pacific split) with at least 3 I cells.
+  - Lead at level L = the largest lead day (5..1) at which the product had level L or higher on at least one of the
+    event's I cells; 0 if never.
+  - Gain = ML lead - WPC lead per event. Reported as median, mean and share of events with gain >= 1, at MRGL+ and
+    SLGT+. Days 4-5 count only where both products exist.
+- (e) **Busts (paired).**
+  - SLGT+ bust: a region x valid day x lead where the product has at least 5 SLGT+ cells and the impact frequency
+    in them is below 5%.
+  - MDT+ bust: at least 3 MDT+ cells and frequency below 15%.
+  - Each is tallied as both / ML only / WPC only.
+- (f) **Office breakdown.** Measures (a) and (e) by WFO for the 15 offices with the most SLGT+ cells, plus KEY, MFL
+  and MTR named.
+
+**114.4 Pass rule for Phase 1 candidates (fixed now, before the baseline is seen).** A candidate passes on I if every
+item holds for Days 1-3 pooled and for each of Days 1, 2 and 3. Days 4-5 are reported; the same rule is applied but
+not gated, because of the small sample.
+- P1, reliability:
+  - the SLGT impact frequency is within 15-40%, or its 90% interval overlaps the band;
+  - the same for MRGL against 5-15%;
+  - MDT+ frequency at least .30, or its interval reaches .40;
+  - each category at least as close to its band as WPC's (distance 0 inside the band).
+- P2, skill: BSS of category values above WPC's, with P(candidate <= WPC) < 20%.
+- P3, lead time: median gain at least 1 day at SLGT+ and at MRGL+ (Days 1-5 events).
+- P4, busts: ML-only busts no more than WPC-only busts, at SLGT+ and at MDT+ separately.
+- P5, detection floor: POD at MRGL+ no lower than WPC's.
+- The I-strict and I-rain sensitivities must not reverse P2 or P4. A reversal is flagged, and the forecaster decides.
+
+**114.5 Reading.** The Phase 0 baseline (the raw ML chain) is scored by the same rule.
+- If it already passes, the overlay's job is display only.
+- Otherwise the failing items name what the Phase 1 overlay must fix.
+- No candidate is built in this section.
