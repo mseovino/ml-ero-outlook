@@ -230,7 +230,7 @@ days).
 **Phase 3.** Retrain only if needed.
 
 ## Deletions log
-- 2026-11-26 (forecaster OK; free space was 97 GB, now 109 GB): data/processed/dataset_d15.parquet (5,729 MB; superseded by dataset_d15m, no code references), data/processed/dataset_2024cal.parquet (3,509 MB; section 57 / time_retrain experiments only), data/processed/v3_ante (3,018 MB; rejected experiment, scripts/eval_ante.py). All regenerable. Still open: data/processed/ablation (19.5 GB, section 57; confirm closed first); keep s108 (Stage 2).
+- 2026-11-26 (forecaster OK; free space was 97 GB, now 109 GB): data/processed/dataset_d15.parquet (5,729 MB; superseded by dataset_d15m, no code references), data/processed/dataset_2024cal.parquet (3,509 MB; section 57 / time_retrain experiments only), data/processed/v3_ante (3,018 MB; rejected experiment, scripts/eval_ante.py). All regenerable. Then data/processed/ablation (19,533 MB; section 57 closed 2026-10-28, no config passed, C0 stays; regenerable via scripts/ablation57.py / recursive_stack.py / time_retrain.py), free 128 GB. Keep s108 (Stage 2).
 
 ## Cloud nightly pipeline (2026-10-19)
 The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,
