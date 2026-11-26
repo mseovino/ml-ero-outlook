@@ -6324,3 +6324,51 @@ forecaster decides.** The reference S15 + M(.03) reproduces 115b.4 (BSS .1195).
 - **Phase 2 endpoint, fixed now:** 30 live days or 2027-01-31, whichever is later. Scored by the section 114 rule
   (P3 as amended in 115c) on final UFVS-era truth against WPC's issued outlooks. Named watch items: MDT+ busts, and
   coastal-Carolina-type SE cool-season under-forecasts (11/25 hindcast).
+
+**115c.6 Shadow paused, 2026-11-26 00Z (before its first live run).**
+- **The miss.** In the 11/24 hindcast, Day 2 (valid 11/25) dropped the Carolina coast to MRGL. The raw chain had
+  .33-.46 there and the forecaster had SLGT (next day WPC went to 25%). MHX had issued 8 FFWs and ILM 1 by 00Z with
+  the day half over. The forecaster: a shadow that shows MRGL where WPC has 25% and several inches are expected is not
+  acceptable.
+- **Diagnosis.** In C, three additive penalties stacked:
+  - dryness d30 of -1 to -2.4 (bottom 1-5% of the training rows; coefficient +.28);
+  - the MHX / ILM office factor (-.07 to -.50; coefficient +.77);
+  - SE cool vs SE warm (-.16 vs +.50).
+  Together they took .33-.46 to .08-.28, and S(15) then removed what was left of SLGT.
+- **The training data contradicts the dryness penalty for strong signals.** Rows with raw p >= .25 and d30 <= -1.2
+  verified .242 (n = 3,728), against .254 for all raw p >= .25 rows. The additive term, learned mostly from
+  low-probability rows, over-applies to strong signals. The section 114 scorecard pools everything, so this did not
+  show in any gate.
+
+## 115d. Overlay fix: adjustments that fade with signal strength, plus a strong-signal gate — written 2026-11-26 (time in the commit), before any fit or score
+The forecaster approved this on 2026-11-26. Same sample, the same leave-one-month-out procedure, and the same
+section 114 scorer, with P3 as amended in 115c.
+
+**115d.1 Variants:**
+- **C2.** As C, plus interaction terms (urban, d30, office factor, region x season one-hot) x logit(p). The model can
+  let each adjustment shrink as the raw signal strengthens. Then isotonic regression, then S(15), D(10), M(.025).
+- **C2G.** C2 plus guard G: the final category is never more than one level below the raw chain's category. Cells
+  below that floor are raised to the bottom of the floor band (.05 / .15 / .40).
+- **CG.** The old C plus guard G (tests whether the guard alone is enough).
+
+**115d.2 New gates, on top of 114.4 with P3 amended:**
+- **P6, strong-signal demotions verify like what they were demoted to.**
+  - Consider cells where the raw chain had p >= .25 but the candidate is below .15 (demoted to MRGL or none).
+  - Their impact frequency on truth I must be below .15.
+  - This is checked on Days 1-3 pooled and in three subsets:
+    - the driest decile of d30 among raw p >= .25 rows;
+    - the bottom quartile of office factor among those rows;
+    - the cool season.
+  - A subset with fewer than 200 such cells is reported, not gated.
+- **P7, the case behind this section (a single case, gated at the forecaster's explicit requirement).** The 00Z 11/24
+  Day 2 grid must have at least one SLGT+ cell within 34-36.6N, 78.5-75.3W where the raw chain is .33 or above. The
+  inputs are the live `day2_modelb20` grid and dryness for 20261124.
+- P6 is also computed for the old C and reported.
+
+**115d.3 Selection:**
+- A variant passes 114.4 (amended), P6 and P7, with no P2 / P4 reversal under the sensitivity truths.
+- Among passers, the highest Days 1-3 BSS wins. Within .002, the order is CG, then C2, then C2G (fewest added parts
+  first).
+- If none passes: report it. The shadow stays paused, and the forecaster decides.
+- A passing variant replaces `models/impact_overlay.json` (refit on all months). It goes through the 115c.5 checks
+  (exact apply, rule equality, scratch live run, static bundle re-upload) before the step is re-enabled.
