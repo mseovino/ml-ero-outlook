@@ -6442,3 +6442,23 @@ the D20 chain and before the existing G'.
   within .002, H30 before H25. Seeds 1 and 2 are rechecked.
 - **If neither passes:** the forecaster's requirement conflicts with the bust gates on this sample. That is reported
   with both sides' numbers, and the forecaster chooses.
+
+**115f.1 Result, 2026-11-26 (output/s115f_rules.txt). No variant passes.** Both pass the stricter Carolina gate (P7':
+6 of 6 cells SLGT), but both fail P4 at SLGT+:
+- **H30:** ML-only vs WPC-only SLGT+ busts 87/85, 86/75, 91/77 (264 vs 237); BSS .1110;
+- **H25:** 107/82, 106/73, 106/72 (319 vs 227); BSS .1079.
+- A flat probability floor buys the Carolina case with busts. The forecaster's requirement concerns places where
+  several inches are expected. In the case, the AIFS Day 2 QPF in the box was 3.0-4.5 in.
+
+## 115g. QPF-conditioned SLGT floor — written 2026-11-26 (time in the commit), before any variant is computed
+Base: the 115e D20 chain. Floor (Days 1-3 only, where the AIFS total exists): where raw p >= r and AIFS 24-h QPF >= q
+(`v20_inputs` key `{day}_aifs_tot`; the backtest uses `v20_inputs_2run/<init>.npz` and live uses
+`v20_inputs_live_2run/<init>.npz`), the final value is at least .15.
+- **Variants, in tie-break order (narrowest first):**
+  - **Q3:** r .25, q 3.0 in;
+  - **Q2b:** r .30, q 2.0 in;
+  - **Q2:** r .25, q 2.0 in.
+- **Gates:** as in 115f. 114.4 with P3 amended, P6, P7' (at least 75% of the Carolina box SLGT+; the case's AIFS is
+  taken from the published 20261124 map record), and no sensitivity reversals.
+- **Selection:** highest Days 1-3 BSS among passers; within .002, the first in the order. Seeds 1 and 2 rechecked.
+- **If none passes:** report and design the next round from the failing items.
