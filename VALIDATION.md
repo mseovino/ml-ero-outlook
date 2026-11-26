@@ -6372,3 +6372,41 @@ section 114 scorer, with P3 as amended in 115c.
 - If none passes: report it. The shadow stays paused, and the forecaster decides.
 - A passing variant replaces `models/impact_overlay.json` (refit on all months). It goes through the 115c.5 checks
   (exact apply, rule equality, scratch live run, static bundle re-upload) before the step is re-enabled.
+
+**115d.4 Result, 2026-11-26 (output/s115d_fix.txt). No variant passes; the shadow stays paused.**
+
+| variant | BSS D1-3 | P6 (strong demotions: all / driest / low-office / cool) | P7 | MDT+ busts ML-only vs WPC-only, D1 / 2 / 3 | other 114.4 |
+|---|---|---|---|---|---|
+| C (reference) | .1150 | .108 / .125 / .078 / .143 pass | FAIL (0 of 6) | 16/11, 10/4, 6/3 | pass |
+| CG | .1147 | .101 / .104 / .071 / .129 pass | pass (3 of 6) | 16/11, 13/4, 13/3 | pass |
+| C2 | .1156 | .101 / .109 / .077 / .119 pass | FAIL (0 of 6) | - | P4 MDT+ fail |
+| C2G | .1147 | .098 / .099 / .073 / .114 pass | pass (3 of 6) | 21/11, 13/4, 12/3 | pass |
+
+- **Reading.**
+  - On the 16 months, C's demotions of strong raw signals verified like MRGL in every subset, including the driest
+    decile (.125). The Carolina case is real but atypical, and only the case gate catches it.
+  - The interaction terms (C2) do not rescue it: S(15) still trims the narrow coastal SLGT.
+  - The guard does rescue it. Its extra MDT+ busts come from raw cells at .70 and above being floored at MDT. The
+    backtest raw chain lacks the live Model B HIGH gate, so that is partly an artifact.
+
+## 115e. Guard capped at SLGT, plus stronger MDT control — written 2026-11-26 (time in the commit), before any variant is computed
+The forecaster instructed on 2026-11-26: "keep working until you get something that works". Base: the 115 C grids
+(leave-one-month-out), then S(15), then an MDT rule, then M(.025), then guard G'.
+
+**115e.1 Rules:**
+- **G'**, the guard capped at SLGT: the final category is never below min(raw category - 1, SLGT). Cells under the
+  floor are raised to the bottom of the floor band.
+- **The MDT rule**, one of four variants:
+  - D10, as in 115c;
+  - D20 (groups under 20 cells);
+  - D10 + K;
+  - D20 + K.
+  - K is a peak rule: any MDT+ group (60-km connected) whose peak is below .50 is set to min(p, .399).
+- Variant order for the tie-break (smallest change first): D10, D20, D10+K, D20+K.
+
+**115e.2 Selection:**
+- The 115d gates, unchanged: 114.4 with P3 amended, P6, P7, and no P2 / P4 reversal under the sensitivity truths.
+- P7 uses the full-sample C model (`models/impact_overlay.json`) with the same rule chain.
+- Among passers, the highest Days 1-3 BSS wins; within .002, the earliest in the order.
+- If none passes, the next round is designed from the failing items.
+- A passer goes through the 115c.5 deployment checks before the step is re-enabled.
