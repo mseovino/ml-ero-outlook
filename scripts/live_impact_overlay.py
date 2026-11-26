@@ -31,10 +31,19 @@ def main():
         return
     from scripts.build_dryness import dryness_for
     d30 = dryness_for(d0)["d30"]
-    sh = apply_init(int(init), probs, valid, d30)
+    aifs, src = {}, None
+    for sub in ("v20_inputs_live_2run", "v20_inputs_live"):
+        f = C.PROCESSED / sub / f"{init}.npz"
+        if f.exists():
+            with np.load(f) as z:
+                aifs = {d: z[f"{d}_aifs_tot"] / 25.4 for d in (1, 2, 3) if f"{d}_aifs_tot" in z.files}
+            src = f"{sub}/{init}.npz"
+            break
+    sh = apply_init(int(init), probs, valid, d30, aifs)
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-            "note": "display-only shadow (VALIDATION 115c, Phase 2); the issued first guess is unchanged"}
+            "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
+            "aifs_source": src, "aifs_days": sorted(aifs)}
     for d, g in sh.items():
         cat = np.searchsorted([0.05, 0.15, 0.40, 0.70], np.nan_to_num(g, nan=0.0), side="right").astype(np.uint8)
         np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat)

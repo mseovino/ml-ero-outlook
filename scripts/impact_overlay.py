@@ -127,19 +127,26 @@ def guard_cap(c, raw):
     return np.where(np.isfinite(c) & (fc < floor), bot[floor], c)
 
 
-def rules(c, model, raw):
-    """115e chain: S(15) SLGT small-area -> D(20) MDT small-area -> M(.025) MRGL line -> guard G' against raw."""
+def rules(c, model, raw, aifs_in=None):
+    """115e chain: S(15) SLGT small-area -> D(20) MDT small-area -> M(.025) MRGL line -> guard G' against raw,
+    then (115g) the QPF floor: raw >= Q_r and AIFS 24-h QPF >= Q_in inches -> at least SLGT (skipped if aifs_in None)."""
     r = model["rules"]
     c = _small(c, 0.15, 0.40, 0.149, r["S_n"], r["buf_km"])
     c = _small(c, 0.40, 0.70, 0.399, r["D_n"], r["buf_km"])
     c = np.where(np.isfinite(c) & (c >= r["M_t"]) & (c < 0.05), 0.05, c)
-    return guard_cap(c, raw)
+    c = guard_cap(c, raw)
+    if aifs_in is not None and "Q_r" in r:
+        m = np.isfinite(c) & (np.nan_to_num(raw, nan=0.0) >= r["Q_r"]) & (np.nan_to_num(aifs_in, nan=0.0) >= r["Q_in"]) & (c < 0.15)
+        c = np.where(m, 0.15, c)
+    return c
 
 
-def apply_init(init, probs, valid_of, d30):
-    """probs {day: final live prob grid}; valid_of {day: valid YYYYMMDD}; d30 grid for the init -> {day: grid}."""
+def apply_init(init, probs, valid_of, d30, aifs_in=None):
+    """probs {day: final live prob grid}; valid_of {day: valid YYYYMMDD}; d30 grid for the init; aifs_in {day: AIFS
+    24-h QPF grid in inches} (Days 1-3; missing days skip the QPF floor) -> {day: grid}."""
     model = json.loads(MODEL.read_text())
-    return {d: rules(calibrate(p, d, valid_of[d], d30, model), model, p) for d, p in probs.items()}
+    aifs_in = aifs_in or {}
+    return {d: rules(calibrate(p, d, valid_of[d], d30, model), model, p, aifs_in.get(d)) for d, p in probs.items()}
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "fit":

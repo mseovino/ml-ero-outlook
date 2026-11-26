@@ -6462,3 +6462,23 @@ Base: the 115e D20 chain. Floor (Days 1-3 only, where the AIFS total exists): wh
   taken from the published 20261124 map record), and no sensitivity reversals.
 - **Selection:** highest Days 1-3 BSS among passers; within .002, the first in the order. Seeds 1 and 2 rechecked.
 - **If none passes:** report and design the next round from the failing items.
+
+**115g.1 Result, 2026-11-26 (output/s115g_rules.txt). Passers: Q2b and Q2. Selected: Q2b** (r .30, q 2.0 in; BSS
+.1138 for both, so the order decides). Seeds 1 and 2 both pass. Q3 failed P7' (3 of 6).
+- **Q2b, Days 1-3:** identical to D20 on every pooled measure. SLGT+ busts 67 / 67 / 70 vs WPC-only 98 / 81 / 78.
+  MDT+ busts 6 / 3 / 1 vs 13 / 4 / 3. P6 passes. P7' 6 of 6.
+- The QPF floor is narrow: in the backtest it changes very few cells.
+
+**115g.2 Redeployment, 2026-11-26.**
+- `models/impact_overlay.json` (sha256 9ffdf4f917e052b8...): rules S15, D20, M.025, guard capped at SLGT, QPF floor (Q_r .30,
+  Q_in 2.0). `impact_overlay.rules` gains the AIFS floor. `live_impact_overlay.py` reads the AIFS Day 1-3
+  totals from `v20_inputs_live_2run/<init>.npz`; if none are found the floor is skipped, recorded in meta
+  (`aifs_source`, `aifs_days`).
+- **Checks:**
+  - deployed rules vs the 115g Q2b chain on all 1,919 grids: max |diff| 0 (calibrate unchanged since 115c.5);
+  - scratch live run on 20261124: Carolina box 6 of 6 SLGT, inputs byte-identical afterwards.
+- **v3 hindcast** (output/shadow_v3_hindcast_20261124.png):
+  - Day 2 SLGT along the eastern NC coast into SE VA, and over SE FL;
+  - Day 3 SLGT from VA to NYC;
+  - Day 1 MRGL only.
+- The nightly step is re-enabled. The Phase 2 endpoint and watch items are as in 115c.5.

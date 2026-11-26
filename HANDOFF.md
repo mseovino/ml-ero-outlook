@@ -59,7 +59,7 @@ record (it shows correct execution and publication, not better forecasts that da
   vs 2026 and refit HFA + urban + ENS (ticket in "Cloud nightly pipeline").
 - Display only on the map: FFG-calibrated probability (sections 79-81, decision support), impact layer, limited
   calibration support flag (section 72).
-- Display only: **impact-scale first guess shadow** (VALIDATION 115c / Phase 2, from 2026-11-26 07:05Z): 
+- Display only: **impact-scale first guess shadow v3** (VALIDATION 115c/115e/115g, Phase 2; paused 11/26 00Z for the Carolina miss, v3 re-enabled 11/26 01Z): 
   `scripts/live_impact_overlay.py` -> day{d}_impactov.npz, map layer fg_imp; model models/impact_overlay.json.
 
 **Days 2-3 afternoon update (cloud, 16:50Z, mode update20; experimental; `scripts/live_update20.py`):**
@@ -186,7 +186,7 @@ Still open:
     severity as a separate judgment (Model B / forecaster).
   - **Priority.** Below the current direction (stabilize, verify, section 113 shadow).
 
-## Impact-scale first guess (forecaster goal, 2026-11-25) - Phase 1 done (VALIDATION 114-115c): best = C+S15+D10+M.025, passes all but MDT+ busts (32 vs 18); Phase 2 shadow awaits OK
+## Impact-scale first guess (forecaster goal, 2026-11-25) - shadow v3 live (display only) since 2026-11-26 (VALIDATION 114-115g); Phase 2 endpoint 30 live days or 2027-01-31
 **Goal (the forecaster's words, paraphrased).** A first guess the forecaster could issue as-is, with categories meaning
 what an ERO means in impact terms (MRGL and SLGT included, not only MDT/HIGH), with better skill and lead time than
 WPC.
