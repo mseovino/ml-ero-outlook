@@ -6410,3 +6410,35 @@ The forecaster instructed on 2026-11-26: "keep working until you get something t
 - Among passers, the highest Days 1-3 BSS wins; within .002, the earliest in the order.
 - If none passes, the next round is designed from the failing items.
 - A passer goes through the 115c.5 deployment checks before the step is re-enabled.
+
+**115e.3 Result, 2026-11-26 (output/s115e_rules.txt). Passers: D20 and D20+K. Selected: D20** (BSS .1138 vs .1139,
+within .002; D20 comes first in the order). Seeds 1 and 2 both pass.
+- **D20 against WPC, Days 1-3:**
+  - BSS .114 vs .072 (Day 1 .142 / .091, Day 2 .109 / .070, Day 3 .091 / .054);
+  - SLGT / MDT+ impact frequency .237 / .526;
+  - MRGL+ POD .852 vs .781;
+  - SLGT+ ML-only busts 67 / 67 / 70 vs WPC-only 98 / 81 / 78;
+  - MDT+ ML-only busts 6 / 3 / 1 vs WPC-only 13 / 4 / 3;
+  - SLGT+ lead mean +0.90 days, earlier 45%, later 11%;
+  - P6 passes; P7 passes.
+- **Deployed-rule check.** `impact_overlay.rules` was updated to the 115e chain (model file rules D_n 20, guard
+  cap_slgt). It equals the s115e chain on all 1,919 grids (max |diff| 0).
+- **The v2 hindcast for 11/24 Day 2 shows a P7 weakness.** Only 3 SLGT cells remain in the Carolina box: the raw MDT
+  cells inland (Pitt / Beaufort / Carteret). The coastal cells at raw .33 stay MRGL. P7 asked for at least one cell,
+  which is weaker than the forecaster's requirement (no MRGL where WPC has 25% and several inches are expected).
+  That is fixed in 115f.
+
+## 115f. Forecaster requirement as a stronger guard — written 2026-11-26 (time in the commit), before any variant is computed
+Base: the 115e D20 chain. The guard floor is strengthened so that strong raw signals keep SLGT. It is applied after
+the D20 chain and before the existing G'.
+- **Variants:**
+  - **H30:** raw p >= .30 -> final >= .15;
+  - **H25:** raw p >= .25 -> final >= .15.
+- **P7 strengthened (P7'):** in the 11/24 Day 2 Carolina box (34-36.6N, 78.5-75.3W, raw >= .33), at least 75% of the
+  cells must be SLGT+. P7 itself stays as well.
+- **P6 is reported only for these variants.** By construction they demote no raw >= .25 / .30 cell below SLGT, so P6
+  is trivially met there for the cells the guard covers.
+- **Selection:** 114.4 (P3 amended), P6, P7' and no sensitivity reversals must all hold. Highest Days 1-3 BSS wins;
+  within .002, H30 before H25. Seeds 1 and 2 are rechecked.
+- **If neither passes:** the forecaster's requirement conflicts with the bust gates on this sample. That is reported
+  with both sides' numbers, and the forecaster chooses.

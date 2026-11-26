@@ -1,5 +1,5 @@
 """Impact-scale first guess (VALIDATION.md 115-115c; display-only shadow, Phase 2): candidate C fitted on all
-16 months, then S(15) SLGT small-area, D(10) MDT small-area and M(.025) MRGL line.
+16 months, then S(15) SLGT small-area, D(20) MDT small-area, M(.025) MRGL line and guard G' (VALIDATION 115e).
     python -m scripts.impact_overlay fit     -> models/impact_overlay.json (+ in-sample consistency check)
     apply_init(init, probs) -> {day: grid}   (probs = {day: the live chain's final prob grid}, Days 1-5)
 """
@@ -46,7 +46,7 @@ def fit():
     strata = np.array([f"{a}|{b}" for a, b in zip(R["reg"], R["season"])], object)
     ust = sorted(np.unique(strata).tolist())
     model = {"office_ids": ids, "office_factor": fac.tolist(), "office_global": float(np.log(g)), "strata": ust,
-             "rules": {"S_n": 15, "D_n": 10, "M_t": 0.025, "buf_km": 60.0}, "days": {},
+             "rules": {"S_n": 15, "D_n": 20, "M_t": 0.025, "buf_km": 60.0, "guard": "cap_slgt"}, "days": {},
              "source": "VALIDATION 115/115c; fitted on all months 2025-07..2026-10"}
     check = {}
     for d in range(1, 6):
@@ -117,17 +117,29 @@ def _small(p, lo, hi_peak, cap, n_min, buf):
     return out
 
 
-def rules(c, model):
+def guard_cap(c, raw):
+    """G' (115e): the category is never below min(raw category - 1, SLGT); raised to the bottom of the floor band."""
+    thr = np.array([0.05, 0.15, 0.40, 0.70])
+    bot = np.array([0.0, 0.05, 0.15, 0.40, 0.70])
+    rc = np.searchsorted(thr, np.nan_to_num(raw, nan=0.0), side="right")
+    fc = np.searchsorted(thr, np.nan_to_num(c, nan=0.0), side="right")
+    floor = np.minimum(np.maximum(rc - 1, 0), 2)
+    return np.where(np.isfinite(c) & (fc < floor), bot[floor], c)
+
+
+def rules(c, model, raw):
+    """115e chain: S(15) SLGT small-area -> D(20) MDT small-area -> M(.025) MRGL line -> guard G' against raw."""
     r = model["rules"]
-    c = _small(c, 0.15, 0.40, 0.149, r["S_n"], r["buf_km"])   # S: SLGT small-area
-    c = _small(c, 0.40, 0.70, 0.399, r["D_n"], r["buf_km"])   # D: MDT small-area
-    return np.where(np.isfinite(c) & (c >= r["M_t"]) & (c < 0.05), 0.05, c)  # M: MRGL line
+    c = _small(c, 0.15, 0.40, 0.149, r["S_n"], r["buf_km"])
+    c = _small(c, 0.40, 0.70, 0.399, r["D_n"], r["buf_km"])
+    c = np.where(np.isfinite(c) & (c >= r["M_t"]) & (c < 0.05), 0.05, c)
+    return guard_cap(c, raw)
 
 
 def apply_init(init, probs, valid_of, d30):
     """probs {day: final live prob grid}; valid_of {day: valid YYYYMMDD}; d30 grid for the init -> {day: grid}."""
     model = json.loads(MODEL.read_text())
-    return {d: rules(calibrate(p, d, valid_of[d], d30, model), model) for d, p in probs.items()}
+    return {d: rules(calibrate(p, d, valid_of[d], d30, model), model, p) for d, p in probs.items()}
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "fit":
