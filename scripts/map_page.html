@@ -24,6 +24,14 @@
   --accent: #8cadff; --accent-soft: #1f2a44; --chip: #20262d; --warn: #f2d38a; --warn-bg: #3a2f17; --hatch: #a9b9ff;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.45);
 }
+.city { white-space: nowrap; font-weight: 600; font-size: 12.5px; letter-spacing: .01em; color: #15181c;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; transform: translate(6px, -9px); pointer-events: none; }
+.city.big { font-size: 13.5px; font-weight: 700; }
+.city::before { content: ""; position: absolute; left: -7px; top: 6px; width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor; box-shadow: 0 0 0 1.5px #fff; }
+html.dk .city { color: #eef2f6; text-shadow: 0 0 3px #0b0d10, 0 0 3px #0b0d10, 0 0 2px #0b0d10; }
+html.dk .city::before { box-shadow: 0 0 0 1.5px #0b0d10; }
+html.dk .leaflet-tile-pane { filter: brightness(1.45) contrast(1.08); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   font: 13.5px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -182,7 +190,33 @@ map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 map.createPane("labels"); map.getPane("labels").style.zIndex = 650; map.getPane("labels").style.pointerEvents = "none";
 const tile = k => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_${k}/MapServer/tile/{z}/{y}/{x}`;
 L.tileLayer(tile("Base"), { attribution: "Basemap &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors", maxNativeZoom: 16 }).addTo(map);
-L.tileLayer(tile("Reference"), { pane: "labels", maxNativeZoom: 16, opacity: 0.9 }).addTo(map);
+if (dark) document.documentElement.classList.add("dk");
+// own boundaries and city labels (scripts/map_assets; the tile reference layer was too faint, esp. in dark mode)
+map.createPane("bounds"); map.getPane("bounds").style.zIndex = 640; map.getPane("bounds").style.pointerEvents = "none";
+const bR = L.canvas({ pane: "bounds", padding: 0.5 });
+fetch("bounds.json").then(r => r.json()).then(b => {
+  const st = (c, w) => ({ renderer: bR, interactive: false, style: { color: c, weight: w, fill: false, opacity: 1 } });
+  L.geoJSON(b.coast, st(dark ? "rgba(205,215,226,0.70)" : "rgba(40,60,85,0.55)", 1.0)).addTo(map);
+  L.geoJSON(b.states, st(dark ? "rgba(225,231,238,0.62)" : "rgba(25,30,36,0.55)", 1.15)).addTo(map);
+  L.geoJSON(b.countries, st(dark ? "rgba(240,244,248,0.85)" : "rgba(20,24,28,0.80)", 1.7)).addTo(map);
+}).catch(() => {});
+let CITIES = [], cityLayer = L.layerGroup().addTo(map);
+function drawCities() {
+  cityLayer.clearLayers();
+  const z = map.getZoom(), minPop = z < 4.5 ? 2.5e6 : z < 5.25 ? 9e5 : z < 6 ? 3.5e5 : z < 7 ? 1.5e5 : 6e4;
+  const placed = [], b = map.getBounds().pad(0.1);
+  for (const c of CITIES) {
+    if (c.p < minPop && !(c.c && z >= 4)) continue;
+    if (!b.contains([c.lat, c.lon])) continue;
+    const pt = map.latLngToContainerPoint([c.lat, c.lon]);
+    if (placed.some(q => Math.abs(q.x - pt.x) < 70 && Math.abs(q.y - pt.y) < 18)) continue;
+    placed.push(pt);
+    cityLayer.addLayer(L.marker([c.lat, c.lon], { pane: "labels", interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "", iconSize: null, html: `<div class="city${c.p >= 2.5e6 ? " big" : ""}">${c.n}</div>` }) }));
+  }
+}
+fetch("cities.json").then(r => r.json()).then(c => { CITIES = c; drawCities(); }).catch(() => {});
+map.on("zoomend moveend", drawCities);
 readHash();
 if (S.view) map.setView([S.view[0], S.view[1]], S.view[2]);
 else if (matchMedia("(max-width: 760px)").matches) map.setView([37.5, -96.5], 3.25);
