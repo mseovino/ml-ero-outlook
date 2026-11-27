@@ -959,3 +959,22 @@ directly how much our coverage scores depend on rain that no one warns on.
 - **At final UFVS:** score the 11/24 forecaster version, the 11/25 upgrades and ours for valid 11/25 and 11/26. This
   tests whether the Day 2-3 lead had enough signal to upgrade a day earlier, or whether the shorter-lead CAM consensus
   and instability information were needed.
+
+## Valid 12/01 (12Z 12/01 - 12Z 12/02): Southern California, the first shadow Day 5 case (logged 2026-11-27, before verification)
+**At Day 5 (00Z 11/27 run; WPC issued 0705Z 11/27):**
+
+| | Peak | Moderate | Slight | Marginal |
+|---|---|---|---|---|
+| Current first guess (raw chain) | .69 | 40 cells, LA coast and around | 29 | 221 |
+| Impact-scale shadow v3 | .40 | none | 48 | 221 |
+| WPC | 25% (LA coast to San Diego) | none | south-central California | central coast to Arizona |
+
+- The shadow and WPC nearly coincide. The raw chain is one category higher.
+- The forecaster: WPC is confident enough to go 25% at Day 5.
+
+**Question to answer at verification.** Does this end as a MDT-level event, so that the shadow (and WPC's Day 5) were
+too low and the raw chain's MDT was right? Or does SLGT-level verify, as the shadow and WPC had it?
+- This is the low-CAPE Pacific regime where the raw chain was hot before (11/11, 11/18).
+- Track how the shadow, the raw chain and WPC evolve through Days 4..1 (runs 11/28 - 12/01). Note any WPC upgrade to
+  MDT and its timing.
+- Score on final UFVS (coverage), on FFWs (filtered to FF.W, see the HANDOFF gotcha), and on rain-driven flood LSRs.
