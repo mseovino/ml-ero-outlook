@@ -6482,3 +6482,24 @@ Base: the 115e D20 chain. Floor (Days 1-3 only, where the AIFS total exists): wh
   - Day 3 SLGT from VA to NYC;
   - Day 1 MRGL only.
 - The nightly step is re-enabled. The Phase 2 endpoint and watch items are as in 115c.5.
+
+**115c.6 correction, 2026-11-27.** The 115c.6 statement "MHX had issued 8 FFWs and ILM 1 by 00Z" is **wrong**. Those
+counts came from an IEM `sbw.geojson` query whose `phenomena=FF&significance=W` parameters are ignored; it returns
+every storm-based product.
+- **The true FF.W count for valid 11/25** (12Z 11/25 - 12Z 11/26) is 3: MHX 1 (issued 05:27Z 11/26) and RAH 2
+  (08:50Z, 09:40Z).
+- **SE FL and the Keys had no FFWs.** The rest of what the query returned:
+  - 46 Special Marine Warnings;
+  - 14 Flood Advisories (MHX 5, MFL 3, KEY 2, others 1 each);
+  - 5 river Flood Warnings;
+  - 3 areal Flood Warnings;
+  - 1 river Flood Advisory.
+- **What still stands.** The 115d-115g changes rested on the forecaster's requirement (no MRGL where WPC has 25% and
+  several inches are expected) and on the training-data evidence in 115c.6, not on the FFW count. The Carolina box did
+  verify: provisional UFVS 28 coverage cells, 15 FFW cells (MHX / RAH), all inside the raw chain's SLGT+ on Day 1.
+- **Preliminary verification for valid 11/25, with the correct truth:**
+  - CONUS: coverage 43 cells; impacts 15 strict, 19 with flood LSRs.
+  - Day 1, SLGT+ impact POD: WPC 13/15, raw chain 15/15, shadow v3 15/15. SLGT+ coverage hit rates .60 / .53 / .64.
+  - Day 2, SLGT+ impact POD: WPC 8/15, raw 14/15, shadow 8/15.
+  - Day 3, SLGT+ impact POD: WPC 6/15, raw 15/15, shadow 14/15.
+- **Gotcha.** Filter `sbw.geojson` results client-side on properties phenomena / significance.

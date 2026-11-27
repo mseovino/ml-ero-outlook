@@ -132,6 +132,10 @@ scheduled tasks are still registered (state Ready); retiring them needs the user
   (Day 1 inputs and the HRRR-based Stage A) and was still produced on 11/04 (00Z on AWS); if HRRR is retired later,
   Day 1 loses those inputs - watch run health / input warnings and plan the replacement before it happens.
 
+- IEM `geojson/sbw.geojson` IGNORES `phenomena=` / `significance=` query params (returns all storm-based products: marine,
+  advisories, river warnings). Always filter properties.phenomena == 'FF' and significance == 'W' client-side. Cost us a
+  wrong 'MHX 8 FFWs / KEY 11 FFWs' claim on 2026-11-25/27 (VALIDATION 115c.6 correction).
+
 ## Open issues from the 2026-11-09 independent audit (not fixed; each needs a forecaster decision)
 Fixed on 2026-11-09 (code only, probabilities unchanged): run health now sees incomplete 18Z/00Z HRRR, a low-CAPE
 rule that could not be applied or judged, missing Model B severity inputs and an AIGEFS with fewer than 31 members;
