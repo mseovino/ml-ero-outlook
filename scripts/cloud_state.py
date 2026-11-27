@@ -86,7 +86,7 @@ def site(outdir):
     mp = view / "map"  # interactive map (scripts/map_export.py): page + per-run JSON
     if (mp / "index.html").is_file():
         (out / "map").mkdir(exist_ok=True)
-        for f in [mp / "index.html", mp / "inits.json", *mp.glob("2*.json")]:
+        for f in [mp / "index.html", mp / "inits.json", mp / "bounds.json", mp / "cities.json", *mp.glob("2*.json")]:
             if f.is_file():
                 shutil.copy2(f, out / "map" / f.name)
     (out / ".nojekyll").write_text("")
