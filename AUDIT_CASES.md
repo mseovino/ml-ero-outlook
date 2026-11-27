@@ -970,7 +970,7 @@ directly how much our coverage scores depend on rain that no one warns on.
 | WPC | 25% (LA coast to San Diego) | none | south-central California | central coast to Arizona |
 
 - The shadow and WPC nearly coincide. The raw chain is one category higher.
-- The forecaster: WPC is confident enough to go 25% at Day 5.
+- WPC's Day 5 was issued by the office's lead ERO forecaster (ERO focal point), not by our forecaster. Our forecaster: "doing what I wanted it to do ... a usable first guess" (not a verification claim).
 
 **Question to answer at verification.** Does this end as a MDT-level event, so that the shadow (and WPC's Day 5) were
 too low and the raw chain's MDT was right? Or does SLGT-level verify, as the shadow and WPC had it?
