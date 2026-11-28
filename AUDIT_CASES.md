@@ -1008,3 +1008,20 @@ too low and the raw chain's MDT was right? Or does SLGT-level verify, as the sha
 **Reading.** This is a coverage-without-impacts day. WPC's restraint fits the impacts. Both ML products detect far
 more of the coverage, but the raw chain's Day 1-3 MDT, and the shadow's Day 2 MDT core, verified on coverage, not on
 flash-flood impacts.
+
+**12/01 case update (2026-11-28).**
+- **Day 4, valid 12/01 (00Z 11/28 run; WPC 0652Z, the ERO lead proposing MDT 40% on the LA / OC coast):**
+  - raw chain .69 MDT, 16 cells on the LA coast;
+  - shadow .40 (SLGT; 0 MDT);
+  - **shadow before the area rules: .56, MDT.**
+- **Day 5 from the 11/27 run:** before the rules, 18 MDT cells at .49; final .40.
+- In both runs the D20 MDT small-area rule removed the MDT: each group was under 20 cells.
+- **The 12/01 test therefore includes the D20 rule.** If the LA coast verifies at MDT level, D20 cost the call twice.
+  That is evidence for an exemption for compact terrain-locked or coastal events in a later, pre-registered version.
+  No live tuning.
+
+## Valid 12/02 (12Z 12/02 - 12Z 12/03): SE Arizona (logged 2026-11-28, before verification)
+- **WPC Day 5 (0652Z 11/28):** SLGT over SE Arizona, MRGL across southern AZ / NM.
+- **Raw chain:** MRGL only, .14.
+- **Shadow:** .149 (MRGL). Before the rules it was .26 (SLGT); the S15 SLGT small-area rule removed it.
+- **Question:** does SLGT verify? If it does, S15 cost the call.
