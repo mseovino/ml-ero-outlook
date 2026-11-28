@@ -978,3 +978,33 @@ too low and the raw chain's MDT was right? Or does SLGT-level verify, as the sha
 - Track how the shadow, the raw chain and WPC evolve through Days 4..1 (runs 11/28 - 12/01). Note any WPC upgrade to
   MDT and its timing.
 - Score on final UFVS (coverage), on FFWs (filtered to FF.W, see the HANDOFF gotcha), and on rain-driven flood LSRs.
+
+## Valid 11/26 (Thanksgiving, 12Z 11/26 - 12Z 11/27): preliminary verification (2026-11-28; provisional UFVS)
+**Truth.**
+- Coverage: 119 cells, mostly Stage IV > FFG (111).
+- Impacts:
+  - 2 FF.W, both RAH, issued 08:50Z and 09:40Z (carryover from 11/25);
+  - flash LSR: 1 (Cave Spring VA);
+  - flood LSRs: 6 (Harrisonburg and Nokesville VA, Waterford Works NJ, Kingston and Bloomingburg NY);
+  - impact cells: 13 strict, 23 with flood LSRs.
+- The I-95 corridor had widespread rain over FFG (66 coverage cells in VA-SNE) but almost no flash-flood impacts, as
+  the WFOs expected (dry soils, fast motion).
+
+**Day 1, SLGT+ (cells / coverage hit rate / impact hit rate, strict and broad):**
+- WPC: 47 / .70 / .02 and .15.
+- Raw chain: 150 / .55 / .02 and .09. Its MDT is 60 cells, coverage .80, impacts .03 and .15.
+- Shadow: 73 / .67 / .03 and .12, no MDT.
+
+**Day 2:**
+- WPC SLGT 15 cells (DE / NJ / NYC): coverage .73, impacts .07 and .27.
+- Raw: SLGT+ 137, MDT 47.
+- Shadow: SLGT+ 85, with an **MDT core of 22 cells: coverage .73, impacts .09 strict / .23 broad**. On strict impacts
+  this is the MDT-bust watch item. On I (rain-driven flood LSRs) it is about .23, above the .15 bust floor.
+
+**Day 3:**
+- WPC MRGL only (the forecaster's 20Z): SLGT+ coverage POD 0 of 119.
+- Raw SLGT+ 98 cells, coverage .57. Shadow SLGT+ 49 cells, coverage .65.
+
+**Reading.** This is a coverage-without-impacts day. WPC's restraint fits the impacts. Both ML products detect far
+more of the coverage, but the raw chain's Day 1-3 MDT, and the shadow's Day 2 MDT core, verified on coverage, not on
+flash-flood impacts.
