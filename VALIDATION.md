@@ -6526,3 +6526,22 @@ first). Seeds 1 and 2 rechecked.
 **Use:** a passer is **not** a replacement for v3. It becomes a parallel display layer (v3b) next to v3 and is compared
 prospectively, from 12/01 onward, by the 114 rule on live days. If none passes: v3 stays alone, and the result is
 recorded.
+
+**115h.1 Result, 2026-11-28 (output/s115h_rules.txt). No variant passes; v3 stays alone.** Every variant fails only on
+P4 at MDT+. All of them pass P1-P3, P5, P6 and P7', and BSS is unchanged (.1144-.1149).
+
+MDT+ busts, ML-only vs WPC-only, Days 1-3:
+
+| | cool | warm | total |
+|---|---|---|---|
+| D20 (deployed v3) | 3 / 3 | 7 / 17 | 10 / 20 |
+| E-warm (no D20 in Oct-May) | **17 / 3** | 7 / 17 | 24 / 20 |
+| E-peak (keep groups peaking >= .50) | 14 / 3 | 63 / 16 | 77 / 19 |
+| E-both | 17 / 3 | 63 / 16 | 80 / 19 |
+
+**Reading.**
+- On the 16-month record, small cool-season MDT groups of the kind D20 removes busted about 6 times as often as WPC's
+  (14 more ML-only cool-season busts).
+- A high peak does not separate good small MDTs from busts.
+- The record supports D20 in exactly the 12/01 situation. 12/01 is one independent case. If it verifies at MDT
+  level, it is a counterexample to log, not grounds to change the rule.

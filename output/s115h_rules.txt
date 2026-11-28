@@ -1,0 +1,234 @@
+Section 115h, 2026-11-28 02:46
+
+######## E-peak
+
+=== Truth I ===
+Days 1-3: 3,789,431 cells, 384 days, impact base rate 0.0147
+  (a) MRGL band 0.05-0.15: ML 0.065 [0.061, 0.069] n=391,149 | WPC 0.065 [0.059, 0.070] n=406,635
+  (a) SLGT band 0.15-0.40: ML 0.231 [0.218, 0.244] n=78,955 | WPC 0.200 [0.183, 0.217] n=78,280
+  (a) MDT+ band 0.40-1.00: ML 0.498 [0.466, 0.533] n=7,570 | WPC 0.452 [0.407, 0.573] n=3,538
+  (b) BSS of category values: ML 0.1148, WPC 0.0719, P(ML <= WPC) 0%; fair BSS ML 0.1268, WPC 0.0871
+  (c) MRGL+: POD ML 0.852 / WPC 0.781; CSI ML 0.098 / WPC 0.087; area ML 477,674 / WPC 488,453
+  (c) SLGT+: POD ML 0.395 / WPC 0.310; CSI ML 0.183 / WPC 0.144; area ML 86,525 / WPC 81,818
+  (c) MDT++: POD ML 0.068 / WPC 0.029; CSI ML 0.063 / WPC 0.028; area ML 7,570 / WPC 3,538
+Day 1: 1,293,191 cells, 373 days, impact base rate 0.0145
+  (a) MRGL band 0.05-0.15: ML 0.066 [0.062, 0.070] n=111,956 | WPC 0.056 [0.051, 0.061] n=141,086
+  (a) SLGT band 0.15-0.40: ML 0.237 [0.221, 0.250] n=28,775 | WPC 0.206 [0.189, 0.222] n=35,117
+  (a) MDT+ band 0.40-1.00: ML 0.500 [0.472, 0.526] n=3,967 | WPC 0.470 [0.407, 0.576] n=1,932
+  (b) BSS of category values: ML 0.1428, WPC 0.0912, P(ML <= WPC) 0%; fair BSS ML 0.1528, WPC 0.1129
+  (c) MRGL+: POD ML 0.864 / WPC 0.853; CSI ML 0.110 / WPC 0.089; area ML 144,698 / WPC 178,135
+  (c) SLGT+: POD ML 0.468 / WPC 0.433; CSI ML 0.206 / WPC 0.171; area ML 32,742 / WPC 37,049
+  (c) MDT++: POD ML 0.106 / WPC 0.048; CSI ML 0.096 / WPC 0.046; area ML 3,967 / WPC 1,932
+Day 2: 1,251,587 cells, 361 days, impact base rate 0.0148
+  (a) MRGL band 0.05-0.15: ML 0.064 [0.060, 0.068] n=132,479 | WPC 0.066 [0.060, 0.073] n=134,782
+  (a) SLGT band 0.15-0.40: ML 0.229 [0.213, 0.242] n=27,625 | WPC 0.202 [0.182, 0.219] n=25,224
+  (a) MDT+ band 0.40-1.00: ML 0.483 [0.430, 0.546] n=2,230 | WPC 0.405 [0.359, 0.585] n=1,088
+  (b) BSS of category values: ML 0.1093, WPC 0.0697, P(ML <= WPC) 0%; fair BSS ML 0.1223, WPC 0.0840
+  (c) MRGL+: POD ML 0.855 / WPC 0.779; CSI ML 0.096 / WPC 0.088; area ML 162,334 / WPC 161,094
+  (c) SLGT+: POD ML 0.398 / WPC 0.298; CSI ML 0.180 / WPC 0.140; area ML 29,855 / WPC 26,312
+  (c) MDT++: POD ML 0.058 / WPC 0.024; CSI ML 0.055 / WPC 0.023; area ML 2,230 / WPC 1,088
+Day 3: 1,244,653 cells, 359 days, impact base rate 0.0148
+  (a) MRGL band 0.05-0.15: ML 0.065 [0.061, 0.070] n=146,714 | WPC 0.072 [0.065, 0.079] n=130,767
+  (a) SLGT band 0.15-0.40: ML 0.228 [0.213, 0.243] n=22,555 | WPC 0.188 [0.161, 0.214] n=17,939
+  (a) MDT+ band 0.40-1.00: ML 0.517 [0.464, 0.563] n=1,373 | WPC 0.485 [0.400, 0.588] n=518
+  (b) BSS of category values: ML 0.0916, WPC 0.0544, P(ML <= WPC) 0%; fair BSS ML 0.1049, WPC 0.0654
+  (c) MRGL+: POD ML 0.838 / WPC 0.708; CSI ML 0.089 / WPC 0.084; area ML 170,642 / WPC 149,224
+  (c) SLGT+: POD ML 0.319 / WPC 0.197; CSI ML 0.161 / WPC 0.109; area ML 23,928 / WPC 18,457
+  (c) MDT++: POD ML 0.039 / WPC 0.014; CSI ML 0.037 / WPC 0.013; area ML 1,373 / WPC 518
+Day 4: 1,209,983 cells, 349 days, impact base rate 0.0150
+  (a) MRGL band 0.05-0.15: ML 0.063 [0.058, 0.068] n=162,651 | WPC 0.073 [0.064, 0.082] n=130,701
+  (a) SLGT band 0.15-0.40: ML 0.219 [0.195, 0.239] n=19,761 | WPC 0.188 [0.158, 0.220] n=12,417
+  (a) MDT+ band 0.40-1.00: ML 0.450 [0.367, 0.529] n=460 | WPC 0.378 [0.000, 0.577] n=111
+  (b) BSS of category values: ML 0.0634, WPC 0.0417, P(ML <= WPC) 0%; fair BSS ML 0.0798, WPC 0.0509
+  (c) MRGL+: POD ML 0.814 / WPC 0.654; CSI ML 0.079 / WPC 0.079; area ML 182,872 / WPC 143,229
+  (c) SLGT+: POD ML 0.250 / WPC 0.131; CSI ML 0.134 / WPC 0.084; area ML 20,221 / WPC 12,528
+  (c) MDT++: POD ML 0.011 / WPC 0.002; CSI ML 0.011 / WPC 0.002; area ML 460 / WPC 111
+Day 5: 1,123,308 cells, 324 days, impact base rate 0.0156
+  (a) MRGL band 0.05-0.15: ML 0.060 [0.054, 0.065] n=183,589 | WPC 0.075 [0.064, 0.087] n=119,153
+  (a) SLGT band 0.15-0.40: ML 0.199 [0.175, 0.224] n=16,112 | WPC 0.150 [0.122, 0.177] n=5,706
+  (a) MDT+ band 0.40-1.00: ML 0.333 [0.000, 0.361] n=51 | WPC 0.000 [0.000, 0.000] n=0
+  (b) BSS of category values: ML 0.0379, WPC 0.0263, P(ML <= WPC) 3%; fair BSS ML 0.0600, WPC 0.0341
+  (c) MRGL+: POD ML 0.808 / WPC 0.559; CSI ML 0.070 / WPC 0.074; area ML 199,752 / WPC 124,859
+  (c) SLGT+: POD ML 0.183 / WPC 0.049; CSI ML 0.106 / WPC 0.038; area ML 16,163 / WPC 5,706
+  (c) MDT++: POD ML 0.001 / WPC 0.000; CSI ML 0.001 / WPC 0.000; area ML 51 / WPC 0
+(d) Lead time, 1017 impact events (valid day x region, >= 3 impact cells):
+  MRGL+: ML mean lead 4.44 d, WPC 3.88 d; gain median +0, mean +0.56; gain >= 1 in 27%, <= -1 in 3%; never caught ML 5%, WPC 10%
+  SLGT+: ML mean lead 2.29 d, WPC 1.39 d; gain median +0, mean +0.90; gain >= 1 in 45%, <= -1 in 11%; never caught ML 36%, WPC 49%
+(e) Busts (region x valid x lead): both / ML only / WPC only
+  SLGT+ Day 1: 46 / 67 / 98
+  SLGT+ Day 2: 34 / 67 / 81
+  SLGT+ Day 3: 24 / 70 / 78
+  SLGT+ Day 4: 17 / 78 / 64
+  SLGT+ Day 5: 17 / 75 / 30
+  MDT++ Day 1: 1 / 32 / 13
+  MDT++ Day 2: 2 / 21 / 4
+  MDT++ Day 3: 1 / 24 / 2
+  MDT++ Day 4: 0 / 7 / 1
+  MDT++ Day 5: 0 / 1 / 0
+  rule on I: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.90, earlier 45%, later 11%
+  rule on I-strict: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.91, earlier 45%, later 11%
+  rule on I-rain0.5: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.90, earlier 45%, later 11%
+  rule on I-rain2.0: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.92, earlier 45%, later 11%
+  MDT+ busts ML-only / WPC-only by season (Days 1-3): cool 14 / 3, warm 63 / 16
+  P6 all: demoted 14,702 of 61,594, impact frequency 0.101 -> pass
+  P6 driest decile: demoted 2,264 of 6,160, impact frequency 0.105 -> pass
+  P6 office bottom quartile: demoted 8,804 of 16,560, impact frequency 0.071 -> pass
+  P6 cool season: demoted 6,240 of 17,749, impact frequency 0.130 -> pass
+  P7' Carolina case: SLGT+ 6 of 6 (100%) -> pass
+  => E-peak: 114.4 FAIL; P6 pass; P7' pass; reversals none -> FAIL; Days 1-3 BSS 0.1148
+
+######## E-warm
+
+=== Truth I ===
+Days 1-3: 3,789,431 cells, 384 days, impact base rate 0.0147
+  (a) MRGL band 0.05-0.15: ML 0.065 [0.061, 0.069] n=391,149 | WPC 0.065 [0.059, 0.070] n=406,635
+  (a) SLGT band 0.15-0.40: ML 0.234 [0.220, 0.248] n=80,363 | WPC 0.200 [0.183, 0.217] n=78,280
+  (a) MDT+ band 0.40-1.00: ML 0.520 [0.485, 0.561] n=6,162 | WPC 0.452 [0.407, 0.573] n=3,538
+  (b) BSS of category values: ML 0.1144, WPC 0.0719, P(ML <= WPC) 0%; fair BSS ML 0.1264, WPC 0.0871
+  (c) MRGL+: POD ML 0.852 / WPC 0.781; CSI ML 0.098 / WPC 0.087; area ML 477,674 / WPC 488,453
+  (c) SLGT+: POD ML 0.395 / WPC 0.310; CSI ML 0.183 / WPC 0.144; area ML 86,525 / WPC 81,818
+  (c) MDT++: POD ML 0.057 / WPC 0.029; CSI ML 0.055 / WPC 0.028; area ML 6,162 / WPC 3,538
+Day 1: 1,293,191 cells, 373 days, impact base rate 0.0145
+  (a) MRGL band 0.05-0.15: ML 0.066 [0.062, 0.070] n=111,956 | WPC 0.056 [0.051, 0.061] n=141,086
+  (a) SLGT band 0.15-0.40: ML 0.240 [0.224, 0.253] n=29,302 | WPC 0.206 [0.189, 0.222] n=35,117
+  (a) MDT+ band 0.40-1.00: ML 0.513 [0.484, 0.540] n=3,440 | WPC 0.470 [0.407, 0.576] n=1,932
+  (b) BSS of category values: ML 0.1422, WPC 0.0912, P(ML <= WPC) 0%; fair BSS ML 0.1522, WPC 0.1129
+  (c) MRGL+: POD ML 0.864 / WPC 0.853; CSI ML 0.110 / WPC 0.089; area ML 144,698 / WPC 178,135
+  (c) SLGT+: POD ML 0.468 / WPC 0.433; CSI ML 0.206 / WPC 0.171; area ML 32,742 / WPC 37,049
+  (c) MDT++: POD ML 0.094 / WPC 0.048; CSI ML 0.086 / WPC 0.046; area ML 3,440 / WPC 1,932
+Day 2: 1,251,587 cells, 361 days, impact base rate 0.0148
+  (a) MRGL band 0.05-0.15: ML 0.064 [0.060, 0.068] n=132,479 | WPC 0.066 [0.060, 0.073] n=134,782
+  (a) SLGT band 0.15-0.40: ML 0.230 [0.215, 0.244] n=28,005 | WPC 0.202 [0.182, 0.219] n=25,224
+  (a) MDT+ band 0.40-1.00: ML 0.506 [0.446, 0.585] n=1,850 | WPC 0.405 [0.359, 0.585] n=1,088
+  (b) BSS of category values: ML 0.1093, WPC 0.0697, P(ML <= WPC) 0%; fair BSS ML 0.1223, WPC 0.0840
+  (c) MRGL+: POD ML 0.855 / WPC 0.779; CSI ML 0.096 / WPC 0.088; area ML 162,334 / WPC 161,094
+  (c) SLGT+: POD ML 0.398 / WPC 0.298; CSI ML 0.180 / WPC 0.140; area ML 29,855 / WPC 26,312
+  (c) MDT++: POD ML 0.050 / WPC 0.024; CSI ML 0.048 / WPC 0.023; area ML 1,850 / WPC 1,088
+Day 3: 1,244,653 cells, 359 days, impact base rate 0.0148
+  (a) MRGL band 0.05-0.15: ML 0.065 [0.061, 0.070] n=146,714 | WPC 0.072 [0.065, 0.079] n=130,767
+  (a) SLGT band 0.15-0.40: ML 0.232 [0.216, 0.248] n=23,056 | WPC 0.188 [0.161, 0.214] n=17,939
+  (a) MDT+ band 0.40-1.00: ML 0.573 [0.517, 0.630] n=872 | WPC 0.485 [0.400, 0.588] n=518
+  (b) BSS of category values: ML 0.0910, WPC 0.0544, P(ML <= WPC) 0%; fair BSS ML 0.1044, WPC 0.0654
+  (c) MRGL+: POD ML 0.838 / WPC 0.708; CSI ML 0.089 / WPC 0.084; area ML 170,642 / WPC 149,224
+  (c) SLGT+: POD ML 0.319 / WPC 0.197; CSI ML 0.161 / WPC 0.109; area ML 23,928 / WPC 18,457
+  (c) MDT++: POD ML 0.027 / WPC 0.014; CSI ML 0.027 / WPC 0.013; area ML 872 / WPC 518
+Day 4: 1,209,983 cells, 349 days, impact base rate 0.0150
+  (a) MRGL band 0.05-0.15: ML 0.063 [0.058, 0.068] n=162,651 | WPC 0.073 [0.064, 0.082] n=130,701
+  (a) SLGT band 0.15-0.40: ML 0.220 [0.196, 0.239] n=19,857 | WPC 0.188 [0.158, 0.220] n=12,417
+  (a) MDT+ band 0.40-1.00: ML 0.484 [0.372, 0.573] n=364 | WPC 0.378 [0.000, 0.577] n=111
+  (b) BSS of category values: ML 0.0636, WPC 0.0417, P(ML <= WPC) 0%; fair BSS ML 0.0798, WPC 0.0509
+  (c) MRGL+: POD ML 0.814 / WPC 0.654; CSI ML 0.079 / WPC 0.079; area ML 182,872 / WPC 143,229
+  (c) SLGT+: POD ML 0.250 / WPC 0.131; CSI ML 0.134 / WPC 0.084; area ML 20,221 / WPC 12,528
+  (c) MDT++: POD ML 0.010 / WPC 0.002; CSI ML 0.010 / WPC 0.002; area ML 364 / WPC 111
+Day 5: 1,123,308 cells, 324 days, impact base rate 0.0156
+  (a) MRGL band 0.05-0.15: ML 0.060 [0.054, 0.065] n=183,589 | WPC 0.075 [0.064, 0.087] n=119,153
+  (a) SLGT band 0.15-0.40: ML 0.199 [0.175, 0.224] n=16,098 | WPC 0.150 [0.122, 0.177] n=5,706
+  (a) MDT+ band 0.40-1.00: ML 0.354 [0.138, 0.600] n=65 | WPC 0.000 [0.000, 0.000] n=0
+  (b) BSS of category values: ML 0.0379, WPC 0.0263, P(ML <= WPC) 3%; fair BSS ML 0.0600, WPC 0.0341
+  (c) MRGL+: POD ML 0.808 / WPC 0.559; CSI ML 0.070 / WPC 0.074; area ML 199,752 / WPC 124,859
+  (c) SLGT+: POD ML 0.183 / WPC 0.049; CSI ML 0.106 / WPC 0.038; area ML 16,163 / WPC 5,706
+  (c) MDT++: POD ML 0.001 / WPC 0.000; CSI ML 0.001 / WPC 0.000; area ML 65 / WPC 0
+(d) Lead time, 1017 impact events (valid day x region, >= 3 impact cells):
+  MRGL+: ML mean lead 4.44 d, WPC 3.88 d; gain median +0, mean +0.56; gain >= 1 in 27%, <= -1 in 3%; never caught ML 5%, WPC 10%
+  SLGT+: ML mean lead 2.29 d, WPC 1.39 d; gain median +0, mean +0.90; gain >= 1 in 45%, <= -1 in 11%; never caught ML 36%, WPC 49%
+(e) Busts (region x valid x lead): both / ML only / WPC only
+  SLGT+ Day 1: 46 / 67 / 98
+  SLGT+ Day 2: 34 / 67 / 81
+  SLGT+ Day 3: 24 / 70 / 78
+  SLGT+ Day 4: 17 / 78 / 64
+  SLGT+ Day 5: 17 / 75 / 30
+  MDT++ Day 1: 1 / 11 / 13
+  MDT++ Day 2: 2 / 7 / 4
+  MDT++ Day 3: 0 / 6 / 3
+  MDT++ Day 4: 0 / 6 / 1
+  MDT++ Day 5: 0 / 2 / 0
+  rule on I: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.90, earlier 45%, later 11%
+  rule on I-strict: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.91, earlier 45%, later 11%
+  rule on I-rain0.5: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.90, earlier 45%, later 11%
+  rule on I-rain2.0: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.92, earlier 45%, later 11%
+  MDT+ busts ML-only / WPC-only by season (Days 1-3): cool 17 / 3, warm 7 / 17
+  P6 all: demoted 14,702 of 61,594, impact frequency 0.101 -> pass
+  P6 driest decile: demoted 2,264 of 6,160, impact frequency 0.105 -> pass
+  P6 office bottom quartile: demoted 8,804 of 16,560, impact frequency 0.071 -> pass
+  P6 cool season: demoted 6,240 of 17,749, impact frequency 0.130 -> pass
+  P7' Carolina case: SLGT+ 6 of 6 (100%) -> pass
+  => E-warm: 114.4 FAIL; P6 pass; P7' pass; reversals none -> FAIL; Days 1-3 BSS 0.1144
+
+######## E-both
+
+=== Truth I ===
+Days 1-3: 3,789,431 cells, 384 days, impact base rate 0.0147
+  (a) MRGL band 0.05-0.15: ML 0.065 [0.061, 0.069] n=391,149 | WPC 0.065 [0.059, 0.070] n=406,635
+  (a) SLGT band 0.15-0.40: ML 0.231 [0.217, 0.243] n=78,710 | WPC 0.200 [0.183, 0.217] n=78,280
+  (a) MDT+ band 0.40-1.00: ML 0.497 [0.465, 0.531] n=7,815 | WPC 0.452 [0.407, 0.573] n=3,538
+  (b) BSS of category values: ML 0.1149, WPC 0.0719, P(ML <= WPC) 0%; fair BSS ML 0.1270, WPC 0.0871
+  (c) MRGL+: POD ML 0.852 / WPC 0.781; CSI ML 0.098 / WPC 0.087; area ML 477,674 / WPC 488,453
+  (c) SLGT+: POD ML 0.395 / WPC 0.310; CSI ML 0.183 / WPC 0.144; area ML 86,525 / WPC 81,818
+  (c) MDT++: POD ML 0.070 / WPC 0.029; CSI ML 0.065 / WPC 0.028; area ML 7,815 / WPC 3,538
+Day 1: 1,293,191 cells, 373 days, impact base rate 0.0145
+  (a) MRGL band 0.05-0.15: ML 0.066 [0.062, 0.070] n=111,956 | WPC 0.056 [0.051, 0.061] n=141,086
+  (a) SLGT band 0.15-0.40: ML 0.236 [0.220, 0.249] n=28,657 | WPC 0.206 [0.189, 0.222] n=35,117
+  (a) MDT+ band 0.40-1.00: ML 0.498 [0.470, 0.523] n=4,085 | WPC 0.470 [0.407, 0.576] n=1,932
+  (b) BSS of category values: ML 0.1429, WPC 0.0912, P(ML <= WPC) 0%; fair BSS ML 0.1530, WPC 0.1129
+  (c) MRGL+: POD ML 0.864 / WPC 0.853; CSI ML 0.110 / WPC 0.089; area ML 144,698 / WPC 178,135
+  (c) SLGT+: POD ML 0.468 / WPC 0.433; CSI ML 0.206 / WPC 0.171; area ML 32,742 / WPC 37,049
+  (c) MDT++: POD ML 0.108 / WPC 0.048; CSI ML 0.098 / WPC 0.046; area ML 4,085 / WPC 1,932
+Day 2: 1,251,587 cells, 361 days, impact base rate 0.0148
+  (a) MRGL band 0.05-0.15: ML 0.064 [0.060, 0.068] n=132,479 | WPC 0.066 [0.060, 0.073] n=134,782
+  (a) SLGT band 0.15-0.40: ML 0.228 [0.212, 0.241] n=27,510 | WPC 0.202 [0.182, 0.219] n=25,224
+  (a) MDT+ band 0.40-1.00: ML 0.482 [0.431, 0.541] n=2,345 | WPC 0.405 [0.359, 0.585] n=1,088
+  (b) BSS of category values: ML 0.1096, WPC 0.0697, P(ML <= WPC) 0%; fair BSS ML 0.1227, WPC 0.0840
+  (c) MRGL+: POD ML 0.855 / WPC 0.779; CSI ML 0.096 / WPC 0.088; area ML 162,334 / WPC 161,094
+  (c) SLGT+: POD ML 0.398 / WPC 0.298; CSI ML 0.180 / WPC 0.140; area ML 29,855 / WPC 26,312
+  (c) MDT++: POD ML 0.061 / WPC 0.024; CSI ML 0.057 / WPC 0.023; area ML 2,345 / WPC 1,088
+Day 3: 1,244,653 cells, 359 days, impact base rate 0.0148
+  (a) MRGL band 0.05-0.15: ML 0.065 [0.061, 0.070] n=146,714 | WPC 0.072 [0.065, 0.079] n=130,767
+  (a) SLGT band 0.15-0.40: ML 0.228 [0.213, 0.243] n=22,543 | WPC 0.188 [0.161, 0.214] n=17,939
+  (a) MDT+ band 0.40-1.00: ML 0.520 [0.467, 0.566] n=1,385 | WPC 0.485 [0.400, 0.588] n=518
+  (b) BSS of category values: ML 0.0918, WPC 0.0544, P(ML <= WPC) 0%; fair BSS ML 0.1051, WPC 0.0654
+  (c) MRGL+: POD ML 0.838 / WPC 0.708; CSI ML 0.089 / WPC 0.084; area ML 170,642 / WPC 149,224
+  (c) SLGT+: POD ML 0.319 / WPC 0.197; CSI ML 0.161 / WPC 0.109; area ML 23,928 / WPC 18,457
+  (c) MDT++: POD ML 0.039 / WPC 0.014; CSI ML 0.038 / WPC 0.013; area ML 1,385 / WPC 518
+Day 4: 1,209,983 cells, 349 days, impact base rate 0.0150
+  (a) MRGL band 0.05-0.15: ML 0.063 [0.058, 0.068] n=162,651 | WPC 0.073 [0.064, 0.082] n=130,701
+  (a) SLGT band 0.15-0.40: ML 0.219 [0.195, 0.239] n=19,721 | WPC 0.188 [0.158, 0.220] n=12,417
+  (a) MDT+ band 0.40-1.00: ML 0.428 [0.340, 0.506] n=500 | WPC 0.378 [0.000, 0.577] n=111
+  (b) BSS of category values: ML 0.0632, WPC 0.0417, P(ML <= WPC) 0%; fair BSS ML 0.0796, WPC 0.0509
+  (c) MRGL+: POD ML 0.814 / WPC 0.654; CSI ML 0.079 / WPC 0.079; area ML 182,872 / WPC 143,229
+  (c) SLGT+: POD ML 0.250 / WPC 0.131; CSI ML 0.134 / WPC 0.084; area ML 20,221 / WPC 12,528
+  (c) MDT++: POD ML 0.012 / WPC 0.002; CSI ML 0.012 / WPC 0.002; area ML 500 / WPC 111
+Day 5: 1,123,308 cells, 324 days, impact base rate 0.0156
+  (a) MRGL band 0.05-0.15: ML 0.060 [0.054, 0.065] n=183,589 | WPC 0.075 [0.064, 0.087] n=119,153
+  (a) SLGT band 0.15-0.40: ML 0.199 [0.175, 0.224] n=16,098 | WPC 0.150 [0.122, 0.177] n=5,706
+  (a) MDT+ band 0.40-1.00: ML 0.354 [0.138, 0.600] n=65 | WPC 0.000 [0.000, 0.000] n=0
+  (b) BSS of category values: ML 0.0379, WPC 0.0263, P(ML <= WPC) 3%; fair BSS ML 0.0600, WPC 0.0341
+  (c) MRGL+: POD ML 0.808 / WPC 0.559; CSI ML 0.070 / WPC 0.074; area ML 199,752 / WPC 124,859
+  (c) SLGT+: POD ML 0.183 / WPC 0.049; CSI ML 0.106 / WPC 0.038; area ML 16,163 / WPC 5,706
+  (c) MDT++: POD ML 0.001 / WPC 0.000; CSI ML 0.001 / WPC 0.000; area ML 65 / WPC 0
+(d) Lead time, 1017 impact events (valid day x region, >= 3 impact cells):
+  MRGL+: ML mean lead 4.44 d, WPC 3.88 d; gain median +0, mean +0.56; gain >= 1 in 27%, <= -1 in 3%; never caught ML 5%, WPC 10%
+  SLGT+: ML mean lead 2.29 d, WPC 1.39 d; gain median +0, mean +0.90; gain >= 1 in 45%, <= -1 in 11%; never caught ML 36%, WPC 49%
+(e) Busts (region x valid x lead): both / ML only / WPC only
+  SLGT+ Day 1: 46 / 67 / 98
+  SLGT+ Day 2: 34 / 67 / 81
+  SLGT+ Day 3: 24 / 70 / 78
+  SLGT+ Day 4: 17 / 78 / 64
+  SLGT+ Day 5: 17 / 75 / 30
+  MDT++ Day 1: 1 / 33 / 13
+  MDT++ Day 2: 2 / 23 / 4
+  MDT++ Day 3: 1 / 24 / 2
+  MDT++ Day 4: 0 / 11 / 1
+  MDT++ Day 5: 0 / 2 / 0
+  rule on I: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.90, earlier 45%, later 11%
+  rule on I-strict: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.91, earlier 45%, later 11%
+  rule on I-rain0.5: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.90, earlier 45%, later 11%
+  rule on I-rain2.0: Days 1-3 P1: pass; Days 1-3 P2: pass; Days 1-3 P5: pass; Day 1 P1: pass; Day 1 P2: pass; Day 1 P5: pass; Day 2 P1: pass; Day 2 P2: pass; Day 2 P5: pass; Day 3 P1: pass; Day 3 P2: pass; Day 3 P5: pass; Days 1-3 P4 lv2: pass; Days 1-3 P4 lv3: FAIL; Days 1-5 P3 lv2 (amended): pass | SLGT+ lead mean +0.92, earlier 45%, later 11%
+  MDT+ busts ML-only / WPC-only by season (Days 1-3): cool 17 / 3, warm 63 / 16
+  P6 all: demoted 14,702 of 61,594, impact frequency 0.101 -> pass
+  P6 driest decile: demoted 2,264 of 6,160, impact frequency 0.105 -> pass
+  P6 office bottom quartile: demoted 8,804 of 16,560, impact frequency 0.071 -> pass
+  P6 cool season: demoted 6,240 of 17,749, impact frequency 0.130 -> pass
+  P7' Carolina case: SLGT+ 6 of 6 (100%) -> pass
+  => E-both: 114.4 FAIL; P6 pass; P7' pass; reversals none -> FAIL; Days 1-3 BSS 0.1149
+
+SELECTION (115h): no variant passes; v3 stays alone
