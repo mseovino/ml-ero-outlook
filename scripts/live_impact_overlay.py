@@ -11,7 +11,7 @@ import sys
 import numpy as np
 
 from ero import config as C
-from scripts.impact_overlay import MODEL, apply_init
+from scripts.impact_overlay import MODEL, apply_init_detail
 
 LIVE = C.OUTPUT / "live"
 
@@ -39,14 +39,16 @@ def main():
                 aifs = {d: z[f"{d}_aifs_tot"] / 25.4 for d in (1, 2, 3) if f"{d}_aifs_tot" in z.files}
             src = f"{sub}/{init}.npz"
             break
-    sh = apply_init(int(init), probs, valid, d30, aifs)
+    det = apply_init_detail(int(init), probs, valid, d30, aifs)
+    sh = {d: g for d, (g, _) in det.items()}
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
             "aifs_source": src, "aifs_days": sorted(aifs)}
     for d, g in sh.items():
         cat = np.searchsorted([0.05, 0.15, 0.40, 0.70], np.nan_to_num(g, nan=0.0), side="right").astype(np.uint8)
-        np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat)
+        np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat,
+                            pre=det[d][1].astype(np.float32))  # pre = before area rules (display only)
         meta["days"][str(d)] = {"max": float(np.nanmax(g)) if np.isfinite(g).any() else None,
                                 "cells": [int((cat == k).sum()) for k in (1, 2, 3, 4)]}
     (out / "meta_impactov.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")

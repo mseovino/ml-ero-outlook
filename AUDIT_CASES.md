@@ -1025,3 +1025,5 @@ flash-flood impacts.
 - **Raw chain:** MRGL only, .14.
 - **Shadow:** .149 (MRGL). Before the rules it was .26 (SLGT); the S15 SLGT small-area rule removed it.
 - **Question:** does SLGT verify? If it does, S15 cost the call.
+
+**12/01 / 12/02 correction (2026-11-28).** The pre-rule numbers above (Day 4 .56 / 24 cells; Day 5 .49 / 18 cells) were recomputed on the laptop. Laptop dryness differs from the cloud's, which changes the calibration in 232 Day 4 cells. The cloud's own outputs show the D20 cap (.399) on **19 cells** (Day 4, 11/28 run; one cell short of the 20-cell rule) and **16 cells** (Day 5, 11/27 run) on the LA / Ventura / OC coast and Inland Empire. The MDT-removed-by-D20 reading stands; the cloud's pre-rule peak is unknown (>= .40). From the next run on, the cloud saves its own pre-rule grid (day{d}_impactov.npz 'pre'; map field fg_imp_pre).

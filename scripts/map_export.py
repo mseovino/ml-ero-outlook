@@ -205,6 +205,8 @@ FIELDS = {
                    levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_imp": dict(label="Impact-scale first guess (shadow, experimental; outlines = categories; VALIDATION 115c)",
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
+    "fg_imp_pre": dict(label="Impact-scale shadow before area rules (display only; shows what the small-area rules removed)",
+                       group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_u20": dict(label="Days 2-3 update, ~17Z (experimental: 12Z GEFS + 06Z AI; outlines = categories, verified sections 87/87b)",
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "q_aigefs": dict(label="AIGEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
@@ -437,10 +439,14 @@ def export(s):
             if fi.exists():
                 with np.load(fi) as zi:
                     gi = np.where(L, zi["prob"].astype(float), np.nan)
+                    gp = np.where(L, zi["pre"].astype(float), np.nan) if "pre" in zi.files else None
                 fld = field("fg_imp", gi)
                 if fld is not None:
                     fld["lines"] = lines(np.nan_to_num(gi, nan=0.0))
                     dd["fields"]["fg_imp"] = fld
+                fp_ = field("fg_imp_pre", gp) if gp is not None else None
+                if fp_ is not None:
+                    dd["fields"]["fg_imp_pre"] = fp_
         except Exception:
             traceback.print_exc()
         try:  # limited calibration support (display only; section 72 strata): probabilities and categories untouched
