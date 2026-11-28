@@ -6503,3 +6503,26 @@ every storm-based product.
   - Day 2, SLGT+ impact POD: WPC 8/15, raw 14/15, shadow 8/15.
   - Day 3, SLGT+ impact POD: WPC 6/15, raw 15/15, shadow 14/15.
 - **Gotcha.** Filter `sbw.geojson` results client-side on properties phenomena / significance.
+
+## 115h. Targeted exemptions from the D20 MDT small-area rule (sixth rule round on the same sample) — written 2026-11-28 (time in the commit), before any variant is computed
+Origin: the 12/01 SoCal case. In the 11/27 and 11/28 runs, D20 removed a compact coastal MDT (16 and 19 cells) that
+WPC issued as MDT at Day 4. The forecaster asked for a test now. **115e already rejected a lower size limit:** D10
+failed P4 MDT+ (32 vs 18). This tests exemptions only.
+
+**Base:** the 115 C grids (leave-one-month-out) -> S(15) -> MDT rule variant -> M(.025) -> guard G' -> QPF floor
+(.30 / 2 in), i.e. the deployed v3 chain with only the MDT rule changed.
+
+**Variants:**
+- **E-warm:** D20 applies only to valid months Jun-Sep. Cool-season MDT groups of any size are kept.
+- **E-peak:** D20, except a group whose pre-rule peak is >= .50 is kept.
+- **E-both:** a group is kept if cool-season OR peak >= .50.
+
+**Gates (as 115g):** 114.4 with P3 amended, P6, P7', and no P2 / P4 reversal under the sensitivity truths. MDT+ busts
+are also reported by season.
+
+**Selection:** highest Days 1-3 BSS among passers; within .002 the order is E-peak, E-warm, E-both (smallest change
+first). Seeds 1 and 2 rechecked.
+
+**Use:** a passer is **not** a replacement for v3. It becomes a parallel display layer (v3b) next to v3 and is compared
+prospectively, from 12/01 onward, by the 114 rule on live days. If none passes: v3 stays alone, and the result is
+recorded.
