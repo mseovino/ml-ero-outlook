@@ -1032,3 +1032,22 @@ flash-flood impacts.
 proposal extended south to San Diego. SLGT covers the SoCal deserts and southern / central Arizona, inside a MRGL
 reaching southern Nevada. The shadow's pre-rule MDT (laptop recomputation) covered nearly the same LA-OC-San Diego
 coastal strip. The published shadow held at .40 (D20 cap on 19 cells); the raw chain had .69 MDT over all of SoCal.
+
+**12/01 WPC reasoning (Day 4 ERD, Chenard, paraphrased; MDT upgrade).**
+- **Synoptic:** an unusually strong low for the latitude, with near-record low MSLP for the time of year (00Z AIFS,
+  ECMWF, GFS); a strong jet; IVT pushing PW to about the 99th percentile.
+- **Consistency:** above average for a 4-day lead.
+- **Ensembles:** ECMWF / AIFS give 50-90% for 2 in over southern CA; AIFS gives 40-60% for 3 in or more.
+- **Instability:** CAPE 250-750 J/kg along the coast and from SE CA into AZ.
+- **High-resolution:** West-WRF 1-2 in/hr, local event totals 3-7 in.
+- **Concern:** orographic enhancement on the Transverse and Peninsular Ranges, with urban and burn-scar flash flooding.
+- **Other areas:** SLGT in the interior valleys and southern NV (about 2 in totals, less instability); SLGT into AZ on
+  Days 4-5.
+
+**Why D20 disagrees.** The shadow's inputs have no instability or burn-scar term. D20's cool-season bust record (115h:
+17 vs 3 without it) is dominated by low-CAPE Pacific events.
+
+**Candidate for later**, a pre-registered round, only if live cases support it: keep compact MDT groups where
+instability is real (e.g. GEFS CAPE >= 250 J/kg), and/or add a burn-scar factor.
+
+**Check at verification:** were rates convective? Were the impacts in burn-scar or urban areas?
