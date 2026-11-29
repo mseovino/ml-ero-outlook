@@ -65,6 +65,16 @@ def bands(field, levels, tol=0.01, prec=0.001):
     if field is None or not np.isfinite(field).any():
         return []
     lons, lats, f = plot._upsample(np.nan_to_num(field.astype(float), nan=0.0))
+    # cells set exactly ON a level by a rule (e.g. the shadow's .40 MDT floor, .15 SLGT floor, .05 MRGL line) would
+    # contour as zero-width slivers (invisible); give each such cell its own footprint just above that level
+    a = np.nan_to_num(np.asarray(field, float), nan=0.0)
+    on = np.zeros_like(a)
+    for x in (v for v in levels if abs(v) < 1e8):
+        on = np.where(np.abs(a - x) < 1e-3, np.maximum(on, x + 1e-4), on)
+    if on.any():
+        ri = np.clip(np.rint(np.arange(len(lats)) / plot.ZOOM).astype(int), 0, grid.NY - 1)
+        rj = np.clip(np.rint(np.arange(len(lons)) / plot.ZOOM).astype(int), 0, grid.NX - 1)
+        f = np.where(np.isfinite(f), np.maximum(f, on[np.ix_(ri, rj)]), f)
     if not np.nanmax(f) >= levels[0]:
         return []
     fig, ax = plt.subplots()
