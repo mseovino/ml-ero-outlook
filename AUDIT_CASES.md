@@ -1067,3 +1067,32 @@ instability is real (e.g. GEFS CAPE >= 250 J/kg), and/or add a burn-scar factor.
 - **Shadow published:** max .40. **D20 capped 12 cells at .399**, so there is no MDT; 90 SLGT cells.
 - **WPC Day 3 (0619Z):** internal 55% on the LA coast, 40% LA to SD.
 - **Reading:** the shadow's MDT is smaller and weaker at Day 3 than at Days 4-5, and below WPC's 55%.
+
+## 11/18-11/20 east-central Florida (Brevard HIGH, 11/19 16Z) — reviewed 2026-11-29
+
+**What happened.** A multi-day easterly-flow event under a stationary Gulf upper low. Coastal convergence (925-850 mb
+20-30 kt) trained bands along the Space Coast, with PW 1.75-2 in and modest instability. About 10 in fell on the
+barrier island south of Cape Canaveral by mid-morning 11/19, with record flooding and water rescues.
+- WPC: MDT Day 2 from the 11/17 issuances; MDT at 08Z on 11/19; HIGH (Brevard) at 16Z on 11/19, driven by the
+  ongoing impacts.
+- Damage-tagged FFWs: 4 cells on 11/18, 4 on 11/19 (MLB).
+- Paraphrased from the WPC ERDs / MPDs, 11/17-11/19.
+
+**Ours, in the Brevard / Indian River / St Lucie box (map files):**
+
+| Valid | First guess, max by lead | Shadow before the area rules | Shadow final | WPC 08Z |
+|---|---|---|---|---|
+| 11/18 | D4 .34, D3 .44, D2 .41, D1 .69 | D2 .40, D1 .66 | D2 .39 (D20), D1 .66 MDT | D3 SLGT, D2-D1 MDT |
+| 11/19 | D3 .26, D2 .52, D1 .57 | D2 .43, D1 .58 | **.39 at D2 and D1 (D20 removed the MDT)** | D2-D1 MDT, then HIGH 16Z |
+| 11/20 | D3 .58, D2 .53, D1 .69 | — | D3 .49, D1 .75 | D3-D2 MDT, D1 HIGH |
+
+**Reading:**
+- **The first guess did well:** SLGT four days out and MDT on Days 1-2.
+- **The shadow lost the 11/19 MDT to D20.** The coastal strip is too few land cells for 20. K2 did not rescue it:
+  AIFS Single peaked at 1.6 in.
+- **A coastal exemption is not supported by the backtest.** Removed coastal groups (60-km neighbourhood < 70%
+  land) verified at .17 there, but at .70-.85 out of sample (exploratory, not adopted; see 116.5).
+- **HIGH was out of reach:** Model B (GEFS 5-member, 100-yr) peaked at .02 against tau .41. GEFS does not
+  resolve a mesoscale coastal-convergence event, and WPC's HIGH was effectively a nowcast.
+- **The input that would help is CAM guidance** (WPC cited REFS 8 in+ probabilities >= 50%). We capture REFS for only
+  3 days, so there is no training history yet. Building a REFS / HREF archive is a candidate next step.
