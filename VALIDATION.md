@@ -6776,3 +6776,23 @@ retained impact cells; simplest). Deployed as shadow v3.3.**
     the model sha changes; the as-issued files are untouched).
 - **Watch:** K2 can add MDT busts in a wet, convective cool season. The P4 slack is now 2 (18 vs 20). Phase 2 counts
   MDT+ busts live.
+
+**115l.2 Follow-ups after K2 (exploratory, not adopted).**
+- **Ensemble corroboration.** The candidates were K2 OR AIFS ENS P(24-h > 50 mm) >= .4 / .5, and K2 OR AIGEFS
+  member fraction > 50 mm >= .4. AIFS ENS and AIGEFS for 11/10-11/24 were downloaded from the AWS archives so the
+  out-of-sample check could include them.
+  - Backtest: +26 to +39 retained impact cells over K2, but MDT+ busts 19-22 vs 20, using up the slack.
+  - Out of sample: +2 to +4 groups at .64-.75, with no extra busts.
+  - The 11/19 cases K2 misses had low QPF support in every model: AIFS Single 0.7-1.9 in, AIFS ENS P(>50 mm)
+    .01-.32, AIGEFS .00-.19. Their calibrated MDT comes from the other inputs (wetness, Pacific Northwest warning
+    practice), so no QPF corroboration can recover them.
+  - Not adopted: a small gain for the last of the bust budget.
+- **K2 on Days 4-5** (AIFS Single Day 4/5 totals, leads 90-108 h / 114-132 h).
+  - Backtest: groups with AIFS >= 2 in verify at .21 (AIFS >= 1.5: .38, >= 2.5: .27). Days 4-5 MDT+ busts go from 1
+    to 4-6, against WPC-only 1.
+  - Out of sample: 1-4 groups at .86-1.00.
+  - Not adopted: at Day 4-5 a single deterministic run does not separate good small MDTs from busts.
+- **Where things stand:**
+  - The shadow keeps removing small Day 4-5 MDTs and small Day 1-3 MDTs without heavy-QPF support.
+  - The 12/01 SoCal Day 4 MDT stays (corrected wetness; 23 cells, at least 20); the Day 5 one is still capped.
+  - The prospective Phase 2 record (MDT+ busts and misses) is the test of all of this.

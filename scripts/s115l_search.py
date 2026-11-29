@@ -51,6 +51,38 @@ def chain_parts(c, raw, aifs, sev, day, model):
     return fin, c1, groups
 
 
+_AIF = {}
+WIN45 = {4: (90, 96, 102, 108), 5: (114, 120, 126, 132)}  # 6-h periods ending at these leads (12Z-12Z valid day)
+
+
+def aifs_day45(init, day):
+    """AIFS Single 24-h QPF (in) for lead Day 4 or 5 from data/processed/aifs_single (same regrid as Days 1-3)."""
+    from scripts.build_v20_inputs import aifs_to_grid
+    f = C.PROCESSED / "aifs_single" / f"aifs_{init}.npz"
+    if not f.exists() or day not in WIN45:
+        return None
+    with np.load(f) as az:
+        lead = list(az["lead_h"])
+        if not all(h in lead for h in WIN45[day]):
+            return None
+        tp = az["tp6"].astype(np.float32)
+        return (np.sum([aifs_to_grid(tp[lead.index(h)], az["lat"], az["lon"]) for h in WIN45[day]], 0) / 25.4).astype(np.float32)
+
+
+def ens_feats(g, init, day):
+    """Max over the group of AIFS ENS P(24-h > 50 / 25 mm) and AIGEFS member fraction > 50 mm (115l.2 candidates)."""
+    from ero import stack
+    key = (str(init), int(day))
+    if key not in _AIF:
+        try:
+            _AIF[key] = stack.ai_fields(dt.datetime.strptime(str(init), "%Y%m%d"), int(day))
+        except Exception:
+            _AIF[key] = {}
+    f = _AIF[key]
+    mx = lambda k: float(np.nanmax(f[k][g])) if k in f and np.isfinite(f[k][g]).any() else np.nan
+    return dict(ens_p50=mx("aifsens_ep_p50"), ens_p25=mx("aifsens_ep_p25"), ag_p50=mx("aigefs_p50"), ag_mean=mx("aigefs_mean"))
+
+
 def feats(g, c1, raw, aifs, sev, prev, d30):
     q = np.nan_to_num(c1, nan=0.0)
     out = dict(n=int(g.sum()), peak=float(q[g].max()), mean=float(q[g].mean()),
@@ -101,7 +133,8 @@ def main():
             dry[init] = np.load(f)["d30"] if f.exists() else None
         w = W.get((v, d))
         cf = S.cat_of(np.nan_to_num(fin, nan=0)); cf[~np.isfinite(fin)] = 0
-        if d <= 3 and w is not None:
+        aifs_g = AI.get((v, d)) if d <= 3 else aifs_day45(init, d)
+        if w is not None:
             for r in regs:
                 rm = (REG == r) & np.isfinite(fin)
                 sM, sW = rm & (cf >= 3), rm & (w >= 3)
@@ -111,7 +144,8 @@ def main():
             rr = REG[g]
             reg = pd.Series(rr[rr != ""]).mode()
             row = dict(valid=v, day=d, gid=gi, cool=(v // 100 % 100) in COOL, wpc_mdt=bool(w is not None and ((w >= 3) & L).any()),
-                       hits=int(y[g].sum()), **feats(g, c1, raw, AI.get((v, d)), SV.get((v, d)), GC.get((v, d + 1)), dry[init]))
+                       hits=int(y[g].sum()), **feats(g, c1, raw, aifs_g, SV.get((v, d)), GC.get((v, d + 1)), dry[init]),
+                       **ens_feats(g, init, d))
             # cells per region (a group can straddle regions)
             for r in regs:
                 k = int((g & (REG == r)).sum())
@@ -145,12 +179,12 @@ def main():
     print("\n".join(lines))
 
 
-def p4(keep, rdf, regs=None, pre=""):
+def p4(keep, rdf, regs=None, pre="", days=(1, 2, 3)):
     """(ML-only MDT+ busts, WPC-only) Days 1-3 when the groups in `keep` are added back as MDT. pre = "" adds the
     cores; "e30_" etc. adds the footprints."""
     regs = regs or sorted(rdf.region.unique())
     add = defaultdict(lambda: [0, 0])
-    k3 = keep[keep.day <= 3]
+    k3 = keep[keep.day.isin(days)]
     for r in regs:
         if f"{pre}n_{r}" not in k3:
             continue
@@ -159,7 +193,7 @@ def p4(keep, rdf, regs=None, pre=""):
             add[(v, d, r)][0] += int(x[f"{pre}n_{r}"].sum())
             add[(v, d, r)][1] += int(x[f"{pre}h_{r}"].sum())
     mo = wo = 0
-    for t in rdf.itertuples():
+    for t in rdf[rdf.day.isin(days)].itertuples():
         a = add.get((t.valid, t.day, t.region), (0, 0))
         n, h = t.ml_n + a[0], t.ml_hit + a[1]
         bm = n >= 3 and h / n < 0.15
@@ -203,12 +237,12 @@ def oos_tables(site):
             continue
         pre, fin = PRE[(v, d)], prob(dd["fields"]["fg_imp"])
         raw = prob(dd["fg"]) if isinstance(dd.get("fg"), dict) else None
-        aifs = inp[f"{s}_{d}_aifs_in"] if f"{s}_{d}_aifs_in" in inp.files else None
+        aifs = inp[f"{s}_{d}_aifs_in"] if f"{s}_{d}_aifs_in" in inp.files else (aifs_day45(s, d) if d >= 4 else None)
         d30 = inp[f"{s}_d30"] if f"{s}_d30" in inp.files else None
         w = dd.get("wpc", {}).get("08Z")
         wc = dec(w["grid"]) if w else None
         cf = S.cat_of(np.nan_to_num(fin, nan=0)); cf[~np.isfinite(fin)] = 0
-        if d <= 3 and wc is not None:
+        if wc is not None:
             for r in regs:
                 rm = (REG == r) & np.isfinite(fin)
                 sM, sW = rm & (cf >= 3), rm & (wc >= 3)
@@ -231,7 +265,8 @@ def oos_tables(site):
             row = dict(valid=v, day=d, gid=gi, init=s, cool=(v // 100 % 100) in COOL,
                        wpc_mdt=bool(wc is not None and ((wc >= 3) & L).any()),
                        wpc_here=bool(wc is not None and (wc[grid.points_within(grid.LAT2D[g], grid.LON2D[g], km=60.0)] >= 3).any()),
-                       hits=int(y[g].sum()), **feats(g, c1, raw if raw is not None else c1, aifs, None, PRE.get((v, d + 1)), d30))
+                       hits=int(y[g].sum()), **feats(g, c1, raw if raw is not None else c1, aifs, None, PRE.get((v, d + 1)), d30),
+                       **ens_feats(g, s, d))
             for r in regs:
                 kk = int((g & (REG == r)).sum())
                 if kk:
