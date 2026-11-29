@@ -264,7 +264,7 @@ function baseOptions(D) {
 async function loadRuns() {
   const r = await fetch("inits.json", { cache: "no-store" }).then(x => x.json());
   RUNS = r.runs;
-  $("run").innerHTML = RUNS.map(x => `<option value="${x.init}">${x.init.slice(4, 6)}/${x.init.slice(6)} 00Z run</option>`).join("");
+  $("run").innerHTML = RUNS.map(x => `<option value="${x.init}">${x.init.slice(4, 6)}/${x.init.slice(6)} 00Z run${x.early ? " (EARLY, preliminary)" : ""}</option>`).join("");
   if (!RUNS.find(x => x.init === S.run)) S.run = RUNS.length ? RUNS[0].init : null;
   $("run").value = S.run;
   BUILT = r.built;
@@ -282,6 +282,7 @@ function headerNote() {
   const parts = [], tip = [];
   let warn = false;
   if (newest < want) { parts.push(`STALE: newest run ${newest.slice(4, 6)}/${newest.slice(6)} 00Z`); tip.push(`The ${want.slice(4, 6)}/${want.slice(6)} 00Z run is not here; the nightly run may have failed.`); warn = true; }
+  if (cur.early) { parts.push("EARLY preliminary run"); tip.push("Early run (~05:45Z): same models, but the newest AI ensembles may not be in yet (lagged inputs are listed below). Display only, never archived or scored; the official 00Z run replaces it at ~07Z."); warn = true; }
   const h = cur.health;
   if (h && h.status && h.status !== "COMPLETE") { parts.push(`run ${h.status.toLowerCase()}`); tip.push(...(h.notes || [])); warn = true; }
   parts.push(`page built ${BUILT}`);

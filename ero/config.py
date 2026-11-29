@@ -7,7 +7,8 @@ RAW = DATA / "raw"              # Storm Events CSVs, WPC ERO shapefile zips
 GEFS_CACHE = DATA / "gefs"      # one compressed .npz of CONUS-cropped fields per GEFS cycle
 PROCESSED = DATA / "processed"  # label grids, WPC grids, training table, OOF predictions
 MODELS = ROOT / "models"
-OUTPUT = ROOT / "output"
+import os as _os0
+OUTPUT = Path(_os0.environ["ERO_OUTPUT_DIR"]) if _os0.environ.get("ERO_OUTPUT_DIR") else ROOT / "output"  # early run: scratch copy
 
 for _p in (RAW, GEFS_CACHE, PROCESSED, MODELS, OUTPUT):
     _p.mkdir(parents=True, exist_ok=True)

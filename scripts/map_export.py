@@ -434,7 +434,7 @@ def export(s):
                         dd["fields"]["fg_u20"] = fld
             except Exception:
                 traceback.print_exc()
-        fi = C.OUTPUT / "live" / s / f"day{day}_impactov.npz"  # impact-scale shadow (display only; scripts/live_impact_overlay.py)
+        fi = LIVE / s / f"day{day}_impactov.npz"  # impact-scale shadow (display only; scripts/live_impact_overlay.py)
         try:
             if fi.exists():
                 with np.load(fi) as zi:
@@ -474,19 +474,34 @@ def run_health(s):
     return {"status": h.get("status"), "notes": [str(w)[:160] for w in (bad + h.get("warnings", []))[:4]]}
 
 
+EARLY = C.OUTPUT / "early"  # early preliminary run (workflow mode early; display only, never archived or scored)
+
+
 def main(n=7):
+    global LIVE
     OUT.mkdir(parents=True, exist_ok=True)
     runs = sorted((p.name for p in LIVE.iterdir() if p.is_dir() and len(p.name) == 8 and p.name.isdigit()
                    and (p / "day1_modelb20.npz").exists()), reverse=True)[:n]
+    early = sorted((p.name for p in EARLY.iterdir() if p.is_dir() and len(p.name) == 8 and p.name.isdigit()
+                    and (p / "day1_modelb20.npz").exists() and p.name not in runs and (not runs or p.name > runs[0])),
+                   reverse=True)[:1] if EARLY.is_dir() else []
     done = []
-    for s in runs:
+    for s in early + runs:
+        is_early = s in early
+        base = LIVE
         try:
+            if is_early:
+                LIVE = EARLY
             rec = export(s)
+            if is_early:
+                rec["early"] = True
             (OUT / f"{s}.json").write_text(json.dumps(rec, separators=(",", ":")), encoding="utf-8")
-            done.append({"init": s, "days": sorted(rec["days"]), "health": run_health(s)})
+            done.append({"init": s, "days": sorted(rec["days"]), "health": run_health(s), **({"early": True} if is_early else {})})
             print(f"map: {s} ({(OUT / f'{s}.json').stat().st_size / 1e3:.0f} kB)", flush=True)
         except Exception:
             traceback.print_exc()
+        finally:
+            LIVE = base
     keep = {f"{d['init']}.json" for d in done}
     for p in OUT.glob("*.json"):
         if p.name != "inits.json" and p.name not in keep:

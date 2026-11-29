@@ -14,16 +14,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "nightly = full run; viewer = refresh viewer + site only; update16 = informal Day 1 16Z update (14:30Z); update20 = Days 2-3 update (16:50Z, experimental T1+Q, category outlines)"
+        description: "nightly = full run; early = preliminary first guess before the 00Z AI ensembles (~04:50Z, display only); viewer = refresh viewer + site only; update16 = informal Day 1 16Z update (14:30Z); update20 = Days 2-3 update (16:50Z, experimental T1+Q, category outlines)"
         type: choice
-        options: [nightly, viewer, update16, update20]
+        options: [nightly, early, viewer, update16, update20]
         default: nightly
       init:
         description: "init date YYYY-MM-DD for live_archive (blank = latest 00Z)"
         required: false
 
 concurrency:
-  group: ero-state
+  # the early run never saves state, so it does not queue behind (or block) the state-saving runs
+  group: ${{ ((inputs.mode == 'early') || startsWith(github.ref_name, 'run/early')) && 'ero-early' || 'ero-state' }}
   cancel-in-progress: false
 
 permissions:
@@ -35,7 +36,7 @@ jobs:
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
-      MODE: ${{ startsWith(github.ref_name, 'run/viewer') && 'viewer' || startsWith(github.ref_name, 'run/update16') && 'update16' || startsWith(github.ref_name, 'run/update20') && 'update20' || inputs.mode || 'nightly' }}
+      MODE: ${{ startsWith(github.ref_name, 'run/early') && 'early' || startsWith(github.ref_name, 'run/viewer') && 'viewer' || startsWith(github.ref_name, 'run/update16') && 'update16' || startsWith(github.ref_name, 'run/update20') && 'update20' || inputs.mode || 'nightly' }}
       INIT: ${{ inputs.init }}
       PYTHONUNBUFFERED: "1"
       PYTHONFAULTHANDLER: "1"
@@ -68,6 +69,32 @@ jobs:
             for f in /tmp/fixes/*.tar.gz; do python -m scripts.cloud_state unpack "$f"; done
           fi
           mkdir -p logs && touch /tmp/run_start
+
+      - name: Early preliminary run (display only; never archived, scored or saved to state)
+        if: env.MODE == 'early'
+        run: |
+          set -o pipefail
+          D=$(date -u +%Y-%m-%d); S=${D//-/}
+          # wait (up to 45 min) for the 00Z GEFS through f132 (Days 1-5); the AI ensembles fall back to the previous cycle
+          python - <<'PY' 2>&1 | tee logs/early.log || { echo "FAILED_STEPS=${FAILED_STEPS:-} early-gefs" >> "$GITHUB_ENV"; exit 0; }
+          import datetime as dt, time, requests
+          from ero import gefs
+          init = dt.datetime.combine(dt.datetime.utcnow().date(), dt.time(0))
+          url = gefs.file_url(init, gefs.MEMBERS[-1], 132) + ".idx"
+          for k in range(46):
+              if requests.head(url, timeout=30).status_code == 200:
+                  print(f"GEFS 00Z complete through f132 at {dt.datetime.utcnow():%H:%MZ}", flush=True); break
+              time.sleep(60)
+          else:
+              raise SystemExit("00Z GEFS not complete by the deadline")
+          PY
+          rm -rf /tmp/early_out && cp -r output /tmp/early_out
+          ERO_OUTPUT_DIR=/tmp/early_out python -m scripts.live_archive --init "$D" 2>&1 | tee -a logs/early.log             || echo "FAILED_STEPS=${FAILED_STEPS:-} early" >> "$GITHUB_ENV"
+          ERO_OUTPUT_DIR=/tmp/early_out python -m scripts.live_impact_overlay "$S" 2>&1 | tee -a logs/early.log || true
+          if [ -d "/tmp/early_out/live/$S" ]; then
+            rm -rf output/early && mkdir -p output/early && cp -r "/tmp/early_out/live/$S" "output/early/$S"
+            echo "early run ready at $(date -u +%H:%MZ)" | tee -a logs/early.log
+          fi
 
       - name: Live archive (00Z run, Days 1-5)
         if: env.MODE == 'nightly'
@@ -140,17 +167,19 @@ jobs:
           python -m scripts.live_update20 ${D:-} 2>&1 | tee logs/update20.log || echo "FAILED_STEPS=${FAILED_STEPS:-} update20" >> "$GITHUB_ENV"
 
       - name: Shadow review report rerun with the WPC 08Z issuance (the nightly report precedes it; display only)
-        if: env.MODE != 'nightly'
+        if: env.MODE != 'nightly' && env.MODE != 'early'
         run: |
           set -o pipefail
           python -m scripts.shadow81 2>&1 | tee logs/shadow81.log || echo "FAILED_STEPS=${FAILED_STEPS:-} shadow81" >> "$GITHUB_ENV"
 
       - name: Apply listed corrected reruns (scripts/live_fixes.py; display only, archive untouched)
+        if: env.MODE != 'early'
         run: |
           set -o pipefail
           python -m scripts.live_fixes 2>&1 | tee logs/fixes.log || echo "FAILED_STEPS=${FAILED_STEPS:-} fixes" >> "$GITHUB_ENV"
 
       - name: Viewer
+        if: env.MODE != 'early'
         run: |
           set -o pipefail
           python -m scripts.viewer 2>&1 | tee logs/viewer.log || echo "FAILED_STEPS=${FAILED_STEPS:-} viewer" >> "$GITHUB_ENV"
@@ -161,7 +190,7 @@ jobs:
           python -m scripts.map_export 7 2>&1 | tee logs/map.log || echo "FAILED_STEPS=${FAILED_STEPS:-} map" >> "$GITHUB_ENV"
 
       - name: Save state and new HREF captures
-        if: always()
+        if: always() && env.MODE != 'early'
         run: |
           set -euo pipefail
           stamp=$(date -u +%Y%m%dT%H%MZ)
@@ -179,7 +208,7 @@ jobs:
           done
 
       - name: Push recent results to the results branch (laptop mirror via git; scripts/pull_cloud_results.py)
-        if: always()
+        if: always() && env.MODE != 'early'
         run: |
           set -euo pipefail
           r=/tmp/results; rm -rf $r; mkdir -p $r
@@ -201,6 +230,8 @@ jobs:
           SITE_REPO: ${{ vars.SITE_REPO }}
         run: |
           set -euo pipefail
+          # the early run must not overwrite a site the official nightly may already have published
+          if [ "$MODE" = "early" ] && [ "$(date -u +%H%M)" -ge 0640 ]; then echo "early run finished after 06:40Z; site not published"; exit 0; fi
           python -m scripts.cloud_state site /tmp/site
           cd /tmp/site
           git init -q -b gh-pages
