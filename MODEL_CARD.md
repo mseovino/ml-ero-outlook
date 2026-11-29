@@ -5,7 +5,7 @@
 Experimental and unofficial. **No layer uses WPC's issued outlooks as an input**; WPC EROs are used only as the comparison in verification. (One place WPC enters indirectly: Model B's HIGH threshold was set to the 100-yr rain rate observed inside WPC HIGH areas 2021-2024; see section 4.)
 
 ## Contents
-1. The chain at a glance  2. Base model (v1.0)  3. Main stack (v2.0, Days 1-3)  4. Post-processing and Model B  5. Days 4-5  6. Impact-scale shadow v3.2  7. Truth and verification  8. Limitations  9. File hashes
+1. The chain at a glance  2. Base model (v1.0)  3. Main stack (v2.0, Days 1-3)  4. Post-processing and Model B  5. Days 4-5  6. Impact-scale shadow v3.3  7. Truth and verification  8. Limitations  9. File hashes
 
 ## 1. The chain at a glance
 
@@ -23,7 +23,7 @@ FFG, urban share     │
 Model B (severity) ──┼─ HIGH gate (Day 1 only)
                      ├─ small-area rule  ──────────────► First guess (UFVS coverage scale)
                      │
-impact calibration ──┴─ shadow v3.2 rules ──────────────► Impact-scale first guess (display only)
+impact calibration ──┴─ shadow v3.3 rules ──────────────► Impact-scale first guess (display only)
 
 Days 4-5: E2 stack (v1.0 base + AI ensembles + previous-day 12Z ECMWF ENS) + regional maps + cap
 ```
@@ -244,13 +244,13 @@ Model B Day 1 inputs (13) by gain share (`g5_` = GEFS 5-member: P(24-h / 6-h > 5
 | `eps_p50_nmax` | ECMWF ENS (previous 12Z) P(24-h > 50 mm), 5x5 max | -0.031 | -0.027 |
 | `eps_missing` | ECMWF ENS missing flag | +0.021 | -0.094 |
 
-## 6. Impact-scale shadow v3.2 (`impact_overlay.json`, display only)
+## 6. Impact-scale shadow v3.3 (`impact_overlay.json`, display only)
 
 **Why it exists:** the first guess is calibrated to UFVS *coverage* (rain over FFG, ARI exceedance, any report), which runs about a category hot and broad against how EROs are issued. The shadow re-maps it to an *impact* truth so its categories read like an issued outlook.
 
 **Impact truth (VALIDATION 114):** flash flood warning polygons, flash-flood LSRs, and flood LSRs with Stage IV >= 1 in within 25 km (rain-driven only), 40-km neighbourhood, 12Z-12Z.
 
-**Step 1, calibration.** Per lead day: logistic regression, then isotonic map, fitted on valid days 2025-07..2026-10 (leave-one-month-out for scoring; final fit on all months). Source: VALIDATION 115/115c/115e; C fitted on all months 2025-07..2026-10; rules 115e (S15, D20, M.025, guard capped at SLGT); QPF floor 115g Q2b (raw >= .30 and AIFS >= 2 in -> SLGT); v3.2 rule V' (115j): Model B severity >= tau and calibration >= .40 -> restore calibrated MDT.
+**Step 1, calibration.** Per lead day: logistic regression, then isotonic map, fitted on valid days 2025-07-02..2026-10-04, where the impact truth cache ends (leave-one-month-out for scoring; final fit on all of it). Source: VALIDATION 115/115c/115e; C fitted on all months 2025-07..2026-10; rules 115e (S15, D20, M.025, guard capped at SLGT); QPF floor 115g Q2b (raw >= .30 and AIFS >= 2 in -> SLGT); v3.2 rule V' (115j): Model B severity >= tau and calibration >= .40 -> restore calibrated MDT; v3.3 rule K2 (115l): D-removed MDT groups with AIFS Single >= 2 in keep their calibrated values.
 
 | Input | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
 |---|---|---|---|---|---|
@@ -282,6 +282,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 |---|---|---|
 | S | 15 cells | isolated SLGT smaller than this -> MRGL |
 | D | 20 cells | isolated MDT smaller than this -> SLGT unless peak >= .70 |
+| K | AIFS >= 2.0 in | a MDT group removed by D keeps its calibrated values when AIFS Single 24-h QPF reaches this anywhere in it (Days 1-3; 115l) |
 | M | 0.025 | cells from 2.5% up to 5% are raised to MRGL |
 | buffer | 60 km | how close features must be to count as one area |
 | guard | cap_slgt | never more than one category below the first guess, capped at SLGT |
@@ -322,6 +323,6 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | `models/modelb_v04d_r100_lgbm_day3.txt` | 1136523ed586 |
 | `models/stack_e2.json` | 18418290ddac |
 | `models/d45_fixes.json` | 7dc5ac8a8802 |
-| `models/impact_overlay.json` | 35794a487069 |
+| `models/impact_overlay.json` | 3b6af40b526f |
 
 `models/` is not in the git repository (it ships in the private `static` release); hashes let you confirm which version a run used (`meta_*.json` in each run records them too).

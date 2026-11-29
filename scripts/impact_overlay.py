@@ -136,12 +136,37 @@ def sev_override(c, cal, sev, tau):
     return np.where(m, np.maximum(c, cal), c)
 
 
+def keep_corroborated(c2, c1, aifs_in, q_in, n_min, buf):
+    """115l K2: a MDT group the D rule removed (cells >= .40 of c1, the grid before D, with a buf-km buffer; fewer than
+    n_min cells; peak < .70) keeps its calibrated values when AIFS Single 24-h QPF >= q_in inches at any of its cells."""
+    if aifs_in is None:
+        return c2
+    q = np.where(np.isfinite(c1), c1, 0.0)
+    m = (q >= 0.40) & L
+    if not m.any():
+        return c2
+    from scipy import ndimage as ndi
+    b = grid.points_within(grid.LAT2D[m], grid.LON2D[m], km=buf) & L
+    lab, n = ndi.label(b, structure=np.ones((3, 3)))
+    a = np.nan_to_num(aifs_in, nan=0.0)
+    out = c2.copy()
+    for k in range(1, n + 1):
+        g = (lab == k) & m
+        if g.any() and g.sum() < n_min and q[g].max() < 0.70 and (a[g] >= q_in).any():
+            out[g] = c1[g]
+    return out
+
+
 def rules(c, model, raw, aifs_in=None):
-    """115e chain: S(15) SLGT small-area -> D(20) MDT small-area -> M(.025) MRGL line -> guard G' against raw,
-    then (115g) the QPF floor: raw >= Q_r and AIFS 24-h QPF >= Q_in inches -> at least SLGT (skipped if aifs_in None)."""
+    """115e chain: S(15) SLGT small-area -> D(20) MDT small-area -> [115l K2: keep D-removed MDT groups with AIFS >=
+    2 in] -> M(.025) MRGL line -> guard G' against raw, then (115g) the QPF floor: raw >= Q_r and AIFS 24-h QPF >= Q_in
+    inches -> at least SLGT (AIFS steps skipped if aifs_in None)."""
     r = model["rules"]
     c = _small(c, 0.15, 0.40, 0.149, r["S_n"], r["buf_km"])
+    c1 = c
     c = _small(c, 0.40, 0.70, 0.399, r["D_n"], r["buf_km"])
+    if r.get("K"):
+        c = keep_corroborated(c, c1, aifs_in, r["K"]["q_in"], r["D_n"], r["buf_km"])
     c = np.where(np.isfinite(c) & (c >= r["M_t"]) & (c < 0.05), 0.05, c)
     c = guard_cap(c, raw)
     if aifs_in is not None and "Q_r" in r:

@@ -61,6 +61,7 @@ record (it shows correct execution and publication, not better forecasts that da
   calibration support flag (section 72).
 - Display only: **impact-scale first guess shadow v3** (VALIDATION 115c/115e/115g, Phase 2; paused 11/26 00Z for the Carolina miss, v3 re-enabled 11/26 01Z): 
   `scripts/live_impact_overlay.py` -> day{d}_impactov.npz, map layer fg_imp; model models/impact_overlay.json.
+  **v3.3 since 2026-11-29 (115l K2):** a MDT group the D20 rule removes is kept when AIFS Single >= 2 in in it (Days 1-3).
   Hindcast for 10/14-11/25 and corrected reruns of 11/26-11/29 (cloud wetness-input gap; VALIDATION 115k):
   `scripts/shadow_hindcast.py`, a cloud step, inputs in the fixes release; the as-issued files are kept as *_asissued.
 - **Gotcha (115k): the Stage IV daily cell archive only grows when `build_dryness.build_daily` runs while the day's

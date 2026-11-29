@@ -62,6 +62,10 @@ def run():
     if not INPUTS.exists():
         print(f"shadow hindcast: {INPUTS} missing; nothing to do")
         return
+    import hashlib
+    from scripts.impact_overlay import MODEL
+    global SHA
+    SHA = hashlib.sha256(MODEL.read_bytes()).hexdigest()
     z = np.load(INPUTS)
     keys = set(z.files)
     n = 0
@@ -79,7 +83,7 @@ def run():
             insample = s <= FIT_END
             write(s, p, z[f"{s}_d30"], aifs, src,
                   extra={"hindcast": True, "in_sample": insample,
-                         "hindcast_note": "hindcast " + dt.date.today().isoformat() + ": current shadow v3.2 applied to "
+                         "hindcast_note": "hindcast " + dt.date.today().isoformat() + ": current shadow applied to "
                                           "the first guess as issued; " + ("valid days inside the calibration sample "
                                           "(in-sample)" if insample else "after the calibration sample")})
             n += 1
@@ -90,6 +94,13 @@ def run():
                 if not keep.exists():
                     shutil.copy2(f, keep)
             write(s, p, z[f"{s}_d30"], aifs, src, extra={"wetness_corrected": True, "corrected": CORRECT[s]})
+            n += 1
+        elif (meta.get("hindcast") or meta.get("wetness_corrected")) and meta.get("model_sha256") != SHA:
+            # the shadow model changed (e.g. v3.3, 115l): redo hindcasts / corrected reruns with the same labels
+            extra = ({"hindcast": True, "hindcast_note": f"hindcast {dt.date.today().isoformat()}: current shadow applied to "
+                      "the first guess as issued; out of sample (fit on valid days to 10/04)"} if meta.get("hindcast")
+                     else {"wetness_corrected": True, "corrected": meta.get("corrected", CORRECT.get(s, "corrected"))})
+            write(s, p, z[f"{s}_d30"], aifs, src, extra=extra)
             n += 1
     print(f"shadow hindcast: {n} runs written")
 

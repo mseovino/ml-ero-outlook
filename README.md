@@ -16,7 +16,7 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
   - Days 2–3 get an experimental afternoon update around **17Z**.
 - **Map layers worth knowing:**
   - **First guess**: the current model (below), on the UFVS coverage scale.
-  - **Impact-scale first guess (shadow v3.2)**: the experimental layer meant to read like an issued ERO (below).
+  - **Impact-scale first guess (shadow v3.3)**: the experimental layer meant to read like an issued ERO (below).
   - **Impact-scale shadow, calibration only (before all rules)**: shows what the shadow's rules changed.
   - **WPC outlook**: WPC's issued outlook for comparison.
   - **Verification (observed)**: observed impacts and coverage.
@@ -44,7 +44,7 @@ ECMWF ENS) with a low-instability cap.
 It is calibrated to **UFVS coverage** (rain over FFG, ARI exceedance, reports). That makes it a strong early detector,
 but it reads about a category hot and broad against how EROs are issued in impact terms.
 
-## The impact-scale shadow (v3.2, display only, since 2026-11-26)
+## The impact-scale shadow (v3.3, display only, since 2026-11-26)
 
 The goal: categories that mean what an issued ERO means in **impact** terms, with better skill and lead time than WPC
 (`VALIDATION.md` sections 114–115j).
@@ -60,7 +60,9 @@ The goal: categories that mean what an issued ERO means in **impact** terms, wit
   - a guard: never more than one category below the first guess (capped at SLGT);
   - a QPF floor: first guess >= 30% and AIFS >= 2 in -> at least SLGT;
   - a **severity override**: where Model B reaches its HIGH threshold, a calibrated MDT the area rules removed is
-    restored.
+    restored;
+  - **heavy-QPF corroboration** (v3.3): a small MDT the area rule removed is kept where AIFS Single has 2 in or more
+    (Days 1-3; `VALIDATION.md` 115l).
 
 **Backtest, Jul 2025 – Oct 2026, Days 1–3, against WPC's issued EROs:**
 - BSS of category values .114 vs .072;

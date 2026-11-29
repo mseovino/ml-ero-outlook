@@ -129,7 +129,7 @@ def main():
     w()
     w("## Contents")
     w("1. The chain at a glance  2. Base model (v1.0)  3. Main stack (v2.0, Days 1-3)  4. Post-processing and "
-      "Model B  5. Days 4-5  6. Impact-scale shadow v3.2  7. Truth and verification  8. Limitations  9. File hashes")
+      "Model B  5. Days 4-5  6. Impact-scale shadow v3.3  7. Truth and verification  8. Limitations  9. File hashes")
     w()
 
     # ------------------------------------------------------------ 1
@@ -149,7 +149,7 @@ def main():
     w("Model B (severity) ──┼─ HIGH gate (Day 1 only)")
     w("                     ├─ small-area rule  ──────────────► First guess (UFVS coverage scale)")
     w("                     │")
-    w("impact calibration ──┴─ shadow v3.2 rules ──────────────► Impact-scale first guess (display only)")
+    w("impact calibration ──┴─ shadow v3.3 rules ──────────────► Impact-scale first guess (display only)")
     w("")
     w("Days 4-5: E2 stack (v1.0 base + AI ensembles + previous-day 12Z ECMWF ENS) + regional maps + cap")
     w("```")
@@ -279,7 +279,7 @@ def main():
     table(["Input", "What it is", "Day 4", "Day 5"], rows)
 
     # ------------------------------------------------------------ 6
-    w("## 6. Impact-scale shadow v3.2 (`impact_overlay.json`, display only)")
+    w("## 6. Impact-scale shadow v3.3 (`impact_overlay.json`, display only)")
     w()
     w("**Why it exists:** the first guess is calibrated to UFVS *coverage* (rain over FFG, ARI exceedance, any "
       "report), which runs about a category hot and broad against how EROs are issued. The shadow re-maps it to "
@@ -289,7 +289,7 @@ def main():
       "Stage IV >= 1 in within 25 km (rain-driven only), 40-km neighbourhood, 12Z-12Z.")
     w()
     w(f"**Step 1, calibration.** Per lead day: logistic regression, then isotonic map, fitted on valid days "
-      f"2025-07..2026-10 (leave-one-month-out for scoring; final fit on all months). Source: {IO['source']}.")
+      f"2025-07-02..2026-10-04, where the impact truth cache ends (leave-one-month-out for scoring; final fit on all of it). Source: {IO['source']}.")
     w()
     names = ["logit(first-guess p)", "urban share (3x3)", "30-day wetness", "office warning factor"] + \
             [f"stratum {s}" for s in IO["strata"]]
@@ -316,6 +316,8 @@ def main():
     table(["Rule", "Setting", "What it does"], [
         ("S", f"{r['S_n']} cells", "isolated SLGT smaller than this -> MRGL"),
         ("D", f"{r['D_n']} cells", "isolated MDT smaller than this -> SLGT unless peak >= .70"),
+        *([("K", f"AIFS >= {r['K']['q_in']} in", "a MDT group removed by D keeps its calibrated values when AIFS Single "
+            "24-h QPF reaches this anywhere in it (Days 1-3; 115l)")] if r.get("K") else []),
         ("M", f"{r['M_t']}", "cells from 2.5% up to 5% are raised to MRGL"),
         ("buffer", f"{r['buf_km']:.0f} km", "how close features must be to count as one area"),
         ("guard", r["guard"], "never more than one category below the first guess, capped at SLGT"),

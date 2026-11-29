@@ -6747,3 +6747,32 @@ the chain):
 
 **Selection.** Among passers, the most retained impact cells in the backtest. Within 5%, the order is K2, K2c, K2r
 (simplest first). The winner replaces v3.2 as v3.3 (display only). If none pass, v3.2 stays and the result is recorded.
+
+**115l.1 Result and deployment, 2026-11-29 (output/s115l_rules.txt). All three variants pass; K2 is selected (most
+retained impact cells; simplest). Deployed as shadow v3.3.**
+- **Backtest, truth I, Days 1-3:**
+
+  | | Changed cells (grids) | Their impact freq | MDT+ busts ML-only / WPC-only | BSS |
+  |---|---|---|---|---|
+  | v3.2 | — | — | 12 / 20 | .1137 |
+  | **K2** | 217 (38) | .42 | 18 / 20 | .1138 |
+  | K2c | 145 (26) | .41 | 16 / 20 | .1138 |
+  | K2r | 140 (27) | .50 | 16 / 20 | .1139 |
+
+  - P1-P5 pass on every day; the SLGT+ lead is unchanged (+0.90 d).
+  - No P2 / P4 reversal under I-strict, I-rain0.5 or I-rain2.0.
+  - K2 seeds 1 and 2 pass.
+  - Days 4-5 are unchanged (MDT+ busts 1 / 1).
+- **Out of sample (10/14-11/24):**
+  - K2 keeps 11 groups, which verify at .71; MDT+ busts 3 / 0 vs v3.2's 2 / 0 (gate: at most +2).
+  - On WPC's MDT run-days it restores 11/01 Day 3, 11/18 Days 1-2 and 11/20 Days 2-3, plus more of 11/01 Day 2.
+  - It does not restore 10/22 Days 1-2 or 11/19 Days 1-2, where AIFS Single was 0.7-1.9 in.
+  - K2 does not apply on Days 4-5 (no AIFS Single in the chain there).
+- **Deployment:**
+  - `models/impact_overlay.json` (sha256 3b6af40b526f...) rules.K = {"q_in": 2.0};
+    `scripts/impact_overlay.py` keep_corroborated() runs after D.
+  - Deployed rules() + V' equals the tested K2 chain on all 1,919 backtest grids (max |diff| 0).
+  - The hindcast and the corrected reruns are redone with v3.3 on the cloud (`shadow_hindcast.py` reruns them when
+    the model sha changes; the as-issued files are untouched).
+- **Watch:** K2 can add MDT busts in a wet, convective cool season. The P4 slack is now 2 (18 vs 20). Phase 2 counts
+  MDT+ busts live.
