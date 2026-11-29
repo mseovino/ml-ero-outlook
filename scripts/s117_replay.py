@@ -50,6 +50,8 @@ def main():
     a = dt.datetime.strptime(sys.argv[3], "%Y%m%d") if len(sys.argv) > 3 else dt.datetime(2026, 10, 14)
     b = dt.datetime.strptime(sys.argv[4], "%Y%m%d") if len(sys.argv) > 4 else dt.datetime(2026, 11, 9)
     cur = json.loads(hfa.MODEL_U.read_text())
+    if cand.get("rq"):  # the candidate's own low-rate maps (refitted on its out-of-fold v2.0, as at deployment)
+        live_modelb.LOWRATE = hfa.MAPS_RQ
     _init_worker(PLAN[cur["base"]])
     init = a
     while init <= b:
