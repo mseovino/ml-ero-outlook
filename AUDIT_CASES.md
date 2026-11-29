@@ -1051,3 +1051,10 @@ coastal strip. The published shadow held at .40 (D20 cap on 19 cells); the raw c
 instability is real (e.g. GEFS CAPE >= 250 J/kg), and/or add a burn-scar factor.
 
 **Check at verification:** were rates convective? Were the impacts in burn-scar or urban areas?
+
+**12/01 Day 3 (WPC 0619Z 11/29, Wegman).**
+- Internal 55% (upper MDT) on the LA coast, inside a 40% band from the LA coast through OC to San Diego.
+- 25% inland over the Mojave / Inland Empire, and SLGT over the SoCal deserts and southern / central AZ.
+- **HIGH was considered.** The forecaster reports it is to be discussed on 11/30.
+- **Our constraint:** Day 3 HIGH has been off in the live chain since 2026-10-22, so the raw chain tops out at .69 on
+  Day 3, and neither it nor the shadow can show HIGH at this lead.
