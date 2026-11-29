@@ -4,6 +4,7 @@ sample), and out-of-sample MDT+ busts.
     python -m scripts.s116_fit SITE_DIR   -> output/s116_fit.txt
 """
 import base64
+import os
 import datetime as dt
 import json
 import sys
@@ -24,10 +25,11 @@ from scripts.s115g_rules import aifs_grids
 from scripts.s115i_sev import sev_grids
 from scripts.s116_highend import events, lead, sig_truth
 
-OUTF = C.OUTPUT / "s116_fit.txt"
+OUTF = C.OUTPUT / f"s116_fit{os.environ.get('S116_TAG', '')}.txt"
 L = grid.land_mask()
 TAU = {1: 0.4050632911392405, 2: 0.4, 3: 0.13307984790874525}
-VARIANTS = ("X1", "X2")
+import os
+VARIANTS = tuple(os.environ.get("S116_VARIANTS", "X1,X2").split(","))
 lines = []
 
 
@@ -41,18 +43,20 @@ def logit(p):
     return np.log(p / (1 - p))
 
 
-def extra(rel, e25, variant):
-    """Extra design columns for a variant from per-row rel / e25 (NaN = missing)."""
-    if variant == "C":
-        return np.zeros((len(rel), 0))
-    cols = [np.log1p(np.nan_to_num(rel, nan=0.0)), (~np.isfinite(rel)).astype(float)]
+def extra(rel, e25, variant, r3=None):
+    """Extra design columns for a variant from per-row rel / e25 / r3 (NaN = missing)."""
+    cols = []
+    if variant in ("X1", "X2", "X4"):
+        cols += [np.log1p(np.nan_to_num(rel, nan=0.0)), (~np.isfinite(rel)).astype(float)]
     if variant == "X2":
         cols += [logit(np.nan_to_num(e25, nan=0.0)), (~np.isfinite(e25)).astype(float)]
-    return np.column_stack(cols)
+    if variant in ("X3", "X4"):
+        cols += [np.log1p(np.nan_to_num(r3, nan=0.0)), (~np.isfinite(r3)).astype(float)]
+    return np.column_stack(cols) if cols else np.zeros((len(rel), 0))
 
 
-def row_feats(R, F, IM):
-    rel = np.full(len(R["p"]), np.nan); e25 = np.full(len(R["p"]), np.nan)
+def row_feats(R, F, IM, RC):
+    rel = np.full(len(R["p"]), np.nan); e25 = np.full(len(R["p"]), np.nan); r3 = np.full(len(R["p"]), np.nan)
     keys = R["v"] * 10 + R["d"]
     for k in np.unique(keys):
         sel = keys == k
@@ -62,7 +66,10 @@ def row_feats(R, F, IM):
             g = F.get(f"{init}_{d}_{name}")
             if g is not None:
                 arr[sel] = g.ravel()[R["cell"][sel]]
-    return rel, e25
+        g = RC.get(f"{init}_r3")
+        if g is not None:
+            r3[sel] = g.ravel()[R["cell"][sel]]
+    return rel, e25, r3
 
 
 def chain(c, raw, aifs, sev, day, model):
@@ -79,7 +86,9 @@ def main():
     IM = init_map()
     Fz = np.load(C.PROCESSED / "s116_feats.npz")
     F = {k: Fz[k] for k in Fz.files}
-    rel, e25 = row_feats(R, F, IM)
+    Rz = np.load(C.PROCESSED / "s116_recent.npz")
+    RC = {k: Rz[k] for k in Rz.files}
+    rel, e25, r3 = row_feats(R, F, IM, RC)
     log(f"Section 116 fit, {dt.datetime.now():%Y-%m-%d %H:%M}; rows {len(R['p']):,}; rel missing {np.mean(~np.isfinite(rel)):.1%}, "
         f"e25 missing {np.mean(~np.isfinite(e25)):.1%}")
     OC, cw = office_counts(dates, T, CWA)
@@ -101,7 +110,7 @@ def main():
                 def X(sel):
                     oh = (strata[sel][:, None] == ust[None, :]).astype(np.float32)
                     base = np.column_stack([logit(R["p"][sel]), R["u"][sel], R["d30"][sel], cell_fac[R["cell"][sel]], oh])
-                    return np.column_stack([base, extra(rel[sel], e25[sel], var)])
+                    return np.column_stack([base, extra(rel[sel], e25[sel], var, r3[sel])])
                 lr = LogisticRegression(C=1.0, max_iter=500).fit(X(tr), R["y"][tr])
                 iso = IsotonicRegression(y_min=0, y_max=1, out_of_bounds="clip").fit(lr.predict_proba(X(tr))[:, 1], R["y"][tr])
                 oof[var][te] = iso.predict(lr.predict_proba(X(te))[:, 1])
@@ -119,11 +128,12 @@ def main():
             m = R["d"] == d
             oh = (strata[m][:, None] == np.asarray(ust_all, object)[None, :]).astype(np.float64)
             X = np.column_stack([logit(R["p"][m].astype(np.float32)), R["u"][m].astype(np.float32), R["d30"][m].astype(np.float32),
-                                 cell_fac_all[R["cell"][m]], oh, extra(rel[m], e25[m], var)])
+                                 cell_fac_all[R["cell"][m]], oh, extra(rel[m], e25[m], var, r3[m])])
             lr = LogisticRegression(C=1.0, max_iter=500).fit(X, R["y"][m])
             iso = IsotonicRegression(y_min=0, y_max=1, out_of_bounds="clip").fit(lr.predict_proba(X)[:, 1], R["y"][m])
             final[var][d] = (lr, iso)
-        coefs = {d: np.round(final[var][d][0].coef_[0][-(2 if var == 'X1' else 4):], 3).tolist() for d in range(1, 6)}
+        k_ = extra(np.zeros(1), np.zeros(1), var, np.zeros(1)).shape[1]
+        coefs = {d: np.round(final[var][d][0].coef_[0][-k_:], 3).tolist() for d in range(1, 6)}
         log(f"final fit {var}: new-input coefficients by day {coefs}")
 
     def apply_final(var, p, d, valid, d30, init):
@@ -136,8 +146,10 @@ def main():
         rg, eg = F.get(f"{init}_{d}_rel"), F.get(f"{init}_{d}_e25")
         rr = rg[m] if rg is not None else np.full(m.sum(), np.nan)
         ee = eg[m] if eg is not None else np.full(m.sum(), np.nan)
+        r3g = RC.get(f"{init}_r3")
+        r3r = r3g[m] if r3g is not None else np.full(m.sum(), np.nan)
         X = np.column_stack([logit(p[m].astype(np.float32)), U[m].astype(np.float32), np.nan_to_num(d30[m]).astype(np.float32), fac[m], oh,
-                             extra(rr, ee, var)])
+                             extra(rr, ee, var, r3r)])
         lr, iso = final[var][d]
         out = np.full(p.shape, np.nan)
         out[m] = iso.predict(lr.predict_proba(X)[:, 1])
@@ -281,7 +293,7 @@ def main():
             ok, _ = verdict_c(R_)
             log(f"  seed {sd}: {'PASS' if all(ok.values()) else 'FAIL'} " + "; ".join(f"{a} {b}" for (a, b), v in ok.items() if not v))
         import pickle
-        pickle.dump({"var": pick, "final": final[pick]}, open(C.PROCESSED / "s116_final.pkl", "wb"))
+        pickle.dump({"var": pick, "final": final[pick]}, open(C.PROCESSED / f"s116_final{os.environ.get('S116_TAG', '')}.pkl", "wb"))
     else:
         log("SELECTION: none; v3.3 stays")
     OUTF.write_text("\n".join(lines) + "\n", encoding="utf-8")

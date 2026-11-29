@@ -6887,3 +6887,30 @@ long-lead signals that the first guess ranks as strong.
 
 **Selection.** The largest backtest high-end lead gain among passers. Within .05 d the order is F30, F25-45, F25
 (most conservative first).
+
+**116.5 Results (output/s116_fit.txt, s116_fit_r3.txt, s116_floor.txt). Nothing passes; v3.3 stays.**
+- **Protocol check:** the refitted C reproduces s115_C.npz exactly (max |diff| 0).
+- **Backtest high-end** (H2 or H3, 435 events; v3.3: SLGT lead 2.31 d vs WPC 1.43, shadow-only misses 20):
+
+  | Variant | Scorecard | High-end lead (gain) | Misses | MDT+ busts | Out-of-sample lead (v3.3 1.78-1.91) |
+  |---|---|---|---|---|---|
+  | X1 rel. QPF | FAIL (P4 MDT, reversals) | 2.33 (+.02) | 20 | 23/22 | 1.91 |
+  | X2 rel. QPF + AIFS ENS | FAIL (P4 MDT) | 2.30 (-.01) | 23 | 29/20 | 1.96 |
+  | X3 recent rain | pass | 2.32 (+.01) | 21 | 18/19 | 1.78 |
+  | X4 X1 + recent rain | FAIL (reversal) | 2.29 (-.03) | 22 | 22/20 | 1.87 |
+  | F30 floor | pass | 2.32 (+.01) | 20 | — | 2.00 |
+  | F25-45 floor | pass | 2.32 (+.01) | 20 | — | 2.04 |
+  | F25 floor | pass | 2.36 (+.05) | 20 | — | 2.09 |
+
+- **Reading:**
+  - Given the first guess, climatology-relative QPF gets a negative weight on Days 1-3. The first guess already
+    carries the QPF, and the extra term mostly adds MDT busts.
+  - Recent rain gets a positive weight but adds nothing beyond d30 at this latency.
+  - The floors help out of sample (+.1-.2 d) but barely move the backtest, where the shadow already leads WPC by
+    0.9 d.
+  - **The out-of-sample lead deficit is mostly an input problem of the first guess, not the shadow.** On 11/01 the
+    first guess itself was .09-.20 at Days 3-5 while WPC had SLGT over 92% of the impact area at Day 4.
+- **Candidate next steps** (first-guess changes, each its own pre-registered section; not started):
+  - (a) climatology- or ARI-relative ensemble QPF and PW-anomaly inputs in the v2.0 stack;
+  - (b) a D2b exemption for anomalous-moisture regimes (11/01 Day 2: 53 of 97 impact cells capped);
+  - (c) more weight on ECMWF ENS in cool-season Days 3-5.
