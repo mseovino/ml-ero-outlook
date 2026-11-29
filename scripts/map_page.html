@@ -136,6 +136,7 @@ select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); ba
   <div class="sec">Overlays</div>
   <label class="sw-row" id="o-capped"><span class="switch"><input type="checkbox" id="capped"><i></i></span><span class="lbl">Low-CAPE rule cells</span><span class="n" id="n-capped"></span></label>
   <label class="sw-row" id="o-sup"><span class="switch"><input type="checkbox" id="sup"><i></i></span><span class="lbl">Limited calibration support</span><span class="n" id="n-sup"></span></label>
+  <label class="sw-row" id="o-sm"><span class="switch"><input type="checkbox" id="sm"><i></i></span><span class="lbl">Smooth fills (display only)</span></label>
   <label class="sw-row" id="o-fgl"><span class="switch"><input type="checkbox" id="fgl"><i></i></span><span class="lbl">First-guess outlines</span></label>
   <label class="sw-row" id="o-wpc"><span class="switch"><input type="checkbox" id="wpc"><i></i></span><span class="lbl">WPC outlook</span></label>
   <div class="cyc" id="cyc"></div>
@@ -162,7 +163,7 @@ const CATN = ["none", "MRGL", "SLGT", "MDT", "HIGH"];
 const CCOL = [null, "#2e9e2e", "#d4a800", "#d62728", "#c31fc0"];
 const TAGC = [null, "#8fd18f", "#f2e35e", "#e5534b", "#e043d1"];
 const $ = id => document.getElementById(id);
-const S = { run: null, day: 1, base: "fg", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, op: 0.75 };
+const S = { run: null, day: 1, base: "fg", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, sm: false, op: 0.75 };
 let RUNS = [], BUILT = "", DATA = null, grids = {}, layers = [];
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -171,13 +172,13 @@ function readHash() {
   if (h.get("run")) S.run = h.get("run");
   if (h.get("day")) S.day = +h.get("day");
   if (h.get("base")) S.base = h.get("base");
-  for (const k of ["capped", "sup", "fgl", "wpc", "obs"]) if (h.has(k)) S[k] = h.get(k) === "1";
+  for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm"]) if (h.has(k)) S[k] = h.get(k) === "1";
   if (h.get("cyc")) S.cyc = h.get("cyc");
   if (h.get("v")) { const v = h.get("v").split(",").map(Number); if (v.length === 3 && v.every(isFinite)) S.view = v; }
 }
 function writeHash() {
   const c = map.getCenter();
-  const h = new URLSearchParams({ run: S.run, day: S.day, base: S.base, capped: +S.capped, sup: +S.sup, fgl: +S.fgl, wpc: +S.wpc, obs: +S.obs,
+  const h = new URLSearchParams({ run: S.run, day: S.day, base: S.base, capped: +S.capped, sup: +S.sup, fgl: +S.fgl, wpc: +S.wpc, obs: +S.obs, sm: +S.sm,
     cyc: S.cyc || "", v: [c.lat.toFixed(2), c.lng.toFixed(2), map.getZoom()].join(",") });
   history.replaceState(null, "", "#" + h.toString());
 }
@@ -311,11 +312,13 @@ function specOf(key) {
   const s = DATA.specs[key]; return { ...s, colors: PAL[s.pal] };
 }
 function bandsOf(D, key) {
-  if (key === "fg") return D.fg.bands;
+  const pick = o => o && ((S.sm && o.bands_s) || o.bands);  // "Smooth fills": display-only smoothed bands when exported
+  if (key === "fg") return pick(D.fg);
   if (key === "pre") return D.pre && D.pre.bands;
   if (key === "wet") return DATA.wet && DATA.wet.bands;
-  return D.fields && D.fields[key] && D.fields[key].bands;
+  return D.fields && pick(D.fields[key]);
 }
+const linesOf = o => o && ((S.sm && o.lines_s) || o.lines);
 
 function draw() {
   layers.forEach(l => map.removeLayer(l)); layers = [];
@@ -334,7 +337,7 @@ function draw() {
   $("base").innerHTML = opts.map(([g, xs]) => `<optgroup label="${g}">${xs.map(([k, l, ok]) => `<option value="${k}" ${ok ? "" : "disabled"}>${l}${ok ? "" : " (n/a)"}</option>`).join("")}</optgroup>`).join("");
   $("base").value = S.base;
   const setOpt = (id, ok) => { $(id).disabled = !ok; $("o-" + id).classList.toggle("dis", !ok); $(id).checked = ok && S[id]; };
-  setOpt("capped", !!D.capped); setOpt("sup", !!(D.support && D.support.n)); setOpt("fgl", true); setOpt("wpc", cycs.length > 0); setOpt("obs", !!D.obs);
+  setOpt("capped", !!D.capped); setOpt("sup", !!(D.support && D.support.n)); setOpt("fgl", true); setOpt("sm", true); setOpt("wpc", cycs.length > 0); setOpt("obs", !!D.obs);
   $("n-capped").textContent = D.capped ? `${D.capped.n}` : "";
   $("n-sup").textContent = D.support ? `${D.support.n}` : "";
   $("cyc").innerHTML = cycs.map(c => `<button data-c="${c}" class="${c === S.cyc ? "on" : ""}">${c}</button>`).join("");
@@ -346,10 +349,10 @@ function draw() {
     layers.push(L.geoJSON({ type: "FeatureCollection", features: feats }, { renderer: svgR, interactive: false,
       style: f => ({ fillColor: sp.colors[f.properties.band] || "transparent", fillOpacity: S.op, color: outline ? "rgba(0,0,0,0.32)" : "transparent", weight: outline ? 0.6 : 0 }) }));
   }
-  const fl = S.base !== "none" && D.fields && D.fields[S.base] && D.fields[S.base].lines;  // category outlines of a field (Days 2-3 update, impact-scale shadow)
+  const fl = S.base !== "none" && D.fields && D.fields[S.base] && linesOf(D.fields[S.base]);  // category outlines of a field (Days 2-3 update, impact-scale shadow)
   if (fl) layers.push(L.geoJSON({ type: "FeatureCollection", features: fl }, { renderer: svgR, interactive: false,
     style: f => ({ fill: false, color: dark ? "#d2a8f0" : "#6a2c91", weight: f.properties.cat >= 3 ? 2.2 : 1.5, dashArray: f.properties.cat === 1 ? "4 3" : null, opacity: 0.95 }) }));
-  if (S.fgl) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.fg.lines }, { renderer: svgR, interactive: false,
+  if (S.fgl) layers.push(L.geoJSON({ type: "FeatureCollection", features: linesOf(D.fg) }, { renderer: svgR, interactive: false,
     style: f => ({ fill: false, color: dark ? "#f2f2f2" : "#1d1f22", weight: f.properties.cat >= 3 ? 2 : 1.4, dashArray: f.properties.cat === 1 ? "4 3" : null, opacity: 0.85 }) }));
   if (S.capped && D.capped) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.capped.cells }, { renderer: svgR, interactive: false,
     style: { fillColor: "url(#hatch)", fillOpacity: 1, color: css("--hatch"), weight: 1 } }));
@@ -447,7 +450,7 @@ map.on("mouseout", () => { if (!matchMedia("(max-width: 760px)").matches) $("rea
 
 $("run").onchange = e => { S.run = e.target.value; loadRun(); };
 $("base").onchange = e => { S.base = e.target.value; draw(); };
-for (const k of ["capped", "sup", "fgl", "wpc", "obs"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
+for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
 $("op").oninput = e => { S.op = +e.target.value; draw(); };
 $("toggle").onclick = () => $("panel").classList.toggle("open");
 document.addEventListener("keydown", e => {

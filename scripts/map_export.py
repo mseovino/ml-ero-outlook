@@ -83,6 +83,25 @@ def bands(field, levels, tol=0.01, prec=0.001):
     return feats
 
 
+SMOOTH_SIGMA = 0.75  # cells (0.5 deg): display-only smoothing for the "Smooth fills" toggle
+
+
+def smooth(field, levels=(0.05, 0.15, 0.40, 0.70)):
+    """Category-preserving smoothing (display only): land-normalized Gaussian, then every cell kept at no less than the
+    bottom of its own band, so smoothing rounds edges but never shrinks or removes a category area (e.g. a MDT made of
+    cells at exactly .40)."""
+    from scipy import ndimage as _ndi
+    a = np.asarray(field, float)
+    fin = np.isfinite(a) & L
+    w = _ndi.gaussian_filter(fin.astype(float), SMOOTH_SIGMA)
+    num = _ndi.gaussian_filter(np.where(fin, a, 0.0), SMOOTH_SIGMA)
+    sm = np.where(fin, num / np.maximum(w, 1e-6), np.nan)
+    lv = np.array([x for x in levels if abs(x) < 1e8], float)
+    k = np.searchsorted(lv, np.nan_to_num(a, nan=-1e9), side="right")
+    floor = np.where(k > 0, lv[np.clip(k - 1, 0, len(lv) - 1)], -np.inf)
+    return np.where(fin, np.maximum(sm, floor), np.nan)
+
+
 def lines(field, levels=(0.05, 0.15, 0.40, 0.70)):
     """Outlines of field >= each level (category 1..4) - for overlays drawn as lines."""
     feats = []
@@ -203,9 +222,9 @@ FIELDS = {
                   fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_ffg": dict(label="FFG-scale first guess (shadow, experimental)", group="Outlook", unit="%", pal="prob", fmt="pct",
                    levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
-    "fg_imp": dict(label="Impact-scale first guess (shadow, experimental; outlines = categories; VALIDATION 115c)",
+    "fg_imp": dict(label="Impact-scale first guess (shadow v3.1; outlines = categories)",
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
-    "fg_imp_pre": dict(label="Impact-scale shadow before area rules (display only; shows what the small-area rules removed)",
+    "fg_imp_pre": dict(label="Impact-scale shadow, calibration only (before all rules)",
                        group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_u20": dict(label="Days 2-3 update, ~17Z (experimental: 12Z GEFS + 06Z AI; outlines = categories, verified sections 87/87b)",
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
@@ -243,8 +262,11 @@ def field(key, arr):
     enc = np.where(np.isfinite(a), np.clip(np.rint((a - sp["o"]) / sp["s"]), 0, 254), 255)
     enc = below_level(enc, a, [lv for lv in sp["levels"] if abs(lv) < 1e8], sp["s"], sp["o"])
     fill = sp["levels"][0] - abs(sp["levels"][0]) - 1 if key == "chg" else 0.0
-    return {"bands": bands(np.where(np.isfinite(a), a, fill), sp["levels"], 0.03, 0.01) if key != "chg" else bands_div(a, sp["levels"]),
-            "grid": b64(enc)}
+    out = {"bands": bands(np.where(np.isfinite(a), a, fill), sp["levels"], 0.03, 0.01) if key != "chg" else bands_div(a, sp["levels"]),
+           "grid": b64(enc)}
+    if sp.get("pal") in ("prob", "qpf"):  # display-only smoothed fills ("Smooth fills" toggle); the grid stays exact
+        out["bands_s"] = bands(np.nan_to_num(smooth(a, sp["levels"]), nan=fill), sp["levels"], 0.03, 0.01)
+    return out
 
 
 def bands_div(a, levels):
@@ -388,7 +410,9 @@ def export(s):
             fg = z["prob"].astype(float)
             pre, capped, src = precap_for(s, day, z)
         valid = (init + dt.timedelta(days=day - 1)).date()
-        dd = {"valid": f"{valid:%Y-%m-%d}", "fg": {"bands": bands(fg, PROB_LEVELS), "lines": lines(fg), "grid": b64(pct(fg))},
+        fgs = np.nan_to_num(smooth(np.where(L, fg, np.nan)), nan=0.0)
+        dd = {"valid": f"{valid:%Y-%m-%d}", "fg": {"bands": bands(fg, PROB_LEVELS), "lines": lines(fg), "grid": b64(pct(fg)),
+                                                    "bands_s": bands(fgs, PROB_LEVELS), "lines_s": lines(fgs)},
               "meta": (meta.get(str(day)) or {}).get("doctrine_gate") if isinstance(meta.get(str(day)), dict) else None}
         if pre is not None:
             dd["pre"] = {"bands": bands(pre, PROB_LEVELS), "grid": b64(pct(pre)), "source": src}
@@ -443,6 +467,7 @@ def export(s):
                 fld = field("fg_imp", gi)
                 if fld is not None:
                     fld["lines"] = lines(np.nan_to_num(gi, nan=0.0))
+                    fld["lines_s"] = lines(np.nan_to_num(smooth(gi), nan=0.0))
                     dd["fields"]["fg_imp"] = fld
                 fp_ = field("fg_imp_pre", gp) if gp is not None else None
                 if fp_ is not None:
