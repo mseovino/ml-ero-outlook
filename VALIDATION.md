@@ -6971,3 +6971,31 @@ refit through the section 56 chain equals early_detect_preds_s56_U2, max |diff| 
   absolute-threshold inputs lack; AIFS Single on top (Q2) adds noise.
 - Next, as registered: the double checks, the shadow refit, and the out-of-sample replay (10/14-11/09, the inits
   whose live inputs are still on the laptop).
+
+## 118. Days 4-5 low-instability cap: exemption for climatologically extreme QPF — written 2026-11-29 (time in the commit), before computing
+
+**Origin.** In the 11/01 Southwest AR the first guess was held at .14 at Day 5 and reached only .37 at Day 4, while
+WPC had SLGT over 49% / 92% of the impact area. The section 44 G cap holds Days 4-5 cells >= 15% at .14 where GEFS
+CAPE < 50 J/kg and the ensemble peak 6-h < 1 in, east of 117W. A stratiform AR meets both conditions, even when its
+24-h total is a large fraction of the local 2-yr daily maximum (WPC: PW 4-6 sigma, 70-90% odds of 100-yr rain).
+The cap rarely acts in the backtest (1,453 rows at .14), so expect little power there; the check is mainly that
+nothing gets worse.
+
+**Current.** The deployed Days 4-5 chain: E2 -> W (cool-season WEST map) -> G. Reproduction against
+`early_detect_preds_s71d45_current.npz`, or stop.
+
+**Candidates.** G is not applied where rel = AIGEFS member-mean 24-h QPF / q2 (116.1) >= r:
+- **R50:** r = .50;
+- **R75:** r = .75.
+
+**Rules.** Section 66 judge, unchanged: primary (impact fair BSS not lower, or a better office gap), G1 15% POD
+>= 0.97x, G2 weighted CSI >= 0.97x and official not lower by more than .005, G3, G5 WEST summer POD >= 0.95x,
+G6 + G7 (cool / warm / held-back not worse).
+
+**Also required:**
+- Days 4-5 SLGT+ busts (114 (e) rule, first guess vs WPC) ML-only not above current + 5%;
+- out of sample, on the 10/14-11/09 replays: Days 4-5 high-end SLGT lead not lower, and SLGT+ busts not above
+  current + 2.
+
+**Selection.** The passer with the most first-guess high-end Days 4-5 detections (backtest + out of sample); within
+one event the stricter R75.
