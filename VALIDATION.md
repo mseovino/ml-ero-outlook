@@ -6702,3 +6702,48 @@ Not a test and no tuning: an input bug, its fix, and a display-only hindcast. No
   between SLGT and MDT, and the few kept MDTs verified poorly. This is a small out-of-sample sample (Oct-Nov,
   14 / 36 run-days). Conditioning a rule on WPC is not allowed (Model A/B separation). Any change would need a
   pre-registered test on the full sample plus this one; nothing is changed now.
+
+## 115l. Keeping small MDTs corroborated by heavy QPF — written 2026-11-29 (time in the commit), after an exploratory look (disclosed below), before the scorecard runs
+
+**Origin.** The forecaster's 11/29 question (115k.1): on WPC MDT days in Oct-Nov, the shadow's area rules removed
+MDTs that verified at MDT level.
+
+**Diagnosis (exploratory, `scripts/s115l_groups.py`, `scripts/s115l_search.py`).**
+- **The removed groups verify at MDT level on average.** In the backtest, the 925 MDT groups that D20 removes (V'
+  does not restore them) verify at .41 impact frequency, close to the calibration's intent. In the out-of-sample
+  hindcast (10/14-11/24), 67 groups verify at .47.
+- **Their cost is P4 MDT+ busts.**
+  - Base v3.2 is 12 ML-only vs 20 WPC-only MDT+ busts in the backtest, and 2 vs 0 out of sample.
+  - Keeping every group gives 123 vs 15.
+  - Each kept Day 1-3 group adds about 0.14 busts in the backtest and 0.25-0.35 out of sample.
+- **Weak or no separation from:**
+  - size, peak and mean;
+  - support (the connected .25 / .30 / .35 field around the core);
+  - the SLGT area;
+  - the previous run's MDT;
+  - Model B severity and the first-guess level;
+  - drawing a larger footprint around the core.
+- **Cool season looked best in the backtest** (+13 busts for 179 groups at .46), but out of sample every cool-season
+  cut added 3-16 busts.
+- **The one cut that held in both samples is heavy-QPF corroboration.** AIFS Single 24-h QPF >= 2 in within the group
+  (the same 2 in as the QPF floor, Q_in): backtest 40 groups at .42, +6 busts; out of sample 11 groups at .71, +1.
+- **These numbers were looked at before this registration.** The scorecard below is therefore a check of the whole
+  chain (P1-P7', sensitivity truths, seeds), not a blind test. The prospective record decides.
+
+**Variants** (the deployed v3.2 chain; only this step is added, after D20 and before M; Days 1-3, where AIFS is in
+the chain):
+- **K2:** a D20-removed MDT group (cells >= .40, 60-km buffer, < 20 cells, peak < .70) keeps its calibrated values if
+  AIFS Single 24-h QPF >= 2.0 in at any of its cells.
+- **K2c:** K2 in the cool season (Oct-May) only.
+- **K2r:** K2 and the group's mean first guess >= .50.
+
+**Gates:**
+- 114.4 on I, with P3 amended (115c), plus P6 and P7';
+- no P2 / P4 reversal under I-strict, I-rain0.5 or I-rain2.0;
+- seeds 1 and 2 pass;
+- out of sample (10/14-11/24, published hindcast grids with the variant applied): ML-only MDT+ busts rise by at most
+  2 over v3.2, and the kept groups verify >= .40.
+- Days 4-5 are unchanged (no AIFS in the chain there); reported only.
+
+**Selection.** Among passers, the most retained impact cells in the backtest. Within 5%, the order is K2, K2c, K2r
+(simplest first). The winner replaces v3.2 as v3.3 (display only). If none pass, v3.2 stays and the result is recorded.
