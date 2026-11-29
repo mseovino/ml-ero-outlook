@@ -1058,3 +1058,12 @@ instability is real (e.g. GEFS CAPE >= 250 J/kg), and/or add a burn-scar factor.
 - **HIGH was considered.** The forecaster reports it is to be discussed on 11/30.
 - **Our constraint:** Day 3 HIGH has been off in the live chain since 2026-10-22, so the raw chain tops out at .69 on
   Day 3, and neither it nor the shadow can show HIGH at this lead.
+
+**12/01 Day 3, 00Z 11/29 run (exact cloud pre-rule values for the first time).**
+- **Raw chain:** max .69, 52 MDT cells. That includes 29 in the SoCal coast / IE box, plus MDT around Las Vegas and
+  Phoenix.
+- **Shadow pre-rule:** max .52, 16 MDT cells (12 in the LA-OC / IE box near LA, plus Las Vegas). SLGT covers the SoCal
+  coast to the Mojave and southern NV and the Phoenix area.
+- **Shadow published:** max .40. **D20 capped 12 cells at .399**, so there is no MDT; 90 SLGT cells.
+- **WPC Day 3 (0619Z):** internal 55% on the LA coast, 40% LA to SD.
+- **Reading:** the shadow's MDT is smaller and weaker at Day 3 than at Days 4-5, and below WPC's 55%.
