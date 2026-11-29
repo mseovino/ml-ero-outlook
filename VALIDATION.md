@@ -6585,3 +6585,9 @@ sensitivity reversal.**
 - **Checks, all exact:** deployed V vs the 115i rule on 1,176 Day 1-3 grids, |diff| 0; scratch live run on 20261129
   reproduces 19 SoCal MDT cells; inputs byte-identical.
 - **Watch item added:** MDT cells restored by V, and how they verify.
+- **11/29 00Z redone as v3.1** (display only; forecaster request).
+  - Rule V is the last step of the chain, so v3.1 = sev_override(published v3 result). It was applied to the published
+    20261129 day{1-5}_impactov.npz with that run's Model B severity and tau.
+  - Shipped through the `fixes` release (fixes-20261129-impactov31.tar.gz, re-applied every run) and published by a
+    viewer run at 07:40Z.
+  - The site's Day 3 now has 34 MDT cells, 19 of them in SoCal. This matches the scratch v3.1 run exactly.
