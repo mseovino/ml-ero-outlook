@@ -6867,3 +6867,23 @@ so this case is only partly covered.)
 
 **Gates and selection.** The 116.2 gates against v3.3. One selection over all 116.2 and 116.3 passers by the
 116.2 rule; within .05 d the order is X1, X3, X2, X4.
+
+## 116.4 Long-lead SLGT floor — written 2026-11-29 (time in the commit), before computing
+
+**Origin (116.0, disclosed).** On out-of-sample high-end events the first guess had SLGT+ over 61 / 39 / 35% of
+them at Days 3 / 4 / 5, the shadow only 35 / 22 / 4%. Through its cool-season strata the calibration discounts
+long-lead signals that the first guess ranks as strong.
+
+**Variants** (applied after the v3.3 chain; only raises cells, so P6 / P7' are unaffected):
+- **F25:** Days 3-5, first guess >= .25 -> shadow >= .15.
+- **F30:** Days 3-5, first guess >= .30 -> shadow >= .15.
+- **F25-45:** Days 4-5 only, first guess >= .25 -> shadow >= .15.
+
+**Gates:**
+- 114.4 on I (P3 amended), no P2 / P4 reversal under the sensitivity truths, seeds 1 and 2;
+- backtest high-end (H2 or H3): SLGT lead >= v3.3 + 0.10 d, and shadow-only misses not above v3.3's;
+- Days 4-5 SLGT+ busts (114 (e) rule) ML-only <= WPC-only + the v3.3 margin, reported;
+- out of sample: high-end SLGT lead >= v3.3's, and SLGT+ busts ML-only <= v3.3 + 3.
+
+**Selection.** The largest backtest high-end lead gain among passers. Within .05 d the order is F30, F25-45, F25
+(most conservative first).
