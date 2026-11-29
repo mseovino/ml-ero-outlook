@@ -127,12 +127,13 @@ def guard_cap(c, raw):
     return np.where(np.isfinite(c) & (fc < floor), bot[floor], c)
 
 
-def sev_override(c, raw, sev, tau):
-    """115i rule V (v3.1): where Model B severity >= tau and the raw chain >= .40, the shadow is at least .40 (MDT)."""
+def sev_override(c, cal, sev, tau):
+    """115j rule V' (v3.2): where Model B severity >= tau and the calibration-only value >= .40 (a calibrated MDT the
+    area rules removed), the shadow is restored to max(final, calibration-only). Never overrides the calibration."""
     if sev is None or tau is None:
         return c
-    m = np.isfinite(c) & (np.nan_to_num(sev, nan=0.0) >= float(tau)) & (np.nan_to_num(raw, nan=0.0) >= 0.40) & (c < 0.40)
-    return np.where(m, 0.40, c)
+    m = np.isfinite(c) & (np.nan_to_num(sev, nan=0.0) >= float(tau)) & (np.nan_to_num(cal, nan=0.0) >= 0.40)
+    return np.where(m, np.maximum(c, cal), c)
 
 
 def rules(c, model, raw, aifs_in=None):
@@ -160,7 +161,7 @@ def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None):
         cal = calibrate(p, d, valid_of[d], d30, model)
         fin = rules(cal, model, p, aifs_in.get(d))
         if use_v and d in sevs:
-            fin = sev_override(fin, p, *sevs[d])
+            fin = sev_override(fin, cal, *sevs[d])
         out[d] = (fin, cal)
     return out
 

@@ -6606,3 +6606,19 @@ overrides the calibration.
 
 **Gates and decision as 115i:** the 114.4 rule with P3 amended, no reversals, a no-harm reading, seeds 1 and 2. A pass
 replaces V in the deployed shadow (v3.2), and the 11/29 display is redone.
+
+**115j.1 Result and deployment, 2026-11-29 (output/s115j_sev.txt). V' passes 114.4 on I (seeds 1 and 2 pass); no
+reversals.**
+- **Effect on the backtest:**
+  - V' changes 16 cells on 2 grids;
+  - **those cells verified impacts at .000**;
+  - Day 3 ML-only MDT+ busts 1 -> 3 (WPC-only 3);
+  - BSS .1137 vs .1138.
+- **Reading:** no harm; no backtest support for benefit.
+- **The 12/01 Day 3 with V':** 15 MDT cells (11 SoCal, 4 toward Las Vegas) at the calibrated .49-.52, against 34 at .40
+  under V.
+- **Deployed as shadow v3.2.** `models/impact_overlay.json` (sha256 35794a4870699277...) rules.V = "calib";
+  sev_override(final, calibration-only, severity, tau).
+- **Checks, exact:** deployed V' vs the 115j rule on 1,176 grids, |diff| 0; scratch live run on 20261129 gives Day 3
+  MDT 15 cells, max .52; inputs untouched.
+- The 11/29 fix tarball is replaced (same asset name) with the v3.2 values.
