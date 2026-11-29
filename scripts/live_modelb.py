@@ -251,6 +251,19 @@ def doctrine45(init, day, pa, e2=False, keep=None):
         keep.append(pa)
     with np.errstate(invalid="ignore"):
         m = (pa >= 0.15) & np.isfinite(cape) & (cape < 50) & np.isfinite(rate) & (rate < 1.0) & ~pac
+    if cfg.get("rel_exempt"):  # section 118 R75: no cap where AIGEFS mean 24-h QPF >= r x the 2-yr daily Stage IV (q2)
+        try:
+            from ero import stack
+            from scripts import hfa
+            am = stack.ai_fields(init, day).get("aigefs_mean")
+            if am is not None:
+                ex = np.nan_to_num(np.clip(am * 25.4 / hfa.q2_grid(), 0, 5), nan=0.0) >= float(cfg["rel_exempt"])
+                info.append(f"G exemption (118): {int((m & ex).sum())} cells")
+                m &= ~ex
+            else:
+                info.append("G exemption (118): AIGEFS missing")
+        except Exception as e:
+            info.append(f"G exemption (118) failed ({str(e)[:80]})")
     info.append(f"G: {int(m.sum())} cells capped to 0.14")
     if keep is not None:
         keep.append(m)

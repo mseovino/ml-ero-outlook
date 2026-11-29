@@ -270,8 +270,9 @@ def main():
     w()
     w(f"*{E['variant']}*. Same logistic-plus-isotonic form as section 3 with {len(E['feats'])} inputs: the v1.0 "
       f"base, the AI ensembles, precip-type add-on, and the previous day's 12Z ECMWF ENS ({E['eps']}). Then the "
-      f"regional maps `w_maps_e2` and a cool-season low-instability cap (CAPE < {D45['g_cape']} J/kg and peak 6-h "
-      f"< {D45['g_peak6_in']} in).")
+      f"regional maps `w_maps_e2` and a low-instability cap (CAPE < {D45['g_cape']} J/kg and peak 6-h "
+      f"< {D45['g_peak6_in']} in -> .14, east of 117W)" + (f", not applied where the AIGEFS 24-h mean is >= "
+      f"{D45['rel_exempt']} x the local 2-yr daily Stage IV (section 118)" if D45.get('rel_exempt') else "") + ".")
     w()
     rows = [("intercept", "")+tuple(f(E["days"][str(d)]["intercept"]) for d in (4, 5))]
     for i, name in enumerate(E["feats"]):

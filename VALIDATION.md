@@ -7020,3 +7020,23 @@ one event the stricter R75.
   - Days 4-5 unchanged: 0-5%, with the Day 5 max exactly .14 = the section 44 G cap (-> section 118).
 - **Decision:** v2.0 HFA + U2 stays. A seed-averaged (bagged) stack would make such comparisons decisive; that is a
   candidate for later (it needs about 20 refits).
+
+**118.1 Result and deployment, 2026-11-29 (output/s118_d45cap.txt, s118_oos.txt). R50 and R75 pass; R75 is
+selected (detections tie at 249, so the stricter one). Live from the next run.**
+- **Reproduction exact:** the v1.2 refit, and E2 -> W -> G against early_detect_preds_s71d45_current.
+- **Backtest, Days 4-5** (R75 exempts 153 capped cells; R50 233):
+  - impact fair BSS .0327 -> .0327 (P(worse) 37%), official .0426 -> .0427, cool .0415 -> .0417;
+  - weighted CSI .1817 -> .1815 (>= 0.97x), 15% POD .486 -> .486, WEST summer POD unchanged, office gap unchanged;
+  - SLGT+ busts ML-only 418 -> 424 (+1.4%, limit 5%);
+  - damage-tagged events detected 236 -> 238 of 754.
+- **Out of sample** (U2 replays 10/14-11/09, chain rerun with the exemption):
+  - high-end Day 4 detections 5 -> 6 (Day 5 5 -> 5; WPC 5 / 3);
+  - Days 4-5 SLGT+ busts 9 -> 9;
+  - 11/01 Southwest: Day 5 SLGT+ coverage of impacts 0% -> 6% (R50 18%), max .14 -> .26; Day 4 5% -> 30%.
+- **Deployment:**
+  - models/d45_fixes.json rel_exempt = 0.75; scripts/live_modelb.doctrine45 skips G where AIGEFS mean / q2 >= .75;
+  - q2 = data/processed/st4_q2_filled.npz, added to the static bundle.
+  - Check: the deployed code equals the tested R75 on 20261027 / 20261028 Days 4-5 (max |diff| 0).
+  - If AIGEFS is missing, the cap applies as before (logged).
+- **Reading.** A small change that affects only rare stratiform heavy-rain regimes. It removes the .14 ceiling that
+  held the 11/01 AR at MRGL at Day 5 and nothing else measurable.

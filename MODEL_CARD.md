@@ -204,7 +204,7 @@ Model B Day 1 inputs (13) by gain share (`g5_` = GEFS 5-member: P(24-h / 6-h > 5
 
 ## 5. Days 4-5 (`stack_e2.json`)
 
-*E2 (section 66): core+A+EPS12 low thresholds*. Same logistic-plus-isotonic form as section 3 with 34 inputs: the v1.0 base, the AI ensembles, precip-type add-on, and the previous day's 12Z ECMWF ENS (data/ai/ifsens_ep12_<init>.npz (previous day's 12Z EPS, steps 24-48 .. 120-144)). Then the regional maps `w_maps_e2` and a cool-season low-instability cap (CAPE < 50 J/kg and peak 6-h < 1.0 in).
+*E2 (section 66): core+A+EPS12 low thresholds*. Same logistic-plus-isotonic form as section 3 with 34 inputs: the v1.0 base, the AI ensembles, precip-type add-on, and the previous day's 12Z ECMWF ENS (data/ai/ifsens_ep12_<init>.npz (previous day's 12Z EPS, steps 24-48 .. 120-144)). Then the regional maps `w_maps_e2` and a low-instability cap (CAPE < 50 J/kg and peak 6-h < 1.0 in -> .14, east of 117W), not applied where the AIGEFS 24-h mean is >= 0.75 x the local 2-yr daily Stage IV (section 118).
 
 | Input | What it is | Day 4 | Day 5 |
 |---|---|---|---|
@@ -322,7 +322,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | `models/modelb_v04d_r100_lgbm_day2.txt` | 30cf1df97806 |
 | `models/modelb_v04d_r100_lgbm_day3.txt` | 1136523ed586 |
 | `models/stack_e2.json` | 18418290ddac |
-| `models/d45_fixes.json` | 7dc5ac8a8802 |
+| `models/d45_fixes.json` | 6a4401f7b463 |
 | `models/impact_overlay.json` | 3b6af40b526f |
 
 `models/` is not in the git repository (it ships in the private `static` release); hashes let you confirm which version a run used (`meta_*.json` in each run records them too).
