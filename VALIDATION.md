@@ -6545,3 +6545,24 @@ MDT+ busts, ML-only vs WPC-only, Days 1-3:
 - A high peak does not separate good small MDTs from busts.
 - The record supports D20 in exactly the 12/01 situation. 12/01 is one independent case. If it verifies at MDT
   level, it is a counterexample to log, not grounds to change the rule.
+
+## 115i. Model B severity override of the shadow's MDT trimming — written 2026-11-29 (time in the commit), before any number is computed
+Origin: the 12/01 SoCal event. On the 00Z 11/29 run, Model B severity at Day 3 reached .459 (median .234 over the raw
+chain's MDT cells there). In the backtest, the 99th percentile of Day 3 raw-MDT severity is .203; the Day 3 tau (HIGH
+threshold) is .133. The shadow's calibration and the D20 rule removed that MDT, while WPC carries an internal 55% with
+HIGH considered.
+- **The forecaster (2026-11-29):** high-impact events must not be missed. The bust gate weighs every bust the same,
+  so it does not capture that asymmetry.
+
+**115i.1 Rule V** (applied last in the v3 chain, Days 1-3, where severity and tau exist): where Model B severity >= that
+lead's tau (Day 1 .405, Day 2 .40, Day 3 .133) and the raw chain >= .40, the final value is max(final, .40). No MDT
+cell with high-end severity can be calibrated or trimmed below MDT. V never raises anything above what the raw chain
+already has at MDT, and never creates HIGH.
+
+**115i.2 Gates:** as 115g/h (114.4 with P3 amended, P6, P7', no P2 / P4 reversal). Also reported: the backtest cells
+and region-days V changes, their impact frequency, and the change in MDT+ busts. In the backtest, sev >= tau occurs in 7
+Day 1 cells, 0 Day 2 cells and 802 Day 3 cells (62 at raw MDT+). **This test can only show no harm, not benefit.** The
+benefit argument rests on Model B's own validation (the HIGH gate) and on 12/01 being outside the backtest range.
+
+**115i.3 Decision:** if V passes the gates, it is deployed into the shadow as v3.1, with the same deployment checks as
+115c.5. If it fails, v3 stays. Seeds 1 and 2 are rechecked.
