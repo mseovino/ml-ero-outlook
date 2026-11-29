@@ -294,6 +294,8 @@ def run(init, out, v12_dir=None, base="v12", v20_dir=None):
             from scripts import hfa
             seas = hfa.seasonal((init + dt.timedelta(days=day - 1)).date())
             mp = C.MODELS / seas["lowrate"] if seas is not None and stk == seas["stack"] else None
+            if mp is None and stk == hfa.MODEL_U.name and (C.MODELS / "V20_STACK").read_text().strip() == hfa.MODEL_RQ.name:
+                mp = hfa.MAPS_U  # section 117 fallback day (relative-QPF columns failed): the HFA + urban maps
             if base in ("v20cpc", "v20cpc1"):  # section 97 shadow: the maps refit on that stack's out-of-fold v2.0
                 from scripts import cpc97
                 mp = cpc97.MAPS["S2E" if base == "v20cpc" else "S1E"]

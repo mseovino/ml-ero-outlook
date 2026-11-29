@@ -23,7 +23,8 @@ ROOT = C.ROOT
 STATIC_FILES = ["data/processed/atlas14_100yr.npz", "data/processed/landmask.npy", "data/processed/state_grid.npz",
                 "data/processed/wpc_ero_d15.npz", "data/processed/stage4/ari5_empirical_forward_fit20240531.npz",
                 "data/processed/stage4/hrap_latlon.npz", "data/processed/urban_frac.npz",  # urban: section 56
-                "data/processed/cpc_soil_clim.npz"]  # CPC soil moisture climatology: section 97 shadow
+                "data/processed/cpc_soil_clim.npz",  # CPC soil moisture climatology: section 97 shadow
+                "data/processed/st4_q2_filled.npz"]  # 2-yr daily Stage IV cell-mean: section 117 relative QPF
 STATIC_DIRS = ["models"]
 STATE_FILES = ["data/processed/st4_cell_daily.npz", "data/processed/stage4_quarantine.log"]
 STATE_DIRS = ["output/live", "output/modelb_shadow", "output/impact_shadow", "data/raw/ufvs", "data/raw/ufvs_prelim",

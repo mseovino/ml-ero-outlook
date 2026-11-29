@@ -34,6 +34,34 @@ MODEL_U = C.MODELS / "stack_v20_hfa_u_2run.json"  # section 56: HFA + U2 urban c
 MAPS_U = C.MODELS / "lowrate_cal_hfa_u.json"
 OOF_U = C.PROCESSED / "hfa_u_oof.npz"
 URBAN_NAMES = ["u_frac", "u_frac_n3", "u_x_r_aifs_pk6", "u_x_r_ag_pk6"]
+MODEL_RQ = C.MODELS / "stack_v20_hfa_u_rq_2run.json"  # section 117 Q1: HFA + U2 + climatology-relative AIGEFS QPF
+MAPS_RQ = C.MODELS / "lowrate_cal_hfa_u_rq.json"
+OOF_RQ = C.PROCESSED / "hfa_u_rq_oof.npz"
+RQ_NAMES = ["rq_ag", "rq_ag_missing"]
+Q2_FILE = C.PROCESSED / "st4_q2_filled.npz"  # static: 2-yr daily Stage IV cell-mean (section 116.1), nearest-cell filled
+
+
+def q2_grid():
+    if not Q2_FILE.exists():
+        from scripts.s116_feats import q2_filled
+        np.savez_compressed(Q2_FILE, q2=q2_filled().astype(np.float32))
+    return np.load(Q2_FILE)["q2"].astype(np.float64)
+
+
+def rel_from_fields(aigefs_mean_in, q2):
+    """Section 117 Q1 columns (n, 2) from the AIGEFS member-mean 24-h QPF (inches; NaN = missing) on the same cells."""
+    rel = np.clip(np.asarray(aigefs_mean_in, np.float64) * 25.4 / q2, 0, 5)
+    return np.column_stack([np.log1p(np.nan_to_num(rel, nan=0.0)), (~np.isfinite(rel)).astype(float)]).astype(np.float32)
+
+
+def rq_columns(init, day):
+    """Live: (NY*NX, 2) Q1 columns for one 00Z init / lead day (AIGEFS via ero.stack.ai_fields, as the backtest)."""
+    from ero import stack
+    f = stack.ai_fields(init, day)
+    am = f.get("aigefs_mean")
+    if am is None:
+        am = np.full((grid.NY, grid.NX), np.nan)
+    return rel_from_fields(am.ravel(), q2_grid().ravel())
 
 
 def urban_columns(iy, ix, r_aifs_pk6, r_ag_pk6):
@@ -147,7 +175,7 @@ def live_columns(init, day, v20_file):
     return grid_columns(day, g20, getter(s5), gq), status
 
 
-def fit(ens=False, urban=False):
+def fit(ens=False, urban=False, rq=False):
     from scripts import fit_v12, fit_v20
     from scripts.early_detect import CACHE
     from scripts.fit_v12_addons import addon_matrix
@@ -179,6 +207,18 @@ def fit(ens=False, urban=False):
                                         X[:, off + F20.NAMES.index("r_ag_pk6")])])
         model.update(feats=model["feats"] + URBAN_NAMES, urban=True,
                      variant="v2.0 HFA + urban (section 56 U2): + HRRR placement, low-end FFG, forecast antecedent, urban fraction")
+    if rq:  # section 117 Q1 (requires urban)
+        assert urban
+        Fz = np.load(C.PROCESSED / "s116_feats.npz")
+        am = np.full(len(df), np.nan)
+        q2 = q2_grid()
+        for (i0, d0), idx in df.groupby(["init", "day"]).indices.items():
+            k = f"{i0}_{d0}_rel"
+            if k in Fz.files:  # stored as rel = AIGEFS mean (mm) / q2 -> back to inches for rel_from_fields
+                am[idx] = Fz[k][df.iy.values[idx], df.ix.values[idx]] * q2[df.iy.values[idx], df.ix.values[idx]] / 25.4
+        X = np.hstack([X, rel_from_fields(am, q2[df.iy.values, df.ix.values])])
+        model.update(feats=model["feats"] + RQ_NAMES, rq=True,
+                     variant="v2.0 HFA + urban + relative QPF (section 117 Q1): + log1p(AIGEFS mean / 2-yr daily Stage IV)")
     oof = z["p_v20"].astype(float).copy()
     for day in (1, 2, 3):
         fit_v12.rng = np.random.default_rng(0)
@@ -190,20 +230,20 @@ def fit(ens=False, urban=False):
         model["days"][str(day)] = {"intercept": float(lr.intercept_[0]), "coef": [float(c) for c in lr.coef_[0]], **mapping}
         print(f"day {day} done", flush=True)
     assert all(len(w["coef"]) == len(model["feats"]) for w in model["days"].values()), "coefficients vs feature names"
-    mp, op = (MODEL_ENS, OOF_ENS) if ens else (MODEL_U, OOF_U) if urban else (MODEL, OOF)
+    mp, op = (MODEL_ENS, OOF_ENS) if ens else (MODEL_RQ, OOF_RQ) if rq else (MODEL_U, OOF_U) if urban else (MODEL, OOF)
     mp.write_text(json.dumps(model, indent=1), encoding="utf-8")
     np.savez_compressed(op, p_v20=oof)
     print(f"saved {mp} sha256 {hashlib.sha256(mp.read_bytes()).hexdigest()}; out-of-sample v2.0 -> {op}", flush=True)
 
 
-def maps(ens=False, urban=False):
+def maps(ens=False, urban=False, rq=False):
     """Refit the live low-rate maps (R-east regional, section 36b; WEST Oct-May seasonal, section 36c) on the HFA
     out-of-sample v2.0, exactly as scripts/deploy_v2w.py / deploy_s36c.py did on the old v2.0."""
     from scripts.early_detect import CACHE
     from scripts.lowrate_cal import CANDS, K, fit_map, full_maps, regime
     from scripts.ne_analogs import frame
     from scripts.truth_v2w_maps import truth_labels
-    oof = np.load(OOF_ENS if ens else OOF_U if urban else OOF)["p_v20"]
+    oof = np.load(OOF_ENS if ens else OOF_RQ if rq else OOF_U if urban else OOF)["p_v20"]
     fr = frame()
     fr["p_v20"] = oof[fr.k.values]
     regional = full_maps(fr)  # official labels, as deployed (R-east)
@@ -218,12 +258,13 @@ def maps(ens=False, urban=False):
         seasonal[str(day)] = list(fit_map(d.p_v20.values, d.label.values, d.valid.values))
     old = json.loads((C.MODELS / "lowrate_cal.json").read_text())
     now = dt.datetime.now(dt.timezone.utc).isoformat()
-    tag = "55b (refit on HFA + ECMWF ENS, seasonal stack)" if ens else "56 (refit on HFA + urban)" if urban else "54 (refit on HFA)"
+    tag = ("55b (refit on HFA + ECMWF ENS, seasonal stack)" if ens else "117 (refit on HFA + urban + relative QPF)" if rq
+           else "56 (refit on HFA + urban)" if urban else "54 (refit on HFA)")
     cfg = {**old, "maps": regional, "K": K, "section": f"{tag}: 36b R-east", "deployed_utc": now,
            "seasonal": {"WEST": {**old["seasonal"]["WEST"], "maps": seasonal, "section": f"{tag}: 36c",
                                  "deployed_utc": now}}}
     assert cfg["candidate"] == "R-east" and list(CANDS["R-east"]) == cfg["groups"]
-    mp = MAPS_ENS if ens else MAPS_U if urban else MAPS
+    mp = MAPS_ENS if ens else MAPS_RQ if rq else MAPS_U if urban else MAPS
     mp.write_text(json.dumps(cfg, indent=1))
     print(f"saved {mp} sha256 {hashlib.sha256(mp.read_bytes()).hexdigest()}")
     print("regional: " + "; ".join(f"{k} {a:+.2f},{b:.2f}" for k, (a, b) in regional.items() if k.split('_')[1] in cfg["groups"]))
@@ -232,4 +273,5 @@ def maps(ens=False, urban=False):
 
 if __name__ == "__main__":
     {"fit": fit, "maps": maps, "fit_ens": lambda: fit(True), "maps_ens": lambda: maps(True),
-     "fit_u": lambda: fit(urban=True), "maps_u": lambda: maps(urban=True)}[sys.argv[1]]()
+     "fit_u": lambda: fit(urban=True), "maps_u": lambda: maps(urban=True),
+     "fit_rq": lambda: fit(urban=True, rq=True), "maps_rq": lambda: maps(urban=True, rq=True)}[sys.argv[1]]()

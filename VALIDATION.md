@@ -6949,3 +6949,25 @@ labels and map). Reproduction: against `early_detect_preds_s56_U2.npz`, or stop.
 - a live run on a scratch copy.
 
 Only then is it deployed, as a new first guess plus refitted shadow, with the previous models kept for rollback.
+
+**117.1 Result (output/s117_relqpf.txt). Q1 passes (1)-(7); Q2 fails (1), (6) and (7).** Reproduction exact (the U2
+refit through the section 56 chain equals early_detect_preds_s56_U2, max |diff| 0).
+
+| Measure | Current (U2) | Q1 | Q2 |
+|---|---|---|---|
+| Impact fair BSS D1 / D2 / D3 | .1121 / .0842 / .0697 | .1133 / .0853 / .0698 | .1111 / .0831 / .0699 |
+| Impact pooled (P(worse)) | .0887 | .0895 (0%) | .0881 (94%) |
+| v2w pooled | .1147 | .1149 | .1140 |
+| Official pooled | .1209 | .1214 | .1209 |
+| Weighted event CSI / 40% POD | .3359 / .516 | .3381 / .517 | .3378 / .518 |
+| WEST Jun-Sep POD | .682 | .696 | .691 |
+| WEST cool / PLAINS cool | .1784 / .1084 | .1801 / .1110 | .1721 / .1100 |
+| Day 1 office gap | .193 | .190 | .190 |
+
+- Q1 is slightly worse (P(worse) >= 60%) in NE cool, PLAINS warm and SE warm; neither of the latter two is a rule
+  region.
+- SE FL corridor: impact days caught 42 / 76 for both; non-impact SLGT+ days 86 -> 91.
+- **The gain is small but consistent.** The AIGEFS signal relative to local climatology adds information the
+  absolute-threshold inputs lack; AIFS Single on top (Q2) adds noise.
+- Next, as registered: the double checks, the shadow refit, and the out-of-sample replay (10/14-11/09, the inits
+  whose live inputs are still on the laptop).

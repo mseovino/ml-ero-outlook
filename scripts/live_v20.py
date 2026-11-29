@@ -230,7 +230,16 @@ def run(init, out, variant=None, update=None):
                         mday = json.loads(hfa.MODEL.read_text())
                         used = hfa.MODEL.name
                         meta["hfa_inputs"][str(day)]["urban"] = f"failed, plain HFA ({str(e)[:100]})"
-                p = np.where(L, stack.predict(mday, day, np.hstack([X, H])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                H_live = H
+                if mday.get("rq"):  # section 117 Q1: + climatology-relative AIGEFS QPF (scripts/hfa.rq_columns)
+                    try:
+                        H_live = np.hstack([H, hfa.rq_columns(init, day)])
+                        meta["hfa_inputs"][str(day)]["rq"] = "ok"
+                    except Exception as e:  # q2 or AIGEFS path failed: HFA + urban for this day
+                        mday = json.loads(hfa.MODEL_U.read_text())
+                        used = hfa.MODEL_U.name
+                        meta["hfa_inputs"][str(day)]["rq"] = f"failed, HFA + urban ({str(e)[:100]})"
+                p = np.where(L, stack.predict(mday, day, np.hstack([X, H_live])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
                 cfg = hfa.seasonal((init + dt.timedelta(days=day - 1)).date()) if use == "2run" else None
                 if cfg is not None:  # section 55b: Jun-Sep valid days use HFA + ECMWF ENS instability (models/V20_SEASONAL.json)
                     try:
@@ -278,7 +287,7 @@ def run(init, out, variant=None, update=None):
                     np.savez_compressed(out / f"day{day}_v20s112{tag}.npz", prob=pw, stack=np.array("stack_s112_I+U"))
                     maxes_s.setdefault(tag, {})[day] = round(float(pw[L].max()), 3)
                 if used == mb_path.name:  # parity guard (113.1): this code path with the live stack must reproduce p
-                    pp = np.where(L, stack.predict(mday, day, XH).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                    pp = np.where(L, stack.predict(mday, day, np.hstack([X, H_live])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
                     dmax = float(np.max(np.abs(pp - p)))
                     meta.setdefault("s112_parity", {})[str(day)] = dmax
                     if dmax >= 1e-5:

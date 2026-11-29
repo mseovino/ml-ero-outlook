@@ -108,7 +108,9 @@ def load_truth():
 def ml_grids():
     from scripts.early_detect_smallarea import small_rule
     out = {}
-    for path, key, days in ((C.PROCESSED / "early_detect_preds_s71_D2b.npz", "p_v20", (1, 2, 3)),
+    import os
+    d13 = os.environ.get("S114_D13_PREDS")  # test only (section 117): another Days 1-3 first-guess backtest file
+    for path, key, days in ((C.PROCESSED / (d13 or "early_detect_preds_s71_D2b.npz"), "p_v20", (1, 2, 3)),
                             (C.PROCESSED / "early_detect_preds_s71d45_current.npz", "p_v12", (4, 5))):
         z = np.load(path)
         p, day, valid, iy, ix = z[key].astype(np.float32), z["day"], z["valid"], z["iy"], z["ix"]

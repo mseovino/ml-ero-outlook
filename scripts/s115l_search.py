@@ -98,6 +98,8 @@ def feats(g, c1, raw, aifs, sev, prev, d30):
     ids = np.unique(lab[g]); ids = ids[ids > 0]
     out["slgt_area"] = int(np.isin(lab, ids).sum())
     near = grid.points_within(grid.LAT2D[g], grid.LON2D[g], km=60.0) & L
+    near_all = grid.points_within(grid.LAT2D[g], grid.LON2D[g], km=60.0)
+    out["landfrac"] = float(near.sum() / max(near_all.sum(), 1))  # land share of the 60-km neighbourhood (coastal < 1)
     pq = np.nan_to_num(prev, nan=0.0) if prev is not None else None
     out["prev_peak"] = float(pq[near].max()) if pq is not None else np.nan
     return out
