@@ -61,6 +61,14 @@ record (it shows correct execution and publication, not better forecasts that da
   calibration support flag (section 72).
 - Display only: **impact-scale first guess shadow v3** (VALIDATION 115c/115e/115g, Phase 2; paused 11/26 00Z for the Carolina miss, v3 re-enabled 11/26 01Z): 
   `scripts/live_impact_overlay.py` -> day{d}_impactov.npz, map layer fg_imp; model models/impact_overlay.json.
+  Hindcast for 10/14-11/25 and corrected reruns of 11/26-11/29 (cloud wetness-input gap; VALIDATION 115k):
+  `scripts/shadow_hindcast.py`, a cloud step, inputs in the fixes release; the as-issued files are kept as *_asissued.
+- **Gotcha (115k): the Stage IV daily cell archive only grows when `build_dryness.build_daily` runs while the day's
+  Stage IV file is on disk (the cloud keeps them 6 days).** It now backfills missing days in the last 75 days. If
+  dryness looks flat (d30 = 0), compare the cloud archive with a diag run (`diag/st4cmp` in git history).
+- Map (`scripts/map_export.py`): exports every run with the v2.0 first guess (10/14 on). Runs older than 10 days
+  reuse `output/live/<init>/map_frozen.json`, rebuilt when the exporter or any run file changes. Old runs on the cloud
+  have no guidance layers (their inputs are kept only 2 days).
 
 **Days 2-3 afternoon update (cloud, 16:50Z, mode update20; experimental; `scripts/live_update20.py`):**
 - T1 stack on 12Z GEFS + 06Z AI inputs (section 86) -> T1 low-rate maps -> **Q** (quantile match to the 00Z first

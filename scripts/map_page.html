@@ -284,6 +284,7 @@ function headerNote() {
   let warn = false;
   if (newest < want) { parts.push(`STALE: newest run ${newest.slice(4, 6)}/${newest.slice(6)} 00Z`); tip.push(`The ${want.slice(4, 6)}/${want.slice(6)} 00Z run is not here; the nightly run may have failed.`); warn = true; }
   if (cur.early) { parts.push("EARLY preliminary run"); tip.push("Early run (~05:45Z): same models, but the newest AI ensembles may not be in yet (lagged inputs are listed below). Display only, never archived or scored; the official 00Z run replaces it at ~07Z."); warn = true; }
+  if (cur.imp_hindcast) { parts.push(/^corrected/.test(cur.imp_hindcast) ? "impact shadow: corrected rerun" : "impact shadow: hindcast"); tip.push("The impact-scale shadow for this run was added afterwards (" + cur.imp_hindcast + "). The first guess and all other layers are as issued."); }
   const h = cur.health;
   if (h && h.status && h.status !== "COMPLETE") { parts.push(`run ${h.status.toLowerCase()}`); tip.push(...(h.notes || [])); warn = true; }
   parts.push(`page built ${BUILT}`);

@@ -20,6 +20,7 @@ DAILY = C.PROCESSED / "st4_cell_daily.npz"
 OUT = C.PROCESSED / "dryness"
 WINDOWS = (30, 60)
 CLIM_YEARS = (2002, 2024)
+BACKFILL_DAYS = 75  # the 60-day window plus margin
 _IDX = None
 
 
@@ -60,6 +61,13 @@ def build_daily(end=None):
         q_all, dates_all = z["q"], z["dates"]  # read once (indexing z["q"] re-reads the whole array every time)
         have = {int(v): q_all[i] for i, v in enumerate(dates_all)}
     todo = [d for d in dates if int(f"{d:%Y%m%d}") not in have]
+    # Backfill (2026-11-29): the cloud keeps Stage IV day files for only 6 days, so a day missing from the archive
+    # (no dryness call while its file was on disk: 10/23-11/18 were lost) is downloaded again here. Only complete
+    # days (ending 12Z on end - 1 or earlier) within BACKFILL_DAYS, so old genuinely missing days are not retried.
+    for d in todo:
+        if end - dt.timedelta(days=BACKFILL_DAYS) <= d <= end - dt.timedelta(days=2) and not stage4.day_path(d).exists():
+            _, err = stage4.process_day(d)
+            print(f"dryness backfill {d}: {err or 'downloaded'}", flush=True)
     with ProcessPoolExecutor(8) as ex:
         for d, q in zip(todo, ex.map(_cell_mean, todo, chunksize=32)):
             if q is not None:

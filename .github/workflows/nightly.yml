@@ -117,6 +117,12 @@ jobs:
           case "$GITHUB_REF_NAME" in run/nightly-*) INIT="${GITHUB_REF_NAME#run/nightly-}"; INIT="${INIT//-/}";; esac
           python -m scripts.live_impact_overlay ${INIT:-} 2>&1 | tee logs/impactov.log || echo "FAILED_STEPS=${FAILED_STEPS:-} impactov" >> "$GITHUB_ENV"
 
+      - name: Impact-scale shadow hindcast / corrected reruns for archived runs (display only; scripts/shadow_hindcast.py)
+        if: env.MODE != 'early'
+        run: |
+          set -o pipefail
+          python -m scripts.shadow_hindcast 2>&1 | tee logs/shadow_hindcast.log || echo "FAILED_STEPS=${FAILED_STEPS:-} shadow_hindcast" >> "$GITHUB_ENV"
+
       - name: Section 84 eligibility archive (archive only; never changes a forecast)
         if: env.MODE == 'nightly'
         run: |
@@ -187,7 +193,7 @@ jobs:
       - name: Interactive map (display only)
         run: |
           set -o pipefail
-          python -m scripts.map_export 7 2>&1 | tee logs/map.log || echo "FAILED_STEPS=${FAILED_STEPS:-} map" >> "$GITHUB_ENV"
+          python -m scripts.map_export 0 2>&1 | tee logs/map.log || echo "FAILED_STEPS=${FAILED_STEPS:-} map" >> "$GITHUB_ENV"
 
       - name: Save state and new HREF captures
         if: always() && env.MODE != 'early'

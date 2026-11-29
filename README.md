@@ -22,6 +22,9 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
   - **Verification (observed)**: observed impacts and coverage.
   - **Rainfall and instability guidance fields.**
   - **Smooth fills**: display-only smoothing that never shrinks a category.
+- **Run menu:** every nightly run since 10/14 (the start of the current model). For runs before 11/26, the
+  impact-scale shadow is a hindcast and is labelled so. Older runs show the outlook, WPC and verification layers;
+  guidance fields are kept only for recent runs.
 - **Hover** anywhere for exact values of every layer.
 - **How it was trained, inputs and weights:** `MODEL_CARD.md`.
 

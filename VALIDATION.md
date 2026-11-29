@@ -6622,3 +6622,59 @@ reversals.**
 - **Checks, exact:** deployed V' vs the 115j rule on 1,176 grids, |diff| 0; scratch live run on 20261129 gives Day 3
   MDT 15 cells, max .52; inputs untouched.
 - The 11/29 fix tarball is replaced (same asset name) with the v3.2 values.
+
+## 115k. Cloud wetness-input gap (incident) and the shadow hindcast — 2026-11-29
+
+Not a test and no tuning: an input bug, its fix, and a display-only hindcast. Nothing in the shadow's model or rules changed.
+
+**The bug.**
+- The cloud's Stage IV daily cell archive (`data/processed/st4_cell_daily.npz`, carried in the state) was missing
+  **10/23-11/18 (27 days)**, found by a diag run (`diag/st4cmp`) comparing it with the laptop's archive. Where both
+  have a day, the values agree (max |diff| 0.1 mm).
+- Cause: `build_dryness.build_daily` adds only days whose Stage IV file is on disk. The cloud keeps those files for
+  6 days, and nothing called it nightly between about 10/23 and 11/18, so those days were never added.
+- Effect: every live shadow run (11/26-11/29) had fewer than 24 of 30 days in its window, so the 30-day wetness was
+  NaN and entered as 0 ("normal") everywhere. The live v2.0 dryness shadow (`v20d`, display only) was affected the same
+  way. The first guess does not use this input and was not affected.
+- Size of the effect: on 11/28 the laptop wetness has mean +.18 and |d30| > .5 in 44% of land cells. For SoCal on
+  11/28 it was +.74 (range -.18 to 1.7; one November storm puts a dry-climate 30-day total well above normal).
+
+**The fix.**
+- `build_daily` now re-downloads any day missing within the last 75 days, for complete days only (ending 12Z on
+  end - 1 or earlier).
+- Tested on copies: a simulated cloud archive with the gap and a 6-day Stage IV folder restored all 27 days. The
+  re-downloads differ from the laptop's first-release values by at most 11.8 mm in a few cells (Stage IV revisions;
+  at most 31 of 4,313 cells over 1 mm on any day).
+- The next nightly run fills the cloud gap.
+
+**Hindcast and corrected reruns (display only; `scripts/shadow_hindcast.py`, cloud step after the live shadow).**
+- **Inputs.** Shipped once in the fixes release (`fixes-20261129-shadow-hindcast.tar.gz`, 2.2 MB) as
+  `data/processed/shadow_hindcast_inputs.npz`, covering inits 10/14-11/29:
+  - 30-day wetness computed fresh from the full archive. A stale per-init cache file for 11/29 differed by up to
+    2.6, so the cache files are not used.
+  - AIFS Single 24-h totals from the dynamical.org archive, identical (|diff| 0) to what live runs used, checked on
+    11/09 and 11/20. 11/01 and 11/04 have no AIFS Single, so the QPF floor is off on those two runs (recorded in
+    their meta).
+- **Runs.**
+  - Every archived run with the v2.0 first guess and no shadow (10/14-11/25) gets the current v3.2 shadow, applied
+    to the first guess as issued. Its meta carries `hindcast: true`, plus `in_sample` for inits up to 10/31: the
+    calibration was fitted on valid days 2025-07..2026-10 and the rules were chosen on that sample.
+  - 11/26-11/29 are re-run with the corrected wetness; the files as they were are kept as `*_asissued`.
+  - The map labels these layers HINDCAST / CORRECTED.
+- **Checks on copies:**
+  - 38 hindcasts and 3 corrected reruns;
+  - the as-issued copies are byte-identical to the live originals;
+  - all 205 first-guess files are untouched;
+  - a second run writes 0;
+  - with the same inputs, the hindcast Day 1 of 11/28 equals the live shadow (max |diff| .0017).
+- **12/01 SoCal with the corrected wetness (box 32.5-35N, 120-116.5W):**
+
+  | Run | Lead | Corrected shadow | Live shadow (as issued) | Displayed fix |
+  |---|---|---|---|---|
+  | 11/27 | Day 5 | capped at .399 (calibration peak .49) | — | — |
+  | 11/28 | Day 4 | 23 MDT cells, max .56 | 0 | — |
+  | 11/29 | Day 3 | 21 MDT cells, max .63 | — | 15 cells, max .52 |
+
+  The live shadow's missing Day 4 MDT came from the input bug, not from the D20 rule.
+- **Phase 2 scoring:** the forecaster decides whether the 11/26-11/29 live shadows are scored as issued or as
+  corrected. Both sets are kept.

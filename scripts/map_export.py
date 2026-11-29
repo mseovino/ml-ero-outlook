@@ -7,6 +7,7 @@ live_modelb.run into data/processed/map_precap and used only if that recomputati
 """
 import base64
 import datetime as dt
+import hashlib
 import json
 import os
 import shutil
@@ -407,6 +408,12 @@ def export(s):
     reg = grid.region_of(grid.LAT2D, grid.LON2D)
     scope = np.isin(reg, ["NGP", "SGP", "MDWST", "NE"]) | (np.isin(reg, ["ROCK", "SW"]) & (grid.LON2D >= -117))
     rec["note_scope"] = b64((scope & L).astype(np.uint8))
+    hc = imp_hindcast(s)
+    if hc:  # shadow added afterwards by scripts/shadow_hindcast.py: say so on the layer names
+        tag = "CORRECTED" if hc.get("corrected") else ("HINDCAST, in-sample" if hc.get("in_sample") else "HINDCAST")
+        for k in ("fg_imp", "fg_imp_pre"):
+            rec["specs"][k]["label"] = rec["specs"][k]["label"].replace("Impact-scale ", f"Impact-scale ({tag}) ", 1)
+        rec["imp_hindcast"] = hc.get("corrected") or hc.get("hindcast_note", "hindcast")
     if ratio is not None and np.isfinite(ratio[L]).any():
         rec["wet"] = {"bands": bands(np.where(L, ratio, 0), WET_LEVELS),
                       "grid": b64(np.where(np.isfinite(ratio), np.clip(np.rint(ratio * 10), 0, 254), 255)),
@@ -496,6 +503,15 @@ def export(s):
     return rec
 
 
+def imp_hindcast(s):
+    """meta_impactov.json of a run whose shadow is a hindcast (scripts/shadow_hindcast.py), else None."""
+    try:
+        m = json.loads((LIVE / s / "meta_impactov.json").read_text())
+    except Exception:
+        return None
+    return m if (m.get("hindcast") or m.get("corrected")) else None
+
+
 def run_health(s):
     """Health of an archived run for the page (2026-11-09 audit): status + the first warnings; None for runs archived
     before run health existed (2026-10-24)."""
@@ -512,11 +528,47 @@ def run_health(s):
 EARLY = C.OUTPUT / "early"  # early preliminary run (workflow mode early; display only, never archived or scored)
 
 
-def main(n=7):
+FREEZE_DAYS = 10  # a run this old has final verification (UFVS final posting is valid + 5 days; Day 5 = init + 4)
+FROZEN = "map_frozen.json"  # stored inside the run's archive directory (carried in the cloud state)
+
+
+def _run_key(s):
+    """Changes when this exporter or any file of the run changes (e.g. a shadow hindcast or a listed fix)."""
+    h = hashlib.sha256(Path(__file__).read_bytes())
+    for p in sorted((LIVE / s).iterdir()):
+        if p.is_file() and p.name != FROZEN:
+            h.update(f"{p.name}:{p.stat().st_size}".encode())
+    return h.hexdigest()[:16]
+
+
+def export_cached(s):
+    """export(s), reusing the frozen copy for runs older than FREEZE_DAYS when nothing has changed."""
+    old = (dt.datetime.now(dt.timezone.utc).date() - dt.datetime.strptime(s, "%Y%m%d").date()).days > FREEZE_DAYS
+    f = LIVE / s / FROZEN
+    if old:
+        key = _run_key(s)
+        try:
+            rec = json.loads(f.read_text(encoding="utf-8"))
+            if rec.get("_key") == key:
+                return rec, True
+        except Exception:
+            pass
+    rec = export(s)
+    if old:
+        rec["_key"] = key
+        try:
+            f.write_text(json.dumps(rec, separators=(",", ":")), encoding="utf-8")
+        except Exception:
+            traceback.print_exc()
+    return rec, False
+
+
+def main(n=0):
+    """n = number of newest archived runs to export; 0 = every run with the v2.0 first guess (from 2026-10-14)."""
     global LIVE
     OUT.mkdir(parents=True, exist_ok=True)
     runs = sorted((p.name for p in LIVE.iterdir() if p.is_dir() and len(p.name) == 8 and p.name.isdigit()
-                   and (p / "day1_modelb20.npz").exists()), reverse=True)[:n]
+                   and (p / "day1_modelb20.npz").exists()), reverse=True)[:n or None]
     early = sorted((p.name for p in EARLY.iterdir() if p.is_dir() and len(p.name) == 8 and p.name.isdigit()
                     and (p / "day1_modelb20.npz").exists() and p.name not in runs and (not runs or p.name > runs[0])),
                    reverse=True)[:1] if EARLY.is_dir() else []
@@ -527,12 +579,15 @@ def main(n=7):
         try:
             if is_early:
                 LIVE = EARLY
-            rec = export(s)
+            rec, cached = export(s), False
+            if not is_early:
+                rec, cached = export_cached(s)
             if is_early:
                 rec["early"] = True
             (OUT / f"{s}.json").write_text(json.dumps(rec, separators=(",", ":")), encoding="utf-8")
-            done.append({"init": s, "days": sorted(rec["days"]), "health": run_health(s), **({"early": True} if is_early else {})})
-            print(f"map: {s} ({(OUT / f'{s}.json').stat().st_size / 1e3:.0f} kB)", flush=True)
+            done.append({"init": s, "days": sorted(rec["days"]), "health": run_health(s), **({"early": True} if is_early else {}),
+                         **({"imp_hindcast": rec["imp_hindcast"]} if rec.get("imp_hindcast") else {})})
+            print(f"map: {s} ({(OUT / f'{s}.json').stat().st_size / 1e3:.0f} kB{', frozen copy' if cached else ''})", flush=True)
         except Exception:
             traceback.print_exc()
         finally:
@@ -549,4 +604,4 @@ def main(n=7):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 7)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 0)
