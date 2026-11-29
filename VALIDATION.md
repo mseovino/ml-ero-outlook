@@ -6914,3 +6914,38 @@ long-lead signals that the first guess ranks as strong.
   - (a) climatology- or ARI-relative ensemble QPF and PW-anomaly inputs in the v2.0 stack;
   - (b) a D2b exemption for anomalous-moisture regimes (11/01 Day 2: 53 of 97 impact cells capped);
   - (c) more weight on ECMWF ENS in cool-season Days 3-5.
+
+## 117. Climatology-relative QPF in the first guess (v2.0 stack) — written 2026-11-29 (time in the commit), before any 117 number is computed
+
+**Origin (116.0 / 116.5).** In the Southwest AR of 11/01 the AI ensembles had about 45% of members > 1 in, five
+days out, over the impact area. The first guess stayed at .09-.20 at Days 3-5, because the stack sees QPF only in
+absolute terms (and as rate / FFG), and 1 in a day there is about two-thirds of a 2-yr day (q2 1.45-1.6 in) against
+a quarter at Houston (3.7 in). Adding this input to the shadow did not work (116.5): the shadow sees the input only
+through the first guess, which had already lost the signal.
+
+**Current.** The deployed v2.0 HFA + urban (U2) stack, refitted here with the section 56 code (same folds, seeds,
+labels and map). Reproduction: against `early_detect_preds_s56_U2.npz`, or stop.
+
+**Candidates** (Days 1-3; Stage B refit; nothing else changes):
+- **Q1:** U2 + log1p(AIGEFS member-mean 24-h QPF / q2) + a missing flag.
+- **Q2:** Q1 + log1p(AIFS Single 24-h QPF / q2).
+- q2 as in 116.1 (2-yr daily Stage IV cell-mean, 2002-2024, nearest-cell fill); ratios clipped 0-5.
+
+**Rules.** Section 56 (1)-(7), unchanged:
+- (1) impact fair BSS better on each of Days 1-3, with P(worse) < 20% pooled;
+- (2) weighted event CSI >= 1.00x;
+- (3) 40% POD >= 0.97x;
+- (4) Day 1 office gap not worse by more than 0.02;
+- (5) WEST Jun-Sep 15% POD >= 0.95x;
+- (6) cool-season WEST and PLAINS not worse;
+- (7) pooled v2w fair BSS not lower.
+
+**Selection.** The highest pooled impact BSS among passers; within 0.0005 the simpler Q1.
+
+**A pass then needs:**
+- the section 54 double checks: seeds, months, held-back, region x season, reliability;
+- the shadow refitted on the new first guess and run through 114.4, P6 / P7', and the 116 high-end scorecard,
+  backtest and out of sample (high-end SLGT lead not lower, no new shadow-only misses);
+- a live run on a scratch copy.
+
+Only then is it deployed, as a new first guess plus refitted shadow, with the previous models kept for rollback.
