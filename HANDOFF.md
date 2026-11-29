@@ -62,6 +62,17 @@ record (it shows correct execution and publication, not better forecasts that da
 - Display only: **impact-scale first guess shadow v3** (VALIDATION 115c/115e/115g, Phase 2; paused 11/26 00Z for the Carolina miss, v3 re-enabled 11/26 01Z): 
   `scripts/live_impact_overlay.py` -> day{d}_impactov.npz, map layer fg_imp; model models/impact_overlay.json.
   **v3.3 since 2026-11-29 (115l K2):** a MDT group the D20 rule removes is kept when AIFS Single >= 2 in in it (Days 1-3).
+  **High-end record (VALIDATION 116):** the backtest is clearly ahead of WPC on lead; Oct-Nov 2026 is behind at SLGT
+  (Southwest AR).
+  - Tried and failed: shadow inputs (relative QPF, recent rain) and long-lead floors (116.5).
+  - First-guess relative QPF Q1 passed the section 56 rules but failed the seed check (117.2; the seed spread of the
+    stack is as large as the gain -> a bagged stack is a candidate).
+  - Days 4-5 G-cap exemption: VALIDATION 118.
+  - Tooling: s116_highend (high-end scorecard), s117_replay (exact live replay from archived inputs, parity 0 from
+    10/25), s118_oos.
+  - Uncommitted-to-cloud code: live Q1 wiring (hfa.rq_columns, live_v20 rq block, live_modelb maps fallback,
+    cloud_state st4_q2_filled.npz) is committed locally, inactive unless V20_STACK names the rq stack; not pushed while
+    the static bundle lacks st4_q2_filled.npz.
   Hindcast for 10/14-11/25 and corrected reruns of 11/26-11/29 (cloud wetness-input gap; VALIDATION 115k):
   `scripts/shadow_hindcast.py`, a cloud step, inputs in the fixes release; the as-issued files are kept as *_asissued.
 - **Gotcha (115k): the Stage IV daily cell archive only grows when `build_dryness.build_daily` runs while the day's
