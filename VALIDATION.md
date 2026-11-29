@@ -6851,3 +6851,19 @@ retained impact cells; simplest). Deployed as shadow v3.3.**
 
 **Selection.** The passer with the largest backtest high-end SLGT lead gain. Within .05 d the order is X1, X2. A
 passer replaces C in the shadow (v3.4, display only). If none pass, the result is recorded and v3.3 stays.
+
+## 116.3 Recent-rain input — written 2026-11-29 (time in the commit), before X3 / X4 are computed and before the 116.2 results are read
+
+**Origin.** On 11/19 WPC upgraded Brevard County to HIGH: record flooding from long-duration, low-rate rain on
+already-flooded ground. The shadow's wetness d30 is a 30-day mean, and a fresh 2-3 day soaking barely moves it.
+
+**Input.** r3 = the 3-day Stage IV cell-mean total ending 12Z on init - 1 (the same latency as d30), divided by
+q2, clipped 0-10; enters as log1p(r3). (Brevard at the 11/19 init: r3 .63. The worst rain fell after the cutoff,
+so this case is only partly covered.)
+
+**Variants:**
+- **X3:** C + log1p(r3).
+- **X4:** X1 + log1p(r3).
+
+**Gates and selection.** The 116.2 gates against v3.3. One selection over all 116.2 and 116.3 passers by the
+116.2 rule; within .05 d the order is X1, X3, X2, X4.
