@@ -11,8 +11,9 @@ files kept as *_asissued.
 The cloud keeps only a few days of inputs, so the laptop packs them once:
     python -m scripts.shadow_hindcast build 20261014 20261129  -> data/processed/shadow_hindcast_inputs.npz
     python -m scripts.shadow_hindcast                          -> writes the missing hindcasts (cloud step)
-Caveat (recorded in each meta): the shadow's calibration was fitted on valid days 2025-07..2026-10 and its rules were
-chosen on that sample, so October 2026 hindcasts are in-sample; November ones are out of sample for the fit.
+The shadow's calibration and rules were fitted and chosen on valid days 2025-07-02..2026-10-04 (the section 114 truth
+cache), so every hindcast run here (10/14 on) is out of sample. (Metas written on 2026-11-29 say in_sample for inits
+<= 10/31; that flag was wrong and the map ignores it.)
 """
 import datetime as dt
 import json
@@ -30,7 +31,7 @@ LIVE = C.OUTPUT / "live"
 CORRECT = {s: "corrected 2026-11-29: the 30-day wetness input was missing (cloud Stage IV archive gap 10/23-11/18); "
               "re-run with the full archive" for s in ("20261126", "20261127", "20261128", "20261129")}
 INPUTS = C.PROCESSED / "shadow_hindcast_inputs.npz"
-FIT_END = "20261031"  # last valid day in the calibration sample
+FIT_END = "20261004"  # last valid day in the calibration sample (the section 114 truth cache ends 10/04)
 
 
 def build(a, b):

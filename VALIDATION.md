@@ -6657,8 +6657,9 @@ Not a test and no tuning: an input bug, its fix, and a display-only hindcast. No
     their meta).
 - **Runs.**
   - Every archived run with the v2.0 first guess and no shadow (10/14-11/25) gets the current v3.2 shadow, applied
-    to the first guess as issued. Its meta carries `hindcast: true`, plus `in_sample` for inits up to 10/31: the
-    calibration was fitted on valid days 2025-07..2026-10 and the rules were chosen on that sample.
+    to the first guess as issued. Its meta carries `hindcast: true`. All of these runs are **out of sample**: the
+    calibration and rules were fitted and chosen on valid days 2025-07-02..2026-10-04, where the section 114 truth
+    cache ends. (The `in_sample` flag written for inits up to 10/31 is wrong; the map ignores it.)
   - 11/26-11/29 are re-run with the corrected wetness; the files as they were are kept as `*_asissued`.
   - The map labels these layers HINDCAST / CORRECTED.
 - **Checks on copies:**
@@ -6678,3 +6679,26 @@ Not a test and no tuning: an input bug, its fix, and a display-only hindcast. No
   The live shadow's missing Day 4 MDT came from the input bug, not from the D20 rule.
 - **Phase 2 scoring:** the forecaster decides whether the 11/26-11/29 live shadows are scored as issued or as
   corrected. Both sets are kept.
+
+**115k.1 MDT removals in the hindcast (look-only; forecaster question 2026-11-29; no rule change).**
+- **Data.** The published map files for 10/14-11/29, i.e. the hindcast shadows, plus the corrected shadows for
+  11/26-11/29. Truth is section 114 I rebuilt for 10/14-11/24:
+  - FFW cells from `ffw_live` (IEM FF.W, polygon-cell intersect);
+  - UFVS LSRFLASH within 40 km;
+  - LSRREG with Stage IV >= 1 in within 25 km.
+- **Scale.** 50 run-days have a calibrated MDT (before rules) or a WPC 08Z MDT+. On WPC's 16 MDT run-days, the
+  calibration also had MDT on all 16; the final shadow kept it on 7 and removed it entirely on 9 (mostly D20).
+- **Cell impact frequency, final-truth days:**
+
+  | | WPC MDT days (14) | No WPC MDT (36) |
+  |---|---|---|
+  | WPC MDT | .53 | — |
+  | Calibration MDT | .59 | .32 |
+  | Final MDT | .61 | .12 |
+  | Removed by rules | **.58** (impact in 10/12 areas) | .36 (impact in 20/35 areas) |
+
+  For comparison, backtest SLGT areas verify at .24 and MDT at .53.
+- **Reading.** On WPC MDT days, the MDTs the rules removed verified like MDTs. Elsewhere, removed cells verified
+  between SLGT and MDT, and the few kept MDTs verified poorly. This is a small out-of-sample sample (Oct-Nov,
+  14 / 36 run-days). Conditioning a rule on WPC is not allowed (Model A/B separation). Any change would need a
+  pre-registered test on the full sample plus this one; nothing is changed now.

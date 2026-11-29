@@ -410,10 +410,11 @@ def export(s):
     rec["note_scope"] = b64((scope & L).astype(np.uint8))
     hc = imp_hindcast(s)
     if hc:  # shadow added afterwards by scripts/shadow_hindcast.py: say so on the layer names
-        tag = "CORRECTED" if hc.get("corrected") else ("HINDCAST, in-sample" if hc.get("in_sample") else "HINDCAST")
+        tag = "CORRECTED" if hc.get("corrected") else "HINDCAST"  # all hindcast runs are after the fit sample (ends 10/04)
         for k in ("fg_imp", "fg_imp_pre"):
             rec["specs"][k]["label"] = rec["specs"][k]["label"].replace("Impact-scale ", f"Impact-scale ({tag}) ", 1)
-        rec["imp_hindcast"] = hc.get("corrected") or hc.get("hindcast_note", "hindcast")
+        rec["imp_hindcast"] = hc.get("corrected") or ("hindcast: current shadow v3.2 applied to the first guess as issued; "
+                                                      "out of sample (the shadow was fitted on valid days to 10/04)")
     if ratio is not None and np.isfinite(ratio[L]).any():
         rec["wet"] = {"bands": bands(np.where(L, ratio, 0), WET_LEVELS),
                       "grid": b64(np.where(np.isfinite(ratio), np.clip(np.rint(ratio * 10), 0, 254), 255)),
