@@ -6591,3 +6591,18 @@ sensitivity reversal.**
   - Shipped through the `fixes` release (fixes-20261129-impactov31.tar.gz, re-applied every run) and published by a
     viewer run at 07:40Z.
   - The site's Day 3 now has 34 MDT cells, 19 of them in SoCal. This matches the scratch v3.1 run exactly.
+
+## 115j. Rule V narrowed: restore only what the area rules removed — written 2026-11-29 (time in the commit), before any number is computed
+**Problem found on the live 12/01 Day 3 (00Z 11/29, v3.1).** V raised 34 cells to MDT:
+- 15 had a calibration-only value of .49-.52, i.e. MDT removed by D20. Correct.
+- **19 had calibration .20-.38** (Kern, the southern Sierra / Owens Valley, the Mojave): V overrode the calibration
+  itself. The Day 3 tau (.133, not robust enough for live Day 3 HIGH) is cleared by the whole event, so V effectively
+  re-enabled the raw chain's MDT footprint.
+- The forecaster flagged it ("something about that doesn't look right").
+
+**Rule V' (replaces V):** where Model B severity >= tau and the calibration-only value is >= .40, final = max(final,
+calibration-only value). V' undoes only the area rules' removal of a calibrated MDT, at the calibrated value. It never
+overrides the calibration.
+
+**Gates and decision as 115i:** the 114.4 rule with P3 amended, no reversals, a no-harm reading, seeds 1 and 2. A pass
+replaces V in the deployed shadow (v3.2), and the 11/29 display is redone.

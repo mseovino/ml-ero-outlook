@@ -56,6 +56,20 @@
         "C:/Users/MATTHE~1.EOV/AppData/Local/Temp/collab/earlytest/viewer/map"
       ],
       "port": 8780
+    },
+    {
+      "name": "map-smooth-test",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8781",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/MATTHE~1.EOV/AppData/Local/Temp/collab/smtest/viewer/map"
+      ],
+      "port": 8781
     }
   ]
 }
