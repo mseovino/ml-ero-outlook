@@ -23,6 +23,7 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
   - **Rainfall and instability guidance fields.**
   - **Smooth fills**: display-only smoothing that never shrinks a category.
 - **Hover** anywhere for exact values of every layer.
+- **How it was trained, inputs and weights:** `MODEL_CARD.md`.
 
 ## The first guess (live, issued nightly)
 
@@ -80,6 +81,7 @@ It went through several rule rounds on that same sample, so the real test is **p
 
 | File | What is in it |
 |---|---|
+| `MODEL_CARD.md` | How every layer was trained: data, inputs, weights, thresholds (generated from the live model files by `scripts/model_card.py`) |
 | `HANDOFF.md` | Current state, rules, gotchas, deployment procedure, deletions log |
 | `VALIDATION.md` | Every pre-registered test and its result (impact-scale work: sections 114–115j) |
 | `AUDIT_CASES.md` | Live case log: forecasts vs WPC vs what happened, including forecaster reasoning |

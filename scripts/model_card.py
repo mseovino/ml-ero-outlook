@@ -1,0 +1,376 @@
+"""Write MODEL_CARD.md: how every layer of the first guess was trained, its inputs, and its weights.
+
+Narrative is written here by hand; every number in the tables (coefficients, importances, thresholds, rule
+parameters, file hashes) is read from the model files the live pipeline loads, so the card stays correct after a
+refit. Re-run after any change under models/:
+    python -m scripts.model_card   -> MODEL_CARD.md
+"""
+import datetime as dt
+import hashlib
+import json
+
+import numpy as np
+
+from ero import config as C
+import re
+
+M = C.MODELS
+OUT = C.ROOT / "MODEL_CARD.md"
+# read, not imported (live_modelb pulls in network libraries)
+MIN_CELLS = int(re.search(r"^MIN_CELLS = (\d+)", (C.ROOT / "scripts" / "live_modelb.py").read_text(), re.M).group(1))
+lines = []
+
+
+def w(s=""):
+    lines.append(s)
+
+
+def js(name):
+    return json.loads((M / name).read_text())
+
+
+def sha(name):
+    return hashlib.sha256((M / name).read_bytes()).hexdigest()[:12]
+
+
+def table(head, rows):
+    w("| " + " | ".join(head) + " |")
+    w("|" + "---|" * len(head))
+    for r in rows:
+        w("| " + " | ".join(str(x) for x in r) + " |")
+    w()
+
+
+def f(x, n=3):
+    return f"{x:+.{n}f}"
+
+
+def lgb_importance(files, top=12, names_json=None):
+    """Mean share of total split gain per feature over one or more LightGBM text models."""
+    import lightgbm as lgb
+    acc, names = None, None
+    for fn in files:
+        b = lgb.Booster(model_file=str(M / fn))
+        g = b.feature_importance("gain")
+        acc = g if acc is None else acc + g
+        names = b.feature_name()
+    if names_json:
+        names = names_json if isinstance(names_json, list) else js(names_json)
+        assert len(names) == len(acc)
+    share = acc / acc.sum()
+    order = np.argsort(-share)[:top]
+    return [(names[i], share[i]) for i in order], len(names)
+
+
+# ---------------------------------------------------------------- feature descriptions (v2.0 stack columns)
+DESC = {
+    "base": "v1.0 base probability (50/50 GEFS LightGBM blend, smoothed)",
+    "aifsens_ep_p25": "AIFS ENS P(24-h QPF > 25 mm)", "aifsens_ep_p50": "AIFS ENS P(24-h > 50 mm)",
+    "aifsens_ep_p100": "AIFS ENS P(24-h > 100 mm)", "aigefs_p25": "AIGEFS member fraction 24-h > 25 mm",
+    "aigefs_p50": "AIGEFS member fraction 24-h > 50 mm", "aigefs_mean": "AIGEFS member-mean 24-h QPF (in)",
+    "aigefs_std": "AIGEFS member spread of 24-h QPF (in)",
+    "gefs_agree": "GEFS fraction of 31 members with 24-h QPF > 25.4 mm",
+    "aifsens_missing": "AIFS ENS missing flag", "aigefs_missing": "AIGEFS missing flag", "gefs_missing": "GEFS-31 missing flag",
+    "A_t2w": "2-m temperature (warmth; precip-type add-on, /10 C)", "A_frozen": "frozen-precip fraction",
+    "A_fzl_km": "freezing level (km)",
+    "lp_hrrr": "Day 1 HRRR model probability (LightGBM on the time-lagged 18Z+00Z HRRR set)", "lp_hrrr_n5": "same, 5x5-cell max",
+    "l_hrrr_tot": "HRRR total QPF, log1p(in)", "l_hrrr_pk1": "HRRR peak 1-h QPF, log1p(in)",
+    "l_hrrr_pk3": "HRRR peak 3-h QPF, log1p(in)", "r_hrrr_pk1": "HRRR peak 1-h / 1-h FFG (0-5)",
+    "r_hrrr_pk3": "HRRR peak 3-h / 3-h FFG (0-5)", "r_hrrr_tot": "HRRR total / FFG (0-5)",
+    "l_aifs_tot": "AIFS Single 24-h QPF, log1p(in)", "l_aifs_pk6": "AIFS Single peak 6-h QPF, log1p(in)",
+    "r_aifs_pk6": "AIFS Single peak 6-h / 6-h FFG (0-5)", "r_ag_pk6": "AIGEFS peak 6-h / 6-h FFG (0-5)",
+    "l_ffg6": "6-h FFG, log1p(in)", "miss_hrrr": "HRRR missing flag", "miss_aifs": "AIFS Single missing flag",
+    "miss_ffg": "FFG missing flag",
+    "h_hrrr_tot_n3": "HRRR total, 3x3 max (placement)", "h_d_hrrr_gefs": "HRRR minus GEFS mean QPF (log)",
+    "h_d_hrrr_gefs_n3": "same, 3x3 max", "f_ffg1_q05": "1-h FFG 5th percentile nearby (low-end FFG)",
+    "f_ffg3_q05": "3-h FFG 5th percentile nearby", "f_r_aifs_pk6_q05": "AIFS peak 6-h / low-end 6-h FFG",
+    "f_r_hrrr_pk1_q05": "HRRR peak 1-h / low-end 1-h FFG", "a_gefs_prev": "GEFS QPF on the previous lead day (forecast antecedent)",
+    "a_gefs_prev_n3": "same, 3x3 max", "a_aifs_prev": "AIFS QPF on the previous lead day",
+    "u_frac": "urban fraction of the cell", "u_frac_n3": "urban fraction, 3x3 mean",
+    "u_x_r_aifs_pk6": "urban x AIFS rate/FFG", "u_x_r_ag_pk6": "urban x AIGEFS rate/FFG",
+}
+for k in list(DESC):
+    if k in ("aifsens_ep_p25", "aifsens_ep_p50", "aifsens_ep_p100", "aigefs_p25", "aigefs_p50", "aigefs_mean",
+             "aigefs_std", "gefs_agree"):
+        DESC[k + "_nmax"] = DESC[k] + ", 5x5-cell max"
+for t in (1, 5, 10, 20, 25, 50, 100):
+    DESC[f"eps_p{t}"] = f"ECMWF ENS (previous 12Z) P(24-h > {t} mm)"
+    DESC[f"eps_p{t}_nmax"] = DESC[f"eps_p{t}"] + ", 5x5 max"
+DESC["eps_missing"] = "ECMWF ENS missing flag"
+LINEAR_SUFFIX = ("mean", "mean_nmax", "missing", "std", "std_nmax")
+
+
+def unit(name):
+    if name.startswith(("l_", "lp_", "r_", "h_", "f_", "a_", "u_", "miss_", "A_")):
+        return "as listed"
+    return "value" if name.endswith(LINEAR_SUFFIX) else "logit(p)"
+
+
+def main():
+    stack_name = (M / "V20_STACK").read_text().strip()
+    S = js(stack_name)
+    E = js("stack_e2.json")
+    LR = js("lowrate_cal_hfa_u.json")
+    DG = js("doctrine_gate.json")
+    MBc = js("modelb_shadow.json")
+    MB = js(MBc["model"])
+    IO = js("impact_overlay.json")
+    D45 = js("d45_fixes.json")
+    SEAS = js("V20_SEASONAL.json")
+
+    w("# Model card: ML Excessive Rainfall Outlook first guess")
+    w()
+    w(f"*Generated {dt.date.today():%Y-%m-%d} by `scripts/model_card.py` from the model files the live pipeline loads. "
+      "Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*")
+    w()
+    w("Experimental and unofficial. **No layer uses WPC's issued outlooks as an input**; WPC EROs are used only "
+      "as the comparison in verification. (One place WPC enters indirectly: Model B's HIGH threshold was set to the "
+      "100-yr rain rate observed inside WPC HIGH areas 2021-2024; see section 4.)")
+    w()
+    w("## Contents")
+    w("1. The chain at a glance  2. Base model (v1.0)  3. Main stack (v2.0, Days 1-3)  4. Post-processing and "
+      "Model B  5. Days 4-5  6. Impact-scale shadow v3.2  7. Truth and verification  8. Limitations  9. File hashes")
+    w()
+
+    # ------------------------------------------------------------ 1
+    w("## 1. The chain at a glance")
+    w()
+    w("One 0.5-degree CONUS grid (the GEFS grid; cells are about 50 km), 00Z inits, 12Z-12Z valid days. Each step takes a probability grid and returns one.")
+    w()
+    w("```")
+    w("GEFS (31 mem) ─┐")
+    w("GEFS ctl+4 mem ┴─ v1.0 base: two LightGBM models, 50/50, smoothed")
+    w("                     │")
+    w("AIFS ENS, AIGEFS, ── v2.0 logistic stack (one per lead day) + isotonic calibration      [Days 1-3]")
+    w("HRRR, AIFS Single,   │")
+    w("FFG, urban share     │")
+    w("                     ├─ low-rate regional maps (lower only)")
+    w("                     ├─ D2b ceiling: low-instability cells capped at Slight")
+    w("Model B (severity) ──┼─ HIGH gate (Day 1 only)")
+    w("                     ├─ small-area rule  ──────────────► First guess (UFVS coverage scale)")
+    w("                     │")
+    w("impact calibration ──┴─ shadow v3.2 rules ──────────────► Impact-scale first guess (display only)")
+    w("")
+    w("Days 4-5: E2 stack (v1.0 base + AI ensembles + previous-day 12Z ECMWF ENS) + regional maps + cap")
+    w("```")
+    w()
+    w("Category thresholds everywhere: MRGL >= 5%, SLGT >= 15%, MDT >= 40%, HIGH >= 70%.")
+    w()
+
+    # ------------------------------------------------------------ 2
+    w("## 2. Base model (v1.0): two gradient-boosted tree models, averaged")
+    w()
+    w("| | v2 half (`ero_lgbm.txt`) | v3 half (`ero_v3_final.txt`) |")
+    w("|---|---|---|")
+    w("| Algorithm | LightGBM binary classifier | LightGBM binary classifier (63 leaves) |")
+    w("| Ensemble input | GEFS operational, all 31 members | GEFS control + 4-5 members (reforecast-compatible) |")
+    w("| Training years | operational GEFS 2021-01..2025-12 (2025 was the forward test before the final refit) | GEFSv12 reforecast 2002-07..2019 + operational 2021..2025-12 |")
+    w("| Label | MRMS heavy-rain/flood label, per-region scaled to UFVS coverage (calibrated Jun-Dec 2024) | flood/flash reports OR Stage IV > region-scaled 5-yr ARI within 40 km |")
+    w("| Extra inputs | | Stage IV antecedent rain (24/72 h), `e31_` copies of the 31-member features |")
+    w()
+    w("Each predicts, per cell and lead day, the chance of a UFVS-type excessive-rainfall occurrence within 40 km. "
+      "They are averaged 50/50 (fixed before testing) and smoothed (Gaussian, 1 cell). On the 2025 forward test the "
+      "blend scored Brier skill .105 / .087 / .063 (Days 1-3) vs WPC best-case .090 / .062 / .043 (`EXPERIMENTS.md`).")
+    w()
+    l3 = js("labels3_scale_final.json")
+    w("v3 label scaling by region (multiplier on the 5-yr ARI threshold; >1 = harder to trigger): " +
+      ", ".join(f"{k} {v}" for k, v in l3.items()) + ".")
+    w()
+    feats_v3 = js("features_v3_final.json")
+    w(f"Input families ({len(js('features.json'))} features in the v2 half, {len(feats_v3)} in the v3 half): "
+      "ensemble QPF mean / max / spread and exceedance probabilities (0.5-3 in, 6-h and 24-h, with 1-3 cell "
+      "neighbourhoods); moisture (PWAT, PWAT anomaly, RH 850/700); instability (CAPE, CIN); moisture flux and "
+      "convergence at 850 hPa, IVT, low-level jet inflow; storm motion and Corfidi vectors; 250-hPa jet and "
+      "divergence, 500-hPa vorticity; terrain (elevation, slope, upslope flux); soil moisture; day-1/2 trends; "
+      "location, region, season, lead day.")
+    w()
+    for fn, nj, lab in (("ero_lgbm.txt", "features.json", "v2 half"),
+                        ("ero_v3_final.txt", "features_v3_final.json", "v3 half")):
+        imp, n = lgb_importance([fn], names_json=nj)
+        w(f"Top features by share of split gain, {lab} ({n} features):")
+        w()
+        table(["Feature", "Gain share"], [(a, f"{b:.1%}") for a, b in imp])
+    w("Tree models have no single weights; gain share is how much each input reduced the training loss across "
+      "all splits. It shows what the model leans on, not the sign of the effect.")
+    w()
+
+    # ------------------------------------------------------------ 3
+    w(f"## 3. Main stack (v2.0, Days 1-3): `{stack_name}`")
+    w()
+    w(f"*{S['variant']}*")
+    w()
+    w("**What it is:** one logistic regression per lead day on top of the base probability, followed by an "
+      "isotonic calibration map. Logistic means the weights below are directly readable: "
+      "`p = iso( 1 / (1 + exp(-(intercept + sum(coef x input)))) )`.")
+    w()
+    w("**Trained on:** 00Z inits 2025-07-02..2026-10-06; coefficients fitted on inits through 2026-06-30, with "
+      "Jul-Oct 2026 held back for the pass/fail check (VALIDATION section 56 and the sections it cites). Target: the UFVS coverage truth "
+      "(40 km, 12Z-12Z) with the frozen-precipitation mask. The isotonic map was learned on out-of-fold "
+      "(leave-one-month-out) predictions.")
+    w()
+    w("**How to read the weights:** inputs enter on different scales (probabilities as logits, QPF as log1p "
+      "inches, rate/FFG ratios clipped 0-5, flags 0/1), so compare signs and rough size within a scale, not across "
+      "scales. Correlated inputs (a field and its 5x5 max, HRRR total and peak) share credit, so an individual "
+      "small or negative weight is not evidence the field is useless. HRRR columns are Day 1 only (zero on Days 2-3).")
+    w()
+    head = ["Input", "Scale", "What it is"] + [f"Day {d}" for d in (1, 2, 3)]
+    rows = [("intercept", "", "")+tuple(f(S["days"][str(d)]["intercept"]) for d in (1, 2, 3))]
+    for i, name in enumerate(S["feats"]):
+        rows.append((f"`{name}`", unit(name), DESC.get(name, "")) +
+                    tuple(f(S["days"][str(d)]["coef"][i]) for d in (1, 2, 3)))
+    table(head, rows)
+    w(f"Jun-Sep valid days switch to `{SEAS['stack']}` (adds ECMWF ENS; section {SEAS['section']}). {SEAS['note']}.")
+    w()
+
+    # ------------------------------------------------------------ 4
+    w("## 4. Post-processing (Days 1-3) and Model B")
+    w()
+    w(f"**Low-rate regional maps** (`lowrate_cal_hfa_u.json`, section {LR['section']}): a 2-parameter logit "
+      f"map `logit p' = a + b logit p` per region and lead day, applied **lower only** (never raises) and only "
+      f"in the low-rate regime (Day 1: HRRR probability < .10, HRRR peak 1-h < 0.5 x FFG and peak 3-h < 0.35 x FFG; "
+      f"Days 2-3: AI peak 6-h under half of FFG and CAPE < 500 J/kg) on cells >= 5%. Applied in "
+      f"{', '.join(LR['groups'])}, plus a cool-season (Oct-May) West map. Truth `{LR['truth']}`.")
+    w()
+    table(["Map", "a", "b"], [(k, f(v[0]), f"{v[1]:.3f}") for k, v in LR["maps"].items()
+                              if k.split("_", 1)[1] in LR["groups"]] +
+          [(f"{d}_{reg} (months {sc['months'][0]}-{sc['months'][-1]})", f(v[0]), f"{v[1]:.3f}")
+           for reg, sc in LR.get("seasonal", {}).items() for d, v in sc["maps"].items()])
+    w(f"**D2b ceiling** (`doctrine_gate.json`, section {DG['section']}): where CAPE < {DG['cape_max_jkg']} J/kg and "
+      f"Day 1 HRRR peak 1-h < {DG['day1_hrrr_pk1_mm']} mm (Days 2-3: AI peak 6-h < {DG['day23_ai_pk6_mm']} mm), "
+      f"the probability is capped at {DG['ceiling']} (Slight). Exempt: {DG['exempt']}.")
+    w()
+    w(f"**Model B (severity; `{MBc['model']}`):** a separate LightGBM per lead day predicting whether Stage IV "
+      "24-h or 6-h rain reaches the NOAA Atlas 14 100-yr amount within 100 km. Trained on the GEFSv12 "
+      "reforecast 2002-2019 (QPF quantile-mapped to the operational GEFS) plus operational GEFS 2021-2024 "
+      "(control + 4 members, identical features in both); 2025 was its test year. Isotonic-calibrated on "
+      "leave-one-year-out predictions. Threshold tau = calibrated severity whose training cells reach the 100-yr "
+      "rate seen inside WPC HIGH areas 2021-2024 (the only WPC-derived number in the system; it sets a rate, it "
+      f"is not an input). HIGH is allowed on Day(s) {MBc['high_days']} only. {MBc['note']}.")
+    w()
+    w("**HIGH gate:** HIGH appears only where the first guess is >= 40% **and** Model B severity >= tau over a "
+      f"connected area of at least {MIN_CELLS} cells; there the probability becomes at least 70%. Anywhere else a "
+      "first-guess value >= 70% is held at 69% (MDT). So HIGH needs both layers to agree.")
+    w()
+    rows = []
+    for d in ("1", "2", "3"):
+        x = MB["days"][d]
+        rows.append((d, f"{x['tau']:.3f}", f"{x['loyo_auc']:.3f}", f"{x['wpc_high_rate']:.2f}"))
+    table(["Day", "tau", "Leave-one-year-out AUC", "100-yr rate in WPC HIGH (sets tau)"], rows)
+    imp, n = lgb_importance([MB["days"]["1"]["lgbm_file"]], top=n_mb(MB), names_json=MB["cols"])
+    w(f"Model B Day 1 inputs ({n}) by gain share (`g5_` = GEFS 5-member: P(24-h / 6-h > 50 / 100 mm), member max, "
+      "mean, 5x5 max; Atlas 14 missing flag; season):")
+    w()
+    table(["Feature", "Gain share"], [(a, f"{b:.1%}") for a, b in imp])
+    w("**Small-area rule:** isolated outlined areas (>= 5% cells grouped with a 60-km buffer) with fewer than 15 "
+      "cells and a peak under .25 are removed.")
+    w()
+
+    # ------------------------------------------------------------ 5
+    w("## 5. Days 4-5 (`stack_e2.json`)")
+    w()
+    w(f"*{E['variant']}*. Same logistic-plus-isotonic form as section 3 with {len(E['feats'])} inputs: the v1.0 "
+      f"base, the AI ensembles, precip-type add-on, and the previous day's 12Z ECMWF ENS ({E['eps']}). Then the "
+      f"regional maps `w_maps_e2` and a cool-season low-instability cap (CAPE < {D45['g_cape']} J/kg and peak 6-h "
+      f"< {D45['g_peak6_in']} in).")
+    w()
+    rows = [("intercept", "")+tuple(f(E["days"][str(d)]["intercept"]) for d in (4, 5))]
+    for i, name in enumerate(E["feats"]):
+        rows.append((f"`{name}`", DESC.get(name, "")) + tuple(f(E["days"][str(d)]["coef"][i]) for d in (4, 5)))
+    table(["Input", "What it is", "Day 4", "Day 5"], rows)
+
+    # ------------------------------------------------------------ 6
+    w("## 6. Impact-scale shadow v3.2 (`impact_overlay.json`, display only)")
+    w()
+    w("**Why it exists:** the first guess is calibrated to UFVS *coverage* (rain over FFG, ARI exceedance, any "
+      "report), which runs about a category hot and broad against how EROs are issued. The shadow re-maps it to "
+      "an *impact* truth so its categories read like an issued outlook.")
+    w()
+    w("**Impact truth (VALIDATION 114):** flash flood warning polygons, flash-flood LSRs, and flood LSRs with "
+      "Stage IV >= 1 in within 25 km (rain-driven only), 40-km neighbourhood, 12Z-12Z.")
+    w()
+    w(f"**Step 1, calibration.** Per lead day: logistic regression, then isotonic map, fitted on valid days "
+      f"2025-07..2026-10 (leave-one-month-out for scoring; final fit on all months). Source: {IO['source']}.")
+    w()
+    names = ["logit(first-guess p)", "urban share (3x3)", "30-day wetness", "office warning factor"] + \
+            [f"stratum {s}" for s in IO["strata"]]
+    rows = [("intercept",) + tuple(f(IO["days"][str(d)]["intercept"]) for d in range(1, 6))]
+    for i, nm in enumerate(names):
+        rows.append((nm,) + tuple(f(IO["days"][str(d)]["coef"][i]) for d in range(1, 6)))
+    table(["Input"] + [f"Day {d}" for d in range(1, 6)], rows)
+    w("Reading it: the first-guess logit weight near 1 means the ranking is kept and the level is shifted; strata "
+      "terms are region x season offsets (cool = Oct-May); 30-day wetness = log((Stage IV 30-day total + 5) / "
+      "(normal + 5)), so a positive weight means recently wet ground raises the impact chance; positive office "
+      "factor = an office with more impact reports/warnings per Stage IV > FFG cell.")
+    w()
+    fac = np.array(IO["office_factor"])
+    ids = IO["office_ids"]
+    o = np.argsort(fac)
+    w("**Office warning factor** = log((impact cells + 5 g) / (Stage IV > FFG cells + 5)), g = national ratio "
+      f"(global {IO['office_global']:+.2f}); shrunk toward the national rate for offices with few events. "
+      f"Highest: {', '.join(f'{ids[i]} {fac[i]:+.2f}' for i in o[::-1][:8])}. "
+      f"Lowest: {', '.join(f'{ids[i]} {fac[i]:+.2f}' for i in o[:8])}.")
+    w()
+    r = IO["rules"]
+    w("**Step 2, rules, in order:**")
+    w()
+    table(["Rule", "Setting", "What it does"], [
+        ("S", f"{r['S_n']} cells", "isolated SLGT smaller than this -> MRGL"),
+        ("D", f"{r['D_n']} cells", "isolated MDT smaller than this -> SLGT unless peak >= .70"),
+        ("M", f"{r['M_t']}", "cells from 2.5% up to 5% are raised to MRGL"),
+        ("buffer", f"{r['buf_km']:.0f} km", "how close features must be to count as one area"),
+        ("guard", r["guard"], "never more than one category below the first guess, capped at SLGT"),
+        ("QPF floor", f"first guess >= {r['Q_r']}, AIFS >= {r['Q_in']} in", "at least SLGT"),
+        ("V'", r["V"], "Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT"),
+    ])
+    w("**Backtest (Jul 2025 - Oct 2026, Days 1-3, vs WPC issued):** BSS of category values .114 vs .072; SLGT / "
+      "MDT areas verify at 24% / 53% impact frequency; fewer one-sided SLGT and MDT busts than WPC; SLGT+ about "
+      "0.9 day earlier. The rules were chosen over several rounds on this same sample, so the prospective test "
+      "(30 live days or 2027-01-31) is the real one.")
+    w()
+
+    # ------------------------------------------------------------ 7
+    w("## 7. Truth and verification")
+    w()
+    w("- **Coverage truth (training and live scoring of the first guess):** WPC UFVS daily observations (Stage IV "
+      "> FFG, Stage IV > ARI, flash and flood LSRs, USGS), rasterized with a 40-km rule; frozen-precip mask. Final "
+      "scores wait for the final UFVS posting (valid + 5 days).")
+    w("- **Impact truth (shadow):** section 6. Sensitivity truths (strict, rain 0.5 / 2.0 in, broad) are always "
+      "reported alongside.")
+    w("- **Comparison:** WPC 08Z/09Z Day 1-3 EROs (Days 4-5: the issued Day 4/5) for the same valid day.")
+    w("- **Every test is pre-registered** in `VALIDATION.md` before it runs, with seed checks; failures stay in the "
+      "record.")
+    w()
+
+    # ------------------------------------------------------------ 8
+    w("## 8. Limitations")
+    w()
+    w("- The first guess is a coverage forecast: expect it a category hot in impact terms; use the shadow layer for "
+      "issued-ERO-like categories.")
+    w("- GEFS is coarse; Day 1 placement comes mostly from the time-lagged HRRR terms. RRFS / REFS are captured but "
+      "not yet inputs.")
+    w("- Training spans July 2025 onward for the stack (AI ensembles start then), so rare MDT/HIGH regimes, "
+      "burn scars and West-coast atmospheric rivers have few examples.")
+    w("- Truth is report- and warning-practice-dependent (offices differ; the shadow's office factor models this).")
+    w("- Model B's HIGH skill is Day 1 only; Days 2-3 HIGH are switched off.")
+    w("- Experimental: no operational support, may change after any pre-registered test.")
+    w()
+
+    # ------------------------------------------------------------ 9
+    w("## 9. Files the live run loads")
+    w()
+    files = ["ero_lgbm.txt", "ero_v3_final.txt", stack_name, SEAS["stack"], "lowrate_cal_hfa_u.json",
+             "doctrine_gate.json", MBc["model"]] + [MB["days"][d]["lgbm_file"] for d in ("1", "2", "3")] + \
+            ["stack_e2.json", "d45_fixes.json", "impact_overlay.json"]
+    table(["File", "SHA-256 (first 12)"], [(f"`models/{x}`", sha(x)) for x in files])
+    w("`models/` is not in the git repository (it ships in the private `static` release); hashes let you confirm "
+      "which version a run used (`meta_*.json` in each run records them too).")
+    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {OUT} ({len(lines)} lines)")
+
+
+def n_mb(MB):
+    return len(MB["cols"])
+
+
+if __name__ == "__main__":
+    main()
