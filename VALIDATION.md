@@ -6999,3 +6999,24 @@ G6 + G7 (cool / warm / held-back not worse).
 
 **Selection.** The passer with the most first-guess high-end Days 4-5 detections (backtest + out of sample); within
 one event the stricter R75.
+
+**117.2 Double checks (output/s117_checks.txt). Q1 FAILS the seed check; not deployed.**
+- **Reproduction:** U2 seed 0 through the live chain (maps + gates + D2b) equals early_detect_preds_s71_D2b exactly.
+- **Seeds**, impact fair BSS Days 1-3 on the live chain, current -> Q1:
+  - seed 0: .0873 -> .0884 (P(worse) 0%);
+  - seed 1: .0871 -> .0877 (2%);
+  - **seed 2: .0883 -> .0880 (74%; v2w 98%)**.
+- **The seed-to-seed spread of the current stack (.0871-.0883, from the negative subsampling) is as large as Q1's
+  gain.** The 117.1 pass was one draw.
+- **Other checks would have passed:**
+  - 13 / 16 months better;
+  - held-back Jul-Oct 2026 impact .0991 -> .1002 (P(worse) 1%), v2w .1274 -> .1291 (0%);
+  - reliability unchanged in every bin;
+  - damage-tagged events: MDT+ on impacts Day 3 19% -> 22%.
+- **Out-of-sample replay** (10/14-11/09; parity with the live archive exact on every run from 10/25, when U2 went
+  live):
+  - first guess on high-end events, SLGT lead 3.00 -> 3.07 d (WPC 2.40);
+  - 11/01 Southwest Day 3 SLGT+ coverage 68% -> 84%;
+  - Days 4-5 unchanged: 0-5%, with the Day 5 max exactly .14 = the section 44 G cap (-> section 118).
+- **Decision:** v2.0 HFA + U2 stays. A seed-averaged (bagged) stack would make such comparisons decisive; that is a
+  candidate for later (it needs about 20 refits).
