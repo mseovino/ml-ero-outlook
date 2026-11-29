@@ -127,6 +127,14 @@ def guard_cap(c, raw):
     return np.where(np.isfinite(c) & (fc < floor), bot[floor], c)
 
 
+def sev_override(c, raw, sev, tau):
+    """115i rule V (v3.1): where Model B severity >= tau and the raw chain >= .40, the shadow is at least .40 (MDT)."""
+    if sev is None or tau is None:
+        return c
+    m = np.isfinite(c) & (np.nan_to_num(sev, nan=0.0) >= float(tau)) & (np.nan_to_num(raw, nan=0.0) >= 0.40) & (c < 0.40)
+    return np.where(m, 0.40, c)
+
+
 def rules(c, model, raw, aifs_in=None):
     """115e chain: S(15) SLGT small-area -> D(20) MDT small-area -> M(.025) MRGL line -> guard G' against raw,
     then (115g) the QPF floor: raw >= Q_r and AIFS 24-h QPF >= Q_in inches -> at least SLGT (skipped if aifs_in None)."""
@@ -141,15 +149,19 @@ def rules(c, model, raw, aifs_in=None):
     return c
 
 
-def apply_init_detail(init, probs, valid_of, d30, aifs_in=None):
+def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None):
     """As apply_init, but returns {day: (final grid, calibrated grid before the area rules / guard / QPF floor)}.
-    The second grid is display-only (map readout); the final grid is identical to apply_init's."""
+    The second grid is display-only (map readout). sevs {day: (severity grid, tau)} enables rule V (115i, v3.1)."""
     model = json.loads(MODEL.read_text())
-    aifs_in = aifs_in or {}
+    aifs_in, sevs = aifs_in or {}, sevs or {}
+    use_v = model["rules"].get("V", False)
     out = {}
     for d, p in probs.items():
         cal = calibrate(p, d, valid_of[d], d30, model)
-        out[d] = (rules(cal, model, p, aifs_in.get(d)), cal)
+        fin = rules(cal, model, p, aifs_in.get(d))
+        if use_v and d in sevs:
+            fin = sev_override(fin, p, *sevs[d])
+        out[d] = (fin, cal)
     return out
 
 

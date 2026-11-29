@@ -20,11 +20,16 @@ def main():
     init = sys.argv[1] if len(sys.argv) > 1 else sorted(p.name for p in LIVE.iterdir() if p.is_dir() and p.name.isdigit())[-1]
     out = LIVE / init
     d0 = dt.datetime.strptime(init, "%Y%m%d")
-    probs, valid = {}, {}
+    probs, valid, sevs = {}, {}, {}
     for d in range(1, 6):
         f = out / f"day{d}_modelb20.npz"
         if f.exists():
-            probs[d] = np.load(f)["prob"].astype(np.float32)
+            with np.load(f) as zb:
+                probs[d] = zb["prob"].astype(np.float32)
+                if "severity" in zb.files and "tau" in zb.files and zb["tau"].size and zb["tau"].dtype != object:
+                    t = float(zb["tau"]) if np.ndim(zb["tau"]) == 0 else None
+                    if t is not None and np.isfinite(t):
+                        sevs[d] = (zb["severity"].astype(np.float32), t)
             valid[d] = int((d0 + dt.timedelta(days=d - 1)).strftime("%Y%m%d"))
     if not probs:
         print(f"impact overlay {init}: no day*_modelb20.npz; nothing written")
@@ -39,12 +44,12 @@ def main():
                 aifs = {d: z[f"{d}_aifs_tot"] / 25.4 for d in (1, 2, 3) if f"{d}_aifs_tot" in z.files}
             src = f"{sub}/{init}.npz"
             break
-    det = apply_init_detail(int(init), probs, valid, d30, aifs)
+    det = apply_init_detail(int(init), probs, valid, d30, aifs, sevs)
     sh = {d: g for d, (g, _) in det.items()}
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
-            "aifs_source": src, "aifs_days": sorted(aifs)}
+            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs)}
     for d, g in sh.items():
         cat = np.searchsorted([0.05, 0.15, 0.40, 0.70], np.nan_to_num(g, nan=0.0), side="right").astype(np.uint8)
         np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat,

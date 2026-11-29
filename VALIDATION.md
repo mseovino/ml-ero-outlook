@@ -6566,3 +6566,22 @@ benefit argument rests on Model B's own validation (the HIGH gate) and on 12/01 
 
 **115i.3 Decision:** if V passes the gates, it is deployed into the shadow as v3.1, with the same deployment checks as
 115c.5. If it fails, v3 stays. Seeds 1 and 2 are rechecked.
+
+**115i.4 Result and deployment, 2026-11-29 (output/s115i_sev.txt). v3+V passes 114.4 on I (seeds 1 and 2 pass); no
+sensitivity reversal.**
+- **Effect on the backtest:**
+  - V changes 58 cells on 6 grids (Days 1-3);
+  - **those cells verified impacts at only .052**;
+  - Day 3 ML-only MDT+ busts 1 -> 4 (WPC-only 3); P4 at MDT+ still passes overall;
+  - BSS .1136 vs .1138.
+- **Reading.** No meaningful harm. The backtest gives no evidence of benefit, and its tiny sample leans the other way.
+  Deployment rests on 115i.3 (pre-registered) and the forecaster's high-impact asymmetry.
+- **The 12/01 Day 3 (00Z 11/29) with V:** 19 MDT cells in SoCal at .40, plus 15 MDT cells elsewhere (Las Vegas /
+  Phoenix areas, where severity also reached tau).
+- **Deployed as shadow v3.1.**
+  - `models/impact_overlay.json` (sha256 533710175587b3e0...) rules.V = true.
+  - `impact_overlay.sev_override`; `live_impact_overlay` reads severity and tau from day{d}_modelb20.npz; meta records
+    `sev_override_days`.
+- **Checks, all exact:** deployed V vs the 115i rule on 1,176 Day 1-3 grids, |diff| 0; scratch live run on 20261129
+  reproduces 19 SoCal MDT cells; inputs byte-identical.
+- **Watch item added:** MDT cells restored by V, and how they verify.
