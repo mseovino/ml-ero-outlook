@@ -6796,3 +6796,58 @@ retained impact cells; simplest). Deployed as shadow v3.3.**
   - The shadow keeps removing small Day 4-5 MDTs and small Day 1-3 MDTs without heavy-QPF support.
   - The 12/01 SoCal Day 4 MDT stays (corrected wetness; 23 cells, at least 20); the Day 5 one is still capped.
   - The prospective Phase 2 record (MDT+ busts and misses) is the test of all of this.
+
+## 116. High-end events, and a climatology-relative QPF input for the shadow — written 2026-11-29 (time in the commit)
+
+**116.0 The high-end scorecard (look-only; `scripts/s116_highend.py`, output/s116_highend.txt).**
+- **Events:** valid day x region (114 regions) with >= 3 impact cells. Classes, none defined from any outlook:
+  - H1 widespread: >= the backtest 90th percentile of impact cells, i.e. >= 36;
+  - H2 damage-tagged: >= 1 CONSIDERABLE / CATASTROPHIC FFW cell;
+  - H3: >= 1 cell with Stage IV 24-h cell max >= Atlas 14 100-yr.
+- **Detection:** SLGT+ covering >= 25% of the event's impact cells, or MDT+ over any impact cell. Lead = earliest
+  lead day (5..1) with detection.
+- **Backtest (1,017 events; H1 105, H2 392, H3 122).** Shadow v3.3 is ahead of WPC in every class:
+
+  | Class | SLGT lead shadow / WPC (d) | Shadow earlier / later | Shadow-only misses / WPC-only |
+  |---|---|---|---|
+  | H1 | 3.75 / 2.37 | 69% / 10% | 1 / 9 |
+  | H2 | 2.30 / 1.46 | 45% / 11% | 18 / 57 |
+  | H3 | 2.66 / 1.55 | 50% / 9% | 2 / 21 |
+
+  MDT+ over impacts: shadow Day 1 19-50% vs WPC 14-28%.
+- **Out of sample (Oct-Nov 2026; 23 high-end events, all cool season).** At SLGT the shadow is behind WPC:
+  - H2: lead 1.91 vs 2.48 d; earlier 17%, later 39%;
+  - H3: lead 1.85 vs 2.62 d;
+  - the first guess is earliest (2.96 / 3.31 d).
+- **The loss is mostly one regime:** the Southwest atmospheric-river events of 10/21-11/01 (FGZ / ABQ / VEF / PSR;
+  11/01 alone had 97 impact cells, 64 of them damage-tagged).
+- **WPC's ERDs (paraphrased):**
+  - an anomalous cool-season AR, PW 4-6 sigma above normal, on soils saturated by a long wet period;
+  - orographic forcing on the Mogollon Rim / San Juans;
+  - 70-90% odds of exceeding the 100-yr ARI;
+  - low instability and fast motion as the only limiting factors.
+- **The guidance had a stable signal five days out.** AI ensembles had about 45% of members > 1 in over the event
+  area at Days 5, 4 and 3, and AIFS Single about 1.2 in (max 2.4 in). The first guess was only .09-.20 there.
+  - Our QPF inputs are absolute (25 / 50 / 100 mm). Nothing tells the shadow that 1 in a day is extreme in Arizona.
+  - On Day 2 the D2b low-instability ceiling also capped 53 of the 97 impact cells (first-guess mean .47 before the
+    cap). D2b is part of the live first guess and is not touched here.
+
+**116.1 Candidates (impact calibration C refitted, everything else as v3.3).**
+- **Input:** q2 = the 2-yr return value of the daily Stage IV cell-mean total (median of the annual maxima,
+  2002-2024, the same cell-mean basis as the forecasts). Then rel = AIGEFS member-mean 24-h QPF / q2, clipped to
+  0-5, entering as log1p(rel), with a missing flag.
+- **X1:** C + log1p(rel).
+- **X2:** C + log1p(rel) + logit(AIFS ENS P(24-h > 25 mm)).
+- **Protocol:** as 115 (leave-one-month-out logistic + isotonic per lead, the same office factor and strata), then
+  the v3.3 rules.
+
+**116.2 Gates.**
+- 114.4 on I (P3 amended), P6, P7';
+- no P2 / P4 reversal under the sensitivity truths;
+- seeds 1 and 2;
+- high-end, backtest: on H2 or H3 events, mean SLGT lead >= v3.3 + 0.10 d, and shadow-only misses not above v3.3's.
+- out of sample (the final refit applied to the live first guess, 10/14-11/24): high-end mean SLGT lead >= v3.3's,
+  and MDT+ busts ML-only not above v3.3 + 2.
+
+**Selection.** The passer with the largest backtest high-end SLGT lead gain. Within .05 d the order is X1, X2. A
+passer replaces C in the shadow (v3.4, display only). If none pass, the result is recorded and v3.3 stays.
