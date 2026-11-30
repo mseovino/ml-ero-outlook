@@ -170,7 +170,17 @@ jobs:
         run: |
           set -o pipefail
           case "$GITHUB_REF_NAME" in run/update20-*) D="${GITHUB_REF_NAME#run/update20-}";; esac  # on demand: run/update20-YYYY-MM-DD
-          python -m scripts.live_update20 ${D:-} 2>&1 | tee logs/update20.log || echo "FAILED_STEPS=${FAILED_STEPS:-} update20" >> "$GITHUB_ENV"
+          # retry window (VALIDATION.md 123 result, forecaster 2026-11-30): when an input is late ("not produced: inputs"),
+          # recheck every 10 min until 17:40Z so the map is up before the 17-18:30Z Days 2-3 issuance; other errors stop at once
+          DEADLINE=$(date -u -d "today 17:40" +%s)
+          while true; do
+            if python -m scripts.live_update20 ${D:-} 2>&1 | tee -a logs/update20.log; then break; fi
+            if ! tail -n 5 logs/update20.log | grep -q "not produced: inputs" || [ $(( $(date -u +%s) + 600 )) -gt "$DEADLINE" ]; then
+              echo "FAILED_STEPS=${FAILED_STEPS:-} update20" >> "$GITHUB_ENV"; break
+            fi
+            echo "update20: inputs late at $(date -u +%H:%MZ); retrying in 10 min (deadline 17:40Z)" | tee -a logs/update20.log
+            sleep 600
+          done
 
       - name: Shadow review report rerun with the WPC 08Z issuance (the nightly report precedes it; display only)
         if: env.MODE != 'nightly' && env.MODE != 'early'

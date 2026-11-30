@@ -116,7 +116,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (198)
+## Research record (200)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -259,6 +259,8 @@ Groups:
 | `s122_d3high` | 122 | Section 122: Day 3 HIGH with a strict severity bar (descriptive + candidate H3; VALIDATION.md section 122). |
 | `s123_dc` | 123 | Section 123: T0+Q (06Z GEFS + 06Z AI) through the section 87b test - a clone of scripts/dc87.py, paths only, plus the reported T0-vs-00Z differences a... |
 | `s123_u06_inputs` | 123 | Section 123: T0 cache = the update20 (T1) cache with every GEFS-derived key rebuilt from the 06Z GEFS (windows -6 h); AI keys (06Z) unchanged. |
+| `s124_pp` | 124 | Section 124.2-124.4: practically perfect (PP) impact maps (draft definitions) and a descriptive FFW damage-tag check. |
+| `s124_tags` | 124 | Section 124.1: FFW damage tags per 0.5-deg cell and ERO day (12Z-12Z): CON (CONSIDERABLE), CAT (CATASTROPHIC). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

@@ -97,6 +97,9 @@ record (it shows correct execution and publication, not better forecasts that da
   doctrine / HIGH invariant is violated (recorded in `meta_update.json`: `qmap_sha256`, `invariants`).
 - Category outlines on the map layer "Days 2-3 update" (purple, dashed = Marginal), drawn only for runs with Q.
   Approved by the forecaster 2026-11-02 after section 87b (P1-P3) passed.
+- **Retry window (2026-11-30, forecaster OK):** if an input is late (`not produced: inputs`), the step rechecks every
+  10 min until 17:40Z (day shift issues Days 2-3 by about 17-18:30Z); any other error stops at once. The earlier
+  06Z-GEFS layer (T0+Q, section 123) failed its test and was not adopted.
 - **The 2026-11-02 16:50Z run is the first verified live T1+Q category-outline publication.** It was rechecked from
   its archive by `scripts/u20_record.py` on a runner (VALIDATION.md section 87b live record;
   `output/u20_record_20261102.txt`): the Q hash matches git and the static bundle, the order is confirmed, all

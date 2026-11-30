@@ -7447,3 +7447,84 @@ could not change the verdict.**
   - The 6 days with the most CAT cells.
   - 6 random days with 20-60 impact cells (seed 124).
   - Ties broken by date.
+
+## 124 Result (run 2026-11-29 ~21Z; scripts/s124_tags.py, scripts/s124_pp.py; output/s124_pp.txt, output/s124_review/)
+- **124.1:** ffw_tags.npz, 1,915 days (2021-09-01 - 2026-11-28).
+  - CON 12,764 cell-days, CAT 409.
+  - CON|CAT equals the ffw_truth sig grids on all 1,914 overlapping days (0 differing cells).
+- **124.2 PP climatology (backtest, 457 valid days):**
+
+  | Definition | Days with MDT+ | Days with HIGH | Impact frequency inside MRGL / SLGT / MDT / HIGH |
+  |---|---|---|---|
+  | PP-I (sigma 2.5) | 30% | 1% | .07 / .32 / .76 / .96 |
+  | PP-I s1.5 | 57% | 23% | .03 / .29 / .79 / .97 |
+  | PP-IS (draft) | 37% | 4% | .07 / .31 / .53 / .92 |
+  | WPC Day 1 08Z, issued | 16% | 1% | - |
+
+  - sigma 1.5 is far too hot (HIGH on 23% of days). sigma 2.5 is the usable base.
+  - The severity floors add MDT on 7% more days and HIGH on 3% more. Their added MDT cells have lower impact density.
+  - Out of sample (42 days): PP-I MDT+ 21% / HIGH 2%; PP-IS 29% / 5%; WPC 17% / 2%.
+- **124.3 (a) Share of category cells that are damage-tagged** (Days 1-3, backtest):
+
+  | Product | SLGT | MDT | HIGH |
+  |---|---|---|---|
+  | WPC | .043 | .142 | .81 (43 cells) |
+  | First guess | .031 | .084 | .22 |
+  | Shadow | .054 | .179 | .25 |
+
+  - Out of sample, MDT: WPC .35, shadow .29, first guess .14.
+- **124.3 (b) Events, backtest:**
+  - 849 tagged clusters. At Day 1, MDT+ over the cluster: WPC 6%, first guess 21%, shadow 12%. SLGT+: 40 / 54 / 50%.
+  - 35 CAT events, Day 1:
+    - WPC: SLGT+ 91%, MDT+ 23%, HIGH 9%;
+    - first guess: MDT+ 57%;
+    - shadow: MDT+ 34%.
+  - CAT events, Day 2 MDT+: WPC 12%, first guess 29%, shadow 26%.
+  - Out of sample: 46 clusters, 3 CAT events (none reached MDT in any product).
+- **124.3 (c) Day 1 cells, product MDT vs PP-IS (backtest):**
+  - WPC MDT cells: PP-IS MDT+ 42%, SLGT 32%.
+  - Shadow MDT cells: PP-IS MDT+ 53%.
+  - First guess MDT cells: PP-IS MDT+ 25%.
+- **124.4** Review set: output/s124_review/s124_review.pdf (18 days), for the forecaster and lead.
+- **Reading (descriptive):**
+  - Damage tags concentrate where MDT/HIGH are issued, and most strongly at WPC HIGH.
+  - Most tagged clusters are small; less than half reach SLGT in any product at Day 1.
+  - The shadow sits between WPC and the first guess on catching tagged and CAT events at MDT.
+  - The PP-IS definition needs the forecaster's review before any use as a target.
+
+## 124.5 PP-IS v2 (forecaster review round 1, 2026-11-30; definition drafts stay open until locked for step 2)
+- **Forecaster's review of the 18 days:**
+  - pretty decent overall;
+  - some too tight, especially MRGL;
+  - 6/18/26 should be HIGH (PP-IS has it, maybe small);
+  - 8/13/26 should probably not have a western MDT.
+- **Diagnosis:**
+  - 8/13 West MDT came only from the tag-density floor, over low-SLGT impacts (PP-I .19-.23).
+  - 71% of all cells that floor added in the backtest are west of 104W, which reads as office tagging practice.
+  - 6/18 PP-IS had 19 HIGH cells (WPC 13); the smooth contouring made it look smaller.
+- **v2 changes** (scripts/s124_pp.pp_v2):
+  - MRGL also where the impacts smoothed at sigma 4 cells (~200 km) are >= .05;
+  - the tag-density MDT floor only where PP-I >= .25;
+  - the CAT-near reach for HIGH is 2 cells (~100 km), and a HIGH area needs >= 3 cells unless PP-I >= .70;
+  - the CAT-near MDT floor is unchanged.
+- **v2, backtest days with a WPC Day 1** (v1 in parentheses; WPC issued in brackets):
+  - cells/day MRGL 243 (183) [378], SLGT 83 (76) [94], MDT 17 (24) [5], HIGH 1.1 (0.8) [0.1];
+  - days with MDT+ 42% (46%) [16%], HIGH 5% (5%) [1%];
+  - impact frequency inside MRGL / SLGT / MDT / HIGH: .05 / .31 / .65 / .85.
+- **Review cases:** 8/13 MDT cells 78 -> 32 (western MDT gone); 6/18 HIGH 19 -> 32 cells.
+- **Round-2 review set:** output/s124_review_v2/s124_review_v2.pdf. Same 18 days, drawn as 0.5-deg cell blocks.
+- Definition changes come only from map review, never from product scores, until the definition is locked for step 2.
+
+## 123 Result (run 2026-11-29 17:01-~22Z; scripts/s123_dc.py; output/s123_dc.txt)
+- **P1:** the live order is 0 in every seed, scope and cap version.
+- **P2: T0+Q FAILS.** The same criteria fail in both cap versions:
+  - all rows fail (2) weighted CSI: seed 2 .3180 -> .3178 (cap014) and .3176 -> .3164 (D2b);
+  - held-back rows fail (2) and (3) 40% POD: seed 2 .438 -> .416 = 0.95x, under 0.97x.
+  - (1) impact BSS improves in every seed and scope (for example seed 3, all rows, D2b: .0752 -> .0771).
+  - (4) office gap and (5) West pass.
+- **Reported:**
+  - T0+Q vs 00Z: mean |change| .005; the category changes on about 4% of rows; about 30% of rows move >= 5 points.
+  - Seed 3, D2b, all rows, impact fair BSS: 00Z .0752, T0+Q .0771, T1+Q .0794. The 12Z GEFS carries most of the
+    afternoon gain.
+- **Decision (rule as written):** no earlier 06Z layer. The 16:50Z run gets a retry window instead. That is an
+  operational change, proposed to the forecaster.
