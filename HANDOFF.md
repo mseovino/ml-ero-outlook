@@ -341,3 +341,8 @@ stay on the laptop.
   replaces only map/ (`cloud_state site-map`), and pushes; the viewer page stays as the nightly left it.
 - Section 125 rolling scorecard: `python -m scripts.s125_scorecard oos <public site map/ dir>` (see its docstring for
   the tag / IEM refresh first).
+- 2026-11-30: the early run (~05Z) starts before the 00Z AIFS Single is posted (~05:40Z). It had no fallback, so
+  r_aifs_pk6 was missing on every land cell (missing -> 0, i.e. "AIFS dry") and the first guess and shadow collapsed
+  (11/30 early: shadow max ~.39 vs .52 in the 11/29 run for the same valid day). Fix (4c142b9): with ERO_EARLY=1 (set
+  only in the early step) live_v20 uses aifs_single.download_fallback: the 00Z run, else the previous 12Z shifted
+  12 h (file records lagged_from). A non-ok AIFS Single status is now a run-health warning in every mode.
