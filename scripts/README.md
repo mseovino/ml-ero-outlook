@@ -350,12 +350,6 @@ Groups:
 | `rerun_guarded` | Rerun a past test script without touching deployed configs: any Path.write_text into models/ is redirected to output/rerun_models/. |
 | `script_index` | Regenerate scripts/README.md: every script grouped by what uses it (workflow entry points, the live import graph, mentions in the top-level docs). |
 
-## Legacy / one-off (1)
-
-| Script | What it does (first docstring line) |
-|---|---|
-| `live_compare` | Side-by-side maps of an archived live blend forecast and WPC's latest posted EROs (when valid periods match). |
-
 ## ero/ (core library)
 
 - `ero/aiens.py`: AI ensemble QPF: NOAA AIGEFS ("EAGLE", 31 members, Jun 2025+) and ECMWF AIFS ENS (51 members, Jul 2025+).
