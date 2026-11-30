@@ -7635,3 +7635,70 @@ could not change the verdict.**
     8/13/2026 39 -> 45 / 3 -> 4 (a small SE AZ MDT reappears from S2 reports); 6/18/2026 51 / 32 -> 33;
     7/4/2025 unchanged.
   - Review set: output/s124_review_v3/s124_review_v3.pdf.
+
+## 124.9 PP-IS v3 HIGH areas, one by one (descriptive, 2026-11-30)
+- **Why:** the forecaster asked whether HIGH on about 6% of days is too generous, and what drives it. This is a
+  listing only; nothing in the definition changes.
+- **Script:** scripts/s124_high.py -> output/s124_high.txt (each HIGH area: size, trigger, CAT tags, S2 reports and
+  impacts within ~100 km, WPC Day 1 08Z inside and within ~150 km).
+- **Result (457 backtest days):**
+  - 23 HIGH areas on 21 days: 4.6% of all backtest days. That is the same 21 days as the 6% in 124.8, whose
+    denominator is the days with a WPC Day 1. v2 had 20 days.
+  - Trigger: 16 through the CATASTROPHIC-tag route only, 5 from impact density alone (PP-I >= .70), 2 mixed.
+  - Corroboration rarely bites: 3 areas are under 6 cells, 3 have no S2 report within ~100 km, and no CAT-route
+    area is both small and without S2.
+  - WPC Day 1 inside the area: SLGT 13, MDT 5, HIGH 4, MRGL 1.
+  - Rules that would bite: 5 CAT-route areas have only 1-2 CAT-tag cells nearby; 8 of 16 CAT-route areas have
+    PP-I max < .55.
+
+## 124.10 PP-IS v4: stricter HIGH (forecaster decision from the 124.9 listing, 2026-11-30)
+- **Decision (map review, not product scores):**
+  - the CATASTROPHIC-tag HIGH route needs >= 3 CAT-tag cells within 2 cells (~100 km) of the HIGH area;
+  - every HIGH area needs >= 3 land cells, with no exemption for PP-I >= .70 (closes the 8/3/2026 Long Island
+    2-cell HIGH).
+- **Implementation note:** in v1-v3, any cell with PP-I >= .70 was HIGH straight from the probability-to-category
+  step, so the HIGH size rule never reached impact-only HIGHs. v4 caps that step at MDT; HIGH comes only from the
+  HIGH rule (scripts/s124_pp.pp_v4). Cells with HIGH removed stay MDT.
+- **Result (457 backtest days):**
+  - HIGH on 16 days (3.5%), down from 21 (4.6%); 17 areas.
+  - Removed: 7/12/2025 central TX, 7/19/2025 VA, 7/20/2025 St. Louis, 6/27/2026 eastern KY, 8/13/2026 KY (1-2 CAT
+    cells), 8/3/2026 Long Island (2 cells). 7/14/2025 Mid-Atlantic keeps its impact-dense core (56 -> 31 cells).
+    Kerr 7/4/2025 stays HIGH.
+  - Everything else unchanged: 118 cells differ from v3 across the backtest (0.007%); MRGL / SLGT / MDT cells/day
+    208 / 71 / 16.
+  - WPC Day 1 inside the v4 HIGH areas: HIGH 4, MDT 4, SLGT 9.
+- **Listing:** output/s124_high_v4.txt.
+
+## 124.11 PP-IS v4 LOCKED as the step 2 target (forecaster, 2026-11-30: "lock it")
+- **Definition:** scripts/s124_pp.pp_v4 at the commit that adds this section.
+  - Inputs: section 114 impact truth I (FFW | UFVS LSRFLASH | rain-driven LSRREG), IEM rain-driven reports within
+    40 km (data/processed/iem_lsr_cells.npz, 124.7), FFW damage tags (data/processed/ffw_tags.npz, 124.1).
+  - Steps: PP-I = I | reports, land-normalized Gaussian sigma 2.5 cells, categories 5 / 15 / 40 (capped at MDT);
+    MRGL halo where the sigma-4 field is >= .05; MDT where smoothed CON|CAT|S2 >= .15 and PP-I >= .25, and on/next to
+    any CAT cell; HIGH where PP-I >= .70, or within 2 cells of CAT where PP-I >= .40, the CAT route needing >= 3
+    CAT cells within 2 cells of the area; HIGH areas >= 3 land cells; nested (no category skips).
+- **Rules after the lock:**
+  - Any change makes v5, written up first, and every scorecard number is rerun and labelled by version.
+  - Changes come only from map review by the forecaster or lead, never from how a product scores against PP.
+  - Tuning done against v4 is rechecked if the target changes.
+
+## 125 Step 2 scorecard: products vs PP-IS v4 (pre-registered 2026-11-30, before any number)
+- **Purpose:** a baseline of how WPC, the first guess and the shadow compare to the locked hindsight map. Descriptive;
+  no pass/fail, nothing changes live. Later tuning sections pre-register their own criteria against this baseline.
+- **Products:** WPC issued 08Z, first guess, shadow (v3.3); Days 1-3, valid date = init + day - 1.
+  - Backtest 2025-07-02 - 2026-10-04 (section 114 rows; products as products_backtest in s124_pp).
+  - Out of sample 2026-10-14 - last final truth, from the published site grids (site snapshot of 2026-11-29), as
+    section 116.
+- **Rows:** (valid day, lead) where all three products exist and PP v4 exists (common rows; counts shown). Land cells.
+- **Per product x lead x threshold (MRGL+, SLGT+, MDT+; HIGH shown where any product issues it):**
+  - cell CSI, POD, FAR and area bias (product cells / PP cells) against PP v4 >= the same threshold;
+  - CSI with a 1-cell (~50 km) tolerance: a product cell is a hit if PP >= threshold within 1 cell, and a PP cell
+    is detected if the product is >= threshold within 1 cell;
+  - day level: the share of days where PP has the threshold anywhere and the product does too, and where the
+    product has it but PP does not.
+- **Difference vs WPC:** CSI(product) - CSI(WPC), pooled counts, 95% CI from a day-block bootstrap (1000 resamples,
+  seed 125; seed check with seed 2).
+- **Also shown:** the exact-category contingency (product rows x PP columns, Day 1) and a regional split of MDT+ CSI
+  (section 114 regions).
+- **Caveat stated with the result:** PP is built from the same impact truth the ML model is trained and scored on,
+  while WPC forecasts are not; the comparison favours products that target impact coverage.

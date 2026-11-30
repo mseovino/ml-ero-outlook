@@ -66,7 +66,13 @@ def pp_v3(I, con, cat, rep, s2):
     return _pp_core(I | rep, con | cat | s2, cat)
 
 
-def _pp_core(I, sev, cat):
+def pp_v4(I, con, cat, rep, s2):
+    """PP-IS v4 (forecaster 2026-11-30; VALIDATION 124.10): v3, but the CATASTROPHIC-tag HIGH route needs >= 3 CAT-tag
+    cells within 2 cells of the HIGH area, and every HIGH area needs >= 3 cells (no PP-I >= .70 exemption)."""
+    return _pp_core(I | rep, con | cat | s2, cat, v4=True)
+
+
+def _pp_core(I, sev, cat, v4=False):
     I, tg, ca = I & L, sev & L, cat & L
     p = gauss(I, 2.5)
     c = S.cat_of(p)
@@ -74,10 +80,20 @@ def _pp_core(I, sev, cat):
     c = np.where((gauss(tg, 2.5) >= 0.15) & (p >= 0.25), np.maximum(c, 3), c)   # tag-density MDT only on upper-SLGT impacts
     c = np.where(ndi.binary_dilation(ca, structure=np.ones((3, 3))) & L, np.maximum(c, 3), c)
     h = (p >= 0.70) | (ndi.binary_dilation(ca, structure=np.ones((3, 3)), iterations=2) & L & (p >= 0.40))
+    if v4:                                                                       # count land cells only; CAT route needs >= 3 CAT cells nearby
+        h &= L
+        lab, n = ndi.label(h, structure=np.ones((3, 3)))
+        for k in range(1, n + 1):
+            m = lab == k
+            near = ndi.binary_dilation(m, structure=np.ones((3, 3)), iterations=2) & L
+            if (ca & near).sum() < 3:
+                h[m & (p < 0.70)] = False
     lab, n = ndi.label(h, structure=np.ones((3, 3)))
     for k in range(1, n + 1):                                                    # no HIGH area under 3 cells unless PP-I >= .70
-        if (lab == k).sum() < 3 and p[lab == k].max() < 0.70:
+        if (lab == k).sum() < 3 and (v4 or p[lab == k].max() < 0.70):
             h[lab == k] = False
+    if v4:                                                                       # HIGH only through the rule above
+        c = np.minimum(c, 3)
     c = np.where(h, 4, c)
     c[~L] = 0
     return p, nest(c)
