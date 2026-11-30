@@ -7542,3 +7542,76 @@ could not change the verdict.**
   - impact frequency inside each category .05 / .30 / .64 / .85.
 - **Review set re-rendered.** The second panel is now PP-I impacts only (nested, no severity floors) instead of the
   v1 draft, so the effect of the floors is visible.
+
+## 124.7 IEM flood reports as impact evidence (forecaster, 2026-11-30; written before the bulk pull is read)
+- **Why:** the UFVS report layers are nearly empty. 7/4/2025 (Kerr County) has 0 flash flood LSRs; 7/31/2025 has 2,
+  both in the East. IEM has about 20 flash flood reports in central / southern NM on 7/31 alone, including rescues and
+  homes. The impact truth and PP are therefore in practice "FFW issued".
+- **Pull:** IEM LSR archive (mesonet.agron.iastate.edu/geojson/lsr.geojson), 2021-09-01 - 2026-11-29, monthly
+  chunks, kept raw in data/raw/iem_lsr/. Types kept:
+  - FLASH FLOOD, FLOOD, DEBRIS FLOW: impact candidates;
+  - RAIN / HEAVY RAIN: rain evidence only, never an impact;
+  - COASTAL / TIDAL FLOOD: counted, never an impact.
+- **Checks (forecaster: timing, locations, impacts, tags, excessive rain vs river flooding):**
+  - **Timing:** ERO day = event time (valid) 12Z-12Z.
+    - Lag = issuance (from product_id) - valid. Flagged when > 72 h.
+    - Flagged when the remark says the time is estimated.
+    - Both kept; the share is reported.
+  - **Location:** the report's lat/lon. Counts within 40 km of a cell, as UFVS. Exact duplicates (same time, place,
+    type, remark) are dropped.
+  - **Cause:**
+    - FLASH FLOOD and DEBRIS FLOW are rain-driven unless the remark names snowmelt, ice jam, dam / levee failure or
+      breach, tide or surge.
+    - FLOOD counts as rain-driven only if there is no river / gauge / stage / lake / snowmelt / tidal language and
+      the section 114 test passes (Stage IV 24-h >= 25.4 mm within 25 km).
+    - FLOOD with river language is "river" and is never an impact. Low-rain and no-Stage-IV FLOOD reports are
+      excluded, with their counts reported.
+  - **Impact level from the remark:**
+    - S2 = fatality / injury / missing / rescue / evacuation / stranded / water in homes or buildings;
+    - S1 = road or bridge washed out or collapsed, vehicles stalled or swept, debris flow / mudslide;
+    - S0 = the rest (water over roads, etc.).
+  - **Tags:** FFW damage tags (ffw_tags.npz) are compared only in the descriptive tables, never merged with reports.
+- **Outputs:**
+  - data/processed/iem_lsr_cells.npz: per ERO day and cell, a rain-driven report within 40 km, river, S1+, S2;
+  - data/processed/iem_lsr_reports.parquet: every report with its classification and flags;
+  - output/s124_lsr.txt: counts by type, cause, flags and year; share of FFW cells with a rain-driven report within
+    40 km, by region; the same inside PP MDT zones; and 7/4/2025, 7/31/2025 and 8/13/2026.
+- Nothing changes PP or the impact truth until the forecaster has seen this.
+
+## 124.7 Result (run 2026-11-30; scripts/s124_lsr.py, scripts/s124_lsr_report.py; output/s124_lsr.txt)
+- **Pull:** 63 monthly chunks, 0 failures. 126,834 flood / rain reports after de-duplication (2021-09 - 2026-11).
+- **Classifier fixed after the first spot check, before any table was used:**
+  - "river" no longer matches mPING's generic "River/Creek overflowing" or roads named River Rd etc.;
+  - "swift water" without a rescue is not S2;
+  - "stranded" moved to S1.
+- **Causes:**
+  - flash flood, rain-driven 21,816;
+  - FLOOD, rain-driven (Stage IV >= 1 in within 25 km) 7,379;
+  - river 952, FLOOD under 1 in 1,206, FLOOD without Stage IV 681, coastal 2,206, non-rain flash 25;
+  - rain-only 92,569 (never an impact).
+- **Rain-driven impact reports: 29,195.** S2 2,429, S1 3,927, S0 22,839.
+  - Timing: entered > 72 h after the event 4.4%; time estimated 5.2%; median lag 3.3 h.
+- **FFW cells with a rain-driven report within 40 km** (2021-09 - 2026-10): NE .51, Midwest .40, Pacific .35,
+  SE .32, West .26, Plains .24. Stable by year.
+- **PP-IS v2 MDT+ zones** (backtest, 229 zones on 157 days):
+
+  | Zones | Any report | Any S2 report | Any damage tag | Neither reports nor tags | Median share of zone cells with a report |
+  |---|---|---|---|---|---|
+  | All | 87% | 47% | 68% | 7% | .33 |
+  | West of 104W | 79% | 37% | 84% | 7% | .19 |
+  | East | 91% | 52% | 60% | 7% | .38 |
+  | With HIGH (20) | 100% | 85% | 95% | 0% | - |
+
+- **Cases:**
+  - **7/31/2025 NM:** 20 rain-driven flash reports (3 S2, 2 S1): warnings confirmed.
+  - **8/13/2026 West:** 7 reports, no S1 / S2.
+  - **6/18/2026 LA / MS:** 33 reports, 7 S2.
+  - **Kerr County:** the catastrophe peaked on ERO day 7/3 (12Z 7/3 - 12Z 7/4) with only 9 reports (3 S2). Several
+    7/4 reports were entered about 36 days later with times just after 12Z. Reports undercount catastrophic events,
+    and their timing is least reliable exactly then.
+- **Reading:**
+  - UFVS's report layers miss most reports. IEM has ~29k rain-driven impact reports where UFVS has 1-2 cells a day.
+  - Reports confirm only a quarter to a half of FFW cells, depending on region: reporting density, not warning
+    quality. Requiring reports for MDT would penalize sparse areas.
+  - The PP MDT zones are mostly backed by evidence: only 7% have neither reports nor tags.
+  - Reports show that impacts happened; damage tags and S2 reports carry severity, and neither is complete alone.
