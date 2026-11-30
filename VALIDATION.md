@@ -7743,3 +7743,17 @@ could not change the verdict.**
 - **Check:** S5 must equal products_backtest's shadow on every grid (max abs diff reported).
 - **Caveat:** the overlay (S0) is a calibrated cell probability of impact, while PP is a smoothed neighbourhood
   field, so S0 itself can sit below PP before any rule acts. That split is the point of the table.
+
+## 126 Result (run 2026-11-30, code aa88d31; output/s126_mdt_steps.txt). Descriptive.
+- Check: S5 equals chain() exactly (max diff 0).
+- **The overlay itself is most of the MDT shortfall.** MDT+ area bias vs PP v4 before any rule (S0): Day 1 .61,
+  Day 2 .37, Day 3 .20.
+- **The MDT small-area rule (S2) is the only step that removes MDT.** It caps about a third of MDT+ cells at SLGT
+  (Day 1 11.6 -> 7.9 cells/day; Day 2 7.1 -> 4.2; Day 3 3.8 -> 1.8). Bias after it: .41 / .22 / .10.
+  - Of the cells it removes, 18% / 23% / 32% are PP MDT+, against 43% / 43% / 47% for S0 MDT cells as a whole.
+  - CSI effect: Day 1 .196 -> .192 (about neutral); Day 2 .130 -> .111; Day 3 .084 -> .058.
+  - By region (Day 1), the cost is largest in the Pacific (.164 -> .132), MDWST and PLAINS; NE and SE gain slightly.
+- keep_corroborated restores few cells (60 / 122 / 45); rule V' adds no Day 1-2 MDT; the floors add SLGT only.
+- SLGT small-area rule: removes about 7% of SLGT+ cells, 17-21% of them PP SLGT+; CSI flat or slightly up.
+- **Reading:** the forecaster is right that a rule removes MDT, and at Days 2-3 it costs CSI against PP. But the
+  larger gap is scale: a calibrated cell probability sits below a smoothed hindsight field before any rule acts.
