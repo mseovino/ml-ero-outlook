@@ -6679,6 +6679,8 @@ Not a test and no tuning: an input bug, its fix, and a display-only hindcast. No
   The live shadow's missing Day 4 MDT came from the input bug, not from the D20 rule.
 - **Phase 2 scoring:** the forecaster decides whether the 11/26-11/29 live shadows are scored as issued or as
   corrected. Both sets are kept.
+  - **Decided 2026-11-29 (forecaster): Phase 2 scores the corrected 11/26-11/29 shadows.** The as-issued copies
+    (`*_asissued`) stay for the record only.
 
 **115k.1 MDT removals in the hindcast (look-only; forecaster question 2026-11-29; no rule change).**
 - **Data.** The published map files for 10/14-11/29, i.e. the hindcast shadows, plus the corrected shadows for
@@ -7040,3 +7042,363 @@ selected (detections tie at 249, so the stricter one). Live from the next run.**
   - If AIGEFS is missing, the cap applies as before (logged).
 - **Reading.** A small change that affects only rare stratiform heavy-rain regimes. It removes the .14 ceiling that
   held the 11/01 AR at MRGL at Day 5 and nothing else measurable.
+
+## 119 Noise-free stack refit: settling section 117 Q1 (pre-registered 2026-11-29, before any run)
+**Why.** In 117.2, Q1 (U2 + relative QPF) passed rules (1)-(7) but failed the seed check. The current stack's
+seed-to-seed spread (.0871-.0883 impact fair BSS) is about as large as Q1's gain. The spread comes only from the
+random negative subsample in the stack fit: 500,000 of about 1.33 million negatives per lead day.
+
+**Arm F (fixed now).**
+- Fit the v2.0 logistic stack on all negatives with weight 1, so there is no subsample.
+- The fit is then deterministic: the same data always gives the same model, and the seed check becomes moot.
+- Everything else is as deployed: features, LOMO folds, capped calibration map, low-rate maps, gates and D2b.
+- The deployed model JSON format is unchanged, so a winner is a drop-in.
+
+**Candidates.**
+- **U2F:** the deployed U2 features, fitted with arm F.
+- **Q1F:** U2 plus log1p(rel) and a rel-missing flag, as in 117, fitted with arm F.
+- The reference is the deployed U2, which is seed 0 subsampled.
+
+**Tests.**
+- **A.** Q1F vs U2F: the relative-QPF question, with the noise removed.
+- **B.** U2F vs deployed U2, and Q1F vs deployed U2: is the deterministic fit itself any worse?
+- Each comparison uses the section 56 rules (1)-(7), on the section 56 chain, as in 117.
+- Live-chain checks (low-rate maps + gates + D2b), as 117.2:
+  - pooled Days 1-3 impact BSS better, with P(worse) < 20%;
+  - held-back Jul-Oct 2026 impact BSS not worse (P(worse) < 50%);
+  - months better in at least half.
+
+**Selection rule (fixed now).**
+- If Q1F passes A and passes B against deployed U2, Q1F is the candidate.
+- Otherwise, if U2F passes B, U2F is the candidate.
+- Otherwise, nothing changes.
+
+**Before deployment.** The candidate must also pass two more checks:
+- **Shadow refit, as s117_shadow.** The 114.4 scorecard on truth I. High-end SLGT lead must not be lower and misses
+  must not be higher than v3.3.
+- **Out-of-sample replay, 10/14-11/09, as s117_oos.**
+  - High-end first-guess and shadow SLGT lead not lower than deployed.
+  - Days 1-3 shadow MDT+ busts not higher than deployed.
+  - SLGT+ busts no more than 5% higher.
+
+**119.1 Result (output/s119_full.txt; 61 min). No candidate passes; nothing changes.**
+- **Reproduction:** the section 56 chain matches exactly.
+- **The live-chain comparison in this script is not reproduced** (max |diff| .24 vs early_detect_preds_s71_D2b). It
+  started from the HFA OOF instead of the cache. Those lines are not used; the verdict rests on rules (1)-(7).
+- **Q1F vs U2F,** both noise-free:
+  - impact fair BSS: Day 1 .1121 -> .1121 (P(worse) 53%), Day 2 .0841 -> .0847 (4%), Day 3 .0696 -> .0707 (0%),
+    pooled .0887 -> .0893 (1%);
+  - v2w Day 1 .1466 -> .1458 (95%);
+  - rule (1) fails on Day 1. Rules (2)-(7) pass: weighted CSI .3348 -> .3391, office gap .184 -> .178,
+    WEST cool .178 -> .181.
+- **U2F vs deployed:** the deterministic fit is no better (pooled v2w P(worse) 100%, official 100%). Rules (1),
+  (2), (6) and (7) fail.
+- **Reading:**
+  - relative QPF adds skill at Days 2-3 and nothing at Day 1;
+  - 117's Day 1 "gain" was subsample noise;
+  - full-data fitting is not an improvement in itself.
+
+**119.2 Q1 at Days 2-3 only (pre-registered 2026-11-29, after 119.1; the Day 2-3 split was chosen from 119.1, so the
+out-of-sample replay is the independent check).**
+- **Candidate Q23:**
+  - Day 1 is the deployed U2 (unchanged by construction);
+  - Days 2-3 are the Q1 stack (U2 + log1p(rel) + missing flag), subsampled exactly as deployed.
+- **Live:** live_v20 already switches the rq columns per lead day (`days[d].rq`), so this needs no new code path.
+- **Pass, all required:**
+  - **(a) Section 56 rules (1)-(7) on the section 56 chain, seed 0.** Rule (1) is applied to Days 2 and 3 (Day 1
+    identical). Rule (4), the Day 1 office gap, is identical by construction.
+  - **(b) Live chain (maps + gates + D2b), seeds 0, 1 and 2:**
+    - Days 2-3 pooled impact fair BSS better on every seed, with P(worse) < 20% on every seed;
+    - Days 1-3 v2w not worse (P(worse) < 50%) on every seed.
+  - **(c) Held-back Jul-Oct 2026:** Days 2-3 impact P(worse) < 50% on seed 0.
+  - **(d) Out-of-sample replay 10/14-11/09 (s117_replay / s117_oos with Q23):**
+    - first-guess high-end SLGT lead not lower than U2;
+    - Days 1-3 first-guess SLGT+ busts no more than 5% higher.
+- **Then** the shadow refit and the 119 shadow checks before deployment.
+
+**119.3 Result (output/s119b_checks.txt). Q23 FAILS (b) on seed 2; not deployed. (a) was stopped unrun, because it
+could not change the verdict.**
+- **Reproduction:** exact on the live chain. Day 1 is identical (max |diff| 0).
+- **Days 2-3 pooled impact fair BSS:**
+  - seed 0: .0754 -> .0766 (P(worse) 0%);
+  - seed 1: .0753 -> .0763 (0%);
+  - seed 2: .0759 -> .0763 (13%).
+- **Days 1-3 v2w P(worse):** 8%, 15%, **50%** on seeds 0, 1, 2. The rule needed < 50%, so the seed 2 change is nil.
+- **By day:**
+  - Day 2 P(worse) 0%, 2%, 2%, and 4% in the noise-free 119.1 fit;
+  - Day 3 1%, 6%, **81%**.
+- **Held-back Jul-Oct 2026, Days 2-3:** impact .0838 -> .0849 (0%), v2w .1081 -> .1102 (0%). 11 of 16 months better.
+  Reliability unchanged.
+- **Reading:**
+  - relative QPF gives a small, consistent gain at Day 2 only;
+  - Day 3 is not robust, and Day 1 has nothing;
+  - the gain is too small for the current sample to confirm. Narrowing again to Day 2 alone would be a third
+    post-hoc cut, so it is not tested now.
+  - Recheck when the Phase 2 period (Dec-Jan) adds about 60 independent days. The candidate file
+    models/stack_v20_hfa_u_q23_2run.json is kept (inactive).
+
+## 120 REFS and the impact-scale shadow (2026-11-29)
+**120.0 Look (output/s120_refs_look.txt; no rule change).**
+- **Data:**
+  - REFS 00Z cycles 2026-08-13..11-28. The local gaps were backfilled from AWS (scripts/refs_backfill), 108 cycles.
+  - Day 1 = f12-36, Day 2 = f36-60.
+  - Cell max fields: P(24-h > k-yr ARI), max over 6-h windows of P(6-h > k-yr ARI), and P(> FFG).
+  - Backtest = 115 C grids valid 08-13..10-04. Its shadow is approximate: rules without the AIFS-based K2 / Q.
+  - Out of sample = the published hindcast / corrected shadows, valid 10/14..11/24.
+- **Cell AUC vs impact I:**
+  - the shadow is .944 in both samples;
+  - the best REFS product is r6_2 (.904 / .939); r24_10 is .825 / .824.
+  - REFS does not replace the shadow.
+- **Within shadow categories, REFS separates impacts in both samples (r6_10 = 6-h 10-yr):**
+
+  | Shadow category | Sample | r6_10 <= .05 | r6_10 > .5 | Category overall |
+  |---|---|---|---|---|
+  | SLGT | backtest | .138 | .332 | .235 |
+  | SLGT | out of sample | .150 | .406 | .258 |
+  | MRGL | backtest | .029 | .141 | .058 |
+  | MRGL | out of sample | .050 | — | .071 |
+  | MDT+ | backtest | .11 (n 90) | .64 (n 206) | — |
+
+  - In MRGL, r6_10 .15-.30 verifies at .10 / .14.
+  - P(> FFG 3 h) within MDT+: AUC .65 / .72.
+- **D20-removed MDT groups:**
+  - backtest (122 groups, Aug-Sep): no REFS separation;
+  - out of sample (46 groups, Oct-Nov): strong separation. r6_10 >= .25 verifies at .56 (27 groups), < .25 at .14
+    (18).
+  - The samples disagree, and the out-of-sample one cannot test a rule chosen from it, so no K3 rule is proposed.
+- **Florida 11/18-11/20:**
+  - the removed Day 1-2 groups had r24_10 .70-.77, r6_10 .44-.54 and P(> FFG 3 h) .36-.53;
+  - they verified at .62-.86.
+
+**120.1 REFS adjustment of the shadow, Days 1-2 (pre-registered 2026-11-29, before any fit).**
+- **Model R:** logistic regression on land cells,
+
+  `y_I ~ logit(clip(shadow, .005, .995)) + r6_10 + r6_2 + r24_10 + ffg3 + day2`.
+
+  - Fit on the backtest, valid 08-13..10-04. The shadow is the full chain with AIFS, as deployed.
+  - Apply unchanged to the out-of-sample valid 10/14..11/24.
+  - When REFS is missing, the shadow is unchanged.
+- **Pass, all on out of sample, Days 1-2, truth I:**
+  - **(i)** fair categorical BSS better than the shadow, with P(worse) < 20%. Categories use .05 / .15 / .40 / .70;
+    the block bootstrap is by valid day.
+  - **(ii)** region-day MDT+ busts not higher than the shadow; SLGT+ busts no more than 5% higher. Definitions as
+    s117_oos.
+  - **(iii)** high-end (116 H2|H3) Day 1-2 SLGT+ detection not lower.
+  - **(iv)** reliability: the |forecast - observed| gap no larger than the shadow's, in each category with n >= 200.
+- **Reported, not required:** a backtest week-blocked cross-validation; Florida 11/19 Day 1 / Day 2.
+- **If it passes,** it is a display candidate. Deployment needs the forecaster's OK and the live REFS timing check
+  (00Z REFS is about 03:35Z; the nightly runs at 07:05Z).
+
+**120.2 Result (output/s120_refs_cal.txt). Model R FAILS every criterion out of sample; not deployed.**
+- **Fit:** 105 backtest grids. Coefficients:
+  - logit shadow +1.06;
+  - r6_10 +.66, r6_2 +1.50, r24_10 -1.93, P(> FFG 3 h) +2.14.
+- **Backtest week-blocked CV:** fair BSS .1507 -> .1682 (P(worse) 0%).
+- **Out of sample (81 grids):**
+  - **(i)** .1541 -> .1450 (P(worse) 82%); Day 1 .179 -> .171, Day 2 .131 -> .123;
+  - **(ii)** SLGT+ busts ML-only 6 -> 12, MDT+ 2 -> 15;
+  - **(iii)** high-end SLGT+ detections 27 -> 25;
+  - **(iv)** reliability worse.
+- **Florida:** 11/19 Day 1 max .39 -> .46, one MDT cell. Day 2 lower.
+- **Reading:**
+  - a REFS adjustment learned on Aug-Sep convection does not transfer to the cool season, where the impact rate is
+    .005 vs .018;
+  - the within-category REFS signal in 120.0 is real in both seasons, but its level and weights are
+    season-dependent;
+  - a usable REFS term needs cool-season REFS training data. That means the RRFS/REFS hindcast the forecaster's
+    lead mentioned, or our own archive through spring 2027.
+  - Not retried on the same out-of-sample data (it would no longer be independent).
+- **Archive note (correction):** the REFS archive is 2026-08-13 on, 108 00Z cycles plus 12Z. It is not "about 3
+  days", as stated in the 11/29 Florida note.
+
+**120.3 Calibration-preserving REFS adjustment, month-blocked (pre-registered 2026-11-29, after 120.2).**
+- **Why:** 120.2 failed through the level, not the ranking. Model R re-learned the base rate on Aug-Sep. The
+  within-category REFS signal held in both seasons (120.0).
+- **Model RC:**
+
+  `logit p' = logit(shadow) + sum_f b_f * (f - mean_f[shadow category, training months])`
+
+  - Fixed offset 1 on logit(shadow), and no intercept.
+  - f = r6_10, r6_2, r24_10, P(> FFG 3 h).
+  - Category means come from the training months.
+  - The b_f are fitted by logistic regression with an offset.
+- **Data:** every REFS-covered Day 1-2 grid, valid 2026-08-13..11-24 (backtest 115 C shadows + published
+  hindcast / corrected shadows). The test is leave-one-month-out over Aug, Sep, Oct, Nov.
+- **Pass, all required:**
+  - **(i)** pooled fair BSS (truth I) better than the shadow, with P(worse) < 20% (day bootstrap);
+  - **(ii)** better in each of Oct and Nov separately;
+  - **(iii)** Oct-Nov region-day MDT+ busts not higher; SLGT+ busts no more than 5% higher;
+  - **(iv)** reliability gap not worse in any category with n >= 200;
+  - **(v)** Oct-Nov high-end Day 1-2 SLGT+ detections not lower.
+- **Caveat, fixed now:** Oct-Nov were seen in 120.0 / 120.2. A pass makes RC a prospective log-only candidate from
+  December, not a display change.
+
+**120.4 Result (output/s120c_lomo.txt). RC FAILS (ii), (iii) and (iv); not adopted. Much closer than R.**
+- **Data:** 186 grids, 645k cells. Impact rate Aug .019, Sep .017, Oct .008, Nov .004.
+- **(i)** pooled fair BSS .1534 -> .1635 (P(worse) 0%): pass.
+- **(ii)** fails on November:
+  - Aug .146 -> .160, Sep .151 -> .159, Oct .140 -> .149 (P(worse) 5%);
+  - **Nov .2335 -> .2330 (51%).**
+- **(iii)** Oct-Nov SLGT+ busts ML-only 6 -> 7, **MDT+ busts 2 -> 9**: fail.
+- **(iv)** reliability fails: MDT-level cells rise 1675 -> 2626, and in the .40-.70 bin forecast .494 vs observed
+  .419 (the shadow's gap is .034).
+- **(v)** high-end Day 1-2 SLGT+ detections 34 -> 35; **MDT+ touches 13 -> 25**: pass.
+- **Florida:** RC restores the 11/19 MDT on Day 1 (6 cells, max .56) and Day 2 (3 cells, .44).
+- **Reading:**
+  - Keeping the shadow's level fixes most of R's failure, and REFS ranking helps through October.
+  - RC promotes too much to MDT: high-end touches double, but so do MDT busts. That is the same trade-off the
+    forecaster weighed for K2.
+  - Not retuned on these data.
+  - REFS captures are archived nightly, so a Dec-Mar retrospective test needs no extra logging. Recheck RC, with
+    an MDT-promotion limit pre-registered then, on the first 60 cool-season days (about 2027-01-31, the Phase 2
+    endpoint), or with the REFS hindcast if it arrives.
+
+## 121 D2b ceiling, West cool season, high pre-cap tail (descriptive; pre-registered 2026-11-29 before running)
+- **Prompt:** valid 12/01 Day 3. D2b lowered pre-cap .74-.75 cells (Death Valley, southern NV, E Mojave) to .39 where WPC
+  expanded MDT. 12/01 is excluded; no rule change can come from this section (live day; D2b is a forecaster doctrine).
+- **Prior evidence, not re-litigated:**
+  - Section 71: governed cells verify below ordinary Slight in every pre-cap bin.
+  - Section 89 B (2007-2019 cool-season reforecast): West regime FFW ratio .21 [.12, .31].
+  - The cut not yet made: the West cool-season tail at pre-cap .55+ and .70+.
+- **Population:**
+  - Section 71 Days 1-3 live set, built with the same code: deployed -> gates conv, pre-cap = deployed.
+  - Region WEST (the gate already excludes west of 117W), months Oct-May (cap71 COOL).
+- **Reported:**
+  - Governed cells by pre-cap bin (.40-.55, .55-.70, .70+): cells, valid days, impact rate (FFW | reports), v2w rate.
+  - The same for ungoverned WEST cool cells at matched pre-cap; ordinary ungoverned SLGT (.15-.40) as reference.
+  - 90% intervals from a 14-day block bootstrap (2,000 draws, seed 121).
+  - Days carrying the governed .55+ impacts.
+- **Reading (fixed now):**
+  - (a) Governed .55+ impact rate below ordinary ungoverned SLGT, with the upper 90% bound below ungoverned MDT at
+    matched pre-cap -> supports D2b at the high end.
+  - (b) At or above ungoverned MDT at matched pre-cap -> evidence against the ceiling for the high tail; goes to the
+    forecaster as a doctrine question.
+  - (c) Otherwise inconclusive.
+  - Fewer than 5 valid days in a bin -> inconclusive for that bin.
+
+### 121.1 Result (output/s121_d2b_west.txt; reproduction vs section 60 current exact)
+- **Population:** WEST cool season, 2025-10..2026-05 plus Oct 2026: 712,730 rows, 756 governed.
+- **Ordinary ungoverned SLGT (.15-.40):** impact .130 [.098, .156] (88 days).
+
+| Pre-cap bin | Governed: n / days / impact [90%] | Ungoverned: impact [90%] | Reading |
+|---|---|---|---|
+| .40-.55 | 67 / 13 / .030 [.000, .086] | .262 [.205, .308] | (a) supports D2b |
+| .55-.70 | 28 / 6 / .179 [.000, .353] | .377 [.325, .407] | (c) inconclusive |
+| .70+ | 23 / 5 / .174 [.000, .290] | .565 [.495, .622] | (c) inconclusive |
+| .55+ | 51 / 7 / .176 [.000, .308] | .447 [.387, .480] | (c) inconclusive |
+
+- **The .55+ governed cells verify at about Slight level** (.18 vs .13), well under ungoverned MDT (.45).
+- **They sit on only 7 days. 5 of the 7 are in the SoCal interior just east of 117W**, the 12/01 location:
+  - 10/14/2025: 1 cell, 0 impact cells.
+  - 11/15/2025: 19 cells, 3 impact cells, max .77.
+  - 11/21/2025: 4 cells, 0 impact cells.
+  - 12/24/2025: 13 cells, 6 impact cells (.46, MDT-level), max .75.
+  - 2/16/2026: 4 cells, 0 impact cells.
+  - Together: 41 cells, 9 impact cells (.22).
+  - The other 2 days are Montana, 5/30-5/31: 10 cells, 0 impact cells.
+- A SoCal-interior hypothesis drawn from these 5 days is post hoc. It is tested on independent years in 121.2.
+
+## 121.2 SoCal interior D2b regime on the 2007-2019 reforecast (Sample B; pre-registered 2026-11-29 before running)
+- **Data and machinery:** section 89 Step 2, unchanged: same rows, score (score_s0a), G / N groups, frozen weights
+  and 7-day blocks.
+- **Box:** 32.5-37.0N, 117.0-114.5W (east of 117W, as the live gate). Comparison: the rest of WEST (PCST/SW/ROCK east
+  of 117W).
+- **Reported:**
+  - Standardized FFW ratio G / N in the box, 90% interval (5,000 replicates, seed 8902).
+  - The same for the rest of WEST.
+  - Support: G blocks with FFW per band.
+  - Reported only: G rows at score >= .40 in the box, FFW O/E vs N rows at score >= .40.
+- **Reading (fixed now):**
+  - Box G blocks with FFW < 10 -> inconclusive.
+  - Upper bound < .70 -> the low-consequence premise holds in the SoCal interior too (12/01-type cuts consistent with
+    the evidence).
+  - Point >= .70, or lower bound >= .50 -> the SoCal interior is a candidate exception, a doctrine question for the
+    forecaster.
+  - Otherwise inconclusive.
+
+### 121.2 Result (output/s121b_box.txt; WEST reproduces the 89 addendum, .208 [.116, .306])
+- **SoCal interior:**
+  - Standardized FFW ratio G / N .472 (90% .293 to .651).
+  - 1,692 G rows, 289 G FFW events; G blocks with FFW per band 17 / 17 / 12.
+- **Reading: the premise holds** (upper bound .651 < .70).
+- **Rest of WEST east of 117W:** .129 (.062 to .212).
+- **Reported only, score >= .40:**
+  - Box: G O/E .589 (129 FFW) vs N .750 (90 FFW).
+  - Rest of WEST: G .040 vs N .114.
+- **Empirical:**
+  - The SoCal interior is where the low-consequence premise is weakest. The regime cuts warning yield about in half,
+    against about 8x elsewhere in the West.
+  - At high scores, regime cells there approach parity with the other cells.
+  - The box has 3.5% of West regime rows but 45% of West regime FFW events.
+  - Consistent with 12/24/2025 (governed .55+ cells verifying at .46).
+- **Not a rule change.** By the pre-set reading the 12/01 desert cuts are consistent with the evidence. The weak
+  margin is recorded for the forecaster's doctrine review. 12/01 verification is added to this record when final.
+
+## 122 Day 3 HIGH with a strict severity bar (pre-registered 2026-11-29 before running)
+- **Prompt:** valid 12/01. The Day 3 chain had 36 cells at .70+, and WPC issued a Day 3 HIGH.
+- **Already on record:**
+  - Day 3 HIGH was switched off 2026-10-22: 0 of 6 Day 3 HIGH areas had 100-yr within 100 km; impact .08 against
+    Day 3 MDT .39 (output/high_fl_check.txt).
+  - The Day 3 tau (.133) is unstable (bags ~.10, section 107), and the whole 12/01 event clears it.
+  - Re-enabling the old gate is not a candidate.
+- **Question:** does a much stricter Day 3 severity bar separate HIGH-level events?
+  - The bar is .203, the 99th percentile of Day 3 severity among MDT+ cells, recorded in 115i before this section.
+  - It is not chosen from outcomes.
+- **Population:**
+  - The section 71 D2b chain (pre-HIGH-gate), Day 3, valid 2025-07-04..2026-10-04, land cells.
+  - Model B severity as in the cache.
+  - Truths: impact (FFW | reports), official, and Stage IV >= 100-yr within 100 km (high_fl_check.ari100_targets).
+- **Reported:**
+  - MDT+ cells (>= .40) by severity bin (< .133, .133-.203, >= .203), and the same for .70+ cells.
+  - For each bin: cells, valid days, impact / official / 100-yr rates.
+- **Candidate H3:** Day 3 HIGH where severity >= .203, chain >= .70 and >= 3 connected cells. Objects are listed.
+- **Pass (H3 worth proposing to the forecaster as a live change; otherwise not), all of:**
+  - (i) objects on >= 3 distinct valid days;
+  - (ii) cell impact rate >= .60;
+  - (iii) 100-yr-within-100-km rate >= .30;
+  - (iv) no more than one third of objects with impact fraction < .25.
+- **Reference:** Day 1 WPC HIGH impact .92, 100-yr .59.
+- 12/01 is outside the sample and is reported only (Day 3 severity max .46).
+
+### 122 Result (output/s122_d3high.txt): FAIL, no live change
+- **386 Day 3 valid days. MDT+ cells by Day 3 severity:**
+  - < .133: 2,281 cells, 149 days; impact .44, official .59, 100-yr .09.
+  - .133-.203: none. The isotonic severity has no values in this range.
+  - >= .203: 62 cells, 5 days; impact .11, official .34, 100-yr .00.
+- **.70+ cells:** low severity 635 cells, 70 days (impact .56, official .78, 100-yr .17); high severity 4 cells, 1 day
+  (impact 0).
+- **H3:** 1 object (Montana 9/07/2026, 4 cells, impact 0). Fails (i)-(iv).
+- **Reading:**
+  - In the out-of-sample record, high Day 3 severity marks worse-verifying MDT, not HIGH-level events.
+  - Day 3 .70+ cells as a whole verify at strong-MDT level (impact .56, 100-yr .17), not at the Day 1 WPC HIGH level
+    (.92 / .59).
+  - The 12/01 Day 3 severity (.46) therefore carries no demonstrated HIGH signal.
+  - Day 3 HIGH stays off. Nothing to propose.
+
+## 123 Earlier Days 2-3 update from the 06Z cycle (T0+Q) (pre-registered 2026-11-29 before any T0 number)
+- **Forecaster (2026-11-29):** day shift issues Days 2-3 by about 17-18:30Z (due 20:30Z). They need the earliest update
+  that is reasonably different from 00Z, as the night shift's early run.
+- **T1+Q timing:**
+  - T1+Q (sections 86/87/87b) starts 16:50Z.
+  - It missed 5 of 29 days since 11/01 (11/04, 11/05, 11/17, 11/27, 11/29).
+  - Today it failed on the 06Z AIGEFS.
+- **Candidate T0+Q:**
+  - Identical to T1+Q except that every GEFS-derived input is the 06Z GEFS (archived to f90, 478 cycles), not the 12Z.
+  - GEFS-derived inputs: v1.0 base, gefs_agree, the 5-member mean 24-h, CAPE max, PW mean.
+  - Day windows are shifted -6 h.
+  - The AI inputs are already 06Z in T1 and stay unchanged: AIGEFS, AIFS ENS ep, AIFS Single. FFG stays 00Z.
+  - Cache data/processed/update20_06 = the update20 cache with those keys rebuilt from 06Z.
+  - Possible start about 14:30Z (the update16 slot that already fetches the 06Z AI).
+- **Test:** scripts/dc87.py unchanged in logic (clone scripts/s123_dc.py, paths only).
+  - Live order: T0 -> Q (pre-doctrine, fitted out of sample in the test) -> doctrine.
+  - Five section 87 criteria, seeds 0-3, all rows and held-back rows (inits >= 2026-07-01).
+  - Under both the 0.14 cap and the D2b ceiling.
+  - P1 (live order = 0 regime cells above the doctrine value) must hold.
+- **Pass:** every P2 criterion in both scopes and both cap versions, as 87b.
+- **Reported:**
+  - T0 vs 00Z: how different it is, as mean |change| and the category changes per day.
+  - T0 vs T1: impact fair BSS on the same rows, seed 0.
+- **Decision rule:**
+  - T0 passes -> propose to the forecaster as an earlier display-only Days 2-3 layer (about 14:30Z), with T1 kept at
+    16:50Z as the later refresh.
+  - T0 fails -> no earlier layer. The 16:50Z run gets a retry window instead (an operational change, no model change).

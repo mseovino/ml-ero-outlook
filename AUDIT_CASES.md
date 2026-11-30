@@ -1096,3 +1096,42 @@ barrier island south of Cape Canaveral by mid-morning 11/19, with record floodin
   resolve a mesoscale coastal-convergence event, and WPC's HIGH was effectively a nowcast.
 - **The input that would help is CAM guidance** (WPC cited REFS 8 in+ probabilities >= 50%). We capture REFS for only
   3 days, so there is no training history yet. Building a REFS / HREF archive is a candidate next step.
+
+- 2026-11-29 follow-up to the Florida 11/18-11/20 entry (VALIDATION 120):
+  - **REFS:** the archive goes back to 2026-08-13, not about 3 days.
+  - **REFS on the removed Day 1-2 MDT groups:** P(24-h > 10-yr) .70-.77, and the groups verified at .62-.86.
+  - **REFS adjustment:** one fitted on Aug-Sep data fails out of sample (120.2). The cool-season REFS hindcast is
+    the needed input.
+
+- **Watch case: valid 2026-12-01 Southern California (logged 11/29, before the event; verify after the final truth).**
+  - **First guess:**
+    - MDT .69 over SoCal from the Day 5 run (11/27), Day 4 (11/28) and Day 3 (11/29).
+    - Pre-gate the chain was 1.00 at Days 4-5 and .74-.75 at Day 3. That is a broad plateau over the LA / Ventura /
+      Kern mountains, the Inland Empire, the Mojave and the Colorado River corridor.
+  - **Day 3 HIGH gate:**
+    - Day 3 is not HIGH-eligible, so the 36 cells at >= .70 were gated to .69.
+    - Model B severity peaked at .46 (San Bernardino Mountains / Inland Empire); the LA basin was .23-.24. 57 cells
+      had severity >= the Day 3 tau (.133) and the first guess >= .40. Compare Florida 11/19, which peaked at .02.
+  - **D2b:** lowered 28 cells in the eastern Mojave / low deserts (117-115.5W) to .39.
+  - **Shadow v3.3, corrected:**
+    - Day 3: 28 MDT cells, max .63; 14 of them on the LA / Ventura / OC coast and mountains.
+    - Day 4: 24 MDT cells, max .56.
+    - The as-issued Day 4 (broken wetness) had no MDT.
+  - **Questions for verification:**
+    - Was HIGH-level impact reached, and where: coast vs inland?
+    - Did D2b wrongly remove MDT in the deserts?
+    - Would a Day 3 HIGH gate have helped here?
+  - **WPC Day 3 update (ERD 11/29 afternoon, paraphrased):**
+    - HIGH added over the San Gabriel / San Bernardino mountains and much of LA / Ventura counties, including the LA metro.
+    - MDT broadly expanded through the Inland Empire, Kern / Inyo valleys and Death Valley, into southern NV west of
+      Las Vegas; MDT kept over Orange / San Diego.
+    - Cited 25-50 yr ARIs in both the mountains and the inland deserts.
+  - **Our Day 3 (00Z 11/29) by subregion, against that:**
+    - **LA / Ventura:** 8 cells. First guess .69 everywhere (pre-gate .75); Model B severity only .24; shadow max .63, with 7 MDT.
+    - **San Gabriel / San Bernardino / IE:** first guess .69 (4 MDT); 2 D2b cuts; severity .46, the highest; shadow max .52.
+    - **OC / SD:** first guess .69 (8 MDT); shadow .52 (8 MDT).
+    - **Kern / Inyo / Death Valley:** pre-gate up to .75 (9 cells >= .70); D2b cut 8 cells to .39; shadow 2 MDT.
+    - **Southern NV west of LV:** pre-gate up to .74; D2b cut 6 of 8 cells, so the first guess has no MDT; shadow max .26.
+    - **E Mojave / CO River:** 10 D2b cuts; shadow 4 MDT.
+    - So D2b removed MDT where WPC expanded it (Death Valley, southern NV). This is a direct test of the D2b low-CAPE ceiling.
+    - Severity puts the high end in the mountains / IE, not the LA basin.

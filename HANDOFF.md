@@ -67,6 +67,14 @@ record (it shows correct execution and publication, not better forecasts that da
   - Tried and failed: shadow inputs (relative QPF, recent rain) and long-lead floors (116.5).
   - First-guess relative QPF Q1 passed the section 56 rules but failed the seed check (117.2; the seed spread of the
     stack is as large as the gain -> a bagged stack is a candidate).
+  - Section 119 (2026-11-29) settled Q1. With a noise-free fit (all negatives), relative QPF adds nothing at Day 1. A
+    Days 2-3-only version, Q23 (models/stack_v20_hfa_u_q23_2run.json, inactive), failed seed 2 (119.3). Only Day 2
+    is consistently better. Recheck after Phase 2 adds about 60 days.
+  - Section 120 (REFS): the archive covers 2026-08-13 on (108 00Z cycles), and local gaps are backfilled from AWS.
+    REFS separates impacts within shadow categories in both seasons. But an adjustment fitted on Aug-Sep fails
+    Oct-Nov (120.2). Wait for cool-season REFS (the RRFS/REFS hindcast the forecaster's lead mentioned, or our own
+    archive).
+  - Phase 2 scores the corrected 11/26-11/29 shadows (forecaster, 2026-11-29).
   - Days 4-5 G-cap exemption: VALIDATION 118.
   - Tooling: s116_highend (high-end scorecard), s117_replay (exact live replay from archived inputs, parity 0 from
     10/25), s118_oos.
@@ -110,7 +118,7 @@ record (it shows correct execution and publication, not better forecasts that da
 
 **Other live jobs:** informal Day 1 16Z update (14:30Z, mode update16; not validated); viewer + public map at 22:30Z
 (provisional verification after WPC's ~21Z posting). Triggers: cron-job.org only. The four laptop "ML ERO ..."
-scheduled tasks are still registered (state Ready); retiring them needs the user's OK.
+scheduled tasks were disabled 2026-11-29 (forecaster OK; still registered, re-enable with schtasks /change /enable).
 
 **Open (in the priority order above):**
 - Case review once final UFVS is in (~11/03-11/07; AUDIT_CASES.md): KC / SE KS / NE OK (we carried Moderate, WPC
@@ -144,8 +152,8 @@ scheduled tasks are still registered (state Ready); retiring them needs the user
 - NOAA AIGEFS `.idx` offsets are wrong for 2026-04-01..16: `aiens._scan_for_apcp` walks the GRIB headers instead.
 - PowerShell `*>` writes UTF-16 logs; the watchdog decodes them.
 - Write files with `encoding="utf-8"` (Windows cp1252 default breaks on symbols).
-- The old laptop scheduled tasks (03:15 archive, 04:15 scoring, 04:45 HREF, 18:30 viewer; HANDOFF_HISTORY.md) are
-  superseded by the cloud pipeline; they are still registered on the laptop until the user agrees to retire them.
+- The old laptop scheduled tasks (archive, scoring, HREF, viewer; HANDOFF_HISTORY.md) are superseded by the cloud
+  pipeline and were disabled 2026-11-29 (forecaster OK).
 - Static bundle: pack to a file named exactly `static.tar.gz` (the cloud downloads that asset name).
 - 2026-11-04: HREF, NAM, HiResW ARW and SREF retired operationally (forecaster), replaced by RRFS / REFS. None is a
   live model input (HREF / REFS were capture-only); REFS capture continues from refs/prod. **HRRR is a live input**
@@ -255,6 +263,7 @@ days).
 
 ## Deletions log
 - 2026-11-26 (forecaster OK; free space was 97 GB, now 109 GB): data/processed/dataset_d15.parquet (5,729 MB; superseded by dataset_d15m, no code references), data/processed/dataset_2024cal.parquet (3,509 MB; section 57 / time_retrain experiments only), data/processed/v3_ante (3,018 MB; rejected experiment, scripts/eval_ante.py). All regenerable. Then data/processed/ablation (19,533 MB; section 57 closed 2026-10-28, no config passed, C0 stays; regenerable via scripts/ablation57.py / recursive_stack.py / time_retrain.py), free 128 GB. Keep s108 (Stage 2).
+- 2026-11-29 repo cleanup (forecaster OK): removed 25 legacy scripts (not run by the pipeline, not imported, not cited in any doc or tied to a VALIDATION section; early-Oct v1-v1.3 era: ai_firstlook, blend_d15, calibrate_regions, case_diag, case_maps, case_recent, check_bulk_fc, check_ufvs_fix, check_ufvs_layers, experimental_day4, final_holdout, isaias_look, isaias_ufvs, live_cycle, live_days, pick_cases, pick_cases_masked, prelim_check, preview_d45_ai, ptype_check, ptype_map, tc_guidance, v12_informal_12z, v3_ops_only, winter_check) and the 12 Oct 7-8 root download/retrain runners (run_*.ps1, resume_all.ps1, run_retrain_m.sh). All recoverable from git (`git show 9038b6b:scripts/<name>.py`). Index of what is left: scripts/README.md (`python -m scripts.script_index`). The four laptop "ML ERO ..." scheduled tasks were DISABLED (not deleted): the cloud does all of it, and the laptop live_archive was failing nightly on DiskFull after starting GEFS downloads.
 
 ## Cloud nightly pipeline (2026-10-19)
 The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,

@@ -88,10 +88,14 @@ It went through several rule rounds on that same sample, so the real test is **p
 |---|---|
 | `MODEL_CARD.md` | How every layer was trained: data, inputs, weights, thresholds (generated from the live model files by `scripts/model_card.py`) |
 | `HANDOFF.md` | Current state, rules, gotchas, deployment procedure, deletions log |
-| `VALIDATION.md` | Every pre-registered test and its result (impact-scale work: sections 114–115j) |
+| `VALIDATION.md` | Every pre-registered test and its result, sections 1–123 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123) |
 | `AUDIT_CASES.md` | Live case log: forecasts vs WPC vs what happened, including forecaster reasoning |
 | `DESIGN_TARGET.md` | What the target should be, including the ERO definition from WPC training |
-| `EXPERIMENTS.md` | Older experiment log |
+| `DOCTRINE.md` | The doctrine layers (low-CAPE ceiling D2b, Days 4–5 cap) and why they are rules rather than model fits |
+| `REVIEW81.md` | Forecaster's daily review log of the FFG-scale shadow (section 81) |
+| `HANDOFF_HISTORY.md` | Superseded "current state" notes, moved out of `HANDOFF.md` (history only) |
+| `EXPERIMENTS.md` | Early experiment log (v1–v3 era, Oct 2026; history only) |
+| `scripts/README.md` | Index of every script: live pipeline, research record by section, data builders, legacy |
 
 ## How it runs
 
@@ -100,7 +104,7 @@ It went through several rule rounds on that same sample, so the real test is **p
   | Run | Time |
   |---|---|
   | Early | 04:50Z |
-  | Nightly | 06:55Z (retry 07:45Z) |
+  | Nightly | 07:05Z (retry 07:45Z) |
   | Day 1 16Z update | 14:30Z |
   | Days 2–3 update | 16:50Z |
   | Viewer refreshes | 08:50Z / 22:30Z |
@@ -126,7 +130,8 @@ It went through several rule rounds on that same sample, so the real test is **p
 ## Repository layout
 
 - `ero/`: core library (grids, ingest, verification).
-- `scripts/`: training, live runs, scoring, viewer and map.
+- `scripts/`: training, live runs, scoring, viewer and map. **`scripts/README.md`** lists every script by group
+  (regenerate with `python -m scripts.script_index`).
 - Key live scripts:
   - `scripts/live_archive.py`
   - `scripts/live_modelb.py`
