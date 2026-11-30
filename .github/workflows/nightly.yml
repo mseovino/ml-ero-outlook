@@ -248,7 +248,15 @@ jobs:
           set -euo pipefail
           # the early run must not overwrite a site the official nightly may already have published
           if [ "$MODE" = "early" ] && [ "$(date -u +%H%M)" -ge 0640 ]; then echo "early run finished after 06:40Z; site not published"; exit 0; fi
-          python -m scripts.cloud_state site /tmp/site
+          rm -rf /tmp/site
+          if [ "$MODE" = "early" ]; then
+            # the early run builds no viewer page: keep the published site and replace only map/
+            git clone -q --depth 1 -b gh-pages "https://x-access-token:${SITE_TOKEN}@github.com/${SITE_REPO}.git" /tmp/site
+            rm -rf /tmp/site/.git
+            python -m scripts.cloud_state site-map /tmp/site
+          else
+            python -m scripts.cloud_state site /tmp/site
+          fi
           cd /tmp/site
           git init -q -b gh-pages
           git config user.name "ml-ero bot"; git config user.email "actions@users.noreply.github.com"

@@ -7702,3 +7702,24 @@ could not change the verdict.**
   (section 114 regions).
 - **Caveat stated with the result:** PP is built from the same impact truth the ML model is trained and scored on,
   while WPC forecasts are not; the comparison favours products that target impact coverage.
+
+## 125 Result (run 2026-11-30, code 739b791; output/s125_scorecard.txt). Descriptive.
+- **Backtest (373 / 361 / 359 common rows, Days 1-3).** CSI vs PP v4; difference vs WPC with 95% CI (seed 2 agrees):
+  - Day 1: MRGL+ WPC .402, first guess .400 (-.002, ns), shadow .439 (+.036); SLGT+ .306 / .303 (ns) / .339
+    (+.033); MDT+ .098 / .179 (+.081) / .192 (+.094); HIGH .077 / .106 (ns) / .078 (ns).
+  - Days 2-3: the shadow leads at MRGL+ and SLGT+ (+.047 / +.065 Day 2; +.056 / +.085 Day 3); the first guess leads
+    at SLGT+ on Days 2-3 and at MDT+ on all days.
+  - Area bias vs PP: WPC MDT+ .25 (Day 1) -> .07 (Day 3); shadow .42 -> .10; first guess 1.28 -> .31. The first
+    guess has SLGT+ bias 1.44 and issues SLGT on 80% of days without a PP SLGT (WPC 25%, shadow 40%).
+  - Day 1 placement: of WPC MDT cells, 43% are PP MDT+ (shadow 53%, first guess 26%). Of WPC HIGH cells (39), 77% are
+    PP HIGH; shadow and first guess HIGH cells are mostly PP SLGT/MDT.
+  - Regions, Day 1 MDT+: the shadow's lead is largest in NE (.311 vs .075) and WEST other (.210 vs .074); SE is even
+    (.187 vs .176).
+  - **Caveat:** the shadow overlay and the first-guess rules were developed on these backtest rows, so the backtest
+    lead is optimistic.
+- **Out of sample (42 / 41 / 40 rows, 2026-10-14..11-24, cool season):** no difference vs WPC has a CI excluding
+  zero. Point estimates: shadow MRGL+ -.013, SLGT+ -.045, MDT+ -.059 at Day 1; first guess MDT+ +.089 (CI -.012,
+  +.184). WPC Day 1 MDT+ .170, its best OOS score.
+- **Reading:** against the locked hindsight map, WPC is conservative on MDT area but well placed; the shadow is a
+  better-placed, still-conservative coverage forecast in the backtest that has not shown an edge in 6 weeks of
+  cool-season OOS; the first guess finds MDT areas but over-issues SLGT/MDT. Nothing changes live.

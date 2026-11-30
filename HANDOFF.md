@@ -336,3 +336,8 @@ stay on the laptop.
   (06Z: 11:38Z); 12Z HREF 15:14Z, REFS 15:35Z. Next: Days 2-3 (then 4-5) 2030Z update at ~19:25Z (12Z GEFS 16:44Z, 12Z
   AIFS 18:24Z, 12Z AIGEFS 19:17Z, 12Z FFG 17:38Z; 12Z AIFS ENS 20:23Z and 12Z ECMWF 19:35/20:05Z too late), then the
   01Z Day 1 update at ~00:30Z; proper 12Z/18Z-trained versions after the 12Z/18Z HRRR history backfill.
+- 2026-11-30: the first early (04:50Z) run to finish before 06:40Z failed at "Publish public site": the early run
+  builds no viewer page (output/viewer/index.html). Fix: in early mode the site step clones the published gh-pages,
+  replaces only map/ (`cloud_state site-map`), and pushes; the viewer page stays as the nightly left it.
+- Section 125 rolling scorecard: `python -m scripts.s125_scorecard oos <public site map/ dir>` (see its docstring for
+  the tag / IEM refresh first).

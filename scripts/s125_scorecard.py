@@ -1,6 +1,9 @@
 """Section 125: step 2 scorecard, WPC / first guess / shadow vs the locked PP-IS v4 (VALIDATION.md 124.11, 125).
-    python -m scripts.s125_scorecard SITE_DIR   -> output/s125_scorecard.txt
-Descriptive; no pass/fail.
+    python -m scripts.s125_scorecard SITE_DIR       -> output/s125_scorecard.txt (backtest + out of sample)
+    python -m scripts.s125_scorecard oos SITE_DIR   -> output/s125_oos_<last day>.txt (out of sample only; rolling)
+SITE_DIR = published map data (inits.json + <init>.json): the public site's gh-pages branch, map/ folder.
+Before a rolling run, refresh damage tags (scripts.s124_tags) and IEM reports (scripts.s124_lsr pull + build; delete the
+current month's raw file first so it is pulled again). Descriptive; no pass/fail; PP v4, metrics and seeds as section 125.
 """
 import sys
 from pathlib import Path
@@ -123,17 +126,26 @@ def run(label, dates, Y_of, P, TG, RP, REG):
 
 
 def main():
-    site = Path(sys.argv[1])
+    oos = sys.argv[1] == "oos"
+    site = Path(sys.argv[2] if oos else sys.argv[1])
     TG, RP, REG = tags(), reports(), S.regions()
     log("Section 125 step 2 scorecard vs PP-IS v4 (locked, 124.11). Descriptive.")
     log("CSI/POD/FAR/bias: cells vs PP v4 >= threshold. CSItol: 1-cell (~50 km) tolerance. dayhit: share of days with PP >= thr")
     log("where the product also has >= thr; dayFA: share of days without PP >= thr where the product has it.")
     log("Caveat: PP is built from the impact truth the ML model trains on; WPC forecasts are not. Comparison favours impact-coverage products.")
-    d, Y, P = products_backtest()
-    run("BACKTEST 2025-07-02..2026-10-04", d, Y, P, TG, RP, REG)
+    if not oos:
+        d, Y, P = products_backtest()
+        run("BACKTEST 2025-07-02..2026-10-04", d, Y, P, TG, RP, REG)
     d, Y, P = products_oos(site)
+    late = [v for v in d if v not in TG or v > max(RP)]
+    if late:
+        log(f"note: {len(late)} final-truth days lack damage tags or IEM reports and are left out ({late[0]}..{late[-1]}); "
+            "refresh with scripts.s124_tags and scripts.s124_lsr pull/build first")
+    d = [v for v in d if v not in late]
     run("OUT OF SAMPLE 2026-10-14.. (published grids, final truth)", d, Y, P, TG, RP, REG)
-    OUTF.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out = C.OUTPUT / f"s125_oos_{max(d)}.txt" if oos else OUTF
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {out}", flush=True)
 
 
 if __name__ == "__main__":

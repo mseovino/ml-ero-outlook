@@ -70,12 +70,17 @@ def unpack(src):
     print(f"unpacked {n} files from {src}")
 
 
-def site(outdir):
-    """Copy the viewer page and every image it references into outdir (public site)."""
+def site(outdir, map_only=False):
+    """Copy the viewer page and every image it references into outdir (public site).
+    map_only (the early run, which builds no viewer): outdir already holds the published site; only map/ is replaced."""
     view = C.OUTPUT / "viewer"
-    html = (view / "index.html").read_text(encoding="utf-8")
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
+    if map_only:
+        _site_map(view / "map", out)
+        print(f"site: map only -> {out} (viewer page kept from the published site)")
+        return
+    html = (view / "index.html").read_text(encoding="utf-8")
     refs = sorted(set(re.findall(r'"(\d{8}/[^"]+\.png)"', html)) | set(re.findall(r'(?:src|href)="([\w./-]+\.png)"', html)))
     n = 0
     for r in refs:
@@ -84,14 +89,18 @@ def site(outdir):
             shutil.copy2(view / r, out / r)
             n += 1
     (out / "index.html").write_text(html, encoding="utf-8")
-    mp = view / "map"  # interactive map (scripts/map_export.py): page + per-run JSON
+    _site_map(view / "map", out)
+    (out / ".nojekyll").write_text("")
+    print(f"site: index.html + {n} of {len(refs)} referenced images -> {out}")
+
+
+def _site_map(mp, out):
+    """Interactive map (scripts/map_export.py): page + per-run JSON."""
     if (mp / "index.html").is_file():
         (out / "map").mkdir(exist_ok=True)
         for f in [mp / "index.html", mp / "inits.json", mp / "bounds.json", mp / "cities.json", *mp.glob("2*.json")]:
             if f.is_file():
                 shutil.copy2(f, out / "map" / f.name)
-    (out / ".nojekyll").write_text("")
-    print(f"site: index.html + {n} of {len(refs)} referenced images -> {out}")
 
 
 if __name__ == "__main__":
@@ -104,5 +113,7 @@ if __name__ == "__main__":
         unpack(arg)
     elif cmd == "site":
         site(arg)
+    elif cmd == "site-map":
+        site(arg, map_only=True)
     else:
         raise SystemExit(__doc__)
