@@ -38,6 +38,8 @@ def finalize(init, tmp, out, attempt, comp, ai_status, probs):
     try:
         mv = json.loads((tmp / "meta_v20.json").read_text())
         warnings += mv.get("input_warnings", [])
+        if mv.get("aifs_single", "ok") != "ok":  # early run: 12Z-lagged AIFS Single, or missing
+            warnings.append(f"aifs_single: {mv['aifs_single']}")
         if mv.get("warning") and not any(mv["warning"] in w for w in warnings):  # legacy key (2026-11-09 audit)
             warnings.append(mv["warning"])
     except Exception:

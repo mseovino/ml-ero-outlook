@@ -89,7 +89,7 @@ jobs:
               raise SystemExit("00Z GEFS not complete by the deadline")
           PY
           rm -rf /tmp/early_out && cp -r output /tmp/early_out
-          ERO_OUTPUT_DIR=/tmp/early_out python -m scripts.live_archive --init "$D" 2>&1 | tee -a logs/early.log             || echo "FAILED_STEPS=${FAILED_STEPS:-} early" >> "$GITHUB_ENV"
+          ERO_EARLY=1 ERO_OUTPUT_DIR=/tmp/early_out python -m scripts.live_archive --init "$D" 2>&1 | tee -a logs/early.log             || echo "FAILED_STEPS=${FAILED_STEPS:-} early" >> "$GITHUB_ENV"
           ERO_OUTPUT_DIR=/tmp/early_out python -m scripts.live_impact_overlay "$S" 2>&1 | tee -a logs/early.log || true
           if [ -d "/tmp/early_out/live/$S" ]; then
             rm -rf output/early && mkdir -p output/early && cp -r "/tmp/early_out/live/$S" "output/early/$S"

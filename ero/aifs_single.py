@@ -47,22 +47,38 @@ def _tp(init, step):
     return v[np.ix_(iy, ix)]
 
 
-def download(init, overwrite=False):
+def download(init, overwrite=False, lag=0):
+    """lag > 0 (the early run only, 2026-11-30): the run `lag` hours earlier at steps L + lag, saved under `init`
+    with the usual lead hours (file records lagged_from), so it stands in for a 00Z run not yet posted."""
     out = OUT / (f"aifs_{init:%Y%m%d}.npz" if init.hour == 0 else f"aifs_{init:%Y%m%d%H}.npz")  # 06Z/12Z runs keep their hour
     if out.exists() and not overwrite:
         return out
-    acc = {0: np.zeros((len(LATS), len(LONS)), np.float32)}
+    run = init - dt.timedelta(hours=lag)
+    acc = {0: (_tp(run, lag) if lag else None)}
+    if acc[0] is None:
+        if lag:
+            raise RuntimeError(f"AIFS Single tp missing at step {lag} for {run:%Y%m%d%H}")
+        acc[0] = np.zeros((len(LATS), len(LONS)), np.float32)
     for s in LEADS:
-        a = _tp(init, s)
+        a = _tp(run, s + lag)
         if a is None:
-            raise RuntimeError(f"AIFS Single tp missing at step {s} for {init:%Y%m%d%H}")
+            raise RuntimeError(f"AIFS Single tp missing at step {s + lag} for {run:%Y%m%d%H}")
         acc[s] = a
     tp6 = np.stack([np.maximum(acc[s] - acc[s - 6], 0) for s in LEADS]).astype(np.float16)
     part = out.with_name(out.stem + ".partial.npz")
     np.savez_compressed(part, tp6=tp6, lat=LATS.astype(np.float32), lon=LONS.astype(np.float32),
-                        lead_h=np.array(LEADS), source="ecmwf-open-data")
+                        lead_h=np.array(LEADS), source="ecmwf-open-data",
+                        lagged_from=f"{run:%Y%m%d%H}" if lag else "")
     part.replace(out)
     return out
+
+
+def download_fallback(init):
+    """Early run: the 00Z run, else the previous 12Z run shifted 12 h. Returns (path, note)."""
+    try:
+        return download(init), "ok"
+    except Exception as e0:
+        return download(init, lag=12), f"lagged 12 h ({str(e0)[:80]})"
 
 
 def compare(day):

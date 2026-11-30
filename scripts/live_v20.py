@@ -10,6 +10,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import lightgbm as lgb
@@ -109,8 +110,11 @@ def run(init, out, variant=None, update=None):
     meta["models"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (mb_path, ma_path)}
     meta["ffg"] = "ok" if ffg.process_day(d) else "missing"
     try:
-        aifs_single.download(init)
-        meta["aifs_single"] = "ok"
+        if os.environ.get("ERO_EARLY"):  # the early run (~05Z) starts before the 00Z AIFS Single is posted (~05:40Z)
+            _, meta["aifs_single"] = aifs_single.download_fallback(init)
+        else:
+            aifs_single.download(init)
+            meta["aifs_single"] = "ok"
     except Exception as e:
         meta["aifs_single"] = f"missing ({str(e)[:80]})"
     from scripts import build_v14_inputs as B14
