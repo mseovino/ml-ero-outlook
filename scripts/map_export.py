@@ -32,6 +32,7 @@ OUT = C.OUTPUT / "viewer" / "map"
 PRECAP = C.PROCESSED / "map_precap"
 PAGE = Path(__file__).with_name("map_page.html")
 PROB_LEVELS = [0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01]
+CAT_LEVELS = (0.05, 0.15, 0.40, 0.70)  # ERO category lines (smoothing floors only at these, not at the .25/.55 color bands)
 WET_LEVELS = [1.5, 2.0, 3.0, 5.0, 1e9]  # 30-day rain as a multiple of normal
 L = grid.land_mask()
 
@@ -70,8 +71,9 @@ def bands(field, levels, tol=0.01, prec=0.001):
     # contour as zero-width slivers (invisible); give each such cell its own footprint just above that level
     a = np.nan_to_num(np.asarray(field, float), nan=0.0)
     on = np.zeros_like(a)
+    # one-sided: a rule's "just below" value (small-area caps .399 / .149 / .049) must NOT be lifted over the level
     for x in (v for v in levels if abs(v) < 1e8):
-        on = np.where(np.abs(a - x) < 1e-3, np.maximum(on, x + 1e-4), on)
+        on = np.where((a >= x) & (a - x < 1e-3), np.maximum(on, x + 1e-4), on)
     if on.any():
         ri = np.clip(np.rint(np.arange(len(lats)) / plot.ZOOM).astype(int), 0, grid.NY - 1)
         rj = np.clip(np.rint(np.arange(len(lons)) / plot.ZOOM).astype(int), 0, grid.NX - 1)
@@ -276,7 +278,7 @@ def field(key, arr):
     out = {"bands": bands(np.where(np.isfinite(a), a, fill), sp["levels"], 0.03, 0.01) if key != "chg" else bands_div(a, sp["levels"]),
            "grid": b64(enc)}
     if sp.get("pal") in ("prob", "qpf"):  # display-only smoothed fills ("Smooth fills" toggle); the grid stays exact
-        out["bands_s"] = bands(np.nan_to_num(smooth(a, sp["levels"]), nan=fill), sp["levels"], 0.03, 0.01)
+        out["bands_s"] = bands(np.nan_to_num(smooth(a, CAT_LEVELS if sp["pal"] == "prob" else sp["levels"]), nan=fill), sp["levels"], 0.03, 0.01)
     return out
 
 
