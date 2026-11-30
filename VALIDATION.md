@@ -7615,3 +7615,23 @@ could not change the verdict.**
     quality. Requiring reports for MDT would penalize sparse areas.
   - The PP MDT zones are mostly backed by evidence: only 7% have neither reports nor tags.
   - Reports show that impacts happened; damage tags and S2 reports carry severity, and neither is complete alone.
+
+## 124.8 PP-IS v3 (forecaster, 2026-11-30: "yes do round 3"; written before rendering)
+- **Impact cells:** I3 = section 114 I, or a rain-driven IEM report (124.7: flash_rain / flood_rain) within 40 km.
+- **Severity evidence:** cells with a CONSIDERABLE or CATASTROPHIC FFW tag, or an S2 rain-driven report within
+  40 km, replace "tagged cells" in the tag-density MDT floor. Everything else is v2:
+  - the MDT floor only where PP-I >= .25;
+  - MDT near CAT; HIGH from CAT within 2 cells and PP-I >= .40, at least 3 cells, or PP-I >= .70;
+  - the wider MRGL halo;
+  - nesting.
+- **HIGH evidence stays CATASTROPHIC tags only.** S2 reports are too mixed (one water rescue to many deaths) to
+  stand in for an FFE.
+- **Review set:** the same 18 days. Panels: v3, v2, WPC Day 1, shadow. S2 report locations are marked.
+- **124.8 result (backtest days with a WPC Day 1):**
+  - IEM reports add 5% more impact cells (most reports fall in warned cells).
+  - v3: cells/day MRGL 253, SLGT 87, MDT 19, HIGH 1.2 (v2: 242 / 83 / 17 / 1.1); days with MDT+ 46% (42%), HIGH 6% (5%).
+  - Impact frequency (I3) inside MRGL / SLGT / MDT / HIGH: .05 / .30 / .63 / .86.
+  - Cases (MDT / HIGH cells, v2 -> v3): 7/31/2025 80 -> 118 / 0 (Mid-Atlantic and NM grow with S2 reports);
+    8/13/2026 39 -> 45 / 3 -> 4 (a small SE AZ MDT reappears from S2 reports); 6/18/2026 51 / 32 -> 33;
+    7/4/2025 unchanged.
+  - Review set: output/s124_review_v3/s124_review_v3.pdf.

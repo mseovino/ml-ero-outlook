@@ -2,6 +2,7 @@
 Look-only (VALIDATION.md section 124).
     python -m scripts.s124_pp SITE_DIR   -> output/s124_pp.txt, output/s124_review/*.png + index.html
     python -m scripts.s124_pp review2    -> output/s124_review_v2/s124_review_v2.pdf (round-2 review, PP-IS v2)
+    python -m scripts.s124_pp review3    -> output/s124_review_v3/s124_review_v3.pdf (round-3 review, PP-IS v3 + IEM reports)
 """
 import base64
 import datetime as dt
@@ -50,7 +51,23 @@ def pp_maps(I, con, cat):
 
 def pp_v2(I, con, cat):
     """PP-IS v2 (forecaster review round 1, 2026-11-30; VALIDATION 124.5): (PP-I probability, category 0..4)."""
-    I, tg, ca = I & L, (con | cat) & L, cat & L
+    return _pp_core(I, con | cat, cat)
+
+
+def reports():
+    """{ERO day: (rain-driven report cells, S2 report cells)} from the IEM LSR build (124.7), within 40 km."""
+    z = np.load(C.PROCESSED / "iem_lsr_cells.npz")
+    return {int(v): (a.astype(bool), b.astype(bool)) for v, a, b in zip(z["dates"], z["rain_driven"], z["s2"])}
+
+
+def pp_v3(I, con, cat, rep, s2):
+    """PP-IS v3 (round 3, 2026-11-30; VALIDATION 124.8): impacts = FFW/UFVS truth | IEM rain-driven reports;
+    severity evidence = damage tags | S2 reports; HIGH evidence stays CATASTROPHIC tags."""
+    return _pp_core(I | rep, con | cat | s2, cat)
+
+
+def _pp_core(I, sev, cat):
+    I, tg, ca = I & L, sev & L, cat & L
     p = gauss(I, 2.5)
     c = S.cat_of(p)
     c = np.where((gauss(I, 4.0) >= 0.05) & (c == 0), 1, c)                      # wider MRGL halo (~200 km)
@@ -77,7 +94,7 @@ def nest(c):
     return c
 
 
-def review2(P, Y_of, TG, days):
+def review2(P, Y_of, TG, days, v3=False):
     """Round-2 review set: same days, PP-IS v2 (nested) vs PP-I impacts only vs WPC vs shadow, drawn as 0.5-deg cell blocks."""
     import matplotlib
     matplotlib.use("Agg")
@@ -85,7 +102,12 @@ def review2(P, Y_of, TG, days):
     from matplotlib.colors import ListedColormap
     from PIL import Image, ImageDraw
     from ero import plot
-    out = C.OUTPUT / "s124_review_v2"
+    out = C.OUTPUT / ("s124_review_v3" if v3 else "s124_review_v2")
+    RP = reports() if v3 else {}
+    if v3:
+        import pandas as pd
+        dfr = pd.read_parquet(C.PROCESSED / "iem_lsr_reports.parquet")
+        dfr = dfr[dfr.cause.isin(["flash_rain", "flood_rain"]) & (dfr.sev == 2)]
     out.mkdir(parents=True, exist_ok=True)
     cmap = ListedColormap(["#ffffff00", "#8fd18f", "#f2e35e", "#e5534b", "#e043d1"])
     dl = 0.25
@@ -95,12 +117,21 @@ def review2(P, Y_of, TG, days):
         for v in vv:
             con, cat = TG[v]
             I = Y_of(v) & L
-            _, c2 = pp_v2(I, con, cat)
-            c1 = nest(S.cat_of(gauss(I, 2.5)))  # impacts only (PP-I, nested), to show what the severity floors add
-            c1[~L] = 0
+            if v3:
+                z0 = np.zeros_like(L)
+                rep, s2 = RP.get(v, (z0, z0))
+                _, c2 = pp_v3(I, con, cat, rep, s2)
+                _, c1 = pp_v2(I, con, cat)
+                I = (I | rep) & L
+                s2pts = dfr[dfr.eroday == v]
+            else:
+                _, c2 = pp_v2(I, con, cat)
+                c1 = nest(S.cat_of(gauss(I, 2.5)))  # impacts only (PP-I, nested), to show what the severity floors add
+                c1[~L] = 0
             w = P["WPC"].get((v, 1))
             sh = P["shadow"].get((v, 1))
-            panels = [("PP-IS v2 (draft)", c2), ("PP-I impacts only (no severity floors)", c1),
+            panels = [("PP-IS v3 (draft: + IEM reports)", c2), ("PP-IS v2 (previous draft)", c1)] if v3 else                 [("PP-IS v2 (draft)", c2), ("PP-I impacts only (no severity floors)", c1)]
+            panels += [
                       ("WPC Day 1 (08Z)", w.astype(int) if w is not None else None),
                       ("Shadow v3.3 Day 1", catgrid(sh) if sh is not None else None)]
             fig, axs = plt.subplots(2, 2, figsize=(15, 9.5), subplot_kw=dict(projection=plot.PC))
@@ -118,20 +149,24 @@ def review2(P, Y_of, TG, days):
                            linewidths=0.9, transform=plot.PC, zorder=6)
                 iy, ix = np.where(cat & L)
                 ax.scatter(grid.LONS[ix], grid.LATS[iy], s=40, marker="x", c="k", linewidths=1.3, transform=plot.PC, zorder=7)
+                if v3 and len(s2pts):
+                    ax.scatter(s2pts.lon.values, s2pts.lat.values, s=30, marker="^", c="#1f5fd1", edgecolors="w", linewidths=0.4,
+                               transform=plot.PC, zorder=8)
             fig.tight_layout()
             fig.savefig(out / f"{v}.png", dpi=70)
             plt.close(fig)
             n2 = np.bincount(c2[L], minlength=5)
             nw = np.bincount(w[L].astype(int), minlength=5) if w is not None else np.zeros(5, int)
             cap = (f"{grp} - {v}: {int(I.sum())} impact cells, {int((con & L).sum())} CONSIDERABLE, {int((cat & L).sum())} CATASTROPHIC; "
-                   f"cells MRGL/SLGT/MDT/HIGH  v2 {n2[1]}/{n2[2]}/{n2[3]}/{n2[4]}  WPC {nw[1]}/{nw[2]}/{nw[3]}/{nw[4]}")
+                   f"cells MRGL/SLGT/MDT/HIGH  {'v3' if v3 else 'v2'} {n2[1]}/{n2[2]}/{n2[3]}/{n2[4]}  WPC {nw[1]}/{nw[2]}/{nw[3]}/{nw[4]}")
             im = Image.open(out / f"{v}.png").convert("RGB")
             pg = Image.new("RGB", (im.width, im.height + 40), "white")
             pg.paste(im, (0, 40))
             ImageDraw.Draw(pg).text((10, 12), cap, fill="black")
             pages.append(pg)
-    pages[0].save(out / "s124_review_v2.pdf", save_all=True, append_images=pages[1:])
-    print(f"wrote {out / 's124_review_v2.pdf'} ({len(pages)} pages)")
+    pdf = out / f"{out.name}.pdf"
+    pages[0].save(pdf, save_all=True, append_images=pages[1:])
+    print(f"wrote {pdf} ({len(pages)} pages)")
 
 
 def tags():
@@ -321,6 +356,9 @@ def review(PPS, P, label):
                            linewidths=0.9, transform=plot.PC, zorder=6)
                 iy, ix = np.where(ca)
                 ax.scatter(grid.LONS[ix], grid.LATS[iy], s=40, marker="x", c="k", linewidths=1.3, transform=plot.PC, zorder=7)
+                if v3 and len(s2pts):
+                    ax.scatter(s2pts.lon.values, s2pts.lat.values, s=30, marker="^", c="#1f5fd1", edgecolors="w", linewidths=0.4,
+                               transform=plot.PC, zorder=8)
             fig.tight_layout()
             fn = f"{v}.png"
             fig.savefig(REV / fn, dpi=70)
@@ -333,13 +371,13 @@ def review(PPS, P, label):
 
 
 def main():
-    if sys.argv[1] == "review2":
+    if sys.argv[1] in ("review2", "review3"):
         TG = tags()
         d, Y, P = products_backtest()
         days = [("Most impact cells", [20260721, 20260718, 20250731, 20260811, 20260728, 20260813]),
                 ("Most CATASTROPHIC cells", [20250704, 20260716, 20260715, 20250705, 20260618, 20260717]),
                 ("Random 20-60 impact cells", [20260509, 20260725, 20260730, 20260821, 20260828, 20260924])]
-        review2(P, Y, TG, days)
+        review2(P, Y, TG, days, v3=sys.argv[1] == "review3")
         return
     site = Path(sys.argv[1])
     TG = tags()
