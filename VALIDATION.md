@@ -7723,3 +7723,23 @@ could not change the verdict.**
 - **Reading:** against the locked hindsight map, WPC is conservative on MDT area but well placed; the shadow is a
   better-placed, still-conservative coverage forecast in the backtest that has not shown an edge in 6 weeks of
   cool-season OOS; the first guess finds MDT areas but over-issues SLGT/MDT. Nothing changes live.
+
+## 126 Where the shadow loses MDT: step-by-step vs PP v4 (pre-registered 2026-11-30, before any number)
+- **Forecaster (2026-11-30):** "the rules ... are removing too much MDT". 125: shadow Day 1 MDT+ area bias .42 vs
+  PP v4, with 53% of its MDT cells PP MDT+.
+- **Descriptive only:** no rule changes, no selection.
+- **Steps:** the backtest shadow chain (scripts/s115l_rules.chain, K2 = v3.3), cut after each step:
+  - S0 overlay probability (s115_C);
+  - S1 SLGT small-area rule;
+  - S2 MDT small-area rule;
+  - S3 keep_corroborated (K2 restores);
+  - S4 MRGL floor, guard cap, AIFS/QPF SLGT floor;
+  - S5 rule V' (severity MDT floor) = the shadow.
+- **Per step, Days 1-3, backtest rows of 125 (shadow rows), PP v4 as target:**
+  - MDT+ cells/day, area bias, CSI, POD, FAR;
+  - cells removed from MDT+ by the step (and added), and the share of those that are PP MDT+;
+  - the same at SLGT+;
+  - Day 1 MDT+ by section 114 region at S0, S2 and S5.
+- **Check:** S5 must equal products_backtest's shadow on every grid (max abs diff reported).
+- **Caveat:** the overlay (S0) is a calibrated cell probability of impact, while PP is a smoothed neighbourhood
+  field, so S0 itself can sit below PP before any rule acts. That split is the point of the table.
