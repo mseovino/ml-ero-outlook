@@ -7783,3 +7783,26 @@ could not change the verdict.**
 - **Also reported:** MDT+ bias, POD, FAR and CSI vs WPC for current and chosen, by season.
 - **After a pass:** deployment (live code and models/impact_overlay.json, static bundle re-upload) is a separate,
   forecaster-approved step; live out-of-sample days are then scored with the rolling 125 scorecard.
+
+## 127 Result (run 2026-11-30, code 70bec3c; output/s127_mdt_tune.txt)
+- Check: the current variant equals chain() exactly (max diff 0).
+- **A (MDT small-area rule at Days 2-3) is not chosen.** At every t, smaller D_n moves MDT CSI by a few
+  thousandths at most; the choose season prefers D_n = 20 (Day 2 tie with 15 goes to 20).
+- **B passes at every lead day:** chosen t = .30 (Day 1), .30 (Day 2), .25 (Day 3), all with D_n = 20.
+
+  | Day | confirm MDT+ CSI current -> chosen (95% CI of gain, seed 127 / seed 2) | SLGT+ CSI | cool MDT+ CSI |
+  |---|---|---|---|
+  | 1 | .222 -> .272 (+.022..+.075 / +.025..+.074) | .387 -> .387 | .052 -> .112 |
+  | 2 | .132 -> .208 (+.047..+.104 / +.046..+.108) | .350 -> .350 | .064 -> .081 |
+  | 3 | .067 -> .218 (+.113..+.189 / +.114..+.186) | .301 -> .302 | .051 -> .103 |
+
+- **Cost:** MDT+ FAR rises (confirm: Day 1 .46 -> .60; Day 2 .46 -> .57; Day 3 .41 -> .64). HIGH is unchanged
+  (.70 is fixed in the remap).
+- **Descriptive follow-up (not a criterion; backtest 2025-07-02..2026-09-30):** days with any MDT, cells/day, and
+  impact frequency inside MDT:
+  - Day 1: current 22% / 7.9 / .51; chosen 39% / 19.8 / .41; WPC 15% / 4.7 / .47; PP v4 43% / 18.9 / .63.
+  - Day 2: current 16% / 4.5 / .51; chosen 27% / 11.6 / .42; WPC 6% / 2.6 / .40.
+  - Day 3: current 7% / 2.0 / .57; chosen 33% / 17.0 / .36; WPC 3% / 1.1 / .48.
+- **Reading:** the pre-registered criteria pass. The chosen Day 3 issues MDT more often than the chosen Day 2,
+  because PP v4 has MDT on 43% of days at every lead and CSI rewards matching it. Deployment is the forecaster's
+  call (127 pre-registration); not deployed.
