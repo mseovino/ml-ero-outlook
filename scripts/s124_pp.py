@@ -63,11 +63,22 @@ def pp_v2(I, con, cat):
             h[lab == k] = False
     c = np.where(h, 4, c)
     c[~L] = 0
-    return p, c
+    return p, nest(c)
+
+
+def nest(c):
+    """Nested categories, as an issued ERO (124.6): every land cell next to (8-neighbour) a category-k cell is at
+    least k-1, applied from HIGH down, so no area skips a category at its edge."""
+    c = c.copy()
+    for k in (4, 3, 2):
+        ring = ndi.binary_dilation(c >= k, structure=np.ones((3, 3))) & L
+        c = np.where(ring, np.maximum(c, k - 1), c)
+    c[~L] = 0
+    return c
 
 
 def review2(P, Y_of, TG, days):
-    """Round-2 review set: same days, PP-IS v2 vs v1 vs WPC vs shadow, drawn as 0.5-deg cell blocks."""
+    """Round-2 review set: same days, PP-IS v2 (nested) vs PP-I impacts only vs WPC vs shadow, drawn as 0.5-deg cell blocks."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -85,10 +96,11 @@ def review2(P, Y_of, TG, days):
             con, cat = TG[v]
             I = Y_of(v) & L
             _, c2 = pp_v2(I, con, cat)
-            c1 = pp_maps(I, con, cat)[3]
+            c1 = nest(S.cat_of(gauss(I, 2.5)))  # impacts only (PP-I, nested), to show what the severity floors add
+            c1[~L] = 0
             w = P["WPC"].get((v, 1))
             sh = P["shadow"].get((v, 1))
-            panels = [("PP-IS v2 (draft)", c2), ("PP-IS v1 (previous draft)", c1),
+            panels = [("PP-IS v2 (draft)", c2), ("PP-I impacts only (no severity floors)", c1),
                       ("WPC Day 1 (08Z)", w.astype(int) if w is not None else None),
                       ("Shadow v3.3 Day 1", catgrid(sh) if sh is not None else None)]
             fig, axs = plt.subplots(2, 2, figsize=(15, 9.5), subplot_kw=dict(projection=plot.PC))

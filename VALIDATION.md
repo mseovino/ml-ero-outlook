@@ -7528,3 +7528,17 @@ could not change the verdict.**
     afternoon gain.
 - **Decision (rule as written):** no earlier 06Z layer. The 16:50Z run gets a retry window instead. That is an
   operational change, proposed to the forecaster.
+
+## 124.6 Nesting fix (forecaster, 2026-11-30: "why is there MDT touching MRGL")
+- **Bug:** the severity floors (MDT near a CAT cell, the tag-density MDT) raised cells without the lower categories
+  around them.
+  - v1: 1,863 category-skipping cells on 105 days (7/4/2025 went MRGL -> MDT with 0 SLGT cells).
+  - v2: 236 cells on 48 days.
+- **Fix** (`s124_pp.nest`, now the last step of PP-IS v2): every land cell next to (8-neighbour) a category-k cell is
+  at least k-1, applied from HIGH down. Category-skipping cells after the fix: 0.
+- **v2 after nesting, backtest days with a WPC Day 1:**
+  - cells/day MRGL 242, SLGT 83, MDT 17, HIGH 1.1;
+  - days with MDT+ 42%, HIGH 5%;
+  - impact frequency inside each category .05 / .30 / .64 / .85.
+- **Review set re-rendered.** The second panel is now PP-I impacts only (nested, no severity floors) instead of the
+  v1 draft, so the effect of the floors is visible.
