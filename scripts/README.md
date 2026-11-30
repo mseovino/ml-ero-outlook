@@ -116,7 +116,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (204)
+## Research record (206)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -265,6 +265,8 @@ Groups:
 | `s124_pp` | 124 | Section 124.2-124.4: practically perfect (PP) impact maps (draft definitions) and a descriptive FFW damage-tag check. |
 | `s124_tags` | 124 | Section 124.1: FFW damage tags per 0.5-deg cell and ERO day (12Z-12Z): CON (CONSIDERABLE), CAT (CATASTROPHIC). |
 | `s125_scorecard` | 125 | Section 125: step 2 scorecard, WPC / first guess / shadow vs the locked PP-IS v4 (VALIDATION.md 124.11, 125). |
+| `s126_mdt_steps` | 126 | Section 126: where the shadow loses MDT, step by step vs PP v4 (VALIDATION.md 126). |
+| `s127_mdt_tune` | 127 | Section 127: shadow MDT, small-area rule at Days 2-3 (A) x impact-scale MDT threshold (B) vs PP v4 (VALIDATION.md 127). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

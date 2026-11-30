@@ -7757,3 +7757,29 @@ could not change the verdict.**
 - SLGT small-area rule: removes about 7% of SLGT+ cells, 17-21% of them PP SLGT+; CSI flat or slightly up.
 - **Reading:** the forecaster is right that a rule removes MDT, and at Days 2-3 it costs CSI against PP. But the
   larger gap is scale: a calibrated cell probability sits below a smoothed hindsight field before any rule acts.
+
+## 127 Shadow MDT: small-area rule at Days 2-3 (A) and impact-scale MDT threshold (B) (pre-registered 2026-11-30, before any number)
+- **Forecaster (2026-11-30):** "pre-register and run both". From 126: the MDT small-area rule costs MDT+ CSI vs PP
+  v4 at Days 2-3; the overlay's MDT area is well below PP before any rule.
+- **Target:** PP v4 (locked, 124.11), MDT+ and SLGT+ cell CSI, land cells, backtest shadow rows (126).
+- **Candidates (everything else in the chain unchanged):**
+  - **A:** the MDT small-area rule's minimum size D_n at Days 2-3 in {20 (current), 15, 10, 5, off}; Day 1 stays 20.
+  - **B:** impact-scale MDT. Before the chain, the overlay is remapped piecewise-linearly so that t -> .40, with
+    .15 and .70 fixed (values in [.15, t) -> [.15, .40); [t, .70) -> [.40, .70)); t in {.40 (current), .35, .30,
+    .25, .20}, per lead day. Displayed values become impact-scale, not cell-calibrated (Stage 2 direction).
+  - A x B combined at Days 2-3 (25 variants); B alone at Day 1 (5).
+- **Seasons:** choose = 2025-07-02..2025-09-30; confirm = 2026-06-01..2026-09-30; the cool block 2025-10-01..
+  2026-05-31 is a guard. Both warm seasons were in the shadow's development period; the split only protects the
+  choice of the new parameters.
+- **Selection, per lead day, on the choose season only:** the variant with the highest MDT+ CSI, subject to SLGT+
+  CSI >= current - .005 and MDT+ area bias <= 1.0. Variants within .002 of the best are tied; ties go to the one
+  closest to current (higher t first, then higher D_n).
+- **Pass, per lead day (the chosen variant vs current):**
+  1. confirm season MDT+ CSI gain with a day-block bootstrap 95% CI above 0 (1000 resamples, seed 127; seed 2
+     must agree);
+  2. confirm season SLGT+ CSI >= current - .005;
+  3. cool block MDT+ CSI >= current - .01 and SLGT+ CSI >= current - .005.
+- If the current variant is chosen, that lead day has no change. A lead day that fails keeps the current rule.
+- **Also reported:** MDT+ bias, POD, FAR and CSI vs WPC for current and chosen, by season.
+- **After a pass:** deployment (live code and models/impact_overlay.json, static bundle re-upload) is a separate,
+  forecaster-approved step; live out-of-sample days are then scored with the rolling 125 scorecard.
