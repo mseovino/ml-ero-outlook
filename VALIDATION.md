@@ -7402,3 +7402,48 @@ could not change the verdict.**
   - T0 passes -> propose to the forecaster as an earlier display-only Days 2-3 layer (about 14:30Z), with T1 kept at
     16:50Z as the later refresh.
   - T0 fails -> no earlier layer. The 16:50Z run gets a retry window instead (an operational change, no model change).
+
+## 124 Practically perfect impact maps (step 1) and a descriptive severity check (pre-registered 2026-11-30 before any number)
+- **Forecaster + ERO lead (2026-11-29):**
+  - Verify, and possibly build rules for, impacts from flash flood warnings, including severity: CONSIDERABLE vs
+    CATASTROPHIC damage tags.
+  - Build our own practically perfect (PP) maps: what each day should have been, in ERO categories, to tune toward.
+- **Forecaster (2026-11-30):** start with the PP definition plus a look, and the descriptive check.
+- Look-only. Nothing changes live. No tuning in this section.
+- **124.1 Severity tags.**
+  - Per 0.5-deg cell and ERO day (12Z-12Z), as `build_ffw_truth`:
+    - CON = an FFW polygon tagged CONSIDERABLE intersects the cell while valid;
+    - CAT = the same for CATASTROPHIC (flash flood emergencies).
+  - Source: IEM storm-based FF.W.
+    - Sep 2021 - 2026-10-13 from data/raw/ffw_iem.
+    - 2026-10-01 - 2026-11-28 from one IEM fetch (the same service `live_twotruth` uses).
+  - Output: data/processed/ffw_tags.npz. Check: CON|CAT equals the `sig` grids of ffw_truth(_ext) on overlapping days.
+- **124.2 PP definitions (drafts for the forecaster's review; nothing is fitted to any forecast):**
+  - **PP-I:** the section 114 impact truth I smoothed with a land-normalized Gaussian, sigma 2.5 cells (about 125
+    km; as sections 33/74 and SPC practice). Categories at 5 / 15 / 40 / 70.
+  - **PP-I s1.5:** the same with sigma 1.5 cells; shown for comparison only.
+  - **PP-IS (severity, draft):** PP-I categories, then floors:
+    - MDT where the PP of tagged cells (CON|CAT, same smoothing) is >= .15 (dense damage-tagged impacts);
+    - MDT on and within 1 cell of any CAT cell;
+    - HIGH where PP-I >= .70, or on and within 1 cell of a CAT cell where PP-I >= .40.
+  - **Reported for each definition:**
+    - days with PP MDT+ / HIGH, and mean area per category;
+    - next to WPC's issued Day 1 (08Z) frequency of MDT / HIGH days over the same valid days;
+    - impact frequency inside each PP category (how "practically perfect" it is).
+- **124.3 Descriptive severity check.** Days 1-3; WPC issued (08Z), first guess, shadow v3.3.
+  - Backtest 2025-07-02 - 2026-10-04 (section 114 rows; the ML backtest pools HIGH into MDT+).
+  - Out of sample 2026-10-14 - last final truth, from the published site grids, as section 116.
+  - **(a) Area verification:** for each product x category, the share of its cells that are CON|CAT and that are CAT,
+    with the impact frequency I for reference.
+  - **(b) Events:**
+    - Tagged clusters = connected (8-neighbour) land components of CON|CAT cells per valid day.
+    - CAT events = clusters containing a CAT cell.
+    - Per lead day 1-3: the share of clusters whose highest product category on the cluster's cells is SLGT+, MDT+,
+      and (WPC) HIGH.
+  - **(c)** Day 1 contingency of product category vs PP-IS category (cells).
+  - Counts are shown; no pass/fail.
+- **124.4 Review set for the forecaster:** maps of PP-I, PP-IS, WPC Day 1 and shadow Day 1 for 18 backtest days.
+  - The 6 days with the most impact cells.
+  - The 6 days with the most CAT cells.
+  - 6 random days with 20-60 impact cells (seed 124).
+  - Ties broken by date.
