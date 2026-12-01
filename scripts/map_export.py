@@ -235,7 +235,7 @@ FIELDS = {
                   fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_ffg": dict(label="FFG-scale first guess (shadow, experimental)", group="Outlook", unit="%", pal="prob", fmt="pct",
                    levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
-    "fg_imp": dict(label="Impact-scale first guess (shadow v3.3; outlines = categories)",
+    "fg_imp": dict(label="Impact-scale first guess (v3.3; outlines = categories)",
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_imp_pre": dict(label="Impact-scale shadow, calibration only (before all rules)",
                        group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),

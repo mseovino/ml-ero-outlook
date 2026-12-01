@@ -163,7 +163,7 @@ const CATN = ["none", "MRGL", "SLGT", "MDT", "HIGH"];
 const CCOL = [null, "#2e9e2e", "#d4a800", "#d62728", "#c31fc0"];
 const TAGC = [null, "#8fd18f", "#f2e35e", "#e5534b", "#e043d1"];
 const $ = id => document.getElementById(id);
-const S = { run: null, day: 1, base: "fg", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, sm: false, op: 0.75 };
+const S = { run: null, day: 1, base: "fg_imp", want: "fg_imp", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, sm: false, op: 0.75 };
 let RUNS = [], BUILT = "", DATA = null, grids = {}, layers = [];
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -171,7 +171,7 @@ function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("run")) S.run = h.get("run");
   if (h.get("day")) S.day = +h.get("day");
-  if (h.get("base")) S.base = h.get("base");
+  if (h.get("base")) S.base = S.want = h.get("base");
   for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm"]) if (h.has(k)) S[k] = h.get(k) === "1";
   if (h.get("cyc")) S.cyc = h.get("cyc");
   if (h.get("v")) { const v = h.get("v").split(",").map(Number); if (v.length === 3 && v.every(isFinite)) S.view = v; }
@@ -252,12 +252,20 @@ function fmt(sp, v) {
 function ruleText(D) { return D.capped && D.capped.rule === "d2b" ? "limited to Slight (D2b, doctrine - not validated)" : "capped to 14%"; }
 
 function baseOptions(D) {
-  const opts = [["Outlook", [["fg", "First guess", true], ["pre", "Model before low-CAPE rule", !!D.pre]]]];
+  // 2026-12-01 (forecaster): the impact-scale first guess leads; older / experimental outlook layers grouped last
   const sp = DATA.specs || {}, f = D.fields || {};
+  const lab = k => (sp[k] ? sp[k].label : k);
+  const first = ["fg_imp", "fg", "fg_u20", "chg", "fg_imp_pre"];
+  const opts = [["Outlook", first.filter(k => k === "fg" || sp[k]).map(k => k === "fg"
+    ? ["fg", "First guess, coverage scale (v2.0)", true] : [k, lab(k), !!f[k]])]];
+  const older = [["pre", "Coverage first guess before low-CAPE rule", !!D.pre]];
   const groups = {};
-  for (const [k, s] of Object.entries(sp)) (groups[s.group] = groups[s.group] || []).push([k, s.label, !!f[k]]);
-  if (groups.Outlook) opts[0][1].push(...groups.Outlook);
+  for (const [k, s] of Object.entries(sp)) {
+    if (s.group === "Outlook") { if (!first.includes(k)) older.push([k, s.label, !!f[k]]); }
+    else (groups[s.group] = groups[s.group] || []).push([k, s.label, !!f[k]]);
+  }
   for (const g of ["Rainfall guidance", "Hydrology & instability"]) if (groups[g]) opts.push([g, groups[g]]);
+  opts.push(["Older / experimental", older]);
   opts.push(["Context", [["wet", "30-day rain vs normal (antecedent)", !!DATA.wet], ["none", "None", true]]]);
   return opts;
 }
@@ -334,7 +342,7 @@ function draw() {
   if (!cycs.includes(S.cyc)) S.cyc = cycs.length ? cycs[cycs.length - 1] : null;
   const opts = baseOptions(D);
   const avail = new Set(opts.flatMap(([, xs]) => xs.filter(x => x[2]).map(x => x[0])));
-  if (!avail.has(S.base)) S.base = "fg";
+  S.base = avail.has(S.want) ? S.want : avail.has("fg_imp") ? "fg_imp" : "fg";   // Days 4-5 have no impact-scale layer
   $("base").innerHTML = opts.map(([g, xs]) => `<optgroup label="${g}">${xs.map(([k, l, ok]) => `<option value="${k}" ${ok ? "" : "disabled"}>${l}${ok ? "" : " (n/a)"}</option>`).join("")}</optgroup>`).join("");
   $("base").value = S.base;
   const setOpt = (id, ok) => { $(id).disabled = !ok; $("o-" + id).classList.toggle("dis", !ok); $(id).checked = ok && S[id]; };
@@ -450,7 +458,7 @@ map.on("mousemove", readout); map.on("click", readout);
 map.on("mouseout", () => { if (!matchMedia("(max-width: 760px)").matches) $("readout").style.display = "none"; });
 
 $("run").onchange = e => { S.run = e.target.value; loadRun(); };
-$("base").onchange = e => { S.base = e.target.value; draw(); };
+$("base").onchange = e => { S.base = S.want = e.target.value; draw(); };
 for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
 $("op").oninput = e => { S.op = +e.target.value; draw(); };
 $("toggle").onclick = () => $("panel").classList.toggle("open");
