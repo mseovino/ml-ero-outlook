@@ -346,6 +346,10 @@ stay on the laptop.
   data/processed/ffw_timing_lost.npz + s114_truth_v5.npz; out of sample via a separate cache
   data/processed/ffw_live_maj (live_twotruth.ffw_majority). The live table's ffw_live cache is unchanged.
   Next: pre-register a learned category layer (Model B) trained on PP v5, with an MDT-frequency cap.
+- 2026-12-01: 129 (learned category layer) FAILED; chain stays. 130: live MDT gap is seasonal. DEPLOYED 128 Day 3 MDT
+  change (impact_overlay.json rules mdt_t / D_n_day; static bundle re-uploaded). Two untracked research files
+  (models/impact_refs_r.json, stack_v20_hfa_u_q23_2run.json) are NOT in the bundle/manifest; move them aside before
+  any future `run_health write` + pack-static. Next: 131 look-only "HIGH possible" outline at Days 2-3.
 - 2026-11-30: the early run (~05Z) starts before the 00Z AIFS Single is posted (~05:40Z). It had no fallback, so
   r_aifs_pk6 was missing on every land cell (missing -> 0, i.e. "AIFS dry") and the first guess and shadow collapsed
   (11/30 early: shadow max ~.39 vs .52 in the 11/29 run for the same valid day). Fix (4c142b9): with ERO_EARLY=1 (set

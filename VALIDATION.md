@@ -7910,3 +7910,10 @@ could not change the verdict.**
   a live fault. Day 3 live is smaller than the same dates in 2025 (overlay .22 vs .71; 40 days, no missing-input
   notes in the run metadata); watch, not yet a finding. Live PP had MDT on 33% of days vs 17% on the same dates
   in 2025 (an active fall), and WPC sized MDT better this fall than in the backtest.
+
+## 128 Deploy: Day 3 MDT change (forecaster-approved 2026-12-01)
+- Live: scripts/impact_overlay.py gains per-day mdt_remap / D_n (rules mdt_t {"3": .35}, D_n_day {"3": 15} in
+  models/impact_overlay.json); Days 1-2 unchanged. Parity on every backtest grid: the live path equals the scored
+  127/128 variant exactly (max |diff| 0 at Days 1-3); vs the old live, Days 1-2 identical, Day 3 changes 258 of 386
+  grids. The pre-rules display grid (fg_imp_pre) at Day 3 is the remapped calibration.
+- Static bundle re-packed (only models/impact_overlay.json and MANIFEST.json changed vs the 2026-11-29 bundle).

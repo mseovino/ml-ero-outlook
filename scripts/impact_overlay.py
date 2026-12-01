@@ -157,16 +157,35 @@ def keep_corroborated(c2, c1, aifs_in, q_in, n_min, buf):
     return out
 
 
-def rules(c, model, raw, aifs_in=None):
+def mdt_remap(c, t):
+    """Impact-scale MDT (VALIDATION 127/128): calibrated value t -> .40, with .15 and .70 fixed, piecewise linear."""
+    if t == 0.40:
+        return c
+    q = c.copy()
+    lo = np.isfinite(c) & (c >= 0.15) & (c < t)
+    hi = np.isfinite(c) & (c >= t) & (c < 0.70)
+    q[lo] = 0.15 + (c[lo] - 0.15) * (0.25 / (t - 0.15))
+    q[hi] = 0.40 + (c[hi] - t) * (0.30 / (0.70 - t))
+    return q
+
+
+def day_rules(model, day):
+    """(MDT remap t, MDT small-area minimum) for a lead day; per-day overrides in rules mdt_t / D_n_day (128)."""
+    r = model["rules"]
+    return r.get("mdt_t", {}).get(str(day), 0.40), r.get("D_n_day", {}).get(str(day), r["D_n"])
+
+
+def rules(c, model, raw, aifs_in=None, day=None):
     """115e chain: S(15) SLGT small-area -> D(20) MDT small-area -> [115l K2: keep D-removed MDT groups with AIFS >=
     2 in] -> M(.025) MRGL line -> guard G' against raw, then (115g) the QPF floor: raw >= Q_r and AIFS 24-h QPF >= Q_in
     inches -> at least SLGT (AIFS steps skipped if aifs_in None)."""
     r = model["rules"]
+    dn = r["D_n"] if day is None else day_rules(model, day)[1]
     c = _small(c, 0.15, 0.40, 0.149, r["S_n"], r["buf_km"])
     c1 = c
-    c = _small(c, 0.40, 0.70, 0.399, r["D_n"], r["buf_km"])
+    c = _small(c, 0.40, 0.70, 0.399, dn, r["buf_km"])
     if r.get("K"):
-        c = keep_corroborated(c, c1, aifs_in, r["K"]["q_in"], r["D_n"], r["buf_km"])
+        c = keep_corroborated(c, c1, aifs_in, r["K"]["q_in"], dn, r["buf_km"])
     c = np.where(np.isfinite(c) & (c >= r["M_t"]) & (c < 0.05), 0.05, c)
     c = guard_cap(c, raw)
     if aifs_in is not None and "Q_r" in r:
@@ -183,8 +202,8 @@ def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None):
     use_v = model["rules"].get("V", False)
     out = {}
     for d, p in probs.items():
-        cal = calibrate(p, d, valid_of[d], d30, model)
-        fin = rules(cal, model, p, aifs_in.get(d))
+        cal = mdt_remap(calibrate(p, d, valid_of[d], d30, model), day_rules(model, d)[0])   # 128: Day 3 t .35
+        fin = rules(cal, model, p, aifs_in.get(d), d)
         if use_v and d in sevs:
             fin = sev_override(fin, cal, *sevs[d])
         out[d] = (fin, cal)
@@ -196,7 +215,8 @@ def apply_init(init, probs, valid_of, d30, aifs_in=None):
     24-h QPF grid in inches} (Days 1-3; missing days skip the QPF floor) -> {day: grid}."""
     model = json.loads(MODEL.read_text())
     aifs_in = aifs_in or {}
-    return {d: rules(calibrate(p, d, valid_of[d], d30, model), model, p, aifs_in.get(d)) for d, p in probs.items()}
+    return {d: rules(mdt_remap(calibrate(p, d, valid_of[d], d30, model), day_rules(model, d)[0]), model, p, aifs_in.get(d), d)
+            for d, p in probs.items()}
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "fit":
