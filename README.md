@@ -46,8 +46,9 @@ but it reads about a category hot and broad against how EROs are issued in impac
 
 ## The impact-scale shadow (v3.3, display only, since 2026-11-26)
 
-The goal: categories that mean what an issued ERO means in **impact** terms, with better skill and lead time than WPC
-(`VALIDATION.md` sections 114–115j).
+The goal: categories that mean what an issued ERO means in **impact** terms (`VALIDATION.md` sections 114–115j).
+Since 2026-12-01 it is the default map on the public site, and it is judged against **PP-IS v5**, a forecaster-reviewed
+practically perfect ERO (section 128).
 
 **How it is built:**
 - **Calibration.** It recalibrates the first guess to an impact truth: FFWs, flash-flood LSRs, and rain-driven flood
@@ -64,14 +65,19 @@ The goal: categories that mean what an issued ERO means in **impact** terms, wit
   - **heavy-QPF corroboration** (v3.3): a small MDT the area rule removed is kept where AIFS Single has 2 in or more
     (Days 1-3; `VALIDATION.md` 115l).
 
-**Backtest, Jul 2025 – Oct 2026, Days 1–3, against WPC's issued EROs:**
-- BSS of category values .114 vs .072;
-- SLGT / MDT areas verify at 24% / 53% impact frequency;
-- fewer one-sided SLGT and MDT busts than WPC;
-- SLGT+ about 0.9 day earlier on average.
+**How it is scored (since 2026-12-01, `VALIDATION.md` 128, 131):** category CSI against PP-IS v5, a practically
+perfect ERO built from FFWs, damage tags and flood reports after each event and reviewed map by map by WPC forecasters.
+WPC's issued EROs are scored the same way **for context, not as a contest**: PP v5 is built from the same impact data
+the model is trained on, while WPC forecasts with different information and goals, so the comparison leans toward
+this model. Read the numbers as "how close to an impact-based practically perfect ERO", not "better than WPC".
 
-It went through several rule rounds on that same sample, so the real test is **prospective**: 30 live days or
-2027-01-31. Case-by-case notes are in `AUDIT_CASES.md`.
+Backtest Jul 2025 – Oct 2026, CSI vs PP v5, Day 1 / 2 / 3 (`output/s125_scorecard_v5.txt`; Day 3 before the 128 MDT change):
+- SLGT+: shadow .334 / .299 / .252; WPC .301 / .236 / .173.
+- MDT+: shadow .165 / .122 / .071; WPC .095 / .054 / .038. The shadow draws MDT smaller than PP v5 in the cool season.
+- Live out of sample (Oct 14 – Nov 24 2026, 42 days, an active fall): Day 1 MDT+ shadow .102, WPC .183.
+
+The rule rounds were developed on that backtest, so the real test is **prospective** (rolling 125 scorecard vs PP v5).
+Case-by-case notes are in `AUDIT_CASES.md`.
 
 ## Verification
 

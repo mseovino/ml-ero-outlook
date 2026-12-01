@@ -389,7 +389,7 @@ Internal levels 5/15/25/40/55/70%. <b>First guess</b> = v2.0 (FFG/HRRR-aware; Da
 cell, and the previous day's forecast rain; backtest impact skill +7% Days 1-3); from the Oct 25 run it also uses an <b>urban fraction</b> (Census urban areas; a further +2.5%); Day 3 HIGH off from the Oct 23 run;
 shadow versions (dryness, ECMWF instability, LightGBM stacks, v1.4c, old first guess) retired Oct 23. The impact layer is display only. Dots = observed (UFVS: Stage IV over FFG/ARI, LSRs, USGS; 40 km).
 Provisional scores use the latest posting (no frozen mask) and are for looking only. Official scores wait for final
-UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities.</div></details>
+UFVS (valid + 5 days) and replace them. <b>MRMS stand-in caution:</b> it catches only part of WPC's verified cells (Plains ~0.8x, SE ~0.7x, Midwest ~0.6x, Northeast 0.3-0.5x, <b>West 0.4x in summer and ~0.1x Oct-May</b>), so first looks run low &mdash; in the West they are not meaningful; wait for WPC's posting. Brier over all CONUS land cells; WPC at nominal category probabilities. <b>Not a head-to-head:</b> this truth (UFVS coverage) is what the first guess is calibrated to, while WPC issues EROs in impact terms; the category comparison against a forecaster-reviewed practically perfect ERO is in VALIDATION.md (sections 125, 128).</div></details>
 <div id="grid"></div>
 <details open id="sysbox"><summary>Weather systems</summary><div id="sys"></div></details>
 <details open><summary>Live scores</summary>RELTABLE</details>
@@ -405,9 +405,9 @@ const sel = document.getElementById('sel');
 Object.keys(D).sort().reverse().forEach(s => sel.add(new Option(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6), s)));
 function vs(b, w, tag){
   if (w == null) return tag+' Brier '+b.toFixed(4);
-  const k = w > 0 ? Math.round(100*(1-b/w)) : 0;
-  const col = k > 0 ? '#1a7f37' : (k < 0 ? '#b42318' : '#666');
-  return tag+' Brier '+b.toFixed(4)+' &middot; <b style="color:'+col+'">'+(k>=0 ? k+'% better' : (-k)+'% worse')+'</b> than WPC';
+  // 2026-12-01 (forecaster): neutral wording. This Brier is against UFVS coverage, the truth the first guess is
+  // calibrated to, with WPC at nominal category probabilities - not a fair head-to-head (VALIDATION 131)
+  return tag+' Brier '+b.toFixed(4)+' &middot; WPC '+w.toFixed(4)+' <span style="color:#666">(coverage truth)</span>';
 }
 function sc(c, o){
   if (c.bs_final != null) return vs(c.bs_final, o ? o.wpc_final : null, 'final');

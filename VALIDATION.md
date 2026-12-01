@@ -7917,3 +7917,14 @@ could not change the verdict.**
   127/128 variant exactly (max |diff| 0 at Days 1-3); vs the old live, Days 1-2 identical, Day 3 changes 258 of 386
   grids. The pre-rules display grid (fg_imp_pre) at Day 3 is the remapped calibration.
 - Static bundle re-packed (only models/impact_overlay.json and MANIFEST.json changed vs the 2026-11-29 bundle).
+
+## 131 Scoring policy: PP v5 is the reference; WPC is context, not a contest (forecaster, 2026-12-01)
+- Forecaster: claiming "better than WPC" is not fair when the truth is impact-based and the model is trained on it.
+- From now on, the headline comparison is category CSI (and bias, MDT-day frequency) against PP-IS v5 (125 scorecard,
+  PP_VERSION default v5; rolling out of sample with `python -m scripts.s125_scorecard oos SITE_MAP_DIR` after the tag
+  and IEM report refresh). WPC is scored the same way and reported for context, with the caveat that PP v5 is built
+  from the same impact data the model trains on.
+- The viewer's per-run Brier (UFVS coverage truth, WPC at nominal category probabilities) no longer says
+  "% better / worse than WPC"; it shows both Brier scores labelled "coverage truth", with a note that it is not a
+  head-to-head. README scoring section rewritten to v5 numbers with the same caveat.
+- Earlier sections' WPC comparisons (114-123) stand as recorded, read with this caveat.
