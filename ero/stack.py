@@ -38,11 +38,14 @@ def ai_fields(init, day):
     else:
         out.update({f"aifsens_ep_p{t}": nan for t in (25, 50, 100)})
     p = ai_path("aigefs", init)
+    q = None
     if p.exists():
         with np.load(p) as z:
             fh = list(z["fhrs"])
-            ii = [fh.index(f) for f in C.day_fhrs(day)]
-            q = np.nan_to_num(z["mem_apcp"][:, ii].astype(np.float32)).sum(1)
+            win = C.day_fhrs(day)
+            q = (np.nan_to_num(z["mem_apcp"][:, [fh.index(f) for f in win]].astype(np.float32)).sum(1)
+                 if all(f in fh for f in win) else None)   # 2026-11-30: missing hours = missing source, not a crash
+    if q is not None:
         out["aigefs_p25"], out["aigefs_p50"], out["aigefs_mean"] = (q > 25).mean(0), (q > 50).mean(0), q.mean(0) / 25.4
     else:
         out.update({k: nan for k in ("aigefs_p25", "aigefs_p50", "aigefs_mean")})

@@ -228,13 +228,13 @@ def main():
                     except Exception as e:
                         print(f"ECMWF {kind} shadow first guess failed: {e}")
             for b in ("v20cpc", "v20cpc1"):  # section 97 shadow (CPC soil moisture); never affects the first guess above
-                if (tmp / f"day1_{b}.npz").exists():
+                if any((tmp / f"day{dd}_{b}.npz").exists() for dd in (1, 2, 3)):  # a failed day no longer drops the rest
                     try:
                         run_modelb(init, tmp, base=b)
                     except Exception as e:
                         print(f"CPC shadow first guess ({b}) failed: {e}")
             for b in ("v20s112w25", "v20s112w50"):  # section 113 shadow (two-model target); never affects the first guess
-                if (tmp / f"day1_{b}.npz").exists():
+                if any((tmp / f"day{dd}_{b}.npz").exists() for dd in (1, 2, 3)):  # a failed day no longer drops the rest
                     try:
                         run_modelb(init, tmp, base=b)
                     except Exception as e:

@@ -99,6 +99,7 @@ def run(init, out, variant=None, update=None):
         use = "2run"  # models trained on 2 HRRR runs (18Z + 00Z); applied informally to 06Z + 12Z
     if update == "16z" and (miss.get("06", 24) or miss.get("12", 24)):
         meta["warning"] = "06Z/12Z HRRR incomplete; Stage A inputs degraded"
+        meta.setdefault("input_warnings", []).append(f"Day 1: {meta['warning']} (missing hours by run {miss})")  # 2026-11-30
     if update is None and (miss.get("00", 24) or miss.get("18", 24)):
         meta["warning"] = "18Z/00Z HRRR incomplete; Stage A inputs degraded"
         # 2026-11-09 audit: run health reads input_warnings only; without this a one-run HRRR day was COMPLETE
@@ -119,9 +120,13 @@ def run(init, out, variant=None, update=None):
         meta["aifs_single"] = f"missing ({str(e)[:80]})"
     from scripts import build_v14_inputs as B14
     B14._init()
+    saved_b14 = B14.OUT
     B14.OUT = V14_LIVE
     V14_LIVE.mkdir(exist_ok=True)
-    B14.one(init)
+    try:
+        B14.one(init)
+    finally:
+        B14.OUT = saved_b14
     pa = stage_a(d, booster, hours, hdir)
     sfx = ("_2run" if use == "2run" else "") + ("_u16" if update == "16z" else "")
     pdir = C.PROCESSED / f"v2a_live{sfx}"
@@ -276,9 +281,9 @@ def run(init, out, variant=None, update=None):
                     pc = np.where(L, stack.predict(mk, day, np.hstack([X, H_u, Cc])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
                     np.savez_compressed(out / f"day{day}_v20{cpc97.KINDS[kind]}.npz", prob=pc, stack=np.array(cpc97.MODEL[kind].name))
                     maxes_c.setdefault(kind, {})[day] = round(float(pc[L].max()), 3)
-            except Exception as e:
-                meta["v20cpc"] = f"failed day {day} ({str(e)[:100]})"
-                v20cpc = None
+            except Exception as e:   # this day only; later days still run (2026-11-30)
+                meta.setdefault("v20cpc_failed", {})[str(day)] = str(e)[:100]
+                meta.setdefault("shadow_warnings", []).append(f"Day {day}: v20cpc failed ({str(e)[:80]})")
         if s112 is not None:
             try:
                 if H_u is None:
@@ -290,15 +295,18 @@ def run(init, out, variant=None, update=None):
                     pw = (w * pr["I"] + (1 - w) * pr["U"]).astype(np.float32)
                     np.savez_compressed(out / f"day{day}_v20s112{tag}.npz", prob=pw, stack=np.array("stack_s112_I+U"))
                     maxes_s.setdefault(tag, {})[day] = round(float(pw[L].max()), 3)
-                if used == mb_path.name:  # parity guard (113.1): this code path with the live stack must reproduce p
-                    pp = np.where(L, stack.predict(mday, day, np.hstack([X, H_live])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
-                    dmax = float(np.max(np.abs(pp - p)))
-                    meta.setdefault("s112_parity", {})[str(day)] = dmax
-                    if dmax >= 1e-5:
-                        meta.setdefault("shadow_warnings", []).append(f"Day {day}: s112 parity {dmax:.2e} (shadow path differs from live)")
-            except Exception as e:
-                meta["s112"] = f"failed day {day} ({str(e)[:100]})"
-                s112 = None
+                if used == mb_path.name:  # parity guard (113.1): the live stack on the shadow's design (XH) must reproduce p
+                    if H_live.shape[1] != H_u.shape[1]:   # live stack has extra (rq) columns: XH is not its design
+                        meta.setdefault("s112_parity", {})[str(day)] = "n/a (live stack has rq columns)"
+                    else:   # 2026-11-30: was recomputed on the live design itself, so it could never fail
+                        pp = np.where(L, stack.predict(mday, day, XH).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                        dmax = float(np.max(np.abs(pp - p)))
+                        meta.setdefault("s112_parity", {})[str(day)] = dmax
+                        if dmax >= 1e-5:
+                            meta.setdefault("shadow_warnings", []).append(f"Day {day}: s112 parity {dmax:.2e} (shadow path differs from live)")
+            except Exception as e:   # this day only; later days still run (2026-11-30)
+                meta.setdefault("s112_failed", {})[str(day)] = str(e)[:100]
+                meta.setdefault("shadow_warnings", []).append(f"Day {day}: s112 failed ({str(e)[:80]})")
         if v20d is not None:
             try:
                 pd_ = np.where(L, stack.predict(v20d[0], day, np.hstack([X, v20d[1]])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
