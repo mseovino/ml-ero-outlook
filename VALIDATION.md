@@ -7858,3 +7858,30 @@ could not change the verdict.**
   file exactly (38 = 38, 0 differ). Majority drops 5.2% of live FFW cells. OOS tags follow. Re-run 125 v5: backtest
   unchanged; OOS Day 1 MDT+ shadow .102 vs WPC .183 (-.081, CI -.129..-.017), first guess .180. v5 is now the
   default target (PP_VERSION=v4 reproduces the v4 outputs).
+
+## 129 Learned category layer (Model B) trained on PP v5 (pre-registered 2026-12-01, before any model is fitted or scored)
+- **Question:** can a small learned model, given the shadow's inputs, assign categories closer to PP v5 than the
+  hand-built shadow chain (s115l chain + V'), without over-issuing MDT? Never uses WPC outlooks (WPC is scored only).
+- **Rows:** backtest (v, day) grids of 127, Days 1-3, land cells where the overlay is finite.
+- **Inputs per cell (all live-available):** overlay probability (s115_C, leave-one-month-out), first-guess probability
+  (s71_D2b backtest), AIFS window total (in), severity (s71_D2b sev), max overlay and max first guess within 1 and
+  3 cells, West of 104W flag, month (sin/cos), lead day not an input (one model set per lead day).
+- **Targets:** PP v5 (nested) >= MRGL, >= SLGT, >= MDT; one binary model each. HIGH is not learned (3% of days):
+  the chain's HIGH (>= .70) is kept on top, and HIGH is reported descriptively.
+- **Model:** sklearn HistGradientBoostingClassifier, max_iter 100, max_depth 3, learning_rate 0.1, min_samples_leaf
+  200, random_state = seed. Seeds 129 and 2 (separate fits; both must pass).
+- **Seasons (as 127):** train = 2025-07-02..2026-05-31 (choose + cool); confirm = 2026-06-01..2026-09-30 (scored
+  once). Cool check: leave-one-month-out over 2025-10..2026-05, each month predicted by a model trained on the
+  train period without that month (confirm never used).
+- **Categories:** highest level whose probability >= .5 for MRGL and SLGT; MDT threshold tau = .5, raised in steps
+  of .05 (up to .95) until the share of training days with any learned MDT <= 2x WPC's share on the same training
+  days (cap 2x: placeholder for the lead's question 7). Fixed per lead day from training data only. HIGH from chain.
+- **Pass per lead day (vs current shadow, PP v5 target, cell counts as 127):**
+  1. confirm MDT+ CSI gain > 0 with the day-bootstrap 95% CI above 0 (1000 resamples, seeds 129 and 2);
+  2. confirm SLGT+ CSI >= current - .005;
+  3. cool (LOMO) MDT+ CSI >= current - .01 and SLGT+ CSI >= current - .005;
+  4. confirm share of days with MDT <= 2x WPC's share on the same days;
+  5. forecaster map review (about 12 maps: largest disagreements with the current shadow plus fixed cases
+     20250731, 20260509, 20260427, 20260916) before any deploy.
+- **Also reported (no criterion):** MRGL+ CSI, MDT+ bias / POD / FAR, HIGH, regional MDT+ CSI, feature importances.
+- **Deploy** is a separate forecaster decision. The Day 3 remap from 128 is parked while this runs.
