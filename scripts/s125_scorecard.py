@@ -13,9 +13,9 @@ from scipy import ndimage as ndi
 
 from ero import config as C
 from scripts import s114_scorecard as S
-from scripts.s124_pp import L, NAMES, catgrid, pp_v4, products_backtest, products_oos, reports, tags
+from scripts.s124_pp import L, NAMES, PPV, catgrid, pp_backtest, pp_oos, ppv, products_backtest, products_oos, reports, tags
 
-OUTF = C.OUTPUT / "s125_scorecard.txt"
+OUTF = C.OUTPUT / ("s125_scorecard.txt" if PPV == "v4" else f"s125_scorecard_{PPV}.txt")
 PRODS = ("WPC", "first_guess", "shadow")
 TH = (1, 2, 3, 4)
 K3 = np.ones((3, 3), bool)
@@ -23,6 +23,7 @@ lines = []
 
 
 def log(s=""):
+    s = ppv(s)
     print(s, flush=True)
     lines.append(s)
 
@@ -50,17 +51,17 @@ def csi_tol(a):                   # tolerant: hits = mean of (forecast cells nea
     return h / np.maximum(h + fa + mi, 1)
 
 
-def run(label, dates, Y_of, P, TG, RP, REG):
+def run(label, dates, Y_of, P, TG, RP, REG, backtest=False):
     log(f"\n=================== {label} ===================")
     z0 = np.zeros_like(L)
-    PP, rows = {}, {}
-    for v in dates:
+    PP, rows = (pp_backtest(dates) if backtest else {}), {}
+    for v in ([] if backtest else dates):
         y = Y_of(v)
         if y is None or v not in TG:
             continue
         con, cat = TG[v]
         rep, s2 = RP.get(v, (z0, z0))
-        PP[v] = pp_v4(y.astype(bool) & L, con, cat, rep, s2)[1]
+        PP[v] = pp_oos(y.astype(bool) & L, con, cat, rep, s2)[1]
     for d in (1, 2, 3):
         rows[d] = [v for v in PP if all((v, d) in P[n] for n in PRODS)]
     log(f"PP v4 days {len(PP)} ({min(PP)}..{max(PP)}); common rows Day 1/2/3: " + " / ".join(str(len(rows[d])) for d in (1, 2, 3)))
@@ -135,7 +136,7 @@ def main():
     log("Caveat: PP is built from the impact truth the ML model trains on; WPC forecasts are not. Comparison favours impact-coverage products.")
     if not oos:
         d, Y, P = products_backtest()
-        run("BACKTEST 2025-07-02..2026-10-04", d, Y, P, TG, RP, REG)
+        run("BACKTEST 2025-07-02..2026-10-04", d, Y, P, TG, RP, REG, backtest=True)
     d, Y, P = products_oos(site)
     late = [v for v in d if v not in TG or v > max(RP)]
     if late:
@@ -143,7 +144,7 @@ def main():
             "refresh with scripts.s124_tags and scripts.s124_lsr pull/build first")
     d = [v for v in d if v not in late]
     run("OUT OF SAMPLE 2026-10-14.. (published grids, final truth)", d, Y, P, TG, RP, REG)
-    out = C.OUTPUT / f"s125_oos_{max(d)}.txt" if oos else OUTF
+    out = C.OUTPUT / f"s125_oos_{max(d)}{'' if PPV == 'v4' else '_' + PPV}.txt" if oos else OUTF
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {out}", flush=True)
 

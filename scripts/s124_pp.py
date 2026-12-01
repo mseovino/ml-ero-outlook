@@ -3,6 +3,7 @@ Look-only (VALIDATION.md section 124).
     python -m scripts.s124_pp SITE_DIR   -> output/s124_pp.txt, output/s124_review/*.png + index.html
     python -m scripts.s124_pp review2    -> output/s124_review_v2/s124_review_v2.pdf (round-2 review, PP-IS v2)
     python -m scripts.s124_pp review3    -> output/s124_review_v3/s124_review_v3.pdf (round-3 review, PP-IS v3 + IEM reports)
+    python -m scripts.s124_pp review4    -> output/s124_review_v4/s124_review_v4.pdf (locked v4 vs v3, WPC, shadow; legend, 150 dpi)
 """
 import base64
 import datetime as dt
@@ -72,6 +73,152 @@ def pp_v4(I, con, cat, rep, s2):
     return _pp_core(I | rep, con | cat | s2, cat, v4=True)
 
 
+# ---------------------------------------------------------------- PP-IS v5 (lead forecaster review, 2026-12-01; VALIDATION 128)
+WEST = (grid.LON2D <= -104) & L
+TIMING = C.PROCESSED / "ffw_timing_lost.npz"
+TRUTH_V5 = C.PROCESSED / "s114_truth_v5.npz"
+_WCON = []
+
+
+def con_weight():
+    """CONSIDERABLE counts only where it is selective: weight = clip((0.70 - habit) / 0.40, 0, 1), habit = share of
+    FFW-covered cell-days carrying CONSIDERABLE (all tag-era days), both counts smoothed sigma 2 cells."""
+    if not _WCON:
+        F, TZ = np.load(C.PROCESSED / "ffw_truth.npz"), np.load(C.PROCESSED / "ffw_tags.npz")
+        ti = {int(v): i for i, v in enumerate(TZ["dates"])}
+        k = [i for i, v in enumerate(F["dates"]) if int(v) in ti]
+        obs = F["obs"][k].astype(float).sum(0)
+        con_n = TZ["con"][[ti[int(F["dates"][i])] for i in k]].astype(float).sum(0)
+        habit = np.where(obs > 0, ndi.gaussian_filter(con_n, 2) / np.maximum(ndi.gaussian_filter(obs, 2), 1e-6), 0)
+        _WCON.append(np.clip((0.70 - habit) / 0.40, 0, 1))
+    return _WCON[0]
+
+
+def build_timing(d0=20250702, d1=20261004):
+    """Majority-of-duration warning timing: a warning counts only for the ERO day (12Z-12Z) holding the largest part of
+    its duration. Saves, per ERO day, the FFW cells that only came from warnings counted on another day."""
+    from collections import defaultdict
+    from shapely import STRtree, box
+    from shapely.geometry import shape
+    from shapely.validation import make_valid
+    from scripts.build_ffw_truth import records
+    t = lambda s: dt.datetime.strptime(s, "%Y%m%d%H%M")
+    tree = STRtree([box(lo - .25, la - .25, lo + .25, la + .25) for la, lo in zip(grid.LAT2D.ravel(), grid.LON2D.ravel())])
+    cur, maj = defaultdict(set), defaultdict(set)
+    for rec, shp in records():
+        try:
+            b, e = t(rec["POLY_BEG"]), t(rec["POLY_END"])
+        except Exception:
+            continue
+        d, ov = (b - dt.timedelta(hours=12)).date(), {}
+        while dt.datetime.combine(d, dt.time(12)) < e:
+            w0 = dt.datetime.combine(d, dt.time(12))
+            h = (min(e, w0 + dt.timedelta(days=1)) - max(b, w0)).total_seconds() / 3600
+            if h > 0:
+                ov[int(f"{d:%Y%m%d}")] = h
+            d += dt.timedelta(days=1)
+        if not any(d0 <= k <= d1 for k in ov):
+            continue
+        try:
+            cells = set(tree.query(make_valid(shape(shp.__geo_interface__)), predicate="intersects").tolist())
+        except Exception:
+            continue
+        best = max(ov, key=ov.get)
+        for k in ov:
+            cur[k] |= cells
+        maj[best] |= cells
+    ks = sorted(k for k in cur if d0 <= k <= d1)
+    lost = np.array([np.isin(np.arange(grid.NY * grid.NX), sorted(cur[k] - maj[k])).reshape(grid.NY, grid.NX) for k in ks])
+    np.savez_compressed(TIMING, dates=np.array(ks), lost=lost)
+    print(f"timing: {int(lost.sum())} of {sum(len(cur[k]) for k in ks)} FFW cell-days move off their day", flush=True)
+
+
+def timing_lost():
+    z = np.load(TIMING)
+    return {int(v): a.astype(bool) for v, a in zip(z["dates"], z["lost"])}
+
+
+def truth_v5():
+    """Section 114 truth rebuilt with majority-of-duration warning timing; builds on first use."""
+    if not TIMING.exists():
+        build_timing()
+    if not TRUTH_V5.exists():
+        S.build_truth(TRUTH_V5, timing_lost())
+    return S.load_truth(TRUTH_V5)
+
+
+def tags_v5():
+    """Damage tags on the same timing: a tag cell is dropped where its FFW cell moved to another day."""
+    LO = timing_lost()
+    return {v: (a & ~LO.get(v, False), b & ~LO.get(v, False)) for v, (a, b) in tags().items()}
+
+
+def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None):
+    """PP-IS v5 (lead forecaster 2026-12-01; VALIDATION 128). Inputs on majority-of-duration timing (truth_v5, tags_v5).
+    v4 plus: (1) CONSIDERABLE weighted by con_weight(); (2) West of 104W warning-only impact cells count half;
+    (3) West: MDT only within 1 cell of a serious report or CATASTROPHIC tag, and always there when PP-I >= .15;
+    (4) East: MDT needs severity evidence (>= .5) within 2 cells and an impact within 1 cell (dense warnings alone = SLGT).
+    Istrict = FFW | UFVS Z[2]; I adds rain-confirmed LSRREG reports."""
+    wcon = con_weight() if wcon is None else wcon
+    Iall = (I | rep) & L
+    wI = np.where(west & Istrict & ~rep, 0.5, 1.0) * Iall
+    ca = cat & L
+    p = gauss(wI, 2.5)
+    c = S.cat_of(p)
+    c = np.where((gauss(Iall, 4.0) >= 0.05) & (c == 0), 1, c)
+    sev = np.maximum((con & L) * wcon, ((s2 | cat) & L).astype(float))
+    c = np.where((gauss(sev, 2.5) >= 0.15) & (p >= 0.25), np.maximum(c, 3), c)
+    c = np.where(ndi.binary_dilation(ca, np.ones((3, 3))) & L, np.maximum(c, 3), c)
+    h = ((p >= 0.70) | (ndi.binary_dilation(ca, np.ones((3, 3)), iterations=2) & (p >= 0.40))) & L
+    lab, n = ndi.label(h, np.ones((3, 3)))
+    for j in range(1, n + 1):
+        m = lab == j
+        if (ca & ndi.binary_dilation(m, np.ones((3, 3)), iterations=2) & L).sum() < 3:
+            h[m & (p < 0.70)] = False
+    lab, n = ndi.label(h, np.ones((3, 3)))
+    for j in range(1, n + 1):
+        if (lab == j).sum() < 3:
+            h[lab == j] = False
+    c = np.minimum(c, 3)
+    anchor = ndi.binary_dilation((s2 | cat) & L, np.ones((3, 3)))
+    c = np.where(west & (c == 3) & ~anchor, 2, c)
+    c = np.where(west & anchor & L & (p >= 0.15), np.maximum(c, 3), c)
+    ev = ndi.binary_dilation(sev >= 0.5, np.ones((3, 3)), iterations=2)
+    im = ndi.binary_dilation(Iall, np.ones((3, 3)))
+    c = np.where(~west & (c == 3) & ~(ev & im), 2, c)
+    c = np.where(h, 4, c)
+    c[~L] = 0
+    return p, nest(c)
+
+
+PPV = "v5" if __import__("os").environ.get("PP_VERSION", "v4") == "v5" else "v4"   # section 128 re-scores: PP_VERSION=v5
+
+
+def pp_backtest(vs):
+    """{valid date: nested PP category grid} for backtest dates vs, on the PP version chosen by PP_VERSION (default v4)."""
+    z0, RP, out = np.zeros_like(L), reports(), {}
+    dates, T, _ = truth_v5() if PPV == "v5" else S.load_truth()
+    TG = tags_v5() if PPV == "v5" else tags()
+    di = {v: i for i, v in enumerate(dates)}
+    for v in vs:
+        if v in TG and v in di:
+            con, cat = TG[v]
+            rep, s2 = RP.get(v, (z0, z0))
+            I = T["I"][di[v]].astype(bool) & L
+            out[v] = (pp_v5(I, T["I-strict"][di[v]].astype(bool) & L, con, cat, rep, s2) if PPV == "v5"
+                      else pp_v4(I, con, cat, rep, s2))[1]
+    return out
+
+
+def pp_oos(I, con, cat, rep, s2):
+    """Out-of-sample PP (live truth: FFW | LSRFLASH | LSRREG, any-overlap timing, no strict split)."""
+    return pp_v5(I, I, con, cat, rep, s2) if PPV == "v5" else pp_v4(I, con, cat, rep, s2)
+
+
+def ppv(s):
+    return s.replace("PP-IS v4 (locked, 124.11)", "PP-IS v5 (locked, 128)").replace("PP-IS v4", f"PP-IS {PPV}").replace("PP v4", f"PP {PPV}") if PPV == "v5" else s
+
+
 def _pp_core(I, sev, cat, v4=False):
     I, tg, ca = I & L, sev & L, cat & L
     p = gauss(I, 2.5)
@@ -110,15 +257,21 @@ def nest(c):
     return c
 
 
-def review2(P, Y_of, TG, days, v3=False):
+def review2(P, Y_of, TG, days, v3=False, v4=False):
     """Round-2 review set: same days, PP-IS v2 (nested) vs PP-I impacts only vs WPC vs shadow, drawn as 0.5-deg cell blocks."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.colors import ListedColormap
+    from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
     from PIL import Image, ImageDraw
+    v3 = v3 or v4
     from ero import plot
-    out = C.OUTPUT / ("s124_review_v3" if v3 else "s124_review_v2")
+    out = C.OUTPUT / ("s124_review_v4" if v4 else "s124_review_v3" if v3 else "s124_review_v2")
+    out.mkdir(parents=True, exist_ok=True)
+    pdfw = PdfPages(out / f"{out.name}.pdf") if v4 else None
     RP = reports() if v3 else {}
     if v3:
         import pandas as pd
@@ -136,8 +289,12 @@ def review2(P, Y_of, TG, days, v3=False):
             if v3:
                 z0 = np.zeros_like(L)
                 rep, s2 = RP.get(v, (z0, z0))
-                _, c2 = pp_v3(I, con, cat, rep, s2)
-                _, c1 = pp_v2(I, con, cat)
+                if v4:
+                    _, c2 = pp_v4(I, con, cat, rep, s2)
+                    _, c1 = pp_v3(I, con, cat, rep, s2)
+                else:
+                    _, c2 = pp_v3(I, con, cat, rep, s2)
+                    _, c1 = pp_v2(I, con, cat)
                 I = (I | rep) & L
                 s2pts = dfr[dfr.eroday == v]
             else:
@@ -146,7 +303,7 @@ def review2(P, Y_of, TG, days, v3=False):
                 c1[~L] = 0
             w = P["WPC"].get((v, 1))
             sh = P["shadow"].get((v, 1))
-            panels = [("PP-IS v3 (draft: + IEM reports)", c2), ("PP-IS v2 (previous draft)", c1)] if v3 else                 [("PP-IS v2 (draft)", c2), ("PP-I impacts only (no severity floors)", c1)]
+            panels = [("PP-IS v4 (locked truth)", c2), ("PP-IS v3 (previous draft)", c1)] if v4 else [("PP-IS v3 (draft: + IEM reports)", c2), ("PP-IS v2 (previous draft)", c1)] if v3 else [("PP-IS v2 (draft)", c2), ("PP-I impacts only (no severity floors)", c1)]
             panels += [
                       ("WPC Day 1 (08Z)", w.astype(int) if w is not None else None),
                       ("Shadow v3.3 Day 1", catgrid(sh) if sh is not None else None)]
@@ -168,11 +325,25 @@ def review2(P, Y_of, TG, days, v3=False):
                 if v3 and len(s2pts):
                     ax.scatter(s2pts.lon.values, s2pts.lat.values, s=30, marker="^", c="#1f5fd1", edgecolors="w", linewidths=0.4,
                                transform=plot.PC, zorder=8)
+            n2 = np.bincount(c2[L], minlength=5)
+            nw = np.bincount(w[L].astype(int), minlength=5) if w is not None else np.zeros(5, int)
+            if v4:
+                hd = [Patch(color=cmap(i), label=n) for i, n in ((1, "Marginal"), (2, "Slight"), (3, "Moderate"), (4, "High"))]
+                hd += [Line2D([], [], ls="", marker="o", ms=3, c="k", label="Impact cell (FFW/UFVS or rain-driven report)"),
+                       Line2D([], [], ls="", marker="s", ms=7, mfc="none", mec="#d96f00", mew=1, label="CONSIDERABLE tag"),
+                       Line2D([], [], ls="", marker="x", ms=7, c="k", mew=1.3, label="CATASTROPHIC tag"),
+                       Line2D([], [], ls="", marker="^", ms=7, c="#1f5fd1", mec="w", label="Serious report (rescue, homes, injury/death)")]
+                fig.legend(handles=hd, loc="lower center", ncol=8, fontsize=9, frameon=False, bbox_to_anchor=(0.5, 0.0))
+                fig.suptitle(f"{grp} - valid {v}:  {int(I.sum())} impact cells, {int((con & L).sum())} CONSIDERABLE, {int((cat & L).sum())} CATASTROPHIC.  "
+                             f"Cells MRGL/SLGT/MDT/HIGH: v4 {n2[1]}/{n2[2]}/{n2[3]}/{n2[4]}, WPC {nw[1]}/{nw[2]}/{nw[3]}/{nw[4]}", fontsize=11)
+                fig.tight_layout(rect=(0, 0.04, 1, 0.97))
+                fig.savefig(out / f"{v}.png", dpi=150)
+                pdfw.savefig(fig)
+                plt.close(fig)
+                continue
             fig.tight_layout()
             fig.savefig(out / f"{v}.png", dpi=70)
             plt.close(fig)
-            n2 = np.bincount(c2[L], minlength=5)
-            nw = np.bincount(w[L].astype(int), minlength=5) if w is not None else np.zeros(5, int)
             cap = (f"{grp} - {v}: {int(I.sum())} impact cells, {int((con & L).sum())} CONSIDERABLE, {int((cat & L).sum())} CATASTROPHIC; "
                    f"cells MRGL/SLGT/MDT/HIGH  {'v3' if v3 else 'v2'} {n2[1]}/{n2[2]}/{n2[3]}/{n2[4]}  WPC {nw[1]}/{nw[2]}/{nw[3]}/{nw[4]}")
             im = Image.open(out / f"{v}.png").convert("RGB")
@@ -180,6 +351,10 @@ def review2(P, Y_of, TG, days, v3=False):
             pg.paste(im, (0, 40))
             ImageDraw.Draw(pg).text((10, 12), cap, fill="black")
             pages.append(pg)
+    if v4:
+        pdfw.close()
+        print(f"wrote {out / (out.name + '.pdf')}")
+        return
     pdf = out / f"{out.name}.pdf"
     pages[0].save(pdf, save_all=True, append_images=pages[1:])
     print(f"wrote {pdf} ({len(pages)} pages)")
@@ -387,13 +562,13 @@ def review(PPS, P, label):
 
 
 def main():
-    if sys.argv[1] in ("review2", "review3"):
+    if sys.argv[1] in ("review2", "review3", "review4"):
         TG = tags()
         d, Y, P = products_backtest()
         days = [("Most impact cells", [20260721, 20260718, 20250731, 20260811, 20260728, 20260813]),
                 ("Most CATASTROPHIC cells", [20250704, 20260716, 20260715, 20250705, 20260618, 20260717]),
                 ("Random 20-60 impact cells", [20260509, 20260725, 20260730, 20260821, 20260828, 20260924])]
-        review2(P, Y, TG, days, v3=sys.argv[1] == "review3")
+        review2(P, Y, TG, days, v3=sys.argv[1] == "review3", v4=sys.argv[1] == "review4")
         return
     site = Path(sys.argv[1])
     TG = tags()

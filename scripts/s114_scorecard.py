@@ -48,7 +48,8 @@ def _lsrreg_points(d):
     return np.array(out, float).reshape(-1, 2)
 
 
-def build_truth():
+def build_truth(out_path=TRUTH, drop=None):
+    """drop: {valid date: bool grid} of FFW cells to remove before building (section 128 warning timing)."""
     from ero import stage4
     L = np.load(C.PROCESSED / "ufvs_layers79.npz")
     dates = [int(v) for v in L["dates"] if START <= v <= END]
@@ -69,6 +70,8 @@ def build_truth():
         d = dt.date(v // 10000, v // 100 % 100, v % 100)
         Z = L["Z"][li[v]].astype(bool)
         ffw = F["obs"][fi[v]].astype(bool)
+        if drop is not None and v in drop:
+            ffw &= ~drop[v]
         strict = ffw | Z[2]
         out["I-strict"][i] = strict
         out["I-broad"][i] = strict | Z[3] | Z[4]
@@ -91,14 +94,14 @@ def build_truth():
         if i % 50 == 0:
             print(f"truth {v}: {len(pts)} LSRREG, kept {int((np.nan_to_num(mx, nan=-1) >= 25.4).sum())}", flush=True)
     keep = np.array(keep_dates)
-    np.savez_compressed(TRUTH, dates=np.array(dates)[keep], **{k.replace("-", "_").replace(".", "p"): a[keep] for k, a in out.items()},
+    np.savez_compressed(out_path, dates=np.array(dates)[keep], **{k.replace("-", "_").replace(".", "p"): a[keep] for k, a in out.items()},
                         no_st4=no_st4, nrep=nrep, **{f"kept_{k.replace('-', '_').replace('.', 'p')}": n for k, n in nkept.items()})
     print(f"truth cache: {len(keep)} days, LSRREG reports {nrep}, kept " + ", ".join(f"{k} {n}" for k, n in nkept.items())
           + f"; LSRREG days without Stage IV {no_st4}", flush=True)
 
 
-def load_truth():
-    z = np.load(TRUTH)
+def load_truth(path=TRUTH):
+    z = np.load(path)
     T = {k: z[k.replace("-", "_").replace(".", "p")] for k in TRUTHS}
     meta = {k: int(z[k]) for k in z.files if k.startswith("kept_") or k in ("no_st4", "nrep")}
     return z["dates"].tolist(), T, meta

@@ -12,9 +12,9 @@ from scripts.s115_overlay import rows as srows, to_grids
 from scripts.s115g_rules import aifs_grids
 from scripts.s115i_sev import sev_grids
 from scripts.s115l_rules import chain, keep_corroborated, rule_v
-from scripts.s124_pp import L, catgrid, pp_v4, reports, tags
+from scripts.s124_pp import L, PPV, catgrid, pp_backtest, ppv
 
-OUTF = C.OUTPUT / "s127_mdt_tune.txt"
+OUTF = C.OUTPUT / ("s127_mdt_tune.txt" if PPV == "v4" else f"s127_mdt_tune_{PPV}.txt")
 TS = (0.40, 0.35, 0.30, 0.25, 0.20)
 DNS = (20, 15, 10, 5, 0)
 SEAS = {"choose": (20250702, 20250930), "confirm": (20260601, 20260930), "cool": (20251001, 20260531)}
@@ -22,6 +22,7 @@ lines = []
 
 
 def log(s=""):
+    s = ppv(s)
     print(s, flush=True)
     lines.append(s)
 
@@ -79,15 +80,8 @@ def main():
     AI, SV = aifs_grids(list(GC)), sev_grids()
     model = json.loads((C.ROOT / "models" / "impact_overlay.json").read_text())
     assert model["rules"]["D_n"] == 20
-    TG, RP = tags(), reports()
     di = {v: i for i, v in enumerate(dates)}
-    z0 = np.zeros_like(L)
-    PP = {}
-    for v in {k[0] for k in GC}:
-        if v in TG and v in di:
-            con, cat = TG[v]
-            rep, s2 = RP.get(v, (z0, z0))
-            PP[v] = pp_v4(T["I"][di[v]].astype(bool) & L, con, cat, rep, s2)[1]
+    PP = pp_backtest({k[0] for k in GC})
     log("Section 127: shadow MDT candidates vs PP v4. Seasons: " + ", ".join(f"{k} {a}..{b}" for k, (a, b) in SEAS.items()))
     log("variant = (t, D_n): t = overlay value mapped to MDT (.40 = current); D_n = MDT small-area minimum (20 = current, 0 = off)")
     dchk = 0.0

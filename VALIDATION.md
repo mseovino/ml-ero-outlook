@@ -7806,3 +7806,49 @@ could not change the verdict.**
 - **Reading:** the pre-registered criteria pass. The chosen Day 3 issues MDT more often than the chosen Day 2,
   because PP v4 has MDT on 43% of days at every lead and CSI rewards matching it. Deployment is the forecaster's
   call (127 pre-registration); not deployed.
+
+## 128 PP-IS v5 LOCKED (lead forecaster review of v4, relayed 2026-12-01; written before any re-score number)
+- **Review:** the lead liked the v5 candidate (scratch prototypes s124_v5c_proto.pdf, s124_v5e_proto.pdf), including
+  the West changes, the 104W line, 9/16/26 AZ, 5/9/26 Gulf Coast as SLGT and majority-of-duration timing. On
+  widespread warnings without tags or reports (4/27/26 type): warnings alone should be SLGT. Warnings plus ordinary
+  (non-serious) reports: "maybe 25%", a coin flip, so leave the East rule as prototyped. Multiple CATASTROPHIC tags:
+  no case given, no change. MDT frequency (question 7): not answered yet.
+- **PP-IS v5 = v4 plus** (scripts/s124_pp.py `pp_v5`, `truth_v5`, `tags_v5`, `con_weight`):
+  1. CONSIDERABLE counts as severity evidence with weight clip((0.70 - habit) / 0.40, 0, 1); habit = share of
+     FFW-covered cell-days carrying CONSIDERABLE over all tag-era days, counts smoothed sigma 2 cells.
+  2. West of 104W, warning-only impact cells count half (report cells count fully).
+  3. West of 104W, MDT only within 1 cell of a serious (S2) report or CATASTROPHIC tag, and always there when PP-I >= .15.
+  4. East of 104W, MDT needs severity evidence (weighted value >= .5) within 2 cells and an impact within 1 cell.
+  5. Timing: a warning counts only for the ERO day (12Z-12Z) holding the largest part of its duration
+     (data/processed/ffw_timing_lost.npz; truth rebuilt as data/processed/s114_truth_v5.npz). Damage tags follow the
+     same timing. The backtest only; out-of-sample truth keeps any-overlap timing (live FFW files) and has no
+     strict/report split (all impact cells are treated as warning cells for rule 2).
+- **Checks (2026-12-01):** pp_v5 on the old truth equals the scratch prototype on every cell of every day (0 differ);
+  the weight map equals the prototype's. Timing moves 693 of 16,817 FFW cell-days (4.1%); truth I 19,050 -> 18,381
+  cells (-3.5%), I-strict 17,359 -> 16,674 (-3.9%).
+- **Re-scores, same code, metrics, seeds and selection rules as 125-127, target switched with PP_VERSION=v5:**
+  output/s125_scorecard_v5.txt, s126_mdt_steps_v5.txt, s127_mdt_tune_v5.txt. v4 outputs stay as they were. The 127
+  selection is re-run as pre-registered; its result replaces the v4 choice only for the deploy discussion, which
+  stays the forecaster's call.
+
+## 128 Result: 125-127 re-scored against PP v5 (run 2026-12-01; uncommitted code; outputs *_v5.txt). Descriptive except 127.
+- **Reproduction:** re-running 125 on v4 after the refactor reproduces output/s125_scorecard.txt byte for byte.
+- **PP v5 itself (backtest days to 2026-09-30):** MDT+ on 30% of days, 8.5 cells/day (v4: 37%, 16.5). West 12% / 1.9
+  (v4 18% / 6.0); East 23% / 6.6 (v4 29% / 10.5). HIGH on 3% of days. On 125's Day 1 rows, PP MDT cells 7,223 -> 3,613.
+- **125 backtest, MDT+ CSI vs PP v5 (difference vs WPC, 95% CI; seed 2 agrees):** Day 1 WPC .095, first guess .123
+  (+.028, CI touches 0), shadow .165 (+.069); Day 2 .054 / .095 (+.041) / .122 (+.067); Day 3 .038 / .076 (ns) /
+  .071 (ns). SLGT+ is nearly unchanged (shadow leads WPC by +.033 / +.063 / +.079). MDT+ area bias: shadow .82 / .45
+  / .20, WPC .49 / .28 / .14, first guess 2.48 / 1.12 / .61. The first guess's MDT lead over WPC shrinks most
+  (Day 1 +.081 -> +.028); much of its v4 MDT skill was on cells v5 drops.
+- **125 out of sample (42 days, live truth, any-overlap timing):** Day 1 MDT+ shadow .099 vs WPC .178 (-.079,
+  CI -.128..-.016); first guess .177. Small sample; the shadow's live MDT is under-sized (bias .33).
+- **126 vs v5:** the Day 1 MDT small-area step now helps slightly (MDT+ CSI .157 -> .165; under v4 it cost CSI). Days
+  2-3 as before: small change.
+- **127 re-run as pre-registered vs v5:**
+  - Day 1: picks (.35, 20); confirm MDT CSI .175 -> .175, criterion 1 FAILS. Keep current (.40).
+  - Day 2: picks (.35, 20); confirm .132 -> .149 (+.016, CI -.001..+.037 / -.000..+.037), criterion 1 FAILS. Keep current.
+  - Day 3: picks (.35, 15); confirm .082 -> .128 (+.045, CI +.020..+.072 / +.019..+.073), SLGT .299 -> .298, cool
+    .077 -> .082: PASS. Confirm-season MDT+ bias .23 -> .53 (WPC .16).
+- **Reading:** against the lead-approved v5 truth, the current shadow MDT size is about right at Day 1 (confirm bias
+  .97) and the 127 v4 choice (t .30/.30/.25) would over-issue. Only a mild Day 3 change (t .35, D_n 15) passes.
+  Deployment remains the forecaster's call; nothing deployed.

@@ -11,14 +11,15 @@ from scripts.s115_overlay import rows as srows, to_grids
 from scripts.s115g_rules import aifs_grids
 from scripts.s115i_sev import sev_grids
 from scripts.s115l_rules import _small, chain, guard_cap, keep_corroborated, rule_v
-from scripts.s124_pp import L, pp_v4, reports, tags
+from scripts.s124_pp import L, PPV, pp_backtest, ppv
 
-OUTF = C.OUTPUT / "s126_mdt_steps.txt"
+OUTF = C.OUTPUT / ("s126_mdt_steps.txt" if PPV == "v4" else f"s126_mdt_steps_{PPV}.txt")
 STEPS = ["S0 overlay", "S1 SLGT small", "S2 MDT small", "S3 keep_corr", "S4 floors/cap", "S5 rule V' (shadow)"]
 lines = []
 
 
 def log(s=""):
+    s = ppv(s)
     print(s, flush=True)
     lines.append(s)
 
@@ -48,15 +49,8 @@ def main():
     GC = {k: a for k, a in to_grids(R, zc["p"], ML).items() if k[1] <= 3}
     AI, SV = aifs_grids(list(GC)), sev_grids()
     model = json.loads((C.ROOT / "models" / "impact_overlay.json").read_text())
-    TG, RP = tags(), reports()
     di = {v: i for i, v in enumerate(dates)}
-    z0 = np.zeros_like(L)
-    PP = {}
-    for v in {k[0] for k in GC}:
-        if v in TG and v in di:
-            con, cat = TG[v]
-            rep, s2 = RP.get(v, (z0, z0))
-            PP[v] = pp_v4(T["I"][di[v]].astype(bool) & L, con, cat, rep, s2)[1]
+    PP = pp_backtest({k[0] for k in GC})
     log("Section 126: shadow chain step by step vs PP v4 (descriptive). Backtest, rows with PP v4.")
     dmax = 0.0
     regs = sorted(np.unique(REG[L]))
