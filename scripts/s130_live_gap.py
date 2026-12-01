@@ -1,5 +1,5 @@
 """Section 130 (descriptive): live MDT gap. MDT+ area vs PP v5 MDT area per step (overlay before rules -> shadow; first guess, WPC),
-live days vs backtest by season.  python -m scripts.s130_live_gap SITE_MAP_DIR
+live days vs backtest by season.  python -m scripts.s130_live_gap SITE_MAP_DIR"""
 import json, sys, base64, datetime as dt
 import numpy as np
 from ero import grid, config as C
