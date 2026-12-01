@@ -7965,3 +7965,15 @@ could not change the verdict.**
 - **Also reported:** coefficients, reliability by decile, and maps for 7/31/25, 9/16/26 and the 12/01/26 Southern
   California event (not used to choose).
 - **Deploy** is a separate forecaster decision (refit on all months, live feature build, static bundle).
+
+## 132 Result (run 2026-12-01; scripts/s132_subcell.py; output/s132_subcell.txt): C+F1F2 FAILS
+- Check: refitting C reproduces the stored s115_C predictions exactly (max |diff| 0). FFG low tail from the init's own
+  00Z file on 100% of rows; terrain filled on 0.2% of rows (coastal cells).
+- Out-of-fold Brier vs impact truth I, gain over C: pooled +0.03% (CI -0.08..+0.14% / -0.09..+0.13%); Days 1-3
+  +0.02 / +0.03 / +0.03%; West +0.10% (CI -0.15..+0.37% / -0.16..+0.36%); cool -0.11%.
+- After the chain, CSI vs PP v5: Day 1 MDT+ .165 -> .152 (fails criterion 4); Day 3 SLGT+ +.010.
+- Criteria: (1) FAIL, (2) FAIL, (3) pass, (4) FAIL. Not adopted. Coefficients are physical (more relief and lower 3-h
+  FFG raise the impact chance) but the gain is within noise.
+- Reading (not a criterion): at the calibration step the features can only rescale the first guess's probability; the
+  first guess already carries rain / FFG ratios, and sub-cell vulnerability likely matters only jointly with where heavy
+  rain falls (an input to the first guess itself, i.e. the June 2027 refit). F3 (burn scars) was not run.
