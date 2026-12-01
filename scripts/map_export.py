@@ -601,7 +601,7 @@ def main(n=0):
             p.unlink()  # older exported runs (regenerable)
     (OUT / "inits.json").write_text(json.dumps({"runs": done, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ")}), encoding="utf-8")
     shutil.copy2(PAGE, OUT / "index.html")
-    for a in ("bounds.json", "cities.json"):  # static overlays (scripts/map_assets_build.py)
+    for a in ("bounds.json", "cities.json", "cwa.json"):  # static overlays (scripts/map_assets_build.py)
         shutil.copy2(PAGE.with_name("map_assets") / a, OUT / a)
     print(f"map: {len(done)} runs -> {OUT}")
 

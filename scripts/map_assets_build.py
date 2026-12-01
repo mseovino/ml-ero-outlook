@@ -1,6 +1,7 @@
 """One-time builder for the interactive map's static overlays (committed to scripts/map_assets/, copied to the site by
 scripts/map_export.py): state / province lines, country borders, coastlines and major-city labels from Natural Earth,
 simplified for the web.   python -m scripts.map_assets_build
+NWS office (CWA) boundaries + labels from data/raw/nws_cwa:   python -m scripts.map_assets_build cwa
 """
 import json
 from pathlib import Path
@@ -35,7 +36,32 @@ def rnd(o, nd=3):
     return o
 
 
+def cwa():
+    """NWS forecast-office (CWA) boundaries, CONUS: shared edges merged into lines, plus a label point per office."""
+    from shapely import unary_union
+    from scripts.office_scale import cwas
+    C_ = cwas()
+    from shapely import line_merge
+    from shapely.geometry import MultiPolygon, Polygon
+
+    def web(g):   # drop islands under ~0.02 sq deg and holes, then simplify (the full coastline detail is ~4 MB)
+        ps = [q for q in (g.geoms if g.geom_type == "MultiPolygon" else [g]) if q.area > 0.02]
+        return MultiPolygon([Polygon(q.exterior) for q in ps]).simplify(0.03)
+    edges = line_merge(unary_union([web(g).boundary for _, g in C_]))
+    labels = []
+    for c, g in C_:
+        p = g.representative_point()
+        labels.append([c, round(p.y, 2), round(p.x, 2)])
+    geo = {"lines": {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {}, "geometry": mapping(edges)}]},
+           "labels": sorted(labels)}
+    (OUT / "cwa.json").write_text(json.dumps(rnd(geo), separators=(",", ":")), encoding="utf-8")
+    print(f"cwa.json: {len(labels)} offices, {(OUT / 'cwa.json').stat().st_size / 1e3:.0f} kB")
+
+
 def main():
+    import sys
+    if sys.argv[1:] == ["cwa"]:
+        return cwa()
     OUT.mkdir(exist_ok=True)
     states = lines("50m", "cultural", "admin_1_states_provinces_lines", 0.01,
                    keep=lambda a: a.get("ADM0_A3", a.get("adm0_a3", "")) in ("USA", "CAN", "MEX"))

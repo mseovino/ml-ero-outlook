@@ -31,6 +31,9 @@
   background: currentColor; box-shadow: 0 0 0 1.5px #fff; }
 html.dk .city { color: #eef2f6; text-shadow: 0 0 3px #0b0d10, 0 0 3px #0b0d10, 0 0 2px #0b0d10; }
 html.dk .city::before { box-shadow: 0 0 0 1.5px #0b0d10; }
+.cwa { white-space: nowrap; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: #8a4a00; opacity: .9;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff; transform: translate(-50%, -50%); }
+html.dk .cwa { color: #ffc98a; text-shadow: 0 0 3px #0b0d10, 0 0 2px #0b0d10; }
 html.dk .leaflet-tile-pane { filter: brightness(1.45) contrast(1.08); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
@@ -141,6 +144,7 @@ select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); ba
   <label class="sw-row" id="o-wpc"><span class="switch"><input type="checkbox" id="wpc"><i></i></span><span class="lbl">WPC outlook</span></label>
   <div class="cyc" id="cyc"></div>
   <label class="sw-row" id="o-obs"><span class="switch"><input type="checkbox" id="obs"><i></i></span><span class="lbl">Verification (observed)</span></label>
+  <label class="sw-row" id="o-cwa"><span class="switch"><input type="checkbox" id="cwa"><i></i></span><span class="lbl">NWS offices (CWA)</span></label>
   <div class="status" id="status"></div>
 </div>
 <div class="legend card" id="legend"></div>
@@ -163,7 +167,7 @@ const CATN = ["none", "MRGL", "SLGT", "MDT", "HIGH"];
 const CCOL = [null, "#2e9e2e", "#d4a800", "#d62728", "#c31fc0"];
 const TAGC = [null, "#8fd18f", "#f2e35e", "#e5534b", "#e043d1"];
 const $ = id => document.getElementById(id);
-const S = { run: null, day: 1, base: "fg_imp", want: "fg_imp", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, sm: false, op: 0.75 };
+const S = { run: null, day: 1, base: "fg_imp", want: "fg_imp", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, sm: false, cwa: false, op: 0.75 };
 let RUNS = [], BUILT = "", DATA = null, grids = {}, layers = [];
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -172,13 +176,13 @@ function readHash() {
   if (h.get("run")) S.run = h.get("run");
   if (h.get("day")) S.day = +h.get("day");
   if (h.get("base")) S.base = S.want = h.get("base");
-  for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm"]) if (h.has(k)) S[k] = h.get(k) === "1";
+  for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm", "cwa"]) if (h.has(k)) S[k] = h.get(k) === "1";
   if (h.get("cyc")) S.cyc = h.get("cyc");
   if (h.get("v")) { const v = h.get("v").split(",").map(Number); if (v.length === 3 && v.every(isFinite)) S.view = v; }
 }
 function writeHash() {
   const c = map.getCenter();
-  const h = new URLSearchParams({ run: S.run, day: S.day, base: S.base, capped: +S.capped, sup: +S.sup, fgl: +S.fgl, wpc: +S.wpc, obs: +S.obs, sm: +S.sm,
+  const h = new URLSearchParams({ run: S.run, day: S.day, base: S.base, capped: +S.capped, sup: +S.sup, fgl: +S.fgl, wpc: +S.wpc, obs: +S.obs, sm: +S.sm, cwa: +S.cwa,
     cyc: S.cyc || "", v: [c.lat.toFixed(2), c.lng.toFixed(2), map.getZoom()].join(",") });
   history.replaceState(null, "", "#" + h.toString());
 }
@@ -218,6 +222,26 @@ function drawCities() {
 }
 fetch("cities.json").then(r => r.json()).then(c => { CITIES = c; drawCities(); }).catch(() => {});
 map.on("zoomend moveend", drawCities);
+// NWS forecast-office (CWA) boundaries and IDs (scripts/map_assets/cwa.json); loaded on first use, IDs from zoom 5
+let CWA = null, cwaLines = null;
+const cwaLbl = L.layerGroup();
+function drawCwaLabels() {
+  cwaLbl.clearLayers();
+  if (!S.cwa || !CWA || map.getZoom() < 5) return;
+  const b = map.getBounds().pad(0.1);
+  for (const [id, lat, lon] of CWA.labels) if (b.contains([lat, lon]))
+    cwaLbl.addLayer(L.marker([lat, lon], { pane: "labels", interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "", iconSize: null, html: `<div class="cwa">${id}</div>` }) }));
+}
+function drawCwa() {
+  if (S.cwa && !CWA) { fetch("cwa.json").then(r => r.json()).then(c => { CWA = c; drawCwa(); }).catch(() => {}); return; }
+  if (!cwaLines && CWA) cwaLines = L.geoJSON(CWA.lines, { renderer: bR, interactive: false,
+    style: { color: dark ? "rgba(255,201,138,0.80)" : "rgba(138,74,0,0.75)", weight: 1.1, dashArray: "4 3", fill: false } });
+  if (cwaLines) S.cwa ? cwaLines.addTo(map) : map.removeLayer(cwaLines);
+  S.cwa ? cwaLbl.addTo(map) : map.removeLayer(cwaLbl);
+  drawCwaLabels();
+}
+map.on("zoomend moveend", drawCwaLabels);
 readHash();
 if (S.view) map.setView([S.view[0], S.view[1]], S.view[2]);
 else if (matchMedia("(max-width: 760px)").matches) map.setView([37.5, -96.5], 3.25);
@@ -460,6 +484,8 @@ map.on("mouseout", () => { if (!matchMedia("(max-width: 760px)").matches) $("rea
 $("run").onchange = e => { S.run = e.target.value; loadRun(); };
 $("base").onchange = e => { S.base = S.want = e.target.value; draw(); };
 for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
+$("cwa").checked = S.cwa; $("cwa").onchange = e => { S.cwa = e.target.checked; drawCwa(); if (DATA) writeHash(); };
+drawCwa();
 $("op").oninput = e => { S.op = +e.target.value; draw(); };
 $("toggle").onclick = () => $("panel").classList.toggle("open");
 document.addEventListener("keydown", e => {
