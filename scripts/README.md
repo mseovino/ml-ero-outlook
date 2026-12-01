@@ -130,7 +130,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (196)
+## Research record (197)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -271,6 +271,7 @@ Groups:
 | `s127_mdt_tune` | 127 | Section 127: shadow MDT, small-area rule at Days 2-3 (A) x impact-scale MDT threshold (B) vs PP v4 (VALIDATION.md 127). |
 | `s129_model_b` | 129 | Section 129: learned category layer (Model B) trained on PP v5, vs the current shadow chain (VALIDATION.md 129). |
 | `s130_live_gap` | 130 | Section 130 (descriptive): live MDT gap. |
+| `s132_subcell` | 132 | Section 132: sub-cell features for the impact-scale calibration (VALIDATION.md 132). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
