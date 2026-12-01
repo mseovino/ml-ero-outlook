@@ -139,7 +139,7 @@ select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); ba
   <div class="sec">Overlays</div>
   <label class="sw-row" id="o-capped"><span class="switch"><input type="checkbox" id="capped"><i></i></span><span class="lbl">Low-CAPE rule cells</span><span class="n" id="n-capped"></span></label>
   <label class="sw-row" id="o-sup"><span class="switch"><input type="checkbox" id="sup"><i></i></span><span class="lbl">Limited calibration support</span><span class="n" id="n-sup"></span></label>
-  <label class="sw-row" id="o-sm"><span class="switch"><input type="checkbox" id="sm"><i></i></span><span class="lbl">Smooth fills (display only)</span></label>
+  <label class="sw-row" id="o-sm"><span class="switch"><input type="checkbox" id="sm"><i></i></span><span class="lbl">Exact 0.5° cells (as computed)</span></label>
   <label class="sw-row" id="o-fgl"><span class="switch"><input type="checkbox" id="fgl"><i></i></span><span class="lbl">First-guess outlines</span></label>
   <label class="sw-row" id="o-wpc"><span class="switch"><input type="checkbox" id="wpc"><i></i></span><span class="lbl">WPC outlook</span></label>
   <div class="cyc" id="cyc"></div>
@@ -345,7 +345,7 @@ function specOf(key) {
   const s = DATA.specs[key]; return { ...s, colors: PAL[s.pal] };
 }
 function bandsOf(D, key) {
-  const pick = o => o && ((S.sm && o.bands_s) || o.bands);  // "Smooth fills": display-only smoothed bands when exported
+  const pick = o => o && ((S.sm && o.bands_s) || o.bands);  // "Exact 0.5° cells": the unsmoothed cells when exported (2026-12-01)
   if (key === "fg") return pick(D.fg);
   if (key === "pre") return D.pre && D.pre.bands;
   if (key === "wet") return DATA.wet && DATA.wet.bands;

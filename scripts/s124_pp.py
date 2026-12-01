@@ -73,7 +73,7 @@ def pp_v4(I, con, cat, rep, s2):
     return _pp_core(I | rep, con | cat | s2, cat, v4=True)
 
 
-# ---------------------------------------------------------------- PP-IS v5 (lead forecaster review, 2026-12-01; VALIDATION 128)
+# ---------------------------------------------------------------- PP-IS v5 (forecaster review, 2026-12-01; VALIDATION 128)
 WEST = (grid.LON2D <= -104) & L
 TIMING = C.PROCESSED / "ffw_timing_lost.npz"
 TRUTH_V5 = C.PROCESSED / "s114_truth_v5.npz"
@@ -157,7 +157,7 @@ def tags_v5():
 
 
 def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None):
-    """PP-IS v5 (lead forecaster 2026-12-01; VALIDATION 128). Inputs on majority-of-duration timing (truth_v5, tags_v5).
+    """PP-IS v5 (forecaster review 2026-12-01; VALIDATION 128). Inputs on majority-of-duration timing (truth_v5, tags_v5).
     v4 plus: (1) CONSIDERABLE weighted by con_weight(); (2) West of 104W warning-only impact cells count half;
     (3) West: MDT only within 1 cell of a serious report or CATASTROPHIC tag, and always there when PP-I >= .15;
     (4) East: MDT needs severity evidence (>= .5) within 2 cells and an impact within 1 cell (dense warnings alone = SLGT).

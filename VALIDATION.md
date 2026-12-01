@@ -7404,7 +7404,7 @@ could not change the verdict.**
   - T0 fails -> no earlier layer. The 16:50Z run gets a retry window instead (an operational change, no model change).
 
 ## 124 Practically perfect impact maps (step 1) and a descriptive severity check (pre-registered 2026-11-30 before any number)
-- **Forecaster + ERO lead (2026-11-29):**
+- **Forecasters (2026-11-29):**
   - Verify, and possibly build rules for, impacts from flash flood warnings, including severity: CONSIDERABLE vs
     CATASTROPHIC damage tags.
   - Build our own practically perfect (PP) maps: what each day should have been, in ERO categories, to tune toward.
@@ -7679,7 +7679,7 @@ could not change the verdict.**
     CAT cells within 2 cells of the area; HIGH areas >= 3 land cells; nested (no category skips).
 - **Rules after the lock:**
   - Any change makes v5, written up first, and every scorecard number is rerun and labelled by version.
-  - Changes come only from map review by the forecaster or lead, never from how a product scores against PP.
+  - Changes come only from map review by forecasters, never from how a product scores against PP.
   - Tuning done against v4 is rechecked if the target changes.
 
 ## 125 Step 2 scorecard: products vs PP-IS v4 (pre-registered 2026-11-30, before any number)
@@ -7807,12 +7807,12 @@ could not change the verdict.**
   because PP v4 has MDT on 43% of days at every lead and CSI rewards matching it. Deployment is the forecaster's
   call (127 pre-registration); not deployed.
 
-## 128 PP-IS v5 LOCKED (lead forecaster review of v4, relayed 2026-12-01; written before any re-score number)
-- **Review:** the lead liked the v5 candidate (scratch prototypes s124_v5c_proto.pdf, s124_v5e_proto.pdf), including
+## 128 PP-IS v5 LOCKED (forecaster review of v4, 2026-12-01; written before any re-score number)
+- **Review:** forecasters approved the v5 candidate (scratch prototypes s124_v5c_proto.pdf, s124_v5e_proto.pdf), including
   the West changes, the 104W line, 9/16/26 AZ, 5/9/26 Gulf Coast as SLGT and majority-of-duration timing. On
   widespread warnings without tags or reports (4/27/26 type): warnings alone should be SLGT. Warnings plus ordinary
-  (non-serious) reports: "maybe 25%", a coin flip, so leave the East rule as prototyped. Multiple CATASTROPHIC tags:
-  no case given, no change. MDT frequency (question 7): not answered yet.
+  (non-serious) reports: borderline either way, so the East rule stays as prototyped. Multiple CATASTROPHIC tags:
+  no case given, no change. MDT frequency target: not set yet.
 - **PP-IS v5 = v4 plus** (scripts/s124_pp.py `pp_v5`, `truth_v5`, `tags_v5`, `con_weight`):
   1. CONSIDERABLE counts as severity evidence with weight clip((0.70 - habit) / 0.40, 0, 1); habit = share of
      FFW-covered cell-days carrying CONSIDERABLE over all tag-era days, counts smoothed sigma 2 cells.
@@ -7849,7 +7849,7 @@ could not change the verdict.**
   - Day 2: picks (.35, 20); confirm .132 -> .149 (+.016, CI -.001..+.037 / -.000..+.037), criterion 1 FAILS. Keep current.
   - Day 3: picks (.35, 15); confirm .082 -> .128 (+.045, CI +.020..+.072 / +.019..+.073), SLGT .299 -> .298, cool
     .077 -> .082: PASS. Confirm-season MDT+ bias .23 -> .53 (WPC .16).
-- **Reading:** against the lead-approved v5 truth, the current shadow MDT size is about right at Day 1 (confirm bias
+- **Reading:** against the forecaster-approved v5 truth, the current shadow MDT size is about right at Day 1 (confirm bias
   .97) and the 127 v4 choice (t .30/.30/.25) would over-issue. Only a mild Day 3 change (t .35, D_n 15) passes.
   Deployment remains the forecaster's call; nothing deployed.
 - **Addendum (2026-12-01): out-of-sample truth on majority timing.** New cache data/processed/ffw_live_maj
@@ -7875,7 +7875,7 @@ could not change the verdict.**
   train period without that month (confirm never used).
 - **Categories:** highest level whose probability >= .5 for MRGL and SLGT; MDT threshold tau = .5, raised in steps
   of .05 (up to .95) until the share of training days with any learned MDT <= 2x WPC's share on the same training
-  days (cap 2x: placeholder for the lead's question 7). Fixed per lead day from training data only. HIGH from chain.
+  days (cap 2x: placeholder until a target MDT frequency is set). Fixed per lead day from training data only. HIGH from chain.
 - **Pass per lead day (vs current shadow, PP v5 target, cell counts as 127):**
   1. confirm MDT+ CSI gain > 0 with the day-bootstrap 95% CI above 0 (1000 resamples, seeds 129 and 2);
   2. confirm SLGT+ CSI >= current - .005;

@@ -20,6 +20,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy import ndimage
 from shapely import set_precision
 from shapely.geometry import Polygon, box, mapping
 from shapely.ops import unary_union
@@ -63,36 +64,176 @@ def _rings_to_polys(rings):
 
 
 def bands(field, levels, tol=0.01, prec=0.001):
-    """Smoothed category bands as GeoJSON features (same upsampling and land mask as the PNG maps)."""
+    """Bands of a continuous field (QPF, CAPE, ...): bilinear 0.1-deg upsampling of the offshore-extended field,
+    clipped to the coastline. Probability / category layers use cat_bands."""
     if field is None or not np.isfinite(field).any():
         return []
-    lons, lats, f = plot._upsample(np.nan_to_num(field.astype(float), nan=0.0))
-    # cells set exactly ON a level by a rule (e.g. the shadow's .40 MDT floor, .15 SLGT floor, .05 MRGL line) would
-    # contour as zero-width slivers (invisible); give each such cell its own footprint just above that level
-    a = np.nan_to_num(np.asarray(field, float), nan=0.0)
-    on = np.zeros_like(a)
-    # one-sided: a rule's "just below" value (small-area caps .399 / .149 / .049) must NOT be lifted over the level
-    for x in (v for v in levels if abs(v) < 1e8):
-        on = np.where((a >= x) & (a - x < 1e-3), np.maximum(on, x + 1e-4), on)
-    if on.any():
-        ri = np.clip(np.rint(np.arange(len(lats)) / plot.ZOOM).astype(int), 0, grid.NY - 1)
-        rj = np.clip(np.rint(np.arange(len(lons)) / plot.ZOOM).astype(int), 0, grid.NX - 1)
-        f = np.where(np.isfinite(f), np.maximum(f, on[np.ix_(ri, rj)]), f)
+    lons, lats, _ = plot._fine()
+    f = ndimage.zoom(_extend(np.nan_to_num(field.astype(float), nan=0.0)), plot.ZOOM, order=1)[: len(lats), : len(lons)]
     if not np.nanmax(f) >= levels[0]:
         return []
+    return [{"type": "Feature", "properties": {"band": i, "lo": levels[i]}, "geometry": mapping(g)}
+            for i, g in _contour_polys(lons, lats, f, levels, tol, prec).items()]
+
+
+# ---- category fills (2026-12-01, forecaster): smooth edges drawn from the category masks themselves, so no category
+# area is created, lost or shifted; values extended offshore before contouring and clipped to the real coastline, so
+# coastal areas reach the shore. The exact 0.5-deg cells stay available ("Exact 0.5-deg cells" toggle).
+CAT_SIGMA = 2.0     # fine pixels (0.1 deg): rounds corners and stair steps; <= 2.1 keeps an isolated single cell visible
+EXT_CELLS = 2       # extend land values this many cells offshore before contouring (clipped to the coast after)
+NEST_DEG = 0.25     # display ring of the next category down around each category (issued-ERO style nesting)
+CLOSE_DEG = 0.12    # closing radius (deg): fills small notches so edges read as smooth curves
+GROW_MAX = 0.15     # most a piece is grown (deg, per step) to match its cells' area (_true_size)
+_LAND = []
+
+
+def _land_poly():
+    if not _LAND:
+        from shapely import prepare
+        g = grid._us_lower48().simplify(0.01)
+        prepare(g)
+        _LAND.append(g)
+    return _LAND[0]
+
+
+def _extend(a):
+    """Land values copied to non-land cells within EXT_CELLS (nearest land cell); further out 0."""
+    from scipy import ndimage as _ndi
+    d, (iy, ix) = _ndi.distance_transform_edt(~L, return_indices=True)
+    return np.where(L, a, np.where(d <= EXT_CELLS, a[iy, ix], 0.0))
+
+
+def _fine_grid():
+    lons, lats, _ = plot._fine()
+    ri = np.clip(np.rint(np.arange(len(lats)) / plot.ZOOM).astype(int), 0, grid.NY - 1)
+    rj = np.clip(np.rint(np.arange(len(lons)) / plot.ZOOM).astype(int), 0, grid.NX - 1)
+    return lons, lats, ri, rj
+
+
+def _contour_polys(lons, lats, g, lo_hi, tol, prec, clip=True):
+    """{band index: geometry (clipped to the coastline unless clip=False)} for contourf(g, lo_hi)."""
     fig, ax = plt.subplots()
-    cs = ax.contourf(lons, lats, f, levels=levels)
-    feats = []
+    cs = ax.contourf(lons, lats, g, levels=lo_hi)
+    out, land = {}, _land_poly()
     for i, path in enumerate(cs.get_paths()):
         rings = [r for r in path.to_polygons() if len(r) >= 4]
         if not rings:
             continue
-        g = unary_union(_rings_to_polys(rings)).simplify(tol)
-        if g.is_empty:
-            continue
-        g = set_precision(g, prec)
-        feats.append({"type": "Feature", "properties": {"band": i, "lo": levels[i]}, "geometry": mapping(g)})
+        geo = unary_union(_rings_to_polys(rings))
+        if clip:
+            geo = set_precision(geo.simplify(tol).intersection(land), prec)
+        if not geo.is_empty:
+            out[i] = geo
     plt.close(fig)
+    return out
+
+
+def _true_size(geo, mask):
+    """Grow each separate piece of a smoothed area until its land area matches the exact 0.5-deg cells it covers:
+    blur-and-threshold shrinks small compact areas (a lone HIGH or a 2-3 cell MDT) much more than large ones."""
+    from shapely import contains_xy
+    land = _land_poly()
+    iy, ix = np.where(mask)
+    if not len(iy):
+        return geo
+    x, y = grid.LONS[ix], grid.LATS[iy]
+    parts = []
+    for p in getattr(geo, "geoms", [geo]):
+        inside = contains_xy(p, x, y)
+        if not inside.any():
+            parts.append(p)
+            continue
+        want = unary_union([box(a - 0.25, b - 0.25, a + 0.25, b + 0.25) for a, b in zip(x[inside], y[inside])]).intersection(land).area
+        q = p
+        for _ in range(3):                                  # perimeter-based step, a few refinements
+            pl = q.intersection(land)
+            gap = want - pl.area
+            if gap <= 0.02 * want or pl.length == 0:
+                break
+            q = q.buffer(min(gap / pl.length, GROW_MAX), quad_segs=8)
+        parts.append(q)
+    return unary_union(parts)
+
+
+def cat_regions(field, levels, tol=0.01, prec=0.001):
+    """[geometry of the smoothed area field >= level, per level]: the blurred indicator (field >= level) on the 0.1-deg
+    grid, contoured at 0.5. Indicators are nested, so the areas nest (each level inside the one below)."""
+    from scipy import ndimage as _ndi
+    a = _extend(np.nan_to_num(np.asarray(field, float), nan=0.0))
+    lons, lats, ri, rj = _fine_grid()
+    out = []
+    for lv in levels:
+        m = a >= lv
+        if not (m & L).any():
+            out.append(None)
+            continue
+        g = _ndi.gaussian_filter(m[np.ix_(ri, rj)].astype(float), CAT_SIGMA)
+        P = _contour_polys(lons, lats, g, [0.5, 2.0], tol, prec, clip=False)
+        geo = P.get(0)
+        out.append(_true_size(geo.buffer(CLOSE_DEG).buffer(-CLOSE_DEG), m & L) if geo is not None else None)
+    # nest like an issued ERO (display only): each ERO category sits inside the next category down with a ring of at
+    # least NEST_DEG, so no category touches one two levels lower; the 25% / 55% shades only nest (no ring)
+    for i in range(len(levels) - 2, -1, -1):
+        hi = next((h for h in out[i + 1:] if h is not None), None)
+        if hi is None:
+            continue
+        ring = hi.buffer(NEST_DEG) if levels[i] in CAT_LEVELS else hi
+        out[i] = ring if out[i] is None else out[i].union(ring)
+    land = _land_poly()
+    res = []
+    for g in out:
+        if g is not None:
+            g = set_precision(g.simplify(tol).intersection(land), prec)
+        res.append(None if g is None or g.is_empty else g)
+    return res
+
+
+def cat_bands(field, levels, tol=0.01, prec=0.001):
+    """Smooth category bands (band i = levels[i] .. levels[i+1]) as differences of the nested cat_regions."""
+    lv = [x for x in levels if abs(x) < 1e8]
+    R = cat_regions(field, lv, tol, prec)
+    feats = []
+    for i, g in enumerate(R):
+        if g is None:
+            continue
+        nxt = next((h for h in R[i + 1:] if h is not None), None)
+        b = g.difference(nxt) if nxt is not None else g
+        if not b.is_empty:
+            feats.append({"type": "Feature", "properties": {"band": i, "lo": levels[i]}, "geometry": mapping(set_precision(b, prec))})
+    return feats
+
+
+def cat_lines(field, levels=(0.05, 0.15, 0.40, 0.70), all_levels=None):
+    """Smooth outlines of field >= each level (category 1..4); the same areas as cat_bands."""
+    lv = [x for x in (all_levels or levels) if abs(x) < 1e8]
+    R = dict(zip(lv, cat_regions(field, lv)))          # same areas (and nesting) as the fills built on all_levels
+    feats = []
+    for c, x in enumerate(levels, 1):
+        if R.get(x) is not None:
+            feats.append({"type": "Feature", "properties": {"cat": c}, "geometry": mapping(R[x])})
+    return feats
+
+
+def cell_bands(field, levels):
+    """Exact 0.5-deg cells per band (band i = levels[i] .. levels[i+1])."""
+    a = np.nan_to_num(np.asarray(field, float), nan=0.0)
+    lv = list(levels)
+    feats = []
+    for i in range(len(lv) - 1):
+        f = cells((a >= lv[i]) & ~(a >= lv[i + 1]))
+        for x in f:
+            x["properties"] = {"band": i, "lo": lv[i]}
+        feats += f
+    return feats
+
+
+def cell_lines(field, levels=(0.05, 0.15, 0.40, 0.70)):
+    a = np.nan_to_num(np.asarray(field, float), nan=0.0)
+    feats = []
+    for c, x in enumerate(levels, 1):
+        for f in cells(a >= x):
+            f["properties"] = {"cat": c}
+            feats.append(f)
     return feats
 
 
@@ -116,13 +257,9 @@ def smooth(field, levels=(0.05, 0.15, 0.40, 0.70)):
 
 
 def lines(field, levels=(0.05, 0.15, 0.40, 0.70)):
-    """Outlines of field >= each level (category 1..4) - for overlays drawn as lines."""
-    feats = []
-    for c, lv in enumerate(levels, 1):
-        for f in bands(field, [lv, 1e9]):
-            f["properties"] = {"cat": c}
-            feats.append(f)
-    return feats
+    """Outlines of field >= each level (category 1..4) - for overlays drawn as lines; smooth category edges
+    (cat_lines, the same surface as the probability fills when levels are the ERO categories)."""
+    return cat_lines(field, levels, PROB_LEVELS if tuple(levels) == CAT_LEVELS else None)
 
 
 def cells(mask):
@@ -275,10 +412,15 @@ def field(key, arr):
     enc = np.where(np.isfinite(a), np.clip(np.rint((a - sp["o"]) / sp["s"]), 0, 254), 255)
     enc = below_level(enc, a, [lv for lv in sp["levels"] if abs(lv) < 1e8], sp["s"], sp["o"])
     fill = sp["levels"][0] - abs(sp["levels"][0]) - 1 if key == "chg" else 0.0
-    out = {"bands": bands(np.where(np.isfinite(a), a, fill), sp["levels"], 0.03, 0.01) if key != "chg" else bands_div(a, sp["levels"]),
-           "grid": b64(enc)}
-    if sp.get("pal") in ("prob", "qpf"):  # display-only smoothed fills ("Smooth fills" toggle); the grid stays exact
-        out["bands_s"] = bands(np.nan_to_num(smooth(a, CAT_LEVELS if sp["pal"] == "prob" else sp["levels"]), nan=fill), sp["levels"], 0.03, 0.01)
+    if key == "chg":
+        bd = bands_div(a, sp["levels"])
+    elif sp.get("pal") == "prob":   # smooth category edges; exact 0.5-deg cells behind the toggle
+        bd = cat_bands(np.where(np.isfinite(a), a, 0.0), sp["levels"], 0.01, 0.001)
+    else:
+        bd = bands(np.where(np.isfinite(a), a, fill), sp["levels"], 0.03, 0.01)
+    out = {"bands": bd, "grid": b64(enc)}
+    if sp.get("pal") == "prob":
+        out["bands_s"] = cell_bands(np.where(np.isfinite(a), a, 0.0), sp["levels"])
     return out
 
 
@@ -430,12 +572,12 @@ def export(s):
             fg = z["prob"].astype(float)
             pre, capped, src = precap_for(s, day, z)
         valid = (init + dt.timedelta(days=day - 1)).date()
-        fgs = np.nan_to_num(smooth(np.where(L, fg, np.nan)), nan=0.0)
-        dd = {"valid": f"{valid:%Y-%m-%d}", "fg": {"bands": bands(fg, PROB_LEVELS), "lines": lines(fg), "grid": b64(pct(fg)),
-                                                    "bands_s": bands(fgs, PROB_LEVELS), "lines_s": lines(fgs)},
+        fgl = np.where(L, fg, 0.0)
+        dd = {"valid": f"{valid:%Y-%m-%d}", "fg": {"bands": cat_bands(fgl, PROB_LEVELS), "lines": lines(fgl), "grid": b64(pct(fg)),
+                                                    "bands_s": cell_bands(fgl, PROB_LEVELS), "lines_s": cell_lines(fgl)},
               "meta": (meta.get(str(day)) or {}).get("doctrine_gate") if isinstance(meta.get(str(day)), dict) else None}
         if pre is not None:
-            dd["pre"] = {"bands": bands(pre, PROB_LEVELS), "grid": b64(pct(pre)), "source": src}
+            dd["pre"] = {"bands": cat_bands(np.where(L, pre, 0.0), PROB_LEVELS), "grid": b64(pct(pre)), "source": src}
             d2b = "D2b" in str(dd["meta"] or "")  # section 71: Days 1-3 limited to Slight since 2026-10-30; else the 0.14 cap
             dd["capped"] = {"cells": cells(capped), "grid": b64(capped.astype(np.uint8)), "n": int((capped & L).sum()),
                             "rule": "d2b" if d2b else "cap14"}
@@ -487,7 +629,7 @@ def export(s):
                 fld = field("fg_imp", gi)
                 if fld is not None:
                     fld["lines"] = lines(np.nan_to_num(gi, nan=0.0))
-                    fld["lines_s"] = lines(np.nan_to_num(smooth(gi), nan=0.0))
+                    fld["lines_s"] = cell_lines(np.nan_to_num(gi, nan=0.0))
                     dd["fields"]["fg_imp"] = fld
                 fp_ = field("fg_imp_pre", gp) if gp is not None else None
                 if fp_ is not None:

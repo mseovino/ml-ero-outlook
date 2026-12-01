@@ -1010,7 +1010,7 @@ more of the coverage, but the raw chain's Day 1-3 MDT, and the shadow's Day 2 MD
 flash-flood impacts.
 
 **12/01 case update (2026-11-28).**
-- **Day 4, valid 12/01 (00Z 11/28 run; WPC 0652Z, the ERO lead proposing MDT 40% on the LA / OC coast):**
+- **Day 4, valid 12/01 (00Z 11/28 run; WPC 0652Z, MDT 40% proposed on the LA / OC coast):**
   - raw chain .69 MDT, 16 cells on the LA coast;
   - shadow .40 (SLGT; 0 MDT);
   - **shadow before the area rules: .56, MDT.**
@@ -1028,7 +1028,7 @@ flash-flood impacts.
 
 **12/01 / 12/02 correction (2026-11-28).** The pre-rule numbers above (Day 4 .56 / 24 cells; Day 5 .49 / 18 cells) were recomputed on the laptop. Laptop dryness differs from the cloud's, which changes the calibration in 232 Day 4 cells. The cloud's own outputs show the D20 cap (.399) on **19 cells** (Day 4, 11/28 run; one cell short of the 20-cell rule) and **16 cells** (Day 5, 11/27 run) on the LA / Ventura / OC coast and Inland Empire. The MDT-removed-by-D20 reading stands; the cloud's pre-rule peak is unknown (>= .40). From the next run on, the cloud saves its own pre-rule grid (day{d}_impactov.npz 'pre'; map field fg_imp_pre).
 
-**12/01 Day 4, as issued (WPC 0735Z 11/28).** MDT (40%) along the coast from LA / OC down to San Diego, the ERO lead's
+**12/01 Day 4, as issued (WPC 0735Z 11/28).** MDT (40%) along the coast from LA / OC down to San Diego, the earlier
 proposal extended south to San Diego. SLGT covers the SoCal deserts and southern / central Arizona, inside a MRGL
 reaching southern Nevada. The shadow's pre-rule MDT (laptop recomputation) covered nearly the same LA-OC-San Diego
 coastal strip. The published shadow held at .40 (D20 cap on 19 cells); the raw chain had .69 MDT over all of SoCal.
