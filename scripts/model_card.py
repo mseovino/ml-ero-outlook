@@ -149,7 +149,7 @@ def main():
     w("Model B (severity) ──┼─ HIGH gate (Day 1 only)")
     w("                     ├─ small-area rule  ──────────────► First guess (UFVS coverage scale)")
     w("                     │")
-    w("impact calibration ──┴─ shadow v3.3 rules ──────────────► Impact-scale first guess (display only)")
+    w("impact calibration ──┴─ shadow v3.3 rules ──────────────► Impact-scale first guess (default map)")
     w("")
     w("Days 4-5: E2 stack (v1.0 base + AI ensembles + previous-day 12Z ECMWF ENS) + regional maps + cap")
     w("```")
@@ -280,7 +280,7 @@ def main():
     table(["Input", "What it is", "Day 4", "Day 5"], rows)
 
     # ------------------------------------------------------------ 6
-    w("## 6. Impact-scale shadow v3.3 (`impact_overlay.json`, display only)")
+    w("## 6. Impact-scale first guess v3.3 (`impact_overlay.json`, default map since 2026-12-01)")
     w()
     w("**Why it exists:** the first guess is calibrated to UFVS *coverage* (rain over FFG, ARI exceedance, any "
       "report), which runs about a category hot and broad against how EROs are issued. The shadow re-maps it to "
@@ -316,7 +316,11 @@ def main():
     w()
     table(["Rule", "Setting", "What it does"], [
         ("S", f"{r['S_n']} cells", "isolated SLGT smaller than this -> MRGL"),
-        ("D", f"{r['D_n']} cells", "isolated MDT smaller than this -> SLGT unless peak >= .70"),
+        ("D", f"{r['D_n']} cells" + "".join(f"; Day {d}: {n}" for d, n in sorted(r.get("D_n_day", {}).items())),
+         "isolated MDT smaller than this -> SLGT unless peak >= .70"),
+        *([("MDT remap", "; ".join(f"Day {d}: {t} -> .40" for d, t in sorted(r["mdt_t"].items())),
+            "impact-scale MDT: this calibrated value maps to MDT (.15 and .70 fixed, piecewise linear; VALIDATION 128)")]
+          if r.get("mdt_t") else []),
         *([("K", f"AIFS >= {r['K']['q_in']} in", "a MDT group removed by D keeps its calibrated values when AIFS Single "
             "24-h QPF reaches this anywhere in it (Days 1-3; 115l)")] if r.get("K") else []),
         ("M", f"{r['M_t']}", "cells from 2.5% up to 5% are raised to MRGL"),
@@ -325,10 +329,11 @@ def main():
         ("QPF floor", f"first guess >= {r['Q_r']}, AIFS >= {r['Q_in']} in", "at least SLGT"),
         ("V'", r["V"], "Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT"),
     ])
-    w("**Backtest (Jul 2025 - Oct 2026, Days 1-3, vs WPC issued):** BSS of category values .114 vs .072; SLGT / "
-      "MDT areas verify at 24% / 53% impact frequency; fewer one-sided SLGT and MDT busts than WPC; SLGT+ about "
-      "0.9 day earlier. The rules were chosen over several rounds on this same sample, so the prospective test "
-      "(30 live days or 2027-01-31) is the real one.")
+    w("**Scoring (VALIDATION 125, 128, 131):** category CSI against PP-IS v5, a forecaster-reviewed practically "
+      "perfect ERO. Backtest Jul 2025 - Oct 2026, Day 1 / 2 / 3: SLGT+ .334 / .299 / .252, MDT+ .165 / .122 / .071 "
+      "(`output/s125_scorecard_v5.txt`). WPC's issued EROs are scored the same way for context only: PP v5 is built "
+      "from the same impact data the model trains on. The rules were chosen on this same sample, so the prospective "
+      "rolling scorecard is the real test.")
     w()
 
     # ------------------------------------------------------------ 7

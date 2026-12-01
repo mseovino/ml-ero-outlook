@@ -1,6 +1,6 @@
 # Model card: ML Excessive Rainfall Outlook first guess
 
-*Generated 2026-11-29 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
+*Generated 2026-12-01 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
 
 Experimental and unofficial. **No layer uses WPC's issued outlooks as an input**; WPC EROs are used only as the comparison in verification. (One place WPC enters indirectly: Model B's HIGH threshold was set to the 100-yr rain rate observed inside WPC HIGH areas 2021-2024; see section 4.)
 
@@ -23,7 +23,7 @@ FFG, urban share     │
 Model B (severity) ──┼─ HIGH gate (Day 1 only)
                      ├─ small-area rule  ──────────────► First guess (UFVS coverage scale)
                      │
-impact calibration ──┴─ shadow v3.3 rules ──────────────► Impact-scale first guess (display only)
+impact calibration ──┴─ shadow v3.3 rules ──────────────► Impact-scale first guess (default map)
 
 Days 4-5: E2 stack (v1.0 base + AI ensembles + previous-day 12Z ECMWF ENS) + regional maps + cap
 ```
@@ -244,7 +244,7 @@ Model B Day 1 inputs (13) by gain share (`g5_` = GEFS 5-member: P(24-h / 6-h > 5
 | `eps_p50_nmax` | ECMWF ENS (previous 12Z) P(24-h > 50 mm), 5x5 max | -0.031 | -0.027 |
 | `eps_missing` | ECMWF ENS missing flag | +0.021 | -0.094 |
 
-## 6. Impact-scale shadow v3.3 (`impact_overlay.json`, display only)
+## 6. Impact-scale first guess v3.3 (`impact_overlay.json`, default map since 2026-12-01)
 
 **Why it exists:** the first guess is calibrated to UFVS *coverage* (rain over FFG, ARI exceedance, any report), which runs about a category hot and broad against how EROs are issued. The shadow re-maps it to an *impact* truth so its categories read like an issued outlook.
 
@@ -281,7 +281,8 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | Rule | Setting | What it does |
 |---|---|---|
 | S | 15 cells | isolated SLGT smaller than this -> MRGL |
-| D | 20 cells | isolated MDT smaller than this -> SLGT unless peak >= .70 |
+| D | 20 cells; Day 3: 15 | isolated MDT smaller than this -> SLGT unless peak >= .70 |
+| MDT remap | Day 3: 0.35 -> .40 | impact-scale MDT: this calibrated value maps to MDT (.15 and .70 fixed, piecewise linear; VALIDATION 128) |
 | K | AIFS >= 2.0 in | a MDT group removed by D keeps its calibrated values when AIFS Single 24-h QPF reaches this anywhere in it (Days 1-3; 115l) |
 | M | 0.025 | cells from 2.5% up to 5% are raised to MRGL |
 | buffer | 60 km | how close features must be to count as one area |
@@ -289,7 +290,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | QPF floor | first guess >= 0.3, AIFS >= 2.0 in | at least SLGT |
 | V' | calib | Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT |
 
-**Backtest (Jul 2025 - Oct 2026, Days 1-3, vs WPC issued):** BSS of category values .114 vs .072; SLGT / MDT areas verify at 24% / 53% impact frequency; fewer one-sided SLGT and MDT busts than WPC; SLGT+ about 0.9 day earlier. The rules were chosen over several rounds on this same sample, so the prospective test (30 live days or 2027-01-31) is the real one.
+**Scoring (VALIDATION 125, 128, 131):** category CSI against PP-IS v5, a forecaster-reviewed practically perfect ERO. Backtest Jul 2025 - Oct 2026, Day 1 / 2 / 3: SLGT+ .334 / .299 / .252, MDT+ .165 / .122 / .071 (`output/s125_scorecard_v5.txt`). WPC's issued EROs are scored the same way for context only: PP v5 is built from the same impact data the model trains on. The rules were chosen on this same sample, so the prospective rolling scorecard is the real test.
 
 ## 7. Truth and verification
 
@@ -323,6 +324,6 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | `models/modelb_v04d_r100_lgbm_day3.txt` | 1136523ed586 |
 | `models/stack_e2.json` | 18418290ddac |
 | `models/d45_fixes.json` | 6a4401f7b463 |
-| `models/impact_overlay.json` | 3b6af40b526f |
+| `models/impact_overlay.json` | 355442c231a9 |
 
 `models/` is not in the git repository (it ships in the private `static` release); hashes let you confirm which version a run used (`meta_*.json` in each run records them too).

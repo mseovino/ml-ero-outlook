@@ -4,7 +4,7 @@ A machine-learning **first-guess Excessive Rainfall Outlook (ERO)** for CONUS, D
 something to look at, put down and adjust, that flags significant events **earlier than the issued outlook** without
 glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlooks as an input, only as the comparison.
 
-*Current as of 2026-11-29.* For day-to-day state, read `HANDOFF.md`.
+*Current as of 2026-12-01.* For day-to-day state, read `HANDOFF.md`.
 
 ## Start here
 
@@ -14,14 +14,18 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
   - each night's 00Z run appears around **05Z** as *"(EARLY, preliminary)"*;
   - the official run replaces it around **07Z**;
   - Days 2–3 get an experimental afternoon update around **17Z**.
-- **Map layers worth knowing:**
-  - **First guess**: the current model (below), on the UFVS coverage scale.
-  - **Impact-scale first guess (shadow v3.3)**: the experimental layer meant to read like an issued ERO (below).
-  - **Impact-scale shadow, calibration only (before all rules)**: shows what the shadow's rules changed.
-  - **WPC outlook**: WPC's issued outlook for comparison.
-  - **Verification (observed)**: observed impacts and coverage.
+- **Map layers worth knowing** (the menu lists them in this order):
+  - **Impact-scale first guess (v3.3)**: the default map; categories meant to read like an issued ERO (below).
+  - **First guess, coverage scale (v2.0)**: the underlying model (below), on the UFVS coverage scale.
+  - **Days 2–3 update (~17Z)**, **change since previous run**, and **impact-scale, before rules** (what the rules
+    changed).
   - **Rainfall and instability guidance fields.**
-  - **Smooth fills**: display-only smoothing that never shrinks a category.
+  - **Older / experimental**: earlier layers kept for reference (FFG-scale first guess, impact layer, and others).
+- **Overlays:** WPC outlook, verification (observed), **NWS offices (CWA)** boundaries with office IDs from zoom 5,
+  and **Exact 0.5° cells**, which shows the raw grid.
+- **How the fills are drawn** (display only; grids and hover values are exact): smooth edges built from each
+  category's own cells, each piece drawn at the true size of its cells, and nested like an issued ERO (each category
+  sits inside the next one down, with a ring of at least 0.25°). Coastal areas are drawn to the shoreline.
 - **Run menu:** every nightly run since 10/14 (the start of the current model). For runs before 11/26, the
   impact-scale shadow is a hindcast and is labelled so. Older runs show the outlook, WPC and verification layers;
   guidance fields are kept only for recent runs.
@@ -44,7 +48,7 @@ ECMWF ENS) with a low-instability cap.
 It is calibrated to **UFVS coverage** (rain over FFG, ARI exceedance, reports). That makes it a strong early detector,
 but it reads about a category hot and broad against how EROs are issued in impact terms.
 
-## The impact-scale shadow (v3.3, display only, since 2026-11-26)
+## The impact-scale first guess (v3.3; since 2026-11-26, the default map since 2026-12-01)
 
 The goal: categories that mean what an issued ERO means in **impact** terms (`VALIDATION.md` sections 114–115j).
 Since 2026-12-01 it is the default map on the public site, and it is judged against **PP-IS v5**, a forecaster-reviewed
@@ -63,7 +67,11 @@ practically perfect ERO (section 128).
   - a **severity override**: where Model B reaches its HIGH threshold, a calibrated MDT the area rules removed is
     restored;
   - **heavy-QPF corroboration** (v3.3): a small MDT the area rule removed is kept where AIFS Single has 2 in or more
-    (Days 1-3; `VALIDATION.md` 115l).
+    (Days 1-3; `VALIDATION.md` 115l);
+  - **Day 3 MDT** (since 2026-12-01, `VALIDATION.md` 128): at Day 3 a calibrated value of .35 maps to MDT (.40 at
+    Days 1-2) and the MDT small-area minimum is 15 cells (20 at Days 1-2).
+- **HIGH** at Days 2-3 is rare by design: the inputs at those leads cannot tell HIGH days from big MDT days
+  (`VALIDATION.md` 129 and the HIGH-separation check).
 
 **How it is scored (since 2026-12-01, `VALIDATION.md` 128, 131):** category CSI against PP-IS v5, a practically
 perfect ERO built from FFWs, damage tags and flood reports after each event and reviewed map by map by WPC forecasters.
@@ -86,6 +94,11 @@ Case-by-case notes are in `AUDIT_CASES.md`.
   section 24.
 - **Impact truth** (section 114): FFW polygons, flash-flood LSRs, and FLOOD LSRs with Stage IV >= 1 in within 25 km
   (rain-driven only). Strict and broad variants are reported alongside.
+- **Practically perfect ERO, PP-IS v5** (sections 124, 128): the reference for category scores. Built from the
+  impact truth (warnings counted on the ERO day holding most of their duration), damage tags weighted by how
+  selectively each area uses them, and IEM flood reports; nested like an issued ERO and reviewed map by map by
+  forecasters. Changes come only from map review, never from product scores.
+- **Scoring policy** (section 131): closeness to PP v5 is the headline; WPC is scored the same way for context only.
 - **Every test is pre-registered** in `VALIDATION.md` before it runs; failures stay in the record.
 
 ## Documents
@@ -94,7 +107,7 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 |---|---|
 | `MODEL_CARD.md` | How every layer was trained: data, inputs, weights, thresholds (generated from the live model files by `scripts/model_card.py`) |
 | `HANDOFF.md` | Current state, rules, gotchas, deployment procedure, deletions log |
-| `VALIDATION.md` | Every pre-registered test and its result, sections 1–123 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123) |
+| `VALIDATION.md` | Every pre-registered test and its result, sections 1–131 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131) |
 | `AUDIT_CASES.md` | Live case log: forecasts vs WPC vs what happened, including forecaster reasoning |
 | `DESIGN_TARGET.md` | What the target should be, including the ERO definition from WPC training |
 | `DOCTRINE.md` | The doctrine layers (low-CAPE ceiling D2b, Days 4–5 cap) and why they are rules rather than model fits |
@@ -118,6 +131,8 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 - **State between runs:** private releases (`static` = models and fixed inputs, `state`, `fixes`).
 - **Results:** mirrored to the `results` branch; run reports on `status`.
 - **Laptop:** development, refits and backtests; deploys go through git only (see `HANDOFF.md`, cloud pipeline).
+- **Front-end-only changes** (map page, viewer text): `git push origin master:refs/heads/run/viewer` rebuilds and
+  republishes the site in minutes without a model run.
 
 ## Data
 
