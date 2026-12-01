@@ -7898,3 +7898,15 @@ could not change the verdict.**
   (c) the MDT cap was set on training days that are mostly cool season (WPC MDT on 8% / 3% / 1% of them), so it
   does not bound the warm season.
 - **Decision:** the hand-built shadow chain stays. No deploy. Any retry is a new pre-registration (129b).
+
+## 130 Live MDT gap (descriptive, 2026-12-01; scripts/s130_live_gap.py)
+- Question: live Day 1 shadow MDT+ area is .34 of PP v5 (125 OOS) vs .97 in the warm backtest. Live bug or season?
+- MDT+ area ratio (forecast MDT+ cells / PP v5 MDT+ cells), Days 1 / 2 / 3:
+  - live Oct 14-Nov 24 2026: overlay before rules .67 / .84 / .22; shadow .34 / .40 / .10; WPC .52 / .33 / .08.
+  - backtest same dates 2025: overlay .73 / .70 / .71; shadow .38 / .36 / .37; WPC .28 / .11 / .00.
+  - backtest cool Oct-May: shadow .57 / .44 / .30. Backtest warm Jun-Sep 2026: shadow .97 / .52 / .23.
+- Reading: at Days 1-2 the live shadow is sized like the backtest on the same dates; the gap vs the warm backtest
+  is seasonal (cool-season MDTs are small and the rules roughly halve the overlay's MDT area in every season), not
+  a live fault. Day 3 live is smaller than the same dates in 2025 (overlay .22 vs .71; 40 days, no missing-input
+  notes in the run metadata); watch, not yet a finding. Live PP had MDT on 33% of days vs 17% on the same dates
+  in 2025 (an active fall), and WPC sized MDT better this fall than in the backtest.
