@@ -1,4 +1,4 @@
-"""Section 125: step 2 scorecard, WPC / first guess / shadow vs the locked PP-IS v4 (VALIDATION.md 124.11, 125).
+"""Section 125: step 2 scorecard, WPC / first guess / shadow vs the locked PP-IS (v5 since 2026-12-01, VALIDATION 128; PP_VERSION=v4 for 124.11, 125).
     python -m scripts.s125_scorecard SITE_DIR       -> output/s125_scorecard.txt (backtest + out of sample)
     python -m scripts.s125_scorecard oos SITE_DIR   -> output/s125_oos_<last day>.txt (out of sample only; rolling)
 SITE_DIR = published map data (inits.json + <init>.json): the public site's gh-pages branch, map/ folder.
@@ -13,7 +13,7 @@ from scipy import ndimage as ndi
 
 from ero import config as C
 from scripts import s114_scorecard as S
-from scripts.s124_pp import L, NAMES, PPV, catgrid, pp_backtest, pp_oos, ppv, products_backtest, products_oos, reports, tags
+from scripts.s124_pp import L, NAMES, PPV, catgrid, pp_backtest, pp_oos, ppv, products_backtest, products_oos, reports, tags, tags_v5
 
 OUTF = C.OUTPUT / ("s125_scorecard.txt" if PPV == "v4" else f"s125_scorecard_{PPV}.txt")
 PRODS = ("WPC", "first_guess", "shadow")
@@ -138,6 +138,8 @@ def main():
         d, Y, P = products_backtest()
         run("BACKTEST 2025-07-02..2026-10-04", d, Y, P, TG, RP, REG, backtest=True)
     d, Y, P = products_oos(site)
+    if PPV == "v5":                       # damage tags on the same majority timing (filled by products_oos)
+        TG = tags_v5()
     late = [v for v in d if v not in TG or v > max(RP)]
     if late:
         log(f"note: {len(late)} final-truth days lack damage tags or IEM reports and are left out ({late[0]}..{late[-1]}); "

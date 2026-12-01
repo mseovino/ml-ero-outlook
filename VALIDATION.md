@@ -7852,3 +7852,9 @@ could not change the verdict.**
 - **Reading:** against the lead-approved v5 truth, the current shadow MDT size is about right at Day 1 (confirm bias
   .97) and the 127 v4 choice (t .30/.30/.25) would over-issue. Only a mild Day 3 change (t .35, D_n 15) passes.
   Deployment remains the forecaster's call; nothing deployed.
+- **Addendum (2026-12-01): out-of-sample truth on majority timing.** New cache data/processed/ffw_live_maj
+  (live_twotruth.ffw_majority; the live ffw_live cache is untouched). Checks: its any-overlap grids equal ffw_live on
+  all 75 cached days (0 cells differ); on the 21 days shared with the hindcast, lost cells equal the hindcast timing
+  file exactly (38 = 38, 0 differ). Majority drops 5.2% of live FFW cells. OOS tags follow. Re-run 125 v5: backtest
+  unchanged; OOS Day 1 MDT+ shadow .102 vs WPC .183 (-.081, CI -.129..-.017), first guess .180. v5 is now the
+  default target (PP_VERSION=v4 reproduces the v4 outputs).

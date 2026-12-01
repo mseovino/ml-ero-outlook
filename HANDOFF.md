@@ -341,6 +341,11 @@ stay on the laptop.
   replaces only map/ (`cloud_state site-map`), and pushes; the viewer page stays as the nightly left it.
 - Section 125 rolling scorecard: `python -m scripts.s125_scorecard oos <public site map/ dir>` (see its docstring for
   the tag / IEM refresh first).
+- 2026-12-01: PP-IS v5 locked (VALIDATION 128, lead review) and is now the default target in s124_pp / s125-127
+  (outputs *_v5.txt; `PP_VERSION=v4` reproduces the v4 files). Majority-of-duration warning timing: backtest via
+  data/processed/ffw_timing_lost.npz + s114_truth_v5.npz; out of sample via a separate cache
+  data/processed/ffw_live_maj (live_twotruth.ffw_majority). The live table's ffw_live cache is unchanged.
+  Next: pre-register a learned category layer (Model B) trained on PP v5, with an MDT-frequency cap.
 - 2026-11-30: the early run (~05Z) starts before the 00Z AIFS Single is posted (~05:40Z). It had no fallback, so
   r_aifs_pk6 was missing on every land cell (missing -> 0, i.e. "AIFS dry") and the first guess and shadow collapsed
   (11/30 early: shadow max ~.39 vs .52 in the 11/29 run for the same valid day). Fix (4c142b9): with ERO_EARLY=1 (set

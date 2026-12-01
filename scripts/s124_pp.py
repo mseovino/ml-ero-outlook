@@ -133,9 +133,12 @@ def build_timing(d0=20250702, d1=20261004):
     print(f"timing: {int(lost.sum())} of {sum(len(cur[k]) for k in ks)} FFW cell-days move off their day", flush=True)
 
 
+_OOS_LOST = {}   # out-of-sample days, filled by products_oos under v5
+
+
 def timing_lost():
     z = np.load(TIMING)
-    return {int(v): a.astype(bool) for v, a in zip(z["dates"], z["lost"])}
+    return {**{int(v): a.astype(bool) for v, a in zip(z["dates"], z["lost"])}, **_OOS_LOST}
 
 
 def truth_v5():
@@ -191,7 +194,7 @@ def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None):
     return p, nest(c)
 
 
-PPV = "v5" if __import__("os").environ.get("PP_VERSION", "v4") == "v5" else "v4"   # section 128 re-scores: PP_VERSION=v5
+PPV = "v4" if __import__("os").environ.get("PP_VERSION", "v5") == "v4" else "v5"   # section 128: v5 default; PP_VERSION=v4 reproduces 125-127
 
 
 def pp_backtest(vs):
@@ -402,9 +405,15 @@ def products_oos(site):
             if w:
                 P["WPC"][(v, d)] = dec(w["grid"]).astype(np.uint8)
     od, Y = [], {}
-    for k in range(60):
-        v = dt.date(2026, 10, 14) + dt.timedelta(days=k)
-        y, tag = truth_oos(v)
+    vs = [dt.date(2026, 10, 14) + dt.timedelta(days=k) for k in range(60)]
+    MJ = {}
+    if PPV == "v5":                                                     # section 128: majority-of-duration timing
+        from scripts.live_twotruth import ffw_majority
+        MJ = ffw_majority([v for v in vs if (C.PROCESSED / "ffw_live" / f"{v:%Y%m%d}.npz").exists()])
+        for v, (a, m) in MJ.items():
+            _OOS_LOST[int(f"{v:%Y%m%d}")] = a & ~m
+    for v in vs:
+        y, tag = truth_oos(v, MJ[v][1] if v in MJ else None)
         if y is not None and tag.startswith("final"):
             od.append(int(f"{v:%Y%m%d}"))
             Y[od[-1]] = y.astype(bool)

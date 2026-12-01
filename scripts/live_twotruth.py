@@ -22,6 +22,7 @@ from shapely.validation import make_valid
 from ero import config as C, grid, ufvs
 
 FFW_DIR = C.PROCESSED / "ffw_live"
+MAJ_DIR = C.PROCESSED / "ffw_live_maj"
 IEM = "https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py"
 THR = [0.05, 0.15, 0.40, 0.70]
 LIVE, SHADOW = C.OUTPUT / "live", C.OUTPUT
@@ -48,6 +49,18 @@ def ffw_grids(valids):
             need.append(v)
     if not need:
         return out
+    g = _fetch(need)[0]
+    for v in need:
+        out[v] = g[v]
+        if now > dt.datetime.combine(v, dt.time(12)) + dt.timedelta(days=2):  # warnings final: cache
+            np.savez_compressed(FFW_DIR / f"{v:%Y%m%d}.npz", obs=g[v].astype(np.uint8))
+    return out
+
+
+def _fetch(need):
+    """IEM FF.W polygons -> ({valid: any-overlap grid}, {valid: majority-of-duration grid}) for ERO days `need`.
+    Majority (section 128): a warning counts only for the ERO day (12Z-12Z) holding the largest part of its duration."""
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
     sts = dt.datetime.combine(min(need), dt.time(0)) - dt.timedelta(days=1)
     ets = min(now, dt.datetime.combine(max(need), dt.time(12)) + dt.timedelta(days=1))
     r = requests.get(IEM, params=dict(accept="shapefile", sts=f"{sts:%Y-%m-%dT%H:%MZ}", ets=f"{ets:%Y-%m-%dT%H:%MZ}",
@@ -60,6 +73,7 @@ def ffw_grids(valids):
     names = [f[0] for f in rd.fields[1:]]
     t = lambda s: dt.datetime.strptime(s, "%Y%m%d%H%M")
     g = {v: np.zeros((grid.NY, grid.NX), bool) for v in need}
+    gm = {v: np.zeros((grid.NY, grid.NX), bool) for v in need}
     for sr in rd.iterShapeRecords():
         rec = dict(zip(names, sr.record))
         try:
@@ -67,14 +81,43 @@ def ffw_grids(valids):
             idx = _tree().query(make_valid(shape(sr.shape.__geo_interface__)), predicate="intersects")
         except Exception:
             continue
+        ov = {}
+        d = (b - dt.timedelta(hours=12)).date()
+        while dt.datetime.combine(d, dt.time(12)) < e:
+            w0 = dt.datetime.combine(d, dt.time(12))
+            h = (min(e, w0 + dt.timedelta(days=1)) - max(b, w0)).total_seconds() / 3600
+            if h > 0:
+                ov[d] = h
+            d += dt.timedelta(days=1)
+        best = max(ov, key=ov.get) if ov else None
         for v in need:
             ws = dt.datetime.combine(v, dt.time(12))
             if b < ws + dt.timedelta(days=1) and e > ws:
                 g[v].flat[idx] = True
-    for v in need:
-        out[v] = g[v]
-        if now > dt.datetime.combine(v, dt.time(12)) + dt.timedelta(days=2):  # warnings final: cache
-            np.savez_compressed(FFW_DIR / f"{v:%Y%m%d}.npz", obs=g[v].astype(np.uint8))
+                if v == best:
+                    gm[v].flat[idx] = True
+    return g, gm
+
+
+def ffw_majority(valids):
+    """{valid date: (any-overlap grid, majority-timing grid)}; research scoring only (section 128), separate cache
+    data/processed/ffw_live_maj so the live table's ffw_live cache is untouched. Finished days are cached."""
+    MAJ_DIR.mkdir(parents=True, exist_ok=True)
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    out, need = {}, []
+    for v in valids:
+        f = MAJ_DIR / f"{v:%Y%m%d}.npz"
+        if f.exists():
+            with np.load(f) as z:
+                out[v] = (z["obs"].astype(bool), z["maj"].astype(bool))
+        else:
+            need.append(v)
+    if need:
+        g, gm = _fetch(need)
+        for v in need:
+            out[v] = (g[v], gm[v])
+            if now > dt.datetime.combine(v, dt.time(12)) + dt.timedelta(days=2):
+                np.savez_compressed(MAJ_DIR / f"{v:%Y%m%d}.npz", obs=g[v].astype(np.uint8), maj=gm[v].astype(np.uint8))
     return out
 
 

@@ -11,15 +11,18 @@ L = grid.land_mask()
 _T = {}
 
 
-def truth(v):
-    """(impact grid I or None, source tag) for valid date v (date)."""
+def truth(v, ffw=None):
+    """(impact grid I or None, source tag) for valid date v (date). ffw: FFW grid to use instead of the live cache
+    (section 128 majority timing); the live cache must still exist (warnings final)."""
+    if ffw is not None:
+        _T.pop(v, None)
     if v in _T:
         return _T[v]
     ffw_f = C.PROCESSED / "ffw_live" / f"{v:%Y%m%d}.npz"
     if not ffw_f.exists():
         _T[v] = (None, "no FFW")
         return _T[v]
-    I = np.load(ffw_f)["obs"].astype(bool)
+    I = np.load(ffw_f)["obs"].astype(bool) if ffw is None else ffw.copy()
     tag = "final"
     rd = None
     for d_, t_ in ((ufvs.RAW_DIR, "final"), (C.RAW / "ufvs_prelim", "prelim")):
