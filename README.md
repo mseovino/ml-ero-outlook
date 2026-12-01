@@ -21,8 +21,11 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
     changed).
   - **Rainfall and instability guidance fields.**
   - **Older / experimental**: earlier layers kept for reference (FFG-scale first guess, impact layer, and others).
-- **Overlays:** WPC outlook, verification (observed), **NWS offices (CWA)** boundaries with office IDs from zoom 5,
-  and **Exact 0.5° cells**, which shows the raw grid.
+- **Overlays:** WPC outlook, verification (observed: UFVS coverage), **Practically perfect (v5)** for finished days
+  (dotted category outlines with the evidence behind them: warning-impact dots, report-only dots, CONSIDERABLE
+  squares, CATASTROPHIC crosses, serious-report triangles; provisional about a day after the valid day, final after
+  about 6 days), **NWS offices (CWA)** boundaries with office IDs from zoom 5, and **Exact 0.5° cells**, which shows
+  the raw grid.
 - **How the fills are drawn** (display only; grids and hover values are exact): smooth edges built from each
   category's own cells, each piece drawn at the true size of its cells, and nested like an issued ERO (each category
   sits inside the next one down, with a ring of at least 0.25°). Coastal areas are drawn to the shoreline.

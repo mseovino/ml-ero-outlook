@@ -7928,3 +7928,13 @@ could not change the verdict.**
   "% better / worse than WPC"; it shows both Brier scores labelled "coverage truth", with a note that it is not a
   head-to-head. README scoring section rewritten to v5 numbers with the same caveat.
 - Earlier sections' WPC comparisons (114-123) stand as recorded, read with this caveat.
+
+## 128 Addendum: PP-IS v5 on the interactive map (2026-12-01; display only)
+- scripts/pp_live.py builds PP v5 nightly for the last 8 finished days (cloud): FFW cells and damage tags on the
+  majority timing from one IEM fetch, UFVS LSRFLASH and rain-checked LSRREG (s115l_truth), IEM flood reports
+  classified as 124.7; warning cells (FFW | LSRFLASH) are the strict set for the West rule. Provisional until the
+  final UFVS posting, Stage IV for the day and 6 days have passed; then frozen.
+- Check: on 2026-11-18..24 the live build equals PP v5 from the archived tags / reports exactly (0 cells, 0 tag or
+  impact cells differ on all 7 days).
+- The CONSIDERABLE weight map is frozen in models/pp_v5_con_weight.npz (identical to the archive computation), so the
+  v5 definition no longer drifts if the tag archive is refreshed.

@@ -279,6 +279,29 @@ def points(mask):
     return [{"type": "Feature", "properties": {}, "geometry": {"type": "MultiPoint", "coordinates": xy}}]
 
 
+PP_DIR = C.PROCESSED / "pp_live"   # scripts/pp_live.py
+
+
+def pp_layer(valid):
+    """Practically perfect ERO (PP-IS v5) overlay for a finished valid day: category outlines plus the evidence
+    markers (warning-impact cells, report-only cells, CONSIDERABLE, CATASTROPHIC, serious reports). None if not built."""
+    f = PP_DIR / f"{valid:%Y%m%d}.npz"
+    if not f.exists():
+        return None
+    try:
+        with np.load(f) as z:
+            c = z["cat"].astype(float)
+            out = {"lines": lines(c, (0.5, 1.5, 2.5, 3.5)), "grid": b64(z["cat"].astype(np.uint8)),
+                   "imp": points(z["imp"].astype(bool)), "rep": points(z["rep"].astype(bool)),
+                   "con": points(z["con"].astype(bool)), "cat": points(z["catg"].astype(bool)),
+                   "s2": [[round(float(x), 3), round(float(y), 3)] for x, y in zip(z["s2_lon"], z["s2_lat"])],
+                   "status": str(z["status"])}
+        return out
+    except Exception:
+        traceback.print_exc()
+        return None
+
+
 def b64(a):
     """uint8 grid (255 = missing), row-major NY x NX, base64."""
     return base64.b64encode(np.ascontiguousarray(a, dtype=np.uint8).tobytes()).decode()
@@ -595,6 +618,9 @@ def export(s):
             t = None
         if t is not None:
             dd["obs"] = {"points": points(t["obs"]), "grid": b64(t["obs"].astype(np.uint8)), "source": t["source"]}
+        pp = pp_layer(valid)
+        if pp is not None:
+            dd["pp"] = pp
         raw = {}
         dd["fields"] = guidance(s, day, raw)
         if day <= 3 and pre is not None:  # sections 80-81: FFG-calibrated probability and the shadow first guess (display only)
@@ -678,11 +704,17 @@ FROZEN = "map_frozen.json"  # stored inside the run's archive directory (carried
 
 
 def _run_key(s):
-    """Changes when this exporter or any file of the run changes (e.g. a shadow hindcast or a listed fix)."""
+    """Changes when this exporter or any file of the run changes (e.g. a shadow hindcast or a listed fix), or when the
+    practically perfect layer of one of its valid days is (re)built."""
     h = hashlib.sha256(Path(__file__).read_bytes())
     for p in sorted((LIVE / s).iterdir()):
         if p.is_file() and p.name != FROZEN:
             h.update(f"{p.name}:{p.stat().st_size}".encode())
+    d0 = dt.datetime.strptime(s, "%Y%m%d").date()
+    for k in range(5):
+        f = PP_DIR / f"{d0 + dt.timedelta(days=k):%Y%m%d}.npz"
+        if f.exists():
+            h.update(f"{f.name}:{f.stat().st_size}".encode())
     return h.hexdigest()[:16]
 
 

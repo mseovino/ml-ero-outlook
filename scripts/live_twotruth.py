@@ -74,6 +74,7 @@ def _fetch(need):
     t = lambda s: dt.datetime.strptime(s, "%Y%m%d%H%M")
     g = {v: np.zeros((grid.NY, grid.NX), bool) for v in need}
     gm = {v: np.zeros((grid.NY, grid.NX), bool) for v in need}
+    tg = {v: (np.zeros((grid.NY, grid.NX), bool), np.zeros((grid.NY, grid.NX), bool)) for v in need}  # (CON, CAT), majority
     for sr in rd.iterShapeRecords():
         rec = dict(zip(names, sr.record))
         try:
@@ -96,6 +97,10 @@ def _fetch(need):
                 g[v].flat[idx] = True
                 if v == best:
                     gm[v].flat[idx] = True
+                    tag = str(rec.get("DAMAGTAG") or "").upper()
+                    if tag in ("CONSIDERABLE", "CATASTROPHIC"):
+                        tg[v][tag == "CATASTROPHIC"].flat[idx] = True
+    _fetch.tags = tg   # damage tags on the majority timing for the same days (section 128; scripts/pp_live.py)
     return g, gm
 
 

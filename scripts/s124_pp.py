@@ -78,11 +78,14 @@ WEST = (grid.LON2D <= -104) & L
 TIMING = C.PROCESSED / "ffw_timing_lost.npz"
 TRUTH_V5 = C.PROCESSED / "s114_truth_v5.npz"
 _WCON = []
+WCON_FILE = C.ROOT / "models" / "pp_v5_con_weight.npz"   # written by `python -m scripts.s124_pp wcon` (VALIDATION 128)
 
 
 def con_weight():
     """CONSIDERABLE counts only where it is selective: weight = clip((0.70 - habit) / 0.40, 0, 1), habit = share of
     FFW-covered cell-days carrying CONSIDERABLE (all tag-era days), both counts smoothed sigma 2 cells."""
+    if not _WCON and WCON_FILE.exists():   # precomputed copy (static bundle; the cloud has no tag / FFW archive)
+        _WCON.append(np.load(WCON_FILE)["wcon"].astype(float))
     if not _WCON:
         F, TZ = np.load(C.PROCESSED / "ffw_truth.npz"), np.load(C.PROCESSED / "ffw_tags.npz")
         ti = {int(v): i for i, v in enumerate(TZ["dates"])}
@@ -571,6 +574,14 @@ def review(PPS, P, label):
 
 
 def main():
+    if sys.argv[1] == "wcon":   # freeze the v5 CONSIDERABLE weight map for the cloud (scripts/pp_live.py)
+        if WCON_FILE.exists():
+            raise SystemExit(f"{WCON_FILE} exists; it is part of the approved static bundle - remove it deliberately first")
+        _WCON.clear()
+        w = con_weight()
+        np.savez_compressed(WCON_FILE, wcon=w.astype(np.float64))
+        print(f"wrote {WCON_FILE}: weight range {w.min():.2f}..{w.max():.2f}")
+        return
     if sys.argv[1] in ("review2", "review3", "review4"):
         TG = tags()
         d, Y, P = products_backtest()

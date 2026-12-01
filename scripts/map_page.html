@@ -144,6 +144,7 @@ select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); ba
   <label class="sw-row" id="o-wpc"><span class="switch"><input type="checkbox" id="wpc"><i></i></span><span class="lbl">WPC outlook</span></label>
   <div class="cyc" id="cyc"></div>
   <label class="sw-row" id="o-obs"><span class="switch"><input type="checkbox" id="obs"><i></i></span><span class="lbl">Verification (observed)</span></label>
+  <label class="sw-row" id="o-pp"><span class="switch"><input type="checkbox" id="pp"><i></i></span><span class="lbl">Practically perfect (v5)</span></label>
   <label class="sw-row" id="o-cwa"><span class="switch"><input type="checkbox" id="cwa"><i></i></span><span class="lbl">NWS offices (CWA)</span></label>
   <div class="status" id="status"></div>
 </div>
@@ -167,7 +168,7 @@ const CATN = ["none", "MRGL", "SLGT", "MDT", "HIGH"];
 const CCOL = [null, "#2e9e2e", "#d4a800", "#d62728", "#c31fc0"];
 const TAGC = [null, "#8fd18f", "#f2e35e", "#e5534b", "#e043d1"];
 const $ = id => document.getElementById(id);
-const S = { run: null, day: 1, base: "fg_imp", want: "fg_imp", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, sm: false, cwa: false, op: 0.75 };
+const S = { run: null, day: 1, base: "fg_imp", want: "fg_imp", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, sm: false, cwa: false, pp: false, op: 0.75 };
 let RUNS = [], BUILT = "", DATA = null, grids = {}, layers = [];
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -176,13 +177,13 @@ function readHash() {
   if (h.get("run")) S.run = h.get("run");
   if (h.get("day")) S.day = +h.get("day");
   if (h.get("base")) S.base = S.want = h.get("base");
-  for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm", "cwa"]) if (h.has(k)) S[k] = h.get(k) === "1";
+  for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm", "cwa", "pp"]) if (h.has(k)) S[k] = h.get(k) === "1";
   if (h.get("cyc")) S.cyc = h.get("cyc");
   if (h.get("v")) { const v = h.get("v").split(",").map(Number); if (v.length === 3 && v.every(isFinite)) S.view = v; }
 }
 function writeHash() {
   const c = map.getCenter();
-  const h = new URLSearchParams({ run: S.run, day: S.day, base: S.base, capped: +S.capped, sup: +S.sup, fgl: +S.fgl, wpc: +S.wpc, obs: +S.obs, sm: +S.sm, cwa: +S.cwa,
+  const h = new URLSearchParams({ run: S.run, day: S.day, base: S.base, capped: +S.capped, sup: +S.sup, fgl: +S.fgl, wpc: +S.wpc, obs: +S.obs, sm: +S.sm, cwa: +S.cwa, pp: +S.pp,
     cyc: S.cyc || "", v: [c.lat.toFixed(2), c.lng.toFixed(2), map.getZoom()].join(",") });
   history.replaceState(null, "", "#" + h.toString());
 }
@@ -359,7 +360,7 @@ function draw() {
   $("days").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.d === S.day));
   grids = { fg: dec(D.fg.grid), pre: D.pre ? dec(D.pre.grid) : null, cap: D.capped ? dec(D.capped.grid) : null, sup: D.support ? dec(D.support.grid) : null,
             scope: DATA.note_scope ? dec(DATA.note_scope) : null,
-            obs: D.obs ? dec(D.obs.grid) : null, wet: DATA.wet ? dec(DATA.wet.grid) : null, wetmm: DATA.wet ? dec(DATA.wet.mm) : null, wpc: {}, f: {} };
+            obs: D.obs ? dec(D.obs.grid) : null, pp: D.pp ? dec(D.pp.grid) : null, wet: DATA.wet ? dec(DATA.wet.grid) : null, wetmm: DATA.wet ? dec(DATA.wet.mm) : null, wpc: {}, f: {} };
   for (const [k, v] of Object.entries(D.fields || {})) grids.f[k] = dec(v.grid);
   const cycs = Object.keys(D.wpc || {});
   for (const c of cycs) grids.wpc[c] = dec(D.wpc[c].grid);
@@ -370,7 +371,7 @@ function draw() {
   $("base").innerHTML = opts.map(([g, xs]) => `<optgroup label="${g}">${xs.map(([k, l, ok]) => `<option value="${k}" ${ok ? "" : "disabled"}>${l}${ok ? "" : " (n/a)"}</option>`).join("")}</optgroup>`).join("");
   $("base").value = S.base;
   const setOpt = (id, ok) => { $(id).disabled = !ok; $("o-" + id).classList.toggle("dis", !ok); $(id).checked = ok && S[id]; };
-  setOpt("capped", !!D.capped); setOpt("sup", !!(D.support && D.support.n)); setOpt("fgl", true); setOpt("sm", true); setOpt("wpc", cycs.length > 0); setOpt("obs", !!D.obs);
+  setOpt("capped", !!D.capped); setOpt("sup", !!(D.support && D.support.n)); setOpt("fgl", true); setOpt("sm", true); setOpt("wpc", cycs.length > 0); setOpt("obs", !!D.obs); setOpt("pp", !!D.pp);
   $("n-capped").textContent = D.capped ? `${D.capped.n}` : "";
   $("n-sup").textContent = D.support ? `${D.support.n}` : "";
   $("cyc").innerHTML = cycs.map(c => `<button data-c="${c}" class="${c === S.cyc ? "on" : ""}">${c}</button>`).join("");
@@ -398,6 +399,21 @@ function draw() {
   }
   if (S.obs && D.obs) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.obs.points }, { renderer: svgR, interactive: false,
     pointToLayer: (f, ll) => L.circleMarker(ll, { renderer: svgR, radius: 3.2, weight: 1, color: dark ? "#0f1215" : "#ffffff", fillColor: dark ? "#f2f2f2" : "#16191d", fillOpacity: 0.9 }) }));
+  if (S.pp && D.pp) {  // practically perfect ERO (PP-IS v5): dotted category outlines + evidence markers (VALIDATION 128)
+    const pl = { type: "FeatureCollection", features: D.pp.lines };
+    layers.push(L.geoJSON(pl, { renderer: svgR, interactive: false, style: f => ({ fill: false, color: CCOL[f.properties.cat], weight: 3.2, dashArray: "0.1 6", lineCap: "round", opacity: 1 }) }));
+    const pts = (fs, mk) => L.geoJSON({ type: "FeatureCollection", features: fs || [] }, { renderer: svgR, interactive: false, pointToLayer: (f, ll) => mk(ll) });
+    const icon = (svg, s) => L.divIcon({ className: "", iconSize: [s, s], iconAnchor: [s / 2, s / 2], html: svg });
+    const ink = dark ? "#f2f2f2" : "#16191d", halo = dark ? "#0f1215" : "#ffffff";
+    layers.push(pts(D.pp.imp, ll => L.circleMarker(ll, { renderer: svgR, radius: 2.2, weight: 0.8, color: halo, fillColor: ink, fillOpacity: 0.95 })));
+    layers.push(pts(D.pp.rep, ll => L.circleMarker(ll, { renderer: svgR, radius: 3, weight: 0.8, color: halo, fillColor: "#7a3db8", fillOpacity: 0.95 })));
+    const sq = icon(`<svg width="11" height="11"><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="${halo}" stroke-width="3"/><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="#d96f00" stroke-width="1.6"/></svg>`, 11);
+    const xx = icon(`<svg width="13" height="13"><path d="M2 2L11 11M11 2L2 11" stroke="${halo}" stroke-width="4"/><path d="M2 2L11 11M11 2L2 11" stroke="${ink}" stroke-width="2"/></svg>`, 13);
+    const tri = icon(`<svg width="13" height="13"><path d="M6.5 1.5L12 11.5H1Z" fill="#1f5fd1" stroke="${halo}" stroke-width="1"/></svg>`, 13);
+    layers.push(pts(D.pp.con, ll => L.marker(ll, { icon: sq, interactive: false, keyboard: false })));
+    layers.push(pts(D.pp.cat, ll => L.marker(ll, { icon: xx, interactive: false, keyboard: false })));
+    layers.push(L.layerGroup((D.pp.s2 || []).map(([x, y]) => L.marker([y, x], { icon: tri, interactive: false, keyboard: false }))));
+  }
   layers.forEach(l => l.addTo(map));
   legend(D);
   const st = [];
@@ -405,6 +421,7 @@ function draw() {
   if (D.support && D.support.n) st.push(`<p><b>Limited calibration support:</b> ${D.support.n} cells where the recent sample behind the final calibration is thin or today's probability is above anything in it (display only; probabilities and categories unchanged).</p>`);
   if (D.pre && D.pre.source !== "run") st.push(`<p>Pre-rule field ${D.pre.source}.</p>`);
   if (D.obs) st.push(`<p><b>Verification:</b> ${D.obs.source}.</p>`);
+  if (D.pp) st.push(`<p><b>Practically perfect (v5):</b> ${D.pp.status}. What an ideal ERO would have drawn for this day, from FFWs, damage tags and flood reports after the event (VALIDATION.md 128); ${D.pp.status === "final" ? "final" : "provisional until the final verification posting (about 6 days)"}.</p>`);
   if (S.base === "wet" && DATA.wet) st.push(`<p>${DATA.wet.note}.</p>`);
   if (S.base === "chg") st.push(`<p>First guess minus the previous run's first guess for the same valid day.</p>`);
   $("status").innerHTML = st.join("") || "<p>-</p>";
@@ -429,6 +446,12 @@ function legend(D) {
   if (S.wpc && S.cyc) keys.push(...[1, 2, 3, 4].map(c => `<span class="k"><span class="kln" style="border-color:${CCOL[c]}"></span>WPC ${CATN[c]}</span>`));
   if (S.base !== "none" && D.fields && D.fields[S.base] && D.fields[S.base].lines) keys.push(`<span class="k"><span class="kln" style="border-color:${dark ? "#d2a8f0" : "#6a2c91"}"></span>categories of this layer (dashed = MRGL)</span>`);
   if (S.fgl) keys.push(`<span class="k"><span class="kln" style="border-color:${dark ? "#f2f2f2" : "#1d1f22"}"></span>first guess</span>`);
+  if (S.pp && D.pp) keys.push(`<span class="k"><span class="kln" style="border-color:${CCOL[3]};border-top-style:dotted"></span>practically perfect (v5, ${D.pp.status})</span>`,
+    `<span class="k"><span class="ksw" style="background:${dark ? "#f2f2f2" : "#16191d"};width:6px;height:6px;border-radius:50%"></span>warning impact</span>`,
+    `<span class="k"><span class="ksw" style="background:#7a3db8;width:8px;height:8px;border-radius:50%"></span>report only</span>`,
+    `<span class="k"><span class="ksw" style="background:none;border:1.6px solid #d96f00;width:7px;height:7px"></span>CONSIDERABLE</span>`,
+    `<span class="k"><b style="font-size:13px;line-height:1">&times;</b>&nbsp;CATASTROPHIC</span>`,
+    `<span class="k"><span style="color:#1f5fd1">&#9650;</span>&nbsp;serious report</span>`);
   if (S.obs && D.obs) keys.push(`<span class="k"><span class="ksw" style="background:${dark ? "#f2f2f2" : "#16191d"};width:9px;height:9px;border-radius:50%"></span>observed</span>`);
   html += `<div class="keys">${keys.join("")}</div>`;
   $("legend").innerHTML = html;
@@ -456,6 +479,7 @@ function readout(e) {
   const ctx = [];
   if (grids.wet && grids.wet[k] !== 255) ctx.push(["30-day rain", `${(grids.wet[k] / 10).toFixed(1)}x normal (${(grids.wetmm[k] * 2 / 25.4).toFixed(1)}")`]);
   if (grids.obs) ctx.push(["Verification", grids.obs[k] ? "<b>observed</b>" : `<span class="none">not observed</span>`]);
+  if (grids.pp) ctx.push(["Practically perfect", grids.pp[k] ? `<b>${CATN[grids.pp[k]]}</b>` : `<span class="none">none</span>`]);
   const lat = DATA.lat0 + iy * DATA.dlat, lon = DATA.lon0 + ix * DATA.dlon;
   let sup = "";
   const r = grids.sup && grids.sup[k] !== 255 ? D.support.strata[grids.sup[k]] : null;
@@ -483,7 +507,7 @@ map.on("mouseout", () => { if (!matchMedia("(max-width: 760px)").matches) $("rea
 
 $("run").onchange = e => { S.run = e.target.value; loadRun(); };
 $("base").onchange = e => { S.base = S.want = e.target.value; draw(); };
-for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
+for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm", "pp"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
 $("cwa").checked = S.cwa; $("cwa").onchange = e => { S.cwa = e.target.checked; drawCwa(); if (DATA) writeHash(); };
 drawCwa();
 $("op").oninput = e => { S.op = +e.target.value; draw(); };

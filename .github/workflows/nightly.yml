@@ -194,6 +194,12 @@ jobs:
           set -o pipefail
           python -m scripts.live_fixes 2>&1 | tee logs/fixes.log || echo "FAILED_STEPS=${FAILED_STEPS:-} fixes" >> "$GITHUB_ENV"
 
+      - name: Practically perfect ERO (PP-IS v5) for recent finished days (display only; scripts/pp_live.py)
+        if: env.MODE == 'nightly' || env.MODE == 'viewer'
+        run: |
+          set -o pipefail
+          python -m scripts.pp_live 2>&1 | tee logs/pp_live.log || echo "FAILED_STEPS=${FAILED_STEPS:-} pp_live" >> "$GITHUB_ENV"
+
       - name: Viewer
         if: env.MODE != 'early'
         run: |

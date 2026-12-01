@@ -60,11 +60,17 @@ def pull():
         m = nxt
 
 
-def classify():
-    rows = []
-    for p in sorted(RAW.glob("*.json")):
-        rows += json.loads(p.read_text(encoding="utf-8"))
+def classify(rows=None, d0=None, d1=None):
+    """Classify IEM flood / rain LSRs (cause, severity). rows / d0 / d1 default to the monthly archive and D0..D1;
+    scripts/pp_live.py passes a live fetch."""
+    d0, d1 = d0 or D0, d1 or D1
+    if rows is None:
+        rows = []
+        for p in sorted(RAW.glob("*.json")):
+            rows += json.loads(p.read_text(encoding="utf-8"))
     df = pd.DataFrame(rows)
+    if df.empty:
+        return pd.DataFrame(columns=["lat", "lon", "eroday", "cause", "sev", "typetext", "remark"])
     df["remark"] = df.remark.fillna("").astype(str)
     df["typetext"] = df.typetext.astype(str).str.upper()
     df = df.drop_duplicates(subset=["valid", "lat", "lon", "typetext", "remark"]).reset_index(drop=True)
@@ -85,7 +91,7 @@ def classify():
     df["cause"] = cause
     sev = np.where(df.remark.str.contains(S2), 2, np.where(df.remark.str.contains(S1) | t.eq("DEBRIS FLOW"), 1, 0))
     df["sev"] = np.where(df.cause.isin(["rain_only", "coastal"]), -1, sev)
-    df = df[(df.eroday >= int(f"{D0:%Y%m%d}")) & (df.eroday <= int(f"{D1:%Y%m%d}"))].reset_index(drop=True)
+    df = df[(df.eroday >= int(f"{d0:%Y%m%d}")) & (df.eroday <= int(f"{d1:%Y%m%d}"))].reset_index(drop=True)
     from scipy.spatial import cKDTree
     from ero import stage4
     geo = np.load(stage4.GEO_PATH)

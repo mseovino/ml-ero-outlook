@@ -11,7 +11,7 @@ Groups:
 - **Legacy / one-off**: not run by the pipeline, not imported, not cited in the docs or tied to a VALIDATION section (mostly the early-Oct 2026 v1-v1.3 era). Candidates for retirement.
 
 
-## Live pipeline: entry points (19)
+## Live pipeline: entry points (20)
 
 | Script | What it does (first docstring line) |
 |---|---|
@@ -26,6 +26,7 @@ Groups:
 | `live_update` | INFORMAL Day 1 16Z update (2026-10-21, user request; not validated, display only). |
 | `live_update20` | Days 2-3 daytime update, experimental (VALIDATION.md section 86 T1 + sections 87/87b Q; forecaster's OK 2026-11-01 for the probability layer, 2026-11-... |
 | `map_export` | Interactive map (user request 2026-10-30, after section 70): per run, GeoJSON category bands and raw grids for the first guess, the model before the l... |
+| `pp_live` | Practically perfect ERO (PP-IS v5) for recent finished ERO days, for the interactive map (display only). |
 | `pull_cloud_results` | Copy the cloud's recent nightly results into this checkout (git only; the cloud force-pushes them to the "results" branch: last 5 inits of output/live... |
 | `run_health` | Run health and the approved-release manifest (2026-10-24, audit follow-up). |
 | `s102_log` | Section 102 prospective log (VALIDATION.md section 102, frozen ae5862e). |
@@ -35,13 +36,14 @@ Groups:
 | `shadow_hindcast` | Impact-scale shadow hindcast for archived live runs from before the live shadow (display only). |
 | `viewer` | Local viewer: the FIRST GUESS (v2.0 HFA + maps/gates + Model B HIGH gate) on top, then observations, the Model B severity behind the HIGH decisions, a... |
 
-## Live pipeline: libraries (76)
+## Live pipeline: libraries (89)
 
 | Script | What it does (first docstring line) |
 |---|---|
 | `apply_v14` | Apply the v1.4 CANDIDATE (models/stack_v14.json) to one 00Z init (informal; not part of any test). |
 | `build_d45_inputs` | Section 44 inputs: Days 4-5 GEFS day-max CAPE (ensemble mean, extended cycle) per 00Z init, plus the AIGEFS / GEFS peak 6-h QPF copied from the v1.4 i... |
 | `build_dryness` | Section 40 input D (dryness): 30- and 60-day observed Stage IV rainfall vs normal, per 0.5-deg cell. |
+| `build_ffw_truth` | Impact truth from NWS flash flood warnings (IEM storm-based FF.W polygons, 2021-09 .. |
 | `build_sev5_inputs` | Model B v0.3 severity inputs (VALIDATION.md section 30): GEFS 5-member features, identical for history and live. |
 | `build_sev_inputs` | Model B severity inputs (VALIDATION.md section 27) per 00Z init 2021-01-01 .. |
 | `build_v14_inputs` | v1.4 inputs (VALIDATION.md section 19): rainfall-rate and local-extremity features from AIGEFS and GEFS members. |
@@ -100,7 +102,19 @@ Groups:
 | `report_data` | Collect every number the performance page shows into output/report/report_data.json. |
 | `s114_scorecard` | VALIDATION.md section 114: impact scorecard and baseline (Phase 0 of the impact-scale first guess). |
 | `s115_overlay` | VALIDATION.md section 115: Phase 1 overlay candidates A / B / C (leave-one-month-out), scored by the section 114 scorecard. |
+| `s115b_rules` | VALIDATION.md section 115b: C + SLGT small-area rule S(N) + lower MRGL line M(t). |
+| `s115c_rules` | VALIDATION.md section 115c: C + S(15) + MDT small-area rule D(N) + M(t), with the amended P3. |
+| `s115d_fix` | VALIDATION.md section 115d: interaction overlay C2, one-level guard G, strong-signal gate P6, case gate P7. |
+| `s115e_rules` | VALIDATION.md section 115e: C + S(15) + MDT rule (D10 / D20 / +K peak .50) + M(.025) + guard G' (floor capped at SLGT). |
+| `s115g_rules` | VALIDATION.md section 115g: 115e D20 chain + QPF-conditioned SLGT floor (raw p >= r and AIFS 24-h >= q in). |
+| `s115i_sev` | VALIDATION.md section 115i: Model B severity override (sev >= tau and raw >= .40 -> shadow >= .40), Days 1-3. |
+| `s115j_sev` | VALIDATION.md section 115i: Model B severity override (sev >= tau and raw >= .40 -> shadow >= .40), Days 1-3. |
+| `s115l_rules` | VALIDATION.md section 115l: keep D20-removed MDT groups corroborated by AIFS Single >= 2 in (K2 / K2c / K2r). |
+| `s115l_search` | Section 115l search: which D20-removed MDT groups can be kept, and at what cost in P4 MDT+ busts? Base = the deployed v3.2 chain on the 115 C grids (S... |
+| `s115l_truth` | Section 114 impact truth I for valid days after the 115 truth cache (which ends 2026-10-04), as rebuilt in 115k.1: FFW cells (data/processed/ffw_live,... |
 | `s116_feats` | Section 116 inputs per (00Z init, lead day): rel = AIGEFS member-mean 24-h QPF / q2 (2-yr daily cell-mean Stage IV, nearest-cell fill where Stage IV i... |
+| `s124_lsr` | Section 124.7: IEM flood LSRs as impact evidence (VALIDATION.md 124.7). |
+| `s124_pp` | Section 124.2-124.4: practically perfect (PP) impact maps (draft definitions) and a descriptive FFW damage-tag check. |
 | `s95` | Section 95 (post-hoc variant of 94): CPC soil moisture input outside the West - S1E / S2E (section 94 columns centred at .5 and multiplied by E = not ... |
 | `stack_alternatives` | Section 31: compare the frozen Stage B stack configuration (logistic C=1) with C=0.1, C=10 and a LightGBM stack, for v1.2 inputs (Days 1-5, isotonic) ... |
 | `support72` | Limited calibration support (display only; section 72 strata; forecaster's OK 2026-10-31). |
@@ -116,7 +130,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (208)
+## Research record (196)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -222,19 +236,9 @@ Groups:
 | `s111_target` | 111 | VALIDATION.md section 111 (descriptive): numbers for the training-target choice (DESIGN_TARGET.md). |
 | `s112_target` | 112 | VALIDATION.md section 112: one target, two models (P(impact), P(impact or FFG exceedance)); retrospective screen. |
 | `s113_fit` | 113 | VALIDATION.md section 113.1: fit the two shadow stacks P(I) and P(U) once, before the first shadow day. |
-| `s115b_rules` | 115 | VALIDATION.md section 115b: C + SLGT small-area rule S(N) + lower MRGL line M(t). |
-| `s115c_rules` | 115 | VALIDATION.md section 115c: C + S(15) + MDT small-area rule D(N) + M(t), with the amended P3. |
-| `s115d_fix` | 115 | VALIDATION.md section 115d: interaction overlay C2, one-level guard G, strong-signal gate P6, case gate P7. |
-| `s115e_rules` | 115 | VALIDATION.md section 115e: C + S(15) + MDT rule (D10 / D20 / +K peak .50) + M(.025) + guard G' (floor capped at SLGT). |
 | `s115f_rules` | 115 | VALIDATION.md section 115f: 115e D20 chain + strong-signal SLGT floor (H30 / H25) + stricter case gate P7'. |
-| `s115g_rules` | 115 | VALIDATION.md section 115g: 115e D20 chain + QPF-conditioned SLGT floor (raw p >= r and AIFS 24-h >= q in). |
 | `s115h_rules` | 115 | VALIDATION.md section 115h: D20 exemptions (cool-season / peak >= .50 / both) on the deployed v3 chain. |
-| `s115i_sev` | 115 | VALIDATION.md section 115i: Model B severity override (sev >= tau and raw >= .40 -> shadow >= .40), Days 1-3. |
-| `s115j_sev` | 115 | VALIDATION.md section 115i: Model B severity override (sev >= tau and raw >= .40 -> shadow >= .40), Days 1-3. |
 | `s115l_groups` | 115 | Section 115l diagnosis: every MDT group the D20 small-area rule removes, with candidate features and its impact outcome. |
-| `s115l_rules` | 115 | VALIDATION.md section 115l: keep D20-removed MDT groups corroborated by AIFS Single >= 2 in (K2 / K2c / K2r). |
-| `s115l_search` | 115 | Section 115l search: which D20-removed MDT groups can be kept, and at what cost in P4 MDT+ busts? Base = the deployed v3.2 chain on the 115 C grids (S... |
-| `s115l_truth` | 115 | Section 114 impact truth I for valid days after the 115 truth cache (which ends 2026-10-04), as rebuilt in 115k.1: FFW cells (data/processed/ffw_live,... |
 | `s116_fit` | 116 | VALIDATION.md section 116.1-116.2: refit the shadow calibration C with climatology-relative QPF (X1, X2), apply the v3.3 rules, and score: 114.4 + P6 ... |
 | `s116_floor` | 116 | VALIDATION.md section 116.4: long-lead SLGT floor on top of v3.3 (F25 / F30 / F25-45). |
 | `s116_highend` | 116 | Section 116: high-end events. |
@@ -260,9 +264,7 @@ Groups:
 | `s123_dc` | 123 | Section 123: T0+Q (06Z GEFS + 06Z AI) through the section 87b test - a clone of scripts/dc87.py, paths only, plus the reported T0-vs-00Z differences a... |
 | `s123_u06_inputs` | 123 | Section 123: T0 cache = the update20 (T1) cache with every GEFS-derived key rebuilt from the 06Z GEFS (windows -6 h); AI keys (06Z) unchanged. |
 | `s124_high` | 124 | Section 124.9 (descriptive): every PP-IS v3 HIGH area on the backtest, with what triggered it and what WPC had. |
-| `s124_lsr` | 124 | Section 124.7: IEM flood LSRs as impact evidence (VALIDATION.md 124.7). |
 | `s124_lsr_report` | 124 | Section 124.7 report: IEM flood reports vs FFW, tags and PP-IS v2 (VALIDATION.md 124.7). |
-| `s124_pp` | 124 | Section 124.2-124.4: practically perfect (PP) impact maps (draft definitions) and a descriptive FFW damage-tag check. |
 | `s124_tags` | 124 | Section 124.1: FFW damage tags per 0.5-deg cell and ERO day (12Z-12Z): CON (CONSIDERABLE), CAT (CATASTROPHIC). |
 | `s125_scorecard` | 125 | Section 125: step 2 scorecard, WPC / first guess / shadow vs the locked PP-IS (v5 since 2026-12-01, VALIDATION 128; PP_VERSION=v4 for 124.11, 125). |
 | `s126_mdt_steps` | 126 | Section 126: where the shadow loses MDT, step by step vs PP v4 (VALIDATION.md 126). |
@@ -329,12 +331,11 @@ Groups:
 | `when_gefs_wins` |  | On days where GEFS and AIGEFS disagree, are there signs of when GEFS (not the AI) will be right? EXPLORATORY. |
 | `why_v14_d2` |  | Why is v1.4c so high on 00Z 2026-10-08 Day 2? (informal diagnostic) 1) Which fit-period days fill Day 2's top calibration block, and how often did the... |
 
-## Data builders and tools (26)
+## Data builders and tools (25)
 
 | Script | What it does (first docstring line) |
 |---|---|
 | `aifs_pull` | v2.0 data: ECMWF AIFS Single (deterministic) 00Z runs from the dynamical.org archive (Apr 2024 onward). |
-| `build_ffw_truth` | Impact truth from NWS flash flood warnings (IEM storm-based FF.W polygons, 2021-09 .. |
 | `build_report` | Build output/report/ml_ero_performance.html from output/report/report_data.json (inline SVG charts, no libraries). |
 | `build_sev5q_inputs` | Model B v0.3d/e inputs (VALIDATION.md section 30b): reforecast member 6-h QPF quantile-mapped to operational GEFS. |
 | `build_snowfrac` | Section 40 input S (snow fraction): per lead day, the share of each 0.5-deg cell's ETOPO1 area above the snow level (GEFS-control freezing level MSL -... |

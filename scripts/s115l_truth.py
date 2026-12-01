@@ -9,6 +9,7 @@ from scripts import s114_scorecard as S
 L = grid.land_mask()
 
 _T = {}
+FL = {}   # {valid: UFVS LSRFLASH grid used by truth()} - lets scripts/pp_live.py split FFW | LSRFLASH (strict) from LSRREG
 
 
 def truth(v, ffw=None):
@@ -19,7 +20,7 @@ def truth(v, ffw=None):
     if v in _T:
         return _T[v]
     ffw_f = C.PROCESSED / "ffw_live" / f"{v:%Y%m%d}.npz"
-    if not ffw_f.exists():
+    if ffw is None and not ffw_f.exists():
         _T[v] = (None, "no FFW")
         return _T[v]
     I = np.load(ffw_f)["obs"].astype(bool) if ffw is None else ffw.copy()
@@ -41,6 +42,7 @@ def truth(v, ffw=None):
         ufvs.RAW_DIR = old
     if fl is not None:
         I |= fl
+    FL[v] = fl
     sp = C.PROCESSED / "stage4" / f"st4_{v:%Y%m%d}.npz"
     if pts is not None and len(pts) and sp.exists():
         from scipy.spatial import cKDTree

@@ -29,6 +29,7 @@ STATIC_DIRS = ["models"]
 STATE_FILES = ["data/processed/st4_cell_daily.npz", "data/processed/stage4_quarantine.log"]
 STATE_DIRS = ["output/live", "output/modelb_shadow", "output/impact_shadow", "data/raw/ufvs", "data/raw/ufvs_prelim",
               "data/processed/ffw_live", "data/processed/wpc_cycles", "output/updates",
+              "data/processed/pp_live",  # practically perfect ERO per finished day (scripts/pp_live.py; display only)
               "data/processed/stage4/quarantine"]  # quarantined Stage IV files (rare, kept for diagnosis)
 RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3, "data/processed/refs": 3,  # only files dated within N days
                # the 00Z run's per-run inputs, so a later same-day update (scripts/live_update.py) can reuse them
@@ -37,7 +38,7 @@ RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3, "data/proce
                                  "data/processed/aifs_single", "data/processed/mrms",
                                  "data/processed/dryness", "data/processed/v20_inputs_live_2run",
                                  "data/processed/v2a_live_2run", "data/processed/hrrr_live")},
-               "data/processed/stage4": 6}  # Stage A antecedent: Stage IV days D-2..D-4
+               "data/processed/stage4": 10}  # Stage A antecedent (D-2..D-4) + practically perfect rain check (pp_live, final at +6 d)
 DATE = re.compile(r"(20\d{6})")
 
 
