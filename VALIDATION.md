@@ -7938,3 +7938,30 @@ could not change the verdict.**
   impact cells differ on all 7 days).
 - The CONSIDERABLE weight map is frozen in models/pp_v5_con_weight.npz (identical to the archive computation), so the
   v5 definition no longer drifts if the tag archive is refreshed.
+
+## 132 Sub-cell features in the impact-scale calibration (pre-registered 2026-12-01, before any feature is computed)
+- **Question (forecaster):** the 0.5-deg model cannot see fine-scale terrain or the low end of FFG (slot canyons, steep
+  small basins, burn scars), most of all in the West. Do per-cell statistics computed at fine resolution improve the
+  impact-scale calibration (overlay candidate C, section 115), without rebuilding the grid?
+- **Features (per 0.5-deg cell; no WPC input):**
+  - F1 terrain (static, ETOPO1 ~2 km, data/raw/dem_etopo1): log(1 + elevation standard deviation, m) and the 90th
+    percentile of slope (%) over land pixels in the cell.
+  - F2 FFG low tail (daily, the init's 00Z 5-km FFG mosaic, data/raw/ffg): 3-h FFG 5th percentile (in) and the share of
+    the cell's pixels with 3-h FFG < 1.0 in. Missing file -> the cell's long-run median of the same statistic.
+  - F3 burn scars (only if the NIFC perimeter download is approved; otherwise F3 is not run): share of the cell inside
+    wildfire perimeters from the three calendar years before the valid date.
+- **Candidates:** C (current: logit p, urban, 30-day dryness, office factor, region x season one-hot) vs C+F1F2 vs
+  C+F1F2F3. Each new feature enters as a main effect and as an interaction with logit p. Same leave-one-month-out
+  folds, logistic (C = 1.0) + isotonic, Days 1-3, rows and impact truth I of section 115.
+- **Primary metric:** out-of-fold Brier score of the calibrated probability vs impact truth I, Days 1-3 pooled and per
+  day, overall and West (lon <= -104). Day bootstrap 95% CI, 1000 resamples, seeds 132 and 2.
+- **Pass (each candidate vs C):**
+  1. pooled Brier better, CI of the gain above 0 on both seeds; no lead day worse by more than 0.5%;
+  2. West Brier better, CI above 0 on both seeds (the reason for the test);
+  3. warm and cool seasons each not worse by more than 0.5%;
+  4. after the full shadow chain, CSI vs PP v5: SLGT+ not worse by more than .005 and MDT+ not worse by more than .01
+     at any lead day.
+- **Selection:** if both pass, C+F1F2F3 only if it beats C+F1F2 on criterion 2 with CI above 0; else the simpler one.
+- **Also reported:** coefficients, reliability by decile, and maps for 7/31/25, 9/16/26 and the 12/01/26 Southern
+  California event (not used to choose).
+- **Deploy** is a separate forecaster decision (refit on all months, live feature build, static bundle).
