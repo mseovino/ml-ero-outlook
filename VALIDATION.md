@@ -7885,3 +7885,16 @@ could not change the verdict.**
      20250731, 20260509, 20260427, 20260916) before any deploy.
 - **Also reported (no criterion):** MRGL+ CSI, MDT+ bias / POD / FAR, HIGH, regional MDT+ CSI, feature importances.
 - **Deploy** is a separate forecaster decision. The Day 3 remap from 128 is parked while this runs.
+
+## 129 Result (run 2026-12-01; scripts/s129_model_b.py; output/s129_model_b.txt): FAIL at every lead day
+- Criteria 1-4 vs the current shadow (PP v5), seeds 129 / 2:
+  - Day 1: confirm MDT+ CSI .175 -> .050 / .136 (CI below 0 both seeds); SLGT+ .379 -> .311; cool MDT+ .056 -> .014.
+  - Day 2: MDT+ .132 -> .151 / .039; SLGT+ .346 -> .246; cool MDT+ .090 -> .009; MDT days 38% / 26% vs cap 28%.
+  - Day 3: MDT+ .082 -> .072 / .047; SLGT+ .299 -> .203; cool MDT+ .077 -> .000; MDT days 48% / 31% vs cap 14%.
+  - MRGL+ was slightly better at Day 1 (.472 -> .499); everything else worse.
+- **Why (diagnosis, not a criterion):** (a) a .5 probability threshold under-issues rare classes (SLGT+ bias drops
+  well below 1); (b) the two seeds disagree widely (Day 1 MDT .050 vs .136): HistGradientBoosting's automatic early
+  stopping (random 10% validation split, on above 10,000 rows) and binning subsample make fits seed-dependent;
+  (c) the MDT cap was set on training days that are mostly cool season (WPC MDT on 8% / 3% / 1% of them), so it
+  does not bound the warm season.
+- **Decision:** the hand-built shadow chain stays. No deploy. Any retry is a new pre-registration (129b).
