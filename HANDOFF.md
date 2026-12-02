@@ -401,3 +401,8 @@ stay on the laptop.
   (models/impact_overlay.json note_140; live chain checked = 127 variants exactly, max diff 0 on 400/390/386 grids;
   manifest written; static.tar.gz replaced 18:30Z (first try went up as static_1202.tar.gz, unused stray asset)). 140b (HIGH possible gated on our MDT):
   FAIL (Day 2 6/16 caught vs 40%, flags 78% near MDT+; Day 3 4/16) - not shown; hidden prospective log is an option.
+- 2026-12-02 ~19Z: 141 FAIL (Day 2: 12 issuances, 4 PP HIGH, 10 MDT+). 12/01 case: the 141 rule issues HIGH at Day 2
+  (13 cells) and Day 3 (8 cells) over LA / Ventura / Orange (inputs from state-20261201T0841Z, downloaded with OK, only
+  the needed files kept in data/processed/research/s141_live). 141b hidden log: `python -m scripts.s141_log
+  <state>/output/live <state>/data/processed/pp_live` (evaluate with 137c). 142 (GEFS HIGH model on v5-hist)
+  pre-registered; next: build the cell table and fit.
