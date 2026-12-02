@@ -8308,3 +8308,13 @@ could not change the verdict.**
   HIGH days in the window: >= 40%; (2) flagged days with PP MDT+ near the outline >= 60%; (3) flagged days <= 3x the
   PP HIGH days. Pass -> display-only outline for that lead on the site, with its measured hit rate. Fail -> not shown.
 - Descriptive: share of flags that are PP HIGH; caught / missed HIGH days; cases 12/01/26 (live inputs) if available.
+
+## 140b Result (run 2026-12-02; scripts/s140_highposs.py test_b; output/s140b_highposs.txt): FAIL at Days 2 and 3 - not shown
+- **Day 2:** PP HIGH days caught 6/16 (38%; criterion 40%: FAIL by one day); flagged days with PP MDT+ near 25/32 (78%,
+  pass); 32 flagged days vs limit 48 (pass). 6 of 32 flags (19%) are PP HIGH. Caught 11/15/25, 12/24/25, 6/18, 6/25,
+  7/28, 9/29/26. Missed: 4 days with no first-guess MDT (7/3, 7/4/25, 6/23, 6/27/26), 6 with a low score (summer MCS).
+- **Day 3:** caught 4/16 (25%, FAIL); MDT+ near 22/29 (76%); 29 flags; 4 of 29 (14%) PP HIGH.
+- **Reading:** gating on our own MDT fixes the false-alarm problem of 140 (flags drop from ~120/yr to ~25/yr, three
+  quarters of them on real MDT+ days), but too few HIGH days get caught: half the misses never had a first-guess MDT,
+  the rest are warm-season MCS days the GEFS signal does not see. Day 2 misses by one day out of 16 (tiny sample).
+  Per the pre-registration it is not shown. Forecaster decision whether to log it prospectively (hidden).
