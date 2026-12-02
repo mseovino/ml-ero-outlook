@@ -8375,3 +8375,15 @@ could not change the verdict.**
   seeds pass. Descriptive: summer vs cool, the 141 rule on the 2025-07+ overlap, 12/01/26.
 - Pass at a lead -> map review with the forecaster, then (if agreed) HIGH allowed at that lead where this model
   issues it. Fail -> reported; no retuning on the test.
+
+## 142 Result (run 2026-12-02; scripts/s142_highmodel.py; output/s142_highmodel.txt): FAIL at Days 2 and 3, both seeds
+- Table: ~2.06M candidate cell-days per lead (about 10.7k HIGH-positive). Dev 2008-2017, threshold 2018-2019, test once.
+- **Day 2:** threshold .38 / .34 (2018-19: only 3 / 6 issuances); test issued 19 / 26 days, PP HIGH near 32% / 27%
+  (criterion 50%), MDT+ near 53% / 46% (90%), HIGH days caught 6 / 7 of 56 (30%). Seed 101 caught 9/1/21, 4/9/24,
+  8/8/24, 2/15/25, 4/4-5/25.
+- **Day 3:** .48 / .46; issued 8 / 14; PP HIGH near 25% / 21%; MDT+ 50% / 43%; caught 2 / 3 of 56.
+- **Reading:** worse than 141 on every measure. The top features after the neighbourhood mean are longitude and
+  season, i.e. the model learns where and when HIGH days are common, not which days are HIGH. The GEFS 5-member
+  0.5 deg rainfall alone does not separate HIGH days; our own first guess (AI ensembles, HRRR-era inputs) carries most
+  of the 141 signal. The threshold step had very few 2018-19 issuances to work with (noted, not changed).
+- Not deployed. Days 2-3 stay capped; the 141 rule stays in the hidden log (141b).

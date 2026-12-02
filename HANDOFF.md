@@ -406,3 +406,5 @@ stay on the laptop.
   the needed files kept in data/processed/research/s141_live). 141b hidden log: `python -m scripts.s141_log
   <state>/output/live <state>/data/processed/pp_live` (evaluate with 137c). 142 (GEFS HIGH model on v5-hist)
   pre-registered; next: build the cell table and fit.
+- 142 FAIL (GEFS-only HIGH model: Day 2 issuances 27-32% PP HIGH, 6-7/56 caught; leans on longitude / season).
+  Days 2-3 stay capped; 141b hidden log is the open track. Table data/processed/research/s142_table.npz (regenerable).
