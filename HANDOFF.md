@@ -385,3 +385,8 @@ stay on the laptop.
   *_pre139.txt). Next: read the log, write the 138/139 results into VALIDATION, re-run if the chain stopped. Also
   pending: 12/01 PP v5 check (scratchpad pp1201.py at 14:15Z), compare4 for 12/01 with PP, disk-cleanup list for the
   forecaster (s88 5.6 GB, namnest .5, hrrr_12d2 .4, refcst68_rows 1.3; nothing deleted).
+- Chain finished 11:41Z (output/s139_rerun.log; NOT yet written into VALIDATION): repaired PP v5 backtest MDT+ days
+  138 -> 151, HIGH 14 -> 16 (162 of 453 days changed); v5-ext check 100% / 100%; v5-hist USABLE (MDT+ days 94.3%, HIGH
+  recall 80% / precision 71%); 138 refit on 2008-2019 PASSES the 2021-26 test (Day 2: 33/56 HIGH flagged, 81% MDT-only
+  clear; Day 3 also PASS - check log); 127 re-run on repaired v5: Day 2 (.35, 15) PASS, Day 3 (.30, 20) PASS (differs
+  from the deployed Day 3 .35/15 - forecaster decision); 137 / 137b still FAIL on repaired data.
