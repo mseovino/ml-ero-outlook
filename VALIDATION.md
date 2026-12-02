@@ -8318,3 +8318,21 @@ could not change the verdict.**
   quarters of them on real MDT+ days), but too few HIGH days get caught: half the misses never had a first-guess MDT,
   the rest are warm-season MCS days the GEFS signal does not see. Day 2 misses by one day out of 16 (tiny sample).
   Per the pre-registration it is not shown. Forecaster decision whether to log it prospectively (hidden).
+
+## 141 Days 2-3 HIGH when two independent signals agree (pre-registered 2026-12-02, before any number; forecaster OK)
+- **Forecaster (2026-12-02):** HIGH should be possible at Days 2-3 (especially Day 2) when confidence is high.
+  Today Days 2-3 are capped below HIGH (Model B Day 3 HIGH off since 2026-10-22). 136: our own value reaches HIGH
+  level on real HIGH days but also on many non-HIGH days; 140b: the GEFS extremeness signal is clean but misses a lot.
+- **Rule (per lead, Days 2 and 3):**
+  - pre-cap value = max(coverage first guess, calibrated impact-scale value after the deployed MDT remap) (as 136);
+  - candidate cells = pre-cap >= .70 on land; event = those cells;
+  - GEFS signal = the frozen 138/140 fit (data/processed/research/high_possible.json) scored over the event
+    region exactly as 140b (event dilated 4 cells, cells >= model-climate 90th pct; flag if score >= threshold);
+  - HIGH issued = candidate cells inside a flagged region, groups of >= 3 cells (as PP HIGH); the live map value
+    becomes max(final, .70) there. Nothing else in the chain changes.
+- **Test:** backtest days with first-guess grids 2025-07-02..2026-09-30 vs PP v5 (16 HIGH days; small sample; the
+  GEFS fit is from 2008-2019). Case: 12/01/26 at Days 2-3 if live inputs allow (descriptive).
+- **Criteria (each lead):** (1) issuance days with PP HIGH within 2 cells of the HIGH area >= 50%; (2) issuance days
+  with PP MDT+ within 2 cells >= 90%; (3) PP HIGH days caught: Day 2 >= 30%, Day 3 >= 20%.
+- Pass at a lead -> map review of every issuance and miss with the forecaster, then deploy for that lead (display in
+  the impact-scale first guess). Fail -> reported as is; no retuning on this sample.
