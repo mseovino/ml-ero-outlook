@@ -7993,3 +7993,18 @@ could not change the verdict.**
   within ~200 km (4 cells) and at the same cells; the same comparison for Days 1-3 shown alongside for reference.
 - **Use:** guidance for reading Days 4-5 categories on the map; any rule change for Days 4-5 is a separate,
   pre-registered section.
+
+## 133 Result (run 2026-12-02; scripts/s133_d45.py; output/s133_d45.txt). Descriptive.
+- Parity: the backtest chain on the 12/02/26 run's published pre-rule Days 4-5 grids reproduces the published shadow
+  categories exactly (0 cells, both days).
+- CSI vs PP v5, backtest 2025-07-02..2026-09-30 (WPC for context; PP v5 shares the model's impact data):
+  - Day 4: MRGL+ shadow .380 / first guess .344 / WPC .326; SLGT+ .208 / .212 / .118; MDT+ .028 / .022 / .005.
+  - Day 5: MRGL+ .355 / .321 / .294; SLGT+ .150 / .168 / .049; MDT+ .002 / .006 / .000.
+  - SLGT+ CSI minus WPC: shadow +.089 (Day 4), +.101 (Day 5), CIs above 0 on both seeds. Shadow SLGT+ area bias .61 /
+    .50 (draws less SLGT than PP v5), WPC .36 / .16.
+- MDT at Days 4-5 is rare and imprecise: shadow MDT on 12 of 345 Day 4 days (3%) and 3 of 320 Day 5 days (1%, all in
+  December); WPC 1% / 0%. PP v5 within ~200 km of a Day 4 shadow MDT: HIGH 1, MDT 7, SLGT 4 (never below SLGT); on the
+  MDT cells themselves PP v5 reached MDT on 6 of 12. Day 5: MDT 1, SLGT 2.
+- Reading: a Days 4-5 shadow MDT has marked a real significant event (SLGT or worse nearby every time, MDT+ two
+  times in three at Day 4), but its placement is loose. Read it as "a significant event is likely in this region",
+  not as a placed 40% area. Days 4-5 MRGL / SLGT are the useful categories at these leads.
