@@ -399,5 +399,5 @@ stay on the laptop.
   our own first-guess MDT (not pre-registered). 17:38Z update20 skipped: AIGEFS 06Z never arrived (NOAA lag, not ours).
 - 2026-12-02 ~18:30Z forecaster OK: deployed Day 2 MDT (t .35, min 15) and Day 3 switched to (t .30, min 20)
   (models/impact_overlay.json note_140; live chain checked = 127 variants exactly, max diff 0 on 400/390/386 grids;
-  manifest written, static bundle uploaded upload/static-20261202T182743Z). 140b (HIGH possible gated on our MDT):
+  manifest written; static.tar.gz replaced 18:30Z (first try went up as static_1202.tar.gz, unused stray asset)). 140b (HIGH possible gated on our MDT):
   FAIL (Day 2 6/16 caught vs 40%, flags 78% near MDT+; Day 3 4/16) - not shown; hidden prospective log is an option.
