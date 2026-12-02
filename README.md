@@ -78,6 +78,9 @@ practically perfect ERO (section 128).
     (Days 1-3; `VALIDATION.md` 115l);
   - **Day 3 MDT** (since 2026-12-01, `VALIDATION.md` 128): at Day 3 a calibrated value of .35 maps to MDT (.40 at
     Days 1-2) and the MDT small-area minimum is 15 cells (20 at Days 1-2).
+- **Days 4-5** (`VALIDATION.md` 133): MRGL / SLGT are the useful categories. An MDT at Days 4-5 is rare (Day 4 3%,
+  Day 5 1% of days) and has marked a real significant event nearby every time in the backtest (SLGT or worse; MDT+
+  8 of 12 at Day 4), but its placement is loose: read it as "significant event likely in this region".
 - **HIGH** at Days 2-3 is rare by design: the inputs at those leads cannot tell HIGH days from big MDT days
   (`VALIDATION.md` 129 and the HIGH-separation check).
 
