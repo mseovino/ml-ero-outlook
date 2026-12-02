@@ -35,6 +35,9 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
   impact-scale shadow is a hindcast and is labelled so. Older runs show the outlook, WPC and verification layers;
   guidance fields are kept only for recent runs.
 - **Hover** anywhere for exact values of every layer.
+- **Keyboard shortcuts** (press **?** on the map): **1–5** days, **←/→** previous / next day, **↑/↓** newer / older
+  run for the same valid date (dprog/dt; **L** turns the valid-time lock off), **F** cycles the outlook fills,
+  **W / O / P / C / E** toggle WPC, observed, practically perfect, NWS offices and exact cells.
 - **How it was trained, inputs and weights:** `MODEL_CARD.md`.
 
 ## The first guess (live, issued nightly)
