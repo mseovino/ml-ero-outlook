@@ -8036,3 +8036,13 @@ could not change the verdict.**
   cells and within ~200 km. No pass/fail; the forecaster decides from the review.
 - **Separate, not part of this rule:** the Days 4-5 cool-season calibration reaches 1.00 (overconfident); a cap is its
   own pre-registered section.
+
+## 135 Review result (2026-12-02; scripts/s135_d45_mdt.py; output/s135_d45_mdt.txt, output/s135/s135_d45_mdt_review.pdf)
+- **Correction to the motivation above:** "previous run's Day 5 also had MDT" was counted from values printed to two
+  decimals; four of those six were .399 (the small-area rule's cap), not MDT. Correctly, the previous run had MDT within
+  1 cell in 2 of 11 Day 4 cases.
+- **The pre-registered rule keeps 2 cases** (PP v5 on the kept cells: MDT 1, SLGT 1) **and demotes 15** (on the
+  demoted cells: MDT+ 7, SLGT 8). Within ~200 km no case verified below SLGT. Live: both cases (12/01 Day 4, 12/06
+  Day 5) would be demoted.
+- Reading: the rule would remove 7 of the 8 Days 4-5 MDTs that verified MDT+ on their cells. Not recommended; any
+  replacement chosen from these 16 cases would be fitted to them. Forecaster decision pending.
