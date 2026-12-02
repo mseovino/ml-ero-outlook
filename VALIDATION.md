@@ -8019,3 +8019,20 @@ could not change the verdict.**
   separately (pp_live truth).
 - **Caveat stated with every number:** PP v5 is an impact truth built from the data our model trains on; CSU's
   versions target FFG / ARI exceedance or UFVS, WPC issues for impacts. Context, not a contest (section 131).
+
+## 135 Days 4-5 MDT confidence rule (pre-registered 2026-12-02, before the map review; forecaster decision after review)
+- **Forecaster:** MDT must stay possible at Days 4-5 (issued rarely), but only with high confidence. Section 133: a
+  Days 4-5 shadow MDT marks a real event nearby but placement is loose; among the 11 backtest Day 4 MDTs, PP v5 reached
+  MDT on the MDT cells in 4 of 6 cases where the previous run's Day 5 also had MDT there, and in 1 of 5 where it did not
+  (descriptive, seen before this pre-registration; 16 cases is too few for a statistical test).
+- **Rule (display only, impact-scale map):**
+  - Day 4: a MDT+ cell is kept only if the previous run's Day 5 (same valid date) had MDT+ within 1 cell; HIGH at Day 4
+    is capped at MDT. Other MDT+ cells become SLGT (value .399).
+  - Day 5: MDT+ cells become SLGT (value .399): there is no Day 6 run to confirm them.
+  - Every demoted cell is marked "higher-end potential" (hatched outline on the map), so the signal stays visible.
+  - No previous run available -> treated as not confirmed.
+- **Review:** all 16 backtest Days 4-5 MDT cases (2025-07..2026-09) as maps - current, proposed with hatching, WPC,
+  PP v5 with evidence markers - plus the live cases since 10/14; counts of MDT kept / demoted against PP v5 on the
+  cells and within ~200 km. No pass/fail; the forecaster decides from the review.
+- **Separate, not part of this rule:** the Days 4-5 cool-season calibration reaches 1.00 (overconfident); a cap is its
+  own pre-registered section.
