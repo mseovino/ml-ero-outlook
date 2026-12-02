@@ -8336,3 +8336,14 @@ could not change the verdict.**
   with PP MDT+ within 2 cells >= 90%; (3) PP HIGH days caught: Day 2 >= 30%, Day 3 >= 20%.
 - Pass at a lead -> map review of every issuance and miss with the forecaster, then deploy for that lead (display in
   the impact-scale first guess). Fail -> reported as is; no retuning on this sample.
+
+## 141 Result (run 2026-12-02; scripts/s141_d23_high.py; output/s141_d23_high.txt): FAIL at Days 2 and 3
+- **Day 2:** pre-cap >= .70 on 52 days; HIGH issued on 12. (1) PP HIGH near 4/12 (33%; criterion 50%); (2) PP MDT+
+  near 10/12 (83%; 90%); (3) PP HIGH days caught 4/16 (25%; 30%). Caught 11/15/25, 12/24/25, 6/18, 7/28/26.
+- **Day 3:** pre-cap >= .70 on 70 days; issued on 15. (1) 3/15 (20%); (2) 11/15 (73%); (3) 3/16 (19%).
+- **Misses:** at Day 2, 7 of the 12 missed HIGH days never reached .70 before the cap (mostly warm-season MCS days:
+  7/3, 7/4/25, 6/23, 6/27, 8/10, 8/12, 9/2/26); 4 were not flagged by the GEFS signal; 1 was flagged elsewhere.
+- **Context (descriptive, same scoring):** WPC issued HIGH at Day 2 on 1 day in this window (12/24/25, verified) and
+  at Day 3 on none; at Day 1 on 4 days, all PP HIGH. The rule would issue Day 2 HIGH ~12x as often as WPC, with
+  1 in 3 verifying as HIGH (5 in 6 as MDT+).
+- Not deployed. 12/01/26 not scored here (its GEFS inputs are only in the cloud state).
