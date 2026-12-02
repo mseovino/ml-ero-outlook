@@ -8266,3 +8266,20 @@ could not change the verdict.**
   on independent 2008-2019 development data, not a new idea. The prospective tests (137b summer, 137c cool season) stay.
 - **Next (forecaster decision):** a display-only Days 2-3 "HIGH possible" outline from this refit, reviewed on maps
   of the flagged and missed test days before going live.
+
+## 140 Live-form "HIGH possible" outline, Days 2-3 (pre-registered 2026-12-02, before any number; forecaster OK to build, display-only)
+- **Why a new check:** 138 scored the signal over the *observed* PP MDT+ area. Live there is no observed area, so the
+  outline must find its own area from the GEFS alone. This checks that live form before it goes on the site.
+- **Frozen model:** the 138 refit (development 2008-2019 v5-hist, logistic on log X1, log1p X2, log X3, standardised;
+  threshold = 40th percentile of development HIGH-day scores), refit deterministically by the same code and saved to
+  models/high_possible.json. No change to features, coefficients or threshold after this point.
+- **Live area (no truth used):** candidate cells A = land cells whose 5-member GEFS ensemble-mean 24-h QPF is at or above
+  the model-climate 90th percentile (same lead, time of year). Regions = connected components of A dilated 4 cells; each
+  region is scored with X1-X3 over A inside it (as 138). A region is flagged if its score >= the threshold.
+  **Outline** = cells of a flagged region above the model-climate 99th percentile (the extent cells), dilated 1 cell;
+  if none, the region's A cells.
+- **Test:** every day 2021-09-01..2026-09-30 with GEFS inputs, Days 2 and 3; truth v5-ext to 2025-06, v5 after (as 138).
+- **Criteria (each lead):** (1) PP HIGH days caught (a flagged outline within 2 cells of a PP HIGH cell) >= 45%;
+  (2) flagged days with PP MDT+ within 2 cells of the outline >= 60%; (3) flagged days <= 3x the PP HIGH days in the
+  test period. Pass at a lead -> it goes on the site for that lead, labelled display-only, with the measured hit rate.
+  Fail -> not shown; reported as is. Descriptive: flagged days that are PP HIGH (precision), and the 12/01/26 case.
