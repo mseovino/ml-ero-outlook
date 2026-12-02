@@ -8093,3 +8093,28 @@ could not change the verdict.**
   not separate HIGH days from big-MDT days. A separator is needed before any Days 2-3 HIGH route: candidates are an
   extremeness measure (forecast rainfall percentile against the GEFS reforecast's own climate) and run-to-run
   persistence. To be tested as a pre-registered discrimination check on these cases vs the ~96 non-HIGH days.
+
+## 137 Separating HIGH from big-MDT days (pre-registered 2026-12-02, before any feature is computed)
+- **Question (forecaster):** the raw model often has HIGH-level values (136), but passing them through would issue
+  far too many HIGHs. What separates a HIGH day from a big-MDT day at Days 2-3, without hi-res guidance?
+- **Truth: PP v5 throughout.** 2025-07..2026-09: the locked v5 (truth_v5). 2021-09..2025-06: "v5-ext", the same
+  definition with IEM flash-flood LSRs in place of the UFVS LSRFLASH layer (UFVS layers start 2025-07). Check before
+  use: on 2025-07..2026-09, v5-ext vs v5 cell agreement and HIGH / MDT+ day agreement are reported; v5-ext is used
+  only if its MDT+ and HIGH days agree with v5 on >= 90% of days.
+- **Population:** days with PP MDT+ (an event area = PP MDT+ cells dilated 2). Positive = PP HIGH in the area;
+  negative = MDT only. Features at Days 2 and 3 (00Z runs), max over the event area. WPC HIGH reported alongside.
+- **Candidate signals (decided now):**
+  - E1 extremeness: percentile of the GEFS ensemble-mean 24-h QPF against the model's own climate (GEFS reforecast
+    2002-2019, same cell, same lead, +/- 15 days of year; reforecast quantile-mapped to the operational GEFS as for
+    Model B);
+  - E2 agreement: share of GEFS members above that cell's model-climate 99th percentile (contingent on per-member
+    operational QPF being available for 2021-2024; otherwise E2 uses the member maximum and is labelled so);
+  - E3 persistence: the previous run (one day longer lead) had the same E1 >= 95th percentile within 1 cell;
+  - E4 antecedent wetness: 30-day Stage IV ratio to normal (dryness input already in the system).
+- **Development (2021-09..2025-06):** discrimination of HIGH vs MDT-only per signal (AUC with bootstrap CI) and a
+  logistic combination of E1-E4 (no other features); a threshold set to keep 60% of development HIGH days.
+- **Test, once (2025-07..2026-09, locked v5):** pass if, at that threshold, (1) >= 50% of HIGH days are flagged and
+  (2) >= 70% of MDT-only days are not flagged, both at Day 2 and at Day 3; also reported: the 96 non-case days with a
+  first guess >= .70 (136) - share flagged.
+- **If it passes:** a Days 2-3 "HIGH possible" outline (display), then a separate decision on categories. If not: the
+  record says so; REFS / a CAM hindcast is the next input to try.
