@@ -97,7 +97,7 @@ def con_weight():
     return _WCON[0]
 
 
-def build_timing(d0=20250702, d1=20261004):
+def build_timing(d0=20250702, d1=20261004, out=None):
     """Majority-of-duration warning timing: a warning counts only for the ERO day (12Z-12Z) holding the largest part of
     its duration. Saves, per ERO day, the FFW cells that only came from warnings counted on another day."""
     from collections import defaultdict
@@ -132,7 +132,7 @@ def build_timing(d0=20250702, d1=20261004):
         maj[best] |= cells
     ks = sorted(k for k in cur if d0 <= k <= d1)
     lost = np.array([np.isin(np.arange(grid.NY * grid.NX), sorted(cur[k] - maj[k])).reshape(grid.NY, grid.NX) for k in ks])
-    np.savez_compressed(TIMING, dates=np.array(ks), lost=lost)
+    np.savez_compressed(out or TIMING, dates=np.array(ks), lost=lost)
     print(f"timing: {int(lost.sum())} of {sum(len(cur[k]) for k in ks)} FFW cell-days move off their day", flush=True)
 
 

@@ -8118,3 +8118,8 @@ could not change the verdict.**
   first guess >= .70 (136) - share flagged.
 - **If it passes:** a Days 2-3 "HIGH possible" outline (display), then a separate decision on categories. If not: the
   record says so; REFS / a CAM hindcast is the next input to try.
+- **137 step 1 (v5-ext check, 2026-12-02; scripts/s137_v5ext.py):** on the 453 overlap days v5-ext agrees with v5 on
+  MDT+ days 99.6% and HIGH days 100% (criterion 90%); cell confusion is almost all on the diagonal (v5-ext slightly
+  smaller: no UFVS-only flash reports). USABLE. v5-ext by year (MDT+ / HIGH days): 2021 Sep-Dec 14 / 1, 2022 55 / 3,
+  2023 64 / 6, 2024 85 / 15, 2025 88 / 12, 2026 Jan-Sep 90 / 10. The rise in MDT+ days by year likely reflects
+  warning and report practice as well as weather.
