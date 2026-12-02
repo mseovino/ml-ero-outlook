@@ -8347,3 +8347,31 @@ could not change the verdict.**
   at Day 3 on none; at Day 1 on 4 days, all PP HIGH. The rule would issue Day 2 HIGH ~12x as often as WPC, with
   1 in 3 verifying as HIGH (5 in 6 as MDT+).
 - Not deployed. 12/01/26 not scored here (its GEFS inputs are only in the cloud state).
+
+## 141 Case 12/01/26 (descriptive, after the result; GEFS inputs from the 12/01 08:41Z cloud state)
+- Day 2 (run 11/30): pre-cap >= .70 on 13 cells (LA / Ventura / Kern / Orange); GEFS region score .37 (threshold .27):
+  **HIGH issued** (13 cells). Day 3 (run 11/29): 8 cells, score .36 (threshold .26): **HIGH issued** (8 cells).
+- Provisional PP v5 for 12/01 (v5-ext recipe, WPC layers not posted yet): MDT, peak PP-I .691 vs the .70 HIGH line.
+  Scored as an MDT-only issuance today; it would count as a hit if the final v5 reaches HIGH.
+
+## 141b Prospective hidden log of the 141 rule and the 140b flag (pre-registered 2026-12-02; forecaster OK)
+- Nothing on the map. Every live run since 11/29 keeps what the rule needs (GEFS inputs output/live/<run>/s137_inputs.npz
+  and the Day 2-3 grids, in the cloud state; 11/29-11/30 also saved locally). scripts/s141_log.py rebuilds the log
+  (run, day, valid, HIGH cells, score, 140b flag, PP v5 near) from a state snapshot; no tuning on it.
+- Evaluated with 137c (after 2027-05-31, or earlier at 10 issuances per lead), same three 141 criteria.
+
+## 142 A GEFS HIGH model trained on 13 years of HIGH truth (pre-registered 2026-12-02, before any table is built)
+- **Why:** 141 shows the main model was never trained for HIGH-level impact. v5-hist (138) now gives 175 HIGH days
+  2008-2019 to pair with the GEFS 5-member reforecast (quantile-mapped, as Model B).
+- **Target:** cell-day = 1 if PP HIGH within 1 cell (v5-hist 2008-2019; test truth v5-ext to 2025-06, v5 after).
+- **Population:** land cells whose GEFS ensemble-mean 24-h QPF is >= the model-climate 90th percentile at that lead.
+- **Features (Days 2 and 3, separately):** the 9 GEFS fields at the cell (mean, p50, p100 24-h / 6-h, member max 24-h /
+  6-h incl. n5 counts); model-climate percentiles of mean and member max; 3x3 neighbourhood max of mean / member max;
+  region extent (cells > model-climate 99th within 4 cells, X2 of 137b); day-of-year sin / cos; longitude. No WPC input.
+- **Fit:** LightGBM as Model B (same settings), development 2008-2017, seeds 101 and 202. Threshold chosen on
+  2018-2019 only: the lowest probability at which issuances (groups >= 3 cells, as PP HIGH) have >= 50% PP HIGH near.
+- **Test once, 2021-09..2026-09 (56 HIGH days), each lead, each seed:** (1) issuance days with PP HIGH within 2 cells
+  >= 50%; (2) with PP MDT+ within 2 cells >= 90%; (3) PP HIGH days caught: Day 2 >= 30%, Day 3 >= 20%. Pass = both
+  seeds pass. Descriptive: summer vs cool, the 141 rule on the 2025-07+ overlap, 12/01/26.
+- Pass at a lead -> map review with the forecaster, then (if agreed) HIGH allowed at that lead where this model
+  issues it. Fail -> reported; no retuning on the test.
