@@ -1,6 +1,6 @@
 # Model card: ML Excessive Rainfall Outlook first guess
 
-*Generated 2026-12-01 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
+*Generated 2026-12-02 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
 
 Experimental and unofficial. **No layer uses WPC's issued outlooks as an input**; WPC EROs are used only as the comparison in verification. (One place WPC enters indirectly: Model B's HIGH threshold was set to the 100-yr rain rate observed inside WPC HIGH areas 2021-2024; see section 4.)
 
@@ -281,8 +281,8 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | Rule | Setting | What it does |
 |---|---|---|
 | S | 15 cells | isolated SLGT smaller than this -> MRGL |
-| D | 20 cells; Day 3: 15 | isolated MDT smaller than this -> SLGT unless peak >= .70 |
-| MDT remap | Day 3: 0.35 -> .40 | impact-scale MDT: this calibrated value maps to MDT (.15 and .70 fixed, piecewise linear; VALIDATION 128) |
+| D | 20 cells; Day 2: 15; Day 3: 20 | isolated MDT smaller than this -> SLGT unless peak >= .70 |
+| MDT remap | Day 2: 0.35 -> .40; Day 3: 0.3 -> .40 | impact-scale MDT: this calibrated value maps to MDT (.15 and .70 fixed, piecewise linear; VALIDATION 128) |
 | K | AIFS >= 2.0 in | a MDT group removed by D keeps its calibrated values when AIFS Single 24-h QPF reaches this anywhere in it (Days 1-3; 115l) |
 | M | 0.025 | cells from 2.5% up to 5% are raised to MRGL |
 | buffer | 60 km | how close features must be to count as one area |
@@ -324,6 +324,6 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | `models/modelb_v04d_r100_lgbm_day3.txt` | 1136523ed586 |
 | `models/stack_e2.json` | 18418290ddac |
 | `models/d45_fixes.json` | 6a4401f7b463 |
-| `models/impact_overlay.json` | 355442c231a9 |
+| `models/impact_overlay.json` | b4ba2f950208 |
 
 `models/` is not in the git repository (it ships in the private `static` release); hashes let you confirm which version a run used (`meta_*.json` in each run records them too).
