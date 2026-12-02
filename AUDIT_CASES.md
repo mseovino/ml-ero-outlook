@@ -1135,3 +1135,22 @@ barrier island south of Cape Canaveral by mid-morning 11/19, with record floodin
     - **E Mojave / CO River:** 10 D2b cuts; shadow 4 MDT.
     - So D2b removed MDT where WPC expanded it (Death Valley, southern NV). This is a direct test of the D2b low-CAPE ceiling.
     - Severity puts the high end in the mountains / IE, not the LA basin.
+
+**12/02 Arizona and 12/06 Tennessee (logged 2026-12-02, before verification).**
+- **Valid 12/02, Arizona (Phoenix / central AZ) - SLGT for several runs, MRGL on Day 1:**
+  - Impact-scale peak .39 with 19-24 cells >= 15% on the 11/29, 11/30 and 12/01 runs (Days 4, 3, 2).
+  - 12/02 run (Day 1): pre-rule peak .33 with 9 cells >= 15%; the SLGT small-area rule (isolated SLGT under 15
+    cells -> MRGL) made it MRGL (peak .14). The coverage first guess fell .60 -> .38 overnight.
+  - Inputs: GEFS max 1.9 -> 1.5 in, AIFS 2.4 in (11/30 run) -> 1.7 in; the 12/02 run's AIGEFS was lagged 18 h with no
+    complete members (run DEGRADED). Part of the drop may be the missing input, not a real signal change.
+  - **Questions for verification:** did SLGT-level impacts occur (was the SLGT right, or the Day 1 MRGL)? Did the
+    small-area rule cost a correct SLGT?
+- **Valid 12/06, middle Tennessee / Mid-South - Day 5 MDT:**
+  - 12/02 run Day 5: impact-scale MDT on 44 cells, peak .49 near 36.5N 86.5W; coverage first guess peak .69 with
+    323 cells >= 15%.
+  - Only the second impact-scale MDT at Days 4-5 since 10/14; the first was the 11/28 run's Day 4 for 12/01 (the
+    Southern California event, verified HIGH per the forecaster).
+  - WPC Days 4-5: SLGT.
+  - Caution: Days 4-5 impact-scale categories are not validated against PP v5 (sections 125-128 cover Days 1-3).
+  - **Questions for verification:** PP v5 category over middle TN on 12/06; how the MDT evolves in the 12/03-12/05
+    runs (dprog/dt, valid-time lock on the map).
