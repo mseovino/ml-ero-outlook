@@ -8259,8 +8259,8 @@ could not change the verdict.**
   MDT-only not flagged 83%, AUC .79. Day 3: 33 / 56 (59%), 81%, AUC .77.
 - **Practical precision (descriptive):** about 75 MDT-only days are also flagged at each lead over the 5 test years, so
   roughly 1 flagged day in 3 is a PP HIGH day; as a "HIGH possible" signal on days that already have a big event.
-- **Flagged:** mostly multi-day synoptic and tropical events (e.g. 8/20/23 Hilary, excess 24x; 8/5-8/9/24 Debby;
-  9/26-27/24 Helene; 1/9/24, 2/15/25, 4/4-5/25, 11/15/25, 9/29/26). Missed: mostly warm-season MCS / training days
+- **Flagged:** mostly multi-day synoptic and tropical events (e.g. 8/20/23, excess 24x; 8/5-8/9/24; 9/26-27/24 - storm
+  names Hilary / Debby / Helene from general knowledge, not checked against discussions, which start 2025-06; 1/9/24, 2/15/25, 4/4-5/25, 11/15/25, 9/29/26). Missed: mostly warm-season MCS / training days
   (6/18/24, 7/3, 7/4, 7/14/25, 6/23, 6/27, 7/15, 7/16/26) - consistent with 137b.
 - **Caveat:** the features were designed in 137b, whose development overlapped this test period; this tests the refit
   on independent 2008-2019 development data, not a new idea. The prospective tests (137b summer, 137c cool season) stay.
