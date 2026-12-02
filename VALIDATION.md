@@ -8123,3 +8123,16 @@ could not change the verdict.**
   smaller: no UFVS-only flash reports). USABLE. v5-ext by year (MDT+ / HIGH days): 2021 Sep-Dec 14 / 1, 2022 55 / 3,
   2023 64 / 6, 2024 85 / 15, 2025 88 / 12, 2026 Jan-Sep 90 / 10. The rise in MDT+ days by year likely reflects
   warning and report practice as well as weather.
+
+## 137 Result (run 2026-12-02; scripts/s137_highsep.py; output/s137_highsep.txt): FAIL at Days 2 and 3
+- Population: 260 development days with PP MDT+ (33 HIGH), 138 test days (14 HIGH).
+- Development AUC, HIGH vs MDT-only (Day 2 / Day 3): E1 extremeness of the ensemble-mean QPF .81 / .82; E2 member-max
+  .78 / .77; E3 persistence .57 / .58; E4 wetness .59 / .58. Logistic combination .78 / .80 (E1 dominant).
+- Test, at the threshold keeping 60% of development HIGH days: HIGH days flagged 3 / 14 (Day 2) and 5 / 14 (Day 3)
+  (criterion 50%: FAIL); MDT-only days not flagged 84% / 81% (criterion 70%: pass). Test AUC .65 / .63.
+- Reading (not a criterion): extremeness against the model's own climate does carry signal in development, but as
+  pre-registered it saturates: the area maximum of the percentile is near 1.00 on most big-MDT days too (MDT-only
+  median .99), so it ranks mostly on tiny differences, and the test year's HIGH days (with more MDT days per year
+  than 2021-24) are not separated. A better-formed measure (how far beyond the model climate's top, and over how large
+  an area) is the obvious next candidate; it would be a new pre-registration, and the 2025-26 test year has now been
+  looked at once, so a second test there is weaker evidence.
