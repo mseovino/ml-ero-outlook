@@ -51,6 +51,13 @@ def build(valids, now=None):
                 raise
             time.sleep(30 * (k + 1))
     tags = _fetch.tags
+    for v in valids:   # Stage IV for the rain checks (LSRREG and FLOOD reports); re-fetched if it aged out of the state
+        if not (C.PROCESSED / "stage4" / f"st4_{v:%Y%m%d}.npz").exists():
+            try:
+                from ero import stage4
+                stage4.process_day(v)
+            except Exception as ex:
+                print(f"pp_live {v}: Stage IV fetch failed ({ex})", flush=True)
     df = classify(_lsr_rows(min(valids), max(valids)), min(valids), max(valids))
     out = {}
     for v in valids:

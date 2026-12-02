@@ -356,7 +356,8 @@ stay on the laptop.
   Front-end-only changes: `git push origin master:refs/heads/run/viewer` rebuilds the site in minutes.
 - 2026-12-01 practically perfect overlay: scripts/pp_live.py (cloud step before Viewer, nightly + viewer modes) ->
   data/processed/pp_live (state); map_export pp_layer; page toggle "Practically perfect (v5)". Static bundle now has
-  models/pp_v5_con_weight.npz (frozen v5 weight map; uploaded 08:33Z 12/01). Stage IV kept 10 days in state.
+  models/pp_v5_con_weight.npz (frozen v5 weight map; uploaded 08:33Z 12/01). Stage IV kept 10 days in state; pp_live
+  re-fetches a missing Stage IV day (needed before a day can turn final).
 - 2026-11-30: the early run (~05Z) starts before the 00Z AIFS Single is posted (~05:40Z). It had no fallback, so
   r_aifs_pk6 was missing on every land cell (missing -> 0, i.e. "AIFS dry") and the first guess and shadow collapsed
   (11/30 early: shadow max ~.39 vs .52 in the 11/29 run for the same valid day). Fix (4c142b9): with ERO_EARLY=1 (set
