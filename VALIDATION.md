@@ -8228,3 +8228,41 @@ could not change the verdict.**
   PP v5 backtest MDT+ / HIGH days and cells; v5-ext and its check (137 step 1); 125 (v5 scorecard), 127 (v5 re-run of
   the MDT selection), 133 (Days 4-5), 134 (CSU), 136 (high-end trace), 137 / 137b (development and second look). The
   deployed Day 3 MDT change (128) stays unless the forecaster decides otherwise.
+
+## 139 Result (run 2026-12-02 11:37-11:41Z; output/s139_repair.txt, output/s139_rerun.log; old outputs *_pre139.txt)
+- **Reports:** rain-driven IEM reports 2021-09..2026 rose from 29,195 (monthly pull) to 46,759 (per-day pull); by
+  year 2022 4,570 -> 6,638, 2024 5,516 -> 8,908, 2025 6,095 -> 10,463, 2026 6,789 -> 10,641. Serious (S2) rain-driven
+  reports 2,429 -> 3,676.
+- **PP v5 backtest (453 days):** MDT+ days 138 -> 151, HIGH days 14 -> 16 (2 gained, 0 lost); cells MRGL / SLGT / MDT /
+  HIGH 93,064 / 30,383 / 3,557 / 297 -> 94,048 / 31,084 / 4,163 / 314. 162 days changed, most on busy summer days
+  (8/13/26 153 cells, 7/15/26 119, 1/4/26 103). v5-ext vs v5 check: 100% / 100%.
+- **Re-runs, old -> new:**
+  - 125 Day 1 CSI: shadow SLGT+ .334 -> .337, MDT+ .165 -> .166; WPC SLGT+ .301 -> .305, MDT+ .095 -> .100 (shadow lead
+    over WPC unchanged within CI).
+  - 127 (v5 MDT selection, same rules): Day 1 still FAIL (keep .40). **Day 2 now PASSES** with (t .35, D_n 15): confirm
+    MDT+ .129 -> .156 (+.027, CI +.010..+.047 / +.010..+.048). **Day 3 now selects (t .30, D_n 20)** (confirm .078 ->
+    .134, CI +.031..+.083), not the deployed (.35, 15) (confirm .124; cool .133 vs .145). Forecaster decision: deploy
+    Day 2 (.35, 15)? Day 3 stay at (.35, 15) or move to (.30, 20)?
+  - 133 Days 4-5: PP v5 within ~200 km of a Day 4 shadow MDT: HIGH 3, MDT 7, SLGT 2 (was HIGH 1, MDT 7, SLGT 4); Day 5:
+    MDT 2, SLGT 1.
+  - 136: HIGH kept at Day 3 / 2 / 1: 4 / 6 / 8 (was 3 / 5 / 7); class pattern unchanged.
+  - 137 / 137b on repaired data: still FAIL (137: HIGH flagged 7/16 and 6/16).
+
+## 138 Result (run 2026-12-02; output/s138_v5hist.txt, output/s138_highsep_hist.txt): v5-hist USABLE; refit PASSES
+- **v5-hist 2007-2019:** 4,748 days; MDT+ days 1,032, HIGH days 175 (2008-2019: 5-22 HIGH days per year).
+- **Agreement with v5-ext, 2021-09..2024-12 (1,218 days):** MDT+ day agreement 94.3% (criterion 85%); HIGH days
+  v5-hist 34, v5-ext 30, both 24: recall 80%, precision 71% (criterion 60% each). USABLE.
+- **Refit on 2008-2019 (984 big-event days, 172 HIGH):** development AUC Day 2 / 3: X1 excess .71 / .71, X2 extent .76
+  / .74, X3 member excess .69 / .69; combination .75 / .75 (extent dominant; X1 / X3 signs unstable between days
+  because they are strongly correlated).
+- **Test 2021-09..2026-09 (461 big-event days, 56 HIGH): PASS at Days 2 and 3.** Day 2: HIGH flagged 33 / 56 (59%),
+  MDT-only not flagged 83%, AUC .79. Day 3: 33 / 56 (59%), 81%, AUC .77.
+- **Practical precision (descriptive):** about 75 MDT-only days are also flagged at each lead over the 5 test years, so
+  roughly 1 flagged day in 3 is a PP HIGH day; as a "HIGH possible" signal on days that already have a big event.
+- **Flagged:** mostly multi-day synoptic and tropical events (e.g. 8/20/23 Hilary, excess 24x; 8/5-8/9/24 Debby;
+  9/26-27/24 Helene; 1/9/24, 2/15/25, 4/4-5/25, 11/15/25, 9/29/26). Missed: mostly warm-season MCS / training days
+  (6/18/24, 7/3, 7/4, 7/14/25, 6/23, 6/27, 7/15, 7/16/26) - consistent with 137b.
+- **Caveat:** the features were designed in 137b, whose development overlapped this test period; this tests the refit
+  on independent 2008-2019 development data, not a new idea. The prospective tests (137b summer, 137c cool season) stay.
+- **Next (forecaster decision):** a display-only Days 2-3 "HIGH possible" outline from this refit, reviewed on maps
+  of the flagged and missed test days before going live.
