@@ -130,7 +130,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (202)
+## Research record (208)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -275,6 +275,12 @@ Groups:
 | `s133_d45` | 133 | Section 133 (descriptive): Days 4-5 categories vs PP v5, with Days 1-3 alongside (VALIDATION.md 133). |
 | `s134_csu` | 134 | Section 134 (descriptive): CSU-MLP alongside WPC, the coverage first guess and the impact-scale map, vs PP v5 (VALIDATION.md 134). |
 | `s135_d45_mdt` | 135 | Section 135 map review: Days 4-5 MDT confidence rule (VALIDATION.md 135; display only, nothing live). |
+| `s136_highend_trace` | 136 | Section 136 (descriptive): where the high-end signal is lost (VALIDATION.md 136). |
+| `s137_highsep` | 137 | Section 137 steps 2-3: HIGH vs big-MDT separation (VALIDATION.md 137). |
+| `s137_v5ext` | 137 | Section 137 step 1: PP v5 extended back to 2021-09 ("v5-ext") and its check against the locked v5 (VALIDATION.md 137). |
+| `s138_hist` | 138 | Section 138: historical high-end truth "v5-hist" (VALIDATION.md 138). |
+| `s139_repair` | 139 | Section 139: rebuild the IEM flood-report cells from the per-day pull and measure the effect on PP v5 (VALIDATION.md 139). |
+| `s140_highposs` | 140 | Section 140: live-form "HIGH possible" outline, Days 2-3 (VALIDATION.md 140). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

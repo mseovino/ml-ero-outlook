@@ -265,6 +265,7 @@ days).
 **Phase 3.** Retrain only if needed.
 
 ## Deletions log
+- 2026-12-02 (forecaster OK): deleted data/processed/s88 (5.5 GB), data/processed/namnest (0.5), data/processed/hrrr_12d2 (0.4), data/processed/refcst68_rows.parquet (1.3); closed research only, regenerable from scripts/s88, namnest_pull.py, refcst68.py. Free 119 -> 126 GB.
 - 2026-11-26 (forecaster OK; free space was 97 GB, now 109 GB): data/processed/dataset_d15.parquet (5,729 MB; superseded by dataset_d15m, no code references), data/processed/dataset_2024cal.parquet (3,509 MB; section 57 / time_retrain experiments only), data/processed/v3_ante (3,018 MB; rejected experiment, scripts/eval_ante.py). All regenerable. Then data/processed/ablation (19,533 MB; section 57 closed 2026-10-28, no config passed, C0 stays; regenerable via scripts/ablation57.py / recursive_stack.py / time_retrain.py), free 128 GB. Keep s108 (Stage 2).
 - 2026-11-29 repo cleanup (forecaster OK): removed 25 legacy scripts (not run by the pipeline, not imported, not cited in any doc or tied to a VALIDATION section; early-Oct v1-v1.3 era: ai_firstlook, blend_d15, calibrate_regions, case_diag, case_maps, case_recent, check_bulk_fc, check_ufvs_fix, check_ufvs_layers, experimental_day4, final_holdout, isaias_look, isaias_ufvs, live_cycle, live_days, pick_cases, pick_cases_masked, prelim_check, preview_d45_ai, ptype_check, ptype_map, tc_guidance, v12_informal_12z, v3_ops_only, winter_check; then live_compare, orphaned by those) and the 12 Oct 7-8 root download/retrain runners (run_*.ps1, resume_all.ps1, run_retrain_m.sh). All recoverable from git (`git show 9038b6b:scripts/<name>.py`). Index of what is left: scripts/README.md (`python -m scripts.script_index`). The four laptop "ML ERO ..." scheduled tasks were DISABLED (not deleted): the cloud does all of it, and the laptop live_archive was failing nightly on DiskFull after starting GEFS downloads.
 
@@ -390,3 +391,9 @@ stay on the laptop.
   recall 80% / precision 71%); 138 refit on 2008-2019 PASSES the 2021-26 test (Day 2: 33/56 HIGH flagged, 81% MDT-only
   clear; Day 3 also PASS - check log); 127 re-run on repaired v5: Day 2 (.35, 15) PASS, Day 3 (.30, 20) PASS (differs
   from the deployed Day 3 .35/15 - forecaster decision); 137 / 137b still FAIL on repaired data.
+- 2026-12-02 ~18:30Z: 138/139 written into VALIDATION. 12/01 PP: WPC UFVS layers still not posted (all vday copies 404);
+  provisional v5-ext-recipe build (scratchpad pp1201.py -> data/processed/research/pp1201_provisional.npz): MDT over SoCal,
+  no HIGH (peak PP-I .691 vs .70; no CATASTROPHIC tags; 10 serious reports). Re-check when UFVS posts. Section 140
+  (live-form HIGH-possible outline, GEFS-only area) pre-registered and FAILED (flags ~120 days/yr, 6% PP HIGH): not
+  shown. Pending forecaster: Day 2 MDT (.35, 15) deploy? Day 3 keep (.35, 15) or (.30, 20)? Possible 140b: gate on
+  our own first-guess MDT (not pre-registered). 17:38Z update20 skipped: AIGEFS 06Z never arrived (NOAA lag, not ours).

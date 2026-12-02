@@ -8283,3 +8283,13 @@ could not change the verdict.**
   (2) flagged days with PP MDT+ within 2 cells of the outline >= 60%; (3) flagged days <= 3x the PP HIGH days in the
   test period. Pass at a lead -> it goes on the site for that lead, labelled display-only, with the measured hit rate.
   Fail -> not shown; reported as is. Descriptive: flagged days that are PP HIGH (precision), and the 12/01/26 case.
+
+## 140 Result (run 2026-12-02; scripts/s140_highposs.py; output/s140_highposs.txt): FAIL at Days 2 and 3 - not shown
+- Frozen fit reproduces 138 exactly (coefficients Day 2 -0.34 / +1.05 / +0.31, Day 3 +0.47 / +0.95 / -0.47).
+- **Day 2:** PP HIGH days caught 38/56 (68%, pass); flagged days with PP MDT+ near 195/598 (33%, criterion 60%: FAIL);
+  598 flagged days vs limit 168 (FAIL). Only 6% of flagged days are PP HIGH; ~118 flagged days per year.
+- **Day 3:** caught 36/56 (64%); MDT+ near 188/630 (30%); 630 flagged days (FAIL); 6% PP HIGH; ~124 per year.
+- **Reading:** the signal separates HIGH from MDT on days that already have a big event (138), but on its own it
+  fires on about a third of all days, most of them SLGT or less. Without a known big-event area it is not usable.
+  Missed HIGH days are again mostly warm-season MCS days. Per the pre-registration the outline is not shown.
+- A version gated on our own first guess (MDT at that lead) would be a new pre-registration; not run.
