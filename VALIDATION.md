@@ -8076,3 +8076,20 @@ could not change the verdict.**
   and the same classes on non-HIGH days with first guess >= .70 (false-alarm side).
 - **Use:** decide whether the next step is the Days 2-3 HIGH decision (b dominates) or inputs / an extreme-anomaly
   signal (a dominates). No change is made here.
+
+## 136 Result (run 2026-12-02; scripts/s136_highend_trace.py; output/s136_highend_trace.txt). Descriptive.
+- 15 backtest cases (WPC HIGH at any of Days 1-3, or PP v5 HIGH). Class counts, Day 3 / 2 / 1: never there 7 / 5 / 1;
+  there but not HIGH in the final map 4 / 5 / 7; HIGH kept 3 / 5 / 7.
+- Where "there but removed" happens: mostly the impact calibration. The first guess sits at its HIGH-level values (.75
+  Day 3, .77 Day 2, .85 Day 1) but the impact calibration maps them to .55-.67 (e.g. 11/15/25 Day 1 .85 -> .55;
+  12/24/25 Day 2 .77 -> .55), because top first-guess cells verify at that impact frequency on average.
+- The first guess reaching .70 is not specific to HIGH days: on non-case days it reached .70 at Day 2 on 34 days and at
+  Day 3 on 62 days (PP v5 nearby: never HIGH; MDT 8 / 21, SLGT 15 / 32). Among all days with a Day 3 first guess >= .70,
+  7 of 69 were HIGH cases (~10%).
+- Live 12/01/26 (Southern California): the first guess before the low-CAPE rule was 1.00 / 1.00 / .75 / .77 / .85 at
+  Days 5 / 4 / 3 / 2 / 1, capped to .69 through Day 2; the impact-scale map was .39 / .56 / .64 / .54 / .75. The signal
+  was present and persistent from Day 5; caps and calibration held it below HIGH until Day 1.
+- Reading: the high-end signal is usually present (b + c = 8 of 15 at Day 3, 10 at Day 2), but "high first guess" does
+  not separate HIGH days from big-MDT days. A separator is needed before any Days 2-3 HIGH route: candidates are an
+  extremeness measure (forecast rainfall percentile against the GEFS reforecast's own climate) and run-to-run
+  persistence. To be tested as a pre-registered discrimination check on these cases vs the ~96 non-HIGH days.
