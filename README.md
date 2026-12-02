@@ -39,6 +39,10 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
   run for the same valid date (dprog/dt; **L** turns the valid-time lock off), **F** cycles the outlook fills,
   **W / O / P / C / E** toggle WPC, observed, practically perfect, NWS offices and exact cells.
 - **How it was trained, inputs and weights:** `MODEL_CARD.md`.
+- **Four-panel comparison (local tool):** `python -m scripts.compare4 <site map dir> YYYYMMDD DAY` draws the
+  impact-scale map, WPC 08Z, CSU-MLP (GEFS v2022, from WPC's public FTP; `scripts/csu_mlp.py`) and practically
+  perfect v5 with its evidence markers for one valid day and lead. CSU-MLP is used for comparison only, never as an
+  input, and is not shown on the public site.
 
 ## The first guess (live, issued nightly)
 

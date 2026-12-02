@@ -130,7 +130,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (198)
+## Research record (202)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -273,6 +273,8 @@ Groups:
 | `s130_live_gap` | 130 | Section 130 (descriptive): live MDT gap. |
 | `s132_subcell` | 132 | Section 132: sub-cell features for the impact-scale calibration (VALIDATION.md 132). |
 | `s133_d45` | 133 | Section 133 (descriptive): Days 4-5 categories vs PP v5, with Days 1-3 alongside (VALIDATION.md 133). |
+| `s134_csu` | 134 | Section 134 (descriptive): CSU-MLP alongside WPC, the coverage first guess and the impact-scale map, vs PP v5 (VALIDATION.md 134). |
+| `s135_d45_mdt` | 135 | Section 135 map review: Days 4-5 MDT confidence rule (VALIDATION.md 135; display only, nothing live). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
@@ -289,6 +291,8 @@ Groups:
 | `big_days` |  | How does v1.2 do against WPC on the BIG days? (out of sample; masked full UFVS; Days 1-3) v1.2 predictions: leave-one-month-out on the fit year (Jul 2... |
 | `calibrate3` |  | Per-region scale on the Stage IV empirical 5-yr ARI so v3 label coverage matches WPC's UFVS. |
 | `categorical_check` |  | Fair-format check: score the ML after converting it to ERO categories, the way the ERO (and CSU on WPC's site) is drawn. |
+| `compare4` |  | Four-panel comparison for one valid day and lead (local product; CSU-MLP is not published on the site): impact-scale first guess / WPC 08Z / CSU-MLP /... |
+| `csu_mlp` |  | CSU-MLP excessive rainfall probabilities (Colorado State University Machine Learning Probabilities, GEFS v2022), as posted on WPC's public FTP (https:... |
 | `digest_discussions` |  | Digest the fetched discussions (scripts/fetch_discussions.py) into flood-relevant excerpts per case, for local reading only (data/raw/discussions/<cas... |
 | `dispersion_check` |  | Underdispersion check: is the ML overconfident when the GEFS members agree? For every forecast point, GEFS 31-member agreement on heavy rain = share o... |
 | `displacement` |  | Displacement check (2026-10-15, measurement only; WPC 2023 deck: WPC Slight centroids most often NE of the observed practically-perfect centroid, cent... |
