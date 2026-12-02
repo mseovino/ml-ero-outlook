@@ -722,7 +722,7 @@ Live read (Oct 12-22, 31 lead-days; output/erd_live_sheets.txt): (1) ML ahead on
 (OK/TX MDT Oct 14-15: ML MDT at Days 2-3 verified 40-44 of 75-87 cells; WPC reached MDT on Day 1 with HREF/REFS + Norman
 WFO); (2) WPC's broad frontal Ohio Valley SLGT (Oct 14, 120 cells, ML < SLGT) verified 5 cells - ML right; (3) SE FL
 coast (Oct 15-17): ML SLGT/MDT verified, WPC held MRGL (coverage, onshore/offshore uncertainty); (4) Four Corners /
-San Juans (Oct 21-22): WPC raised on PW/IVT anomaly, orography, ARI magnitude ("3-4 in = 10-50 yr ARI"), prior-day rain
+San Juans (Oct 21-22): WPC raised on PW/IVT anomaly, orography, ARI magnitude (3-4 in, about a 10-50 yr ARI), prior-day rain
 and snowmelt despite low CAPE - ML low; ML's CAPE-driven AZ MDT mixed; (5) NV/OR Oct 22: WPC considered SLGT for
 10-25 yr ARI totals but kept MRGL because limited instability -> stratiform; ML SLGT (verify later).
 Reading: WPC's extra areas mostly verify below SLGT level (covering bases) except monsoon-season West; the actionable
@@ -744,7 +744,7 @@ evacuation of 30; FG MDT, WPC SLGT); Wet Beaver Creek swift-water rescue and Oak
 Hurricane UT Gould Wash evacuations and Virgin River 400 -> 4,290 cfs (FG MDT Day 2, SLGT Day 1; WPC SLGT); Largo Wash
 NM evacuations (both MDT); South Fork CO - Park Creek bridge washed away, evacuations, RVs swept into the Rio Grande,
 houses flooded (FG SLGT Day 1 / MRGL Days 2-3, WPC SLGT - edge of both). No first-guess HIGH on Day 1 (Model B severity
-max 0.298 < tau 0.405); WPC: "just below High risk levels". Counterexample to the Day 3 HIGH removal (2026-10-22): the
+max 0.298 < tau 0.405); WPC described it as just below High risk levels. Counterexample to the Day 3 HIGH removal (2026-10-22): the
 Oct 20 run's Day 3 HIGH (7 cells, Durango - Pagosa - Ignacio / NW NM) had 8 flood reports inside and 17 within one cell
 (road closures and washouts; the South Fork bridge washout one cell east). Keep Day 3 HIGH off (0/6 out-of-sample at
 100-yr ARI) but count this case when Stage IV / UFVS are final and revisit with the 2026-27 cases.
