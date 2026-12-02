@@ -30,9 +30,17 @@ def _fine():
     return lons, lats, grid.fine_land_mask(lons, lats)
 
 
+def upsample_exact(field, order=1):
+    """0.5-deg field -> the 0.1-deg drawing grid, every grid point landing exactly on its fine node (2026-12-02: ndi.zoom
+    stretched the grid, shifting fills by up to ~0.4 deg toward the far corner of the domain)."""
+    lons, lats, _ = _fine()
+    yy, xx = np.meshgrid(np.arange(len(lats)) / ZOOM, np.arange(len(lons)) / ZOOM, indexing="ij")
+    return ndi.map_coordinates(np.asarray(field, float), [yy, xx], order=order, mode="nearest")
+
+
 def _upsample(field):
     lons, lats, land = _fine()
-    f = ndi.zoom(field, ZOOM, order=1)[: len(lats), : len(lons)]
+    f = upsample_exact(field)
     return lons, lats, np.where(land, f, np.nan)
 
 

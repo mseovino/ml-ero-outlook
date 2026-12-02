@@ -4,7 +4,7 @@ A machine-learning **first-guess Excessive Rainfall Outlook (ERO)** for CONUS, D
 something to look at, put down and adjust, that flags significant events **earlier than the issued outlook** without
 glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlooks as an input, only as the comparison.
 
-*Current as of 2026-12-01.* For day-to-day state, read `HANDOFF.md`.
+*Current as of 2026-12-02.* For day-to-day state, read `HANDOFF.md`.
 
 ## Start here
 
@@ -26,9 +26,11 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
   squares, CATASTROPHIC crosses, serious-report triangles; provisional about a day after the valid day, final after
   about 6 days), **NWS offices (CWA)** boundaries with office IDs from zoom 5, and **Exact 0.5° cells**, which shows
   the raw grid.
-- **How the fills are drawn** (display only; grids and hover values are exact): smooth edges built from each
-  category's own cells, each piece drawn at the true size of its cells, and nested like an issued ERO (each category
-  sits inside the next one down, with a ring of at least 0.25°). Coastal areas are drawn to the shoreline.
+- **How the fills are drawn** (display only; the forecast is the 0.5° grid, and hover values are exact): contoured
+  like an analysis through the grid-point values (a smooth surface through each point's probability, nudged inside
+  its own category so no point changes category), each piece drawn at the true size of its cells, and nested like an
+  issued ERO (each category inside the next one down, with a ring of at least 0.25°). Every grid point is checked to
+  sit in its own category. Coastal areas are drawn to the shoreline.
 - **Run menu:** every nightly run since 10/14 (the start of the current model). For runs before 11/26, the
   impact-scale shadow is a hindcast and is labelled so. Older runs show the outlook, WPC and verification layers;
   guidance fields are kept only for recent runs.

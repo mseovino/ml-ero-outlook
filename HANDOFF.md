@@ -358,6 +358,12 @@ stay on the laptop.
   data/processed/pp_live (state); map_export pp_layer; page toggle "Practically perfect (v5)". Static bundle now has
   models/pp_v5_con_weight.npz (frozen v5 weight map; uploaded 08:33Z 12/01). Stage IV kept 10 days in state; pp_live
   re-fetches a missing Stage IV day (needed before a day can turn final).
+- 2026-12-02 map drawing v3 (display only): map_export DRAW="contour" (default; ERO_MAP_DRAW=curve|blur keep the earlier
+  styles): bilinear surface through grid values nudged 20% inside their band, light smoothing (1.5 fine px), points
+  that slip out of their band pushed back (iterated), contours per level, true-size growth, nesting, coast clip.
+  Checked on 12/01 + 11/30: every category grid point inside its outline, areas ~1.0x. Also fixed ero/plot._upsample
+  (ndi.zoom stretched the grid: fills up to ~0.4 deg off toward the SE corner) -> plot.upsample_exact; affects the
+  static viewer PNGs too (cached PNGs keep the old offset until re-rendered).
 - 2026-11-30: the early run (~05Z) starts before the 00Z AIFS Single is posted (~05:40Z). It had no fallback, so
   r_aifs_pk6 was missing on every land cell (missing -> 0, i.e. "AIFS dry") and the first guess and shadow collapsed
   (11/30 early: shadow max ~.39 vs .52 in the 11/29 run for the same valid day). Fix (4c142b9): with ERO_EARLY=1 (set

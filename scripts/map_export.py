@@ -69,7 +69,7 @@ def bands(field, levels, tol=0.01, prec=0.001):
     if field is None or not np.isfinite(field).any():
         return []
     lons, lats, _ = plot._fine()
-    f = ndimage.zoom(_extend(np.nan_to_num(field.astype(float), nan=0.0)), plot.ZOOM, order=1)[: len(lats), : len(lons)]
+    f = plot.upsample_exact(_extend(np.nan_to_num(field.astype(float), nan=0.0)))
     if not np.nanmax(f) >= levels[0]:
         return []
     return [{"type": "Feature", "properties": {"band": i, "lo": levels[i]}, "geometry": mapping(g)}
@@ -155,6 +155,74 @@ def _true_size(geo, mask):
     return unary_union(parts)
 
 
+DRAW = os.environ.get("ERO_MAP_DRAW", "contour")  # "contour" (2026-12-02, default), "curve" or "blur" (earlier styles)
+CONTOUR_SIGMA = 1.5  # fine pixels (0.1 deg): light smoothing of the bilinear surface through the grid-point values
+NUDGE = 0.2          # each grid value is moved at least this share of its band's width inside its own band (no change of
+                     # category), so contours pass between grid points rather than through points sitting on a threshold
+CURVE_SIMP = 0.20   # deg: straighten the cell staircase into the line a forecaster would draw through it
+CURVE_ITER = 4      # Chaikin corner-cutting passes (each pass rounds every corner further)
+
+
+def _chaikin(coords, it):
+    p = np.asarray(coords, float)[:-1]
+    for _ in range(it):
+        q = np.roll(p, -1, axis=0)
+        p = np.column_stack([0.75 * p + 0.25 * q, 0.25 * p + 0.75 * q]).reshape(-1, 2)
+    return np.vstack([p, p[:1]])
+
+
+def _curve(geo):
+    """Hand-drawn-style outline of a union of cells: simplify (staircase -> straight runs), then Chaikin smoothing."""
+    parts = []
+    for p in getattr(geo, "geoms", [geo]):
+        s = p.simplify(CURVE_SIMP, preserve_topology=True)
+        if s.is_empty or s.geom_type != "Polygon":
+            s = p
+        holes = [_chaikin(h.coords, CURVE_ITER) for h in s.interiors if Polygon(h).area > 0.3]
+        q = Polygon(_chaikin(s.exterior.coords, CURVE_ITER), holes)
+        parts.append(q if q.is_valid else q.buffer(0))
+    return unary_union(parts)
+
+
+def _cells_geo(m):
+    iy, ix = np.where(m)
+    return unary_union([box(grid.LONS[j] - 0.25, grid.LATS[i] - 0.25, grid.LONS[j] + 0.25, grid.LATS[i] + 0.25)
+                        for i, j in zip(iy, ix)]) if len(iy) else None
+
+
+def _nudged(a, levels):
+    """Grid values moved inside their own band (share NUDGE of the band width from each edge); categories unchanged."""
+    lv = np.asarray(levels, float)
+    k = np.searchsorted(lv, a, side="right")                 # band index: 0 below the first level
+    lo = np.where(k > 0, lv[np.clip(k - 1, 0, len(lv) - 1)], 0.0)
+    nxt = np.append(lv, lv[-1] + (lv[-1] - (lv[-2] if len(lv) > 1 else 0.0)))
+    hi = nxt[np.clip(k, 0, len(lv))]
+    m = NUDGE * (hi - lo)
+    return np.where(k > 0, np.clip(a, lo + m, hi - m), np.minimum(a, lv[0] - NUDGE * lv[0]))
+
+
+def contour_surface(field, levels):
+    """Smooth surface through the (nudged) grid-point values on the 0.1-deg grid: bilinear, then light smoothing."""
+    from scipy import ndimage as _ndi
+    a0 = _extend(np.nan_to_num(np.asarray(field, float), nan=0.0))
+    lv = np.asarray(levels, float)
+    want = np.searchsorted(lv, a0, side="right")              # each grid point's own band
+    a = _nudged(a0, levels)
+    lons, lats, _ = plot._fine()
+    for _ in range(8):   # push points the smoothing moved out of their band back in, until every point is in its band
+        g = _ndi.gaussian_filter(plot.upsample_exact(a), CONTOUR_SIGMA, mode="nearest")
+        node = g[::plot.ZOOM, ::plot.ZOOM][: grid.NY, : grid.NX]
+        got = np.searchsorted(lv, node, side="right")
+        bad = got != want
+        if not bad.any():
+            break
+        lo = np.where(want > 0, lv[np.clip(want - 1, 0, len(lv) - 1)], -np.inf)
+        hi = np.where(want < len(lv), lv[np.clip(want, 0, len(lv) - 1)], np.inf)
+        step = np.where(got < want, (lo - node) + 0.02, np.where(got > want, (hi - node) - 0.02, 0.0))
+        a = a + np.where(bad, 1.5 * step, 0.0)
+    return lons, lats, g, a
+
+
 def cat_regions(field, levels, tol=0.01, prec=0.001):
     """[geometry of the smoothed area field >= level, per level]: the blurred indicator (field >= level) on the 0.1-deg
     grid, contoured at 0.5. Indicators are nested, so the areas nest (each level inside the one below)."""
@@ -162,10 +230,19 @@ def cat_regions(field, levels, tol=0.01, prec=0.001):
     a = _extend(np.nan_to_num(np.asarray(field, float), nan=0.0))
     lons, lats, ri, rj = _fine_grid()
     out = []
+    if DRAW == "contour":
+        clon, clat, G, _ = contour_surface(a, levels)
     for lv in levels:
         m = a >= lv
         if not (m & L).any():
             out.append(None)
+            continue
+        if DRAW == "contour":   # contour of the smooth surface, each piece grown to its cells' true size
+            geo = _contour_polys(clon, clat, G, [lv, max(float(np.nanmax(G)), lv) + 1.0], tol, prec, clip=False).get(0)
+            out.append(_true_size(geo, m & L) if geo is not None else _true_size(_cells_geo(m).buffer(0), m & L))
+            continue
+        if DRAW == "curve":
+            out.append(_true_size(_curve(_cells_geo(m)), m & L))
             continue
         g = _ndi.gaussian_filter(m[np.ix_(ri, rj)].astype(float), CAT_SIGMA)
         P = _contour_polys(lons, lats, g, [0.5, 2.0], tol, prec, clip=False)
