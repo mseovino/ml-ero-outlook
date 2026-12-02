@@ -8046,3 +8046,14 @@ could not change the verdict.**
   Day 5) would be demoted.
 - Reading: the rule would remove 7 of the 8 Days 4-5 MDTs that verified MDT+ on their cells. Not recommended; any
   replacement chosen from these 16 cases would be fitted to them. Forecaster decision pending.
+
+## 134 Result (run 2026-12-02; scripts/s134_csu.py; output/s134_csu.txt). Descriptive, context only.
+- Common rows: Days 1-3 2025-07..2026-09 (349-365 days); Days 4-5 2026-02..2026-09 (177-195 days; CSU Days 4-5 start
+  then on the FTP).
+- SLGT+ CSI vs PP v5, Day 1 / 2 / 3: impact-scale map .332 / .298 / .252; WPC .300 / .232 / .169; CSU ari .169 / .134 /
+  .088; CSU ufvs .160 / .125 / .090. Day 4 / 5: map .233 / .165, WPC .131 / .048, CSU ari .050 / .012.
+- MDT+ CSI Day 1: map .163, WPC .095, CSU ari .028 (cool season: CSU ari .077, WPC .045, map .059).
+- CSU draws much less SLGT+ area than PP v5 (Day 1 bias .65 ari / .63 ufvs, Day 4 .14 / .24) and almost no MDT.
+- Caveat (the main reading): PP v5 is an impact truth built from the data our model trains on; CSU's versions target
+  FFG/ARI exceedance or UFVS, so this measures how close each product sits to an impact-based ERO, not CSU's own skill.
+  CSU's cool-season Day 1 MDT is the one place it leads.
