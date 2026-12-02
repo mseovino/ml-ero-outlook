@@ -283,6 +283,13 @@ jobs:
           set +e
           d=/tmp/status; rm -rf $d; mkdir -p $d/logs
           cp logs/*.log $d/logs/ 2>/dev/null
+          # keep a history across runs (2026-12-02): every run's one-line outcome, and the logs of the last 15 runs
+          git fetch -q origin status 2>/dev/null && { git show FETCH_HEAD:HISTORY.txt > $d/HISTORY.txt 2>/dev/null;             git archive FETCH_HEAD runs 2>/dev/null | tar -x -C $d 2>/dev/null; }
+          rid="$(date -u +%Y%m%dT%H%MZ)-$MODE-${{ github.run_id }}"
+          mkdir -p "$d/runs/$rid" && cp logs/*.log "$d/runs/$rid/" 2>/dev/null
+          ls -1 $d/runs 2>/dev/null | sort | head -n -15 | while read -r x; do rm -rf "$d/runs/$x"; done
+          echo "$(date -u +%Y-%m-%dT%H:%MZ) run ${{ github.run_id }} mode $MODE ref $GITHUB_REF_NAME failed steps: ${FAILED_STEPS:-none}" >> $d/HISTORY.txt
+          tail -n 300 $d/HISTORY.txt > $d/H && mv $d/H $d/HISTORY.txt
           {
             echo "run ${{ github.run_id }} | mode $MODE | ref $GITHUB_REF_NAME | event ${{ github.event_name }}"
             echo "finished $(date -u +%Y-%m-%dT%H:%MZ) | failed steps: ${FAILED_STEPS:-none}"
@@ -312,7 +319,7 @@ jobs:
 
       - name: Delete the trigger branch
         if: always() && startsWith(github.ref_name, 'run/')
-        run: git push origin --delete "${GITHUB_REF_NAME}"
+        run: git push origin --delete "${GITHUB_REF_NAME}" || echo "trigger branch already gone (a queued run on the same branch deleted it)"
 
       - name: Fail if any step failed
         if: env.FAILED_STEPS != ''
