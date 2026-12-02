@@ -7977,3 +7977,19 @@ could not change the verdict.**
 - Reading (not a criterion): at the calibration step the features can only rescale the first guess's probability; the
   first guess already carries rain / FFG ratios, and sub-cell vulnerability likely matters only jointly with where heavy
   rain falls (an input to the first guess itself, i.e. the June 2027 refit). F3 (burn scars) was not run.
+
+## 133 Days 4-5 vs PP v5 (pre-registered 2026-12-02, before any number; descriptive, no pass/fail)
+- **Question (forecaster):** how far can the Days 4-5 impact-scale categories be trusted (prompted by a Day 5 MDT for
+  12/06/26)? Sections 125-128 scored Days 1-3 only.
+- **Products, Days 4 and 5:** the impact-scale map (shadow) as live: candidate C calibration (s115_C, leave-one-month-
+  out) -> impact-scale MDT remap (Days 4-5: none, t .40) -> scripts/impact_overlay.rules with no AIFS input and no
+  severity override (the live chain has neither at Days 4-5); the coverage first guess (Days 4-5 base E2 as reproduced
+  in section 71, early_detect_preds_s71d45_current.npz p_v12); WPC issued Days 4-5 (08Z). Check: the backtest chain
+  calls the live rule code; it is recomputed on the 12/02/26 run's Days 4-5 and must equal the published grids.
+- **Truth:** PP-IS v5 (backtest truth_v5; live days from scripts/pp_live).
+- **Reported:** per day, CSI / POD / FAR / area bias at MRGL+, SLGT+, MDT+ vs PP v5 for each product (backtest
+  2025-07-02..2026-09-30; warm and cool separately); share of days with MDT; difference vs WPC with day-bootstrap 95% CI
+  (seeds 133, 2); every shadow MDT area at Days 4-5 (backtest and live since 10/14) with the PP v5 peak category
+  within ~200 km (4 cells) and at the same cells; the same comparison for Days 1-3 shown alongside for reference.
+- **Use:** guidance for reading Days 4-5 categories on the map; any rule change for Days 4-5 is a separate,
+  pre-registered section.
