@@ -8057,3 +8057,7 @@ could not change the verdict.**
 - Caveat (the main reading): PP v5 is an impact truth built from the data our model trains on; CSU's versions target
   FFG/ARI exceedance or UFVS, so this measures how close each product sits to an impact-based ERO, not CSU's own skill.
   CSU's cool-season Day 1 MDT is the one place it leads.
+- **Decision (forecaster, 2026-12-02): keep Days 4-5 MDT as is.** No rule change. The map adds a note when a Days 4-5
+  MDT is showing (legend and status: significant event likely in the region, placement loose). A prospective log
+  starts: output/live/d45_mdt_log.csv (cloud state; scripts/pp_live.log_d45) records every Days 4-5 MDT with PP v5 on
+  its cells and within ~200 km. Revisit with ~15-20 new cases not used in this review (likely next warm season).

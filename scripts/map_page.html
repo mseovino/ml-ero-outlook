@@ -445,10 +445,20 @@ function draw() {
   if (D.pp) st.push(`<p><b>Practically perfect (v5):</b> ${D.pp.status}. What an ideal ERO would have drawn for this day, from FFWs, damage tags and flood reports after the event (VALIDATION.md 128); ${D.pp.status === "final" ? "final" : "provisional until the final verification posting (about 6 days)"}.</p>`);
   if (S.base === "wet" && DATA.wet) st.push(`<p>${DATA.wet.note}.</p>`);
   if (S.base === "chg") st.push(`<p>First guess minus the previous run's first guess for the same valid day.</p>`);
+  if (d45mdt()) st.push(`<p><b>Day ${S.day} MDT:</b> ${D45NOTE}</p>`);
   $("status").innerHTML = st.join("") || "<p>-</p>";
   writeHash();
 }
 
+// Days 4-5 MDT (VALIDATION 133 / 135, 2026-12-02): rare; in the backtest always near a SLGT-or-worse event, but loosely placed
+const D45NOTE = "a significant event is likely in this region, but placement is loose at Days 4-5 (in the backtest, about half verified MDT where drawn; none verified below Slight nearby).";
+function d45mdt() {
+  if (S.day < 4) return false;
+  const g = S.base === "fg" ? grids.fg : (grids.f || {})[S.base];
+  if (!g || !(S.base === "fg" || S.base === "fg_imp" || S.base === "fg_u20")) return false;
+  for (let i = 0; i < g.length; i++) if (g[i] >= 40 && g[i] !== 255) return true;
+  return false;
+}
 function legend(D) {
   let html = "";
   if (S.base !== "none") {
@@ -473,6 +483,7 @@ function legend(D) {
     `<span class="k"><span class="ksw" style="background:none;border:1.6px solid #d96f00;width:7px;height:7px"></span>CONSIDERABLE</span>`,
     `<span class="k"><b style="font-size:13px;line-height:1">&times;</b>&nbsp;CATASTROPHIC</span>`,
     `<span class="k"><span style="color:#1f5fd1">&#9650;</span>&nbsp;serious report</span>`);
+  if (d45mdt()) keys.push(`<span class="k" style="color:var(--warn)" title="${D45NOTE}">Day ${S.day} MDT: significant event likely in the region; placement loose</span>`);
   if (S.obs && D.obs) keys.push(`<span class="k"><span class="ksw" style="background:${dark ? "#f2f2f2" : "#16191d"};width:9px;height:9px;border-radius:50%"></span>observed</span>`);
   html += `<div class="keys">${keys.join("")}</div>`;
   $("legend").innerHTML = html;

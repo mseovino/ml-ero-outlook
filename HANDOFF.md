@@ -359,6 +359,9 @@ stay on the laptop.
   data/processed/pp_live (state); map_export pp_layer; page toggle "Practically perfect (v5)". Static bundle now has
   models/pp_v5_con_weight.npz (frozen v5 weight map; uploaded 08:33Z 12/01). Stage IV kept 10 days in state; pp_live
   re-fetches a missing Stage IV day (needed before a day can turn final).
+- 2026-12-02 Days 4-5 MDT kept as is (VALIDATION 135 decision); map note when one shows; prospective log
+  output/live/d45_mdt_log.csv written by pp_live (revisit at ~15-20 new cases). CSU-MLP: scripts/csu_mlp.py
+  (WPC public FTP, laptop only; data/raw/csu_mlp, data/processed/csu_mlp.npz), scripts/compare4.py four-panel tool.
 - 2026-12-02 map drawing v3 (display only): map_export DRAW="contour" (default; ERO_MAP_DRAW=curve|blur keep the earlier
   styles): bilinear surface through grid values nudged 20% inside their band, light smoothing (1.5 fine px), points
   that slip out of their band pushed back (iterated), contours per level, true-size growth, nesting, coast clip.

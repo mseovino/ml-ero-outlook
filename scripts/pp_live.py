@@ -93,6 +93,39 @@ def build(valids, now=None):
     return out
 
 
+LOG = C.OUTPUT / "live" / "d45_mdt_log.csv"   # prospective Days 4-5 MDT log (VALIDATION 135; state, carried nightly)
+
+
+def log_d45(v, cat, status=""):
+    """Record every Days 4-5 impact-scale MDT the map showed for valid day v, with PP v5 on the MDT cells and within
+    ~200 km (4 cells). Rows are replaced when the day is rebuilt (provisional -> final)."""
+    import csv
+    from scipy import ndimage as ndi
+    key = f"{v:%Y%m%d}"
+    rows = []
+    if LOG.exists():
+        with open(LOG, newline="", encoding="utf-8") as f:
+            rows = [r for r in csv.DictReader(f) if r["valid"] != key]
+    for d in (4, 5):
+        init = f"{v - dt.timedelta(days=d - 1):%Y%m%d}"
+        p = C.OUTPUT / "live" / init / f"day{d}_impactov.npz"
+        if not p.exists():
+            continue
+        with np.load(p) as z:
+            g = np.nan_to_num(z["prob"].astype(float))
+        m = (g >= 0.40) & L
+        if not m.any():
+            continue
+        near = ndi.binary_dilation(m, np.ones((3, 3), bool), iterations=4) & L
+        rows.append({"valid": key, "run": init, "day": d, "mdt_cells": int(m.sum()), "peak": f"{g[L].max():.2f}",
+                     "pp_on_cells": int(cat[m].max()), "pp_within_200km": int(cat[near].max()), "pp_status": status})
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOG, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["valid", "run", "day", "mdt_cells", "peak", "pp_on_cells", "pp_within_200km", "pp_status"])
+        w.writeheader()
+        w.writerows(sorted(rows, key=lambda r: (r["valid"], int(r["day"]))))
+
+
 def main(days=None):
     """Every finished day since ARCHIVE_START that is not final yet (days: only the last N days instead)."""
     OUT.mkdir(parents=True, exist_ok=True)
@@ -114,6 +147,10 @@ def main(days=None):
         return
     for v, d in build(need).items():
         np.savez_compressed(OUT / f"{v:%Y%m%d}.npz", **d)
+        try:
+            log_d45(v, d["cat"], d["status"])
+        except Exception as ex:
+            print(f"pp_live {v}: Days 4-5 MDT log failed ({ex})", flush=True)
         n = np.bincount(d["cat"][L], minlength=5)
         print(f"pp_live {v}: {d['status']} ({d['source']}); MRGL/SLGT/MDT/HIGH cells {n[1]}/{n[2]}/{n[3]}/{n[4]}", flush=True)
 
