@@ -8061,3 +8061,18 @@ could not change the verdict.**
   MDT is showing (legend and status: significant event likely in the region, placement loose). A prospective log
   starts: output/live/d45_mdt_log.csv (cloud state; scripts/pp_live.log_d45) records every Days 4-5 MDT with PP v5 on
   its cells and within ~200 km. Revisit with ~15-20 new cases not used in this review (likely next warm season).
+
+## 136 Where the high-end signal is lost (pre-registered 2026-12-02, before any number; descriptive)
+- **Forecaster:** the ML beats WPC at SLGT / MDT but WPC is ahead on high-end MDT and HIGH (12/01/26 Southern
+  California: WPC HIGH at Day 3 from synoptic confidence, no hi-res guidance; ours had no HIGH until Day 1).
+- **Cases:** valid days 2025-07-02..2026-09-30 with a WPC HIGH (08Z, any lead 1-3) or a PP v5 HIGH; live days since
+  10/14 likewise (published grids; PP v5 from pp_live).
+- **Event area:** PP v5 MDT+ cells, plus WPC HIGH cells, dilated by 2 cells.
+- **Traced per case and lead (Days 1-5), max over the event area:** first guess (as issued), Model B severity, impact
+  calibration before rules, impact-scale final; live days also the first guess before the low-CAPE rule. WPC category
+  and PP v5 category alongside.
+- **Classified per case and lead (Days 1-3):** (a) never there (first guess < .55); (b) there but capped / removed
+  (first guess or calibration >= .55 but final < .70); (c) HIGH-level kept (final >= .70). Counts by class and lead,
+  and the same classes on non-HIGH days with first guess >= .70 (false-alarm side).
+- **Use:** decide whether the next step is the Days 2-3 HIGH decision (b dominates) or inputs / an extreme-anomaly
+  signal (a dominates). No change is made here.
