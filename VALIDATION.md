@@ -8191,3 +8191,24 @@ could not change the verdict.**
   WPC's Day 1 discussion before its score is looked at.
 - **If it passes:** a Days 2-3 "HIGH possible" outline (display only) for flagged areas, with a forecaster review
   before it goes live. The summer 2027 test (137b) still runs as registered.
+
+## 138 Historical high-end truth 2007-2019 and a refit / test of the 137b signal (pre-registered 2026-12-02, before any build)
+- **Why (forecaster):** years of data exist; waiting for prospective seasons is needed only for inputs that are new
+  (AI ensembles, REFS). v5 needs FFW damage tags (about 2021 on), so a historical truth has to substitute them.
+- **v5-hist definition (fixed now; same pp_v5 rules and code):**
+  - impacts: FFW polygons on the majority-of-duration timing (data/raw/ffw_iem_hist, 2007-2019) | IEM rain-driven
+    flood reports (flash floods; FLOOD reports with Stage IV >= 1 in within 25 km), pulled for 2007-2021 with the
+    section 124.7 classifier; strict (warning) cells = FFW | IEM flash-flood reports;
+  - severity evidence (in place of CONSIDERABLE / S2): IEM serious reports (S2 classifier) | NCEI Storm Events flash
+    floods with >= 1 direct death or injury, or property damage >= $1M, within 40 km;
+  - CATASTROPHIC substitute: Storm Events flash floods with >= 1 direct death or property damage >= $10M, within 40 km;
+  - CONSIDERABLE weight map: not applied (no tags before ~2021); every severity cell counts fully.
+- **Agreement check (before any use):** build v5-hist also for 2021-09..2024-12 and compare with v5-ext (the checked
+  extension of v5): usable if MDT+ day agreement >= 85% and, for HIGH days, both recall and precision of v5-hist
+  against v5-ext >= 60%. Reported either way.
+- **If usable:** the 137b features (X1 excess, X2 extent, X3 member excess; model climate s137_mclim; forecast-defined
+  area) on 2007-2019 with GEFS from the quantile-mapped reforecast (sev5q_inputs, consistent with the climate);
+  logistic refit on 2007-2019 only; threshold keeps 60% of 2007-2019 HIGH days. Test on 2021-09..2026-09 (v5-ext to
+  2025-06, v5 after), same criteria as 137 (Days 2 and 3: >= 50% of HIGH days flagged, >= 70% of MDT-only not
+  flagged). Labelled honestly: the features were designed in 137b, whose development period overlaps this test; the
+  test is of the refit, not of a new idea. Results by regime class (WPC discussions) where available (2025-06 on).
