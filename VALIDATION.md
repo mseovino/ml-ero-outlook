@@ -8008,3 +8008,14 @@ could not change the verdict.**
 - Reading: a Days 4-5 shadow MDT has marked a real significant event (SLGT or worse nearby every time, MDT+ two
   times in three at Day 4), but its placement is loose. Read it as "a significant event is likely in this region",
   not as a placed 40% area. Days 4-5 MRGL / SLGT are the useful categories at these leads.
+
+## 134 CSU-MLP alongside, vs PP v5 (pre-registered 2026-12-02, before any number; descriptive, context only)
+- **Data:** CSU-MLP GEFS v2022 excessive rainfall probabilities from WPC's public FTP (scripts/csu_mlp.py): the FFG / ARI
+  version ("ari") and the UFVS-trained version ("ufvs"), 00Z runs, Days 1-5, bilinear to the 0.5-deg grid. Never a
+  model input.
+- **Scored exactly as 133** (same rows: backtest 2025-07-02..2026-09-30 where every product exists, PP v5 truth;
+  categories at 5 / 15 / 40 / 70%): CSI / bias at MRGL+, SLGT+, MDT+, days with MDT, per lead day, warm / cool; CSU
+  minus WPC and impact-scale map minus CSU with day-bootstrap 95% CI (seeds 134, 2). Live days since 10/14 reported
+  separately (pp_live truth).
+- **Caveat stated with every number:** PP v5 is an impact truth built from the data our model trains on; CSU's
+  versions target FFG / ARI exceedance or UFVS, WPC issues for impacts. Context, not a contest (section 131).
