@@ -8212,3 +8212,19 @@ could not change the verdict.**
   2025-06, v5 after), same criteria as 137 (Days 2 and 3: >= 50% of HIGH days flagged, >= 70% of MDT-only not
   flagged). Labelled honestly: the features were designed in 137b, whose development period overlaps this test; the
   test is of the refit, not of a new idea. Results by regime class (WPC discussions) where available (2025-06 on).
+
+## 139 Report-data repair: the IEM flood-report archive was truncated (found 2026-12-02; written before any repaired number)
+- **Finding:** data/raw/iem_lsr/<YYYYMM>.json (section 124.7) was pulled one month per request; the IEM service
+  silently truncates long requests. On busy days the archive misses a third to half of the reports: 2025-07-14 212 of
+  322, 2025-07-31 288 of 456, 2024-08-09 364 of 486, 2026-06-23 73 of 144; a quiet month (2022-09-05) was complete.
+  One request per ERO day is complete (a 24-h request equals four 6-h requests within boundary double counts, on days
+  with up to ~1,600 reports of all types). The live overlay (scripts/pp_live.py) already fetched per day.
+- **Effect:** PP v5 in the backtest under-counted report evidence (rain-driven report cells and S2 serious reports)
+  on the busiest days, i.e. most on high-end days. The v5 definition is unchanged; its input data were incomplete.
+- **Repair:** re-pull per ERO day (scripts/s124_lsr.py pull_daily -> data/raw/iem_lsr_daily, 2007-2026); keep the old
+  build as data/processed/iem_lsr_cells_monthlypull.npz / iem_lsr_reports_monthlypull.parquet; rebuild
+  iem_lsr_cells.npz and iem_lsr_reports.parquet from the daily pull (same classifier).
+- **Re-run and report old -> new (no new decisions from the re-runs without the forecaster):** report counts by year;
+  PP v5 backtest MDT+ / HIGH days and cells; v5-ext and its check (137 step 1); 125 (v5 scorecard), 127 (v5 re-run of
+  the MDT selection), 133 (Days 4-5), 134 (CSU), 136 (high-end trace), 137 / 137b (development and second look). The
+  deployed Day 3 MDT change (128) stays unless the forecaster decides otherwise.

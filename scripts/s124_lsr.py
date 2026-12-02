@@ -60,6 +60,48 @@ def pull():
         m = nxt
 
 
+RAW_DAILY = C.RAW / "iem_lsr_daily"   # one request per ERO day (2026-12-02: month-long requests are silently truncated)
+
+
+def pull_daily(d0, d1):
+    """Flood / rain LSRs per ERO day (12Z-12Z) d0..d1 (dates), one request each, resumable: data/raw/iem_lsr_daily/<YYYYMMDD>.json."""
+    RAW_DAILY.mkdir(parents=True, exist_ok=True)
+    d, n = d0, 0
+    while d <= d1:
+        out = RAW_DAILY / f"{d:%Y%m%d}.json"
+        if not out.exists():
+            s = dt.datetime.combine(d, dt.time(12))
+            for k in range(4):
+                try:
+                    r = requests.get("https://mesonet.agron.iastate.edu/geojson/lsr.geojson",
+                                     params=dict(sts=f"{s:%Y%m%d%H%M}", ets=f"{s + dt.timedelta(days=1):%Y%m%d%H%M}"), timeout=180)
+                    r.raise_for_status()
+                    F = [f["properties"] for f in r.json()["features"] if str(f["properties"].get("typetext", "")).upper() in KEEP]
+                    break
+                except Exception as ex:
+                    print(f"{d}: attempt {k}: {ex}", flush=True)
+                    time.sleep(20 * (k + 1))
+            else:
+                print(f"{d}: FAILED, skipped", flush=True)
+                d += dt.timedelta(days=1)
+                continue
+            out.write_text(json.dumps(F), encoding="utf-8")
+            n += 1
+            if n % 200 == 0:
+                print(f"pulled through {d} ({n} days this run)", flush=True)
+            time.sleep(0.3)
+        d += dt.timedelta(days=1)
+
+
+def daily_rows(d0=None, d1=None):
+    rows = []
+    for p in sorted(RAW_DAILY.glob("*.json")):
+        k = int(p.stem)
+        if (d0 is None or k >= int(f"{d0:%Y%m%d}")) and (d1 is None or k <= int(f"{d1:%Y%m%d}")):
+            rows += json.loads(p.read_text(encoding="utf-8"))
+    return rows
+
+
 def classify(rows=None, d0=None, d1=None):
     """Classify IEM flood / rain LSRs (cause, severity). rows / d0 / d1 default to the monthly archive and D0..D1;
     scripts/pp_live.py passes a live fetch."""
@@ -131,4 +173,7 @@ def build():
 
 
 if __name__ == "__main__":
-    {"pull": pull, "build": build}[sys.argv[1]]()
+    if sys.argv[1] == "pull_daily":   # python -m scripts.s124_lsr pull_daily YYYYMMDD YYYYMMDD
+        pull_daily(dt.datetime.strptime(sys.argv[2], "%Y%m%d").date(), dt.datetime.strptime(sys.argv[3], "%Y%m%d").date())
+    else:
+        {"pull": pull, "build": build}[sys.argv[1]]()
