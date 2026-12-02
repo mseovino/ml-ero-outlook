@@ -354,7 +354,8 @@ stay on the laptop.
   masks (blur sigma 2 fine px, closing .12 deg, each piece grown to its cells' area, issued-ERO nesting ring .25 deg),
   values extended 2 cells offshore and clipped to the coastline; "Exact 0.5 deg cells" toggle shows the raw grid.
   Front-end-only changes: `git push origin master:refs/heads/run/viewer` rebuilds the site in minutes.
-- 2026-12-01 practically perfect overlay: scripts/pp_live.py (cloud step before Viewer, nightly + viewer modes) ->
+- 2026-12-01 practically perfect overlay: scripts/pp_live.py (cloud step before Viewer, nightly + viewer modes; every
+  non-final day since 2026-10-14, IEM LSRs fetched one ERO day per request - long requests are silently truncated) ->
   data/processed/pp_live (state); map_export pp_layer; page toggle "Practically perfect (v5)". Static bundle now has
   models/pp_v5_con_weight.npz (frozen v5 weight map; uploaded 08:33Z 12/01). Stage IV kept 10 days in state; pp_live
   re-fetches a missing Stage IV day (needed before a day can turn final).

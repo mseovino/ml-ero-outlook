@@ -2,7 +2,8 @@
 Same definition as the backtest (scripts/s124_pp.pp_v5, VALIDATION 128): FFW cells and damage tags on the majority-of-
 duration timing (one IEM fetch), UFVS LSRFLASH and rain-checked LSRREG (scripts/s115l_truth), IEM flood reports
 classified as in section 124.7 (scripts/s124_lsr.classify).
-    python -m scripts.pp_live          -> data/processed/pp_live/<valid>.npz for finished days in the last DAYS days
+    python -m scripts.pp_live [N]      -> data/processed/pp_live/<valid>.npz for every finished day since ARCHIVE_START
+                                         that is not final yet (N: only the last N days)
 A day is "provisional" until the final UFVS posting exists and FINAL_DAYS have passed; then it is frozen (never rebuilt).
 """
 import datetime as dt
@@ -19,23 +20,32 @@ from scripts.s124_lsr import KEEP, classify
 from scripts.s124_pp import L, pp_v5
 
 OUT = C.PROCESSED / "pp_live"
-DAYS = 8          # rebuild window (Stage IV daily files are kept 6 days in the cloud state; older days are frozen)
+ARCHIVE_START = dt.date(2026, 10, 14)   # first archived run of the current model: the map's run menu starts here
 FINAL_DAYS = 6    # final UFVS posting is valid + 5 days; reports keep arriving a little longer
 
 
 def _lsr_rows(d0, d1):
-    s = dt.datetime.combine(d0, dt.time(12))
-    e = dt.datetime.combine(d1 + dt.timedelta(days=1), dt.time(12))
-    for k in range(3):
-        try:
-            r = requests.get("https://mesonet.agron.iastate.edu/geojson/lsr.geojson",
-                             params=dict(sts=f"{s:%Y%m%d%H%M}", ets=f"{e:%Y%m%d%H%M}"), timeout=300)
-            r.raise_for_status()
-            return [f["properties"] for f in r.json()["features"] if str(f["properties"].get("typetext", "")).upper() in KEEP]
-        except Exception as ex:
-            print(f"IEM LSR attempt {k}: {ex}", flush=True)
-            time.sleep(20 * (k + 1))
-    raise RuntimeError("IEM LSR fetch failed")
+    """IEM flood / rain LSRs for ERO days d0..d1, one request per ERO day: a long request is silently truncated by the
+    server (48 days returned 51 of 73 reports for 10/21/26)."""
+    rows, d = [], d0
+    while d <= d1:
+        s = dt.datetime.combine(d, dt.time(12))
+        e = s + dt.timedelta(days=1)
+        for k in range(3):
+            try:
+                r = requests.get("https://mesonet.agron.iastate.edu/geojson/lsr.geojson",
+                                 params=dict(sts=f"{s:%Y%m%d%H%M}", ets=f"{e:%Y%m%d%H%M}"), timeout=120)
+                r.raise_for_status()
+                rows += [f["properties"] for f in r.json()["features"] if str(f["properties"].get("typetext", "")).upper() in KEEP]
+                break
+            except Exception as ex:
+                print(f"IEM LSR {d} attempt {k}: {ex}", flush=True)
+                if k == 2:
+                    raise RuntimeError(f"IEM LSR fetch failed for {d}")
+                time.sleep(20 * (k + 1))
+        d += dt.timedelta(days=1)
+        time.sleep(0.5)
+    return rows
 
 
 def build(valids, now=None):
@@ -83,10 +93,12 @@ def build(valids, now=None):
     return out
 
 
-def main(days=DAYS):
+def main(days=None):
+    """Every finished day since ARCHIVE_START that is not final yet (days: only the last N days instead)."""
     OUT.mkdir(parents=True, exist_ok=True)
     today = dt.datetime.now(dt.timezone.utc).date()
-    cand = [today - dt.timedelta(days=k) for k in range(1, days + 1)]
+    first = today - dt.timedelta(days=days) if days else ARCHIVE_START
+    cand = [first + dt.timedelta(days=k) for k in range((today - first).days)]
     need = []
     for v in sorted(cand):
         f = OUT / f"{v:%Y%m%d}.npz"
@@ -107,4 +119,4 @@ def main(days=DAYS):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else DAYS)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else None)
