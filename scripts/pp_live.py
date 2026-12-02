@@ -126,9 +126,31 @@ def log_d45(v, cat, status=""):
         w.writerows(sorted(rows, key=lambda r: (r["valid"], int(r["day"]))))
 
 
+def keep_s137_inputs():
+    """Copy the GEFS 5-member grids section 137c needs (Days 2-4 ensemble mean and member max) from the short-lived
+    sev5_inputs into each run's archive folder (kept in the state), for the prospective cool-season test."""
+    src = C.PROCESSED / "sev5_inputs"
+    if not src.is_dir():
+        return
+    for f in sorted(src.glob("2*.npz")):
+        run = C.OUTPUT / "live" / f.stem
+        dst = run / "s137_inputs.npz"
+        if not run.is_dir() or dst.exists():
+            continue
+        try:
+            with np.load(f) as z:
+                keep = {k: z[k] for k in z.files if k.split("_", 1)[0] in ("2", "3", "4") and k.split("_", 1)[1] in ("g5_mean24_in", "g5_rmax24")}
+            if keep:
+                np.savez_compressed(dst, **keep)
+                print(f"pp_live: kept 137c inputs for {f.stem} ({len(keep)} grids)", flush=True)
+        except Exception as ex:
+            print(f"pp_live: 137c inputs for {f.stem} failed ({ex})", flush=True)
+
+
 def main(days=None):
     """Every finished day since ARCHIVE_START that is not final yet (days: only the last N days instead)."""
     OUT.mkdir(parents=True, exist_ok=True)
+    keep_s137_inputs()
     today = dt.datetime.now(dt.timezone.utc).date()
     first = today - dt.timedelta(days=days) if days else ARCHIVE_START
     cand = [first + dt.timedelta(days=k) for k in range((today - first).days)]

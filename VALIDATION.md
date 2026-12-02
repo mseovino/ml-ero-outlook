@@ -8169,3 +8169,25 @@ could not change the verdict.**
   are not visible in GEFS 24-h QPF at all; those need convection-allowing guidance (REFS), as the forecaster expected.
 - Frozen for the prospective test (data/processed/research/s137b.json; moved from models/research so the static
   bundle stays unchanged). Prospective test as pre-registered: valid 2027-06-01..2027-09-30.
+- **137b addendum (2026-12-02): regime of the 14 test HIGH days, from WPC's own Day 1 discussions**
+  (data/raw/erd, read per day; the first labels above were inferred from the measure itself and are replaced by this):
+  caught at one or more leads: 11/15/25 atmospheric river with an upper low (S California); 6/18/26 remnants of
+  post-tropical cyclone Arthur (central Gulf Coast); 9/02/26 tropical cyclone Edouard; 9/29/26 remnants of Hurricane
+  Polo (Southwest into the High Plains); 8/10/26 Gulf moisture surge with training on the Texas coast. Missed: 7/4/25
+  remnants of TC Barry with training storms (Hill Country; mesoscale rainfall from a tropical-remnant environment);
+  7/3/25 slow-moving storms in a +3 SD PW plume; 7/14/25 record PW with intense rates (Mid-Atlantic); 6/23, 6/25,
+  6/27/26 and 8/12/26 MCS / training along quasi-stationary fronts; 7/15 and 7/16/26 (south-central Texas; setup not
+  stated in the extracted lines). Atmospheric-river / tropical-remnant events caught 4 of 5; MCS / training events
+  1 of about 7.
+
+## 137c Cool-season prospective test of the frozen 137b signal (pre-registered 2026-12-02, before any of its data exists)
+- **Frozen:** data/processed/research/s137b.json (coefficients, standardization, thresholds per Day 2 / 3); model
+  climate data/processed/s137_mclim.npz. Inputs per run kept nightly (output/live/<run>/s137_inputs.npz, from
+  2026-12-02). Nothing about the signal is changed after today.
+- **Test period:** valid 2026-12-03..2027-05-31. Population: days with PP v5 MDT+ (pp_live, final). Positive = PP v5
+  HIGH; area as 137b (forecast-defined, within 4 cells of the PP MDT+ area).
+- **Pass (both Day 2 and Day 3):** >= 50% of HIGH days flagged and >= 70% of MDT-only days not flagged; if fewer than
+  4 HIGH days occur, the result is reported case by case with no pass/fail. Each case's regime is classified from
+  WPC's Day 1 discussion before its score is looked at.
+- **If it passes:** a Days 2-3 "HIGH possible" outline (display only) for flagged areas, with a forecaster review
+  before it goes live. The summer 2027 test (137b) still runs as registered.
