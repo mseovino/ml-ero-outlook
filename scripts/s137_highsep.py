@@ -198,7 +198,7 @@ def feats_b(v, d, event):
     """137b: X1 excess (mean QPF / model-climate 99.8th pct), X2 extent (cells above the 99th), X3 member-max excess,
     over the forecast-defined area: ensemble-mean percentile >= .90 within 4 cells of the event."""
     init = int(f"{dt.datetime.strptime(str(v), '%Y%m%d') - dt.timedelta(days=d - 1):%Y%m%d}")
-    f = SEV5 / f"{init}.npz"
+    f = (SEV5Q if init < 20200101 else SEV5) / f"{init}.npz"   # 138: reforecast years use the quantile-mapped copy
     if not f.exists():
         return None
     with np.load(f) as z:
@@ -277,5 +277,51 @@ def run_b():
     (C.OUTPUT / "s137b_highsep.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def run_hist():
+    """Section 138: refit the 137b features on v5-hist 2008-2019, test on 2021-09..2026-09 (v5-ext / v5)."""
+    from sklearn.linear_model import LogisticRegression
+    from scripts.s124_pp import pp_backtest
+    zh = np.load(C.PROCESSED / "pp_v5hist.npz")
+    HIST = {int(v): c for v, c in zip(zh["dates"], zh["cat"]) if 20080101 <= int(v) <= 20191231}
+    ze = np.load(C.PROCESSED / "pp_v5ext.npz")
+    TEST = {int(v): c for v, c in zip(ze["dates"], ze["cat"]) if int(v) < 20250702}
+    TEST.update(pp_backtest([int(v) for v in ze["dates"] if 20250702 <= int(v) <= 20260930]))
+    log("Section 138: 137b features refit on v5-hist 2008-2019; test 2021-09..2026-09 (v5-ext to 2025-06, v5 after). "
+        "Features were designed in 137b (development overlapped this test period); this tests the refit.")
+    names = ["X1 excess (log)", "X2 extent (log1p)", "X3 member excess (log)"]
+    tr = lambda x: np.column_stack([np.log(x[:, 0]), np.log1p(x[:, 1]), np.log(x[:, 2])])
+    res = {}
+    for d in (2, 3):
+        rows = {"dev": [], "test": []}
+        for part, src in (("dev", HIST), ("test", TEST)):
+            for v, c in sorted(src.items()):
+                if not (c >= 3).any():
+                    continue
+                x = feats_b(v, d, (c >= 3) & L)
+                if x is None:
+                    continue
+                rows[part].append((v, int((c >= 4).any()), *x))
+        D = {p: np.array(r, float) for p, r in rows.items()}
+        log(f"\n=== Day {d}: development {len(D['dev'])} days ({int(D['dev'][:, 1].sum())} HIGH), test {len(D['test'])} days ({int(D['test'][:, 1].sum())} HIGH) ===")
+        Xd, yd = tr(D["dev"][:, 2:]), D["dev"][:, 1].astype(bool)
+        for j, n in enumerate(names):
+            log(f"  dev AUC {n:24s} {auc(Xd[:, j], yd):.2f}")
+        mu, sd = Xd.mean(0), Xd.std(0) + 1e-9
+        lr = LogisticRegression(C=1.0).fit((Xd - mu) / sd, yd.astype(int))
+        sdev = lr.predict_proba((Xd - mu) / sd)[:, 1]
+        thr = float(np.quantile(sdev[yd], 0.40))
+        st = lr.predict_proba((tr(D["test"][:, 2:]) - mu) / sd)[:, 1]
+        yt = D["test"][:, 1].astype(bool)
+        hit, clear = float((st[yt] >= thr).mean()), float((st[~yt] < thr).mean())
+        log(f"  coefficients: " + ", ".join(f"{n} {c:+.2f}" for n, c in zip(names, lr.coef_[0])) + f"; dev AUC {auc(sdev, yd):.2f}")
+        log(f"  TEST: HIGH flagged {hit:.0%} ({int((st[yt] >= thr).sum())}/{int(yt.sum())}) [>= 50%]; MDT-only not flagged {clear:.0%} [>= 70%]; test AUC {auc(st, yt):.2f}")
+        for v, yy, s_, x in zip(D["test"][:, 0], yt, st, D["test"][:, 2:]):
+            if yy:
+                log(f"    HIGH {int(v)}: {'FLAGGED' if s_ >= thr else 'missed'} (score {s_:.3f}; X1 {x[0]:.2f}, X2 {int(x[1])}, X3 {x[2]:.2f})")
+        res[d] = hit >= 0.5 and clear >= 0.7
+    log(f"\n=> Day 2 {'PASS' if res[2] else 'FAIL'}, Day 3 {'PASS' if res[3] else 'FAIL'}")
+    (C.OUTPUT / "s138_highsep_hist.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    {"climate": climate, "run": run, "run_b": run_b}[sys.argv[1]]()
+    {"climate": climate, "run": run, "run_b": run_b, "run_hist": run_hist}[sys.argv[1]]()

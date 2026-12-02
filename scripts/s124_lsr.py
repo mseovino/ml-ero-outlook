@@ -63,34 +63,43 @@ def pull():
 RAW_DAILY = C.RAW / "iem_lsr_daily"   # one request per ERO day (2026-12-02: month-long requests are silently truncated)
 
 
-def pull_daily(d0, d1):
-    """Flood / rain LSRs per ERO day (12Z-12Z) d0..d1 (dates), one request each, resumable: data/raw/iem_lsr_daily/<YYYYMMDD>.json."""
+def _pull_one(d):
+    out = RAW_DAILY / f"{d:%Y%m%d}.json"
+    if out.exists():
+        return 0
+    s = dt.datetime.combine(d, dt.time(12))
+    for k in range(4):
+        try:
+            r = requests.get("https://mesonet.agron.iastate.edu/geojson/lsr.geojson",
+                             params=dict(sts=f"{s:%Y%m%d%H%M}", ets=f"{s + dt.timedelta(days=1):%Y%m%d%H%M}"), timeout=180)
+            r.raise_for_status()
+            F = [f["properties"] for f in r.json()["features"] if str(f["properties"].get("typetext", "")).upper() in KEEP]
+            tmp = out.with_suffix(".part")
+            tmp.write_text(json.dumps(F), encoding="utf-8")
+            tmp.replace(out)
+            return 1
+        except Exception as ex:
+            print(f"{d}: attempt {k}: {ex}", flush=True)
+            time.sleep(20 * (k + 1))
+    print(f"{d}: FAILED, skipped", flush=True)
+    return -1
+
+
+def pull_daily(d0, d1, workers=4):
+    """Flood / rain LSRs per ERO day (12Z-12Z) d0..d1, one request each (4 in parallel), resumable:
+    data/raw/iem_lsr_daily/<YYYYMMDD>.json."""
+    from concurrent.futures import ThreadPoolExecutor
     RAW_DAILY.mkdir(parents=True, exist_ok=True)
-    d, n = d0, 0
-    while d <= d1:
-        out = RAW_DAILY / f"{d:%Y%m%d}.json"
-        if not out.exists():
-            s = dt.datetime.combine(d, dt.time(12))
-            for k in range(4):
-                try:
-                    r = requests.get("https://mesonet.agron.iastate.edu/geojson/lsr.geojson",
-                                     params=dict(sts=f"{s:%Y%m%d%H%M}", ets=f"{s + dt.timedelta(days=1):%Y%m%d%H%M}"), timeout=180)
-                    r.raise_for_status()
-                    F = [f["properties"] for f in r.json()["features"] if str(f["properties"].get("typetext", "")).upper() in KEEP]
-                    break
-                except Exception as ex:
-                    print(f"{d}: attempt {k}: {ex}", flush=True)
-                    time.sleep(20 * (k + 1))
-            else:
-                print(f"{d}: FAILED, skipped", flush=True)
-                d += dt.timedelta(days=1)
-                continue
-            out.write_text(json.dumps(F), encoding="utf-8")
-            n += 1
-            if n % 200 == 0:
-                print(f"pulled through {d} ({n} days this run)", flush=True)
-            time.sleep(0.3)
-        d += dt.timedelta(days=1)
+    days = [d0 + dt.timedelta(days=k) for k in range((d1 - d0).days + 1)]
+    days = [d for d in days if not (RAW_DAILY / f"{d:%Y%m%d}.json").exists()]
+    done = fail = 0
+    with ThreadPoolExecutor(workers) as ex:
+        for i, r in enumerate(ex.map(_pull_one, days), 1):
+            done += r == 1
+            fail += r == -1
+            if i % 250 == 0:
+                print(f"{d0}..{d1}: {i} of {len(days)} requested, {fail} failed", flush=True)
+    print(f"pull_daily {d0}..{d1}: {done} new, {fail} failed", flush=True)
 
 
 def daily_rows(d0=None, d1=None):
@@ -155,8 +164,8 @@ def classify(rows=None, d0=None, d1=None):
     return df
 
 
-def build():
-    df = classify()
+def build(df=None):
+    df = classify() if df is None else df
     df.drop(columns=["vt", "issued"]).to_parquet(REPS)
     dates = sorted(df.eroday.unique())
     keys = ("rain_driven", "river", "s1", "s2")
