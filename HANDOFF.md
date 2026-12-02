@@ -378,3 +378,10 @@ stay on the laptop.
   (11/30 early: shadow max ~.39 vs .52 in the 11/29 run for the same valid day). Fix (4c142b9): with ERO_EARLY=1 (set
   only in the early step) live_v20 uses aifs_single.download_fallback: the 00Z run, else the previous 12Z shifted
   12 h (file records lagged_from). A non-ok AIFS Single status is now a run-health warning in every mode.
+- 2026-12-02 ~11:40Z IN PROGRESS (resume here): IEM flood reports re-pulled per day 2007-2026 (data/raw/iem_lsr_daily,
+  7274 days, 0 failed; VALIDATION 139: the monthly pull was truncated on busy days). Chain started:
+  `bash scripts/s139_rerun.sh <site map dir>` -> output/s139_rerun.log (repair + PP before/after, v5-ext rebuild, v5-hist
+  build + agreement check (138), refit/test run_hist, re-runs of 125/127/133/134/136/137/137b; old outputs kept as
+  *_pre139.txt). Next: read the log, write the 138/139 results into VALIDATION, re-run if the chain stopped. Also
+  pending: 12/01 PP v5 check (scratchpad pp1201.py at 14:15Z), compare4 for 12/01 with PP, disk-cleanup list for the
+  forecaster (s88 5.6 GB, namnest .5, hrrr_12d2 .4, refcst68_rows 1.3; nothing deleted).
