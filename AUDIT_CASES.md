@@ -30,7 +30,7 @@ probability credible against the official target; (2) did that event represent a
 
 ### Pre-verification note, 2026-10-31 (written before any 11/02 verification exists)
 WPC Day 3 (valid 12Z 11/02 - 12Z 11/03): Slight Florida I-95 corridor; Marginal eastern SD - MN - WI - U.P. (2-4 in comma
-head, almost no instability, long-duration stratiform, near-normal antecedent soil moisture); Ozarks Marginal, Slight
+head, "bupkis" instability, long-duration stratiform, near-normal antecedent soil moisture); Ozarks Marginal, Slight
 possible later. Ours (10/31 run Day 3): FL max 28%; Ozarks max 23% (13 cells >= 15%); SD/MN max 59% (6 cells >= 40%,
 limited calibration support flag). Expectation for SD/MN: the two truths may split - official UFVS can verify through
 the Stage IV > 5-yr ARI pathway (cell 24-h ARI ~2.6 in at 45.5N 96W) under slow stratiform rain, while flash-flood
@@ -238,7 +238,7 @@ stack. Score the box against all four levels (our Moderate, WPC 08Z Slight, WPC 
 final UFVS: coverage (likelihood) and impacts (consequence) separately.
 Spotter flash-flood report shared by the forecaster (not an LSR / NCEI record yet; reporter not recorded): ~02:21Z
 11/03 (8:21 PM CST 11/02), Belle Plaine KS (Sumner Co., ~37.4N 97.3W), 4-5 in of water over the curb - nuisance /
-urban street flooding, consistent with WPC 01Z's expectation of isolated, rate-driven urban flooding. Ours at that cell: 00Z 11/01
+urban street flooding, consistent with WPC 01Z's "isolated, rate-driven urban" wording. Ours at that cell: 00Z 11/01
 Day 2 .20 Slight; 00Z 11/02 Day 1 .27 Slight (max .40 within ~55 km); FFG-scale Day 1 .14 (max .22). It sits on the
 western edge, outside our KC / SE KS Moderate core. One report: a coverage data point when UFVS is final, not
 evidence for either level by itself.
@@ -361,7 +361,7 @@ archive: WPC ERDs, MPDs, AFDs from OHX / HUN / MEG / PAH / EAX / TOP / ICT / TSA
 - **TN, 11/04:**
   - WPC Marginal throughout: dry antecedent soils after a mostly rainless second half of October; instability
     mostly < 1,000 J/kg limits rates; the terrain of the southern Appalachians called out as somewhat higher risk.
-  - OHX: flooding risk low; brief rates of 0.5 in+; ground wet from the overnight rain could allow localized
+  - OHX: flooding risk low; brief rates of 0.5 in+; "wet ground" after the overnight rain could allow localized
     flooding.
   - WPC 01Z: Marginal kept from north GA into the southern Appalachians on a convective uptick with brief
     training.
@@ -514,7 +514,7 @@ Slight+ area was 2.5-7x WPC's and held 3-14% coverage and 0-5% impacts: the "run
   Slight 63 (all D2b-limited) hit .19 and held 12 of 28; WPC Marginal 171 hit .12, none in Slight+. Day 3 Moderate
   7 cells hit .57. **(E) outcome grid:** 2 of 4 cells FFG yes, ARI no, flash impact no -> the fixed reading: "a
   calibrated FFG probability does not by itself set the category". The Slight holds on coverage; the forecaster's
-  read (no higher than Marginal) holds on consequence.
+  "not above Marginal" holds on consequence.
 - **SE FL / Palm Bay second period, 11/02:** FL east coast 13 coverage / 13 impact cells, 19 FFWs incl. 1 emergency.
   Ours Day 1 Slight+ held 10 of 13 coverage and 11 of 13 impact cells (Moderate 1 cell); WPC 08Z 7 and 9. Our Day 2
   Moderate (3 cells, south of Palm Bay) hit 1.00. Day 3 ours max .28 (4 of 13) vs WPC Slight (7 of 13).
@@ -637,7 +637,7 @@ scripts/digest_discussions.py, git-ignored). Paraphrased; never a model input.
   - Setup: a stalled front with flow parallel to it gave training. PW near +3 SD, 40-45 kt LLJ, right-rear quadrant
     of a 100+ kt jet.
   - Every office (BOX, OKX, PHI, ALY, GYX) cited 2-3 weeks of dry weather, high FFG and long duration with mostly
-    light-to-moderate rates. The rain was described as beneficial, with no natural-stream flash flooding expected.
+    light-to-moderate rates. Rain was called "beneficial", with no natural-stream flash flooding expected.
   - BOX named the exact failure mode a day ahead: urban / poor-drainage flooding in New Bedford, Fall River and
     Providence, worsened by leaf-clogged drains; small streams would need 4+ in.
   - WPC 01Z: rates mostly at or below 0.5 in/hr, so the concern was cumulative.
@@ -661,7 +661,7 @@ scripts/digest_discussions.py, git-ignored). Paraphrased; never a model input.
 - **Arizona / SW Colorado, 11/01 (Moderate on both axes):**
   - An atmospheric river onto soils already saturated by 2-3 wet months and Tropical Storm Vance's remnants.
   - Flow perpendicular to the Mogollon Rim and San Juans, with repeat-hit burn scars.
-  - FGZ: less rain than usual would be needed to cause problems.
+  - FGZ: "less rain than usual" would cause problems.
 - **Florida east coast, 11/01 - 11/02 (Moderate on both axes):**
   - Soils saturated by many consecutive days of rain, the urban I-95 corridor, 2+ in PW.
   - Persistent easterly frictional convergence with backbuilding and slow cells along outflow boundaries; MPDs
@@ -688,7 +688,7 @@ scripts/digest_discussions.py, git-ignored). Paraphrased; never a model input.
   - fast Moderates: impacts 3-8 points lower;
   - dry Moderates: O/E .87-.90 vs .98-.99.
   Neither was large enough alone. The discussions suggest the factors act together: forecasters never cite one alone
-  (progressive motion with dry soils, long duration with dry soils, saturated soils with urban areas and training). The untested
+  ("progressive *and* dry", "long duration *and* dry", "saturated *and* urban *and* training"). The untested
   hypothesis is the joint condition.
 
 ## Northern / central California AR, valid 12Z 11/13 - 12Z 11/14 (first guess Day 3 55-69%, WPC none) — provisional UFVS, recorded 2026-11-15
@@ -706,7 +706,7 @@ on final.
   - POD at Slight+: coverage 55/56 (Day 3), impacts 16/16 at Days 1-3 and 15/16 at Day 4.
 - Reading: as in sections 109-111, the rainfall side verified almost everywhere (.92 at Day 3 Moderate). Impacts
   came in at .29-.44 in the Moderate cells: Slight-to-Moderate impact rates, no FFWs, urban roadway flooding. The 55-69%
-  overstated the impact level, as the backtest predicted. WPC's lack of any risk area missed both the heavy-rain footprint and every
+  overstated the impact level, as the backtest predicted. WPC's "nothing" missed both the heavy-rain footprint and every
   impact cell. The 113 shadow was not running for this init (deployed 11/13).
 - **Final UFVS (rescored 2026-11-18): unchanged from provisional.** Day 3 Moderate coverage .92, impacts .29; Day 1-2
   Moderate .97-1.00 / .41-.44; POD at Slight+ 55/56 and 16/16; WPC none at all leads.
@@ -748,7 +748,7 @@ and our 55% area is large.
 **Eastern Florida (multi-day event, valid 11/17 - 11/21):**
 - WPC's progression (08Z): Marginal at Days 3-5 from 11/14 and 11/15 → Slight at Days 2-5 from 11/16 → Moderate on
   Day 2 from 11/17 → Moderate on Days 1, 2 and 3 on 11/18 (Space / Treasure Coasts, then the Space and southern First
-  Coasts). At the 16Z 11/18 update the Slight was expanded to Homestead, with the upper end of Slight from Fort Lauderdale
+  Coasts). At the 16Z 11/18 update the Slight was expanded to Homestead, with a "higher-end Slight" from Fort Lauderdale
   to Miami and a possible special upgrade to Moderate there.
 - Setup cited:
   - a southern-stream wave cutting off over Florida, then a coastal low on Friday;

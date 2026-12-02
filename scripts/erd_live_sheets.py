@@ -1,7 +1,7 @@
 """Live-period ERD case sheets (2026-10-23, for reading): for each init Oct 12-22, Days 1-3 with a finished window, the
 first guess as issued vs WPC 08Z disagreement objects (SLGT and MDT level) with states and verification (provisional /
 final UFVS coverage; FFW + reports), followed by the matching 08Z ERD text for that day.
-    python -m scripts.erd_live_sheets   -> output/erd_live_sheets.txt (local only: contains verbatim NWS discussion text; gitignored)
+    python -m scripts.erd_live_sheets   -> output/erd_live_sheets.txt
 """
 import datetime as dt
 import re

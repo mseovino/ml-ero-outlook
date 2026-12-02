@@ -3,6 +3,3 @@ data/
 models/
 output/
 __pycache__/
-
-# verbatim NWS discussion excerpts: local only (public repo; never reproduce others' wording)
-output/erd_live_sheets.txt

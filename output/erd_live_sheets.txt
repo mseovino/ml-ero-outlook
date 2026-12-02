@@ -1,0 +1,740 @@
+
+====================================================================================================
+INIT 20261012 DAY 1 valid 12Z Mon Oct 12 | FG 20261012/day1_modelb20.npz | truth UFVS final (14 cells), impact 2 cells
+   SLGT+ cells: FG 113, WPC 84; MDT+: FG 4, WPC 0; observed inside SLGT+: FG 7, WPC 5
+   [WPC SLGT+, FG < SLGT] 3 cells, UT (38.8N 112.0W): FG mean 0.13, WPC max 2; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 16 cells, NV/UT (39.5N 113.8W): FG mean 0.19, WPC max 1; observed 1, impact 0
+   [FG SLGT+, WPC < SLGT] 5 cells, UT (40.4N 110.3W): FG mean 0.23, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 4 cells, AZ/UT (37.6N 110.9W): FG mean 0.21, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 10 cells, AZ/NV (36.5N 114.8W): FG mean 0.22, WPC max 1; observed 2, impact 0
+   --- ERD GREAT BASIN & SOUTHWEST [AZ/NM/NV/UT]
+      ..Great Basin and Southwest...  Potent upper low (ULL) centered over OR this evening will slowly pivot southward
+      through the course of the D1 with a trajectory into the Great Basin by Monday afternoon. The strength of the ULL will
+      remain fairly prolific with even some indication of modest deepening via ensemble height probabilities indicating
+      lowering heights within the center of the upper level disturbance. No matter the case, the deep mean trough will
+      provide significant ascent across the Great Basin and portions of the Desert Southwest for at least one more period
+      before we finally see the setup shift eastward. A shortwave embedded within the trough base is forecast to eject
+      northeast as it rounds the base of the trough and motions through AZ into UT allowing for ample mid-level forcing to
+      return over the area. Forecast upper jet strength will also become more prolific in this juncture of the forecast with
+      deterministic output from various models indicating a 250mb jet upwards of 130kts bisecting the above areas leading to
+      enhanced RER dynamics sufficient to generate a round of scattered to widespread convective potential across the region
+      beginning later this afternoon, carrying through the first half of the evening.  HREF neighborhood probabilities this
+      evening are indicative of local spots ~2" additional rainfall over portions of the Desert Southwest with the main core
+      centered over the western and central Mogollon Rim up into northwest AZ. Probabilities range from 40-80% for >2" over
+      the terrain in AZ to about 30-60% across the Wasatch and canyon areas in UT. Heights will be falling rapidly further
+      northwest from this area, so the very end of the period might see a shift to snow in some of the higher elevations in
+      NV that would end the flash flood risk completely, but before that, some locally heavy rainfall is certainly
+      plausible. Rain will be the dominate hydrometeor for the rest of the state outside the highest peaks in the Uintas.
+      This allows for a continuation of a broad SLGT risk over the Great Basin down into the terrain in central AZ. This
+      will likely be the end of the threat for the Desert Southwest as the pattern evolves and the focus shifts downstream
+      into the Plains after Monday night, finally putting to rest a very active 72hrs.  Kleebauer
+
+====================================================================================================
+INIT 20261012 DAY 2 valid 12Z Tue Oct 13 | FG 20261012/day2_modelb20.npz | truth UFVS final (50 cells), impact 40 cells
+   SLGT+ cells: FG 183, WPC 0; MDT+: FG 3, WPC 0; observed inside SLGT+: FG 42, WPC 0
+   [FG SLGT+, WPC < SLGT] 7 cells, ME/NH/NY/VT (45.2N 72.0W): FG mean 0.20, WPC max 0; observed 2, impact 0
+   [FG SLGT+, WPC < SLGT] 4 cells, ME (45.0N 67.4W): FG mean 0.22, WPC max 0; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 9 cells, UT (40.8N 112.4W): FG mean 0.19, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 150 cells, IA/KS/MO/OK/TX (36.3N 98.1W): FG mean 0.25, WPC max 1; observed 40, impact 29
+   [FG SLGT+, WPC < SLGT] 12 cells, CO/NM (37.8N 108.3W): FG mean 0.21, WPC max 0; observed 0, impact 0
+   --- ERD Great Basin [NV/UT]
+      Upper low across NV will shift slowly eastward into the interior west with sights on UT and surrounds leading to an
+      isolated flash flood threat continuing directly underneath the low itself. As of now, the probabilities for >1" are
+      relatively benign in terms of coverage for >50%. That said, the max probability of 50-80% is centered over the valley
+      between Provo up to Logan which is right in the population center for the state, and coincides with more urbanization
+      factors that could promote run off potential. The area has seen several inches of rainfall with this setup leading
+      into Tuesday, so antecedent conditions are more favorable for these isolated flash flood prospects compared to normal.
+      Considering the setup has not really wavered in terms of its evolution, felt it was a case to maintain continuity in
+      the forecast with a small MRGL risk placed over the western and north-central portion of the state with the centroid
+      over the valley of northern UT.
+   --- ERD Central and Southern Plains [CO/IA/IL/KS/MO/MS/NE/NM/OK/TX/UT/WY]
+      Longwave pattern across the Central and Southern U.S. will materialize in such that a broad convective evolution is
+      increasingly favorable for late-Tuesday afternoon, carrying into Wednesday morning. The western ULL will slowly pivot
+      eastward into UT by Tuesday with increasingly diffluent flow positioned across the Central Plains and portions of the
+      Southern High Plains as we move into the second half of the D2. A broad upper jet alignment will arc over the the
+      northern tier of the CONUS leading to a well placed RER jet core centered over the Central U.S. with the ascent
+      maximized likely south of a latitude of I-80. The current progs are for lee cyclogenesis to begin the period prior,
+      but exhibit very little forward propagation from its initiation point as the pattern evolution out west motions very
+      slowly. Additional input of energy streaming poleward out of the Eastern Pacific, up through Mexico, and into the High
+      Plains will occur in tandem with the overall longwave evolution as energy on the northern edge of Hurricane Simon will
+      advance north-northeast into the region around the western periphery of a broad ridge centered over the Lower
+      Mississippi Valley. The ample ascent provided by both mid-level vorticity advection and improving large scale jet
+      dynamics within deep layer moisture presence over the Plains will aid in the production of convection as we step into
+      the peak diurnal instability hours, and beyond.  The setup also calls for an integration of a LLJ development around
+      00z Wednesday which will only act as a convergent piece of this puzzle as the addition of low- level southerly
+      enhancement will only act to assist the convective pattern as increasing low- level shear and maintenance of general
+      buoyancy across the Plains will allow for a maturation of area convection over the Central Plains and Mid-Mississippi
+      Valley. Model consensus indicates a blossoming of convective coverage across KS/MO/OK by nightfall on Tuesday with an
+      expected initiation of convection over west TX thanks to the LLJ interaction with the streaming mid- level energy
+      ejecting out of Mexico. Generally slow cell motions and potential for repeating convection are anticipated over the
+      entire stretch from southwest TX up through the Central Plains with the latest forecast soundings across the
+      South-Central U.S. indicative of weakening mean winds and backing of the low-level flow that would support some
+      back-building potential of precipitation in-of OK/KS into western MO. As of this time, the relative FFG's in the area
+      would support at least the initial threat of heavy rainfall as current QPF means hover between 1-2" over a broad area
+      from the Permian Basin up into eastern KS and adjacent western MO. Deterministic outputs do signal some local totals
+      >3" across portions of the aforementioned area which would place them near the 3 and 6hr FFG thresholds in place
+      across these particular areas. We are still at the very end of the HREF output for this setup meaning we are missing
+      the key final 12hrs of the period to see how the CAMs handle the magnitude of the convection for this time frame. At
+      first glance, there may be enough of a signal for a SLGT risk somewhere across the High Plains extending northeast, so
+      stay tuned over the next few forecast cycles for possible upgrades for the period. For now, the previous MRGL risk
+      from the Big Bend up through the southern tier of the Midwest remains consistent with this evening's guidance.
+      Kleebauer
+
+====================================================================================================
+INIT 20261012 DAY 3 valid 12Z Wed Oct 14 | FG 20261012/day3_modelb20.npz | truth UFVS final (76 cells), impact 87 cells
+   SLGT+ cells: FG 240, WPC 183; MDT+: FG 75, WPC 0; observed inside SLGT+: FG 48, WPC 48
+   [FG SLGT+, WPC < SLGT] 6 cells, WY (41.8N 108.2W): FG mean 0.18, WPC max 0; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 15 cells, AR/MO/OK (36.5N 92.6W): FG mean 0.20, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 35 cells, NM/OK/TX (33.8N 102.4W): FG mean 0.26, WPC max 1; observed 0, impact 0
+   [FG MDT+, WPC < MDT] 75 cells, OK/TX (33.8N 100.2W): FG mean 0.55, WPC max 2; observed 40, impact 44
+   --- ERD VALLEY [CO/IL/IN/KS/KY/MO/MS/NE/NM/OH/OK/TX/WV/WY]
+      A generally classic setup for persistent heavy rainfall will materialize over the Central and Southern U.S. come
+      mid-week with a vast, arcing jet situated from the Central Rockies to the Canadian Maritimes. At the surface, a
+      slow-moving surface low with attendant frontal alignments will pivot meander over the Front Range with a cold front at
+      the base making headway through the Southern Rockies into the Southern High Plains by the end of the forecast cycle
+      with a press of Pacific air in wake of the front. The combination of large scale ascent situated under a broad RER of
+      the upper jet along with ample moisture advected up out of the Gulf and from some of the remnants of now Hurricane
+      Simon being pulled poleward will create a broad convective regime with general QPF maxima occurring during peak
+      diurnal instability and overnight when the nocturnal LLJ initiates over the Plains. Consensus among all guidance for a
+      prolonged heavy rain event has allowed for increased confidence in both the longevity and magnitude of potential
+      rainfall from southwest TX up through the Mid-Mississippi Valley, arcing as far east as the Ohio Valley another cold
+      front on the leading edge of a strong surface high moving over the northern tier of the CONUS. With PWAT anomalies
+      running consistently between +2 to +3 standard deviations over much of the Central and Southern U.S. into the western
+      Ohio Valley, the prospects of convection capable of rainfall rates between 1-2"/hr or greater are much more viable
+      which will spell for flash flood potential, especially when you couple with what will fall the period prior to prime
+      the upper layer of the soils.  The previous SLGT risk was extended down through all of southwest TX with an extension
+      of the risk a bit more north and west given the trends in ensembles and general bias to these more meridional patterns
+      where the evolution leans slower in their progression. Higher risks in future forecasts are plausible in this
+      particular setup, so stay tuned for the latest updates over the course of the week ahead.  Kleebauer
+
+====================================================================================================
+INIT 20261013 DAY 1 valid 12Z Tue Oct 13 | FG 20261013/day1_modelb20.npz | truth UFVS final (50 cells), impact 40 cells
+   SLGT+ cells: FG 118, WPC 108; MDT+: FG 8, WPC 0; observed inside SLGT+: FG 35, WPC 33
+   [WPC SLGT+, FG < SLGT] 6 cells, OK (35.7N 98.2W): FG mean 0.10, WPC max 2; observed 6, impact 5
+   [WPC SLGT+, FG < SLGT] 20 cells, NM/OK/TX (33.1N 102.3W): FG mean 0.10, WPC max 2; observed 1, impact 7
+   [FG SLGT+, WPC < SLGT] 16 cells, ME/NH/NY/VT (44.7N 73.3W): FG mean 0.20, WPC max 0; observed 5, impact 0
+   [FG SLGT+, WPC < SLGT] 3 cells, MO (38.5N 93.0W): FG mean 0.18, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 6 cells, CO (37.8N 108.2W): FG mean 0.21, WPC max 0; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 3 cells, KS/OK (37.0N 99.5W): FG mean 0.24, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 5 cells, MO/OK (37.2N 94.4W): FG mean 0.20, WPC max 1; observed 3, impact 2
+   [FG SLGT+, WPC < SLGT] 3 cells, TX (33.0N 100.5W): FG mean 0.16, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 3 cells, TX (30.5N 103.0W): FG mean 0.16, WPC max 1; observed 2, impact 3
+   [FG MDT+, WPC < MDT] 7 cells, KS (37.9N 96.6W): FG mean 0.45, WPC max 2; observed 5, impact 0
+   --- ERD THE CENTRAL AND SOUTHERN PLAINS INTO THE LOWER MISSOURI VALLEY [AZ/CO/IA/KS/MO/MS/NE/NM/NV/OK/TX/UT/WY]
+      Longwave pattern across the Central and Southern U.S. will materialize in such that a broad convective evolution is
+      increasingly favorable for the late-afternoon hours, carrying into Wednesday morning for the D1. The western ULL
+      currently analyzed over northern Nevada will slowly pivot southeastward towards the UT/AZ border by the afternoon with
+      increasingly diffluent flow positioned across the Central Plains and portions of the Southern High Plains as we move
+      into the second half of the D2. A broad upper jet alignment will arc over the the northern tier of the CONUS leading
+      to a well placed RER jet core centered over the Central U.S. with the ascent maximized likely south of a latitude of
+      I-80. Current surface analysis indicates the development of a weak lee side surface reflection over the Front Range of
+      Colorado with a defined cold front extending through the Central Plains around southern NE into IA. Expectation is for
+      these features to exhibit very little forward propagation from their initiation points as the pattern out west evolves
+      very slowly. Additional input of energy streaming poleward out of the Eastern Pacific, up through Mexico, and into the
+      High Plains will occur in tandem with the overall longwave evolution as energy on the northern edge of Hurricane Simon
+      will advance north- northeast into the region around the western periphery of a broad ridge centered over the Lower
+      Mississippi Valley. The ample ascent provided by both mid- level vorticity advection and improving large scale jet
+      dynamics within deep layer moisture presence over the Plains will aid in the production of convection as we step into
+      the peak diurnal instability hours, and beyond.  The setup also calls for an integration of a LLJ development around
+      sunset (00z Wednesday), which will only act as a convergent piece of this puzzle as the addition of low- level
+      southerly enhancement will only act to assist the convective pattern with increasing low- level shear and maintenance
+      of general buoyancy across the Plains. This general positive feedback mechanism will allow for a maturation of area
+      convection over the Central Plains and Mid- Mississippi Valley, eventually back into the Southern High Plains. Model
+      consensus indicates a blossoming of convective coverage across KS/MO/OK/west TX between 21-00z with an expected
+      initiation of convection thanks to the LLJ interaction with the streaming mid- level energy ejecting out of Mexico.
+      Generally slow cell motions and potential for repeating convection are anticipated over the entire stretch from
+      southwest TX up through the Central Plains with the latest forecast soundings across the South-Central U.S. indicative
+      of weakening mean winds and backing of the low- level flow that would support some back- building potential of
+      precipitation in-of OK/KS into western MO. As of this time, the relative FFG's in the area would support at least the
+      initial threat of heavy rainfall as current QPF means hover between 1-2" over a broad area from the Permian Basin up
+      into eastern KS and adjacent western MO. Deterministic outputs do signal some local totals >3" across portions of the
+      aforementioned area with agreement from the latest 00z HREF neighborhood probabilities signaling 20-40% probs for >3"
+      over the Southern High Plains and 35-60% situated over eastern KS into the Lower Missouri Valley centered near Kansas
+      City. This would place a majority of areas between west TX into MO near the 3 and 6hr FFG thresholds in place leading
+      to modest FFG exceedance probs with the current QPF outputs.  Considering the current signals within both the
+      probability fields, as well as the forecasted environment and expected synoptic evolution, there was enough to drive
+      an addition of a broad SLGT risk from the Pecos River Valley to points northeast into the Lower Missouri Valley. The
+      greatest threat will likely lie within the Permian Basin and neighboring Caprock, as well as the Central Plains and
+      Lower Missouri with emphasis on eastern KS into adjacent areas of MO. This will be the beginning of a long period of
+      unsettled weather for many in this zone with multiple days of heavy rainfall possible for some.  Kleebauer
+
+====================================================================================================
+INIT 20261013 DAY 2 valid 12Z Wed Oct 14 | FG 20261013/day2_modelb20.npz | truth UFVS final (76 cells), impact 87 cells
+   SLGT+ cells: FG 270, WPC 261; MDT+: FG 87, WPC 0; observed inside SLGT+: FG 50, WPC 51
+   [WPC SLGT+, FG < SLGT] 50 cells, IL/IN/KY/MO/TN (38.0N 88.1W): FG mean 0.10, WPC max 2; observed 3, impact 3
+   [FG SLGT+, WPC < SLGT] 23 cells, CO (39.9N 107.8W): FG mean 0.21, WPC max 0; observed 2, impact 2
+   [FG SLGT+, WPC < SLGT] 12 cells, TX (35.4N 101.8W): FG mean 0.23, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 8 cells, AR (35.4N 92.3W): FG mean 0.21, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 11 cells, OK/TX (33.6N 97.2W): FG mean 0.21, WPC max 1; observed 0, impact 0
+   [FG MDT+, WPC < MDT] 87 cells, MO/OK/TX (34.3N 99.0W): FG mean 0.55, WPC max 2; observed 44, impact 53
+   --- ERD MISSISSIPPI AND OHIO VALLEYS [AR/AZ/CO/IL/IN/KS/KY/MI/MO/MS/ND/NE/NM/OH/OK/SD/TX/WI/WV/WY]
+      A generally classic setup for persistent heavy rainfall will materialize over the Central and Southern U.S. come
+      mid-week with a vast, arcing jet situated from the Central Rockies to the Canadian Maritimes. At the surface, a
+      slow-moving area of low pressure with attendant frontal alignments on both the eastern and southern flank of the
+      surface center will meander over the Front Range and Central Plains with the cold front at the trough base making
+      headway through the Southern Rockies into the Southern High Plains by the end of the forecast cycle with a press of
+      Pacific air in wake of the front. The front over the Southwest is anticipated to lose some steam in its progression to
+      the east leading to less propulsion into the High Plains, but enough to garner at least another viable region of
+      convergence across far west TX up through the Caprock of TX. Further north, the front in question will become more
+      quasi- stationary with its forward propagation likely coming from local outflows and the leading edge of the pressure
+      gradient caused by a strengthening areas of surface high pressure over the Northern Plains. As our upper level
+      disturbance makes its advancement into the Central Rockies on Wednesday evening, we'll finally see the overall pattern
+      begin to exhibit more motion with front over the Plains being pushed south with the surface ridge to the north
+      shifting eastward into the Great Lakes and strengthening slowly thanks to the evolution of the upstream upper level
+      pattern.  The combination of large scale ascent situated under a broad RER of a prolific upper jet along with ample
+      moisture advected up out of the Gulf and from some of the remnants of now Hurricane Simon being pulled poleward will
+      create a broad convective regime with general QPF maxima occurring during peak diurnal instability and overnight when
+      the nocturnal LLJ initiates over the Plains. There continues to be excellent consensus among all guidance, including
+      the latest CAMs this evening, for a prolonged heavy rain event from southwest TX up through the Mid-Mississippi
+      Valley, arcing as far east as the Ohio Valley along the front positioned on the leading edge of a strong surface high
+      moving over the northern tier of the CONUS. Forecast PWAT anomalies maintain a consistent depiction among both the
+      deterministic and ensemble based outputs with the latter converging on a widespread area of +2 to +3 standard
+      deviations over much of the Central and Southern U.S. into the western Ohio Valley. The latest CAMs are ripe with a
+      large area of convective coverage throughout the D2 over this broad expanse of the CONUS as the upper level projection
+      maintains such a stable presence of robust upper forcing with the upper jet fixed over the same area for at least
+      36-48 hrs. This has led to signals for 1-2" rainfall potential with locally higher inputs within the deterministic
+      across the Ohio Valley into the Mid-Mississippi area, and closer to 2-3" means across the Southern Plains back into
+      west TX where the greatest instability, deep layer moisture presence, and added mid-level energy advection are
+      co-located for the setup.  Just based off the first 12 hrs in the forecast cycle (12z Wed - 00z Thu), the 00z HREF
+      neighborhood and EAS probabilities signal modest threats for totals >2" with a core of relevant >3" probs located
+      across western OK down into the Red River area along the TX/OK border. This is prior to even the threat that will
+      occur in the evening with the additional LLJ presence that will surely prop up the convective potential and allow for
+      prolonged spells of heavy rainfall along and ahead of the quasi-stationary front turned cold front Wednesday night
+      into Thursday morning. Areas from west TX up through OK into the Ozarks are likely to be the beneficiaries from this
+      evolution as the front becomes a focal point for convection, and will continue to be the case as we move into the new
+      D3. The previous SLGT risk was not only maintained, but expanded further east into the Central and Southern Ohio
+      Valley with an emphasis along the Ohio River basin where models are keen to heavy precip prospects during the
+      afternoon and evening hours Wednesday. The SLGT expands through much of the South-Central Plains, and back into the
+      Southern High Plains where scattered thunderstorms with heavy rainfall are increasingly likely come Wednesday evening
+      as the environment remains buoyant and sufficiently moist for stronger convective cores capable of rates >2"/hr at
+      times.  Kleebauer
+
+====================================================================================================
+INIT 20261013 DAY 3 valid 12Z Thu Oct 15 | FG 20261013/day3_modelb20.npz | truth UFVS final [from WPC's later-lead copies: vday2,vday3,vday4,vday5] (55 cells), impact 41 cells
+   SLGT+ cells: FG 55, WPC 86; MDT+: FG 10, WPC 0; observed inside SLGT+: FG 15, WPC 28
+   [WPC SLGT+, FG < SLGT] 36 cells, NM/OK/TX (33.0N 101.8W): FG mean 0.07, WPC max 2; observed 15, impact 15
+   [FG SLGT+, WPC < SLGT] 5 cells, TX (33.4N 98.4W): FG mean 0.20, WPC max 1; observed 2, impact 2
+   [FG MDT+, WPC < MDT] 10 cells, TX (30.8N 101.9W): FG mean 0.70, WPC max 2; observed 2, impact 0
+   --- ERD VALLEY [AL/CO/FL/GA/KS/NE/NM/OK/SC/TX/WY]
+      The second half of the week will feature quite the large scale shift in the pattern as our cold front to the north
+      will make steady progress southward through the period with a strong push from a significant area of surface high
+      pressure originating out of Canada. The upper pattern will finally see our western ULL disturbance open back into a
+      shortwave trough and eject east into the Plains. To the north, a stout shortwave trough will pivot southeast out of
+      the Canadian Prairies with a robust mid-level shortwave rounding the trough base and carving out significantly lower
+      heights over the Northern CONUS and points east. This disturbance will merge with our shortwave over the Plains by
+      Friday morning generating a robust longwave trough to the east and strengthening ridge along the Rockies leading to a
+      stout surface high migrating out of Canada by Thursday AM and beyond. This entire upper level evolution will lead to
+      our cold front being propelled rapidly to the south after 00z Friday as diurnal mixing ceases and the front faces
+      little resistance on its push southward. The upper level setup over the Southeast CONUS will still be in position to
+      provide a continued draw of rich theta_E air out of the Gulf into the Southern Plains ahead of the front meaning the
+      convergence signature and prospects for heavy rainfall will continue for those along and ahead of the front.  The
+      greatest potential for heavy rain will exist over the Southern High Plains into southwestern TX as they will be the
+      last places to see the frontal passage at any point in the forecast period with areas of the Big Bend and Lower Trans
+      Pecos likely to not see the front until perhaps after the D3 time frame. General instability maximum and PWAT
+      anomalies up near +3 standard deviations correlate to heavy thunderstorm prospects over the Southern High Plains with
+      a corridor of significant rainfall potential from the Western Rolling Hills of TX, through the Permian Basin and
+      Concho Valley, down into the Big Bend area and over into the terrain of southwest TX. Some added isentropic ascent
+      will lead to prolonged periods of heavy rain, even after the front passes until a more robust dry air advection regime
+      takes shape beyond the current D3. Totals within ensembles are upwards of 2-4" across west TX with the max focused
+      over the Stockton Plateau towards the RGV within the Big Bend. This setup resembles some of the more prominent heavy
+      rain depictions for west TX as the combination of pre-frontal convection and then prolonged isentropically forced
+      precipitation will account for a cumulative effect, leading to such a robust QPF depiction. This is trending towards a
+      formidable setup for this area of the CONUS with a high-end SLGT now forecast over the above areas. There is a
+      potential for an upgrade in the risk further, but will wait to see if there are any timing changes with the front as
+      that could make a significant difference in the threat. For now, the SLGT risk was deemed sufficient with assessment
+      expected in future updates.  Kleebauer
+
+====================================================================================================
+INIT 20261014 DAY 1 valid 12Z Wed Oct 14 | FG 20261014/day1_modelb20.npz | truth UFVS final (76 cells), impact 87 cells
+   SLGT+ cells: FG 179, WPC 281; MDT+: FG 40, WPC 25; observed inside SLGT+: FG 53, WPC 59
+   [WPC SLGT+, FG < SLGT] 120 cells, AR/IL/IN/KS/KY/MO/OH/TN/WV (37.5N 88.7W): FG mean 0.08, WPC max 2; observed 5, impact 8
+   [WPC SLGT+, FG < SLGT] 15 cells, TX (31.6N 103.1W): FG mean 0.11, WPC max 2; observed 2, impact 2
+   [FG SLGT+, WPC < SLGT] 29 cells, CO/UT/WY (40.2N 108.1W): FG mean 0.24, WPC max 0; observed 2, impact 2
+   [FG SLGT+, WPC < SLGT] 6 cells, OK/TX (34.2N 96.2W): FG mean 0.22, WPC max 1; observed 0, impact 0
+   [FG MDT+, WPC < MDT] 21 cells, OK/TX (34.1N 98.7W): FG mean 0.50, WPC max 2; observed 14, impact 15
+   [WPC MDT+, FG < MDT] 3 cells, OK (35.8N 98.0W): FG mean 0.37, WPC max 3; observed 3, impact 3
+   --- ERD OF OKLAHOMA INTO THE RED RIVER VALLEY OF TEXAS [AL/AZ/CO/FL/GA/IL/IN/KS/KY/MI/MO/MS/NC/NE/NM/OH/OK/PA/SC/TN/TX/UT/VA/WI/WV/WY]
+      Current upper level setup is shifting into a classic longwave pattern suitable for widespread convective impacts and
+      heavy rain potential from southwest TX up through the Plains, arcing back into the Mid-Mississippi and Ohio Valleys.
+      Deep upper low (ULL) positioned over the interior west will slowly pivot eastward, maintaining a persistent diffluent
+      pattern centered downstream of the Rockies leading to multiple rounds of convection and flash flood prospects over the
+      Central and Southern Plains. At the surface, multiple surface lows are analyzed over the CO Front Range back into the
+      Four Corners with another set of weaker lows aligned within a quasi-stationary front extending from the Plains into
+      the Ohio Valley. The whole setup is in flux with the slow evolution of the longwave trough over the west, but we'll
+      finally see some progression of the frontal waves, and front in general, as we move into the second half of the D1
+      period as another key component in the setup makes its presence known further north.  WV satellite over the Northern
+      CONUS into Canada notes a digging shortwave trough migrating southeast out of the Canadian Prairies that will continue
+      to dig south and strengthen as it merges with a mid-level vorticity maxima streaming northeast out of the Plains
+      involved in the current convective regime this evening. The shortwave to the north will amplify and create a
+      pronounced meridional regime that will act as a pivotal piece to the surface reflection as a surface high will slide
+      south out of western Canada and strengthen rapidly thanks to the general upper level amplification. This will take our
+      "stalemate" currently analyzed over the Plains and give it the push necessary to finally press the quasi-stationary
+      front southward, turning the front into a textbook cold front on the leading edge of the surface ridge to the north.
+      This combined with convergent flow around the western periphery of a ridge centered over the Lower Mississippi Valley
+      will lead to a significant rainfall threat across portions of Southern Plains, especially into OK and the Red River
+      basin between OK/TX.  00z HREF this evening was noteworthy with regards to more substantial prospects for flash
+      flooding given the probabilistic output, as well as the appreciable HREF mean QPF distribution across the Southern
+      Plains. The frontal progression will make the area of southwest to central OK as the primary axis for heavy convection
+      as convergent flow in-of the front, along with PWAT anomalies bordering and/or exceeding record levels to date will
+      provide a sufficient environment capable for producing heavy rainfall with efficient warm rain processes capable for
+      more significant totals in the region. Latest CAMs and global deterministic signals are robust with multiple pieces of
+      guidance now indicating widespread areas of 3-5" of rain with maxima upwards of 8" according to low-end probabilities
+      within the ensemble for exceeding the 8 inch threshold (15-25%). The greatest probabilities for exceeding all three of
+      the 3/5/8 inch thresholds are positioned over central OK with the OKC metro as a notable data point in the middle of
+      the elevated prob fields. Considering the alignment of the front and the multi-round evolution of convection during
+      the period, this has merit considering the front will likely not be out of the area until late in the forecast cycle,
+      and perhaps even bleeding into the new D2 time frame as the fight between the ridge axis over the Southeast and the
+      strengthening surface high to the north will clash with the eventual winner being the high over the north moving into
+      Thursday. LLJ upwards of 40kts is anticipated over the Southern High Plains into OK which only adds to the setup as
+      the shear component will allow for merging cells and larger convective clusters to materialize and hold together for
+      extended periods before fading as they move northeast with the mean flow. This will be the main cause for such a
+      widespread significant rainfall across the region in this period.  Heavy rainfall will also be plausible over the
+      Southern High Plains of TX, as well as over the Ohio Valley with the former being the more prominent for heavy rain
+      prospects thanks to deeper moisture flux and ample instability positioned around the western flank of the Southeast
+      ridge. The Ohio Valley threat is due to the migration of mid-level energy out of the Plains within the confines of the
+      quasi-stationary front which will delineate the more appreciable deep layer moisture along and south of the boundary
+      with a slow filtering of drier from the north as a weaker ridge moves over the Great Lakes. Areas from the TX Big Bend
+      up through the Permian Basin and Caprock could see localized amounts of 2-4" which would certainly cause issues within
+      any urbanized zones and areas with several low-water crossings that are littered over the area. Areas in the Ohio
+      Valley are generally more in the 1-3" range for totals, but a few stronger cells over places near the Ohio River may
+      see locally higher amounts which could result in flash flood potential.  In coordination with the local Norman, OK
+      WFO, a Moderate Risk of excessive rainfall was added to the new D1 period with emphasis on areas from southwestern OK
+      and the Red River basin up through central OK and into the Tulsa metro area. This aligns with the greatest
+      probabilities for greater than both 3 and 5 inch thresholds within both the HREF and REFS outputs this evening.
+      Despite some antecedent drier conditions, the record breaking environment in terms of PWATs and repeating axis of
+      convection would be sufficient for locally significant flash flood potential, especially into the OKC metro where
+      flash flooding concerns are highest. The SLGT risk from the previous forecast still extends from southwest TX up
+      through the Mid-Mississippi and Ohio Valleys with an eastern inflection over the Central Appalachian front in WV where
+      the threat for 1-2"/hr rainfall in the period has trended up over the past few model cycles, indicative of the
+      environmental conditions in place.  Kleebauer
+
+====================================================================================================
+INIT 20261014 DAY 2 valid 12Z Thu Oct 15 | FG 20261014/day2_modelb20.npz | truth UFVS final [from WPC's later-lead copies: vday2,vday3,vday4,vday5] (55 cells), impact 41 cells
+   SLGT+ cells: FG 81, WPC 77; MDT+: FG 35, WPC 0; observed inside SLGT+: FG 35, WPC 27
+   [WPC SLGT+, FG < SLGT] 7 cells, OK (34.9N 97.9W): FG mean 0.13, WPC max 2; observed 1, impact 5
+   [FG SLGT+, WPC < SLGT] 14 cells, TX (31.4N 99.4W): FG mean 0.36, WPC max 1; observed 13, impact 3
+   [FG MDT+, WPC < MDT] 35 cells, TX (30.8N 101.5W): FG mean 0.61, WPC max 2; observed 12, impact 4
+   --- ERD WEST TEXAS INTO OKLAHOMA [AL/CO/FL/GA/KS/NE/NM/OK/SC/TX/WY]
+      Complex upper level evolution across the northern half of the CONUS will lead to our first strong cold front of the
+      season being propelled rapidly to the south Thursday evening as diurnal mixing ceases near sunset and the front faces
+      little resistance on its push southward. The upper level setup over the Southeast CONUS will still be in position to
+      provide a continued draw of rich theta_E air out of the Gulf into the Southern Plains ahead of the front meaning the
+      convergence signature and prospects for heavy rainfall will continue for those along and ahead of the front.  The
+      greatest potential for heavy rain will exist over the Southern High Plains into southwestern TX as they will be the
+      last places to see the frontal passage at any point in the forecast period with areas of the Big Bend and Lower Trans
+      Pecos likely to not see the front until perhaps after the D2 time frame. General instability maximum and PWAT
+      anomalies up near +3 standard deviations correlate to heavy thunderstorm prospects over the Southern High Plains with
+      a corridor of significant rainfall potential from the Western Rolling Hills of TX, through the Permian Basin and
+      Concho Valley, down into the Big Bend area and over into the terrain of southwest TX. Some added isentropic ascent
+      will lead to prolonged periods of heavy rain, even after the front passes until a more robust dry air advection regime
+      takes shape beyond the current D3.  Ensembles continue to trend towards an area of appreciable rainfall, especially
+      south of the Pecos River in west TX where the greatest instability axis is located, along with substantially high
+      PWATs running between 1.5-2", a signal that would easily encroach on the 95-99th percentile according to the latest
+      NAEFS and ECENS climatological percentiles. Forecast total remain prolific for this area of the CONUS with guidance
+      inferring on a broad area of at least 2-4", locally higher, across portions of west TX with the max focused over the
+      Stockton Plateau towards the RGV within the Big Bend. This setup resembles some of the more prominent heavy rain
+      depictions for west TX as the combination of pre-frontal convection and then prolonged isentropically forced
+      precipitation will account for a cumulative effect, leading to such a robust QPF depiction.  This is trending towards
+      a formidable setup for this area of the CONUS with a high- end SLGT remaining the forecast over the above areas. There
+      is a potential for an upgrade in the risk further as the the progged cold front will play a significant role in the
+      potential, thus will need to evaluate any timing differences in the latitudinal push of the front itself. For now, a
+      pretty high likelihood of at least scattered flash flood prospects within the Stockton Plateau to Big Bend area with
+      outside chances for more appreciable flash flooding in the areas of both Midland/Odessa over into San Angelo. The
+      previous SLGT was adjusted a bit further north to encompass southern OK to account for lingering flash flood chances
+      beyond the main impacts from the now D1.  Kleebauer
+
+====================================================================================================
+INIT 20261014 DAY 3 valid 12Z Fri Oct 16 | FG 20261014/day3_modelb20.npz | truth UFVS final (7 cells), impact 0 cells
+   SLGT+ cells: FG 9, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   [FG SLGT+, WPC < SLGT] 4 cells, ME (45.0N 67.4W): FG mean 0.20, WPC max 0; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 4 cells, WV (38.8N 80.5W): FG mean 0.20, WPC max 0; observed 0, impact 0
+
+====================================================================================================
+INIT 20261015 DAY 1 valid 12Z Thu Oct 15 | FG 20261015/day1_modelb20.npz | truth UFVS final [from WPC's later-lead copies: vday2,vday3,vday4,vday5] (55 cells), impact 41 cells
+   SLGT+ cells: FG 98, WPC 92; MDT+: FG 26, WPC 13; observed inside SLGT+: FG 43, WPC 43
+   [WPC SLGT+, FG < SLGT] 6 cells, TX (31.1N 103.3W): FG mean 0.10, WPC max 2; observed 1, impact 1
+   [FG SLGT+, WPC < SLGT] 10 cells, OK (35.0N 97.0W): FG mean 0.20, WPC max 1; observed 0, impact 5
+   [FG MDT+, WPC < MDT] 13 cells, TX (31.0N 100.2W): FG mean 0.52, WPC max 2; observed 11, impact 3
+   --- ERD OF WEST TEXAS [AL/FL/GA/ID/IN/KY/MS/MT/OH/OK/SC/TX/WV/WY]
+      The setup for Thursday into early Friday morning continues to trend towards a very active period across portions of
+      the Southern Plains as a cold front drives south with the aid of a strengthening surface ridge emanating out Canada.
+      Complex longwave evolution will generate quite a strong surface response with high pressure nosing out of western
+      Canada, eventually strengthening into a 1040+ mb high centering over Montana by later this afternoon. This will
+      finally push the front bisecting the Plains through the Ohio Valley southward creating a focused area of low-level
+      convergence as it interacts with rich theta_E air positioned over the Southern Plains of OK/TX. Current surface
+      analysis maintains our ridge across the Lower Mississippi Valley with a prevailing south to southwest fetch out of the
+      adjacent Gulf, leading to a fairly pronounced deep layer moisture source across much of the Lone Star state and the
+      eastern half of OK. PWATs centered over west TX up through OK remain very much elevated with the 00z RAOB's out of
+      both KOUN and KMAF indicating PWAT anomalies encroaching on +2 to +3 standard deviations when accounting for
+      climatology. This is also well above the 90th percentile with the NAEFS outputs signaling closer to the upper 97-99th
+      percentile when adjusting for seasonal climo, so the environmental conditioning is more than favorable for prospects
+      of heavy rainfall in any convective regimes.  Streaming mid- level vorticity within the western flank of our ridge
+      over the Southeast CONUS will continue for at least another 24 hours before the general pattern, both at the surface
+      and aloft, finally shifts and the threat for significant convective coverage and associated impacts diminishes across
+      the region. Classic low- level convergence regime with the front will allow for the standard continuation of
+      convection over the Southern Plains the first part of Thursday with the eventual decay in the magnitude for a short
+      time late-morning into the afternoon. By the mid to late-afternoon time frame, we'll begin seeing our front take a
+      dive south as it begins feeling the pressure gradient pattern building over the Plains and Northern Rockies thanks to
+      our maturing high out of the Canadian Prairies. By the following evening (Thursday night), the nocturnal LLJ will
+      respond ahead of the approaching boundary leading to enhanced low to mid-level convergence from the eastern Permian
+      Basin down through the adjacent Concho Valley, into the Big Bend and Lower Trans Pecos. The further south the setup,
+      the more prolonged the heavy convective regime will last creating a cumulative effect of all the heavy rain occurring
+      during the period.  A noteworthy precipitation gradient can be seen within the ensemble means with heavy QPF
+      signatures over the Big Bend to Lower Trans Pecos with a gradient decline as you move northward. Areal average QPF
+      between 3-5" with locally higher amounts are anticipated along and south of I-10, mainly east of the Davis Mountains
+      with the maxima centered over the Lower Pecos River basin between Sanderson to north of Del Rio. 00z HREF/REFS
+      neighborhood probabilities continue to pinpoint 70-100% exceedance probs for >3" with even a pocket of 50-80% for >5"
+      positioned over Terrell county in the Big Bend up through portions of the Lower Concho Valley. This is the area where
+      the convective pattern will linger the longest before the eventual frontal progression pushes the front through the
+      area, but it's also the area with the greatest instability and deep layer moisture presence when assessing raw PWAT
+      indices being forecast.  Considering such a robust signal, the previous MDT risk forecast is still very much in play
+      with only minor modifications to the risk itself from the previous issuance. Continuity and the enhanced probabilities
+      maintain a favorable prospect for widespread flash flooding across the aforementioned areas with even a threat for
+      areas north around the central Concho Valley, including the San Angelo area and surrounds. The SLGT risk extends
+      further north into southern OK with the initial convective threat carrying over from the morning hours and some
+      overlap in the afternoon on initiation before the front finally pushes through the air and dry air advection in wake
+      of the front puts an end to the threat. DFW metro will be right on the edge of seeing more appreciable rainfall, but
+      current progs are the worst stays just outside the metroplex this period. Will be something to monitor moving forward,
+      but the area remains in the MRGL encompassing the outskirts of the main axis of heavier precip and associated SLGT
+      risk.  Kleebauer
+
+====================================================================================================
+INIT 20261015 DAY 2 valid 12Z Fri Oct 16 | FG 20261015/day2_modelb20.npz | truth UFVS final (7 cells), impact 0 cells
+   SLGT+ cells: FG 10, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   [FG SLGT+, WPC < SLGT] 5 cells, ME/NH/VT (45.1N 72.0W): FG mean 0.17, WPC max 0; observed 0, impact 0
+
+====================================================================================================
+INIT 20261015 DAY 3 valid 12Z Sat Oct 17 | FG 20261015/day3_modelb20.npz | truth UFVS final (6 cells), impact 4 cells
+   SLGT+ cells: FG 9, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 5, WPC 0
+   [FG SLGT+, WPC < SLGT] 7 cells, FL (26.1N 80.3W): FG mean 0.22, WPC max 1; observed 5, impact 4
+   --- ERD OF THE FLORIDA EAST COAST [FL]
+      Cold front will be pushing through the Florida Peninsula by Friday night and maintaining slow progression southward
+      through Saturday with a bit of a frictional convergence regime along the east coast. Surface ridging to the north
+      coupled with the front will allow for prevailing east to northeast flow off the nearby Atlantic with focused
+      convergence along the front as it motions south. Current progs are for the front to be aligned between Melbourne and
+      West Palm Beach by Saturday afternoon which should coincide with the diurnal max instability. As of now, the signal
+      shows convection confined right along the coast with little progression inland, so the threat for any heavy rainfall
+      is along that immediate coastal plain. That said, that's the main population center with urban sprawl up and down this
+      area of the state, and with the environment conducive for locally 2-3"/hr within any convective cores, imagine
+      isolated totals of 4-6" are very much plausible in this scenario. It's a tricky setup with low areal coverage of heavy
+      rain potential given the expected proxy to the coast. Considering the marginal signal within the global deterministic
+      and ensemble bias correction, the previous MRGL risk was maintained with no adjustment.  Kleebauer
+
+====================================================================================================
+INIT 20261016 DAY 1 valid 12Z Fri Oct 16 | FG 20261016/day1_modelb20.npz | truth UFVS final (7 cells), impact 0 cells
+   SLGT+ cells: FG 0, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   --- ERD OF CENTRAL/SOUTH FLORIDA [FL]
+      Locally heavy to potentially excessive rainfall will be possible today across portions of the central and southern
+      Florida peninsula given the moist and unstable airmass in place and expected slow storm motion. The Marginal Risk
+      continues to highlight the area where the HREF and REFS both generally show higher (greater than 50 percent)
+      probabilities for accumulations exceeding 3 inches.  Bann
+
+====================================================================================================
+INIT 20261016 DAY 2 valid 12Z Sat Oct 17 | FG 20261016/day2_modelb20.npz | truth UFVS final (6 cells), impact 4 cells
+   SLGT+ cells: FG 10, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 4, WPC 0
+   [FG SLGT+, WPC < SLGT] 10 cells, FL (25.6N 80.7W): FG mean 0.21, WPC max 1; observed 4, impact 3
+   --- ERD OF THE FLORIDA EAST COAST [FL]
+      Showers and thunderstorms...some capable of producing localized downpours that result in flooding...should develop
+      along and ahead of a cold front making its way southward across the Florida peninsula on Saturday. Both the HreF/RRFS
+      guidance develop low-end probabilities of flash flood guidance near the front during the time of maximum diurnal
+      heating. Rainfall rates of locally 2-3"/hr within any convective cores suggest isolated totals of 4-6" are very much
+      plausible. The previous MRGL risk was maintained with no adjustment.  Bann
+
+====================================================================================================
+INIT 20261016 DAY 3 valid 12Z Sun Oct 18 | FG 20261016/day3_modelb20.npz | truth UFVS final (0 cells), impact 0 cells
+   SLGT+ cells: FG 0, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   --- ERD FL Gold Coast [FL]
+      A well defined cold front is expected to press southward before stalling south of Florida on Monday. Moderate to
+      strong post- frontal on-shore flow Low level flow will focus moisture flux convergence in proximity of the front.
+      Strong boundary layer convergence maxima likely along the east central coast of Florida, which would be strongest
+      overnight will support potential for locally heavy rains from well defined rain bands that may train for periods early
+      Sunday. There has been a subtle southward shift in the placement of the rainfall compared with previous model
+      runs...but spaghetti plots from the ECMWF Ensembles and the GEFS ensembles still indicate that some potential lingers
+      for 3+ inch amounts during the period. Consequently...shrunk the Marginal risk area somewhat but did not remove it.
+      Bann
+
+====================================================================================================
+INIT 20261017 DAY 1 valid 12Z Sat Oct 17 | FG 20261017/day1_modelb20.npz | truth UFVS final (6 cells), impact 4 cells
+   SLGT+ cells: FG 11, WPC 7; MDT+: FG 3, WPC 0; observed inside SLGT+: FG 5, WPC 5
+   [FG SLGT+, WPC < SLGT] 3 cells, FL (25.3N 80.7W): FG mean 0.22, WPC max 1; observed 0, impact 0
+   [FG MDT+, WPC < MDT] 3 cells, FL (26.2N 80.2W): FG mean 0.48, WPC max 2; observed 3, impact 3
+   --- ERD THE FLORIDA EAST COAST [FL]
+      Similar to Friday, deep moisture as shown by precipitable water value's at or above 2 inches will be in place across
+      portions of central/south Florida throughout the period. This combined with diurnal heating will lead to enough
+      instability for scattered thunderstorms capable pf producing 2 to 3 inch per hour rainfall rates along and ahead of a
+      cold front. Veering onshore flow with the passing front will also help to support convergence along the east/Atlantic
+      coast with the potential for repeated and persistent, slow-moving thunderstorms and longer- duration rainfall. The 00Z
+      high resolution guidance supports the Slight Risk area introduced on Friday resulting in few changes from the previous
+      outlook.\  Bann
+
+====================================================================================================
+INIT 20261017 DAY 2 valid 12Z Sun Oct 18 | FG 20261017/day2_modelb20.npz | truth UFVS final (0 cells), impact 0 cells
+   SLGT+ cells: FG 0, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   --- ERD North Carolina Outer Banks [NC]
+      There will be increasing chances for heavy rainfall along the North Carolina as a Nor'easter develops off-shore. The
+      00Z guidance tended more off-shore than the previous runs but the magnitude of the east-west spread in the placement
+      of the low suggests maintaining the Marginal Risk is prudent.
+   --- ERD South Florida [FL]
+      A well defined cold front is expected to press southward before stalling south of Florida late tomorrow night or early
+      Monday morning. Showers and thunderstorms capable of producing downpour will be focused in vicinity of the
+      front...especially in the afternoon and evening where moisture flux convergence is maximized by moderate post- frontal
+      on- shore flow. Three+ inch amounts are locally possible along the coast but there is more guidance indicating the
+      heaviest rainfall will be off-shore. A Marginal Risk still is sufficient given the low-end confidence of rainfall
+      placement,  Bann
+
+====================================================================================================
+INIT 20261017 DAY 3 valid 12Z Mon Oct 19 | FG 20261017/day3_modelb20.npz | truth UFVS provisional (posted Oct 22 20:54Z) (3 cells), impact 0 cells
+   SLGT+ cells: FG 0, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   --- ERD CAROLINA OUTER BANKS MONDAY INTO TUESDAY NIGHT []
+      Numerical guidance continues ti show an area of low pressure offshore, there has been high run to run variability in
+      the east- to-west placement of the low and its associated rainfall. That will dictate whether heavy rain makes it
+      onshore or not. The 17/00Z GFS inched closer to the Outer Banks while the 17/00Z ECMWF headed farther out to sea
+      showing the predictability of this system improved little. The 17/00Z ECMWF AIFS and 17/00Z AIGFS remained supportive
+      of their control/operational runs respectively. As a result...the Marginal Risk remained largely unchanged from
+      continuity.  Bann
+
+====================================================================================================
+INIT 20261018 DAY 1 valid 12Z Sun Oct 18 | FG 20261018/day1_modelb20.npz | truth UFVS final (0 cells), impact 0 cells
+   SLGT+ cells: FG 2, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   --- ERD South Florida [FL]
+      A secondary cold front will make its way southward across south Florida today resulting in redevelopment of
+      thunderstorms. Some of the storms will be capable of producing localized downpours over urbanized areas. After the
+      rainfall in the period prior to the start of the Day 1 period...the area may be more prone to flash ponding and
+      excessive rain, Hence the Marginal Risk is maintained.  Bann
+
+====================================================================================================
+INIT 20261018 DAY 2 valid 12Z Mon Oct 19 | FG 20261018/day2_modelb20.npz | truth UFVS provisional (posted Oct 22 20:54Z) (3 cells), impact 0 cells
+   SLGT+ cells: FG 0, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+
+====================================================================================================
+INIT 20261018 DAY 3 valid 12Z Tue Oct 20 | FG 20261018/day3_modelb20.npz | truth UFVS provisional (posted Oct 22 20:53Z) (2 cells), impact 0 cells
+   SLGT+ cells: FG 0, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   --- ERD Southwest []
+      The atmosphere still doesn't appear to be sufficiently saturated with 0.75 inches to 1 inch nor terribly unstable with
+      only a few hundred J/kg of CAPE forecast by the 00Z GFS. As a result...did not outlook a Marginal Risk in this part of
+      the country.  Bann
+
+====================================================================================================
+INIT 20261019 DAY 1 valid 12Z Mon Oct 19 | FG 20261019/day1_modelb20.npz | truth UFVS provisional (posted Oct 22 20:54Z) (3 cells), impact 0 cells
+   SLGT+ cells: FG 0, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   --- ERD THE SOUTHWEST []
+      A positively tilted upper level trough shears eastward ahead of a deep layer cyclone dropping offshore the West Coast
+      today helping to trigger widely scattered thunderstorms. An influx of anomalous moisture by mid October standards
+      (precipitable water values of 0.75-1") from the Pacific and sufficient instability (1000-1500 J/KG MLCAPE) should
+      support locally heavy downpours. Integrated Vapor Transport eclipses 250 kg/ms. The ingredients available suggest that
+      2" an hour amounts are possible where sufficient cell coverage exists, which appears to be the main issue/reason why
+      the risk level is Marginal. The heaviest rains would be due to cell mergers, random training, or where cells are
+      stationary/backbuilding. This degree of rainfall would be problematic in urban areas, burn scars, box/slot canyons,
+      and dry washes/arroyos.  Roth
+
+====================================================================================================
+INIT 20261019 DAY 2 valid 12Z Tue Oct 20 | FG 20261019/day2_modelb20.npz | truth UFVS provisional (posted Oct 22 20:53Z) (2 cells), impact 0 cells
+   SLGT+ cells: FG 0, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   --- ERD Southwest [CA]
+      Anomalous moisture will remain in place Tuesday ahead of the deep layer cyclone digging southward offshore CA.
+      Integrated Vapor Transport broaches 500 kg/ms by early Wednesday morning, with the main increase after daytime
+      heating. However, overall instability remains fairly low with splotches of 500 J/kg of MU CAPE available. The risk for
+      heavy rainfall and flash flooding is non-zero, but appears to be below the 5 percent threshold at the present time.
+      The probability of rainfall exceeding flash flood guidance is less than 5 percent.  Roth
+
+====================================================================================================
+INIT 20261019 DAY 3 valid 12Z Wed Oct 21 | FG 20261019/day3_modelb20.npz | truth UFVS provisional (posted Oct 22 20:52Z) (72 cells), impact 35 cells
+   SLGT+ cells: FG 136, WPC 109; MDT+: FG 24, WPC 0; observed inside SLGT+: FG 36, WPC 37
+   [WPC SLGT+, FG < SLGT] 41 cells, AZ/CO/NM/UT (36.8N 108.9W): FG mean 0.09, WPC max 2; observed 20, impact 2
+   [WPC SLGT+, FG < SLGT] 16 cells, AZ/UT (36.2N 113.3W): FG mean 0.11, WPC max 2; observed 0, impact 3
+   [FG SLGT+, WPC < SLGT] 74 cells, CA/NV (35.6N 118.9W): FG mean 0.31, WPC max 1; observed 20, impact 19
+   [FG SLGT+, WPC < SLGT] 11 cells, AZ (32.7N 111.3W): FG mean 0.23, WPC max 1; observed 0, impact 0
+   [FG MDT+, WPC < MDT] 17 cells, CA (34.2N 119.1W): FG mean 0.56, WPC max 1; observed 10, impact 11
+   [FG MDT+, WPC < MDT] 7 cells, AZ (33.9N 111.8W): FG mean 0.45, WPC max 2; observed 0, impact 1
+   --- ERD Southwest [AZ/CA/CO/NM/NV/UT]
+      On Wednesday/Wednesday night, a deep layer cyclone moves into southwest CA and scoops up moisture from a dying Trudy,
+      flinging it into the Southwest. A broadening zone of 300-600 kg/ms of Integrated Vapor Transport envelops the
+      Southwest.  Near the cold low itself, MU CAPE of 500+ J/kg and precipitable water values of 1-1.3" with up to 30 kts
+      of onshore flow at 850 hPa is forecast, which would support hourly amounts to 2" where cells manage to train or
+      backbuild within the terrain. There are enough ingredients available/heavy rain signal for the existing Marginal Risk
+      for the Transverse and Peninsular Ranges, which is there to help cover burn scar concerns.  Across portions of the
+      Southwest, MU/ML CAPE is forecast to rise to 1000-1500 J/kg with lesser amounts to the north across the Great
+      Basin/Rockies, with precipitable water values rising into 0.75-1.5" range. The ingredients available along with
+      deterministic guidance QPF output appear sufficient to maintain the existing Slight Risk. Hourly rain amounts to 2.5"
+      would be possible across portions of AZ, NM, and the Four Corners in widely scattered to scattered spots. Urban areas,
+      burn scars, slot/box canyons, and dry washes/arroyos would be the main areas of concern with the heavy rainfall
+      anticipated.  Roth
+
+====================================================================================================
+INIT 20261020 DAY 1 valid 12Z Tue Oct 20 | FG 20261020/day1_modelb20.npz | truth UFVS provisional (posted Oct 22 20:53Z) (2 cells), impact 0 cells
+   SLGT+ cells: FG 0, WPC 0; MDT+: FG 0, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   --- ERD Southwest [AZ/CA/NM]
+      Anomalous moisture will remain in place Tuesday ahead of the deep layer cyclone digging southward offshore CA.
+      Integrated Vapor Transport broaches 500 kg/ms by early Wednesday morning, with the main increase after sunset. The 03z
+      RAP indicates that MU CAPE could broach 1000 J/kg across southern AZ, migrating westward from the AZ/NM border towards
+      Phoenix. When the moisture surge comes in from the Gulf of CA/tropical eastern Pacific, bringing precipitable water
+      values up to 0.75-1.25". There is some concern that shortwaves rounding the incoming upper level low/trough could lead
+      to some convection Tuesday night into very early Wednesday. Raised a Marginal Risk for portions of southern and
+      central AZ given the parameters that come in after sunset, of which there is some, albeit disagreeable, signal for in
+      the 00z REFS/HREF guidance.  Roth
+
+====================================================================================================
+INIT 20261020 DAY 2 valid 12Z Wed Oct 21 | FG 20261020/day2_modelb20.npz | truth UFVS provisional (posted Oct 22 20:52Z) (72 cells), impact 35 cells
+   SLGT+ cells: FG 180, WPC 135; MDT+: FG 30, WPC 0; observed inside SLGT+: FG 40, WPC 40
+   [WPC SLGT+, FG < SLGT] 23 cells, AZ/CO/NM/UT (37.7N 108.8W): FG mean 0.08, WPC max 2; observed 12, impact 0
+   [WPC SLGT+, FG < SLGT] 24 cells, AZ/NM (34.3N 108.6W): FG mean 0.06, WPC max 2; observed 0, impact 2
+   [FG SLGT+, WPC < SLGT] 70 cells, CA/NV (36.2N 118.4W): FG mean 0.27, WPC max 1; observed 13, impact 11
+   [FG SLGT+, WPC < SLGT] 4 cells, AZ/NV (36.8N 114.2W): FG mean 0.18, WPC max 1; observed 0, impact 1
+   [FG SLGT+, WPC < SLGT] 5 cells, AZ (35.4N 109.7W): FG mean 0.25, WPC max 1; observed 0, impact 1
+   [FG SLGT+, WPC < SLGT] 16 cells, AZ (32.9N 112.1W): FG mean 0.25, WPC max 1; observed 0, impact 0
+   [FG MDT+, WPC < MDT] 14 cells, AZ (34.3N 112.0W): FG mean 0.51, WPC max 2; observed 0, impact 1
+   [FG MDT+, WPC < MDT] 14 cells, CA (34.1N 119.1W): FG mean 0.59, WPC max 2; observed 8, impact 8
+   --- ERD Southwest [AZ/CA/CO/NM/NV/UT]
+      On Wednesday/Wednesday night, a deep layer cyclone moves to Point Conception and scoops up moisture from the tropics,
+      flinging it into the Southwest. A broadening zone of 300-600 kg/ms of Integrated Vapor Transport envelops the
+      Southwest. Near the cold low itself, MU CAPE of ~500 J/kg and precipitable water values of 1-1.3" with up to 30 kts of
+      onshore flow at 850 hPa is forecast, which would support hourly amounts to 2" where cells manage to train or backbuild
+      within the terrain. Per coordination with LOX/the Oxnard CA forecast office, went ahead and upgraded to a Slight Risk
+      for portions of SoCal, including the coastal ranges north of Point Conception and the western Transverse Ranges to its
+      east, into the Los Angeles metropolitan areas.  Across portions of the Southwest, MU/ML CAPE is forecast to rise to
+      1000-3000 J/kg with lesser amounts to the north across the Great Basin/Rockies, with precipitable water values rising
+      into 0.75-1.5" range. The ingredients available along with deterministic guidance QPF output appear sufficient to
+      maintain the existing Slight Risk. Hourly rain amounts to 2.5" would be possible across portions of AZ, NM, and the
+      Four Corners in widely scattered to scattered spots due to cell training or where cells backbuild or merge. Urban
+      areas, burn scars, slot/box canyons, and dry washes/arroyos would be the main areas of concern with the heavy rainfall
+      anticipated.  Roth
+
+====================================================================================================
+INIT 20261020 DAY 3 valid 12Z Thu Oct 22 | FG 20261020/day3_modelb20.npz | truth none posted yet (0 cells), impact 58 cells
+   SLGT+ cells: FG 225, WPC 163; MDT+: FG 37, WPC 0; observed inside SLGT+: FG 0, WPC 0
+   [WPC SLGT+, FG < SLGT] 48 cells, AZ/CO/NM (35.6N 107.4W): FG mean 0.10, WPC max 2; observed 0, impact 18
+   [FG SLGT+, WPC < SLGT] 33 cells, ID/NV/OR (40.9N 118.0W): FG mean 0.21, WPC max 0; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 38 cells, UT (39.6N 111.7W): FG mean 0.21, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 3 cells, CA (36.2N 119.2W): FG mean 0.20, WPC max 0; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 30 cells, AZ/NM/NV (33.5N 111.7W): FG mean 0.24, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 3 cells, CA (33.8N 117.7W): FG mean 0.17, WPC max 1; observed 0, impact 2
+   [FG MDT+, WPC < MDT] 19 cells, AZ/CO/NM/UT (37.5N 109.7W): FG mean 0.57, WPC max 2; observed 0, impact 4
+   [FG MDT+, WPC < MDT] 18 cells, AZ/NM (33.5N 110.9W): FG mean 0.52, WPC max 2; observed 0, impact 6
+   --- ERD THE SOUTHWEST AND FOUR CORNERS REGION THURSDAY/THURSDAY NIGHT [AZ/CA/CO/NM/NV/UT]
+      The Slight Risk area remains for parts of the Southwest/Four Corners on Thursday as a deep mid/upper level low and
+      accompanying amplified upper trough moves from CA into the Great Basin. Heavy to potentially excessive rainfall
+      remains a concern given the magnitude of the tropical moisture being advected into the region, with Integrated Vapor
+      Transport of up to 600 kg/ms. Deep southerly flow ahead of the approaching trough will advect an airmass with
+      precipitable water values of 1-1.5" into the region, very high by October standards. Freezing levels will be quite
+      high in southwest CO, close to the mountain peaks. MU CAPE is forecast to be 1000+ J/kg in eastern AZ early on. The
+      ingredients in place still suggest that at least locally significant impacts are a possibility. Hourly rain amounts to
+      2.5" are possible given the ingredients available. This is a higher end Slight Risk for portions of southeast AZ and
+      southwest CO. Trends will continue to be monitored and can not rule out the need for embedded Moderate risk area(s) as
+      we get closer to the event.  Urban areas, burn scars, slot/box canyons, and dry washes/arroyos would be the main areas
+      of concern with the heavy rainfall anticipated.  Roth
+
+====================================================================================================
+INIT 20261021 DAY 1 valid 12Z Wed Oct 21 | FG 20261021/day1_modelb20.npz | truth UFVS provisional (posted Oct 22 20:52Z) (72 cells), impact 35 cells
+   SLGT+ cells: FG 131, WPC 163; MDT+: FG 47, WPC 0; observed inside SLGT+: FG 35, WPC 56
+   [WPC SLGT+, FG < SLGT] 69 cells, AZ/CO/NM/UT (36.5N 108.9W): FG mean 0.07, WPC max 2; observed 26, impact 5
+   [FG SLGT+, WPC < SLGT] 26 cells, CA (36.0N 118.7W): FG mean 0.21, WPC max 1; observed 4, impact 4
+   [FG SLGT+, WPC < SLGT] 7 cells, AZ (34.3N 113.1W): FG mean 0.27, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 5 cells, CA (33.3N 117.1W): FG mean 0.28, WPC max 1; observed 1, impact 0
+   [FG MDT+, WPC < MDT] 29 cells, AZ (35.6N 111.9W): FG mean 0.49, WPC max 2; observed 10, impact 4
+   [FG MDT+, WPC < MDT] 18 cells, CA (34.2N 119.2W): FG mean 0.55, WPC max 2; observed 9, impact 10
+   --- ERD Southwest [AZ/CA/CO/NM/NV/UT]
+      On Wednesday/Wednesday night, a deep layer cyclone moves to Point Conception and scoops up moisture from the tropics,
+      flinging it into the Southwest. A broadening zone of 300-700 kg/ms of Integrated Vapor Transport envelops the
+      Southwest. Near the cold low itself, MU CAPE of ~500 J/kg and precipitable water values of 1-1.3" with up to 30 kts of
+      onshore flow at 850 hPa is forecast, which would support hourly amounts to 2" where cells manage to train or backbuild
+      within the terrain. The elevated Slight Risk was maintained for portions of SoCal, including the coastal ranges north
+      of Point Conception and the Transverse Ranges.  Across portions of the Southwest, MU/ML CAPE is forecast to rise to
+      1000-3000 J/kg with lesser amounts to the north across the Great Basin/Rockies, with precipitable water values rising
+      into 0.75-1.5" range. The ingredients available along with deterministic guidance QPF output appear sufficient to
+      maintain the existing Slight Risk. Hourly rain amounts to 2.5" would be possible across portions of AZ, NM, and the
+      Four Corners in widely scattered to scattered spots due to cell training or where cells backbuild or merge. Urban
+      areas, burn scars, slot/box canyons, and dry washes/arroyos would be the main areas of concern with the heavy rainfall
+      anticipated.
+   --- ERD Lower TX Coast [TX]
+      A low-level feature retrograding through the northwest Gulf is expected to move inland and potentially lead to heavy
+      rainfall very near the Padre Island coast. The guidance isn't sure whether or not heavy rain will be onshore or
+      offshore, so this is a conditional threat. Precipitable water values rise to 1.5-1.75". ML CAPE of 1000+ J/kg is
+      expected to slosh ashore. Raised a Marginal Risk as a precaution.  Roth
+
+====================================================================================================
+INIT 20261021 DAY 2 valid 12Z Thu Oct 22 | FG 20261021/day2_modelb20.npz | truth none posted yet (0 cells), impact 58 cells
+   SLGT+ cells: FG 440, WPC 208; MDT+: FG 57, WPC 4; observed inside SLGT+: FG 0, WPC 0
+   [WPC SLGT+, FG < SLGT] 33 cells, CO/NM (36.8N 106.9W): FG mean 0.11, WPC max 2; observed 0, impact 5
+   [FG SLGT+, WPC < SLGT] 264 cells, AZ/CA/CO/ID/NM/NV/OR/UT (38.5N 116.1W): FG mean 0.23, WPC max 1; observed 0, impact 5
+   [FG MDT+, WPC < MDT] 34 cells, AZ/CO/NM/NV/UT (37.3N 111.7W): FG mean 0.50, WPC max 2; observed 0, impact 7
+   [FG MDT+, WPC < MDT] 18 cells, AZ/NM (33.7N 110.7W): FG mean 0.51, WPC max 2; observed 0, impact 8
+   --- ERD Southwest/Four Corners [AZ/CA/CO/NM/NV/UT]
+      The Slight Risk area remains for much of the Southwest/Four Corners on Thursday as a deep mid/upper level low and
+      accompanying amplified upper trough moves from CA into the Great Basin, with a new Moderate Risk for southwest CO,
+      which was coordinated in conjunction with the Grand Junction forecast office. Heavy to potentially excessive rainfall
+      remains a concern given the magnitude of the tropical moisture being advected into the region, with Integrated Vapor
+      Transport of up to 600 kg/ms. Deep southerly flow ahead of the approaching trough will advect an airmass with
+      precipitable water values of 1-1.5" into the region, very high by October standards. Freezing levels will be quite
+      high in southwest CO, close to the mountain peaks. MU CAPE is forecast to be 1000-2000 J/kg near the AZ/NM border
+      during daytime heating, with 500 J/kg values not far upstream of southwest CO. The ingredients in place still suggest
+      that at least locally significant impacts are possible. Hourly rain amounts up to 2.5" are possible given the
+      ingredients available. This is a higher end Slight Risk for portions of AZ, NM, and UT. Urban areas, burn scars,
+      slot/box canyons, and dry washes/arroyos would be the main areas of concern with the heavy rainfall anticipated.
+   --- ERD South Florida [FL]
+      The 00z HREF/REFS are either very close, or just ashore, with a heavy rain signal across portions of the Gold Coast as
+      moisture returns from the Atlantic/Bahamas with instability from the Gulf Stream. The concern would be any convective
+      banding that tries to develop in the antiparallel flow with height seen in that area. The threat is conditional, but
+      hourly amounts to 2" are possible should any bands set up in this environment, which would be problematic in urban
+      areas.  Roth
+
+====================================================================================================
+INIT 20261022 DAY 1 valid 12Z Thu Oct 22 | FG 20261022/day1_modelb20.npz | truth none posted yet (0 cells), impact 58 cells
+   SLGT+ cells: FG 233, WPC 201; MDT+: FG 50, WPC 25; observed inside SLGT+: FG 0, WPC 0
+   [WPC SLGT+, FG < SLGT] 51 cells, AZ/CO/NM/UT (36.8N 107.7W): FG mean 0.09, WPC max 3; observed 0, impact 15
+   [WPC SLGT+, FG < SLGT] 6 cells, NV/UT (37.8N 114.7W): FG mean 0.13, WPC max 2; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 3 cells, ID (44.5N 116.3W): FG mean 0.16, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 38 cells, CA/ID/NV/OR (41.2N 118.8W): FG mean 0.26, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 20 cells, UT (40.9N 112.6W): FG mean 0.19, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 14 cells, CA (38.2N 121.4W): FG mean 0.23, WPC max 1; observed 0, impact 0
+   [FG SLGT+, WPC < SLGT] 9 cells, CA (33.8N 117.6W): FG mean 0.22, WPC max 1; observed 0, impact 3
+   [FG MDT+, WPC < MDT] 8 cells, AZ/NM (36.8N 110.4W): FG mean 0.48, WPC max 2; observed 0, impact 2
+   [FG MDT+, WPC < MDT] 16 cells, AZ/NM (33.9N 110.5W): FG mean 0.50, WPC max 2; observed 0, impact 7
+   --- ERD Southwest [AZ/CO/NM/UT]
+      A broad Slight risk remains in place across the Southwest as a deep mid to upper level low tracking into the West
+      Coast provides robust large scale scent. Dynamic forcing is further enhanced by strong upper level divergence within
+      the favorable right entrance region of an upper jet streak at the base of the trough. Ahead of the trough deep
+      southerly flow will continue to advect anomalous tropical moisture northward, resulting in a broad footprint of near
+      to record PW values for the time of year to go along with near record IVT values as well.  Instability will be
+      maximized from southern to central AZ into west central NM, where MUCAPE value upwards of 2000 J/kg are expected. This
+      corridor of greater instability is where the greatest potential for intense convective rainfall rates exists, with
+      rates locally as high as 1-2"/hr likely. Several CAMs signal the potential for brief cell training within the
+      unidirectional southerly flow this morning across central AZ, with the corridor between Phoenix and Flagstaff favored
+      along the nose of the low level moisture transport axis. This higher rainfall rate potential will gradually shift
+      eastward across central AZ and into west central NM later today into this evening. Scattered instances of flash
+      flooding are expected along his corridor, with locally significant impacts possible.  Further north, the MDT risk
+      centered over the San Juan Mountains has been expanded westward into south central and southeastern UT. Instability
+      will be comparatively lower over this northern flank, but portions of southern UT have already received heavy rainfall
+      yesterday, leaving hydrologic sensitivity elevated. A prolonged duration of scattered showers and thunderstorms is
+      expected today. While quick cell motions and marginal instability will generally cap hourly rates around 0.5"/hr, the
+      higher CAPE axis (~1000 J/kg) is forecast to nudge northward towards southern UT by later this morning and afternoon.
+      This destabilization, combined with brief cell training, should support localized swaths of 1"/hr rain rates over
+      sensitive terrain, slot canyons and washes, leading to scattered to numerous instances of flash flooding.  The San
+      Juan Mountains will see the heaviest rainfall accumulations from this event, with model consensus supporting around
+      3-4", and localized totals potentially exceeding 5". Rainfall of this magnitude generally equates ot a 10-50yr ARI for
+      24hr totals. Instability will struggle to reach this far northeast, keeping high res ensemble neighborhood
+      probabilities for 1"/hr rain subdued at roughly 10-15%. However, strong orographic ascent within the deep moisture
+      plume will generate persistent moderate to at times heavy rainfall, with rates periodically reaching 0.5"/hr. While
+      some snowmelt is expected to enhance runoff and the flood threat, temperature at higher elevations should remain in
+      the 30s and 40s, allowing existing snowpack to absorb some of the rain. Overall this event is a solid MDT risk, with
+      numerous instances of flooding likely, some of which may produce significant impacts. The lack of higher convective
+      rates and storm totals largely holding under 5 inches keep this just below High risk levels...nonetheless, this is
+      still expected ot be a high impact hydrologic event for the region.
+   --- ERD CA into ID [CA/NV/OR/UT]
+      Along the CA coast, the initial band of heavier rainfall should have weakened by 12z. However, with the main mid to
+      upper level low still offshore, additional isolated to scattered convective cells are likely to redevelop through the
+      day, supporting a localized flash flood risk.  Further inland, modest destabilization at or below 500 J/kg is expected
+      into portions of NV/OR/UT. This weak instability paired with quick cell motions off to the north northeast should keep
+      any flash flood threat localized and primarily over sensitive terrain and burn scars.  A localized corridor of higher
+      rainfall (1 to 2", locally up to 3") is expected from far northwest NV into far northeast CA and portions of southeast
+      OR. Totals of this magnitude represent a 10-25yr ARI for this region and may be sufficient to induce hydrologic
+      concerns. A Slight risk was considered given the anomalous rainfall magnitudes for the local climatology, but limited
+      instability should result in an increasingly stratiform character of the rain following a period of initial
+      convection. This may help keep the hydrologic impacts more isolated in nature.
+   --- ERD Southeast Florida [FL]
+      A Marginal risk continues for the southeast FL urban corridor. Low level coastal convergence within prevailing
+      northeasterly flow will remain the primary focus for convection, with the potential to anchor slow moving cell either
+      along the immediate coast or just offshore. Several CAMs highlight localized swaths of 5"+ of rain. However,
+      uncertainty remains whether these heavy cores will make it onshore or stay just offshore. In addition, PW values are
+      currently around 1.4", and while these values may increase some today, a significant increase is not expected. Thus
+      some of the more aggressive high res guidance could very well be a bit overdone with peak rainfall magnitudes. A
+      Marginal risk remains appropriate to cover the localized conditional flash flood risk.  Chenard
