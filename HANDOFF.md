@@ -362,6 +362,11 @@ stay on the laptop.
 - 2026-12-02 Days 4-5 MDT kept as is (VALIDATION 135 decision); map note when one shows; prospective log
   output/live/d45_mdt_log.csv written by pp_live (revisit at ~15-20 new cases). CSU-MLP: scripts/csu_mlp.py
   (WPC public FTP, laptop only; data/raw/csu_mlp, data/processed/csu_mlp.npz), scripts/compare4.py four-panel tool.
+- 2026-12-02 high-end work (VALIDATION 136-137c): extremeness vs the GEFS model climate (scripts/s137_highsep.py,
+  data/processed/s137_mclim.npz, frozen data/processed/research/s137b.json) catches AR / tropical HIGHs, not MCS ones.
+  Prospective cool-season test 137c (valid 2026-12-03..2027-05-31): pp_live copies each run's inputs to
+  output/live/<run>/s137_inputs.npz (cloud state); evaluate after May 2027 by downloading the state asset (public
+  repo: release download works without gh). Summer 2027 test (137b) as registered.
 - 2026-12-02 map drawing v3 (display only): map_export DRAW="contour" (default; ERO_MAP_DRAW=curve|blur keep the earlier
   styles): bilinear surface through grid values nudged 20% inside their band, light smoothing (1.5 fine px), points
   that slip out of their band pushed back (iterated), contours per level, true-size growth, nesting, coast clip.
