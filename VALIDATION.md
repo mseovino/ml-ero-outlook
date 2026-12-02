@@ -8293,3 +8293,18 @@ could not change the verdict.**
   fires on about a third of all days, most of them SLGT or less. Without a known big-event area it is not usable.
   Missed HIGH days are again mostly warm-season MCS days. Per the pre-registration the outline is not shown.
 - A version gated on our own first guess (MDT at that lead) would be a new pre-registration; not run.
+
+## 140b "HIGH possible" gated on our own first-guess MDT (pre-registered 2026-12-02, before any number; forecaster OK)
+- **Idea:** 138 passed when the area was a known big event; 140 failed with a GEFS-only area. Live, the closest
+  known-event area is our own impact-scale first guess. Score only where it already shows MDT at that lead.
+- **Frozen model:** the 140 / 138 fit (data/processed/research/high_possible.json), unchanged. The first guess is the
+  live chain with the 2026-12-02 deployed MDT settings (Day 2 t .35 / min 15, Day 3 t .30 / min 20).
+- **Area:** event = first-guess cells >= .40 at that lead; region = event dilated 4 cells; features X1-X3 over cells
+  in the region at or above the model-climate 90th percentile (as 138 feats_b). Flag if score >= the frozen threshold.
+  Outline = flagged region's cells above the model-climate 99th percentile, dilated 1 cell (else the event cells).
+- **Test:** the backtest days with first-guess grids, 2025-07-02..2026-09-30 (the coefficients come from 2008-2019,
+  so this is out of sample for the fit; small sample, ~16 PP v5 HIGH days, so wide uncertainty is reported).
+- **Criteria (each lead):** (1) PP HIGH days caught (outline within 2 cells of a PP HIGH cell), counted over ALL PP
+  HIGH days in the window: >= 40%; (2) flagged days with PP MDT+ near the outline >= 60%; (3) flagged days <= 3x the
+  PP HIGH days. Pass -> display-only outline for that lead on the site, with its measured hit rate. Fail -> not shown.
+- Descriptive: share of flags that are PP HIGH; caught / missed HIGH days; cases 12/01/26 (live inputs) if available.
