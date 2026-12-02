@@ -8136,3 +8136,20 @@ could not change the verdict.**
   than 2021-24) are not separated. A better-formed measure (how far beyond the model climate's top, and over how large
   an area) is the obvious next candidate; it would be a new pre-registration, and the 2025-26 test year has now been
   looked at once, so a second test there is weaker evidence.
+
+## 137b Better-formed extremeness (pre-registered 2026-12-02, before any number; second look at 2025-26)
+- **Why:** 137's area-maximum percentile saturates near 1.00 on most big-MDT days.
+- **Measures (Days 2 and 3, 00Z runs; 5-member GEFS from sev5_inputs; model climate s137_mclim, same windows):**
+  - X1 excess: max over the area of the ensemble-mean 24-h QPF divided by the cell's model-climate 99.8th percentile;
+  - X2 extent: number of cells where the ensemble-mean 24-h QPF exceeds the cell's model-climate 99th percentile;
+  - X3 member excess: max over the area of the member-max (fraction of the 100-yr amount) divided by its 99.8th
+    percentile.
+  - Area from the forecast: cells with ensemble-mean percentile >= .90 that lie within 4 cells of the day's PP MDT+
+    area (the truth only assigns the forecast signal to an event; 137 used the truth area itself).
+- **Model:** logistic regression on log X1, log(1 + X2), log X3, fit on development (2021-09..2025-06, v5-ext); the
+  threshold keeps 60% of development HIGH days.
+- **Second look at 2025-07..2026-09 (locked v5), clearly labelled as such:** same criteria as 137 (>= 50% of HIGH days
+  flagged and >= 70% of MDT-only days not flagged, Days 2 and 3).
+- **Prospective lock either way:** coefficients and threshold frozen (models/research/s137b.json, research only);
+  the clean test is valid days 2027-06-01..2027-09-30 with the same criteria. No display or category change before
+  that test.
