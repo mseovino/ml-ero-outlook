@@ -8387,3 +8387,6 @@ could not change the verdict.**
   0.5 deg rainfall alone does not separate HIGH days; our own first guess (AI ensembles, HRRR-era inputs) carries most
   of the 141 signal. The threshold step had very few 2018-19 issuances to work with (noted, not changed).
 - Not deployed. Days 2-3 stay capped; the 141 rule stays in the hidden log (141b).
+- **Update 2026-12-02 23Z:** WPC posted the 12/01 UFVS layers (preliminary). PP v5 by the official recipe (pp_live):
+  MDT (30 cells, SoCal), no HIGH; peak PP-I .695 vs the .70 line (7 cells >= .65), 0 CATASTROPHIC tags, 10 serious
+  reports. Status provisional until final (~6 days). The 141 12/01 issuance stays an MDT-only issuance unless it changes.
