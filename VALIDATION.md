@@ -8153,3 +8153,19 @@ could not change the verdict.**
 - **Prospective lock either way:** coefficients and threshold frozen (models/research/s137b.json, research only);
   the clean test is valid days 2027-06-01..2027-09-30 with the same criteria. No display or category change before
   that test.
+
+## 137b Result (run 2026-12-02; output/s137b_highsep.txt). Second look: FAIL at Days 2 and 3.
+- Development (260 days, 33 HIGH): AUC Day 2 / 3 - X1 excess .82 / .83, X2 extent .86 / .85, X3 member excess .81 /
+  .80; combination .86 / .86. Medians HIGH vs MDT-only: excess 2.0x vs 0.9x the model climate's 99.8th percentile;
+  extent 60 vs 5 cells above the 99th (Day 2). The saturation of 137 is gone.
+- Second look at 2025-07..2026-09: HIGH days flagged 3 / 14 (Day 2) and 4 / 14 (Day 3) (criterion 50%: FAIL);
+  MDT-only not flagged 90% / 93% (pass).
+- Which HIGH days are caught: the large synoptic or tropical events (11/15/25 excess 4.1x, extent 162 cells;
+  9/29/26 6.7x, 218; 8/10/26, 6/18/26, 9/02/26 at one lead). Missed: the June-July 2025-26 convective HIGHs (7/3,
+  7/4, 7/14/25; 6/23, 6/25, 6/27, 7/15, 7/16/26), where the GEFS 24-h QPF was not extreme for the place (excess
+  0.6-1.3x, extent 0-16 cells).
+- Reading: extremeness against the model climate identifies synoptic-scale HIGHs (atmospheric rivers, tropical,
+  large stalled systems), the kind forecast with confidence days out from global guidance. Warm-season convective HIGHs
+  are not visible in GEFS 24-h QPF at all; those need convection-allowing guidance (REFS), as the forecaster expected.
+- Frozen for the prospective test (data/processed/research/s137b.json; moved from models/research so the static
+  bundle stays unchanged). Prospective test as pre-registered: valid 2027-06-01..2027-09-30.

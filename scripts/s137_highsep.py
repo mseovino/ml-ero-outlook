@@ -185,5 +185,97 @@ def run():
     (C.OUTPUT / "s137_highsep.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def qgrid(d, var, v, level):
+    if not _MC:
+        z = np.load(MCLIM)
+        _MC.update({k: z[k] for k in z.files})
+    c = _MC["centres"]
+    dist = np.minimum(np.abs(c - _doy(v)), 366 - np.abs(c - _doy(v)))
+    return _MC[f"{d}_{var}"][int(np.argmin(dist)), int(np.argmin(np.abs(QL - level)))]
+
+
+def feats_b(v, d, event):
+    """137b: X1 excess (mean QPF / model-climate 99.8th pct), X2 extent (cells above the 99th), X3 member-max excess,
+    over the forecast-defined area: ensemble-mean percentile >= .90 within 4 cells of the event."""
+    init = int(f"{dt.datetime.strptime(str(v), '%Y%m%d') - dt.timedelta(days=d - 1):%Y%m%d}")
+    f = SEV5 / f"{init}.npz"
+    if not f.exists():
+        return None
+    with np.load(f) as z:
+        if f"{d}_{VARS[0]}" not in z.files:
+            return None
+        m, mx = np.nan_to_num(z[f"{d}_{VARS[0]}"]), np.nan_to_num(z[f"{d}_{VARS[1]}"])
+    near = ndi.binary_dilation(event, K3, iterations=4) & L
+    area = near & (pct(m, d, VARS[0], v) >= 0.90)
+    if not area.any():
+        return [1e-3, 0.0, 1e-3]
+    q998, q99 = qgrid(d, VARS[0], v, 0.998), qgrid(d, VARS[0], v, 0.99)
+    r998 = qgrid(d, VARS[1], v, 0.998)
+    ok = area & np.isfinite(q998) & np.isfinite(q99) & np.isfinite(r998)     # cells with a model climate
+    if not ok.any():
+        return [1e-3, 0.0, 1e-3]
+    x1 = float(np.max((m / np.maximum(q998, 0.01))[ok]))
+    x2 = float(((m > np.maximum(q99, 0.01)) & ok).sum())
+    x3 = float(np.max((mx / np.maximum(r998, 1e-3))[ok]))
+    return [max(x1, 1e-3), x2, max(x3, 1e-3)]
+
+
+def run_b():
+    import json
+    from sklearn.linear_model import LogisticRegression
+    from scripts.s124_pp import pp_backtest
+    ze = np.load(C.PROCESSED / "pp_v5ext.npz")
+    EXT = {int(v): c for v, c in zip(ze["dates"], ze["cat"])}
+    TEST = pp_backtest([v for v in EXT if 20250702 <= v <= 20260930])
+    log("Section 137b: excess / extent over the model climate, forecast-defined area. Development 2021-09..2025-06 "
+        "(v5-ext); SECOND LOOK at 2025-07..2026-09 (locked v5; this test year was seen once in 137).")
+    names = ["X1 excess (log)", "X2 extent (log1p)", "X3 member excess (log)"]
+    tr = lambda x: np.column_stack([np.log(x[:, 0]), np.log1p(x[:, 1]), np.log(x[:, 2])])
+    res, lock = {}, {}
+    for d in (2, 3):
+        rows = {"dev": [], "test": []}
+        for part, src in (("dev", {v: c for v, c in EXT.items() if v < 20250702}), ("test", TEST)):
+            for v, c in sorted(src.items()):
+                if not (c >= 3).any():
+                    continue
+                x = feats_b(v, d, (c >= 3) & L)
+                if x is None:
+                    continue
+                rows[part].append((v, int((c >= 4).any()), *x))
+        D = {p: np.array(r, float) for p, r in rows.items()}
+        log(f"\n=== Day {d}: development {len(D['dev'])} days ({int(D['dev'][:, 1].sum())} HIGH), test {len(D['test'])} days ({int(D['test'][:, 1].sum())} HIGH) ===")
+        Xd, yd = tr(D["dev"][:, 2:]), D["dev"][:, 1].astype(bool)
+        for j, n in enumerate(names):
+            s = Xd[:, j]
+            rng, bs = np.random.default_rng(137), []
+            for _ in range(1000):
+                i = rng.integers(0, len(yd), len(yd))
+                bs.append(auc(s[i], yd[i]))
+            ci = np.nanpercentile(bs, [2.5, 97.5])
+            log(f"  dev AUC {n:24s} {auc(s, yd):.2f}  CI [{ci[0]:.2f}, {ci[1]:.2f}] | raw medians HIGH {np.median(D['dev'][yd, 2 + j]):.2f}, MDT-only {np.median(D['dev'][~yd, 2 + j]):.2f}")
+        mu, sd = Xd.mean(0), Xd.std(0) + 1e-9
+        lr = LogisticRegression(C=1.0).fit((Xd - mu) / sd, yd.astype(int))
+        sdev = lr.predict_proba((Xd - mu) / sd)[:, 1]
+        thr = float(np.quantile(sdev[yd], 0.40))
+        st = lr.predict_proba((tr(D["test"][:, 2:]) - mu) / sd)[:, 1]
+        yt = D["test"][:, 1].astype(bool)
+        hit, clear = float((st[yt] >= thr).mean()), float((st[~yt] < thr).mean())
+        log(f"  coefficients (standardized): " + ", ".join(f"{n} {c:+.2f}" for n, c in zip(names, lr.coef_[0])))
+        log(f"  dev AUC {auc(sdev, yd):.2f}; threshold {thr:.3f} (keeps 60% of dev HIGH; flags {float((sdev[~yd] >= thr).mean()):.0%} of dev MDT-only)")
+        log(f"  SECOND LOOK: HIGH flagged {hit:.0%} ({int((st[yt] >= thr).sum())}/{int(yt.sum())}) [>= 50%]; MDT-only not flagged {clear:.0%} [>= 70%]; AUC {auc(st, yt):.2f}")
+        for v, yy, s_, x in zip(D["test"][:, 0], yt, st, D["test"][:, 2:]):
+            if yy:
+                log(f"    HIGH {int(v)}: score {s_:.3f} {'FLAGGED' if s_ >= thr else 'missed'} (X1 {x[0]:.2f}, X2 {int(x[1])}, X3 {x[2]:.2f})")
+        res[d] = hit >= 0.5 and clear >= 0.7
+        lock[str(d)] = {"mu": mu.tolist(), "sd": sd.tolist(), "coef": lr.coef_[0].tolist(), "intercept": float(lr.intercept_[0]), "threshold": thr}
+    log(f"\n=> second look: Day 2 {'PASS' if res[2] else 'FAIL'}, Day 3 {'PASS' if res[3] else 'FAIL'}")
+    out = C.PROCESSED / "research"   # not models/: that folder is the approved static bundle
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "s137b.json").write_text(json.dumps({"section": "137b", "frozen": "2026-12-02", "features": names,
+                                                "area": "ensemble-mean pct >= .90 within 4 cells of the event", "days": lock,
+                                                "prospective_test": "valid 2027-06-01..2027-09-30, same criteria"}, indent=1), encoding="utf-8")
+    (C.OUTPUT / "s137b_highsep.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    {"climate": climate, "run": run}[sys.argv[1]]()
+    {"climate": climate, "run": run, "run_b": run_b}[sys.argv[1]]()
