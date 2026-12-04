@@ -1158,6 +1158,10 @@ barrier island south of Cape Canaveral by mid-morning 11/19, with record floodin
   - **12/02 AZ: PP v5 MDT (3 cells, Phoenix area 33.5-34N, 111.5-112W)**, SLGT over 31.5-34.5N, 108.5-112.5W; peak
     PP-I .31, 2 serious reports. So more than our SLGT: the 12/01 run's Day 2 had an MDT of 5 cells right there before
     the rules (pre-rule .67), removed by the MDT small-area rule; Day 1 ended MRGL. Both rule removals cost this case.
+  - **Forecaster (2026-12-04):** whether 12/02 is MDT (and 12/01 MDT or HIGH) is still under review, but the Day 1
+    MRGL was wrong either way: SLGT at least. Cause: the overnight drop (coverage .60 -> .38; AIGEFS missing, run
+    DEGRADED) plus the SLGT small-area rule (9-cell SLGT < 15 -> MRGL). Proposed: re-check the SLGT minimum vs PP v5
+    (never done; 115e tuned it on the old truth), West reported separately; separately, a degraded-run guard.
   - **12/01 SoCal: still PP v5 MDT** (30 cells), peak .695 vs the .70 HIGH line, no CATASTROPHIC tags.
   - **12/06 TN dprog/dt:** Day 5 (12/02 run) MDT 44 cells peak .49; Day 4 (12/03) MDT 48 cells peak .56; Day 3 (12/04)
     no MDT on the map: pre-rule MDT 13 cells peak .54, removed by the Day 3 MDT small-area rule (min 20; would also
