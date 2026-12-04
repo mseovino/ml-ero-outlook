@@ -8438,3 +8438,23 @@ could not change the verdict.**
   both CIs above 0, and MRGL+ / MDT+ CSI are not lower by more than .005; **helpful** if MAP's SLGT+ CSI is higher
   with both CIs above 0; otherwise **neutral**. Harmful -> recommend switching that map off (forecaster decides, then
   deploy as usual); helpful or neutral -> keep. No refit of the maps here.
+
+## 144 Result (run 2026-12-04; scripts/s144_lowrate_v5.py; output/s144_lowrate_v5.txt)
+- 96,905 map-lowered rows restored for NOMAP (the D2b .39 cap kept on 344). West warm is unchanged (the West map is
+  cool-season only).
+- **East warm (the R-east maps, Jun-Sep): HARMFUL at Days 1, 2 and 3 by the pre-registered rule.** SLGT+ CSI without the
+  map: Day 1 .373 -> .377, Day 2 .337 -> .341, Day 3 .271 -> .279; both seeds' CIs above 0 (e.g. Day 3 +.002..+.013);
+  MRGL+ and MDT+ unchanged. Small gains; the maps keep the warm-season East SLGT area further below PP v5's.
+- **West cool (where 12/02 falls): neutral at all leads.** Without the map: MRGL+ CSI higher at every lead (.353 -> .367,
+  .355 -> .370, .340 -> .369), SLGT+ about equal at Day 1 (.344 / .343) and higher at Days 2-3 (.319 -> .341, .300 ->
+  .312) but with CIs spanning 0; MDT+ lower without the map (Day 2 .145 -> .136, Day 3 .206 -> .187). The map shrinks the
+  West cool SLGT area well below PP v5's (Day 2: 1224 vs PP 1771; no map 2071).
+- **East cool: neutral** (differences within +/- .006).
+- **Help / hurt tally:** where the final category changed, the map was right about 2 to 1 in the West cool season
+  (Day 1 1247 vs 566 cells, Day 2 2469 vs 1054) and 3-5 to 1 in the East cool season; East warm about 2 to 1 by cells,
+  but the cells it removes are disproportionately near real SLGT areas (CSI says harmful).
+- **Worst map-hurt days (West cool):** 12/24/25 (a PP HIGH day), 10/13/25, 1/3/26, 10/9-11/25, 11/18/25, 2/17/26;
+  12/02/26 is outside the backtest. 12/02 is the pattern, not a one-off: the West cool map's misses cluster on
+  Pacific-storm days.
+- **Recommendation (forecaster decides):** switch the R-east maps off in the warm season (Jun-Sep) at Days 1-3; keep the
+  West cool map for now (neutral; it costs SLGT/MRGL coverage but protects MDT), and revisit it with a v5-fitted refit.
