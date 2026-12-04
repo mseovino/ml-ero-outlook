@@ -8458,3 +8458,24 @@ could not change the verdict.**
   was not checked), so 12/02 is a recurring type, not a one-off.
 - **Recommendation (forecaster decides):** switch the R-east maps off in the warm season (Jun-Sep) at Days 1-3; keep the
   West cool map for now (neutral; it costs SLGT/MRGL coverage but protects MDT), and revisit it with a v5-fitted refit.
+
+## 144b Deployed 2026-12-04 (forecaster OK): R-east maps off on Jun-Sep valid dates
+- scripts/live_modelb.lowrate skips the regional (NE / SE / MDWST) maps when the valid month is in
+  models/lowrate_cal.json "regional_off_months" [6, 7, 8, 9], whichever map file is live; the WEST cool-season map is
+  untouched. Checked on synthetic all-low-rate inputs (copies): July 0 of 1388 East cells changed, October all 1388
+  (as before). Dormant until 2027-06-01. Manifest rewritten; static bundle uploaded.
+
+## 145 West cool-season low-rate map refit on PP v5 (pre-registered 2026-12-04, before any number; forecaster OK)
+- **Why:** 144: the West Oct-May map (fitted on the old coverage truth) is neutral vs PP v5 overall but shrinks the
+  West SLGT area well below v5's and repeatedly erases verified SLGT areas (12/24/25, 10/13/25, 1/3/26; 12/02/26 live),
+  while protecting MDT.
+- **Candidates (WEST cells in the low-rate regime, p >= .05, Oct-May valid dates, Days 1-3; everything else as
+  deployed, then the identical live chain as 144):** CUR = deployed (as in the backtest); OFF = no West map;
+  R1 = the same map form (lower only) refit with label PP v5 >= MRGL at the cell; R2 = refit with label PP v5 >= SLGT.
+  Refits are leave-one-month-out over the one backtest cool season (2025-10..2026-05; 8 months), per lead.
+- **Selection (per lead):** among candidates with West-cool MRGL+ and MDT+ CSI >= CUR - .005, the highest West-cool
+  SLGT+ CSI; ties within .002 in the order CUR, R2, R1, OFF.
+- **Adopt at a lead if** the pick is not CUR and its West-cool SLGT+ CSI gain over CUR has a day-block bootstrap 95% CI
+  above 0 for seeds 127 and 2. Deployment = the chosen variant fitted on all 8 months (or the map switched off for OFF).
+- **Caveats stated now:** one cool season only; calibration is in-sample and fitted on CUR (favours CUR); picking from
+  four candidates is optimistic, hence the CI requirement. Descriptive: the 144 worst days and the help/hurt tally.
