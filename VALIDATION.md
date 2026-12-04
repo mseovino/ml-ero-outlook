@@ -8390,3 +8390,19 @@ could not change the verdict.**
 - **Update 2026-12-02 23Z:** WPC posted the 12/01 UFVS layers (preliminary). PP v5 by the official recipe (pp_live):
   MDT (30 cells, SoCal), no HIGH; peak PP-I .695 vs the .70 line (7 cells >= .65), 0 CATASTROPHIC tags, 10 serious
   reports. Status provisional until final (~6 days). The 141 12/01 issuance stays an MDT-only issuance unless it changes.
+
+## 143 SLGT small-area minimum vs PP v5 (pre-registered 2026-12-04, before any number; forecaster OK)
+- **Why:** 12/02/26 (Arizona): Day 1 showed MRGL where PP v5 has SLGT (and a small MDT); a 9-cell SLGT was turned to
+  MRGL by the SLGT small-area rule (isolated SLGT under S_n = 15 cells -> MRGL; tuned in 115e on the old truth and never
+  checked against v5). The forecaster: the Day 1 MRGL was wrong whatever the final category.
+- **Candidates:** S_n in {15 (current), 10, 5, off} per lead, Days 1-3; everything else is the deployed live chain
+  (2026-12-02 MDT settings; scripts/s133_d45.shadow with only rules.S_n changed).
+- **Data / seasons:** backtest shadow grids vs PP v5 (139-repaired), as 127: choose 2025-07-02..2025-09-30, confirm
+  2026-06-01..2026-09-30, cool guard 2025-10-01..2026-05-31.
+- **Selection (choose season):** eligible = MDT+ CSI >= current - .005; pick the highest SLGT+ CSI; ties within .002 go
+  to the larger S_n (less change).
+- **Adopt at a lead if:** (1) confirm SLGT+ CSI gain with a day-block bootstrap 95% CI above 0 for seeds 127 and 2;
+  (2) confirm MDT+ CSI >= current - .005; (3) cool SLGT+ CSI >= current - .005 and MDT+ CSI >= current - .01.
+- **Descriptive:** the West (lon <= 104W) and East separately; SLGT bias; MRGL+ CSI.
+- **Next, separately (not tested here):** a guard so that on a DEGRADED run the small-area rules do not take a cell
+  below the previous run's category (own pre-registration later).
