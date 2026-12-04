@@ -8415,5 +8415,6 @@ could not change the verdict.**
   on average the small isolated SLGTs the rule removes in the West do not verify. **East, cool season:** slightly better
   with smaller minimums (Day 3 .148 -> .157 off), not enough to change the selection.
 - **Reading for 12/02:** the rule is right on average; the 12/02 Day 1 MRGL came mainly from the overnight drop on a
-  DEGRADED run (AIGEFS missing) leaving only 9 SLGT cells. That points to the degraded-run guard (next, own
-  pre-registration), not to the minimum size.
+  run whose GEFS / AIFS inputs cooled, leaving only 9 SLGT cells. (Correction 2026-12-04: AIGEFS was not missing; the
+  00Z had no complete members and the pipeline fell back to the 06Z 12/01 run, 18 h older, so AIGEFS barely changed
+  between the two runs and did not cause the drop. The degraded-run guard is therefore weakly motivated by this case.)
