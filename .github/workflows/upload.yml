@@ -1,6 +1,7 @@
 # Receives a file pushed from the laptop by scripts/cloud_upload.py (git only; no GitHub CLI needed there):
 # branch upload/<name> = master + RELEASE, NAME, SHA256 and part-NNN chunks (< 100 MB each). Reassembles the file,
 # verifies the checksum, uploads it to the named private release (created if missing), then deletes the branch.
+# With a DELETE marker file (cloud_upload.py --delete) it deletes asset NAME from RELEASE instead.
 name: upload
 
 on:
@@ -21,6 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           rel=$(cat RELEASE); name=$(cat NAME)
+          if [ -f DELETE ]; then gh release delete-asset "$rel" "$name" -y; exit 0; fi
           cat part-* > "/tmp/$name"
           echo "$(cat SHA256)  /tmp/$name" | sha256sum -c -
           gh release view "$rel" >/dev/null 2>&1 \

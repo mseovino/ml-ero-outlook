@@ -4,6 +4,7 @@ GitHub CLI). Pushes branch upload/<release>-<stamp> = master + the file split in
 
     python -m scripts.cloud_upload RELEASE FILE        e.g.  static  /path/static.tar.gz
                                                               state   /path/state-20261019T0300Z.tar.gz
+    python -m scripts.cloud_upload --delete RELEASE ASSET_NAME   delete one asset from the release
 """
 import datetime as dt
 import hashlib
@@ -20,6 +21,26 @@ CHUNK = 90 * 1024 * 1024
 
 def git(*args, cwd=C.ROOT):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def delete(release, name):
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    branch = f"upload/{release}-delete-{stamp}"
+    tmp = Path(tempfile.mkdtemp(prefix="eroup_", dir=Path.home()))
+    wt = tmp / "wt"
+    git("fetch", "-q", "origin", "master")
+    git("worktree", "add", "-q", "--detach", str(wt), "origin/master")
+    try:
+        (wt / "RELEASE").write_text(release)
+        (wt / "NAME").write_text(name)
+        (wt / "DELETE").write_text("1")
+        git("add", "-f", "RELEASE", "NAME", "DELETE", cwd=wt)
+        git("commit", "-q", "-m", f"delete asset {name} from release {release}", cwd=wt)
+        git("push", "-q", "origin", f"HEAD:refs/heads/{branch}", cwd=wt)
+        print(f"pushed delete request {name} from {release} -> {branch}")
+    finally:
+        git("worktree", "remove", "--force", str(wt))
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def main(release, src):
@@ -50,4 +71,7 @@ def main(release, src):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == "--delete":
+        delete(sys.argv[2], sys.argv[3])
+    else:
+        main(sys.argv[1], sys.argv[2])
