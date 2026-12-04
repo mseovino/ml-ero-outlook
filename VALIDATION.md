@@ -8418,3 +8418,23 @@ could not change the verdict.**
   run whose GEFS / AIFS inputs cooled, leaving only 9 SLGT cells. (Correction 2026-12-04: AIGEFS was not missing; the
   00Z had no complete members and the pipeline fell back to the 06Z 12/01 run, 18 h older, so AIGEFS barely changed
   between the two runs and did not cause the drop. The degraded-run guard is therefore weakly motivated by this case.)
+
+## 144 Do the low-rate maps help or hurt against PP v5? (pre-registered 2026-12-04, before any number; forecaster OK)
+- **Why:** 12/02/26 Arizona: the Day 1 low-rate maps (here the cool-season West map) took the model's SLGT from 34 to
+  20 cells, and calibration and the SLGT rule removed the rest (PP v5: SLGT 40 cells + MDT 3). The maps (sections
+  35/36b R-east, 36c West Oct-May; refit 56) were fitted on the old coverage truth and never checked against v5.
+  Forecaster's question: on balance, do they still help more than they hurt?
+- **Variants (Days 1-3, backtest 2025-07-02..2026-09-30):** MAP = the backtest first guess as deployed
+  (early_detect_preds_s71_D2b, maps in); NOMAP = the same with every map-lowered cell restored to the pre-map value
+  (hfa_u_oof), keeping the separate D2b .39 low-instability cap. Both then go through the identical live chain: the
+  deployed calibration (impact_overlay.calibrate; in-sample for both, fitted on MAP, so it slightly favours MAP),
+  the 2026-12-02 MDT settings and all rules (s133_d45.shadow).
+- **Scores vs PP v5 (land cells, final impact-scale map):** MRGL+, SLGT+, MDT+ CSI, by lead, for West cool (Oct-May),
+  West warm, East cool, East warm and all. Day-block bootstrap 95% CI of NOMAP - MAP, seeds 127 and 2.
+- **Help / hurt tally (the forecaster's question):** every land cell-day where the final category differs between
+  MAP and NOMAP, counted as a map help (PP v5 at or below MAP's category) or a map hurt (PP v5 at or above NOMAP's);
+  by region-season, plus the days with the most hurt cells.
+- **Decision rule:** for a region-season and lead, the map is judged **harmful** if NOMAP's SLGT+ CSI is higher with
+  both CIs above 0, and MRGL+ / MDT+ CSI are not lower by more than .005; **helpful** if MAP's SLGT+ CSI is higher
+  with both CIs above 0; otherwise **neutral**. Harmful -> recommend switching that map off (forecaster decides, then
+  deploy as usual); helpful or neutral -> keep. No refit of the maps here.
