@@ -1162,6 +1162,11 @@ barrier island south of Cape Canaveral by mid-morning 11/19, with record floodin
     MRGL was wrong either way: SLGT at least. Cause: the overnight drop (coverage .60 -> .38; GEFS / AIFS cooled; the run was DEGRADED
     because AIGEFS fell back 18 h to the 06Z 12/01 run, which barely differs from the previous run's input) plus the SLGT small-area rule (9-cell SLGT < 15 -> MRGL). Proposed: re-check the SLGT minimum vs PP v5
     (never done; 115e tuned it on the old truth), West reported separately; separately, a degraded-run guard.
+  - **Day 1 chain traced (2026-12-04, from the cloud state; Arizona 31-36.5N, 108.5-115W, cells >= .15 / peak):**
+    v1.2 base 32 / .54 -> v2.0 (HRRR) model 34 / .45 -> low-rate regional maps (cool-season West, CAPE < 500; the
+    Day 1 HRRR peak rates were well under FFG) 20 / .38 = the published first guess -> impact-scale calibration 9 / .33
+    -> SLGT small-area rule 0 / .149 (MRGL). PP v5: SLGT 40 cells + MDT 3. The base models had it; three post-processing
+    steps each removed part of it. Guidance near Phoenix: ~1 in 24-h QPF in all four models, 6-h FFG 2.6 in, CAPE ~120.
   - **12/01 SoCal: still PP v5 MDT** (30 cells), peak .695 vs the .70 HIGH line, no CATASTROPHIC tags.
   - **12/06 TN dprog/dt:** Day 5 (12/02 run) MDT 44 cells peak .49; Day 4 (12/03) MDT 48 cells peak .56; Day 3 (12/04)
     no MDT on the map: pre-rule MDT 13 cells peak .54, removed by the Day 3 MDT small-area rule (min 20; would also
