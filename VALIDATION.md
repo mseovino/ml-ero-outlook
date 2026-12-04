@@ -8406,3 +8406,14 @@ could not change the verdict.**
 - **Descriptive:** the West (lon <= 104W) and East separately; SLGT bias; MRGL+ CSI.
 - **Next, separately (not tested here):** a guard so that on a DEGRADED run the small-area rules do not take a cell
   below the previous run's category (own pre-registration later).
+
+## 143 Result (run 2026-12-04; scripts/s143_slgt_small.py; output/s143_slgt_small.txt): current S_n 15 kept at Days 1-3
+- Selection picked the current 15 at every lead (10 tied within .002; ties go to the larger minimum). No change.
+- Effect sizes are small everywhere: SLGT+ CSI moves by at most about .006 between 15 and off; MDT+ and MRGL+ CSI do
+  not move. A smaller minimum raises SLGT bias (Day 1 confirm .93 -> .99 off) without raising CSI.
+- **West:** smaller minimums are slightly WORSE (e.g. Day 1 choose .238 at 15 vs .229 off; Day 3 cool .295 vs .286):
+  on average the small isolated SLGTs the rule removes in the West do not verify. **East, cool season:** slightly better
+  with smaller minimums (Day 3 .148 -> .157 off), not enough to change the selection.
+- **Reading for 12/02:** the rule is right on average; the 12/02 Day 1 MRGL came mainly from the overnight drop on a
+  DEGRADED run (AIGEFS missing) leaving only 9 SLGT cells. That points to the degraded-run guard (next, own
+  pre-registration), not to the minimum size.

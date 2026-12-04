@@ -130,7 +130,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (211)
+## Research record (212)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -284,6 +284,7 @@ Groups:
 | `s141_d23_high` | 141 | Section 141: Days 2-3 HIGH when the pre-cap value (>= .70) and the GEFS extremeness flag agree (VALIDATION.md 141). |
 | `s141_log` | 141 | Section 141b: prospective hidden log of the 141 Days 2-3 HIGH rule and the 140b flag (VALIDATION.md 141b). |
 | `s142_highmodel` | 142 | Section 142: a GEFS HIGH model trained on v5-hist HIGH truth (VALIDATION.md 142). |
+| `s143_slgt_small` | 143 | Section 143: SLGT small-area minimum (rules.S_n) vs PP v5 (VALIDATION.md 143). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
