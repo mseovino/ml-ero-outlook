@@ -408,3 +408,6 @@ stay on the laptop.
   pre-registered; next: build the cell table and fit.
 - 142 FAIL (GEFS-only HIGH model: Day 2 issuances 27-32% PP HIGH, 6-7/56 caught; leans on longitude / season).
   Days 2-3 stay capped; 141b hidden log is the open track. Table data/processed/research/s142_table.npz (regenerable).
+- 144/144b (2026-12-04): R-east low-rate maps off on Jun-Sep valid dates (models/lowrate_cal.json regional_off_months;
+  dormant until 2027-06). 145: West cool map refit on PP v5 -> keep current at all leads (R2 better on SLGT at Days
+  2-3 but fails the MDT+ guard by .006 / .016). Revisit after the 2026-27 cool season with its own pre-registration.

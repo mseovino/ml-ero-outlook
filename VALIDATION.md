@@ -8479,3 +8479,30 @@ could not change the verdict.**
   above 0 for seeds 127 and 2. Deployment = the chosen variant fitted on all 8 months (or the map switched off for OFF).
 - **Caveats stated now:** one cool season only; calibration is in-sample and fitted on CUR (favours CUR); picking from
   four candidates is optimistic, hence the CI requirement. Descriptive: the 144 worst days and the help/hurt tally.
+
+### 145 result (2026-12-04): keep the current West cool map at all leads (pre-registered rule)
+`python -m scripts.s145_west_map` -> output/s145_west_map.txt. 26,382 West cool regime rows; the deployed map lowers
+26,079 of them (31 West-cool lowered rows sit outside the regime set: the D2b cap). R1 (label PP v5 >= MRGL) never
+lowers anything (its map sits above p), so R1 = OFF.
+
+| Lead | Variant | MRGL+ CSI | SLGT+ CSI (area vs PP) | MDT+ CSI |
+|---|---|---|---|---|
+| 1 | CUR | .353 | .344 (1707 vs 1789) | .113 |
+| 1 | R2 | .353 | .341 (1714) | .113 |
+| 1 | R1 = OFF | .367 | .343 (1936) | .110 |
+| 2 | CUR | .355 | .319 (1224 vs 1771) | .145 |
+| 2 | R2 | .366 | .353 (1740) | .139 |
+| 2 | R1 = OFF | .370 | .341 (2071) | .136 |
+| 3 | CUR | .340 | .300 (1016 vs 1766) | .206 |
+| 3 | R2 | .358 | .326 (1360) | .190 |
+| 3 | R1 = OFF | .369 | .312 (1607) | .187 |
+
+- **Selection:** Day 1 picks CUR (nothing better on SLGT+). Days 2-3: R2 and OFF beat CUR on MRGL+ and SLGT+ but lose
+  more than .005 of MDT+ CSI (Day 2 -.006, Day 3 -.016), so only CUR is eligible -> **keep CUR at every lead; no
+  change deployed.** The bootstrap CI step was not reached.
+- **Reading (descriptive, not a result):** at Days 2-3 the current map clearly shrinks West cool SLGT areas (about 70%
+  and 58% of the v5 area) and R2 would roughly restore v5's area with a higher SLGT+ CSI, at a small MDT+ cost. The
+  MDT guard decided it; the Day 2 margin (.006 vs .005) is thin. One cool season only. The descriptive tally and
+  worst-day list named in the pre-registration were not produced by this script.
+- **Follow-up candidate (not run, would need its own pre-registration):** R2 at Days 2-3 with the MDT guard reviewed
+  after more cool-season data (2026-27), or R2 for SLGT-level cells only with MDT handling unchanged.
