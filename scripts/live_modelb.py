@@ -151,17 +151,22 @@ def lowrate(init, day, pa, maps=None):
     m = regime(day, g, partial=True) & (pa >= 0.05)  # one missing AI feed no longer disables the maps (2026-10-21)
     grp = group_of(grid.LAT2D, grid.LON2D)
     out = pa.copy()
-    for reg in cfg["groups"]:
+    month = (init + dt.timedelta(days=day - 1)).month
+    # section 144 (2026-12-04, forecaster OK): the regional (R-east) maps are off on these valid months, whichever map
+    # file is live; the switch lives in models/lowrate_cal.json "regional_off_months"
+    base_cfg = json.loads(LOWRATE.read_text()) if LOWRATE.exists() else {}
+    off = month in base_cfg.get("regional_off_months", [])
+    for reg in ([] if off else cfg["groups"]):
         a, b = cfg["maps"][f"{day}_{reg}"]
         mm = m & (grp == reg)
         out[mm] = apply_map(pa[mm], a, b, cfg["lower_only"])
-    month = (init + dt.timedelta(days=day - 1)).month
     for reg, sc in cfg.get("seasonal", {}).items():  # section 36c: e.g. WEST Oct-May, lower only
         if month in sc["months"] and f"{day}" in sc["maps"]:
             a, b = sc["maps"][f"{day}"]
             mm = m & (grp == reg)
             out[mm] = apply_map(out[mm], a, b, True)
-    return out.astype(np.float32), f"{cfg['candidate']}: {int(m.sum())} regime cells, max {float(pa.max()):.2f}->{float(out.max()):.2f}"
+    return out.astype(np.float32), (f"{cfg['candidate']}{' (regional maps off this month, 144)' if off else ''}: "
+                                    f"{int(m.sum())} regime cells, max {float(pa.max()):.2f}->{float(out.max()):.2f}")
 
 
 DOCTRINE = C.MODELS / "doctrine_gate.json"
