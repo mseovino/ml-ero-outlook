@@ -1,0 +1,56 @@
+{
+ "created_utc": "2026-12-01T06:57:51.344486+00:00",
+ "init": "2026-12-01 00Z",
+ "model_sha256": "d43faef2e3b304862424c8b90d537f61470b19d1d09eefdd8379a20849019a77",
+ "variant": "core+A",
+ "grids": {
+  "day1": {
+   "max_prob": 1.0,
+   "missing": {
+    "aifsens_missing": false,
+    "aigefs_missing": false,
+    "gefs_missing": false
+   }
+  },
+  "day2": {
+   "max_prob": 0.5335463285446167,
+   "missing": {
+    "aifsens_missing": false,
+    "aigefs_missing": false,
+    "gefs_missing": false
+   }
+  },
+  "day3": {
+   "max_prob": 0.420560747385025,
+   "missing": {
+    "aifsens_missing": false,
+    "aigefs_missing": false,
+    "gefs_missing": false
+   }
+  },
+  "day4": {
+   "max_prob": 0.2142857164144516,
+   "missing": {
+    "aifsens_missing": false,
+    "aigefs_missing": false,
+    "gefs_missing": false
+   },
+   "e2": {
+    "max_prob": 0.20822210609912872,
+    "model_sha256": "18418290ddac58a380fbc11a897994b712c3ca345b1bc4c006f06f9616ef50e7"
+   }
+  },
+  "day5": {
+   "max_prob": 0.23886986076831818,
+   "missing": {
+    "aifsens_missing": false,
+    "aigefs_missing": false,
+    "gefs_missing": false
+   },
+   "e2": {
+    "max_prob": 0.2265162169933319,
+    "model_sha256": "18418290ddac58a380fbc11a897994b712c3ca345b1bc4c006f06f9616ef50e7"
+   }
+  }
+ }
+}

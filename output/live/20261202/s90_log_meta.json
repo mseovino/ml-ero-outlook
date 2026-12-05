@@ -1,0 +1,24 @@
+{
+ "init": "20261202",
+ "created_utc": "2026-12-02T06:59:33.547231+00:00",
+ "code_commit": "94cc7662337f1afd2bd9d24f9bf39f83c9d0f671",
+ "protocol": "VALIDATION.md section 90, frozen e5ef788",
+ "product": "00Z issued first guess, Days 1-3",
+ "reproduction": {
+  "1": "reproduces the archived first guess",
+  "2": "reproduces the archived first guess",
+  "3": "reproduces the archived first guess"
+ },
+ "rows": 0,
+ "changed_category_rows": 0,
+ "source_npz_sha256": {
+  "1": "65adb2a6b3c61a67ae6b5c86ca9c746915baf8383d0bd7ef30754088b816cd52",
+  "2": "f989528aebf997c85aadaf4888744da5d6690b15d74fa8309772605053fb7f9a",
+  "3": "7beaade4634dafa61f06b038aee931a1a3bfd4ec3d9c00cacb61761f62f8464a"
+ },
+ "model_sha256": "c3e8c410ea8e2720482fc51fd9c9411f93b577985824334bdc28849250d727b7",
+ "doctrine_gate_sha256": "bec766fc96422455f25e1b3441eac8dfd7f9edc092da1469920a59528c8be438",
+ "manifest_sha256": "39704e9b7527abb751263dba15a50b0e9ab418ca72d7716ace1b43758429110e",
+ "status": "complete",
+ "log_sha256": "fb8f91454f39d015a11fde92a64e48681262e296f8580eba2fd16e8e8257f1e0"
+}
