@@ -1,0 +1,8 @@
+run 47544344297 | mode update20 | ref master | event workflow_dispatch
+finished 2026-12-05T17:39Z | failed steps:  update20
+archived inits: 20261203 20261204 20261205 
+state assets: state-20261203T1439Z.tar.gz state-20261203T1658Z.tar.gz state-20261203T2239Z.tar.gz state-20261204T0706Z.tar.gz state-20261204T0754Z.tar.gz state-20261204T0859Z.tar.gz state-20261204T1438Z.tar.gz state-20261204T1736Z.tar.gz state-20261204T2239Z.tar.gz state-20261205T0704Z.tar.gz state-20261205T0753Z.tar.gz state-20261205T0859Z.tar.gz state-20261205T1439Z.tar.gz state-20261205T1738Z.tar.gz
+static assets: static-20261102T002345Z.tar.gz 78198394, static-e2.tar.gz 78189118, static.tar.gz 143277165
+href assets: 31
+run health: 20261205 DEGRADED {} ['aigefs: FAILED: only 0 complete AIGEFS members', 'Day 1: r_ag_pk6 on 0% of land cells', 'Day 2: r_ag_pk6 on 0% of land cells', 'Day 3: r_ag_pk6 on 0% of land cells'] []
+input warnings (20261205): Day 1: r_ag_pk6 on 0% of land cells; Day 2: r_ag_pk6 on 0% of land cells; Day 3: r_ag_pk6 on 0% of land cells
