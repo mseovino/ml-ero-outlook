@@ -8526,3 +8526,29 @@ lowers anything (its map sits above p), so R1 = OFF.
   than at middle leads 2 and 4. Otherwise the Day 3 dip is reported as uncommon and no fix is tested.
 - **Caveats stated now:** one 15-month backtest; MDT days are few, so rates are noisy; Days 4-5 and Days 1-3 come from
   different first-guess models, which is the point of the check.
+
+### 146 result (2026-12-05): Day 3 dip uncommon in the backtest -> no Part 2 (pre-registered rule)
+`python -m scripts.s146_consistency <live dir>` -> output/s146_consistency.txt. 404 backtest valid dates.
+
+| Level | Middle lead | Outer pairs | Drop-and-return |
+|---|---|---|---|
+| SLGT+ | 4 | 176 | 15 (9%) |
+| SLGT+ | 3 | 199 | 5 (3%) |
+| SLGT+ | 2 | 252 | 2 (1%) |
+| MDT+ | 4 | 4 | 1 |
+| MDT+ | 3 | 12 | 1 (8%) |
+| MDT+ | 2 | 46 | 4 (9%) |
+
+MDT+ one-step keep rate: lead 5->4 2/4, 4->3 11/12, 3->2 61/76 (80%), 2->1 62/94 (66%).
+- **Decision:** MDT+ drop-and-return at lead 3 on 1 backtest date (needs >= 3, and its rate 8% is below lead 2's 9%
+  and lead 4's 25%) -> **no Part 2.**
+- **The 6 backtest MDT drop days** (middle-lead max near the area; PP v5 near): 2025-12-09 lead 4 .33 (MDT);
+  2026-08-27 lead 3 .399 (MDT); 2026-01-03 lead 2 .17 (MDT); 2026-07-11 lead 2 .399 (SLGT); 2026-08-30 lead 2 .399
+  (SLGT); 2026-09-18 lead 2 .28 (MDT). Three of six are a .399 cap (the small-area rule), like live 12/06; when the
+  middle lead dropped, PP v5 had MDT nearby on 4 of 6.
+- **Live (inits from 12/02, 8 valid dates):** the one MDT outer pair is 12/06 (lead 4 48 cells, lead 3 capped .399,
+  lead 2 59 cells); verification pending.
+- **Reading:** a Day 4/Day 2 MDT with Days 4-5 MDT behind it is rare in the backtest (12 lead-3 outer pairs in 15
+  months), so the check has little power for exactly the 12/06 pattern; Days 4-5 MDT only became common live. The
+  larger lead-to-lead churn is MDT being dropped from one lead to the next shorter one (keep 80% at 3->2, 66% at 2->1).
+  Recheck with live cases at the 30-day / 2027-01-31 Phase 2 review.

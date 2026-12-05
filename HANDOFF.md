@@ -412,3 +412,4 @@ stay on the laptop.
   dormant until 2027-06). 145: West cool map refit on PP v5 -> keep current at all leads (R2 better on SLGT at Days
   2-3 but fails the MDT+ guard by .006 / .016). Revisit after the 2026-27 cool season with its own pre-registration.
 - 2026-12-04: deleted stray release asset static/static_1202.tar.gz (misnamed duplicate of static.tar.gz; forecaster OK) via scripts.cloud_upload --delete.
+- 146 (2026-12-05): lead-to-lead consistency check; Day 3 MDT dip rare in backtest (1 date) -> no fix tested; 12/06 TN is the live case; recheck at Phase 2 review.
