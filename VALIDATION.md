@@ -8552,3 +8552,34 @@ MDT+ one-step keep rate: lead 5->4 2/4, 4->3 11/12, 3->2 61/76 (80%), 2->1 62/94
   months), so the check has little power for exactly the 12/06 pattern; Days 4-5 MDT only became common live. The
   larger lead-to-lead churn is MDT being dropped from one lead to the next shorter one (keep 80% at 3->2, 66% at 2->1).
   Recheck with live cases at the 30-day / 2027-01-31 Phase 2 review.
+
+## 147 Which input model has the most skill? Rainfall vs Stage IV, and impact skill vs PP v5 (pre-registered 2026-12-05, before any number; descriptive, no model change)
+- **Why:** the forecaster asked which guidance has the best skill (doubt about the AI GFS / AIGEFS). The October
+  first look (section 17 era, data/ai_firstlook*.log) ranked AIFS ENS > AIGEFS > GEFS for the old coverage truth; this
+  repeats it on today's truth (PP v5) and adds plain rainfall accuracy.
+- **Models (all on the 0.5-deg grid, 00Z inits 2025-07-02..2026-09-30, ERO day windows 12Z-12Z, Days 1-3):**
+  GEFS (31 members), AIGEFS (31 members), AIFS ENS and IFS ENS (ECMWF's published exceedance probabilities), AIFS Single
+  (deterministic), HRRR (Day 1 only; time-lagged mean of the 18Z and 00Z runs, as the model uses). Cell values are cell
+  means (as the model's inputs).
+- **Part A, rainfall vs Stage IV** (24-h Stage IV averaged into each 0.5-deg land cell; days missing any source for a
+  comparison are dropped from that comparison only, and the common-day count is reported):
+  - Probabilistic: Brier skill score (vs the sample climatology of the same rows) of P(24-h >= 25 mm) and
+    P(>= 50 mm), for GEFS, AIGEFS (member fractions), AIFS ENS, IFS ENS (published probabilities).
+  - Deterministic: equitable threat score and frequency bias at 25 and 50 mm for AIFS Single, HRRR (Day 1), and the
+    GEFS and AIGEFS member means.
+  - Per lead; all / warm (Jun-Sep) / cool. Each model minus GEFS with a day-block bootstrap 95% CI (seeds 147, 2).
+- **Part B, impact skill vs PP v5** (target: PP v5 >= SLGT at the cell; also >= MRGL):
+  - Each model alone: a leave-one-month-out logistic on that model's own features [logit P(>=25 mm), logit P(>=50
+    mm), and their 5x5 neighbourhood maxima; deterministic models: log1p of the 24-h total and its 5x5 max], plus
+    the FFG-relative peak rate where the live model uses one (AIFS Single, AIGEFS, HRRR). Score: Brier skill vs
+    climatology, and ROC area.
+  - Added value: the same logistic with all models (Days 2-3: GEFS + AIGEFS + AIFS ENS + IFS ENS + AIFS Single;
+    Day 1 + HRRR), then all-but-one; the drop in BSS is that model's unique contribution, with the bootstrap CI.
+  - Reference lines (not competitors): the current first guess (v2.0 backtest, maps applied) and the
+    impact-scale shadow, scored the same way.
+- **Reading rule (fixed now):** a model "ranks above" another only where the paired CI excludes 0 for both seeds.
+  The common logistic is a simple stand-in for the live stack, so Part B ranks the information in each model,
+  not its weight in the deployed model; any change to inputs would be its own pre-registered section.
+- **Caveats stated now:** one 15-month period; PP v5 is built partly from data related to the model's training truth;
+  ECMWF probabilities are on ECMWF's 0.25-deg grid averaged to 0.5 deg (as live); AIGEFS has gaps before Jun 2025
+  (outside the period) and the live outage since 12/04 does not touch the backtest.
