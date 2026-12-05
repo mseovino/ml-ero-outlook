@@ -103,5 +103,12 @@
    "section": "56 (refit on HFA + urban): 36c",
    "deployed_utc": "2026-10-24T19:43:29.668515+00:00"
   }
- }
+ },
+ "regional_off_months": [
+  6,
+  7,
+  8,
+  9
+ ],
+ "note_144": "2026-12-04 forecaster OK: R-east regional maps off on Jun-Sep valid dates at Days 1-3 (VALIDATION 144: harmful vs PP v5); WEST cool-season map unchanged"
 }

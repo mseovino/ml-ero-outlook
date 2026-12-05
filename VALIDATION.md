@@ -8506,3 +8506,23 @@ lowers anything (its map sits above p), so R1 = OFF.
   worst-day list named in the pre-registration were not produced by this script.
 - **Follow-up candidate (not run, would need its own pre-registration):** R2 at Days 2-3 with the MDT guard reviewed
   after more cool-season data (2026-27), or R2 for SLGT-level cells only with MDT handling unchanged.
+
+## 146 Lead-to-lead consistency: how often does a category drop out at one lead and come back (pre-registered 2026-12-05, before any number; forecaster OK)
+- **Why:** live 12/06 (TN): MDT at Day 5 (12/02 run) and Day 4 (12/03), capped to SLGT at Day 3 (12/04: 13 MDT cells
+  before the Day 3 small-area rule, minimum 20), MDT again at Day 2 (12/05, 59 cells). The coverage model v1.2 grew
+  steadily (MDT-level cells 14 -> 55 -> 90 -> 118) with the centre fixed, so the dip came from the Day 2-3 chain
+  (Model B / low-rate maps 74 -> 39, Day 3 impact calibration -> 13, small-area rule -> 0), not from the weather
+  guidance. Each lead's chain is tuned to PP v5 separately; nothing checks the leads against each other.
+- **Part 1 (this section, descriptive only; no change can come from it):** backtest 2025-07-02..2026-09-30, the
+  deployed chain on the leave-one-month-out calibration (as 133), Days 1-5 final grids per valid date. Cells are land.
+  For level t in {SLGT+ (>= .15), MDT+ (>= .40)} and middle lead d in {4, 3, 2}: an "outer pair" is a valid date
+  where lead d+1 and lead d-1 both have t, overlapping within 2 cells (~100 km); a **drop-and-return** is an outer
+  pair where lead d has no t cell within 2 cells of that overlap. Report, per t and d: outer pairs, drop-and-returns,
+  rate; also the one-step keep rate P(lead d has t near lead d+1's t | lead d+1 has t) for d = 4..1; and on each
+  MDT drop-and-return day, the PP v5 maximum category near the area (was the dropping lead right?).
+  Live runs since the 12/02 rules (results branch, impactov finals) listed the same way, descriptively.
+- **Decision rule for Part 2 (fixed now):** Part 2 (a pre-registered Day 3 continuity fix, scored vs PP v5) goes
+  ahead only if the MDT+ drop-and-return at middle lead 3 happens on >= 3 backtest valid dates AND its rate is higher
+  than at middle leads 2 and 4. Otherwise the Day 3 dip is reported as uncommon and no fix is tested.
+- **Caveats stated now:** one 15-month backtest; MDT days are few, so rates are noisy; Days 4-5 and Days 1-3 come from
+  different first-guess models, which is the point of the check.
