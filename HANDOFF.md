@@ -413,3 +413,11 @@ stay on the laptop.
   2-3 but fails the MDT+ guard by .006 / .016). Revisit after the 2026-27 cool season with its own pre-registration.
 - 2026-12-04: deleted stray release asset static/static_1202.tar.gz (misnamed duplicate of static.tar.gz; forecaster OK) via scripts.cloud_upload --delete.
 - 146 (2026-12-05): lead-to-lead consistency check; Day 3 MDT dip rare in backtest (1 date) -> no fix tested; 12/06 TN is the live case; recheck at Phase 2 review.
+- REFS plan (2026-12-05): Day 1 HRRR dominates impact skill (147 Part B); REFS (f1-60, Days 1-2, captured since 2026-08-13) is the Day 2 equivalent. 120.2/120.4 failed on warm-only training. Next: pre-registered REFS refit when the RRFS/REFS hindcast arrives, else once captures span a cool season (~spring 2027).
+- 147 (2026-12-05): input-model skill. Rainfall: AIFS ENS > AIGEFS ~ IFS ENS > GEFS (Days 1-3); HRRR best deterministic Day 1.
+  Impact (PP v5): HRRR carries Day 1; at Days 2-3 only AIFS ENS adds unique information. Table
+  data/processed/research/s147_table.npz (regenerable, ~large).
+- RRFS capture (2026-12-05, forecaster OK): scripts/rrfs_capture.py, 00Z run-total APCP f012/036/060/084 from
+  s3://noaa-rrfs-ops-pds -> data/processed/rrfs/rrfs_<init>.npz (Days 1-3 cell mean / max). Nightly in the HREF/REFS
+  step; cloud release "rrfs". Backfill 2026-08-13 onward done locally. Version caveat: pre-go-live runs may differ.
+  The 2023-24 RRFS retro bucket (noaa-rrfs-pds/retro_output_final) is an older configuration - not for training.

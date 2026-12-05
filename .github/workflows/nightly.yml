@@ -153,11 +153,12 @@ jobs:
           set -o pipefail
           python -m scripts.score_live 2>&1 | tee logs/scoring.log || echo "FAILED_STEPS=${FAILED_STEPS:-} scoring" >> "$GITHUB_ENV"
 
-      - name: HREF and REFS capture
+      - name: HREF, REFS and RRFS capture
         if: env.MODE == 'nightly'
         run: |
           set -o pipefail
           python -m scripts.href_capture 2>&1 | tee logs/href.log || echo "FAILED_STEPS=${FAILED_STEPS:-} href" >> "$GITHUB_ENV"
+          python -m scripts.rrfs_capture 2>&1 | tee logs/rrfs.log || echo "FAILED_STEPS=${FAILED_STEPS:-} rrfs" >> "$GITHUB_ENV"
 
       - name: Informal Day 1 16Z update (06Z + 12Z HRRR)
         if: env.MODE == 'update16'
@@ -221,7 +222,7 @@ jobs:
           # keep the newest 14 state snapshots
           gh release view state --json assets -q '[.assets[].name | select(startswith("state-"))] | sort | .[:-14][]' \
             | while read -r old; do gh release delete-asset state "$old" -y; done
-          for m in href refs; do
+          for m in href refs rrfs; do
             new=$(find data/processed/$m -name "${m}_*.npz" -newer /tmp/run_start 2>/dev/null || true)
             if [ -n "$new" ]; then
               gh release view $m >/dev/null 2>&1 || gh release create $m --title $m --notes "${m^^} capture archive (scripts/href_capture.py); not a software release." --target master
@@ -240,7 +241,7 @@ jobs:
           done
           cp output/live/scores_v2.csv $r/output/live/ 2>/dev/null || true
           cp output/live/archive_log.txt $r/output/live/ 2>/dev/null || true
-          for m in href refs; do mkdir -p $r/data/processed/$m && find data/processed/$m -name "${m}_*.npz" -newer /tmp/run_start -exec cp {} $r/data/processed/$m/ \; 2>/dev/null || true; done
+          for m in href refs rrfs; do mkdir -p $r/data/processed/$m && find data/processed/$m -name "${m}_*.npz" -newer /tmp/run_start -exec cp {} $r/data/processed/$m/ \; 2>/dev/null || true; done
           cd $r && git init -q -b results && git config user.name "ml-ero bot" && git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -q -m "results $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" results

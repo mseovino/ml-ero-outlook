@@ -11,7 +11,7 @@ Groups:
 - **Legacy / one-off**: not run by the pipeline, not imported, not cited in the docs or tied to a VALIDATION section (mostly the early-Oct 2026 v1-v1.3 era). Candidates for retirement.
 
 
-## Live pipeline: entry points (20)
+## Live pipeline: entry points (21)
 
 | Script | What it does (first docstring line) |
 |---|---|
@@ -28,6 +28,7 @@ Groups:
 | `map_export` | Interactive map (user request 2026-10-30, after section 70): per run, GeoJSON category bands and raw grids for the first guess, the model before the l... |
 | `pp_live` | Practically perfect ERO (PP-IS v5) for recent finished ERO days, for the interactive map (display only). |
 | `pull_cloud_results` | Copy the cloud's recent nightly results into this checkout (git only; the cloud force-pushes them to the "results" branch: last 5 inits of output/live... |
+| `rrfs_capture` | RRFS (deterministic, 3 km) 24-h rainfall capture for ERO Days 1-3, from NOAA's operational RRFS bucket on AWS (s3://noaa-rrfs-ops-pds, public; 00Z run... |
 | `run_health` | Run health and the approved-release manifest (2026-10-24, audit follow-up). |
 | `s102_log` | Section 102 prospective log (VALIDATION.md section 102, frozen ae5862e). |
 | `s90_log` | Section 90 nightly counterfactual log (VALIDATION.md section 90, frozen e5ef788). |
@@ -130,7 +131,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (215)
+## Research record (216)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -288,6 +289,7 @@ Groups:
 | `s144_lowrate_v5` | 144 | Section 144: low-rate maps with vs without, through the live chain, vs PP v5 (VALIDATION.md 144). |
 | `s145_west_map` | 145 | Section 145: West cool-season low-rate map refit on PP v5 (VALIDATION.md 145). |
 | `s146_consistency` | 146 | Section 146 (descriptive): lead-to-lead consistency, drop-and-return counts (VALIDATION.md 146). |
+| `s147_models` | 147 | Section 147 (descriptive): which input model has the most skill? (VALIDATION.md 147) python -m scripts.s147_models build -> data/processed/research/s1... |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

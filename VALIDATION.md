@@ -8583,3 +8583,50 @@ MDT+ one-step keep rate: lead 5->4 2/4, 4->3 11/12, 3->2 61/76 (80%), 2->1 62/94
 - **Caveats stated now:** one 15-month period; PP v5 is built partly from data related to the model's training truth;
   ECMWF probabilities are on ECMWF's 0.25-deg grid averaged to 0.5 deg (as live); AIGEFS has gaps before Jun 2025
   (outside the period) and the live outage since 12/04 does not touch the backtest.
+
+### 147 result (2026-12-05): AIFS ENS is the most skilful global input; HRRR dominates Day 1 impact skill
+`python -m scripts.s147_models build` then `python -m scripts.s147_models` -> output/s147_models.txt. 4.74 M rows,
+valid 2025-07-02..2026-10-02.
+
+**Part A, rainfall vs Stage IV** (Brier skill of P(24-h >= 25 mm); in brackets P(>= 50 mm)). Every model minus GEFS
+has a CI above 0 on both seeds unless noted.
+
+| Model | Day 1 | Day 2 | Day 3 |
+|---|---|---|---|
+| AIFS ENS | .332 (.176) | .293 (.146) | .246 (.123) |
+| AIGEFS | .286 (.142) | .248 (.121) | .200 (.092) |
+| IFS ENS | .280 (.147) | .239 (.109) | .200 (.097) |
+| GEFS | .234 (.101) | .191 (.067) | .155 (.053) |
+
+- Day 1 warm season: IFS ENS is not better than GEFS (CI includes 0); AIFS ENS and AIGEFS are.
+- Deterministic, ETS at 25 mm (frequency bias): Day 1 HRRR .295 (.90), AIFS Single .261 (.44), AIGEFS mean .215 (.36),
+  GEFS mean .209 (.44); Days 2/3 AIFS Single .222 / .191, AIGEFS mean .175 / .143, GEFS mean .153 / .118.
+- AIGEFS member mean in the warm season is the weakest deterministic field: Day 1 ETS .096 vs GEFS mean .134
+  (CI below 0), bias .15 at 25 mm and .03 at 50 mm (heavy amounts smoothed away). Its member probabilities still beat GEFS.
+
+**Part B, information vs PP v5 SLGT+** (leave-one-month-out logistic on each model's own features; BSS):
+
+| Model alone | Day 1 | Day 2 | Day 3 |
+|---|---|---|---|
+| HRRR | .206 | - | - |
+| AIFS ENS | .075 | .083 | .082 |
+| AIFS Single | .065 | .065 | .054 |
+| GEFS | .056 | .057 | .054 |
+| AIGEFS | .049 | .057 | .049 |
+| IFS ENS | .037 | .047 | .048 |
+| all together | .220 | .072 | .068 |
+| [ref] first guess (v2.0) | .271 | .239 | .220 |
+| [ref] impact-scale shadow | .322 | .285 | .252 |
+
+- Unique contribution (all minus all-but-one, CI above 0 on both seeds marked): Day 1 HRRR +.153 *, AIFS ENS +.004 *,
+  IFS ENS +.003 *, others ~0; Days 2 and 3 AIFS ENS +.014 * (both), every other model ~0 (GEFS, AIGEFS, IFS ENS,
+  AIFS Single CIs include 0).
+- **Reading:** for rainfall, AIFS ENS > AIGEFS ~ IFS ENS > GEFS at every lead; the forecaster's doubt about AIGEFS
+  holds for its smoothed member mean (summer), not for its member probabilities. For impact, once AIFS ENS is in,
+  the other global models add no measurable information in this simple stand-in; Day 1 impact skill is mostly HRRR.
+  The first guess and shadow sit far above any QPF-only combination (FFG, dryness, region, rules), so QPF source is
+  not the main lever at Days 2-3; mesoscale guidance (REFS to 60 h, RRFS to 84 h) is the candidate for Days 2-3.
+  This ranks information, not the deployed stack's weights; any input change is its own pre-registered section.
+  Consistent with the live AIGEFS outage (since 12/04) costing little.
+- **Follow-up started:** RRFS deterministic capture (scripts/rrfs_capture.py; nightly + backfill from 2026-08-13,
+  NOAA ops bucket), capture only, for a later RRFS / REFS Days 1-3 test.
