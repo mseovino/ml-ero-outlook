@@ -425,3 +425,10 @@ stay on the laptop.
   some 55%. The forecaster, watching flash flood warnings and early reports, expects the footprint of a high-end SLGT
   (~25%), with MDT-level impacts only locally if at all. When PP v5 for valid 12/06 posts, score the Day 5/4/3/2/1
   sequence (MDT extent and 55% area vs PP) and log it with the 146 consistency case and the d45_mdt_log.
+  Diagnosis so far (00Z run): the impact-layer MDT reaches ~39.5N (Cincinnati / near Indianapolis) because its
+  input (day1_modelb20, v2.0 based) is nearly flat TN -> IN (.69 -> .54-.60); the calibration does not add it (office
+  factors lower the north; d30 ~no effect). The blended first guess (day1.npz) had Cincinnati .24. As of 16:34Z,
+  15 FFWs and the flash flood LSRs were all south of ~36.3N (MS / N AL / southern middle TN), 5 of 81 MDT cells hit.
+  Next (forecaster 12-06): wait for the preliminary verification of 12/06, then decide on a pre-registered MDT
+  check (MDT-area verification rate and MDT size vs PP v5 by lead / region / season; candidate fixes: higher MDT bar
+  at weak leads, MDT requires blend agreement, keep current).
