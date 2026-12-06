@@ -421,3 +421,7 @@ stay on the laptop.
   s3://noaa-rrfs-ops-pds -> data/processed/rrfs/rrfs_<init>.npz (Days 1-3 cell mean / max). Nightly in the HREF/REFS
   step; cloud release "rrfs". Backfill 2026-08-13 onward done locally. Version caveat: pre-go-live runs may differ.
   The 2023-24 RRFS retro bucket (noaa-rrfs-pds/retro_output_final) is an older configuration - not for training.
+- 12/06 TN case, Day 1 (written 2026-12-06 morning, before verification): the first guess still has a solid MDT with
+  some 55%. The forecaster, watching flash flood warnings and early reports, expects the footprint of a high-end SLGT
+  (~25%), with MDT-level impacts only locally if at all. When PP v5 for valid 12/06 posts, score the Day 5/4/3/2/1
+  sequence (MDT extent and 55% area vs PP) and log it with the 146 consistency case and the d45_mdt_log.
