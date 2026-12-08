@@ -8630,3 +8630,39 @@ has a CI above 0 on both seeds unless noted.
   Consistent with the live AIGEFS outage (since 12/04) costing little.
 - **Follow-up started:** RRFS deterministic capture (scripts/rrfs_capture.py; nightly + backfill from 2026-08-13,
   NOAA ops bucket), capture only, for a later RRFS / REFS Days 1-3 test.
+
+## 148 Office factor in the impact calibration: shrink thin offices (pre-registered 2026-12-07, before any number; forecaster OK)
+- **Why:** the forecaster finds the impact layer far too hot in western Washington (Olympics / coast), e.g. the 12/07
+  init Day 3 (valid 12/09) at .57-.65 there for a moderate atmospheric river where the public Day 3 ERD carries a MRGL
+  and expects mainly river response (river flooding is not impact truth here). Descriptive check (no selection):
+  backtest MDT+ cells (>= .40) in western WA (45.75-49N, 125-121.75W) verify PP v5 SLGT+ on 20% / 15% / 41% and
+  MDT+ on 5% / 8% / 20% (Days 1/2/3), with our MDT+ on 4 / 8 / 8 days vs PP v5 MDT+ on 2 days.
+- **Mechanism found:** the calibration feature "office factor" = log((impact cell-days + 5 g) / (Stage IV > FFG
+  cell-days + 5)), g = national ratio. SEW has 52 impact cell-days against 1 exceedance cell-day (factor 2.25, the
+  largest; PQR 16 vs 0 -> 1.42): in the rain forest Stage IV almost never exceeds FFG, so the ratio is a
+  small-denominator artifact, driven by two events (Dec 2025 30, Mar 2026 18 cell-days). With an average factor the
+  12/09 Olympic coast value drops .65 -> ~.52 and the western Olympics .57 -> ~.36. The base model is also high there
+  (v2.0 .59-.75); this section only addresses the factor.
+- **Variants** (the factor rule only; everything else as deployed; the calibration refit leave-one-month-out exactly
+  as section 115 candidate C, the factor computed from the training months):
+  - CUR: as deployed (pseudo-count 5).
+  - CAP1: CUR clipped to [-1, +1].
+  - MIN30: offices with < 30 exceedance cell-days in the training months get the national factor log(g).
+  - K50: pseudo-count 50 instead of 5.
+  - WREG: offices whose land cells are mostly west of 104W share one pooled West factor (pseudo-count 5); East as CUR.
+- **Check first:** CUR must reproduce data/processed/s115_C.npz (max |diff| < 1e-6) or the section stops.
+- **Scoring:** each variant through the deployed chain (s133_d45 shadow: remap, area rules, AIFS steps, severity
+  override), category CSI vs PP v5 on backtest valid dates 2025-07-02..2026-09-30, Days 1-5. Areas: West (land,
+  lon <= 104W), national land, and the western WA box above.
+- **Pass (all required):**
+  1. Western WA box, Days 1-3 together: our MDT+ cells that verify below PP v5 SLGT fall by >= 50% vs CUR.
+  2. West SLGT+ and MDT+ CSI each >= CUR - .005 at each of Days 1-3.
+  3. National SLGT+ CSI >= CUR - .005 and MDT+ CSI >= CUR - .01 at each of Days 1-3; Days 4-5 national SLGT+
+     >= CUR - .005.
+- **Selection:** among passing variants the highest West (SLGT+ + MDT+) CSI summed over Days 1-3; within .002 the
+  simpler in the order CAP1, MIN30, K50, WREG. None pass -> keep CUR and report.
+- **Seed check:** chosen minus CUR, national SLGT+ and MDT+ CSI, Days 1-3, day-block bootstrap (1000, seeds 148 and 2);
+  deploy only if both seeds' 95% lower bounds are >= -.01. Deploy = refit models/impact_overlay.json with the chosen
+  rule on all months (fit-time consistency assert), re-upload static.tar.gz, docs in the same commit.
+- **Descriptive (no selection):** the 12/07 init Day 3 western WA values under the chosen rule; how many offices each
+  variant changes by > .25.
