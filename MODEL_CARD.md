@@ -250,31 +250,31 @@ Model B Day 1 inputs (13) by gain share (`g5_` = GEFS 5-member: P(24-h / 6-h > 5
 
 **Impact truth (VALIDATION 114):** flash flood warning polygons, flash-flood LSRs, and flood LSRs with Stage IV >= 1 in within 25 km (rain-driven only), 40-km neighbourhood, 12Z-12Z.
 
-**Step 1, calibration.** Per lead day: logistic regression, then isotonic map, fitted on valid days 2025-07-02..2026-10-04, where the impact truth cache ends (leave-one-month-out for scoring; final fit on all of it). Source: VALIDATION 115/115c/115e; C fitted on all months 2025-07..2026-10; rules 115e (S15, D20, M.025, guard capped at SLGT); QPF floor 115g Q2b (raw >= .30 and AIFS >= 2 in -> SLGT); v3.2 rule V' (115j): Model B severity >= tau and calibration >= .40 -> restore calibrated MDT; v3.3 rule K2 (115l): D-removed MDT groups with AIFS Single >= 2 in keep their calibrated values.
+**Step 1, calibration.** Per lead day: logistic regression, then isotonic map, fitted on valid days 2025-07-02..2026-10-04, where the impact truth cache ends (leave-one-month-out for scoring; final fit on all of it). Source: VALIDATION 115/115c/115e; C fitted on all months 2025-07..2026-10; rules 115e (S15, D20, M.025, guard capped at SLGT); QPF floor 115g Q2b (raw >= .30 and AIFS >= 2 in -> SLGT); v3.2 rule V' (115j): Model B severity >= tau and calibration >= .40 -> restore calibrated MDT; v3.3 rule K2 (115l): D-removed MDT groups with AIFS Single >= 2 in keep their calibrated values; office factor MIN30 (148, 2026-12-07).
 
 | Input | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
 |---|---|---|---|---|---|
-| intercept | -0.894 | -0.719 | -0.658 | -0.522 | -0.399 |
-| logit(first-guess p) | +1.056 | +1.087 | +1.103 | +1.152 | +1.177 |
-| urban share (3x3) | +0.935 | +0.845 | +0.784 | +1.082 | +1.061 |
-| 30-day wetness | +0.277 | +0.283 | +0.234 | +0.403 | +0.337 |
-| office warning factor | +0.789 | +0.773 | +0.725 | +0.673 | +0.651 |
-| stratum MDWST|cool | +0.173 | +0.054 | +0.034 | +0.206 | +0.067 |
-| stratum MDWST|warm | +0.480 | +0.394 | +0.402 | +0.539 | +0.451 |
-| stratum NE|cool | -0.714 | -0.635 | -0.541 | -0.766 | -0.534 |
-| stratum NE|warm | +0.499 | +0.558 | +0.566 | +0.481 | +0.506 |
-| stratum PLAINS|cool | +0.543 | +0.346 | +0.235 | +0.141 | -0.070 |
-| stratum PLAINS|warm | +0.403 | +0.374 | +0.399 | +0.319 | +0.316 |
-| stratum Pacific|cool | -0.839 | -0.731 | -0.780 | -0.762 | -0.663 |
-| stratum Pacific|warm | -1.308 | -1.080 | -0.989 | -0.867 | -0.563 |
-| stratum SE|cool | -0.055 | -0.164 | -0.172 | -0.352 | -0.550 |
-| stratum SE|warm | +0.506 | +0.502 | +0.453 | +0.202 | +0.186 |
-| stratum WEST other|cool | -0.978 | -0.738 | -0.704 | -0.528 | -0.404 |
-| stratum WEST other|warm | +0.399 | +0.404 | +0.441 | +0.867 | +0.859 |
+| intercept | -0.813 | -0.608 | -0.584 | -0.488 | -0.374 |
+| logit(first-guess p) | +1.043 | +1.088 | +1.095 | +1.128 | +1.160 |
+| urban share (3x3) | +0.890 | +0.819 | +0.784 | +1.084 | +1.091 |
+| 30-day wetness | +0.327 | +0.285 | +0.267 | +0.415 | +0.379 |
+| office warning factor | +0.846 | +0.864 | +0.831 | +0.814 | +0.776 |
+| stratum MDWST|cool | -0.026 | -0.107 | -0.062 | +0.031 | +0.033 |
+| stratum MDWST|warm | +0.375 | +0.295 | +0.312 | +0.431 | +0.412 |
+| stratum NE|cool | -0.633 | -0.571 | -0.568 | -0.664 | -0.658 |
+| stratum NE|warm | +0.413 | +0.486 | +0.485 | +0.400 | +0.364 |
+| stratum PLAINS|cool | +0.370 | +0.220 | +0.174 | -0.035 | -0.073 |
+| stratum PLAINS|warm | +0.318 | +0.277 | +0.298 | +0.269 | +0.261 |
+| stratum Pacific|cool | -0.460 | -0.297 | -0.336 | -0.245 | -0.151 |
+| stratum Pacific|warm | -0.740 | -0.604 | -0.613 | -0.394 | -0.322 |
+| stratum SE|cool | -0.246 | -0.303 | -0.248 | -0.596 | -0.601 |
+| stratum SE|warm | +0.430 | +0.438 | +0.401 | +0.172 | +0.115 |
+| stratum WEST other|cool | -0.928 | -0.713 | -0.741 | -0.556 | -0.506 |
+| stratum WEST other|warm | +0.315 | +0.272 | +0.315 | +0.699 | +0.752 |
 
 Reading it: the first-guess logit weight near 1 means the ranking is kept and the level is shifted; strata terms are region x season offsets (cool = Oct-May); 30-day wetness = log((Stage IV 30-day total + 5) / (normal + 5)), so a positive weight means recently wet ground raises the impact chance; positive office factor = an office with more impact reports/warnings per Stage IV > FFG cell.
 
-**Office warning factor** = log((impact cells + 5 g) / (Stage IV > FFG cells + 5)), g = national ratio (global -0.07); shrunk toward the national rate for offices with few events. Highest: SEW +2.25, GJT +1.79, PQR +1.42, PSR +1.33, MAF +1.25, MLB +1.09, BOI +1.01, OTX +0.91. Lowest: UNR -2.80, TFX -2.21, RIW -2.05, BIS -2.02, MFR -2.01, FGF -1.87, GGW -1.69, ABR -1.44.
+**Office warning factor** = log((impact cells + 5 g) / (Stage IV > FFG cells + 5)), g = national ratio (global -0.07); shrunk toward the national rate for offices with few events. Since VALIDATION 148 (2026-12-07) offices with < 30 Stage IV > FFG cell-days get the national factor (MIN30: SEW, PQR, OTX, PDT, BOI, MLB, BTV, TBW; SEW was +2.25 from 52 impact cell-days against 1 exceedance, which ran western Washington far too hot). Highest: GJT +1.79, PSR +1.33, MAF +1.25, PHI +0.90, SLC +0.85, JAX +0.83, FGZ +0.82, LUB +0.69. Lowest: UNR -2.80, TFX -2.21, RIW -2.05, BIS -2.02, MFR -2.01, FGF -1.87, GGW -1.69, ABR -1.44.
 
 **Step 2, rules, in order:**
 

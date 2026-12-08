@@ -8666,3 +8666,28 @@ has a CI above 0 on both seeds unless noted.
   rule on all months (fit-time consistency assert), re-upload static.tar.gz, docs in the same commit.
 - **Descriptive (no selection):** the 12/07 init Day 3 western WA values under the chosen rule; how many offices each
   variant changes by > .25.
+
+## 148 Result (run 2026-12-07; scripts/s148_office_factor.py; output/s148_office_factor.txt) - PASS, MIN30 deployed
+- Check: CUR reproduces s115_C exactly (max |diff| 0). West offices (majority of land west of 104W): 31 of 115.
+- Factor changes (full sample): CAP1 14 offices (SEW/PQR -> +1.00); MIN30 6 (SEW/PQR -> national -.07); K50 29
+  (SEW +.66, PQR +.22); WREG 25 (West pooled +.11).
+- Category CSI vs PP v5 (West SLGT+ / MDT+ | national SLGT+ / MDT+), CUR -> MIN30:
+  Day 1 .317/.104 | .335/.163 -> .322/.121 | .337/.163; Day 2 .290/.119 | .299/.143 -> .298/.119 | .302/.141;
+  Day 3 .267/.117 | .253/.130 -> .270/.117 | .258/.135; Days 4-5 national SLGT+ .208/.151 -> .222/.160.
+- Western WA box, our MDT+ cells verifying below PP v5 SLGT, Days 1-3: CUR 84, CAP1 56, MIN30 23, K50 37, WREG 22;
+  cells >= .55: CUR 11/11/19 -> MIN30 5/1/12.
+- Rule: CAP1 fails (1)-(3); WREG fails West and national CSI (West SLGT+ .280/.268/.242); MIN30 and K50 pass; pick
+  MIN30 (West SLGT+ + MDT+ sum 1.247 vs 1.236).
+- Seed check (MIN30 - CUR, national, seeds 148 / 2): Day 1 SLGT+ +.002 (-.001..+.004 / -.001..+.005), MDT+ .000
+  (-.008..+.008 both); Day 2 SLGT+ +.003 (-.000..+.005), MDT+ -.002 (-.009..+.004 / -.008..+.004); Day 3 SLGT+ +.005
+  (+.002..+.009), MDT+ +.005 (-.003..+.015). All lower bounds >= -.01 -> deploy.
+- Deployed 2026-12-07: models/impact_overlay.json refit on all months with MIN30 (`python -m scripts.s148_office_factor
+  deploy`; the same procedure with CUR reproduces the old file exactly, max coef diff 0; apply-path consistency 0).
+  Offices now on the national factor: SEW, PQR, OTX, PDT, BOI, MLB, BTV, TBW. The refit also moves the Pacific|cool
+  stratum offset (-.84 -> -.46 at Day 1): part of the old SEW factor was regional, so the region keeps some of it.
+- Descriptive, 12/07 init Day 3 (valid 12/09), calibrated + remap before area rules: Olympic coast and Bellingham
+  .65 -> .52, western Olympics .57 -> .42; east of 104W max change .014. 12/06 Day 1 TN case: Cincinnati .48 -> .42,
+  Nashville .56 -> .48, national cells >= .40 81 -> 74 (without the AIFS-dependent rules, both versions).
+- **Reading:** the artifact factor is gone and the 55% in the Olympics goes with it, but MDT can remain there in a
+  wet AR because the base model (v2.0 .6-.75 on the coast) and the Pacific cool offset still rate a several-inch rain
+  forest day as likely impact. That is a separate question (base model / West cool calibration), not tested here.

@@ -432,3 +432,9 @@ stay on the laptop.
   Next (forecaster 12-06): wait for the preliminary verification of 12/06, then decide on a pre-registered MDT
   check (MDT-area verification rate and MDT size vs PP v5 by lead / region / season; candidate fixes: higher MDT bar
   at weak leads, MDT requires blend agreement, keep current).
+- 148 (2026-12-07, forecaster OK): impact calibration office factor MIN30 deployed (offices with < 30 Stage IV > FFG
+  cell-days use the national factor; SEW was +2.25 from 52 impacts vs 1 exceedance and ran western WA far too hot).
+  Passes West / national CSI and the seed check; WA false MDT area Days 1-3 84 -> 23 cells. models/impact_overlay.json
+  refit, manifest rewritten, static.tar.gz re-uploaded. Old file and two untracked research files moved to
+  data/processed/research/models_aside/ (not in the bundle). Remaining: the base model still rates Olympic AR days
+  high (12/09 Day 3 still MDT .42-.52 after the fix); a separate pre-registered West cool look if the forecaster wants it.
