@@ -494,6 +494,8 @@ stay on the laptop.
 - 2026-12-09 Days 2-3 update reliability: since 11/01, 28 of 39 produced; 9 lost to a missing 06Z AIGEFS, 2 to a 12Z
   GEFS still missing at 17:40Z. Now: AI inputs use the nightly's lagged fallback (AIGEFS up to 24 h, AIFS ENS ep 12 h,
   AIFS Single 6-12 h; meta_update.json lagged_inputs) and the GEFS retry window runs to 18:30Z (job timeout 150 min).
+  The 12/08 on-demand rerun (22:03Z) got a FRESH 06Z AIGEFS: on outage days it is late, not absent. So the update
+  retries for the fresh 06Z AI runs until 17:30Z and only then allows the lagged stand-in (past dates: at once).
   Caveat: section 39 found the lagged-AIGEFS fallback slightly worse than leaving AIGEFS missing in the backtest; the
   nightly has used it since 10-21 anyway, and this display-only layer now follows the same policy.
 - 2026-12-09 map: "Impact-scale update" layer (fg_imp_upd) for Days 1-3. live_impact_overlay update 16z|u20 runs the

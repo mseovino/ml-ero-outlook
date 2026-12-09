@@ -252,12 +252,17 @@ def fetch(init):
     from ero import aiens, aifs_single, gefs, gefs3
     i12, i06 = init.replace(hour=12), init.replace(hour=6)
     st = {}
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    # a late 06Z AI run is the usual case on "outage" days (12/08: posted after 17:32Z): keep retrying for the fresh run
+    # and allow the lagged stand-in only from 17:30Z (or for an on-demand past date)
+    late = now >= init.replace(hour=17, minute=30)
+    lags = (lambda *l: l) if late else (lambda *l: ())
     for name, fn in (("gefs_12z", lambda: gefs.download_cycle(i12, fhrs=FH)),
                      ("gefs_12z_extras", lambda: gefs.download_extras(i12, xfhrs=XFH)),
                      ("gefs3_12z", lambda: gefs3.download_operational_cycle(i12, fhrs=FH)),
-                     ("aigefs_06z", lambda: _lagged(lambda lag: aiens.download_aigefs(i06, fhrs=FH, lag=lag), (6, 12, 18, 24))),
-                     ("aifsens_ep_06z", lambda: _lagged(lambda lag: aiens.download_ep("aifsens_ep", i06, lag=lag), (12,))),
-                     ("aifs_single_06z", lambda: _lagged(lambda lag: aifs_single.download(i06, lag=lag), (6, 12)))):
+                     ("aigefs_06z", lambda: _lagged(lambda lag: aiens.download_aigefs(i06, fhrs=FH, lag=lag), lags(6, 12, 18, 24))),
+                     ("aifsens_ep_06z", lambda: _lagged(lambda lag: aiens.download_ep("aifsens_ep", i06, lag=lag), lags(12))),
+                     ("aifs_single_06z", lambda: _lagged(lambda lag: aifs_single.download(i06, lag=lag), lags(6, 12)))):
         try:
             note = fn()
             st[name] = note if isinstance(note, str) else "ok"   # downloads return paths; only _lagged returns a str note
