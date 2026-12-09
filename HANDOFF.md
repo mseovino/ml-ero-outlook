@@ -478,4 +478,7 @@ stay on the laptop.
 - 2026-12-09 interactive map: state / international lines now Natural Earth 10m (shared edges of the 10m admin-1
   polygons, simplified .002 deg), coastline 10m near CONUS (.006 deg); bounds.json 141 -> 392 kB (forecaster: the
   50m outlines looked low-res). scripts/map_assets_build.py; side-by-side output/map_bounds_compare.png (local).
+- 2026-12-09 VALIDATION 153 (RRFS >= .8 FFG6 gate on Day 1 MDT): FAIL (pooled MDT+ CSI .153 -> .122, removes hits
+  nearly as fast as false MDT). RRFS stays display-only; re-run on new cool-season days only. FFG Nov 1-Dec 5
+  backfilled locally from the WPC FFG archive for this test.
 

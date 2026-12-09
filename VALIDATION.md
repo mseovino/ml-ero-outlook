@@ -8815,3 +8815,14 @@ has a CI above 0 on both seeds unless noted.
   = no gate). **If FAIL:** recorded; RRFS stays display-only (a "CAM support" marker on MDT areas) and the check is
   re-run when the cool season adds cases.
 
+**153 Result (output/s153_rrfs_gate.txt): FAIL on every criterion; RRFS stays display-only.**
+- 90 test days (A 48, B 42; B lost 9 days in late Nov / early Dec whose PP is not final yet). Day 1 MDT+ CSI vs PP
+  v5.2, B0 -> G: pooled .153 -> .122 (bootstrap 95% -.059..-.004, both seeds); A .157 -> .119; B .137 -> .133;
+  Nov-Dec .204 -> .203. G removed 460 of 1052 MDT+ cells, cutting false MDT (PP < SLGT) 253 -> 127 but hits
+  293 -> 191: the removed cells verified at 22% vs 32% for kept ones, too little separation. Hit days 18 -> 18.
+- Reported: 3x3-neighbourhood RRFS max is neutral (.153 / .153; it removes almost nothing); thresholds .6 / 1.0
+  give .141 / .104. Warm-season convection (part A) is where the gate hurts most (RRFS placement); cool-season
+  cases (Nov-Dec, 3 hit days) are too few to say anything.
+- 12/06 was one case where RRFS separated hit from bust; over 90 days it does not. Re-run when the cool season has
+  added cases (same rule, same threshold, new days only).
+
