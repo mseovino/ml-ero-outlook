@@ -470,3 +470,9 @@ stay on the laptop.
 - 2026-12-09 (same audit): nightly.yml "Save state" (if: always()) now refuses to pack/upload when the restore step
   did not finish (/tmp/run_start missing); before, a failed restore could publish a near-empty state as the newest
   snapshot and the 14-snapshot pruning would then drop the good ones.
+- 2026-12-09 PP v5.2 (VALIDATION 151, forecaster decisions): MRGL halo sigma 4 -> 3 (MRGL+ 286 -> 259 cells/day,
+  impact coverage up); West HIGH density uses unweighted impacts (12/01 S CA now HIGH; 6 West days change, all
+  reviewed). Next, forecaster-agreed order: (a) Stage-2 impact nudger retest, pre-registered, through the deployed
+  chain vs PP v5.2; (b) RRFS first-look use for Day 1 MDT (12/06 case: RRFS max/FFG6 separated hits from the
+  northern false MDT, HRRR did not); (c) WA/Olympics AR test (climatology-relative moisture idea).
+

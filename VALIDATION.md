@@ -8745,3 +8745,25 @@ has a CI above 0 on both seeds unless noted.
   stack. Dec-Feb (descriptive, ~50 days) is mixed-to-positive, not the cool-season loss the BSS months suggested; the
   cool-season loss is Day 1 MDT in Oct-Nov / Mar-May. A Days 2-3-only nudger is a post-hoc idea from this result: it
   would need its own pre-registration and a test on data not used here (prospective, or after refit on new months).
+
+## 151 PP v5.2: tighter MRGL halo; West HIGH density on unweighted impacts (forecaster decisions 2026-12-09; definition change, not a product test)
+- **Why (halo):** forecaster: v5 MRGLs look a little too big. The v5 MRGL halo (gauss(I, 4.0) >= .05 added as MRGL)
+  added ~26% to MRGL+ area for almost no extra impact coverage. Options shown as maps on 4 backtest days (sigma 4
+  current / sigma 3 / sigma 4 at .08 / no halo); the forecaster chose sigma 3.
+- **Why (West HIGH):** valid 2026-12-01 S CA: PP had no HIGH although the forecaster judges it one. West of 104W,
+  warning-only impact cells count half (v5 rule 2); on 12/01 that held PP-I to .42 (.79 unweighted) despite 9
+  serious-report cells and 31 CONSIDERABLE tags. A first variant (full weight near severity evidence, all categories)
+  raised West SLGT/MDT on dozens of monsoon days and was dropped. The kept variant changes only the HIGH check.
+- **Rules (scripts/s124_pp.pp_v5):** MRGL_HALO = (3.0, .05): MRGL where gauss(I, 3.0) >= .05. WEST_FULL = True: in
+  the West, the HIGH density check (>= .70) uses unweighted impacts; the v5.1 severity requirement (gauss(sev) >= .15
+  in the cluster) still applies; MRGL/SLGT/MDT keep the half weight. MRGL_HALO = (4.0, .05), WEST_FULL = False,
+  HIGH_SEV = None reproduce v5.
+- **Effect, backtest 2025-07..2026-10 (457 days), v5.1 -> v5.2:** MRGL+ 286 -> 259 cells/day; impacts inside MRGL+
+  97.1% -> 98.0%; SLGT+ identical every day; East MDT+ identical; HIGH cells/day .65 -> .73, HIGH days 15 -> 15.
+  West HIGH changes (forecaster reviewed the list, all judged right): 2026-12-01 S CA 0 -> 14 cells, 2025-12-24 S CA
+  6 -> 13, 2026-09-29 SE AZ 29 -> 58, 2023-01-09 CA 39 -> 41, 2023-03-10 CA AR 0 -> 10, 2023-08-20 Hilary 36 -> 62;
+  nothing else changes except the MDT ring nesting draws around these HIGHs.
+- **v5-hist (s138):** halo applies; the West HIGH change does not (west_full=False, same reason as 149: no tags
+  before ~2014). Saved pp_v5ext.npz / pp_v5hist.npz stay v5 builds; output/s125_scorecard_v5.txt predates v5.1/v5.2.
+- **Live:** pp_live uses pp_v5, so the site PP layer uses v5.2 from the next run; provisional days rebuild.
+

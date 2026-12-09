@@ -159,10 +159,12 @@ def tags_v5():
     return {v: (a & ~LO.get(v, False), b & ~LO.get(v, False)) for v, (a, b) in tags().items()}
 
 
+MRGL_HALO = (3.0, 0.05)   # v5.2 (VALIDATION 151): MRGL halo sigma 3 (v5 / v5.1: (4.0, 0.05))
+WEST_FULL = True   # v5.2 (VALIDATION 151): West HIGH density on unweighted impacts (v5 / v5.1: False)
 HIGH_SEV = 0.15   # v5.1 (VALIDATION 149); None reproduces the locked v5 (128)
 
 
-def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default"):
+def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default", west_full="default"):
     """PP-IS v5 (forecaster review 2026-12-01; VALIDATION 128). Inputs on majority-of-duration timing (truth_v5, tags_v5).
     v4 plus: (1) CONSIDERABLE weighted by con_weight(); (2) West of 104W warning-only impact cells count half;
     (3) West: MDT only within 1 cell of a serious report or CATASTROPHIC tag, and always there when PP-I >= .15;
@@ -170,25 +172,31 @@ def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default
     v5.1 (forecaster call on 2026-12-06, VALIDATION 149): a HIGH cluster reached by impact density alone (fewer than 3
     CATASTROPHIC tags within 2 cells) also needs the smoothed severity field (same gauss(sev, 2.5) as the MDT route) to
     reach HIGH_SEV = .15 somewhere in the cluster; otherwise those cells are MDT. HIGH_SEV = None is v5.
+    v5.2 (forecaster decisions 2026-12-09, VALIDATION 151): MRGL halo gauss(I, 3.0) >= .05 (was sigma 4.0); West HIGH
+    density uses unweighted impacts (warning-only cells at full weight, HIGH check only; MRGL-MDT keep the half weight).
+    MRGL_HALO = (4.0, .05), WEST_FULL = False, HIGH_SEV = None reproduce v5.
     Istrict = FFW | UFVS Z[2]; I adds rain-confirmed LSRREG reports."""
     wcon = con_weight() if wcon is None else wcon
     hs = HIGH_SEV if high_sev == "default" else high_sev
+    wf = WEST_FULL if west_full == "default" else west_full
     Iall = (I | rep) & L
+    sev = np.maximum((con & L) * wcon, ((s2 | cat) & L).astype(float))
     wI = np.where(west & Istrict & ~rep, 0.5, 1.0) * Iall
     ca = cat & L
     p = gauss(wI, 2.5)
     c = S.cat_of(p)
-    c = np.where((gauss(Iall, 4.0) >= 0.05) & (c == 0), 1, c)
-    sev = np.maximum((con & L) * wcon, ((s2 | cat) & L).astype(float))
+    if MRGL_HALO is not None:   # MRGL halo (v5.2: sigma 3.0, >= .05)
+        c = np.where((gauss(Iall, MRGL_HALO[0]) >= MRGL_HALO[1]) & (c == 0), 1, c)
     c = np.where((gauss(sev, 2.5) >= 0.15) & (p >= 0.25), np.maximum(c, 3), c)
     c = np.where(ndi.binary_dilation(ca, np.ones((3, 3))) & L, np.maximum(c, 3), c)
-    h = ((p >= 0.70) | (ndi.binary_dilation(ca, np.ones((3, 3)), iterations=2) & (p >= 0.40))) & L
+    pH = np.where(west, gauss(Iall.astype(float), 2.5), p) if wf else p   # v5.2: West HIGH density unweighted
+    h = ((pH >= 0.70) | (ndi.binary_dilation(ca, np.ones((3, 3)), iterations=2) & (p >= 0.40))) & L
     lab, n = ndi.label(h, np.ones((3, 3)))
     gs, dem = gauss(sev, 2.5), np.zeros_like(h)
     for j in range(1, n + 1):
         m = lab == j
         if (ca & ndi.binary_dilation(m, np.ones((3, 3)), iterations=2) & L).sum() < 3:
-            h[m & (p < 0.70)] = False
+            h[m & (pH < 0.70)] = False
             if hs is not None and gs[m].max() < hs:   # v5.1: density-only HIGH needs severity, else MDT
                 dem |= m & (p >= 0.70)
                 h[m] = False

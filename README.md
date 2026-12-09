@@ -116,6 +116,8 @@ Case-by-case notes are in `AUDIT_CASES.md`.
   selectively each area uses them, and IEM flood reports; nested like an issued ERO and reviewed map by map by
   forecasters. Changes come only from forecaster review, never from product scores. v5.1 (section 149): a HIGH
   reached by impact density alone also needs nearby severity evidence (serious reports or damage tags), else MDT.
+  v5.2 (section 151): tighter MRGL halo (about 9% less MRGL area, slightly more impacts inside); in the West the
+  HIGH density check counts warning-only cells fully (MRGL-MDT keep the half weight).
 - **Scoring policy** (section 131): closeness to PP v5 is the headline; WPC is scored the same way for context only.
 - **Every test is pre-registered** in `VALIDATION.md` before it runs; failures stay in the record.
 
