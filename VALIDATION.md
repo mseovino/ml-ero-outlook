@@ -8767,3 +8767,27 @@ has a CI above 0 on both seeds unless noted.
   before ~2014). Saved pp_v5ext.npz / pp_v5hist.npz stay v5 builds; output/s125_scorecard_v5.txt predates v5.1/v5.2.
 - **Live:** pp_live uses pp_v5, so the site PP layer uses v5.2 from the next run; provisional days rebuild.
 
+## 152 Stage-2 impact nudger inside the deployed Candidate C, vs PP v5.2 (pre-registered 2026-12-09, before any number; forecaster asked)
+- **What:** the forecaster's Antigravity Stage-2 experiment (B0_Told_S2, reported "GO" on its own harness) rebuilt inside
+  our deployed chain. Its harness refit its own Candidate C (no MIN30 office factor) and scored against PP v5, so its
+  numbers are not ours. Here: in every leave-one-month-out fold of s148.candidate_c(..., "MIN30") (the deployed
+  calibration, truth S.load_truth as deployed), a LightGBM nudger is trained with init_score = the fold's Candidate C
+  logit, then isotonic-recalibrated on the fold's training rows (as candidate_c does), Days 1-3. Days 4-5 untouched.
+- **Nudger (fixed before running, copied from the experiment):** objective binary, lr .03, 7 leaves, depth 3,
+  min_data_in_leaf 3000, L1 2, L2 50, feature/bagging fraction .8; features = Candidate C logit, base logit, p, urban,
+  d30, office factor, is_cool + 17 physics columns (cl_speed, corfidi, llj_speed, rain_motion, peak_frac,
+  comb_cape_max, ec_ens_cape_mean, pwat_mean, aifs_tot_n7max, aifs_axis_focus_24h/6h, aifs_minus_ag_qpf24h,
+  aifs_24h_to_ffg6, ffg6, aifs_pk6_x_logcape, r_aifs_pk6_x_pwat, hrrr_minus_aifs_24h) + 6 stack inputs (r_hrrr_pk1,
+  r_hrrr_pk3, r_aifs_pk6, r_ag_pk6, aifsens_ep_p50, aigefs_std), read from the experiment's feature cache (forecast
+  fields only). Rounds per fold: early stopping (patience 25, max 200) on 2 inner months of the training months (3rd
+  and 9th), 0 rounds if no logloss gain; then refit on all training months. Seeds 0, 1, 2; PC_avg3 = mean probability.
+- **Scoring and pass rule:** exactly section 150's (scripts/s150 scoring through s133 shadow rules), but vs PP v5.2:
+  (1) full sample, each of Days 1-3: SLGT+ CSI >= B0 - .005 and MDT+ >= B0 - .01; (2) cool season (Oct-May), each
+  of Days 1-3: SLGT+ >= B0 - .005, and MDT+ summed over Days 1-3 >= B0's sum; (3) full-sample (SLGT+ + MDT+) CSI
+  summed over Days 1-3 >= B0 + .01; (4) each seed's summed gain > 0; (5) day-block bootstrap (1000, seeds 152 and 2)
+  2.5% bound of PC_avg3 - B0 >= -.01 for SLGT+ and MDT+ each day. All must hold.
+- **Reproduction check (stop if it fails):** B0 rebuilt here must equal the deployed-chain candidate_c output used in
+  section 150 (same function, same inputs; max |diff| < 1e-6 on the calibrated rows).
+- **If PASS:** final fit + 12/06 and 12/01 replays for forecaster review before any live work. **If FAIL:** recorded,
+  the nudger line is closed until RRFS/REFS or new inputs give it something new.
+
