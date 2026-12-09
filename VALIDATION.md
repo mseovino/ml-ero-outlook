@@ -8791,3 +8791,27 @@ has a CI above 0 on both seeds unless noted.
 - **If PASS:** final fit + 12/06 and 12/01 replays for forecaster review before any live work. **If FAIL:** recorded,
   the nudger line is closed until RRFS/REFS or new inputs give it something new.
 
+## 153 RRFS support check for Day 1 MDT (pre-registered 2026-12-09, before any number on the test days; forecaster asked)
+- **Why:** 12/06 Day 1 (look only, not a test): our northern MDT (OH Valley) busted while the southern one verified.
+  HRRR did not separate them; RRFS run-max 24-h QPF / FFG6 did (median about 1.1 on cells PP verified MDT+, .66 on
+  cells PP had below SLGT). A gate at RRFS max >= .8 x FFG6 raised that day's MDT+ CSI .27 -> .31. RRFS has only
+  ~115 days (00Z runs from 2026-08-14), too few to train on, so this is a one-threshold rule, threshold fixed from
+  the 12/06 look and tested on days that exclude 12/06.
+- **Rule (Day 1 only):** a cell where our impact first guess is >= .40 (MDT+) keeps it only if the 00Z RRFS Day 1
+  (f012-036) cell-max APCP >= .8 x FFG6 (same init's FFG, same units as the 12/06 look); otherwise it is set to .39
+  (SLGT). Cell missing RRFS or FFG: unchanged. Nothing else changes (SLGT+ identical by construction).
+- **Test days:** Day 1 valid 2026-08-14..12-03 (last day with a final PP on 12/09), excluding 12/06 (outside anyway).
+  Part A (backtest), valid 08-14..09-30: the deployed chain rebuilt (s148 candidate_c MIN30 -> s133 shadow rules, as
+  in 150), PP v5.2 from s124 pp_backtest. Part B (live), valid 10-14..12-03: the published Day 1 fg_imp grids (site
+  map/<init>.json; earlier inits are hindcasts, used as published), PP v5.2 rebuilt with scripts.pp_live.build.
+  Days without an RRFS file are dropped for both arms.
+- **Pass (all must hold), Day 1 MDT+ cell CSI vs PP v5.2 summed over days, gate G vs current B0:**
+  (1) pooled A+B: G - B0 >= +.01; (2) each part separately: G >= B0; (3) day-block bootstrap of the pooled
+  difference (1000 resamples, seeds 153 and 2): 2.5% bound >= -.01; (4) hits kept: G's MDT+ hit cells >= 80% of B0's,
+  and days with any MDT+ hit lose at most 10% of B0's.
+- **Reported, not used to decide:** 3x3-neighbourhood RRFS max; thresholds .6 / 1.0; false-MDT cells (MDT+ where PP <
+  SLGT); cool (Oct-Dec) vs warm split; the 12/06 numbers again for reference.
+- **If PASS:** a live Day 1 rule in the impact chain after forecaster OK (RRFS 00Z is in the 07Z nightly; missing RRFS
+  = no gate). **If FAIL:** recorded; RRFS stays display-only (a "CAM support" marker on MDT areas) and the check is
+  re-run when the cool season adds cases.
+
