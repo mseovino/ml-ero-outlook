@@ -301,7 +301,7 @@ function baseOptions(D) {
   // 2026-12-01 (forecaster): the impact-scale first guess leads; older / experimental outlook layers grouped last
   const sp = DATA.specs || {}, f = D.fields || {};
   const lab = k => (sp[k] ? sp[k].label : k);
-  const first = ["fg_imp", "fg", "fg_u20", "chg", "fg_imp_pre"];
+  const first = ["fg_imp", "fg_imp_upd", "fg", "fg_u20", "chg", "fg_imp_pre"];
   const opts = [["Outlook", first.filter(k => k === "fg" || sp[k]).map(k => k === "fg"
     ? ["fg", "First guess, coverage scale (v2.0)", true] : [k, lab(k), !!f[k]])]];
   const older = [["pre", "Coverage first guess before low-CAPE rule", !!D.pre]];
@@ -455,7 +455,7 @@ const D45NOTE = "a significant event is likely in this region, but placement is 
 function d45mdt() {
   if (S.day < 4) return false;
   const g = S.base === "fg" ? grids.fg : (grids.f || {})[S.base];
-  if (!g || !(S.base === "fg" || S.base === "fg_imp" || S.base === "fg_u20")) return false;
+  if (!g || !(S.base === "fg" || S.base === "fg_imp" || S.base === "fg_imp_upd" || S.base === "fg_u20")) return false;
   for (let i = 0; i < g.length; i++) if (g[i] >= 40 && g[i] !== 255) return true;
   return false;
 }

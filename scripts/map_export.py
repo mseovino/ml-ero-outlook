@@ -476,6 +476,8 @@ FIELDS = {
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_imp_pre": dict(label="Impact-scale shadow, calibration only (before all rules)",
                        group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
+    "fg_imp_upd": dict(label="Impact-scale update (v3.3; Day 1 ~16Z: 06Z + 12Z HRRR, informal; Days 2-3 ~17Z: 12Z GEFS + 06Z AI, experimental)",
+                       group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_u20": dict(label="Days 2-3 update, ~17Z (experimental: 12Z GEFS + 06Z AI; outlines = categories, verified sections 87/87b)",
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "q_aigefs": dict(label="AIGEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
@@ -723,6 +725,19 @@ def export(s):
                         dd["fields"]["fg_u20"] = fld
             except Exception:
                 traceback.print_exc()
+        if day <= 3:  # impact-scale v3.3 of the Day 1 16Z / Days 2-3 ~17Z update (live_impact_overlay update; display only)
+            fu = C.OUTPUT / "updates" / f"{s}_{'16z' if day == 1 else 'u20'}" / f"day{day}_impactov.npz"
+            try:
+                if fu.exists():
+                    with np.load(fu) as zu:
+                        gu = np.where(L, zu["prob"].astype(float), np.nan)
+                    fld = field("fg_imp_upd", gu)
+                    if fld is not None:
+                        fld["lines"] = lines(np.nan_to_num(gu, nan=0.0))
+                        fld["lines_s"] = cell_lines(np.nan_to_num(gu, nan=0.0))
+                        dd["fields"]["fg_imp_upd"] = fld
+            except Exception:
+                traceback.print_exc()
         fi = LIVE / s / f"day{day}_impactov.npz"  # impact-scale shadow (display only; scripts/live_impact_overlay.py)
         try:
             if fi.exists():
@@ -787,6 +802,9 @@ def _run_key(s):
     for p in sorted((LIVE / s).iterdir()):
         if p.is_file() and p.name != FROZEN:
             h.update(f"{p.name}:{p.stat().st_size}".encode())
+    for kind in ("16z", "u20"):   # impact-scale update layers (may arrive after the run froze)
+        for f in sorted((C.OUTPUT / "updates" / f"{s}_{kind}").glob("day*_impactov.npz")):
+            h.update(f"{kind}/{f.name}:{f.stat().st_size}".encode())
     d0 = dt.datetime.strptime(s, "%Y%m%d").date()
     for k in range(5):
         f = PP_DIR / f"{d0 + dt.timedelta(days=k):%Y%m%d}.npz"

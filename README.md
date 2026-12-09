@@ -154,6 +154,9 @@ Case-by-case notes are in `AUDIT_CASES.md`.
   | Days 2–3 update | 16:50Z |
   | Viewer refreshes | 08:50Z / 22:30Z |
 
+- **Impact-scale update layer** (2026-12-09, display only): both updates also run the impact-scale v3.3 chain
+  (`live_impact_overlay update 16z|u20`), shown on the map as "Impact-scale update" (Day 1 from the 16Z update, Days
+  2-3 from the ~17Z update). The 00Z first guess, archive and scoring are unchanged.
 - **State between runs:** private releases (`static` = models and fixed inputs, `state`, `fixes`).
 - **Results:** mirrored to the `results` branch; run reports on `status`.
 - **Laptop:** development, refits and backtests; deploys go through git only (see `HANDOFF.md`, cloud pipeline).

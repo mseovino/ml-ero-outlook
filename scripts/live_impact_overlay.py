@@ -2,6 +2,8 @@
 Reads output/live/<init>/day{d}_modelb20.npz (the issued first guess, unchanged) and the init's 30-day dryness,
 writes output/live/<init>/day{d}_impactov.npz (prob, cat) and meta_impactov.json. Never changes any other file.
     python -m scripts.live_impact_overlay [YYYYMMDD]     (default: newest init in output/live)
+    python -m scripts.live_impact_overlay update 16z|u20 [YYYYMMDD]   impact-scale v3.3 of the Day 1 16Z update / the
+        Days 2-3 ~17Z update: the same chain on output/updates/<init>_16z|_u20/day*_modelb20.npz (display only)
 """
 import datetime as dt
 import hashlib
@@ -16,7 +18,50 @@ from scripts.impact_overlay import MODEL, apply_init_detail
 LIVE = C.OUTPUT / "live"
 
 
+UPD = C.OUTPUT / "updates"
+UPD_AIFS = {"16z": "v20_inputs_live_2run", "u20": "v20_inputs_live_u20"}   # u20: AIFS replaced by the 06Z run (T1)
+
+
+def update(kind, init=None):
+    """Impact-scale v3.3 for an update run directory (Day 1 16Z or Days 2-3 ~17Z); writes day*_impactov.npz there."""
+    init = init or sorted(p.name[:8] for p in UPD.iterdir() if p.is_dir() and p.name.endswith(f"_{kind}"))[-1]
+    out = UPD / f"{init}_{kind}"
+    if not out.is_dir():
+        print(f"impact update {kind} {init}: no update directory; nothing written")
+        return
+    if kind == "u20":
+        mu = out / "meta_update.json"
+        if not mu.exists() or json.loads(mu.read_text()).get("status") != "ok":
+            print(f"impact update u20 {init}: the update was not produced; nothing written")
+            return
+    from scripts.build_dryness import dryness_for
+    d30 = dryness_for(dt.datetime.strptime(init, "%Y%m%d"))["d30"]
+    f = C.PROCESSED / UPD_AIFS[kind] / f"{init}.npz"
+    aifs, src = {}, None
+    if f.exists():
+        with np.load(f) as z:
+            aifs = {d: z[f"{d}_aifs_tot"] / 25.4 for d in (1, 2, 3) if f"{d}_aifs_tot" in z.files}
+        src = f"{UPD_AIFS[kind]}/{init}.npz"
+    write(init, out, d30, aifs, src, extra={"update": kind}, days=(1,) if kind == "16z" else (2, 3))
+
+
+def backfill():
+    """Impact-scale layer for every archived update run that does not have one yet (viewer step; display only).
+    Older runs may lack their AIFS inputs in the cloud state; the QPF floor rule is then skipped (meta aifs_days)."""
+    for p in sorted(UPD.iterdir()) if UPD.is_dir() else []:
+        kind = p.name[9:]
+        if p.is_dir() and kind in UPD_AIFS and not any(p.glob("day*_impactov.npz")) and any(p.glob("day*_modelb20.npz")):
+            try:
+                update(kind, p.name[:8])
+            except Exception as e:
+                print(f"impact update backfill {p.name}: {str(e)[:150]}")
+
+
 def main():
+    if sys.argv[1:2] == ["backfill"]:
+        return backfill()
+    if sys.argv[1:2] == ["update"]:
+        return update(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     init = sys.argv[1] if len(sys.argv) > 1 else sorted(p.name for p in LIVE.iterdir() if p.is_dir() and p.name.isdigit())[-1]
     out = LIVE / init
     d0 = dt.datetime.strptime(init, "%Y%m%d")
@@ -33,11 +78,11 @@ def main():
     write(init, out, d30, aifs, src)
 
 
-def write(init, out, d30, aifs, src, extra=None):
+def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     """Shadow for one archived run directory from its issued first guess; shared by the live step and the hindcast."""
     d0 = dt.datetime.strptime(init, "%Y%m%d")
     probs, valid, sevs = {}, {}, {}
-    for d in range(1, 6):
+    for d in days:
         f = out / f"day{d}_modelb20.npz"
         if f.exists():
             with np.load(f) as zb:

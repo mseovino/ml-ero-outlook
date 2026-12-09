@@ -491,6 +491,10 @@ stay on the laptop.
 - 2026-12-09 pp_live: final (frozen) days were never rebuilt, so the site kept v5.1 PP for every day final before
   v5.2 (e.g. no 12/01 CA HIGH). Files now carry pp_version; a final day with another version is rebuilt once
   (PP_VERSION in scripts/pp_live.py; bump it with any future PP change).
+- 2026-12-09 map: "Impact-scale update" layer (fg_imp_upd) for Days 1-3. live_impact_overlay update 16z|u20 runs the
+  v3.3 chain on output/updates/<init>_16z (Day 1) / _u20 (Days 2-3, only when meta status ok) after each update run;
+  `backfill` (viewer step) fills older update dirs (their AIFS inputs may be gone -> QPF floor skipped, see meta
+  aifs_days). Nudger in Jun-Sep falls back to Candidate C on updates (no U2 columns saved there). Display only.
 - 2026-12-09 VALIDATION 156 PP v5.3: UFVS LSRFLASH == USGS layer (byte copies on WPC's server since at least 2024-06).
   PP warning-level impacts now FFW | IEM rain-driven flash LSRs (pp_live + s124_pp FLASH_SRC). Backtest PP -1 to -2.4%
   cells, MDT/HIGH days unchanged. TODO before 2027-06-01: rebuild the section 114 impact truth without the gauge-only

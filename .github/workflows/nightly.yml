@@ -165,6 +165,7 @@ jobs:
         run: |
           set -o pipefail
           python -m scripts.live_update 2>&1 | tee logs/update16.log || echo "FAILED_STEPS=${FAILED_STEPS:-} update16" >> "$GITHUB_ENV"
+          python -m scripts.live_impact_overlay update 16z 2>&1 | tee -a logs/update16.log || echo "FAILED_STEPS=${FAILED_STEPS:-} impact16" >> "$GITHUB_ENV"
 
       - name: Days 2-3 update (12Z GEFS + 06Z AI; experimental T1+Q, VALIDATION.md sections 86/87/87b)
         if: env.MODE == 'update20'
@@ -182,6 +183,8 @@ jobs:
             echo "update20: inputs late at $(date -u +%H:%MZ); retrying in 10 min (deadline 17:40Z)" | tee -a logs/update20.log
             sleep 600
           done
+          # impact-scale v3.3 of the update (display only); skips itself when the update was not produced
+          python -m scripts.live_impact_overlay update u20 ${D:+$(echo $D | tr -d -)} 2>&1 | tee -a logs/update20.log || echo "FAILED_STEPS=${FAILED_STEPS:-} impact20" >> "$GITHUB_ENV"
 
       - name: Shadow review report rerun with the WPC 08Z issuance (the nightly report precedes it; display only)
         if: env.MODE != 'nightly' && env.MODE != 'early'
@@ -210,6 +213,7 @@ jobs:
       - name: Interactive map (display only)
         run: |
           set -o pipefail
+          python -m scripts.live_impact_overlay backfill 2>&1 | tee logs/impact_upd.log || true   # update layers not yet built (quick no-op otherwise)
           python -m scripts.map_export 0 2>&1 | tee logs/map.log || echo "FAILED_STEPS=${FAILED_STEPS:-} map" >> "$GITHUB_ENV"
 
       - name: Save state and new HREF captures
