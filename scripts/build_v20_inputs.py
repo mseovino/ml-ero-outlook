@@ -50,6 +50,8 @@ def hrrr_grids(d, hrrr_dir=None, hours=None):
     z = np.load(p)
     runs = sorted({k[:10] for k in z.files if k.endswith("_mean") and k[8:10] in hours
                    and not np.isnan(z[k].astype(np.float32)).all(axis=(1, 2)).any()})  # skip runs with a wholly missing hour
+    if not runs:   # every run has a wholly missing hour: treat as missing (not 0-D NaN scalars)
+        return None
     tot, pk1, pk3 = [], [], []
     for r in runs:
         m = np.nan_to_num(z[r + "_mean"].astype(np.float32))

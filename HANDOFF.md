@@ -464,3 +464,6 @@ stay on the laptop.
   FAIL. Days 2-3 better (Day 3 SLGT+ +.015), Day 1 worse (SLGT+ -.005, cool MDT+ .088 -> .074). No live work. Open
   idea (needs its own pre-registration and new data): Days 2-3 only. State tarball deleted 12/09 (forecaster OK);
   12/06 00Z inputs kept in the session scratchpad (state1207/x).
+- 2026-12-09 fix from the forecaster's Antigravity audit: build_v20_inputs.hrrr_grids returned 0-D NaN scalars when
+  every HRRR run had a wholly missing hour (would break the Day 1 design); now returns None -> NaN grids, the
+  intended missing path. Tested on a synthetic file in scratch.
