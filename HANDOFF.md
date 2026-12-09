@@ -467,3 +467,6 @@ stay on the laptop.
 - 2026-12-09 fix from the forecaster's Antigravity audit: build_v20_inputs.hrrr_grids returned 0-D NaN scalars when
   every HRRR run had a wholly missing hour (would break the Day 1 design); now returns None -> NaN grids, the
   intended missing path. Tested on a synthetic file in scratch.
+- 2026-12-09 (same audit): nightly.yml "Save state" (if: always()) now refuses to pack/upload when the restore step
+  did not finish (/tmp/run_start missing); before, a failed restore could publish a near-empty state as the newest
+  snapshot and the 14-snapshot pruning would then drop the good ones.

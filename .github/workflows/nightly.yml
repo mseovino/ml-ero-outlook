@@ -216,6 +216,9 @@ jobs:
         if: always() && env.MODE != 'early'
         run: |
           set -euo pipefail
+          # /tmp/run_start is touched at the end of a complete restore; without it the state on disk is partial or empty
+          # and must not become the newest snapshot (the next run would restore it and pruning would drop the good ones)
+          if [ ! -f /tmp/run_start ]; then echo "state restore did not complete: NOT saving state"; exit 1; fi
           stamp=$(date -u +%Y%m%dT%H%MZ)
           python -m scripts.cloud_state pack-state "/tmp/state-$stamp.tar.gz"
           gh release upload state "/tmp/state-$stamp.tar.gz"
