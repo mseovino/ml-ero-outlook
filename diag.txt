@@ -1,0 +1,1 @@
+ok {} {'gefs_12z': 'ok', 'gefs_12z_extras': 'ok', 'gefs3_12z': 'ok', 'aigefs_06z': 'ok', 'aifsens_ep_06z': 'ok', 'aifs_single_06z': 'ok'}
