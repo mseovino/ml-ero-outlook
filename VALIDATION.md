@@ -8877,3 +8877,17 @@ has a CI above 0 on both seeds unless noted.
 - Not done (would be choosing on the test): applying the nudger only Jun-Sep. Any warm-only version needs its own
   pre-registration and a sample it was not chosen on (prospective, summer 2027) or the forecaster's call.
 
+## 155 Decision: Stage-2 impact nudger, warm season only, by forecaster judgment (2026-12-09)
+- **Decision (forecaster):** no prospective shadow. Deploy the 152 nudger (PC_avg3: 3 seeds averaged) for valid dates
+  Jun 1 - Sep 30 only; Oct-May keeps the current chain (152 failed the cool-season MDT rule). Dormant until
+  2027-06-01. The season restriction was chosen after seeing 152, so it is a judgment call, not a test pass; 152's
+  warm-season numbers (Jun-Sep, SLGT+/MDT+ Day 1 .353/.173 -> .362/.194, Day 2 .316/.148 -> .334/.164, Day 3
+  .269/.135 -> .299/.149) are in-sample for the season choice.
+- **Final fit (fixed now):** the 152 procedure on all 15 months (Jul 2025 - Sep 2026), Days 1-3, seeds 0-2; rounds
+  per seed / day by the same inner early stopping (months 3 and 9 held, patience 25, max 200); isotonic on the
+  nudged training probabilities; deployed Candidate C coefficients and MIN30 office factor unchanged.
+- **Before activation (all required):** live inputs added to the nightly (ECMWF HRES CAPE and ENS CAPE, 12Z of D-1,
+  sections 48 / 48b; ingredient, AIFS, AIGEFS, HRRR, FFG fields already live); a parity run (live code path on
+  archived 2026 Jun-Sep inits reproduces the 152 nudged grids, max |diff| < 1e-4); missing-input behaviour checked
+  (AIGEFS out, ECMWF CAPE missing) and reported; one-switch rollback (model JSON flag). Docs in the same commit.
+
