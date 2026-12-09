@@ -488,6 +488,9 @@ stay on the laptop.
   only (summed cool MDT+ .311 -> .296); full sample strongly better (+.093 summed CSI, all seeds, bootstrap > 0),
   driven by warm-season MDT coverage. Open question for the forecaster: a warm-only (Jun-Sep) version, pre-registered
   as a prospective shadow for summer 2027 (it was chosen after seeing this result, so it cannot be tested here).
+- 2026-12-09 pp_live: final (frozen) days were never rebuilt, so the site kept v5.1 PP for every day final before
+  v5.2 (e.g. no 12/01 CA HIGH). Files now carry pp_version; a final day with another version is rebuilt once
+  (PP_VERSION in scripts/pp_live.py; bump it with any future PP change).
 - 2026-12-09 VALIDATION 155: the forecaster chose deploy-on-judgment, so the nudger is deployed with no shadow,
   for Jun-Sep valid days only, dormant until 2027-06-01.
   - Code: scripts/impact_nudger.py; models/impact_nudger/ (nudger.json, 9 boosters, ENABLE); final fit by
