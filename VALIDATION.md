@@ -8826,3 +8826,26 @@ has a CI above 0 on both seeds unless noted.
 - 12/06 was one case where RRFS separated hit from bust; over 90 days it does not. Re-run when the cool season has
   added cases (same rule, same threshold, new days only).
 
+## 154 Olympics / Pacific NW AR check: MDT needs climatologically unusual GEFS QPF (pre-registered 2026-12-09, before any number; forecaster asked)
+- **Why:** after 148 (MIN30) the base model still rates routine Olympic / western WA AR days at MDT (12/09 Day 3
+  .42-.52). Orographic cells get big QPF on ordinary wet days; what marks a flash-flood day there is QPF that is
+  unusual for that cell and season. We already have that measure: E1 of section 137, the percentile of the GEFS
+  5-member mean 24-h QPF against its own 2002-2019 reforecast climate (same cell, same lead, +/- 15 days;
+  data/processed/s137_mclim.npz, inputs data/processed/sev5_inputs). (The forecaster's colleague's ERA5 PW / IMFC
+  percentile idea is the same principle; its files need a new package, so E1 goes first.)
+- **Rule (fixed now, threshold not tuned):** region = land cells at lon <= -120.5 and lat >= 41.5 (western WA / OR
+  and the far NW CA coast); cool season (Oct-May valid); Days 1-3. A first-guess cell >= .40 keeps MDT+ only if the
+  3x3-neighbourhood max of E1 >= .97; otherwise it is set to .39 (SLGT). Day 1 uses the lead-2 climate (the climate
+  has leads 2-4). Missing GEFS input: unchanged. Outside the region / season nothing changes.
+- **Test sample:** Part A, the deployed chain rebuilt as in 150 (s148 candidate_c MIN30 -> s133 shadow), valid
+  2025-10-01..2026-05-31, Days 1-3, PP v5.2 from pp_backtest. Part B, the published fg_imp (site map/<init>.json),
+  valid 2026-10-14..2026-11-11 where GEFS inputs exist locally (init <= 11/09) and PP v5.2 (pp_live.build) is final.
+- **Pass (all, region cells, Days 1-3 pooled, gate G vs current B0, vs PP v5.2):** (1) false MDT+ cells (PP < SLGT)
+  down >= 30%; (2) MDT+ hit cells kept >= 85%; (3) MDT+ CSI G >= B0; (4) day-block bootstrap (1000; seeds 154, 2)
+  2.5% bound of the CSI difference >= -.01; (5) no region day with PP HIGH loses all its MDT+ hits.
+- **Reported, not used to decide:** each lead; thresholds .95 / .99; cell-only E1; the list of region MDT+ days with
+  E1 and PP category; descriptive E1 on PP MDT+ vs PP < SLGT region cells over v5-ext 2021-09..2025-06 (no first
+  guess there).
+- **If PASS:** a narrow live rule after forecaster OK (Days 1-3, region only; E1 needs the GEFS 00Z inputs already in
+  the nightly). **If FAIL:** recorded; next candidate is the ERA5 PW / IMFC percentiles.
+
