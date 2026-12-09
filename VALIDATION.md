@@ -8710,3 +8710,27 @@ has a CI above 0 on both seeds unless noted.
   116 HIGH days if applied). s138 calls pp_v5(high_sev=None). Saved data/processed/pp_v5ext.npz and pp_v5hist.npz
   stay v5 builds (HIGH research 137 / 140 / 142 used them); output/s125_scorecard_v5.txt predates v5.1.
 - **Live:** pp_live uses pp_v5, so the site PP layer uses v5.1 from the next nightly; provisional days rebuild.
+
+## 150 Stage-1 nudger (N2_phys_cap) through the deployed impact chain, cool season vs PP v5.1 (pre-registered 2026-12-09, before any number; forecaster asked)
+- **What:** the forecaster's Antigravity experiment (local, outside the repo): a LightGBM residual on the v2.0 stack
+  logit (init_score), physics-only and capped (depth 3, 7 leaves, <= 150 iterations; inputs incl. storm motion,
+  CAPE, LLJ, PWAT, rain-axis focus, AIFS-vs-AI-GEFS disagreement; lat / lon / d60 excluded). Its out-of-fold (LOMO)
+  Days 1-3 predictions for seeds 0 / 1 / 2, already run through the deployed first-guess chain (R-east + 36c + gate),
+  are used as they are: no refit, no new features. Its earlier scoring used the pre-148 office factor and PP v5.
+- **Arms:** B0 = the deployed first guess (S.ml_grids); PC_s0 / s1 / s2 / avg3 = the nudger, Days 1-3 replaced,
+  Days 4-5 unchanged. Each arm goes through the deployed chain: s148 candidate C with MIN30 (LOMO by month) ->
+  s133 shadow rules -> impact map; scored vs PP v5.1, 2025-07-02..2026-09-30, national SLGT+ (.15) / MDT+ (.40).
+- **Reproduction check (stop if it fails):** the nudger run's own B0 seed-0 live-chain grids must equal S.ml_grids
+  Days 1-3 (max |diff| < 1e-6).
+- **Pass rule (all must hold, PC_avg3 vs B0):** (1) full sample, each of Days 1-3: SLGT+ CSI >= B0 - .005 and MDT+
+  >= B0 - .01; (2) cool season (Oct-May, the calibration's season split), each of Days 1-3: SLGT+ >= B0 - .005, and
+  MDT+ summed over Days 1-3 >= B0's sum; (3) full-sample (SLGT+ + MDT+) CSI summed over Days 1-3 >= B0 + .01;
+  (4) seed check: PC_s0, s1 and s2 each beat B0 on (3) (sum difference > 0); (5) bootstrap over valid days (seeds 150
+  and 2, 1000 draws): Days 1-3 SLGT+ and MDT+ CSI difference lower bound >= -.01.
+- **Descriptive (not in the rule):** Dec-Feb split; cool-season false MDT area (MDT+ cells where PP < SLGT); held-back
+  Jul-Sep 2026.
+- **Caveat stated up front:** N2_phys_cap was chosen among nudger variants on this same 2025-26 sample (its held-back
+  months included), so a pass here is not out-of-sample evidence.
+- **If pass:** fit the final model, replay it on the 12/06 00Z inputs (kept locally) and look at the maps with the
+  forecaster before any live wiring (live has no EC CAPE: its no-EC fallback applies). **If fail:** record it; no
+  live work.
