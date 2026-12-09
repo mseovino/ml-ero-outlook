@@ -475,4 +475,7 @@ stay on the laptop.
   reviewed). Next, forecaster-agreed order: (a) Stage-2 impact nudger retest, pre-registered, through the deployed
   chain vs PP v5.2; (b) RRFS first-look use for Day 1 MDT (12/06 case: RRFS max/FFG6 separated hits from the
   northern false MDT, HRRR did not); (c) WA/Olympics AR test (climatology-relative moisture idea).
+- 2026-12-09 interactive map: state / international lines now Natural Earth 10m (shared edges of the 10m admin-1
+  polygons, simplified .002 deg), coastline 10m near CONUS (.006 deg); bounds.json 141 -> 392 kB (forecaster: the
+  50m outlines looked low-res). scripts/map_assets_build.py; side-by-side output/map_bounds_compare.png (local).
 

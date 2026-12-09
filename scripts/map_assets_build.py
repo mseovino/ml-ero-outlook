@@ -1,29 +1,53 @@
 """One-time builder for the interactive map's static overlays (committed to scripts/map_assets/, copied to the site by
-scripts/map_export.py): state / province lines, country borders, coastlines and major-city labels from Natural Earth,
-simplified for the web.   python -m scripts.map_assets_build
+scripts/map_export.py): state / province lines, country borders, coastlines (Natural Earth 10m, simplified .002 deg)
+and major-city labels from Natural Earth.   python -m scripts.map_assets_build
 NWS office (CWA) boundaries + labels from data/raw/nws_cwa:   python -m scripts.map_assets_build cwa
 """
 import json
 from pathlib import Path
 
 import cartopy.io.shapereader as shpreader
-from shapely.geometry import box, mapping
+from shapely.geometry import box, mapping, shape
 
 OUT = Path(__file__).with_name("map_assets")
 BBOX = box(-135, 18, -55, 56)  # CONUS plus neighbors
 
 
-def lines(res, cat, name, tol, keep=lambda r: True):
+def lines(res, cat, name, tol, keep=lambda r: True, clip=BBOX):
     feats = []
     for rec in shpreader.Reader(shpreader.natural_earth(res, cat, name)).records():
         if not keep(rec.attributes):
             continue
-        g = rec.geometry.intersection(BBOX)
+        g = rec.geometry.intersection(clip)
         if g.is_empty:
             continue
         g = g.simplify(tol, preserve_topology=False)
         feats.append({"type": "Feature", "properties": {}, "geometry": mapping(g)})
     return feats
+
+
+def shared_edges(tol=0.002):
+    """10m state/province and international land lines (2026-12-09: the 50m lines looked coarse when zoomed in): the
+    shared edges of Natural Earth 10m admin-1 polygons (USA/CAN/MEX), same country -> states, different -> countries."""
+    from shapely import STRtree, line_merge, unary_union
+    from shapely.geometry import LineString, MultiLineString
+    recs = [(r.attributes.get("adm0_a3"), r.geometry.buffer(0))
+            for r in shpreader.Reader(shpreader.natural_earth("10m", "cultural", "admin_1_states_provinces_lakes")).records()
+            if r.attributes.get("adm0_a3") in ("USA", "CAN", "MEX") and r.geometry.intersects(BBOX)]
+    tree = STRtree([g for _, g in recs])
+    out = {True: [], False: []}
+
+    def segs(e):
+        if isinstance(e, (LineString, MultiLineString)):
+            return [e]
+        return [x for x in getattr(e, "geoms", []) if isinstance(x, (LineString, MultiLineString))]
+    for i, (a, g) in enumerate(recs):
+        for j in tree.query(g):
+            if j > i:
+                out[a == recs[j][0]] += segs(g.boundary.intersection(recs[j][1].boundary))
+    fc = lambda L: {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {},
+                    "geometry": mapping(line_merge(unary_union(L)).intersection(BBOX).simplify(tol))}]}
+    return fc(out[True]), fc(out[False])
 
 
 def rnd(o, nd=3):
@@ -63,12 +87,10 @@ def main():
     if sys.argv[1:] == ["cwa"]:
         return cwa()
     OUT.mkdir(exist_ok=True)
-    states = lines("50m", "cultural", "admin_1_states_provinces_lines", 0.01,
-                   keep=lambda a: a.get("ADM0_A3", a.get("adm0_a3", "")) in ("USA", "CAN", "MEX"))
-    countries = lines("50m", "cultural", "admin_0_boundary_lines_land", 0.01)
-    coast = lines("50m", "physical", "coastline", 0.01)
-    geo = {"states": {"type": "FeatureCollection", "features": states},
-           "countries": {"type": "FeatureCollection", "features": countries},
+    states, countries = shared_edges()
+    coast = [f for f in lines("10m", "physical", "coastline", 0.006, clip=box(-129, 22, -62, 51.5))
+             if shape(f["geometry"]).length > 0.15]   # 10m coast near CONUS only (the full box was 630 kB: arctic islands, fjords)
+    geo = {"states": states, "countries": countries,
            "coast": {"type": "FeatureCollection", "features": coast}}
     (OUT / "bounds.json").write_text(json.dumps(rnd(geo), separators=(",", ":")), encoding="utf-8")
     cities = []
