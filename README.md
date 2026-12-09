@@ -114,7 +114,8 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 - **Practically perfect ERO, PP-IS v5** (sections 124, 128): the reference for category scores. Built from the
   impact truth (warnings counted on the ERO day holding most of their duration), damage tags weighted by how
   selectively each area uses them, and IEM flood reports; nested like an issued ERO and reviewed map by map by
-  forecasters. Changes come only from map review, never from product scores.
+  forecasters. Changes come only from forecaster review, never from product scores. v5.1 (section 149): a HIGH
+  reached by impact density alone also needs nearby severity evidence (serious reports or damage tags), else MDT.
 - **Scoring policy** (section 131): closeness to PP v5 is the headline; WPC is scored the same way for context only.
 - **Every test is pre-registered** in `VALIDATION.md` before it runs; failures stay in the record.
 

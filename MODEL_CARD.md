@@ -290,7 +290,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | QPF floor | first guess >= 0.3, AIFS >= 2.0 in | at least SLGT |
 | V' | calib | Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT |
 
-**Scoring (VALIDATION 125, 128, 131):** category CSI against PP-IS v5, a forecaster-reviewed practically perfect ERO. Backtest Jul 2025 - Oct 2026, Day 1 / 2 / 3: SLGT+ .334 / .299 / .252, MDT+ .165 / .122 / .071 (`output/s125_scorecard_v5.txt`). WPC's issued EROs are scored the same way for context only: PP v5 is built from the same impact data the model trains on. The rules were chosen on this same sample, so the prospective rolling scorecard is the real test.
+**Scoring (VALIDATION 125, 128, 131):** category CSI against PP-IS v5, a forecaster-reviewed practically perfect ERO. Backtest Jul 2025 - Oct 2026, Day 1 / 2 / 3: SLGT+ .334 / .299 / .252, MDT+ .165 / .122 / .071 (`output/s125_scorecard_v5.txt`). WPC's issued EROs are scored the same way for context only: PP v5 is built from the same impact data the model trains on. The rules were chosen on this same sample, so the prospective rolling scorecard is the real test. PP v5.1 (VALIDATION 149, 2026-12-09): a density-only HIGH needs severity evidence, else MDT; it changes HIGH on 2 of the 457 backtest days, and the scorecard file above predates it.
 
 ## 7. Truth and verification
 

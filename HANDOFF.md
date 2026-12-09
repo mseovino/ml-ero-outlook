@@ -438,3 +438,25 @@ stay on the laptop.
   refit, manifest rewritten, static.tar.gz re-uploaded. Old file and two untracked research files moved to
   data/processed/research/models_aside/ (not in the bundle). Remaining: the base model still rates Olympic AR days
   high (12/09 Day 3 still MDT .42-.52 after the fix); a separate pre-registered West cool look if the forecaster wants it.
+- 12/06 TN result (prelim PP v5, 2026-12-08): 280 / 180 / 58 / 6 cells MRGL / SLGT / MDT / HIGH; the 6 HIGH cells
+  (35-35.5N, 85-86.5W) came from impact density alone (no CATASTROPHIC tag, no CONSIDERABLE tag). Ours: Day 1 SLGT+
+  CSI .41, MDT+ .27 with 31 false MDT cells in the north; Day 2 SLGT+ .43, MDT+ .34. The forecaster's call: not a
+  HIGH, a high-end MDT at most -> PP v5.1 (VALIDATION 149). The UFVS prelim LSRFLASH had only 9 points (none in
+  TN / AL); follow-up CONSIDERABLE tags are not counted (initial issuance only).
+- 12/06 northern bust, root cause (00Z inputs from state-20261207T0753Z): the global inputs were flat. P(> 1 in)
+  55-80% and AIFS ~1.0 in everywhere from Indianapolis to Huntsville. Observed (Stage IV) was ~0.9 in north of the
+  Ohio (globals right there) and 2.2-2.4 in mean / 3.4-4.3 in max in southern middle TN / N AL (globals missed the
+  core). HRRR (2.6-2.8 in) and RRFS (2.7-3.9 in) had the southern core; the v2.0 stack weights HRRR lightly and RRFS
+  not at all. HRRR 1-h peak / FFG1 was also ~.9 at Cincinnati / Lexington (fast line: intense briefly, ~1 in totals);
+  no storm-motion input. Leads: CAM support for cool-season MDT; RRFS/REFS first look; storm motion (cl_speed is in
+  the Antigravity nudger work below).
+- 149 (2026-12-09, forecaster decision, no map review needed for this narrow change): PP v5.1 - a density-only HIGH
+  (< 3 CATASTROPHIC tags within 2 cells) needs smoothed severity >= .15 in the cluster, else MDT. Changes HIGH on
+  2 of 457 backtest days, 12 of 1856 v5-ext days; 12/06 -> MDT. pp_live picks it up next nightly (12/06 provisional
+  until 12/12). v5-hist (2007-2019) keeps v5 (no tags then). Saved pp_v5ext.npz / pp_v5hist.npz are v5 builds.
+- Antigravity work (forecaster's own, outside the repo, local): ~/.gemini/antigravity/brain/
+  747686dc-b95e-48a7-9843-f6b05c7c7ad8/scratch/ - LightGBM residual nudger on the v2.0 stack logit (init_score),
+  physics-only capped variant N2_phys_cap (depth 3, 7 leaves, <= 150 iters; top gains storm motion cl_speed,
+  AIFS peak x CAPE, EC CAPE, LLJ, rain-axis focus). Probability skill up on all 3 seeds and held-back Jul-Oct 2026
+  (live-chain BSS pooled .090 -> .093 impact, .115 -> .120 v2w), but impact-truth months 10/16 better (Dec-Jan worse)
+  and PP v5 category CSI mixed (Day 1 SLGT/MDT slightly down, Day 3 up). No verdict recorded there yet.

@@ -139,7 +139,8 @@ def build():
             rep, fl, s2 = rep_of.get(v, (z0, z0, z0))
             sv, ct = SEV.get(v, (z0, z0))
             strict = (ffw | fl) & L
-            _, c = Q.pp_v5((strict | rep) & L, strict, z0, ct & L, rep & L, (s2 | sv) & L, wcon=1.0)
+            _, c = Q.pp_v5((strict | rep) & L, strict, z0, ct & L, rep & L, (s2 | sv) & L, wcon=1.0,
+                           high_sev=None)   # v5.1 rule off: no damage tags before ~2014, too little severity evidence
             out[v] = c.astype(np.uint8)
         return out
 

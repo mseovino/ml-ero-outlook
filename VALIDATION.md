@@ -8691,3 +8691,22 @@ has a CI above 0 on both seeds unless noted.
 - **Reading:** the artifact factor is gone and the 55% in the Olympics goes with it, but MDT can remain there in a
   wet AR because the base model (v2.0 .6-.75 on the coast) and the Pacific cool offset still rate a several-inch rain
   forest day as likely impact. That is a separate question (base model / West cool calibration), not tested here.
+
+## 149 PP v5.1: density-only HIGH needs severity evidence (forecaster decision 2026-12-09; definition change, not a product test)
+- **Why:** prelim PP v5 for valid 2026-12-06 (TN / N AL) had a 6-cell HIGH (35-35.5N, 85-86.5W) reached by impact
+  density alone (PP-I >= .70), with no CATASTROPHIC or CONSIDERABLE tag. Forecaster review of the case: not a HIGH;
+  a high-end MDT at most, and at least an MDT. In v5 the density route was the one path to HIGH that skipped the
+  severity check the East MDT rule already uses.
+- **Rule (scripts/s124_pp.pp_v5, HIGH_SEV = .15):** a HIGH cluster with fewer than 3 CATASTROPHIC tags within 2 cells
+  must reach gauss(sev, 2.5) >= .15 somewhere in the cluster (sev = weighted CONSIDERABLE, serious reports,
+  CATASTROPHIC; the same field and threshold as v5's tag-density MDT route). Otherwise its p >= .70 cells are MDT
+  (floored at MDT, not sent through the MDT gate). HIGH_SEV = None reproduces v5 exactly (checked: identical to the
+  saved v5-ext build, 1856 days). The threshold is v5's existing one, not chosen on these cases.
+- **Effect:** backtest 2025-07..2026-10: HIGH days 17 -> 15 (2025-11-15 S CA, 2026-09-02 W NY; in-cluster severity
+  .07 / .10); v5-ext 2021-09..2026-09: 56 -> 44. Density-only HIGHs kept: 2025-07-14 NJ/PA (.24), 2025-12-24 S CA
+  (.28), 2026-07-28 NJ (.30). 12/06 (.11): 6 HIGH cells -> MDT. MRGL / SLGT unchanged everywhere; MDT+ loses only the
+  MDT ring that nesting drew around the removed HIGHs (12 cells 2025-11-15, 3 cells 2026-09-02).
+- **Not applied to v5-hist (2007-2019, s138):** no damage tags before ~2014, so severity evidence is too thin (175 ->
+  116 HIGH days if applied). s138 calls pp_v5(high_sev=None). Saved data/processed/pp_v5ext.npz and pp_v5hist.npz
+  stay v5 builds (HIGH research 137 / 140 / 142 used them); output/s125_scorecard_v5.txt predates v5.1.
+- **Live:** pp_live uses pp_v5, so the site PP layer uses v5.1 from the next nightly; provisional days rebuild.
