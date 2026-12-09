@@ -481,4 +481,7 @@ stay on the laptop.
 - 2026-12-09 VALIDATION 153 (RRFS >= .8 FFG6 gate on Day 1 MDT): FAIL (pooled MDT+ CSI .153 -> .122, removes hits
   nearly as fast as false MDT). RRFS stays display-only; re-run on new cool-season days only. FFG Nov 1-Dec 5
   backfilled locally from the WPC FFG archive for this test.
+- 2026-12-09 VALIDATION 154 (Pacific NW MDT needs E1 >= .97): FAIL. The region's false MDT days (12/08, 12/16,
+  12/18/25, 3/13/26) all had near-record GEFS QPF vs model climate, so extremeness cannot separate them from the
+  12/09-10/25 hit. Next idea for the Olympics: snow level / freezing level on the bust days (descriptive first).
 

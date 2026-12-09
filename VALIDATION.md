@@ -8849,3 +8849,16 @@ has a CI above 0 on both seeds unless noted.
 - **If PASS:** a narrow live rule after forecaster OK (Days 1-3, region only; E1 needs the GEFS 00Z inputs already in
   the nightly). **If FAIL:** recorded; next candidate is the ERA5 PW / IMFC percentiles.
 
+**154 Result (output/s154_pnw_e1.txt): FAIL (criterion 1); no change.**
+- 611 region grids (part A 530, part B 81; part B had no region MDT+). Region MDT+ Days 1-3 pooled vs PP v5.2:
+  B0 111 cells, 17 hits, 62 false (PP < SLGT), CSI .070; G 108 / 17 / 62, CSI .071. The gate removed 3 cells.
+- Why: the false region MDT days were not routine wet days. E1 (3x3 max) was .996-1.000 on every one of them
+  (2025-12-08, 12-16, 12-18 Days 1-3, 2026-03-13): GEFS QPF there was at or beyond the top of its own 2002-2019
+  climate. 12/18/25 alone gave 38 Day 1 MDT+ cells, all non-hits (PP max SLGT). The verifying AR (12/09-12/10/25)
+  had E1 .993-1.000 too. QPF extremeness does not separate the busts from the hit.
+- Descriptive (v5-ext cool 2021-09..2025-06): region PP MDT+ cells have Day 2 E1 median .984 (75% >= .97), PP < SLGT
+  cells median .510 (3.0% >= .97). E1 says when rain is extreme; it does not say whether extreme rain floods.
+- So the Pacific NW busts are an impact-response problem (snow level / rain-snow line, antecedent state, warning
+  practice), not "routine AR rated high". The ERA5 PW / IMFC percentile idea measures the same extremeness and is
+  unlikely to separate these cases; a freezing-level / snow-level check on the bust days is the more promising look.
+
