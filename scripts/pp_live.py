@@ -23,7 +23,7 @@ from scripts.s124_pp import L, pp_v5
 OUT = C.PROCESSED / "pp_live"
 ARCHIVE_START = dt.date(2026, 10, 14)   # first archived run of the current model: the map's run menu starts here
 FINAL_DAYS = 6    # final UFVS posting is valid + 5 days; reports keep arriving a little longer
-PP_VERSION = "v5.2"   # stamped in each file; a final day built under another PP version is rebuilt once
+PP_VERSION = "v5.3"   # stamped in each file; a final day built under another PP version is rebuilt once
 
 
 def _lsr_rows(d0, d1):
@@ -74,14 +74,18 @@ def build(valids, now=None):
     out = {}
     for v in valids:
         key = int(f"{v:%Y%m%d}")
-        I, src = T.truth(v, gm[v])
+        I, src = T.truth(v, gm[v], ufvs_flash=False)
         if I is None:
             print(f"pp_live {v}: no truth ({src})", flush=True)
             continue
-        fl = T.FL.get(v)
-        strict = (gm[v] | (fl if fl is not None else False)) & L
         sub = df[(df.eroday == key) & df.cause.isin(["flash_rain", "flood_rain"])]
         rep = grid.points_within(sub.lat.values.astype(float), sub.lon.values.astype(float)) if len(sub) else np.zeros_like(L)
+        # v5.3: warning-level impacts = FFW | rain-driven IEM flash-flood LSRs (the v5-ext source, section 137). The UFVS
+        # LSRFLASH layer is dropped: WPC serves it as a byte copy of the USGS gauge layer (2026-12-09 check).
+        fsub = sub[sub.cause == "flash_rain"]
+        flash = grid.points_within(fsub.lat.values.astype(float), fsub.lon.values.astype(float)) if len(fsub) else np.zeros_like(L)
+        strict = (gm[v] | flash) & L
+        I = I | strict
         s2p = sub[sub.sev >= 2]
         s2 = grid.points_within(s2p.lat.values.astype(float), s2p.lon.values.astype(float)) if len(s2p) else np.zeros_like(L)
         con, cat = tags[v]

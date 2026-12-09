@@ -12,10 +12,11 @@ _T = {}
 FL = {}   # {valid: UFVS LSRFLASH grid used by truth()} - lets scripts/pp_live.py split FFW | LSRFLASH (strict) from LSRREG
 
 
-def truth(v, ffw=None):
+def truth(v, ffw=None, ufvs_flash=True):
     """(impact grid I or None, source tag) for valid date v (date). ffw: FFW grid to use instead of the live cache
-    (section 128 majority timing); the live cache must still exist (warnings final)."""
-    if ffw is not None:
+    (section 128 majority timing); the live cache must still exist (warnings final). ufvs_flash=False leaves out the UFVS
+    LSRFLASH layer (PP v5.3: WPC serves it as a copy of the USGS gauge layer)."""
+    if ffw is not None or not ufvs_flash:
         _T.pop(v, None)
     if v in _T:
         return _T[v]
@@ -40,7 +41,7 @@ def truth(v, ffw=None):
         pts = S._lsrreg_points(v)
     finally:
         ufvs.RAW_DIR = old
-    if fl is not None:
+    if fl is not None and ufvs_flash:
         I |= fl
     FL[v] = fl
     sp = C.PROCESSED / "stage4" / f"st4_{v:%Y%m%d}.npz"

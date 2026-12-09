@@ -491,6 +491,10 @@ stay on the laptop.
 - 2026-12-09 pp_live: final (frozen) days were never rebuilt, so the site kept v5.1 PP for every day final before
   v5.2 (e.g. no 12/01 CA HIGH). Files now carry pp_version; a final day with another version is rebuilt once
   (PP_VERSION in scripts/pp_live.py; bump it with any future PP change).
+- 2026-12-09 VALIDATION 156 PP v5.3: UFVS LSRFLASH == USGS layer (byte copies on WPC's server since at least 2024-06).
+  PP warning-level impacts now FFW | IEM rain-driven flash LSRs (pp_live + s124_pp FLASH_SRC). Backtest PP -1 to -2.4%
+  cells, MDT/HIGH days unchanged. TODO before 2027-06-01: rebuild the section 114 impact truth without the gauge-only
+  cells (2.9%), refit Candidate C + nudger, pre-registered comparison.
 - 2026-12-09 VALIDATION 155: the forecaster chose deploy-on-judgment, so the nudger is deployed with no shadow,
   for Jun-Sep valid days only, dormant until 2027-06-01.
   - Code: scripts/impact_nudger.py; models/impact_nudger/ (nudger.json, 9 boosters, ENABLE); final fit by

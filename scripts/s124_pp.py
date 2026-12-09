@@ -220,19 +220,46 @@ def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default
 PPV = "v4" if __import__("os").environ.get("PP_VERSION", "v5") == "v4" else "v5"   # section 128: v5 default; PP_VERSION=v4 reproduces 125-127
 
 
-def pp_backtest(vs):
+FLASH_SRC = "iem"   # v5.3 (2026-12-09): warning-level impacts = FFW | rain-driven IEM flash-flood LSRs (v5-ext source,
+#                     section 137) instead of the UFVS LSRFLASH layer, which WPC serves as a copy of the USGS gauge layer.
+#                     "ufvs" reproduces v5.2.
+
+
+def iem_flash():
+    """{ERO day: rain-driven IEM flash-flood LSR cells (within 40 km)} from the 124.7 build."""
+    import pandas as pd
+    df = pd.read_parquet(C.PROCESSED / "iem_lsr_reports.parquet")
+    fl = df[df.cause == "flash_rain"]
+    return {int(d): grid.points_within(g.lat.values.astype(float), g.lon.values.astype(float)) for d, g in fl.groupby("eroday")}
+
+
+def v53_inputs(v, I, Istrict, ffw, flash):
+    """(I, I-strict) on v5.3 sources: the UFVS LSRFLASH cells are replaced by IEM flash-flood LSR cells. ffw: the day's
+    FFW cells on the same timing. Report-only cells (I without I-strict, rain-checked LSRREG) are kept."""
+    strict = (ffw | flash.get(v, np.zeros_like(L))) & L
+    return (strict | (I & ~Istrict)) & L, strict
+
+
+def pp_backtest(vs, flash_src=None):
     """{valid date: nested PP category grid} for backtest dates vs, on the PP version chosen by PP_VERSION (default v4)."""
     z0, RP, out = np.zeros_like(L), reports(), {}
     dates, T, _ = truth_v5() if PPV == "v5" else S.load_truth()
     TG = tags_v5() if PPV == "v5" else tags()
     di = {v: i for i, v in enumerate(dates)}
+    src = flash_src or FLASH_SRC
+    if PPV == "v5" and src == "iem":
+        FL_, F = iem_flash(), np.load(C.PROCESSED / "ffw_truth.npz")
+        fi, LO = {int(v): i for i, v in enumerate(F["dates"])}, timing_lost()
     for v in vs:
         if v in TG and v in di:
             con, cat = TG[v]
             rep, s2 = RP.get(v, (z0, z0))
             I = T["I"][di[v]].astype(bool) & L
-            out[v] = (pp_v5(I, T["I-strict"][di[v]].astype(bool) & L, con, cat, rep, s2) if PPV == "v5"
-                      else pp_v4(I, con, cat, rep, s2))[1]
+            Is = T["I-strict"][di[v]].astype(bool) & L
+            if PPV == "v5" and src == "iem":
+                ffw = (F["obs"][fi[v]].astype(bool) & ~LO.get(v, z0)) if v in fi else z0
+                I, Is = v53_inputs(v, I, Is, ffw, FL_)
+            out[v] = (pp_v5(I, Is, con, cat, rep, s2) if PPV == "v5" else pp_v4(I, con, cat, rep, s2))[1]
     return out
 
 

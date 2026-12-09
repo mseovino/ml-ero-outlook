@@ -152,7 +152,7 @@ select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); ba
   <label class="sw-row" id="o-wpc"><span class="switch"><input type="checkbox" id="wpc"><i></i></span><span class="lbl">WPC outlook</span></label>
   <div class="cyc" id="cyc"></div>
   <label class="sw-row" id="o-obs"><span class="switch"><input type="checkbox" id="obs"><i></i></span><span class="lbl">Verification (observed)</span></label>
-  <label class="sw-row" id="o-pp"><span class="switch"><input type="checkbox" id="pp"><i></i></span><span class="lbl">Practically perfect (v5)</span></label>
+  <label class="sw-row" id="o-pp"><span class="switch"><input type="checkbox" id="pp"><i></i></span><span class="lbl">Practically perfect (v5.3)</span></label>
   <label class="sw-row" id="o-cwa"><span class="switch"><input type="checkbox" id="cwa"><i></i></span><span class="lbl">NWS offices (CWA)</span></label>
   <div class="status" id="status"></div>
   <div class="status" style="margin-top:6px;color:var(--faint)">Press <b>?</b> for keyboard shortcuts.</div>
@@ -442,7 +442,7 @@ function draw() {
   if (D.support && D.support.n) st.push(`<p><b>Limited calibration support:</b> ${D.support.n} cells where the recent sample behind the final calibration is thin or today's probability is above anything in it (display only; probabilities and categories unchanged).</p>`);
   if (D.pre && D.pre.source !== "run") st.push(`<p>Pre-rule field ${D.pre.source}.</p>`);
   if (D.obs) st.push(`<p><b>Verification:</b> ${D.obs.source}.</p>`);
-  if (D.pp) st.push(`<p><b>Practically perfect (v5):</b> ${D.pp.status}. What an ideal ERO would have drawn for this day, from FFWs, damage tags and flood reports after the event (VALIDATION.md 128); ${D.pp.status === "final" ? "final" : "provisional until the final verification posting (about 6 days)"}.</p>`);
+  if (D.pp) st.push(`<p><b>Practically perfect (v5.3):</b> ${D.pp.status}. What an ideal ERO would have drawn for this day, from FFWs, damage tags and flood reports after the event (VALIDATION.md 128); ${D.pp.status === "final" ? "final" : "provisional until the final verification posting (about 6 days)"}.</p>`);
   if (S.base === "wet" && DATA.wet) st.push(`<p>${DATA.wet.note}.</p>`);
   if (S.base === "chg") st.push(`<p>First guess minus the previous run's first guess for the same valid day.</p>`);
   if (d45mdt()) st.push(`<p><b>Day ${S.day} MDT:</b> ${D45NOTE}</p>`);
@@ -594,7 +594,7 @@ document.addEventListener("keydown", e => {
   else if (k === "F") cycleFill(-1);
   else if (k === "w" || k === "W") toggle("wpc", "WPC outlook");
   else if (k === "o" || k === "O") toggle("obs", "Verification (observed)");
-  else if (k === "p" || k === "P") toggle("pp", "Practically perfect (v5)");
+  else if (k === "p" || k === "P") toggle("pp", "Practically perfect (v5.3)");
   else if (k === "c" || k === "C") toggle("cwa", "NWS offices");
   else if (k === "e" || k === "E") toggle("sm", "Exact 0.5° cells");
   else if (k === "?" || k === "/") { const el = $("keys"); el.style.display = el.style.display === "block" ? "none" : "block"; }

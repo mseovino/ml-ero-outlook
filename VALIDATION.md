@@ -8928,3 +8928,41 @@ has a CI above 0 on both seeds unless noted.
   - The nudger was fitted and tested on the non-switched base, and it already uses ECMWF ENS CAPE.
   - The 55b switch had a 2025-vs-2026 split and no urban columns, and the two were never tested together.
   - Turning both on would put the nudger on a base it never saw.
+
+## 156 PP-IS v5.3: flash-flood report source (data fix, forecaster OK 2026-12-09)
+**Finding.** The UFVS "LSRFLASH" layer is the same data as the "USGS" gauge layer:
+- WPC's ero_verif daybyday server returns byte-identical files for the two layers. Checked live for 11/27/26, 9/28/26
+  and 7/14/25, and in our archive on every non-empty day back to 2024-06-22 (393 days, no exception).
+- So the layer PP v5 and the section 114 truth used as flash-flood reports was really USGS gauge exceedances.
+- 27% of its points had < 0.25 in of Stage IV within 25 km, and 41% repeat on the next day: gauges stay above flood
+  stage, including tidal ones.
+- Example: a tidal gauge on the lower Raritan (NJ) gave the same MRGL on 11/27 and 11/28/26, with no warnings and
+  0.08 / 0.00 in of rain.
+
+**Change (v5.3).**
+- Warning-level impacts become FFW cells (majority timing) | rain-driven IEM flash-flood LSRs within 40 km. This is the
+  section 137 v5-ext source, already checked against v5 there.
+- The UFVS LSRFLASH layer is dropped. Report-only cells (rain-checked flood LSRs) are unchanged, and so are all v5.2
+  rules.
+- Live: scripts/pp_live.py, with s115l_truth.truth(ufvs_flash=False). PP_VERSION "v5.3" rebuilds every archived site
+  day once.
+- Backtest: s124_pp.pp_backtest, FLASH_SRC "iem"; "ufvs" reproduces v5.2.
+
+**Backtest effect (Jul 2025 - Sep 2026):**
+    reconstruction check (UFVS layer through v53_inputs vs truth_v5): mismatched cells 0
+    backtest days 457; days with any PP change 139
+      MRGL+ cells 118581 -> 115791 (-2.4%)
+      SLGT+ cells 36028 -> 35562 (-1.3%)
+      MDT+ cells 4547 -> 4503 (-1.0%)
+      HIGH cells 334 -> 331 (-0.9%)
+      MDT+ days 152 -> 152; HIGH days 15 -> 15
+      days whose MDT/HIGH presence flips (v, MDT cells v5.2 -> v5.3, HIGH cells): []
+
+**Training truths:**
+- **First guess:** trained on the UFVS coverage truth (ufvs_v2w), which counts USGS on purpose. The duplicate layer is
+  a union of identical points there, so nothing changes.
+- **Impact calibration (Candidate C) and the section 152/155 nudger:** trained on the section 114 impact truth, where
+  2.9% of the cells (543 of 18,908, on 162 of 457 days) are there only because of the gauge points.
+- No refit now. The effect is small, and these are scored against PP rather than the raw truth. A refit on the cleaned
+  truth, with a pre-registered comparison, is listed for the next impact-layer refit, and should come before the nudger
+  activates on 2027-06-01.
