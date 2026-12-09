@@ -260,7 +260,7 @@ def fetch(init):
                      ("aifs_single_06z", lambda: _lagged(lambda lag: aifs_single.download(i06, lag=lag), (6, 12)))):
         try:
             note = fn()
-            st[name] = "ok" if note is None else note
+            st[name] = note if isinstance(note, str) else "ok"   # downloads return paths; only _lagged returns a str note
         except Exception as e:
             st[name] = f"FAILED ({str(e)[:120]})"
     return st
