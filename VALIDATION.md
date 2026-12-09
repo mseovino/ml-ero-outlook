@@ -8862,3 +8862,18 @@ has a CI above 0 on both seeds unless noted.
   practice), not "routine AR rated high". The ERA5 PW / IMFC percentile idea measures the same extremeness and is
   unlikely to separate these cases; a freezing-level / snow-level check on the bust days is the more promising look.
 
+**152 Result (output/s152_stage2.txt): FAIL on rule (2), the cool season; everything else passes. No live work.**
+- Reproduction exact (B0 = s148 candidate_c MIN30, max |diff| 0). Early stopping ran to ~190-199 of 200 rounds in
+  almost every fold (the nudger keeps finding signal).
+- Full sample, SLGT+ / MDT+ CSI, B0 -> PC_avg3: Day 1 .337/.163 -> .345/.179; Day 2 .302/.141 -> .318/.156; Day 3
+  .258/.135 -> .285/.145. Summed gain +.093 (rule +.010); seeds +.089 / +.089 / +.090; day-block bootstrap 2.5%
+  bounds all >= .000 (SLGT+ +.004..+.021, MDT+ +.000..+.005). Jul-Sep 2026: Day 1 MDT+ .183 -> .205, Day 3 SLGT+
+  .290 -> .326.
+- Cool season (Oct-May): SLGT+ holds (.267/.236/.208 -> .269/.248/.221) but MDT+ summed over Days 1-3 drops .311 ->
+  .296 (Day 1 .089 -> .077, Day 3 .133 -> .121; Day 2 .089 -> .098). Dec-Feb is mixed (Day 1 MDT+ .138 -> .133,
+  Days 2-3 up). Rule (2) FAIL.
+- The gain is mostly warm-season MDT coverage: Day 1 MDT+ cells 3362 -> 4451 (PP MDT+ 4483, so B0 underforecast MDT
+  area), false MDT (PP < SLGT) 576 -> 767. In the cool season the extra MDT area (324 -> 437 Day 1) is mostly false.
+- Not done (would be choosing on the test): applying the nudger only Jun-Sep. Any warm-only version needs its own
+  pre-registration and a sample it was not chosen on (prospective, summer 2027) or the forecaster's call.
+

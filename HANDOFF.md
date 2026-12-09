@@ -484,4 +484,8 @@ stay on the laptop.
 - 2026-12-09 VALIDATION 154 (Pacific NW MDT needs E1 >= .97): FAIL. The region's false MDT days (12/08, 12/16,
   12/18/25, 3/13/26) all had near-record GEFS QPF vs model climate, so extremeness cannot separate them from the
   12/09-10/25 hit. Next idea for the Olympics: snow level / freezing level on the bust days (descriptive first).
+- 2026-12-09 VALIDATION 152 (Stage-2 impact nudger inside deployed Candidate C): FAIL on the cool-season MDT rule
+  only (summed cool MDT+ .311 -> .296); full sample strongly better (+.093 summed CSI, all seeds, bootstrap > 0),
+  driven by warm-season MDT coverage. Open question for the forecaster: a warm-only (Jun-Sep) version, pre-registered
+  as a prospective shadow for summer 2027 (it was chosen after seeing this result, so it cannot be tested here).
 
