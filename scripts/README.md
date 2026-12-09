@@ -37,7 +37,7 @@ Groups:
 | `shadow_hindcast` | Impact-scale shadow hindcast for archived live runs from before the live shadow (display only). |
 | `viewer` | Local viewer: the FIRST GUESS (v2.0 HFA + maps/gates + Model B HIGH gate) on top, then observations, the Model B severity behind the HIGH decisions, a... |
 
-## Live pipeline: libraries (89)
+## Live pipeline: libraries (90)
 
 | Script | What it does (first docstring line) |
 |---|---|
@@ -84,6 +84,7 @@ Groups:
 | `hrrr_pull` | v2.0 data: HRRR time-lagged set for each ERO Day 1 window (12Z D to 12Z D+1). |
 | `impact_gate` | Section 37: impact merit for MDT in the first guess (rules: VALIDATION.md section 37). |
 | `impact_layer` | Impact layer (display only, 2026-10-14): chance that an NWS office warns (FFW) or a flash flood report occurs in the cell, given the first guess and t... |
+| `impact_nudger` | Stage-2 impact nudger (VALIDATION.md 152 / 155): a LightGBM correction to the Candidate C logit of the impact-scale calibration, Days 1-3, applied onl... |
 | `impact_overlay` | Impact-scale first guess (VALIDATION.md 115-115c; display-only shadow, Phase 2): candidate C fitted on all 16 months, then S(15) SLGT small-area, D(20... |
 | `internal_maps` | Redraw archived live forecasts with WPC's internal levels (5/15/25/40/55/70%) from the stored probability grids. |
 | `live_d45` | Live Days 4-5 (experimental): the Days 1-5 v2 + v3 blend (forward models, trained through May 2024, tested on 2025). |
@@ -131,7 +132,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (221)
+## Research record (223)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -295,6 +296,8 @@ Groups:
 | `s152_stage2` | 152 | Section 152: Stage-2 impact nudger (the forecaster's Antigravity experiment) rebuilt inside the deployed Candidate C (s148 candidate_c, MIN30) and sco... |
 | `s153_rrfs_gate` | 153 | Section 153: RRFS support check for Day 1 MDT (VALIDATION.md 153, pre-registered). |
 | `s154_pnw_e1` | 154 | Section 154: Pacific NW AR check (VALIDATION.md 154, pre-registered). |
+| `s155_nudger_fit` | 155 | Section 155: final fit of the Stage-2 impact nudger (warm season only when applied; VALIDATION.md 155). |
+| `s155_parity` | 155 | Section 155 parity: the live nudger path (scripts/impact_nudger) vs the training cache, Jun-Sep 2026 inits. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

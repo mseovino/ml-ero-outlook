@@ -194,7 +194,7 @@ def rules(c, model, raw, aifs_in=None, day=None):
     return c
 
 
-def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None):
+def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None, cal_override=None):
     """As apply_init, but returns {day: (final grid, calibrated grid before the area rules / guard / QPF floor)}.
     The second grid is display-only (map readout). sevs {day: (severity grid, tau)} enables rule V (115i, v3.1)."""
     model = json.loads(MODEL.read_text())
@@ -202,7 +202,8 @@ def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None):
     use_v = model["rules"].get("V", False)
     out = {}
     for d, p in probs.items():
-        cal = mdt_remap(calibrate(p, d, valid_of[d], d30, model), day_rules(model, d)[0])   # 128: Day 3 t .35
+        c0 = (cal_override or {}).get(d)   # section 155: the impact nudger's calibrated grid replaces Candidate C
+        cal = mdt_remap(c0 if c0 is not None else calibrate(p, d, valid_of[d], d30, model), day_rules(model, d)[0])   # 128: Day 3 t .35
         fin = rules(cal, model, p, aifs_in.get(d), d)
         if use_v and d in sevs:
             fin = sev_override(fin, cal, *sevs[d])

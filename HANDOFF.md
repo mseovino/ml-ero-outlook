@@ -488,4 +488,17 @@ stay on the laptop.
   only (summed cool MDT+ .311 -> .296); full sample strongly better (+.093 summed CSI, all seeds, bootstrap > 0),
   driven by warm-season MDT coverage. Open question for the forecaster: a warm-only (Jun-Sep) version, pre-registered
   as a prospective shadow for summer 2027 (it was chosen after seeing this result, so it cannot be tested here).
+- 2026-12-09 VALIDATION 155: the forecaster chose deploy-on-judgment, so the nudger is deployed with no shadow,
+  for Jun-Sep valid days only, dormant until 2027-06-01.
+  - Code: scripts/impact_nudger.py; models/impact_nudger/ (nudger.json, 9 boosters, ENABLE); final fit by
+    scripts/s155_nudger_fit.py.
+  - Wiring: live_impact_overlay calls impact_nudger.live_cal, whose grid replaces Candidate C ahead of the
+    unchanged rules. live_v20 saves the six U2 design columns per day (nudger_u2_day<d>.npz).
+  - Parity: exact. Missing ECMWF CAPE / ingredients / U2 columns -> Candidate C, reported in meta_impactov.json
+    "nudger".
+  - The section 55b seasonal stack switch (models/V20_SEASONAL.json) is now OFF (months []), so the nudger sits on
+    the base it was fitted on. The seasonal-switch recheck for spring 2027 is moot unless someone wants 55b back
+    (then refit the nudger on that base).
+  - Before June 2027: look at the first few June meta_impactov.json "nudger" blocks on the cloud (ECMWF CAPE fetch
+    working, no fallbacks).
 

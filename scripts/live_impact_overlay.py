@@ -50,12 +50,18 @@ def write(init, out, d30, aifs, src, extra=None):
     if not probs:
         print(f"impact overlay {init}: no day*_modelb20.npz; nothing written")
         return
-    det = apply_init_detail(int(init), probs, valid, d30, aifs, sevs)
+    nud, nst = {}, {}
+    try:   # section 155: impact nudger on enabled (Jun-Sep) valid days only; any failure -> Candidate C
+        from scripts.impact_nudger import live_cal
+        nud, nst = live_cal(init, probs, valid, d30, out)
+    except Exception as e:
+        nst = {"error": str(e)[:100]}
+    det = apply_init_detail(int(init), probs, valid, d30, aifs, sevs, cal_override=nud)
     sh = {d: g for d, (g, _) in det.items()}
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
-            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), **(extra or {})}
+            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, **(extra or {})}
     for d, g in sh.items():
         cat = np.searchsorted([0.05, 0.15, 0.40, 0.70], np.nan_to_num(g, nan=0.0), side="right").astype(np.uint8)
         np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat,

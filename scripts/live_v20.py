@@ -249,6 +249,15 @@ def run(init, out, variant=None, update=None):
                         used = hfa.MODEL_U.name
                         meta["hfa_inputs"][str(day)]["rq"] = f"failed, HFA + urban ({str(e)[:100]})"
                 p = np.where(L, stack.predict(mday, day, np.hstack([X, H_live])).reshape(grid.NY, grid.NX), 0).astype(np.float32)
+                if update is None and day <= 3:   # section 155: six U2 design columns for the impact nudger (inputs only)
+                    try:
+                        from scripts.impact_nudger import U2 as NU2
+                        fe, XH_ = mday.get("feats") or [], np.hstack([X, H_live])
+                        if len(fe) == XH_.shape[1] and all(k in fe for k in NU2):
+                            np.savez_compressed(out / f"nudger_u2_day{day}.npz", names=np.array(NU2),
+                                                cols=XH_[:, [fe.index(k) for k in NU2]].astype(np.float32))
+                    except Exception as e:
+                        meta.setdefault("nudger_u2_failed", {})[str(day)] = str(e)[:100]
                 cfg = hfa.seasonal((init + dt.timedelta(days=day - 1)).date()) if use == "2run" else None
                 if cfg is not None:  # section 55b: Jun-Sep valid days use HFA + ECMWF ENS instability (models/V20_SEASONAL.json)
                     try:

@@ -8891,3 +8891,40 @@ has a CI above 0 on both seeds unless noted.
   archived 2026 Jun-Sep inits reproduces the 152 nudged grids, max |diff| < 1e-4); missing-input behaviour checked
   (AIGEFS out, ECMWF CAPE missing) and reported; one-switch rollback (model JSON flag). Docs in the same commit.
 
+
+**155 result: deployed dormant (2026-12-09).**
+- **Final fit:** done (scripts/s155_nudger_fit.py). Early-stopped rounds were 197-200 of the 200 cap on all 9
+  seed/day fits, the same cap 152 used, so the cap is binding (noted, not changed).
+- **Parity** (scripts/s155_parity.py -> output/s155_parity.txt; 93 Jun-Sep 2026 grids, every 4th init):
+  - The 17 physics inputs, rebuilt by the live code (scripts/impact_nudger.extra_grids) from the per-init files, match
+    the training cache exactly (max diff 0, no missing-value mismatches).
+  - The Candidate C logit path matches impact_overlay.calibrate exactly.
+  - The nudged probability from rebuilt inputs vs cache inputs: max |diff| 0 -> PASS.
+  - Wording correction to the pre-registration: the 152 grids came from leave-one-month-out models, so the final fit
+    cannot reproduce them literally. The check above (same inputs -> same output) is what can be checked.
+  - Not checked exactly: the six U2 columns come live from the live stack design (saved by live_v20 as
+    nudger_u2_day<d>.npz). For the AIGEFS spread column the live AI-field path and the backtest file differ by
+    ~1e-5 in absolute value (one init checked), which is negligible.
+- **Missing inputs** (same grids, nudged MDT >= .40 cells kept vs the full-input run; Candidate C keeps 70%):
+  - ECMWF CAPE missing: 23% kept (MDT collapses).
+  - Ingredient fields missing: MDT cells triple (2257 -> 7056).
+  - AIGEFS missing: 97% kept. HRRR missing (Day 1): 100% kept, +2% cells.
+  - All physics inputs missing: 14% kept.
+  - The training data never had missing ECMWF CAPE or ingredient fields. So the live code falls back to Candidate C
+    for the whole init when any of v2.0 inputs / ingredients / ECMWF HRES CAPE / ECMWF ENS CAPE is missing, and for a
+    day when one of those fields is more than half missing over the cells or the U2 columns are absent (e.g. the
+    16Z update run). The fallback and the reason are written to meta_impactov.json "nudger".
+- **Live wiring:**
+  - scripts/live_impact_overlay.py calls scripts/impact_nudger.live_cal, whose grid replaces Candidate C ahead of the
+    unchanged MDT remap / area rules / severity override (impact_overlay.apply_init_detail cal_override).
+  - It fetches ECMWF HRES + ENS CAPE (previous 12Z run) and builds the ingredient file when absent; this happens only
+    on enabled months.
+  - Rollback: delete models/impact_nudger/ENABLE.
+  - Off-season check: a November init through the changed code gives the same grids as before (max diff 1.5e-8,
+    float32 rounding).
+- **Section 55b seasonal stack switch turned off** (models/V20_SEASONAL.json months [], old months kept in
+  months_before_s155). The forecaster wants the best possible summer model, and the nudger is the better-supported
+  of the two:
+  - The nudger was fitted and tested on the non-switched base, and it already uses ECMWF ENS CAPE.
+  - The 55b switch had a 2025-vs-2026 split and no urban columns, and the two were never tested together.
+  - Turning both on would put the nudger on a base it never saw.

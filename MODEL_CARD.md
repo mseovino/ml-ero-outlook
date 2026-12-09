@@ -1,6 +1,6 @@
 # Model card: ML Excessive Rainfall Outlook first guess
 
-*Generated 2026-12-02 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
+*Generated 2026-12-09 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
 
 Experimental and unofficial. **No layer uses WPC's issued outlooks as an input**; WPC EROs are used only as the comparison in verification. (One place WPC enters indirectly: Model B's HIGH threshold was set to the 100-yr rain rate observed inside WPC HIGH areas 2021-2024; see section 4.)
 
@@ -149,7 +149,7 @@ Tree models have no single weights; gain share is how much each input reduced th
 | `u_x_r_aifs_pk6` | as listed | urban x AIFS rate/FFG | +0.080 | +0.027 | +0.054 |
 | `u_x_r_ag_pk6` | as listed | urban x AIGEFS rate/FFG | +0.071 | +0.035 | +0.068 |
 
-Jun-Sep valid days switch to `stack_v20_hfa_ens_2run.json` (adds ECMWF ENS; section 55b). F-ens on top of HFA on Jun-Sep valid days only (user OK 2026-10-23); recheck the 2025-vs-2026 split before 2027-06-01.
+The section 55b Jun-Sep stack switch (`stack_v20_hfa_ens_2run.json`) is off: OFF since 2026-12-09 (VALIDATION 155): the Jun-Sep impact nudger was fitted and tested on the non-switched base and already uses ECMWF ENS CAPE; the two were never tested together. Restore months_before_s155 to re-enable. Earlier: F-ens on top of HFA on Jun-Sep valid days (section 55b).
 
 ## 4. Post-processing (Days 1-3) and Model B
 
@@ -272,9 +272,11 @@ Model B Day 1 inputs (13) by gain share (`g5_` = GEFS 5-member: P(24-h / 6-h > 5
 | stratum WEST other|cool | -0.928 | -0.713 | -0.741 | -0.556 | -0.506 |
 | stratum WEST other|warm | +0.315 | +0.272 | +0.315 | +0.699 | +0.752 |
 
+
+**Step 1b, warm-season impact nudger (VALIDATION 152 / 155; Days 1-3, valid months [6, 7, 8, 9]; first active 2027-06-01).** A LightGBM correction (3 seeds, each with its own isotonic map, averaged) to the calibration logit above. Inputs: the calibration's own inputs, 17 physics fields (storm motion, Corfidi vector, low-level jet, peak-rain timing, GEFS/ECMWF CAPE, PWAT, AIFS QPF shape and FFG ratios, AIFS minus AIGEFS, HRRR minus AIFS) and 6 stack inputs. It falls back to the plain calibration when ECMWF CAPE, the ingredient fields or the stack inputs are missing (results in `meta_impactov.json` "nudger"). Rollback: delete `models/impact_nudger/ENABLE`. Oct-May is unchanged: the nudger failed the cool-season MDT rule in 152.
 Reading it: the first-guess logit weight near 1 means the ranking is kept and the level is shifted; strata terms are region x season offsets (cool = Oct-May); 30-day wetness = log((Stage IV 30-day total + 5) / (normal + 5)), so a positive weight means recently wet ground raises the impact chance; positive office factor = an office with more impact reports/warnings per Stage IV > FFG cell.
 
-**Office warning factor** = log((impact cells + 5 g) / (Stage IV > FFG cells + 5)), g = national ratio (global -0.07); shrunk toward the national rate for offices with few events. Since VALIDATION 148 (2026-12-07) offices with < 30 Stage IV > FFG cell-days get the national factor (MIN30: SEW, PQR, OTX, PDT, BOI, MLB, BTV, TBW; SEW was +2.25 from 52 impact cell-days against 1 exceedance, which ran western Washington far too hot). Highest: GJT +1.79, PSR +1.33, MAF +1.25, PHI +0.90, SLC +0.85, JAX +0.83, FGZ +0.82, LUB +0.69. Lowest: UNR -2.80, TFX -2.21, RIW -2.05, BIS -2.02, MFR -2.01, FGF -1.87, GGW -1.69, ABR -1.44.
+**Office warning factor** = log((impact cells + 5 g) / (Stage IV > FFG cells + 5)), g = national ratio (global -0.07); shrunk toward the national rate for offices with few events. Highest: GJT +1.79, PSR +1.33, MAF +1.25, PHI +0.90, SLC +0.85, JAX +0.83, FGZ +0.82, LUB +0.69. Lowest: UNR -2.80, TFX -2.21, RIW -2.05, BIS -2.02, MFR -2.01, FGF -1.87, GGW -1.69, ABR -1.44.
 
 **Step 2, rules, in order:**
 
@@ -290,7 +292,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | QPF floor | first guess >= 0.3, AIFS >= 2.0 in | at least SLGT |
 | V' | calib | Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT |
 
-**Scoring (VALIDATION 125, 128, 131):** category CSI against PP-IS v5, a forecaster-reviewed practically perfect ERO. Backtest Jul 2025 - Oct 2026, Day 1 / 2 / 3: SLGT+ .334 / .299 / .252, MDT+ .165 / .122 / .071 (`output/s125_scorecard_v5.txt`). WPC's issued EROs are scored the same way for context only: PP v5 is built from the same impact data the model trains on. The rules were chosen on this same sample, so the prospective rolling scorecard is the real test. PP v5.1 (VALIDATION 149, 2026-12-09): a density-only HIGH needs severity evidence, else MDT; it changes HIGH on 2 of the 457 backtest days, and the scorecard file above predates it. PP v5.2 (VALIDATION 151): tighter MRGL halo (MRGL+ area -9%, SLGT+ unchanged) and West HIGH density on unweighted impacts (adds or grows HIGH on 6 major West events).
+**Scoring (VALIDATION 125, 128, 131):** category CSI against PP-IS v5, a forecaster-reviewed practically perfect ERO. Backtest Jul 2025 - Oct 2026, Day 1 / 2 / 3: SLGT+ .334 / .299 / .252, MDT+ .165 / .122 / .071 (`output/s125_scorecard_v5.txt`). WPC's issued EROs are scored the same way for context only: PP v5 is built from the same impact data the model trains on. The rules were chosen on this same sample, so the prospective rolling scorecard is the real test.
 
 ## 7. Truth and verification
 
@@ -324,6 +326,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | `models/modelb_v04d_r100_lgbm_day3.txt` | 1136523ed586 |
 | `models/stack_e2.json` | 18418290ddac |
 | `models/d45_fixes.json` | 6a4401f7b463 |
-| `models/impact_overlay.json` | b4ba2f950208 |
+| `models/impact_overlay.json` | ecb97b887420 |
+| `models/impact_nudger/nudger.json` | 216af8d89278 |
 
 `models/` is not in the git repository (it ships in the private `static` release); hashes let you confirm which version a run used (`meta_*.json` in each run records them too).

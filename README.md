@@ -70,6 +70,10 @@ practically perfect ERO (section 128).
 - **Calibration.** It recalibrates the first guess to an impact truth: FFWs, flash-flood LSRs, and rain-driven flood
   LSRs. Inputs are region x season, 30-day dryness, urban share and an office warning-practice factor (logistic +
   isotonic, leave-one-month-out).
+- **Warm-season nudger (Jun-Sep valid days, Days 1-3; first active 2027-06-01; sections 152 / 155).** A LightGBM
+  correction to the calibration, using storm motion, instability (GEFS and ECMWF CAPE), moisture, and AIFS / AIGEFS /
+  HRRR rain-shape inputs. It mainly adds warm-season MDT coverage. If an input is missing it falls back to the plain
+  calibration, and Oct-May is unchanged. Rollback: delete `models/impact_nudger/ENABLE`.
 - **Rules, applied in order:**
   - small-area rules: isolated SLGT under 15 cells -> MRGL; isolated MDT under 20 cells -> SLGT unless the peak is
     70% or more;

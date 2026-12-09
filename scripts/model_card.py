@@ -219,7 +219,10 @@ def main():
         rows.append((f"`{name}`", unit(name), DESC.get(name, "")) +
                     tuple(f(S["days"][str(d)]["coef"][i]) for d in (1, 2, 3)))
     table(head, rows)
-    w(f"Jun-Sep valid days switch to `{SEAS['stack']}` (adds ECMWF ENS; section {SEAS['section']}). {SEAS['note']}.")
+    if SEAS["months"]:
+        w(f"Jun-Sep valid days switch to `{SEAS['stack']}` (adds ECMWF ENS; section {SEAS['section']}). {SEAS['note']}.")
+    else:
+        w(f"The section {SEAS['section']} Jun-Sep stack switch (`{SEAS['stack']}`) is off: {SEAS['note']}.")
     w()
 
     # ------------------------------------------------------------ 4
@@ -298,6 +301,15 @@ def main():
     for i, nm in enumerate(names):
         rows.append((nm,) + tuple(f(IO["days"][str(d)]["coef"][i]) for d in range(1, 6)))
     table(["Input"] + [f"Day {d}" for d in range(1, 6)], rows)
+    NU = js("impact_nudger/nudger.json")
+    w()
+    w(f"**Step 1b, warm-season impact nudger (VALIDATION 152 / 155; Days 1-3, valid months {NU['apply_months']}; first "
+      "active 2027-06-01).** A LightGBM correction (3 seeds, each with its own isotonic map, averaged) to the "
+      "calibration logit above. Inputs: the calibration's own inputs, 17 physics fields (storm motion, Corfidi vector, "
+      "low-level jet, peak-rain timing, GEFS/ECMWF CAPE, PWAT, AIFS QPF shape and FFG ratios, AIFS minus AIGEFS, HRRR "
+      "minus AIFS) and 6 stack inputs. It falls back to the plain calibration when ECMWF CAPE, the ingredient fields or "
+      "the stack inputs are missing (results in `meta_impactov.json` \"nudger\"). Rollback: delete "
+      "`models/impact_nudger/ENABLE`. Oct-May is unchanged: the nudger failed the cool-season MDT rule in 152.")
     w("Reading it: the first-guess logit weight near 1 means the ranking is kept and the level is shifted; strata "
       "terms are region x season offsets (cool = Oct-May); 30-day wetness = log((Stage IV 30-day total + 5) / "
       "(normal + 5)), so a positive weight means recently wet ground raises the impact chance; positive office "
@@ -368,7 +380,7 @@ def main():
     w()
     files = ["ero_lgbm.txt", "ero_v3_final.txt", stack_name, SEAS["stack"], "lowrate_cal_hfa_u.json",
              "doctrine_gate.json", MBc["model"]] + [MB["days"][d]["lgbm_file"] for d in ("1", "2", "3")] + \
-            ["stack_e2.json", "d45_fixes.json", "impact_overlay.json"]
+            ["stack_e2.json", "d45_fixes.json", "impact_overlay.json", "impact_nudger/nudger.json"]
     table(["File", "SHA-256 (first 12)"], [(f"`models/{x}`", sha(x)) for x in files])
     w("`models/` is not in the git repository (it ships in the private `static` release); hashes let you confirm "
       "which version a run used (`meta_*.json` in each run records them too).")
