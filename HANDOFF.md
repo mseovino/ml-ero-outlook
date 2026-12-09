@@ -460,3 +460,7 @@ stay on the laptop.
   AIFS peak x CAPE, EC CAPE, LLJ, rain-axis focus). Probability skill up on all 3 seeds and held-back Jul-Oct 2026
   (live-chain BSS pooled .090 -> .093 impact, .115 -> .120 v2w), but impact-truth months 10/16 better (Dec-Jan worse)
   and PP v5 category CSI mixed (Day 1 SLGT/MDT slightly down, Day 3 up). No verdict recorded there yet.
+- 150 (2026-12-09): that nudger (N2_phys_cap, 3-seed avg, no refit) through the deployed impact chain vs PP v5.1 -
+  FAIL. Days 2-3 better (Day 3 SLGT+ +.015), Day 1 worse (SLGT+ -.005, cool MDT+ .088 -> .074). No live work. Open
+  idea (needs its own pre-registration and new data): Days 2-3 only. State tarball deleted 12/09 (forecaster OK);
+  12/06 00Z inputs kept in the session scratchpad (state1207/x).

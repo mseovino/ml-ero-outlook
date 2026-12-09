@@ -8734,3 +8734,14 @@ has a CI above 0 on both seeds unless noted.
 - **If pass:** fit the final model, replay it on the 12/06 00Z inputs (kept locally) and look at the maps with the
   forecaster before any live wiring (live has no EC CAPE: its no-EC fallback applies). **If fail:** record it; no
   live work.
+
+## 150 Result (run 2026-12-09; scripts/s150_nudger.py; output/s150_nudger.txt) - FAIL, no live work
+- Reproduction: the nudger run's B0 equals the deployed first guess exactly (1176 Days 1-3 grids, max |diff| 0).
+- Full sample SLGT+ / MDT+ CSI, B0 -> PC_avg3: Day 1 .337/.161 -> .332/.153; Day 2 .302/.139 -> .310/.134; Day 3
+  .258/.133 -> .274/.142. Summed gain +.014 (rule 3 pass); every seed positive (+.005 / +.009 / +.006, rule 4 pass).
+- Cool season (Oct-May): Day 1 MDT+ .088 -> .074 (cool MDT+ sum .306 vs .315) -> rule 2 FAIL. Bootstrap: Day 1 SLGT+
+  -.005 (CI -.008..-.002) and Day 1 MDT+ -.008 (CI -.018..+.000) -> rule 5 FAIL.
+- Reading: the nudger helps Days 2-3 (Day 3 SLGT+ +.015, CI clear of 0) and hurts Day 1, where HRRR is already in the
+  stack. Dec-Feb (descriptive, ~50 days) is mixed-to-positive, not the cool-season loss the BSS months suggested; the
+  cool-season loss is Day 1 MDT in Oct-Nov / Mar-May. A Days 2-3-only nudger is a post-hoc idea from this result: it
+  would need its own pre-registration and a test on data not used here (prospective, or after refit on new months).

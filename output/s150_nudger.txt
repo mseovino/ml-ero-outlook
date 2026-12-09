@@ -1,0 +1,48 @@
+Section 150: nudger through the deployed chain vs PP v5.1. Reproduction: nudger-run B0 seed 0 vs S.ml_grids Days 1-3 (1176 grids) max |diff| 0.00e+00; key sets equal True
+  scored B0
+  scored PC_s0
+  scored PC_s1
+  scored PC_s2
+  scored PC_avg3
+
+=== full ===
+  Day 1 (396 d) SLGT+/MDT+: B0 0.337/0.161 (MDT 3362, false 576) | PC_s0 0.330/0.153 (MDT 2977, false 531) | PC_s1 0.333/0.157 (MDT 3102, false 524) | PC_s2 0.332/0.154 (MDT 2824, false 464) | PC_avg3 0.332/0.153 (MDT 3032, false 532) | PP MDT+ 4462
+  Day 2 (386 d) SLGT+/MDT+: B0 0.302/0.139 (MDT 3114, false 659) | PC_s0 0.308/0.135 (MDT 3095, false 747) | PC_s1 0.308/0.127 (MDT 2805, false 596) | PC_s2 0.310/0.130 (MDT 2705, false 512) | PC_avg3 0.310/0.134 (MDT 3127, false 729) | PP MDT+ 4434
+  Day 3 (382 d) SLGT+/MDT+: B0 0.258/0.133 (MDT 3733, false 830) | PC_s0 0.271/0.141 (MDT 3902, false 949) | PC_s1 0.274/0.139 (MDT 3636, false 831) | PC_s2 0.272/0.139 (MDT 4289, false 1120) | PC_avg3 0.274/0.142 (MDT 4262, false 1052) | PP MDT+ 4355
+
+=== cool (Oct-May) ===
+  Day 1 (183 d) SLGT+/MDT+: B0 0.267/0.088 (MDT 324, false 119) | PC_s0 0.262/0.077 (MDT 273, false 103) | PC_s1 0.266/0.072 (MDT 332, false 118) | PC_s2 0.262/0.089 (MDT 315, false 111) | PC_avg3 0.266/0.074 (MDT 304, false 111) | PP MDT+ 581
+  Day 2 (174 d) SLGT+/MDT+: B0 0.236/0.090 (MDT 307, false 73) | PC_s0 0.244/0.094 (MDT 327, false 75) | PC_s1 0.248/0.091 (MDT 331, false 77) | PC_s2 0.252/0.084 (MDT 336, false 82) | PC_avg3 0.242/0.095 (MDT 327, false 73) | PP MDT+ 569
+  Day 3 (173 d) SLGT+/MDT+: B0 0.208/0.128 (MDT 442, false 94) | PC_s0 0.219/0.135 (MDT 508, false 141) | PC_s1 0.219/0.129 (MDT 472, false 124) | PC_s2 0.218/0.125 (MDT 510, false 141) | PC_avg3 0.223/0.130 (MDT 482, false 121) | PP MDT+ 569
+
+=== Dec-Feb ===
+  Day 1 (50 d) SLGT+/MDT+: B0 0.327/0.137 (MDT 119, false 46) | PC_s0 0.332/0.139 (MDT 114, false 40) | PC_s1 0.332/0.133 (MDT 128, false 42) | PC_s2 0.340/0.134 (MDT 125, false 39) | PC_avg3 0.333/0.134 (MDT 126, false 41) | PP MDT+ 205
+  Day 2 (47 d) SLGT+/MDT+: B0 0.304/0.145 (MDT 103, false 14) | PC_s0 0.301/0.163 (MDT 109, false 12) | PC_s1 0.305/0.153 (MDT 97, false 10) | PC_s2 0.306/0.165 (MDT 120, false 17) | PC_avg3 0.298/0.167 (MDT 109, false 12) | PP MDT+ 205
+  Day 3 (46 d) SLGT+/MDT+: B0 0.305/0.204 (MDT 261, false 59) | PC_s0 0.313/0.234 (MDT 275, false 72) | PC_s1 0.312/0.220 (MDT 260, false 69) | PC_s2 0.319/0.213 (MDT 273, false 69) | PC_avg3 0.315/0.222 (MDT 263, false 65) | PP MDT+ 205
+
+=== warm (Jun-Sep) ===
+  Day 1 (213 d) SLGT+/MDT+: B0 0.353/0.171 (MDT 3038, false 457) | PC_s0 0.345/0.164 (MDT 2704, false 428) | PC_s1 0.349/0.170 (MDT 2770, false 406) | PC_s2 0.347/0.163 (MDT 2509, false 353) | PC_avg3 0.348/0.165 (MDT 2728, false 421) | PP MDT+ 3881
+  Day 2 (212 d) SLGT+/MDT+: B0 0.316/0.146 (MDT 2807, false 586) | PC_s0 0.321/0.140 (MDT 2768, false 672) | PC_s1 0.322/0.133 (MDT 2474, false 519) | PC_s2 0.322/0.138 (MDT 2369, false 430) | PC_avg3 0.324/0.140 (MDT 2800, false 656) | PP MDT+ 3865
+  Day 3 (209 d) SLGT+/MDT+: B0 0.269/0.134 (MDT 3291, false 736) | PC_s0 0.282/0.141 (MDT 3394, false 808) | PC_s1 0.286/0.141 (MDT 3164, false 707) | PC_s2 0.283/0.141 (MDT 3779, false 979) | PC_avg3 0.284/0.144 (MDT 3780, false 931) | PP MDT+ 3786
+
+=== held Jul-Sep 2026 ===
+  Day 1 (92 d) SLGT+/MDT+: B0 0.376/0.180 (MDT 2012, false 336) | PC_s0 0.368/0.169 (MDT 1867, false 343) | PC_s1 0.372/0.173 (MDT 1744, false 280) | PC_s2 0.369/0.171 (MDT 1644, false 259) | PC_avg3 0.372/0.172 (MDT 1802, false 314) | PP MDT+ 2143
+  Day 2 (92 d) SLGT+/MDT+: B0 0.336/0.159 (MDT 1761, false 413) | PC_s0 0.344/0.148 (MDT 1795, false 523) | PC_s1 0.345/0.142 (MDT 1550, false 376) | PC_s2 0.346/0.147 (MDT 1433, false 292) | PC_avg3 0.347/0.152 (MDT 1885, false 516) | PP MDT+ 2143
+  Day 3 (92 d) SLGT+/MDT+: B0 0.290/0.152 (MDT 1917, false 466) | PC_s0 0.301/0.158 (MDT 2090, false 541) | PC_s1 0.309/0.159 (MDT 2103, false 529) | PC_s2 0.305/0.158 (MDT 2546, false 726) | PC_avg3 0.305/0.164 (MDT 2328, false 604) | PP MDT+ 2143
+
+=== Pre-registered rule (PC_avg3 vs B0) ===
+  (1) full-sample per-day floors pass; (2) cool season FAIL; (3) summed gain +0.014 (>= +.010) pass; (4) seeds {'PC_s0': np.float64(0.005), 'PC_s1': np.float64(0.009), 'PC_s2': np.float64(0.006), 'PC_avg3': np.float64(0.014)} pass
+  Day 1 SLGT+ PC_avg3 - B0 -0.005, seed 150 CI -0.008..-0.002
+  Day 1 SLGT+ PC_avg3 - B0 -0.005, seed 2 CI -0.008..-0.002
+  Day 1 MDT+ PC_avg3 - B0 -0.008, seed 150 CI -0.018..+0.000
+  Day 1 MDT+ PC_avg3 - B0 -0.008, seed 2 CI -0.018..+0.001
+  Day 2 SLGT+ PC_avg3 - B0 +0.008, seed 150 CI +0.004..+0.012
+  Day 2 SLGT+ PC_avg3 - B0 +0.008, seed 2 CI +0.004..+0.012
+  Day 2 MDT+ PC_avg3 - B0 -0.005, seed 150 CI -0.016..+0.003
+  Day 2 MDT+ PC_avg3 - B0 -0.005, seed 2 CI -0.016..+0.003
+  Day 3 SLGT+ PC_avg3 - B0 +0.015, seed 150 CI +0.011..+0.020
+  Day 3 SLGT+ PC_avg3 - B0 +0.015, seed 2 CI +0.010..+0.020
+  Day 3 MDT+ PC_avg3 - B0 +0.009, seed 150 CI -0.000..+0.017
+  Day 3 MDT+ PC_avg3 - B0 +0.009, seed 2 CI +0.001..+0.018
+  (5) bootstrap FAIL
+=> FAIL: recorded, no live work
