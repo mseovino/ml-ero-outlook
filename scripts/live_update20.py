@@ -255,15 +255,31 @@ def fetch(init):
     for name, fn in (("gefs_12z", lambda: gefs.download_cycle(i12, fhrs=FH)),
                      ("gefs_12z_extras", lambda: gefs.download_extras(i12, xfhrs=XFH)),
                      ("gefs3_12z", lambda: gefs3.download_operational_cycle(i12, fhrs=FH)),
-                     ("aigefs_06z", lambda: aiens.download_aigefs(i06, fhrs=FH)),
-                     ("aifsens_ep_06z", lambda: aiens.download_ep("aifsens_ep", i06)),
-                     ("aifs_single_06z", lambda: aifs_single.download(i06))):
+                     ("aigefs_06z", lambda: _lagged(lambda lag: aiens.download_aigefs(i06, fhrs=FH, lag=lag), (6, 12, 18, 24))),
+                     ("aifsens_ep_06z", lambda: _lagged(lambda lag: aiens.download_ep("aifsens_ep", i06, lag=lag), (12,))),
+                     ("aifs_single_06z", lambda: _lagged(lambda lag: aifs_single.download(i06, lag=lag), (6, 12)))):
         try:
-            fn()
-            st[name] = "ok"
+            note = fn()
+            st[name] = "ok" if note is None else note
         except Exception as e:
             st[name] = f"FAILED ({str(e)[:120]})"
     return st
+
+
+def _lagged(get, lags):
+    """06Z AI run, else the most recent earlier run shifted in time (the nightly's AI fallback, 2026-10-21; added to the
+    update 2026-12-09: 9 of 39 updates since 11/01 were lost to a missing 06Z AIGEFS). None = fresh, else a note."""
+    try:
+        get(0)
+        return None
+    except Exception as e0:
+        for lag in lags:
+            try:
+                get(lag)
+                return f"lagged {lag} h ({str(e0)[:80]})"
+            except Exception:
+                continue
+        raise
 
 
 def run(init):
@@ -285,7 +301,8 @@ def run(init):
             "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "maps_sha256": hashlib.sha256(MAPS.read_bytes()).hexdigest(),
             "qmap_sha256": hashlib.sha256(QMAP.read_bytes()).hexdigest()}
     meta["inputs"] = fetch(init)
-    bad = [k for k, v in meta["inputs"].items() if v != "ok"]
+    bad = [k for k, v in meta["inputs"].items() if v != "ok" and not v.startswith("lagged")]
+    meta["lagged_inputs"] = {k: v for k, v in meta["inputs"].items() if v.startswith("lagged")}
     cache = U.OUT / f"{s}.npz"
     if cache.exists():
         cache.unlink()

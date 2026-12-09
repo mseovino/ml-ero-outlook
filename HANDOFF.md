@@ -491,6 +491,11 @@ stay on the laptop.
 - 2026-12-09 pp_live: final (frozen) days were never rebuilt, so the site kept v5.1 PP for every day final before
   v5.2 (e.g. no 12/01 CA HIGH). Files now carry pp_version; a final day with another version is rebuilt once
   (PP_VERSION in scripts/pp_live.py; bump it with any future PP change).
+- 2026-12-09 Days 2-3 update reliability: since 11/01, 28 of 39 produced; 9 lost to a missing 06Z AIGEFS, 2 to a 12Z
+  GEFS still missing at 17:40Z. Now: AI inputs use the nightly's lagged fallback (AIGEFS up to 24 h, AIFS ENS ep 12 h,
+  AIFS Single 6-12 h; meta_update.json lagged_inputs) and the GEFS retry window runs to 18:30Z (job timeout 150 min).
+  Caveat: section 39 found the lagged-AIGEFS fallback slightly worse than leaving AIGEFS missing in the backtest; the
+  nightly has used it since 10-21 anyway, and this display-only layer now follows the same policy.
 - 2026-12-09 map: "Impact-scale update" layer (fg_imp_upd) for Days 1-3. live_impact_overlay update 16z|u20 runs the
   v3.3 chain on output/updates/<init>_16z (Day 1) / _u20 (Days 2-3, only when meta status ok) after each update run;
   `backfill` (viewer step) fills older update dirs (their AIFS inputs may be gone -> QPF floor skipped, see meta

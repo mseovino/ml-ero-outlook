@@ -33,7 +33,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150   # 120 until 2026-12-09; the update20 retry window now runs to 18:30Z
     env:
       GH_TOKEN: ${{ github.token }}
       MODE: ${{ startsWith(github.ref_name, 'run/early') && 'early' || startsWith(github.ref_name, 'run/viewer') && 'viewer' || startsWith(github.ref_name, 'run/update16') && 'update16' || startsWith(github.ref_name, 'run/update20') && 'update20' || inputs.mode || 'nightly' }}
@@ -173,8 +173,8 @@ jobs:
           set -o pipefail
           case "$GITHUB_REF_NAME" in run/update20-*) D="${GITHUB_REF_NAME#run/update20-}";; esac  # on demand: run/update20-YYYY-MM-DD
           # retry window (VALIDATION.md 123 result, forecaster 2026-11-30): when an input is late ("not produced: inputs"),
-          # recheck every 10 min until 17:40Z so the map is up before the 17-18:30Z Days 2-3 issuance; other errors stop at once
-          DEADLINE=$(date -u -d "today 17:40" +%s)
+          # recheck every 10 min until 18:30Z (was 17:40Z); other errors stop at once
+          DEADLINE=$(date -u -d "today 18:30" +%s)   # 17:40Z until 2026-12-09; a late 12Z GEFS now gives a late map, not none
           while true; do
             if python -m scripts.live_update20 ${D:-} 2>&1 | tee -a logs/update20.log; then break; fi
             if ! tail -n 5 logs/update20.log | grep -q "not produced: inputs" || [ $(( $(date -u +%s) + 600 )) -gt "$DEADLINE" ]; then
