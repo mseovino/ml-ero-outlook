@@ -1,0 +1,65 @@
+{
+ "init": "20261211",
+ "model_sha256": "ecb97b887420670cc1f0ec8185e4ca23689250b9a97c438e1fdca8e748d54a4d",
+ "days": {
+  "1": {
+   "max": 0.007004377736085053,
+   "cells": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "2": {
+   "max": 0.15,
+   "cells": [
+    50,
+    2,
+    0,
+    0
+   ]
+  },
+  "3": {
+   "max": 0.4008064516129033,
+   "cells": [
+    140,
+    34,
+    1,
+    0
+   ]
+  },
+  "4": {
+   "max": 0.399,
+   "cells": [
+    465,
+    66,
+    0,
+    0
+   ]
+  },
+  "5": {
+   "max": 0.1362637362637363,
+   "cells": [
+    173,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "written": "2026-12-11T07:46Z",
+ "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
+ "aifs_source": "v20_inputs_live_2run/20261211.npz",
+ "aifs_days": [
+  1,
+  2,
+  3
+ ],
+ "sev_override_days": [
+  1,
+  2,
+  3
+ ],
+ "nudger": {}
+}

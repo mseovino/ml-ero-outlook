@@ -1,0 +1,78 @@
+{
+ "created_utc": "2026-12-08T06:58:02.136891+00:00",
+ "init": "2026-12-08 00Z",
+ "model": "modelb_v04d_r100_lgbm.json",
+ "model_sha256": "c3e8c410ea8e2720482fc51fd9c9411f93b577985824334bdc28849250d727b7",
+ "high_days": [
+  1
+ ],
+ "days": {
+  "1": {
+   "tau": 0.4050632911392405,
+   "high_eligible": true,
+   "max_severity": 0.023,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 0,
+   "modelb_high_cells": 0,
+   "gated_down": 0,
+   "upgraded": 0,
+   "small_areas_removed_cells": 10,
+   "lowrate_map": "R-east: 22 regime cells, max 0.25->0.15 [maps lowrate_cal_hfa_u_cpc1.json]",
+   "doctrine_gate": "G-conv D2b: 0 low-instability cells limited to Slight (0 lowered to 0.39)"
+  },
+  "2": {
+   "tau": 0.4,
+   "high_eligible": false,
+   "max_severity": 0.008,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 0,
+   "modelb_high_cells": 0,
+   "gated_down": 0,
+   "upgraded": 0,
+   "small_areas_removed_cells": 21,
+   "lowrate_map": "R-east: 40 regime cells, max 0.27->0.17 [maps lowrate_cal_hfa_u_cpc1.json]",
+   "doctrine_gate": "G-conv D2b: 0 low-instability cells limited to Slight (0 lowered to 0.39)"
+  },
+  "3": {
+   "tau": 0.13307984790874525,
+   "high_eligible": false,
+   "max_severity": 0.005,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 0,
+   "modelb_high_cells": 0,
+   "gated_down": 0,
+   "upgraded": 0,
+   "small_areas_removed_cells": 0,
+   "lowrate_map": "R-east: 66 regime cells, max 0.48->0.39 [maps lowrate_cal_hfa_u_cpc1.json]",
+   "doctrine_gate": "G-conv D2b: 0 low-instability cells limited to Slight (0 lowered to 0.39)"
+  },
+  "4": {
+   "tau": null,
+   "high_eligible": false,
+   "max_severity": null,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 0,
+   "modelb_high_cells": 0,
+   "gated_down": 0,
+   "upgraded": 0,
+   "small_areas_removed_cells": 0,
+   "lowrate_map": null,
+   "doctrine_gate": "Days 4-5 W: 0 cells mapped; G exemption (118): 0 cells; G: 2 cells capped to 0.14"
+  },
+  "5": {
+   "tau": null,
+   "high_eligible": false,
+   "max_severity": null,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 0,
+   "modelb_high_cells": 0,
+   "gated_down": 0,
+   "upgraded": 0,
+   "small_areas_removed_cells": 1,
+   "lowrate_map": null,
+   "doctrine_gate": "Days 4-5 W: 5 cells mapped; G exemption (118): 0 cells; G: 0 cells capped to 0.14"
+  }
+ },
+ "input_warnings": [],
+ "base": "v2.0 HFA + urban + CPC S1E shadow (Days 4-5: as live)"
+}

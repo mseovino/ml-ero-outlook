@@ -1,0 +1,63 @@
+{
+ "created_utc": "2026-12-09T06:57:38.924427+00:00",
+ "late_after_08z": false,
+ "init": "2026-12-09 00Z",
+ "git_commit": "9ef85de5699cd99e793042babbf005d270be1604",
+ "git_dirty": true,
+ "model_file": "ero_lgbm.txt",
+ "model_sha256": "99cd0dd942d63777dfbdfb6c6be97130063abf1197e39a027f98968916486eb7",
+ "v3_model_file": "ero_v3_final.txt",
+ "v3_model_sha256": "9dee66502bc60a65979200cb932e9aab5630ef6f6d18e8615de915a1a8450f1c",
+ "blend": "0.5 * v2 + 0.5 * v3 (smoothed after blending)",
+ "grids": {
+  "day1": {
+   "valid": "2026-12-09",
+   "sha256": "5f86ed1d45d9e153ed55324cc8b9b6c8cac94f87f341118029243312e495f3c5",
+   "max_prob": 0.2951259911060333
+  },
+  "day2": {
+   "valid": "2026-12-10",
+   "sha256": "3a632e0928210b5b9f4b8e8a90f2d8d27a6241bf7f523fe4827e0e49d95e9a6c",
+   "max_prob": 0.0799945816397667
+  },
+  "day3": {
+   "valid": "2026-12-11",
+   "sha256": "5c94cb289e6d373768e26d2f8584e3229bc5d39cc6caa9a31beed5d424d7c1b1",
+   "max_prob": 0.005451662931591272
+  }
+ },
+ "v11_stack_sha256": "5a101f429302a54b5ce8f5beca3ad70315dea86a428d879c46782a0c51fa623c",
+ "ai_inputs": {
+  "aifsens_ep": "ok",
+  "aigefs": "lagged 18 h (only 0 complete AIGEFS members)",
+  "ifsens_ep12": "ok"
+ },
+ "v11_missing": {
+  "day1": {
+   "aifsens_missing": false,
+   "aigefs_missing": false
+  },
+  "day2": {
+   "aifsens_missing": false,
+   "aigefs_missing": false
+  },
+  "day3": {
+   "aifsens_missing": false,
+   "aigefs_missing": false
+  }
+ },
+ "health": {
+  "status": "DEGRADED",
+  "components": {
+   "Days 4-5": "ok",
+   "v1.2": "ok",
+   "v2.0": "ok",
+   "Model B (v2.0 base)": "ok",
+   "impact layer": "ok"
+  },
+  "warnings": [
+   "aigefs: lagged 18 h (only 0 complete AIGEFS members)"
+  ],
+  "manifest_problems": []
+ }
+}
