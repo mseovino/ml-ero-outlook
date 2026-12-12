@@ -1,0 +1,25 @@
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_1_states_provinces_lakes.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_coastline.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_boundary_lines_land.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+Days 4-5 written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261212.partial-20261212T065654Z: day4 max 0.08, day5 max 0.05
+v1.2 written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261212.partial-20261212T065654Z: day1 max 0.73, day2 max 0.78, day3 max 0.65, day4 max 0.24, day5 max 0.16
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/build_v14_inputs.py:35: RuntimeWarning: Mean of empty slice
+  f"{prefix}_p6gt2": (peak > 50.8).mean(0), f"{prefix}_conc": np.nanmean(conc, 0),
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/build_sev_inputs.py:48: RuntimeWarning: All-NaN slice encountered
+  f"{prefix}_rmax24": np.nanmax(r24, 0), f"{prefix}_rmax6": np.nanmax(r6, 0),
+v2.0 (2run) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261212.partial-20261212T065654Z: day1 max 0.67, day2 max 0.67, day3 max 0.75
+Model B (v2.0 (Days 4-5: v1.2)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261212.partial-20261212T065654Z: day1 sev max 0.101 HIGH 0 (base 70%+: 0); day2 sev max 0.349 HIGH 0 (base 70%+: 0); day3 sev max 0.234 HIGH 0 (base 70%+: 4); day4 sev max - HIGH 0 (base 70%+: 0); day5 sev max - HIGH 0 (base 70%+: 0)
+Model B (v2.0 HFA + urban + CPC S2E shadow (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261212.partial-20261212T065654Z: day1 sev max 0.101 HIGH 0 (base 70%+: 0); day2 sev max 0.349 HIGH 0 (base 70%+: 0); day3 sev max 0.234 HIGH 0 (base 70%+: 10); day4 sev max - HIGH 0 (base 70%+: 0); day5 sev max - HIGH 0 (base 70%+: 0)
+Model B (v2.0 HFA + urban + CPC S1E shadow (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261212.partial-20261212T065654Z: day1 sev max 0.101 HIGH 0 (base 70%+: 0); day2 sev max 0.349 HIGH 0 (base 70%+: 0); day3 sev max 0.234 HIGH 0 (base 70%+: 12); day4 sev max - HIGH 0 (base 70%+: 0); day5 sev max - HIGH 0 (base 70%+: 0)
+Model B (section 113 shadow: .25 P(impact) + .75 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261212.partial-20261212T065654Z: day1 sev max 0.101 HIGH 0 (base 70%+: 0); day2 sev max 0.349 HIGH 0 (base 70%+: 0); day3 sev max 0.234 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 0); day5 sev max - HIGH 0 (base 70%+: 0)
+Model B (section 113 shadow: .50 P(impact) + .50 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261212.partial-20261212T065654Z: day1 sev max 0.101 HIGH 0 (base 70%+: 0); day2 sev max 0.349 HIGH 0 (base 70%+: 0); day3 sev max 0.234 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 0); day5 sev max - HIGH 0 (base 70%+: 0)
+impact layer written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261212.partial-20261212T065654Z: max {1: 0.48, 2: 0.61, 3: 0.74}
+run health: DEGRADED {'Days 4-5': 'ok', 'v1.2': 'ok', 'v2.0': 'ok', 'Model B (v2.0 base)': 'ok', 'impact layer': 'ok'} ['aigefs: 14 of 31 members']
+archived /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/20261212
+WPC cycles 2026-12-11: [-1, 1, 8, 16, 20]
+WPC cycles 2026-12-12: None
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live_internal/20261212
+viewer: 7 inits -> /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/viewer/index.html

@@ -1,0 +1,168 @@
+map: 20261211 (2005 kB)
+map: 20261210 (2125 kB)
+map: 20261209 (1818 kB)
+map: 20261208 (1606 kB)
+map: 20261207 (918 kB)
+map: 20261206 (1277 kB)
+map: 20261205 (1314 kB)
+map: 20261204 (1246 kB)
+map: 20261203 (1331 kB)
+map: 20261202 (1224 kB)
+map: 20261201 (1325 kB)
+map: 20261130 (1451 kB)
+map: 20261129 (1295 kB)
+map: 20261128 (1254 kB, frozen copy)
+map: 20261127 (1022 kB, frozen copy)
+map: 20261126 (1261 kB, frozen copy)
+map: 20261125 (1550 kB, frozen copy)
+map: 20261124 (1569 kB, frozen copy)
+map: 20261123 (1297 kB, frozen copy)
+map: 20261122 (1103 kB, frozen copy)
+map: 20261121 (971 kB, frozen copy)
+map: 20261120 (1038 kB, frozen copy)
+map: 20261119 (1139 kB, frozen copy)
+map: 20261118 (1393 kB, frozen copy)
+map: 20261117 (1287 kB, frozen copy)
+map: 20261116 (1293 kB, frozen copy)
+map: 20261115 (1144 kB, frozen copy)
+map: 20261114 (999 kB, frozen copy)
+map: 20261113 (1156 kB, frozen copy)
+map: 20261112 (1043 kB, frozen copy)
+map: 20261111 (1107 kB, frozen copy)
+map: 20261110 (1009 kB, frozen copy)
+map: 20261109 (1003 kB, frozen copy)
+map: 20261108 (925 kB, frozen copy)
+map: 20261107 (973 kB, frozen copy)
+map: 20261106 (1104 kB, frozen copy)
+map: 20261105 (979 kB, frozen copy)
+map: 20261104 (931 kB, frozen copy)
+map: 20261103 (1180 kB, frozen copy)
+map: 20261102 (1455 kB, frozen copy)
+map: 20261101 (1841 kB, frozen copy)
+map: 20261031 (1679 kB, frozen copy)
+map: 20261030 (1183 kB, frozen copy)
+map: 20261029 (1054 kB, frozen copy)
+map: 20261028 (903 kB, frozen copy)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 694, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 66, in _ufvs
+    rc, ks, note = _from_copies(layer, valid)
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 44, in _from_copies
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026102712_to_2026102812_vday2_vhr12.geojson
+map: 20261027 (710 kB, frozen copy)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 694, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 66, in _ufvs
+    rc, ks, note = _from_copies(layer, valid)
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 44, in _from_copies
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026102712_to_2026102812_vday2_vhr12.geojson
+map: 20261026 (676 kB, frozen copy)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 694, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 66, in _ufvs
+    rc, ks, note = _from_copies(layer, valid)
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 44, in _from_copies
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026102712_to_2026102812_vday2_vhr12.geojson
+map: 20261025 (651 kB, frozen copy)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 694, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 66, in _ufvs
+    rc, ks, note = _from_copies(layer, valid)
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 44, in _from_copies
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026102712_to_2026102812_vday2_vhr12.geojson
+map: 20261024 (724 kB, frozen copy)
+map: 20261023 (735 kB, frozen copy)
+map: 20261022 (1015 kB, frozen copy)
+map: 20261021 (1058 kB, frozen copy)
+map: 20261020 (876 kB, frozen copy)
+map: 20261019 (772 kB, frozen copy)
+map: 20261018 (715 kB, frozen copy)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 694, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 79, in _ufvs
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026101812_to_2026101912_vday1_vhr12.geojson
+map: 20261017 (608 kB, frozen copy)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 694, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 79, in _ufvs
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026101812_to_2026101912_vday1_vhr12.geojson
+map: 20261016 (586 kB, frozen copy)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 694, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 79, in _ufvs
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026101812_to_2026101912_vday1_vhr12.geojson
+map: 20261015 (712 kB, frozen copy)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 694, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 79, in _ufvs
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026101812_to_2026101912_vday1_vhr12.geojson
+map: 20261014 (775 kB, frozen copy)
+map: 59 runs -> /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/viewer/map

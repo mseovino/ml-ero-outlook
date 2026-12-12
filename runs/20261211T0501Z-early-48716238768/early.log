@@ -1,0 +1,31 @@
+<stdin>:3: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+<stdin>:7: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+GEFS 00Z complete through f132 at 04:51Z
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_1_states_provinces_lakes.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_coastline.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_boundary_lines_land.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+Days 4-5 written to /tmp/early_out/live/.20261211.partial-20261211T045222Z: day4 max 0.19, day5 max 0.27
+v1.2 written to /tmp/early_out/live/.20261211.partial-20261211T045222Z: day1 max 0.03, day2 max 0.47, day3 max 0.65, day4 max 0.65, day5 max 0.25
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/build_v14_inputs.py:35: RuntimeWarning: Mean of empty slice
+  f"{prefix}_p6gt2": (peak > 50.8).mean(0), f"{prefix}_conc": np.nanmean(conc, 0),
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/build_sev_inputs.py:48: RuntimeWarning: All-NaN slice encountered
+  f"{prefix}_rmax24": np.nanmax(r24, 0), f"{prefix}_rmax6": np.nanmax(r6, 0),
+v2.0 (2run) written to /tmp/early_out/live/.20261211.partial-20261211T045222Z: day1 max 0.03, day2 max 0.36, day3 max 0.59
+Model B (v2.0 (Days 4-5: v1.2)) written to /tmp/early_out/live/.20261211.partial-20261211T045222Z: day1 sev max 0.003 HIGH 0 (base 70%+: 0); day2 sev max 0.094 HIGH 0 (base 70%+: 0); day3 sev max 0.063 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 0)
+Model B (v2.0 HFA + urban + CPC S2E shadow (Days 4-5: as live)) written to /tmp/early_out/live/.20261211.partial-20261211T045222Z: day1 sev max 0.003 HIGH 0 (base 70%+: 0); day2 sev max 0.094 HIGH 0 (base 70%+: 0); day3 sev max 0.063 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 0)
+Model B (v2.0 HFA + urban + CPC S1E shadow (Days 4-5: as live)) written to /tmp/early_out/live/.20261211.partial-20261211T045222Z: day1 sev max 0.003 HIGH 0 (base 70%+: 0); day2 sev max 0.094 HIGH 0 (base 70%+: 0); day3 sev max 0.063 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 0)
+Model B (section 113 shadow: .25 P(impact) + .75 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)) written to /tmp/early_out/live/.20261211.partial-20261211T045222Z: day1 sev max 0.003 HIGH 0 (base 70%+: 0); day2 sev max 0.094 HIGH 0 (base 70%+: 0); day3 sev max 0.063 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 0)
+Model B (section 113 shadow: .50 P(impact) + .50 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)) written to /tmp/early_out/live/.20261211.partial-20261211T045222Z: day1 sev max 0.003 HIGH 0 (base 70%+: 0); day2 sev max 0.094 HIGH 0 (base 70%+: 0); day3 sev max 0.063 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 0)
+impact layer written to /tmp/early_out/live/.20261211.partial-20261211T045222Z: max {1: 0.0, 2: 0.2, 3: 0.42}
+run health: DEGRADED {'Days 4-5': 'ok', 'v1.2': 'ok', 'v2.0': 'ok', 'Model B (v2.0 base)': 'ok', 'impact layer': 'ok'} ['aifsens_ep: lagged 12 h (https://storage.googleapis.com/ecmwf-open-data/20261211/00z/aifs-ens/0p25/enfo/20261211000000-240h-enfo-ep.index)', 'aigefs: lagged 12 h (only 0 complete AIGEFS members)', 'aifs_single: lagged 12 h (https://storage.googleapis.com/ecmwf-open-data/20261211/00z/aifs-single/0p25/ope)']
+archived /tmp/early_out/live/20261211
+WPC cycles 2026-12-10: [1, 8, 16, 20]
+WPC cycles 2026-12-11: [1]
+/tmp/early_out/live_internal/20261211
+viewer: 7 inits -> /tmp/early_out/viewer/index.html
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/data/processed/st4_cell_daily.npz: 8667 days (20020701..20261209)
+impact overlay 20261211: day1 max 0.01 MRGL/SLGT/MDT/HIGH [0, 0, 0, 0]; day2 max 0.15 MRGL/SLGT/MDT/HIGH [47, 0, 0, 0]; day3 max 0.40 MRGL/SLGT/MDT/HIGH [151, 16, 1, 0]; day4 max 0.40 MRGL/SLGT/MDT/HIGH [517, 80, 0, 0]; day5 max 0.15 MRGL/SLGT/MDT/HIGH [243, 0, 0, 0]
+early run ready at 04:55Z

@@ -1,0 +1,7 @@
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_1_states_provinces_lakes.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_coastline.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_boundary_lines_land.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+viewer: 7 inits -> /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/viewer/index.html

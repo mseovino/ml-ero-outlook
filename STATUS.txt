@@ -1,0 +1,8 @@
+run 49000016148 | mode update20 | ref master | event workflow_dispatch
+finished 2026-12-12T17:01Z | failed steps: none
+archived inits: 20261210 20261211 20261212 
+state assets: state-20261210T1437Z.tar.gz state-20261210T1657Z.tar.gz state-20261210T2240Z.tar.gz state-20261211T0709Z.tar.gz state-20261211T0754Z.tar.gz state-20261211T0857Z.tar.gz state-20261211T1439Z.tar.gz state-20261211T1657Z.tar.gz state-20261211T2237Z.tar.gz state-20261212T0708Z.tar.gz state-20261212T0755Z.tar.gz state-20261212T0858Z.tar.gz state-20261212T1437Z.tar.gz state-20261212T1659Z.tar.gz
+static assets: static-20261102T002345Z.tar.gz 78198394, static-e2.tar.gz 78189118, static.tar.gz 143921769
+href assets: 31
+run health: 20261212 DEGRADED {} ['aigefs: 14 of 31 members'] []
+input warnings (20261212): none

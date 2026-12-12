@@ -1,0 +1,13 @@
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:139: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[ff] = np.where(df.remark[ff].str.contains(NONRAIN), "flash_nonrain", "flash_rain")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:141: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[fl] = np.where(df.remark[fl].str.contains(RIVER), "river", "flood_check")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:143: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  sev = np.where(df.remark.str.contains(S2), 2, np.where(df.remark.str.contains(S1) | t.eq("DEBRIS FLOW"), 1, 0))
+pp_live 2026-12-10: no truth (no LSR)
+pp_live 2026-10-15: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 98/63/7/0
+pp_live 2026-12-05: final (final); MRGL/SLGT/MDT/HIGH cells 114/52/0/0
+pp_live 2026-12-06: provisional (final); MRGL/SLGT/MDT/HIGH cells 203/179/65/0
+pp_live 2026-12-07: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-08: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-09: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 0/0/0/0

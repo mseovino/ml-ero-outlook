@@ -1,0 +1,10 @@
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_1_states_provinces_lakes.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_coastline.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_boundary_lines_land.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+v2.0 (2run) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/updates/20261211_16z: day1 max 0.03, day2 max 0.42, day3 max 0.59
+Model B (v2.0 (Days 4-5: v1.2)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/updates/20261211_16z: day1 sev max 0.003 HIGH 0 (base 70%+: 0); day2 sev max 0.094 HIGH 0 (base 70%+: 0); day3 sev max 0.063 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 0)
+16Z update written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/updates/20261211_16z: {'created_utc': '2026-12-11T14:32:59.626250+00:00', 'init': '2026-12-11 00Z', 'update': '16z informal', 'hrrr_runs': ['06Z', '12Z'], 'hrrr_missing_hours_by_run': {'06': 0, '12': 0}, 'warning': None, 'note': 'Day 1 only; models fit on 18Z/00Z HRRR; not validated'}
+impact overlay 20261211: day1 max 0.01 MRGL/SLGT/MDT/HIGH [0, 0, 0, 0]
