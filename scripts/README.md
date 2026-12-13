@@ -132,7 +132,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (240)
+## Research record (241)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -315,6 +315,7 @@ Groups:
 | `s168_ivt` | 168 | Section 168: AR / IVT / duration / terrain inputs for the high end - phase 0 signal test (VALIDATION.md 168). |
 | `s169_ivt_curve` | 169 | Section 169: does IVT move the MDT trade-off curve of the live map? (VALIDATION.md 169) python -m scripts.s169_ivt_curve [SITE_JSON_DIR] -> output/s16... |
 | `s170_soil_curve` | 170 | Section 170: does antecedent soil moisture move the MDT trade-off curve of the live map? (VALIDATION.md 170) python -m scripts.s170_soil_curve -> outp... |
+| `s171_crest_truth` | 171 | Section 171: is the upper-end trade-off partly a truth artifact? CREST streamflow as an evaluation-only truth (VALIDATION.md 171). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
@@ -377,7 +378,7 @@ Groups:
 | `when_gefs_wins` |  | On days where GEFS and AIGEFS disagree, are there signs of when GEFS (not the AI) will be right? EXPLORATORY. |
 | `why_v14_d2` |  | Why is v1.4c so high on 00Z 2026-10-08 Day 2? (informal diagnostic) 1) Which fit-period days fill Day 2's top calibration block, and how often did the... |
 
-## Data builders and tools (26)
+## Data builders and tools (27)
 
 | Script | What it does (first docstring line) |
 |---|---|
@@ -391,6 +392,7 @@ Groups:
 | `build_v12_inputs` | Precompute v1.2 inputs (ero/stack.py v12_fields) for every 00Z init 2025-07-02 .. |
 | `calibrate_to_ufvs` | Per-region MRMS pixel thresholds chosen so our label coverage matches WPC's UFVS on overlapping days. |
 | `check_ufvs_img` | Validate the image-digitized UFVS against the GeoJSON-based truth on days that have both. |
+| `crest_usf_pull` | MRMS FLASH CREST maximum unit streamflow per ERO day on the 0.5-degree grid (VALIDATION.md 171; evaluation-only truth). |
 | `download_12z` | 12Z-cycle history for update-time versions (Day 1 16Z/01Z updates, Days 2-5 2030Z update), Jan 2025 onward. |
 | `download_cycles` | History for the trained update versions (VALIDATION.md sections 49b, 50), 2025-07-01 onward, resumable. |
 | `fetch_site_scores` | Download WPC ERO-verification images (WPC ERO, CSU-MLP v2022, CSU-MLP v2022-UFVS) for a sample of days, so the daily scores printed on them can be rea... |

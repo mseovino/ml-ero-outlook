@@ -9723,3 +9723,28 @@ tell the two apart. This is evaluation only: nothing is trained on it.
 
 **Descriptive:** SE cool-season live MDT areas under CP; the 12/01/26 CA and 12/14/26 FL days (pulled through
 2026-12-15 when available).
+
+## 171 Result (run 2026-12-13; scripts/crest_usf_pull.py, scripts/s171_crest_truth.py; output/s171_crest_truth.txt) - MIXED (pre-declared label)
+- Data: 529 days of CREST pulled, 24 hourly files each, 0 problems. U = 3.90 m3/s/km2 (CP >= MRGL cells 117,219 vs PP
+  114,336).
+- The truths agree on where rain mattered but not on the upper end:
+  - SLGT+ days: PP 294, CP 319, both 268.
+  - MDT+ days: PP 151, CP 61; cells 4,439 vs 1,166.
+  - HIGH days: PP 14, CP 1.
+  - Streamflow exceedances are spatially scattered at 1 km, so the PP recipe rarely builds MDT / HIGH density from them.
+- Live MDT+ areas (549):
+  - under PP 295 verified / 254 wrong; under CP 122 / 427; verdict agreement .65.
+  - **Only 9 of the 254 PP-wrong areas (4%) verify under CP.** By streamflow the wrong areas are also wrong; PP is not
+    mislabeling them.
+  - 182 of 295 PP-verified areas are not verified under CP; that mostly reflects CP's much rarer MDT (scale), not a
+    verdict on the areas.
+- Splits:
+  - cool season: CP verifies 3% (CREST barely registers cool-season events here);
+  - SE cool (12 areas): PP 0 verified, CP 3 of 12 (.25).
+- The 165 curve under CP is lower throughout (share verified .23-.49 vs .55-.75), with the same shape.
+- Cases: 12/01/26 CA reaches CP SLGT at most in the West (max unit streamflow 40 m3/s/km2, but isolated), so a
+  streamflow truth would not have labeled the LA area HIGH; this matches the WPC review's note that FLASH's strongest
+  signals were elsewhere.
+- Reading: there is no sign that the false-alarm side of the trade-off is a PP artifact; wrong areas are wrong by both
+  truths. CREST with the PP recipe cannot serve as an MDT / HIGH truth (scale mismatch). Not pursued further as a
+  truth; the data stay for case review.
