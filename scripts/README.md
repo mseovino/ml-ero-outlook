@@ -415,6 +415,7 @@ Groups:
 - `ero/aiens.py`: AI ensemble QPF: NOAA AIGEFS ("EAGLE", 31 members, Jun 2025+) and ECMWF AIFS ENS (51 members, Jul 2025+).
 - `ero/aifs_single.py`: Live ECMWF AIFS Single (deterministic) precipitation from ECMWF open data, in the same layout as the dynamical.org history pulled by scripts/aifs_pull...
 - `ero/atlas14.py`: NOAA Atlas 14 100-year precipitation frequency (partial-duration series, point estimates) on the 0.5-degree grid.
+- `ero/categories.py`: ERO category edges in one place, with an optional Enhanced band (prepared 2026-12-13 for WPC's Enhanced category, launching 2027-04-05; no numeric def...
 - `ero/config.py`: Project-wide settings: paths, domain, lead-time windows, ERO definitions.
 - `ero/dataset.py`: 
 - `ero/dataset3.py` (not used by the live pipeline): v3 training/evaluation tables from era-consistent inputs (ero.gefs3 caches + Stage IV labels).

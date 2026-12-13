@@ -304,6 +304,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 ## 8. Limitations
 
 - The first guess is a coverage forecast: expect it a category hot in impact terms; use the shadow layer for issued-ERO-like categories.
+- Enhanced (WPC, from 2027-04-05) is not issued yet: `ero/categories.py` holds a switchable Enhanced band (off; no numeric definition published). When on, it is an outline within SLGT and changes no other category.
 - GEFS is coarse; Day 1 placement comes mostly from the time-lagged HRRR terms. RRFS / REFS are captured but not yet inputs.
 - Training spans July 2025 onward for the stack (AI ensembles start then), so rare MDT/HIGH regimes, burn scars and West-coast atmospheric rivers have few examples.
 - Truth is report- and warning-practice-dependent (offices differ; the shadow's office factor models this).

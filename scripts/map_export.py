@@ -805,6 +805,8 @@ def _run_key(s):
     """Changes when this exporter or any file of the run changes (e.g. a shadow hindcast or a listed fix), or when the
     practically perfect layer of one of its valid days is (re)built."""
     h = hashlib.sha256(Path(__file__).read_bytes())
+    if enh_low() is not None:   # Enhanced on/off or a new edge rebuilds every run
+        h.update(f"enh:{enh_low()}".encode())
     for p in sorted((LIVE / s).iterdir()):
         if p.is_file() and p.name != FROZEN:
             h.update(f"{p.name}:{p.stat().st_size}".encode())
