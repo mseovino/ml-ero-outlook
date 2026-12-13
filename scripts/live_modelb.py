@@ -22,11 +22,12 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as ndi
 
+from ero.categories import EDGES
 from ero import atlas14, config as C, grid, plot
 
 CONFIG = C.MODELS / "modelb_shadow.json"
 ENABLE = C.MODELS / "ENABLE_MODELB"
-THR = [0.05, 0.15, 0.40, 0.70]
+THR = list(EDGES)                 # ero/categories.py
 MIN_CELLS = 3
 NAMES = ["g5_p50_24", "g5_p100_24", "g5_p50_6", "g5_p100_6", "g5_rmax24", "g5_rmax6", "g5_mean24_in", "g5_rmax24_n5",
          "g5_rmax6_n5"]  # = scripts/fit_modelb3.NAMES

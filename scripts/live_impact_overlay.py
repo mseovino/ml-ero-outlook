@@ -12,6 +12,7 @@ import sys
 
 import numpy as np
 
+from ero.categories import cat_of, enh_low, enh_mask
 from ero import config as C
 from scripts.impact_overlay import MODEL, apply_init_detail
 
@@ -108,11 +109,15 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
             "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, **(extra or {})}
     for d, g in sh.items():
-        cat = np.searchsorted([0.05, 0.15, 0.40, 0.70], np.nan_to_num(g, nan=0.0), side="right").astype(np.uint8)
+        cat = cat_of(np.nan_to_num(g, nan=0.0)).astype(np.uint8)
         np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat,
                             pre=det[d][1].astype(np.float32))  # pre = before area rules (display only)
         meta["days"][str(d)] = {"max": float(np.nanmax(g)) if np.isfinite(g).any() else None,
                                 "cells": [int((cat == k).sum()) for k in (1, 2, 3, 4)]}
+        em = enh_mask(g)
+        if em is not None:   # Enhanced band (ero/categories.py); absent while Enhanced is off
+            meta["days"][str(d)]["enh_cells"] = int(em.sum())
+            meta["enh_low"] = enh_low()
     (out / "meta_impactov.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"impact overlay {init}: " + "; ".join(f"day{d} max {v['max']:.2f} MRGL/SLGT/MDT/HIGH {v['cells']}" for d, v in meta["days"].items()))
 

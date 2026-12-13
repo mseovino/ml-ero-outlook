@@ -26,6 +26,7 @@ from shapely.geometry import Polygon, box, mapping
 from shapely.ops import unary_union
 
 from ero import config as C, grid, plot, provisional, wpc
+from ero.categories import EDGES, enh_low
 from scripts import ffg80, support72
 
 LIVE = C.OUTPUT / "live"
@@ -33,7 +34,7 @@ OUT = C.OUTPUT / "viewer" / "map"
 PRECAP = C.PROCESSED / "map_precap"
 PAGE = Path(__file__).with_name("map_page.html")
 PROB_LEVELS = [0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01]
-CAT_LEVELS = (0.05, 0.15, 0.40, 0.70)  # ERO category lines (smoothing floors only at these, not at the .25/.55 color bands)
+CAT_LEVELS = EDGES  # ERO category lines (ero/categories.py) (smoothing floors only at these, not at the .25/.55 color bands)
 WET_LEVELS = [1.5, 2.0, 3.0, 5.0, 1e9]  # 30-day rain as a multiple of normal
 L = grid.land_mask()
 
@@ -678,6 +679,11 @@ def export(s):
         dd = {"valid": f"{valid:%Y-%m-%d}", "fg": {"bands": cat_bands(fgl, PROB_LEVELS), "lines": lines(fgl), "grid": b64(pct(fg)),
                                                     "bands_s": cell_bands(fgl, PROB_LEVELS), "lines_s": cell_lines(fgl)},
               "meta": (meta.get(str(day)) or {}).get("doctrine_gate") if isinstance(meta.get(str(day)), dict) else None}
+        if enh_low() is not None:   # Enhanced band outline (ero/categories.py); absent while Enhanced is off
+            fe = cat_lines(fgl, (enh_low(),))
+            for x in fe:
+                x["properties"] = {"enh": True, "lo": enh_low()}
+            dd["fg"]["lines_enh"] = fe
         if pre is not None:
             dd["pre"] = {"bands": cat_bands(np.where(L, pre, 0.0), PROB_LEVELS), "grid": b64(pct(pre)), "source": src}
             d2b = "D2b" in str(dd["meta"] or "")  # section 71: Days 1-3 limited to Slight since 2026-10-30; else the 0.14 cap

@@ -11,12 +11,13 @@ from collections import defaultdict
 import numpy as np
 from scipy.spatial import cKDTree
 
+from ero.categories import EDGES
 from ero import config as C, grid
 
 OUTF = C.OUTPUT / "s114_scorecard.txt"
 TRUTH = C.PROCESSED / "s114_truth.npz"
 START, END = 20250702, 20261004
-THR = np.array([0.05, 0.15, 0.40, 0.70])
+THR = np.array(EDGES)                 # ero/categories.py
 CATVAL = np.array([0.01, 0.10, 0.25, 0.50, 0.75])
 BAND = {1: (0.05, 0.15), 2: (0.15, 0.40), 3: (0.40, 1.0)}  # 3 = MDT+ (HIGH pooled)
 RAIN_KM, RAIN_MM = 25.0, {"I": 25.4, "I-rain0.5": 12.7, "I-rain2.0": 50.8}
