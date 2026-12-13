@@ -9361,3 +9361,40 @@ calibrated grid fg_imp_pre, approximate: no AIFS / severity rules).
 - Reading: smoothing the forecast removes wrong spikes but also removes real peaks. A smoothed forecast is an expected
   field, and PP is a realization, which has peaks. So the neighbourhood scale alone cannot set magnitude; the right
   and wrong upper-end areas do not differ in shape enough for a spatial rule to separate them.
+
+## 164 Two-tier upper end: MDT / HIGH as an impact decision on top of the coverage (pre-registered 2026-12-13, before any number)
+Follows PRODUCT_PHILOSOPHY.md. MRGL / SLGT stay the live chain's coverage (capped at .39). MDT / HIGH become a separate
+question per cell: given a forecast heavy-rain signal here, will PP reach MDT / HIGH nearby?
+- **Rows (forecast side, not truth-conditioned):** the 142 candidate cells (GEFS mean 24-h QPF >= model-climate p90),
+  Days 1-3. Truth is s142 truths(): v5-hist 2008-2019, v5-ext 2021-09 .. 2025-07-01, PP backtest after.
+- **Features:**
+  - 142 rainfall set (14 columns) and the 11 c00 ingredients of 160;
+  - object context: candidate cells grouped 8-connected; object size, object max nb_mean, object mean pct_mean,
+    object max pwat_nb3 and mflux_nb3;
+  - no latitude, longitude or season terms, so the model learns from physics, not location (142 lesson).
+- **Targets:** yM = PP >= MDT within 1 cell; yH = PP HIGH within 1 cell.
+- **Fit:** LightGBM (LGB_PARAMS, 300 rounds) on 2008-2019; isotonic recalibration on 2021-09 .. 2025-07-01; tested
+  once on 2025-07-02 .. 2026-09-30 (the live scoring window).
+- **Map:**
+  - tier 1 = min(live chain, .39);
+  - MDT where tier 1 >= .15 and pM >= .50 ("more likely than not", no tuned threshold), value .40 + .29 x (pM - .5) / .5;
+  - HIGH where MDT and pH >= .50 (value .70).
+- **Arms:** primary P (as above). Descriptive: P40 (thresholds .40), PR (no ingredients).
+
+**Pass (primary vs live; Days 1-3 summed; areas as 162, verified = PP >= MDT within 2 cells, wrong = PP <= SLGT):**
+- (1) share of MDT+ areas verified >= .70 (live .54);
+- (2) wrong MDT+ areas <= 0.5 x live;
+- (3) verified MDT+ areas >= 0.5 x live;
+- (4) wrong HIGH areas <= 0.25 x live, and PP-HIGH-verified HIGH areas >= 0.5 x live;
+- (5) reliability: observed yM rate in issued MDT cells >= .45; observed yH in issued HIGH cells >= .40 (if any);
+- (6) cool-season wrong MDT+ areas <= 0.5 x live.
+
+MRGL+ / SLGT+ are identical to live by construction (reported).
+
+**Descriptive:**
+- reliability table of pM / pH in the test window;
+- verified small areas (<= 4 cells) kept;
+- results split by flavor (object max CAPE >= 500 J/kg "convective" vs below "stratiform") and by season.
+
+The 12/01 and 12/14/26 cases cannot be run (live sev5 / opi inputs end 2026-11). Pass -> offered to the forecaster
+for deployment on judgment. Fail -> recorded; the failing criteria say what is missing.

@@ -133,10 +133,11 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 |---|---|
 | `MODEL_CARD.md` | How every layer was trained: data, inputs, weights, thresholds (generated from the live model files by `scripts/model_card.py`) |
 | `HANDOFF.md` | Current state, rules, gotchas, deployment procedure, deletions log |
-| `VALIDATION.md` | Every pre-registered test and its result, sections 1–158 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end and layer audit: 157–158) |
+| `VALIDATION.md` | Every pre-registered test and its result, sections 1–164 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end, layer audit, rebuild and two-tier upper end: 157–164) |
 | `AUDIT_CASES.md` | Live case log: forecasts vs WPC vs what happened, including forecaster reasoning |
 | `DESIGN_TARGET.md` | What the target should be, including the ERO definition from WPC training |
 | `UPPER_END_REBUILD.md` | Design (2026-12-13) for rebuilding the impact-scale MDT / HIGH end after VALIDATION 157-158: coverage stays, severity model on the long record, small category map on PP-IS |
+| `PRODUCT_PHILOSOPHY.md` | What the impact-scale first guess is for: MRGL/SLGT as plain flood probabilities, MDT/HIGH as an impact decision, how best is judged (2026-12-13) |
 | `DOCTRINE.md` | The doctrine layers (low-CAPE ceiling D2b, Days 4–5 cap) and why they are rules rather than model fits |
 | `REVIEW81.md` | Forecaster's daily review log of the FFG-scale shadow (section 81) |
 | `HANDOFF_HISTORY.md` | Superseded "current state" notes, moved out of `HANDOFF.md` (history only) |
