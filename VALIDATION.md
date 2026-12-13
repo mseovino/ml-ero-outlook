@@ -9610,3 +9610,23 @@ A = 164 RIO features; B = A + the IVT set. Paired day-block bootstrap AUC(B) - A
 
 Pass -> phase 1: build the AR term into the upper end (separately pre-registered). Fail -> recorded; the CA-type HIGH
 then waits for other inputs.
+
+## 168 Result (run 2026-12-13; scripts/s168_ivt.py; output/s168_ivt.txt) - PASS (via MDT+); no HIGH signal
+- IVT features built for all rows (0 missing).
+- MDT+ gains, AUC(B) - AUC(A):
+
+  | | Day 1 | Day 2 | Day 3 |
+  |---|---|---|---|
+  | West | +.004 (CI lo +.001) | +.009 (+.004) | +.010 (+.003) |
+  | CONUS | +.008 (+.005) | +.012 (+.009) | +.013 (+.010) |
+
+  These are the largest and most consistent gains any added input has shown in these tests, and they grow with lead.
+- HIGH: no gain. West Day 1 / 2 / 3: -.001 / +.008 (CI lo -.001) / -.001; CONUS +.002-.003, CIs straddle 0.
+  - The West HIGH sample is very small: 139-146 positive rows in 2008-2019, a handful of events.
+  - Row AUC for HIGH is already .97-.99, so precision, not ranking, is the HIGH problem.
+- Cases (max over region land cells):
+  - 12/01/26 CA, Days 3 / 2 / 1: IVT 878 / 945 / 904, duration 4 / 4 / 3, upslope 7256 / 7403 / 7028. West PP-HIGH
+    rows: median IVT 507 (p90 911), upslope 992, against 165 / 349 / 160 for other West rows.
+  - 12/14/26 FL Day 2: IVT 1668 (above the SE PP-HIGH p90 of 1455), upslope 1750 (SE PP-HIGH median 200).
+  - So by these features both cases look like their regions' high-end history; IVT does not settle the FL case.
+- Per the gate, signal exists, so phase 1 follows: does it move the 165 trade-off curve?
