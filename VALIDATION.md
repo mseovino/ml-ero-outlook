@@ -9578,3 +9578,35 @@ on all months). Pass -> offered for deployment on judgment with live MDT unchang
   HIGH needs new information:
   - CAM input (REFS hindcast) for the convective high end;
   - for the stratiform / AR high end like 12/01, AR-specific inputs (IVT, duration, terrain), not yet tried.
+
+## 168 AR / IVT / duration / terrain inputs for the high end, phase 0 signal test (pre-registered 2026-12-13, before any number)
+Forecaster decision after 163-167: keep the live map as is, and work on AR inputs (target case 12/01/26 Southern
+California, a stratiform / orographic high-end event). Like 160, this asks first whether the information exists.
+
+**Features (from the c00 ingredient archives refi / opi; 12-h steps f18 .. f126):**
+- IVT vector ~ (1/g) sum(q V dp) over 850 / 700 / 500 hPa with dp 225 / 175 / 200 hPa (approximate; no 925 / 1000
+  level in the archive).
+- Per cell and ERO day (18Z, 06Z):
+  - ivt_max;
+  - ivt_nb3 (3 x 3 max);
+  - ivt_dur: number of 12-h times with 3 x 3 max IVT >= 250 kg/m/s among the 4 times from 12 h before to 12 h after
+    the day;
+  - upslope_max: max of IVT . grad(median cell elevation), positive part;
+  - static relief_log and slope_p90 (s132).
+
+**Test:** the 164 forecast-side rows (GEFS mean 24-h QPF >= model-climate p90), Days 1-3. Targets PP >= MDT / PP HIGH
+within 1 cell. LightGBM (LGB_PARAMS, 300 rounds) fit on 2008-2019; tested once on 2021-09 .. 2026-09-30. Models:
+A = 164 RIO features; B = A + the IVT set. Paired day-block bootstrap AUC(B) - AUC(A), seeds 168 and 2.
+
+**Gate (signal exists):**
+- primary subset West (regions Pacific and WEST other): CI lower bound > 0 at both seeds for HIGH at Day 1 or Day 2,
+  or for MDT+ at two of Days 1-3;
+- CONUS-wide results reported.
+
+**Descriptive:**
+- IVT features for the 12/01/26 CA days (Days 1-3 ahead) vs the 12/14/26 FL Day 2, placed against the historical
+  West / SE distributions of PP HIGH vs other rows;
+- the West HIGH sample size.
+
+Pass -> phase 1: build the AR term into the upper end (separately pre-registered). Fail -> recorded; the CA-type HIGH
+then waits for other inputs.
