@@ -9432,3 +9432,36 @@ Cells with live value >= .05, Days 1-3, 2025-07-02 .. 2026-09-30. Rates are PP >
   values (>= .70) verify as MDT 70% of the time but as HIGH only 26% (0% in the cool season). So the live upper end is
   roughly honest at MDT, about one category hot at HIGH, and somewhat hot at MDT in the cool season. This narrows the
   problem: the live chain's numbers are not broken overall. The HIGH tier, and the cool-season upper end, overstate.
+
+## 165 Reliability step on the live upper end (pre-registered 2026-12-13, before any number; follows 164b)
+The forecaster chose option 2 for HIGH: a confident MDT with a real HIGH rate. 164b found the live MDT range roughly
+honest nationally but never verifying in the Southeast cool season (68 cells .40-.60, 0 MDT nearby).
+
+**Rule (acts only on live cells >= .40; MRGL / SLGT unchanged; nothing promoted):**
+- P_M = P(PP >= MDT within 1 cell) and P_H = P(PP HIGH within 1 cell), each from an L2-penalized logistic regression
+  (sklearn default C = 1) on logit(live value) plus region x season offsets. The penalty shrinks the offsets toward
+  the national curve.
+  - P_M is fit on cells >= .15; P_H on cells >= .40.
+  - Leave-one-month-out over the 15 months 2025-07 .. 2026-09; Days 1-3 pooled, with day as an offset.
+- Category: MDT if P_M >= .40, otherwise SLGT (.39). HIGH if P_M >= .60 and P_H >= .25.
+- MDT value .40 + .29 x min(1, (P_M - .40) / .30); HIGH value .70.
+
+**Arms:**
+- R (primary);
+- R70: HIGH needs P_M >= .70 (descriptive);
+- RN: national curve only, no region x season offsets (descriptive; shows how much rides on the regional terms).
+
+**Pass (R vs live; Days 1-3 summed; areas as 162):**
+- (1) wrong MDT+ areas <= 0.7 x live;
+- (2) verified MDT+ areas >= 0.85 x live;
+- (3) share of MDT+ areas verified >= live + .05;
+- (4) wrong HIGH areas <= 0.5 x live, and PP-HIGH-verified HIGH areas >= 0.6 x live;
+- (5) cool-season wrong MDT+ areas <= 0.6 x live;
+- (6) cell CSI MDT+: day-block bootstrap CI lower bound (R - live) >= -.01 at each of Days 1-3 (seeds 165, 2).
+
+**Descriptive:**
+- the SE cool-season areas;
+- a leave-out check: rerun R with the SE cool-season months' SE cells excluded from fitting, showing whether a few
+  events drive the result.
+
+Pass -> offered to the forecaster for deployment on judgment. Fail -> recorded, no live change.
