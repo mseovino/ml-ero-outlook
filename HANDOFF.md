@@ -498,6 +498,7 @@ stay on the laptop.
   retries for the fresh 06Z AI runs until 17:30Z and only then allows the lagged stand-in (past dates: at once).
   Caveat: section 39 found the lagged-AIGEFS fallback slightly worse than leaving AIGEFS missing in the backtest; the
   nightly has used it since 10-21 anyway, and this display-only layer now follows the same policy.
+- 2026-12-13 VALIDATION 158 layer audit of the impact-scale chain (forecaster asked, after 157 / 157b / 157c): only 4 of 9 layers earn (office factor, remap, S, M); D / K / Q / V neutral, G' slightly harmful; the calibration alone does not beat the raw coverage grid on PP-IS. Pre-registered outcome: rebuild the MDT / HIGH end as its own model at the pre-June refit. No live change.
 - 2026-12-13 VALIDATION 157c: impact-scale HIGH needs Model B severity >= tau - NONE PASS (severity never reaches tau at any impact-scale HIGH cell; removes all 110 warm-season HIGH hits). Cool-season impact-scale HIGH: 0 of 43 cells on 16 days.
 - 2026-12-13 VALIDATION 157b: season-split impact calibration (C4 / C5) - NONE PASS; runs hotter in the cool season. HIGH on the impact scale is P(any impact) >= .70, which is not what PP HIGH (high-end) means.
 - 2026-12-13 VALIDATION 157 (forecaster asked, after a Day 2 impact-scale HIGH in north FL vs WPC 25% Slight): intensity terms (AI peak 6-h / FFG, CAPE, office x intensity, cleaned truth) in the impact calibration - NONE PASS, no live change. Cool-season impact-scale HIGH has never verified (0/43 cells, Days 1-2).

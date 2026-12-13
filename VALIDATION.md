@@ -9130,3 +9130,23 @@ recommendation is to rebuild the upper end (MDT / HIGH) as its own model trained
 inputs, at the pre-June impact-truth refit, keeping only the layers that earn. If 5 or more EARN, keep the earners and
 remove HARMS / NEUTRAL layers at the refit. Also reported: L1 vs L0 (does the calibration itself beat the raw coverage
 grid on PP-IS at SLGT+ / MDT+ / HIGH). Any change to the live maps still needs its own decision; none is made here.
+
+## 158 Result (run 2026-12-13; scripts/s158_layer_audit.py; output/s158_layer_audit.txt) - 4 of 9 earn: rebuild recommended, no live change
+- Checks: the live chain (L5) equals s133_d45.shadow and rules_sw (all on) equals impact_overlay.rules exactly (max
+  |diff| 0). 1164 Days 1-3 grids.
+- Verdicts (remove-one, full period): office EARNS, remap EARNS, S EARNS, M EARNS; D, K, Q, V NEUTRAL; G' HARMS (small,
+  MRGL+ -.001 to -.003). Season check: D harms in the cool season and earns in the warm; G' the reverse.
+- Pre-registered decision: 4 of 9 earn (the threshold), so the recommendation is to rebuild the upper end (MDT / HIGH)
+  as its own model at the pre-June refit, keeping only the earning layers.
+- Add-one ladder: the calibration alone (no office factor) does not beat the raw coverage grid on PP-IS (MRGL+ -.006 to
+  -.010, Day 3 SLGT+ -.034, Day 3 HIGH -.049; only Day 1 MDT+ +.019). Nearly all of the chain's gain over the raw grid
+  comes from the office factor (+.03 / +.04 at MRGL+ / SLGT+, all days) and mdt_remap (Day 2 / 3 MDT+ +.015 / +.032).
+- The two earners for MDT / HIGH carry the false alarms: the office factor adds 1148 false MDT+ and 78 false HIGH
+  cells (Days 1-3); remap adds 1093 false MDT+. D removes 1962 false MDT+ cells at no CSI cost (NEUTRAL by the CSI
+  rule but useful). V changes nothing at any level; Q and K change almost nothing.
+- HIGH: the raw coverage grid has higher HIGH CSI than the live chain at Days 2 / 3 (.087 / .058 vs .062 / .035), and
+  is the only arm with any cool-season HIGH hits (CSI .053 / .057 / .033; 13 PP HIGH cells). Live MDT+ CSI .161 /
+  .142 / .135 vs raw .134 / .101 / .085.
+- Reading: the impact-scale upper end is mostly the office factor (where impacts get reported) and a stretch of MDT
+  coverage, not a model of consequence. The office factor is scored on PP built from the same report stream, so part of
+  its gain may be reporting climatology rather than flood skill.
