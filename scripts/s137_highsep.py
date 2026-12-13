@@ -1,5 +1,6 @@
 """Section 137 steps 2-3: HIGH vs big-MDT separation (VALIDATION.md 137).
     python -m scripts.s137_highsep climate   -> data/processed/s137_mclim.npz (GEFS 5-member model climate quantiles)
+    python -m scripts.s137_highsep climate1  -> adds lead 1 to s137_mclim.npz, existing leads unchanged (section 160)
     python -m scripts.s137_highsep run       -> output/s137_highsep.txt
 Signals (pre-registered): E1 percentile of the 5-member GEFS ensemble-mean 24-h QPF against the model's own climate
 (2002-2019 reforecast, quantile-mapped, same cell / lead, +/- 15 days); E2 the same for the member maximum (as a fraction
@@ -33,14 +34,15 @@ def _doy(v):
     return dt.datetime.strptime(str(v), "%Y%m%d").timetuple().tm_yday
 
 
-def climate():
-    """Quantiles of each variable per lead, cell and window centre (every 15th day of year), from 2002-2019."""
+def climate(leads=LEADS, merge=False):
+    """Quantiles of each variable per lead, cell and window centre (every 15th day of year), from 2002-2019.
+    merge=True adds the given leads to the existing file and keeps every stored key unchanged (section 160: Day 1)."""
     files = sorted(SEV5Q.glob("*.npz"))
     days = np.array([int(f.stem) for f in files])
     doy = np.array([_doy(v) for v in days])
     centres = np.arange(1, 366, 15)
     out = {}
-    for d in LEADS:
+    for d in leads:
         for var in VARS:
             X = np.full((len(files), grid.NY, grid.NX), np.nan, np.float32)
             for i, f in enumerate(files):
@@ -54,6 +56,11 @@ def climate():
                 Q[j] = np.nanquantile(X[dist <= 15], QL, axis=0)
             out[f"{d}_{var}"] = Q
             print(f"climate lead {d} {var}: {len(files)} days, windows {len(centres)}", flush=True)
+    if merge:
+        with np.load(MCLIM) as z:
+            old = {k: z[k] for k in z.files}
+        assert (old["centres"] == centres).all() and np.allclose(old["ql"], QL)
+        out = {**{k: v for k, v in old.items() if k not in ("centres", "ql")}, **{k: v for k, v in out.items() if k not in old}}
     np.savez_compressed(MCLIM, centres=centres, ql=QL, **out)
 
 
@@ -324,4 +331,5 @@ def run_hist():
 
 
 if __name__ == "__main__":
-    {"climate": climate, "run": run, "run_b": run_b, "run_hist": run_hist}[sys.argv[1]]()
+    {"climate": climate, "climate1": lambda: climate((1,), merge=True), "run": run, "run_b": run_b,
+     "run_hist": run_hist}[sys.argv[1]]()

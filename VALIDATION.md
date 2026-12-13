@@ -9230,3 +9230,27 @@ period (not scored).
   climatology" is not supported on this independent truth (caveat: tags come from the same offices' warnings, so office
   warning habits are not excluded). Design consequence: the office factor stays in the lower chain without the caveat,
   and enters the upper-end severity work only as a tested candidate feature (phase 2), not as a free boost.
+
+## 160 Result (run 2026-12-13; scripts/s160_ingredients.py; output/s160_ingredients.txt) - MDT+ PASS Days 1-3; HIGH PASS Day 1 only
+- Table: Days 1 / 2 / 3: 278,708 / 267,499 / 253,768 conditional rows (PP >= SLGT within 1 cell). Rows dropped for a
+  missing ingredient file: 2,091 / 1,816 / 1,948, all from inits 2019-10-01 .. 2019-12-31 (the 2018-19 window, unused)
+  plus 2016-04-05 (one development day absent from the 2026-10-30 cool-season pull). The test period is complete.
+- The 142 candidate population needs the GEFS model climate; s137_mclim.npz had leads 2-4 only. Lead 1 was added by the
+  same code (s137_highsep climate1); the stored leads are unchanged (NaN-aware equality checked; backup
+  data/processed/s137_mclim_pre160.npz).
+- Test AUC 2021-09 .. 2026-09 (seed 101 / 202), RI vs B (where / when) and vs R (142 rainfall-only):
+  | Target | Day | RI | B | R | RI - B CI | RI - R CI | cool / warm RI - R | Verdict |
+  |---|---|---|---|---|---|---|---|---|
+  | MDT+ | 1 | .661 / .662 | .566 / .562 | .636 / .636 | > 0 | +.009..+.040 | +.030 / +.022 | PASS |
+  | MDT+ | 2 | .651 / .652 | .574 / .575 | .632 / .631 | > 0 | +.008..+.033 | +.032 / +.007 | PASS |
+  | MDT+ | 3 | .652 / .653 | .573 / .573 | .632 / .631 | > 0 | +.006..+.036 | +.020 / +.020 | PASS |
+  | HIGH | 1 | .816 / .816 | .640 / .633 | .779 / .780 | > 0 | +.006..+.073 | +.039 / +.035 | PASS |
+  | HIGH | 2 | .815 / .814 | .660 / .653 | .793 / .794 | > 0 | -.009..+.052 | +.025 / +.022 | FAIL (vs R) |
+  | HIGH | 3 | .792 / .791 | .636 / .637 | .763 / .762 | > 0 | -.012..+.074 | +.014 / +.034 | FAIL (vs R) |
+- Top features (gain) with location and season excluded: extent and neighbourhood rainfall first, then 3x3 moisture
+  flux, PWAT, cloud-layer mean wind speed and CAPE. Unlike 142, the model is not leaning on where / when.
+- **Pre-registered outcome:** severity models are built in phase 2 for MDT+ at Days 1-3 and HIGH at Day 1. HIGH at
+  Days 2-3: ingredients beat where / when, but the gain over rainfall-only (+.02-.03) is not significant, so no HIGH
+  severity model at those leads. Reading of the rule (the pre-registration named a fallback only for "all leads"):
+  the section 6 fallback applies at the leads that failed, i.e. **no impact-scale HIGH at Days 2-3** in the rebuild.
+- Modest absolute skill for MDT+ (AUC about .65) - the ingredients sharpen MDT+ placement; they do not make it easy.

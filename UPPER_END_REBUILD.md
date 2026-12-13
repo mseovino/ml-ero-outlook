@@ -130,7 +130,7 @@ did. In that case the fallback is section 6.
 | Phase | Work | Output |
 |---|---|---|
 | 0 (done 12/13, VALIDATION 159: pass) | **Truth fix (already a must-do):** rebuild the s114 impact truth with IEM flash LSRs in place of the gauge copy (s124_pp.v53_inputs). Refit Candidate C on it for MRGL / SLGT. | Clean truth; refitted lower chain |
-| 1 | Check reforecast availability of the ingredient fields and build them if available; then the severity model on the long record (3.2) with a pre-registered skill gate | s fields 2002-2026 (minus 2020) |
+| 1 (done 12/13, VALIDATION 160: MDT+ Days 1-3 and HIGH Day 1 pass; HIGH Days 2-3 fail -> none issued at Days 2-3) | Check reforecast availability of the ingredient fields and build them if available; then the severity model on the long record (3.2) with a pre-registered skill gate | s fields 2002-2026 (minus 2020) |
 | 2 | Category map (3.3) on PP-IS; pre-registered candidates and selection | Candidate upper end |
 | 3 | Pre-registered head-to-head vs the live chain (5.2) plus the case set | Pass / fail |
 | 4 | If pass: deploy on judgment (no shadow), update the docs, re-upload static. Refit the s155 warm-season nudger on clean truth for MRGL / SLGT only. | Live before 2027-06-01 |
