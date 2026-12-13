@@ -9090,3 +9090,43 @@ recorded, no live change.
   .118 / .067 / .036); cool 0 of 25 / 18 / 0 cells on 16 HIGH days (PP cool-season HIGH cells: 13, all Day 1 dates).
 - Reading: Model B severity and impact-scale HIGH never coincide, so severity cannot be the HIGH gate at these taus.
   Warm-season impact-scale HIGH has modest real skill; cool-season HIGH has none in this sample (small: 43 cells).
+
+## 158 Layer audit of the impact-scale chain (pre-registered 2026-12-13, before any number; forecaster asked)
+**Why.** 157 / 157b / 157c all failed on the same case type (cool-season Florida Day 2 impact-scale HIGH). Rather than a
+fourth fix, measure what each layer of the impact-scale chain actually earns against PP-IS. The coverage first guess
+(MRGL / SLGT, the model's core) is not under review. Descriptive; no live change from this section by itself.
+
+**Layers (Days 1-3; the live order):** raw coverage first guess (fg) -> Candidate C calibration (logit p, urban, d30,
+region|season) -> office factor (MIN30) -> mdt_remap (Day 2 t .35, Day 3 t .30) -> S(15) SLGT small-area -> D MDT
+small-area -> K2 (keeps D-removed MDT groups with AIFS >= 2 in) -> M line (.025 -> MRGL) -> guard G' -> QPF floor ->
+severity override V. Days 4-5 are out of scope (no AIFS, no V; fewer layers).
+
+**Arms.**
+- Add-one ladder: L0 raw fg; L1 calibration without the office factor (column dropped, LOMO by month as 115);
+  L2 L1 + office factor (= deployed Candidate C, the 157 C0 predictions); L3 + mdt_remap; L4 + all area / guard / floor
+  rules; L5 + V (= the live chain; must equal s133_d45.shadow exactly, else STOP).
+- Remove-one from the live chain (L5): -office (L1 calibration through the whole chain), -remap, -S, -D (D and K, since
+  K acts only on D-removed groups), -K, -M, -G', -Q (QPF floor), -V. Rules re-implemented with switches; all switches on
+  must equal impact_overlay.rules exactly, else STOP.
+
+**Scoring:** 2025-07-02 .. 2026-09-30 vs PP v5.3 (FLASH_SRC iem), same keys as 157. CSI at MRGL+ (.05 / PP >= 1),
+SLGT+ (.15 / 2), MDT+ (.40 / 3), HIGH (.70 / 4); forecast cells and bias; false MDT+ (>= .40 where PP < SLGT) and false
+HIGH (>= .70 where PP < MDT). Full, cool (Oct-May), warm (Jun-Sep).
+
+**Significance:** day-block bootstrap (1000 resamples, seeds 158 and 2) of CSI(live) - CSI(removed), per lead day and
+level; "significant" = the 95% CI excludes 0 for both seeds.
+
+**Per-layer verdict (remove-one, full period).** Target levels: office - SLGT+ / MDT+ / HIGH; remap - MDT+; S - SLGT+;
+D, K, V - MDT+; M - MRGL+; G' - MRGL+ / SLGT+; Q - SLGT+.
+- **EARNS**: removing it significantly lowers a target level on at least one day, and significantly raises no level on
+  any day.
+- **HARMS**: removing it significantly raises some level on some day, and lowers none significantly.
+- **MIXED**: both. **NEUTRAL**: neither.
+- Season flag (reported, not a verdict): the same test run within cool and within warm; a layer that earns in one
+  season and harms in the other is marked season-dependent.
+
+**Decision rule.** Of the 9 layers above the calibration (office, remap, S, D, K, M, G', Q, V): if 4 or fewer EARN, the
+recommendation is to rebuild the upper end (MDT / HIGH) as its own model trained on the scoring truth with intensity
+inputs, at the pre-June impact-truth refit, keeping only the layers that earn. If 5 or more EARN, keep the earners and
+remove HARMS / NEUTRAL layers at the refit. Also reported: L1 vs L0 (does the calibration itself beat the raw coverage
+grid on PP-IS at SLGT+ / MDT+ / HIGH). Any change to the live maps still needs its own decision; none is made here.
