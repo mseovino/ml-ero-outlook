@@ -9665,3 +9665,15 @@ Pass -> RI becomes the candidate reliability step for a later deployment decisio
   information is used up at the upper end. The CA-type HIGH and the convective high end need information of a
   different kind: CAM input (RRFS / REFS hindcast), or impact-side inputs such as burn scars and soil state. Live map
   unchanged per the forecaster's decision.
+
+## 170 Does antecedent soil moisture move the MDT trade-off curve of the live map? (pre-registered 2026-12-13, before any number)
+Sections 93-95 tested CPC soil moisture only as a coverage input (no pass). Here it is tested as information for the
+MDT decision.
+- **Method:** identical to 169 with the IVT terms replaced by CPC soil-moisture percentile terms (init - 2 days, vs
+  2015-2024 within +-15 days; scripts/cpc_soil.py): pct / 100 and dry = pct < 20.
+- **Pass:** criteria (1) and (2) of 169 against R.
+- **Descriptive:**
+  - the SE cool-season live cells >= .40: the soil percentile distribution and P_M under RS vs R;
+  - the HIGH flag at the 167 volume.
+
+The 12/14/26 case cannot be scored (the soil archive ends 2026-10-04; the live file can be fetched for display only).
