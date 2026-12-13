@@ -76,6 +76,35 @@ SOP says MDT / HIGH are for.
 - **Model form:** gradient boosting or a regularized logistic regression, chosen by the pre-declared comparison
   (5.2). Calibrated out of sample, leave-one-year-out.
 
+### 3.2a What 137-142 already showed (found 2026-12-13 while starting phase 1)
+
+These sections tried long-record GEFS signals for HIGH on the historical truth v5-hist (138: FFW 2007-2019 plus Storm
+Events severity, checked against v5-ext; HIGH days 2008-2019: 175):
+
+- **137b / 138:** a rainfall-extremeness signal (excess, extent, member excess) separates HIGH from MDT on days that
+  already have a big event (test AUC about .78).
+- **140:** on its own, the same signal fires on a third of all days, so it failed.
+- **140b / 141:** gated on our own first-guess MDT, it fires about 25 times a year, but catches too few HIGH days.
+  Half the misses never had a first-guess MDT; the rest are warm-season MCS days.
+- **142:** a LightGBM HIGH model on 13 years of GEFS rainfall failed at Days 2-3. Its top features after the
+  neighbourhood mean were longitude and season: it learned where and when HIGH is common, not which days are HIGH.
+  Our own first guess (AI ensembles) carried most of the 141 signal.
+
+So the long record with **rainfall-only** GEFS inputs has been tried and does not identify HIGH. The new question is
+narrower and different, and phase 1 tests it directly:
+
+1. Do the **ingredients** (instability, moisture, moisture flux, storm motion vs Corfidi vectors, i.e. training and
+   backbuilding potential), which 142 never had, add skill over the 142 rainfall-only feature set? The misses that sank
+   140b-142 are warm-season MCS days, exactly where ingredients should matter.
+2. Do they add skill over a **where / when baseline** (region x season x day-of-year only)? 142's failure mode must be
+   ruled out explicitly. Longitude and season are excluded as free features; region | season enters only as the
+   baseline being beaten.
+3. Is the target **conditional**: given an impact nearby, is it high-end? That is a different target from 142's
+   unconditional "PP HIGH within 1 cell".
+
+Use as inputs to the category map: the coverage first guess p, which carries the 141 signal, and the conditional
+severity s. If 1-3 fail, the line ends (section 6): MDT from coverage, no impact-scale HIGH.
+
 ### 3.3 The category map (fitted on the scoring truth, few parameters)
 
 - MDT where p >= a1 and s >= b1, or p >= a2 (high coverage alone).
@@ -120,8 +149,10 @@ Target: phases 0-1 in January, 2-3 in February-March, leaving April-May as slack
 
 ### 5.2 Gates (to be written into the pre-registration before any number)
 
-1. **Severity model:** out-of-sample skill at separating significant from ordinary impacts (conditional AUC / BSS
-   with a bootstrap CI excluding 0), both seasons. Failing this ends the line.
+1. **Severity model:** out of sample (develop 2008-2017, select on 2018-2019, test once on 2021-09 .. 2026-09 as 142),
+   the ingredient model's conditional skill at separating high-end from ordinary impacts must beat **both** the
+   where / when baseline and the 142 rainfall-only feature set (AUC / BSS difference with a day-block bootstrap CI
+   excluding 0, two seeds), and must not lose in either season. Failing this ends the line.
 2. **Upper end vs the live chain:** on PP-IS, Days 1-3:
    - MDT+ CSI not worse;
    - false MDT+ and false HIGH clearly lower;

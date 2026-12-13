@@ -132,7 +132,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (227)
+## Research record (228)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -302,6 +302,7 @@ Groups:
 | `s157b_season_cal` | 157 | Section 157b: season-split impact calibration (VALIDATION.md 157b; pre-registered before any number). |
 | `s157c_high_sev` | 157 | Section 157c: impact-scale HIGH needs Model B severity (VALIDATION.md 157c; pre-registered before any number). |
 | `s158_layer_audit` | 158 | Section 158: layer audit of the impact-scale chain (VALIDATION.md 158; pre-registered before any number). |
+| `s159_clean_truth` | 159 | Section 159: rebuild phase 0 - clean impact truth and the lower-chain refit (VALIDATION.md 159; pre-registered). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
@@ -364,7 +365,7 @@ Groups:
 | `when_gefs_wins` |  | On days where GEFS and AIGEFS disagree, are there signs of when GEFS (not the AI) will be right? EXPLORATORY. |
 | `why_v14_d2` |  | Why is v1.4c so high on 00Z 2026-10-08 Day 2? (informal diagnostic) 1) Which fit-period days fill Day 2's top calibration block, and how often did the... |
 
-## Data builders and tools (25)
+## Data builders and tools (26)
 
 | Script | What it does (first docstring line) |
 |---|---|
@@ -387,6 +388,7 @@ Groups:
 | `mask_labels` | Frozen-precipitation mask for the TRAINING labels (writes new files; the originals are untouched). |
 | `modelb_rawhits` | Raw (undilated) observed 100-yr hit cells per day, 2002-07-01..2025-12-31: Stage IV cell max (24 h or 6 h) >= Atlas 14 100-yr, land cells. |
 | `namnest_pull` | Poor man's HREF, data: NAM CONUS nest (3 km) time-lagged set for each ERO Day 1 window (12Z D to 12Z D+1), the non-HRRR half of what HREF combines (Hi... |
+| `opgefs_ingr_pull` | Operational GEFS control-member ingredient fields in the reforecast format (upper-end rebuild phase 1, UPPER_END_REBUILD.md; download approved by the ... |
 | `ptype_run` | Download MRMS precipitation type: verification period first, then the 2021+ training years (resumable). |
 | `read_site_scores` | Read the score box (BSS, MRGL/SLGT/MDT/HIGH FC) printed on WPC ERO-verification images by template matching. |
 | `refcst_ingr_pull` | GEFSv12 reforecast ingredient fields for the cap test's longer history (VALIDATION.md section 67 follow-up; download approved by the user 2026-10-30: ... |

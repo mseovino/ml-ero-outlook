@@ -5,12 +5,15 @@ Fields (0.25 -> 0.5 deg exactly as scripts/refcst_pull.to_half; 0.5-deg fields c
 PWAT, U/V/SPFH at 850, U/V/SPFH at 700, U/V/SPFH at 500 (SPFH 500 from the abv700mb file), U/V at 300.
 Output data/processed/gefs_refcst_ingr/refi_<yyyymmdd>.npz: fields (13, 10, NY, NX) float16, names, fhrs. Resumable.
     python -m scripts.refcst_ingr_pull 2007-10-01 2019-05-31 [--procs 6]     (Oct-May dates only)
+    python -m scripts.refcst_ingr_pull 2007-06-01 2019-09-30 --months warm --min-free 115
+        (2026-12-13, upper-end rebuild phase 1, download approved by the user: Jun-Sep; same files, same format)
 """
 import argparse
 import datetime as dt
 import shutil
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from functools import partial
 
 import numpy as np
 
@@ -59,12 +62,12 @@ def fh_of(desc):
     return int(w[0]) if len(w) > 2 and w[1] == "hour" and w[2] == "fcst" else None
 
 
-def one(d):
+def one(d, min_free=MIN_FREE_GB):
     p = path(d)
     if p.exists():
         return d, "exists", 0.0
-    if shutil.disk_usage(C.DATA).free / 1e9 < MIN_FREE_GB:
-        return d, "STOP disk free below 150 GB", 0.0
+    if shutil.disk_usage(C.DATA).free / 1e9 < min_free:
+        return d, f"STOP disk free below {min_free} GB", 0.0
     t0 = time.time()
     init = f"{d:%Y%m%d}00"
     try:
@@ -104,15 +107,19 @@ def main():
     ap.add_argument("start", type=dt.date.fromisoformat)
     ap.add_argument("end", type=dt.date.fromisoformat)
     ap.add_argument("--procs", type=int, default=6)
+    ap.add_argument("--months", choices=("cool", "warm", "all"), default="cool")
+    ap.add_argument("--min-free", type=float, default=MIN_FREE_GB)
     a = ap.parse_args()
+    assert a.min_free >= 100, "never below 100 GB free"
     OUT.mkdir(parents=True, exist_ok=True)
     days = [a.start + dt.timedelta(days=k) for k in range((a.end - a.start).days + 1)]
-    days = [d for d in days if d.month in COOL]
+    keep = {"cool": lambda m: m in COOL, "warm": lambda m: m not in COOL, "all": lambda m: True}[a.months]
+    days = [d for d in days if keep(d.month)]
     todo = [d for d in days if not path(d).exists()]
-    print(f"{len(days)} cool-season days, {len(todo)} to fetch", flush=True)
+    print(f"{len(days)} {a.months}-season days, {len(todo)} to fetch", flush=True)
     t0, n, bad = time.time(), 0, []
     with ProcessPoolExecutor(a.procs) as ex:
-        for d, status, secs in ex.map(one, todo, chunksize=1):
+        for d, status, secs in ex.map(partial(one, min_free=a.min_free), todo, chunksize=1):
             n += 1
             if status.startswith("STOP"):
                 print(f"{d} {status}", flush=True)
