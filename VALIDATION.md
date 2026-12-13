@@ -9465,3 +9465,23 @@ honest nationally but never verifying in the Southeast cool season (68 cells .40
   events drive the result.
 
 Pass -> offered to the forecaster for deployment on judgment. Fail -> recorded, no live change.
+
+## 165 Result (run 2026-12-13; scripts/s165_reliability.py; output/s165_reliability.txt) - FAIL (2), (4), (6); no live change
+- The fitted reliability is honest out of sample (leave-one-month-out), live cells >= .40:
+  - all: mean P_M .36 vs observed .42;
+  - SE cool: .07 vs .00;
+  - other cool: .44 vs .40;
+  - warm: .35 vs .43.
+- The SE cool-season demotion does not depend on those few events. Fitted with SE cool excluded (Rx) or with no
+  regional terms (RN), only 10 / 5 of the 68 SE cool cells stay MDT.
+- Areas, R vs live:
+  - MDT+ 349 / 207 verified / 142 wrong (share .59) vs 549 / 295 / 254 (.54);
+  - cool wrong 34 vs 67;
+  - HIGH 30 / 3 PP HIGH / 6 wrong vs 150 / 20 / 56;
+  - cell CSI MDT+ -.04 to -.05 (CI excludes -.01).
+- Criteria: (1), (3), (5) ok; (2) verified 70% of live (needed 85%), (4) PP-HIGH HIGH 3 vs 20, (6) FAIL.
+- Reading: relabeling the live field honestly removes wrong MDT / HIGH roughly in proportion to right ones, because
+  right and wrong upper-end areas carry the same live values. So the live field fixes a trade-off curve between
+  false and verified MDT / HIGH. Any relabeling only picks a point on that curve, and moving the curve needs new
+  information (CAM input, for example). Criteria (2) and (4) asked for a near-free gain, which the information does not
+  allow. Where to sit on the curve is a product decision for the forecaster (PRODUCT_PHILOSOPHY.md section 4).
