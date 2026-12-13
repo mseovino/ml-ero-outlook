@@ -9398,3 +9398,37 @@ MRGL+ / SLGT+ are identical to live by construction (reported).
 
 The 12/01 and 12/14/26 cases cannot be run (live sev5 / opi inputs end 2026-11). Pass -> offered to the forecaster
 for deployment on judgment. Fail -> recorded; the failing criteria say what is missing.
+
+## 164 Result (run 2026-12-13; scripts/s164_two_tier.py; output/s164_two_tier.txt) - FAIL, no live change
+- Rows: 2.03 / 2.03 / 2.02 million candidate cells for Days 1 / 2 / 3; 1.7% without an ingredient file.
+- The GEFS-only impact model (fit 2008-2019, isotonic 2021-09 .. 2025-07-01) does not transfer to the test window:
+  - pM >= .5 at only 45 / 203 / 0 cells (Days 1-3); pH never reaches .5.
+  - Primary P drew 13 MDT+ areas (2 verified, 11 wrong) and no HIGH; P40 drew 35 MDT+ areas (12 verified).
+  - Test-window reliability is flat: observed PP >= MDT near is about .18-.30 across all pM bins, and .11 for
+    pM .5-.7.
+- Criteria (1), (3), (4), (5) FAIL; (2) and (6) pass only because almost nothing is drawn.
+- Reading: from GEFS rainfall and c00 ingredients alone, "is this impactful?" cannot be told apart from one ordinary
+  heavy-rain cell to the next. Where the live coverage is >= SLGT, PP reaches MDT nearby about 20-25% of the time,
+  whatever these inputs say. The upper-end information the live chain does have comes from the Model A coverage and
+  calibration, not from GEFS / ingredient features.
+
+### 164b Live chain reliability (descriptive; scripts/s164b_live_reliability.py)
+Cells with live value >= .05, Days 1-3, 2025-07-02 .. 2026-09-30. Rates are PP >= SLGT in the cell / PP >= MDT within
+1 cell / PP HIGH within 1 cell.
+
+| Live value | Rates (all) | Cells |
+|---|---|---|
+| .15-.25 | .41 / .11 / .01 | 46,659 |
+| .25-.32 | .54 / .17 / .01 | |
+| .32-.40 | .58 / .21 / .01 | |
+| .40-.50 | .76 / .36 / .05 | 6,447 |
+| .50-.60 | .82 / .46 / .07 | 2,443 |
+| .60-.70 | .90 / .64 / .16 | 716 |
+| >= .70 | .92 / .70 / .26 | 603 |
+
+- Cool season: .40-.50 -> MDT near .29; .50-.60 -> .42; >= .70 -> MDT .56, HIGH 0 (43 cells).
+- Days 1-3 look alike.
+- Reading: the live MDT range (.40-.70) verifies MDT nearby 36-64% of the time, roughly what an MDT claims. HIGH
+  values (>= .70) verify as MDT 70% of the time but as HIGH only 26% (0% in the cool season). So the live upper end is
+  roughly honest at MDT, about one category hot at HIGH, and somewhat hot at MDT in the cool season. This narrows the
+  problem: the live chain's numbers are not broken overall. The HIGH tier, and the cool-season upper end, overstate.

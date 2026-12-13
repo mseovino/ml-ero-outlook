@@ -132,7 +132,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (232)
+## Research record (234)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -307,6 +307,8 @@ Groups:
 | `s161_rebuild` | 161 | Section 161: rebuild phases 2-3 - severity models, category map, head-to-head vs the live chain (VALIDATION.md 161). |
 | `s162_placement` | 162 | Section 162 (descriptive): where do the live impact-scale MDT / HIGH areas go wrong? (VALIDATION.md 162) python -m scripts.s162_placement -> output/s1... |
 | `s163_neighbourhood` | 163 | Section 163: MDT / HIGH must hold at neighbourhood scale (VALIDATION.md 163; pre-registered before any number). |
+| `s164_two_tier` | 164 | Section 164: two-tier upper end - MDT / HIGH as an impact decision on top of the coverage (VALIDATION.md 164; PRODUCT_PHILOSOPHY.md). |
+| `s164b_live_reliability` | 164 | Section 164b (descriptive): reliability of the live impact-scale chain by value bin, 2025-07-02 .. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
