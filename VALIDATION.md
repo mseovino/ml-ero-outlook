@@ -9652,3 +9652,16 @@ information for MDT+.
 - the 12/01 CA and 12/14 FL published grids under RI at theta .40.
 
 Pass -> RI becomes the candidate reliability step for a later deployment decision. Fail -> recorded.
+
+## 169 Result (run 2026-12-13; scripts/s169_ivt_curve.py; output/s169_ivt_curve.txt) - FAIL, no live change
+- Brier on live cells >= .40: P_M .2326 (R) vs .2309 (RI); P_H .07803 vs .07932.
+- Curves overlap. At R's theta .40 point (142 wrong, 207 verified), RI reaches 208 verified at 142 wrong (needed 228)
+  and 141 wrong at 207 verified (needed 121).
+- HIGH flag at the 167 volume (125 days): PP HIGH nearby .08 for both R and RI.
+- Cases under RI at theta .40: 12/01 CA keeps MDT on 42 of 48 cells at Day 1 (46 / 53 at Day 3, 25 / 34 at Day 2),
+  P_H max .13; 12/14 FL Day 2 drops to SLGT (P_M max .21).
+- Reading: the IVT information that helped the GEFS-only rows in 168 is already carried by the live coverage (Model A
+  and calibration), so it does not move the live trade-off curve. With 163-169, the 0.5-degree global-ensemble
+  information is used up at the upper end. The CA-type HIGH and the convective high end need information of a
+  different kind: CAM input (RRFS / REFS hindcast), or impact-side inputs such as burn scars and soil state. Live map
+  unchanged per the forecaster's decision.

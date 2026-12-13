@@ -132,7 +132,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (238)
+## Research record (239)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -313,6 +313,7 @@ Groups:
 | `s166_operating_point` | 166 | Section 166: conservative operating point for the impact-scale MDT / HIGH (VALIDATION.md 166). |
 | `s167_high_flag` | 167 | Section 167: "HIGH potential" flag instead of a model-issued HIGH (VALIDATION.md 167). |
 | `s168_ivt` | 168 | Section 168: AR / IVT / duration / terrain inputs for the high end - phase 0 signal test (VALIDATION.md 168). |
+| `s169_ivt_curve` | 169 | Section 169: does IVT move the MDT trade-off curve of the live map? (VALIDATION.md 169) python -m scripts.s169_ivt_curve [SITE_JSON_DIR] -> output/s16... |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
