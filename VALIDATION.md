@@ -9485,3 +9485,33 @@ Pass -> offered to the forecaster for deployment on judgment. Fail -> recorded, 
   false and verified MDT / HIGH. Any relabeling only picks a point on that curve, and moving the curve needs new
   information (CAM input, for example). Criteria (2) and (4) asked for a near-free gain, which the information does not
   allow. Where to sit on the curve is a product decision for the forecaster (PRODUCT_PHILOSOPHY.md section 4).
+
+## 166 Conservative operating point for MDT / HIGH (pre-registered 2026-12-13, before any number; follows 165)
+The forecaster's call on the 165 trade-off: lean conservative like WPC, because crying wolf means colleagues will not
+use the first guess to upgrade to MDT; but issue somewhat more than WPC does, not much more and not halfway to PP.
+
+**Rule (demote-only; MRGL / SLGT unchanged):**
+- Use the 165 R-arm reliability (P_M, P_H, leave-one-month-out).
+- On live cells >= .40: MDT if P_M >= theta_M(day); otherwise SLGT (.39). HIGH if MDT and P_H >= theta_H(day).
+- The thresholds are set leave-one-month-out so that the share of days with any MDT (HIGH) matches a fixed frequency
+  target: 1.35 x the WPC MDT+ / HIGH day counts of 2025-07 .. 2026-09.
+  - MDT days per day: Day 1 .20, Day 2 .08, Day 3 .037.
+  - HIGH days: Day 1 .015, Day 2 .005, Day 3 .0026.
+  - The targets are a product setting, fixed constants. WPC outlooks are never a model input.
+- Values: MDT .40 + .29 x min(1, (P_M - theta_M) / .30); HIGH .70.
+
+**Pass (day-level decisions; Days 1-3; PP within 2 cells):**
+- (1) MDT days with PP >= MDT nearby: >= .75 pooled and >= .65 at each lead;
+- (2) MDT days with PP <= SLGT nearby: <= .15 pooled, and <= .20 in the cool and warm seasons separately;
+- (3) HIGH days: >= .90 with PP >= MDT nearby and >= .35 with PP HIGH nearby (pooled; reported only if fewer than 3
+  HIGH days);
+- (4) MDT-day counts 1.1-1.7 x WPC's at each lead (the operating point landed where intended).
+
+**Reported, not criteria:**
+- the same day-level measures for live and for WPC (context, same-data caveat);
+- MDT+ and HIGH areas as 162;
+- cell CSI;
+- PP MDT / HIGH days caught.
+
+**Descriptive:** the published 12/01/26 Day 1 (SoCal) and 12/13/26 Day 2 (FL) live grids through the final rule
+(fitted on all months). Pass -> offered to the forecaster for deployment on judgment. Fail -> recorded.
