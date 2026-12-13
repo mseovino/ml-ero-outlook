@@ -9630,3 +9630,25 @@ then waits for other inputs.
   - 12/14/26 FL Day 2: IVT 1668 (above the SE PP-HIGH p90 of 1455), upslope 1750 (SE PP-HIGH median 200).
   - So by these features both cases look like their regions' high-end history; IVT does not settle the FL case.
 - Per the gate, signal exists, so phase 1 follows: does it move the 165 trade-off curve?
+
+## 169 Does IVT move the MDT trade-off curve of the live map? (phase 1; pre-registered 2026-12-13, before any number)
+165 showed the live field fixes a false-vs-verified MDT trade-off; only new information can move it. 168 found IVT
+information for MDT+.
+
+**Method:** the 165 reliability set-up on live cells >= .15, leave-one-month-out, 2025-07 .. 2026-09, Days 1-3.
+- R: penalized logistic on logit(live) + region x season + day offsets (= 165).
+- RI: R + log1p(ivt_nb3 / 100), ivt_dur, log1p(upslope_max / 100) from 168.
+- Curve: on live cells >= .40, MDT where P_M >= theta, otherwise SLGT (demote-only), for theta = .20, .22, ..., .80;
+  for each theta, count wrong and verified MDT+ areas (as 162).
+
+**Pass:** RI's curve lies above R's, both conditions:
+- (1) at R's 165 operating point (theta .40), RI reaches at least 10% more verified areas at the same or fewer wrong
+  areas (curves linearly interpolated in wrong-area count);
+- (2) at that point RI has at least 15% fewer wrong areas at the same or more verified areas.
+
+**Descriptive:**
+- HIGH: P_H with the same added terms; flag days at kappa matched to the 167 volume (125 days) and their PP HIGH
+  rate (167 had .08);
+- the 12/01 CA and 12/14 FL published grids under RI at theta .40.
+
+Pass -> RI becomes the candidate reliability step for a later deployment decision. Fail -> recorded.
