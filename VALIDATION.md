@@ -9080,3 +9080,13 @@ least 30% below C0; (3) HIGH CSI summed over Days 1-3 >= C0's; (4) cool-season f
 too small for a bootstrap rule; day-block bootstrap of the HIGH CSI difference (seeds 150, 2) is reported.
 **Selection:** among passing, the higher summed HIGH CSI; within .005, S2 (matches the PP definition). None pass ->
 recorded, no live change.
+
+## 157c Result (run 2026-12-13; scripts/s157c_high_sev.py; output/s157c_high_sev.txt) - NONE PASS, no live change
+- MDT+ / SLGT+ unchanged (construction check passes).
+- Model B severity reached its lead's tau in **none** of the 603 impact-scale HIGH cells (Days 1-3), so S1 and S2
+  remove every HIGH: false HIGH 235 -> 0, but HIGH hits 110 -> 0 (summed HIGH CSI .208 -> 0; rule 3 FAIL). Day 1 /
+  Day 2 HIGH CSI loss CIs exclude 0.
+- Descriptive, C0 impact-scale HIGH by season: warm Days 1 / 2 / 3 hits 69 / 28 / 13 of 343 / 139 / 78 cells (CSI
+  .118 / .067 / .036); cool 0 of 25 / 18 / 0 cells on 16 HIGH days (PP cool-season HIGH cells: 13, all Day 1 dates).
+- Reading: Model B severity and impact-scale HIGH never coincide, so severity cannot be the HIGH gate at these taus.
+  Warm-season impact-scale HIGH has modest real skill; cool-season HIGH has none in this sample (small: 43 cells).

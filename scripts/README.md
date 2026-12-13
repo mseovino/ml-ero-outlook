@@ -132,7 +132,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (225)
+## Research record (226)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -300,6 +300,7 @@ Groups:
 | `s155_parity` | 155 | Section 155 parity: the live nudger path (scripts/impact_nudger) vs the training cache, Jun-Sep 2026 inits. |
 | `s157_imp_intensity` | 157 | Section 157: intensity terms in the impact calibration (VALIDATION.md 157; pre-registered before any number). |
 | `s157b_season_cal` | 157 | Section 157b: season-split impact calibration (VALIDATION.md 157b; pre-registered before any number). |
+| `s157c_high_sev` | 157 | Section 157c: impact-scale HIGH needs Model B severity (VALIDATION.md 157c; pre-registered before any number). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
