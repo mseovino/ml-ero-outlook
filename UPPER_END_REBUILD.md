@@ -1,5 +1,10 @@
 # Rebuilding the upper end (MDT / HIGH) of the impact-scale first guess (design, 2026-12-13)
 
+**Status 2026-12-13 evening: phases 0-1 done, phases 2-3 FAILED (VALIDATION 161).** The ingredient-based severity
+model widened MDT / HIGH instead of sharpening it and lost to the live chain at MDT+ and HIGH. The live chain stays.
+Kept from this work: the clean-truth lower chain (159) and the evidence on Days 2-3 HIGH (157c, 158, 160). See the
+VALIDATION 161 result for what is open.
+
 Status: **design, no code, no live change.** Every step that produces a number is pre-registered in VALIDATION.md
 first. Deadline: in place before 2027-06-01 (the date the warm-season impact nudger activates and the impact-truth refit
 is due anyway).

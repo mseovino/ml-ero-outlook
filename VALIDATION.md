@@ -9286,3 +9286,22 @@ every 142 candidate cell (GEFS mean 24-h QPF >= model-climate p90) in the scorin
 - Fail: recorded, no live change; the failing criteria decide what is tried next.
 - Descriptive: the same comparison against FFW significant tags (cells >= .40 hit / miss); by season; the 12/14/26 FL
   Day 2 case if its inputs are available.
+
+## 161 Result (run 2026-12-13; scripts/s161_rebuild.py; output/s161_rebuild.txt) - FAIL (criteria 2-5), no live change
+- Severity models trained on 2008-2019 + 2021-09 .. 2025-07-01; inputs available for 1160 of 1164 scoring grids.
+- LOMO thresholds went to the permissive corner almost every fold: MDT where c >= .40, or c >= .30 (Day 3: .20) with
+  s_M >= .2 (the lowest b1, about the conditional base rate). Day 1 HIGH: c >= .50 and s_H >= .05 (also near the base
+  rate). Maximizing CSI on few events rewarded more MDT / HIGH, so the severity model widened the upper end instead of
+  sharpening it.
+- Rebuilt vs live, Days 1 / 2 / 3: MRGL+ +.002 / -.002 / -.001, SLGT+ +.003 / +.004 / +.011 (criterion 1 pass); MDT+
+  -.004 / -.015 / -.036 (CI lower -.017 / -.029 / -.058: criterion 2 FAIL); false MDT+ 2752 vs 2132 (+29%: FAIL);
+  false HIGH 402 vs 235 (FAIL); Day 1 HIGH CSI .037 vs .111 (FAIL). Days 2-3 HIGH removed: 41 live hit cells lost,
+  93 live false-HIGH cells gone. Against FFW significant tags the rebuilt MDT+ cells land on sig-near cells slightly
+  less often than live (38 / 37 / 32% vs 42 / 38 / 34%).
+- Reading: the ingredient signal is real (160) but too weak (conditional AUC about .65 for MDT+) to place MDT better
+  than the live chain's coverage-based MDT with remap. The live chain stays the best MDT tool tested. Per the
+  pre-registration: recorded, no live change. What survives the rebuild work:
+  - the clean-truth lower chain (159, passed);
+  - 160's finding that Days 2-3 HIGH has no ingredient signal beyond rainfall;
+  - 157c: cool-season impact-scale HIGH 0 / 43;
+  - 158: the raw coverage grid scores better HIGH than the live chain at Days 2-3.
