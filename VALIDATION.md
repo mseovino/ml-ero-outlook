@@ -9543,3 +9543,25 @@ use the first guess to upgrade to MDT; but issue somewhat more than WPC does, no
 - At HIGH, no relabeling of the live field approaches WPC (fitted P_H stays below about .3, even for 12/01). The HIGH
   tier needs new information. Recorded as FAIL per the pre-registration; whether to deploy the operating point on
   judgment is the forecaster's decision.
+
+## 167 "HIGH potential" flag instead of a model-issued HIGH (pre-registered 2026-12-13, before any number; follows 166)
+The forecaster's direction:
+- keep MDT as the live chain draws it (a borderline MDT like 12/14/26 FL is acceptable);
+- keep a visible signal for real high-end events like 12/01/26 Southern California;
+- stop the model claiming HIGH it cannot back up.
+
+**Rule:**
+- Live MDT+ cells are unchanged, except live HIGH is shown as MDT (.69).
+- A cell is flagged "HIGH potential" where live >= .40 and the 165 R-arm P_H (leave-one-month-out) >= kappa.
+- kappa = .10 (primary). The live >= .40 mean P_H is .06; 12/01 CA scores .13 and 12/14 FL .03. kappa .08 and .15
+  are descriptive.
+
+**Pass (flag days, Days 1-3 pooled, 2025-07 .. 2026-09; PP within 2 cells of flagged cells):**
+- (1) share of flag days with PP HIGH nearby >= .28 (2 x the live HIGH days' .14);
+- (2) share with PP >= MDT nearby >= .85;
+- (3) flag days <= 40 (rare enough to mean something);
+- (4) PP HIGH days caught >= 8 of 41 (half of live's 16);
+- (5) cool-season flag days with PP >= MDT nearby >= .70 (if at least 3 such days).
+
+**Reported:** by lead and season; live HIGH and WPC HIGH days for context; the 12/01 and 12/14 published grids (fit
+on all months). Pass -> offered for deployment on judgment with live MDT unchanged. Fail -> recorded.
