@@ -9515,3 +9515,31 @@ use the first guess to upgrade to MDT; but issue somewhat more than WPC does, no
 
 **Descriptive:** the published 12/01/26 Day 1 (SoCal) and 12/13/26 Day 2 (FL) live grids through the final rule
 (fitted on all months). Pass -> offered to the forecaster for deployment on judgment. Fail -> recorded.
+
+## 166 Result (run 2026-12-13; scripts/s166_operating_point.py; output/s166_operating_point.txt) - FAIL (1)-(3), no live change
+- The operating point landed as intended: MDT days 1.39 / 1.52 / 1.50 x WPC (Days 1-3), 132 vs live 278 vs WPC 92.
+  Median thresholds theta_M .54 / .65 / .66.
+- Day-level MDT precision (PP >= MDT within 2 cells):
+
+  | | Pooled | Day 1 | Day 2 | Day 3 | Cool |
+  |---|---|---|---|---|---|
+  | OP | .67 | .65 | .71 | .73 | .50 |
+  | live | .68 | .67 | .67 | .70 | .45 |
+  | WPC (context, same-data caveat) | .70 | .66 | .74 | .80 | .56 |
+
+  Wrong MDT days (PP <= SLGT nearby): OP .33, live .32, WPC .30.
+- PP MDT days caught: OP 89, live 189, WPC 64, of about 448.
+- HIGH:
+  - OP 12 days, 17% PP HIGH nearby, 92% MDT+ nearby;
+  - live 114 days, 14% / 63%;
+  - WPC 5 days, all PP HIGH nearby.
+  - OP catches 2 of 41 PP HIGH days, live 16, WPC 5.
+- Published cases: 12/14/26 FL Day 2 -> no MDT (P_M max .22 vs theta .64). 12/01/26 SoCal Day 1 -> MDT kept on 39 of
+  48 cells, HIGH removed (P_H max .13).
+- Reading: criteria (1) and (2) were set stricter than WPC's own day-level precision against PP (.70 / .30). Per MDT
+  day, the model is about as reliable as WPC at Day 1 and a little below at Days 2-3, at any operating point. Lowering
+  the frequency changes the volume of MDT days, not how often each one is right. So "crying wolf" was mostly volume
+  (278 MDT days vs WPC 92) plus HIGH (114 days at 14%).
+- At HIGH, no relabeling of the live field approaches WPC (fitted P_H stays below about .3, even for 12/01). The HIGH
+  tier needs new information. Recorded as FAIL per the pre-registration; whether to deploy the operating point on
+  judgment is the forecaster's decision.
