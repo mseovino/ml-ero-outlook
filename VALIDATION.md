@@ -9150,3 +9150,32 @@ grid on PP-IS at SLGT+ / MDT+ / HIGH). Any change to the live maps still needs i
 - Reading: the impact-scale upper end is mostly the office factor (where impacts get reported) and a stretch of MDT
   coverage, not a model of consequence. The office factor is scored on PP built from the same report stream, so part of
   its gain may be reporting climatology rather than flood skill.
+
+## 159 Rebuild phase 0: clean impact truth and the lower-chain refit (pre-registered 2026-12-13, before any number; UPPER_END_REBUILD.md phase 0)
+**Why.** The section 114 impact truth (I) keeps UFVS LSRFLASH cells, which are byte copies of the USGS gauge layer
+(156); Candidate C was fitted on it. PP v5.3 already replaced them with IEM rain-driven flash-flood LSRs. This is the
+must-do refit before 2027-06-01, and the first phase of the upper-end rebuild. It also answers the office-factor
+question (UPPER_END_REBUILD.md 5.4).
+
+**Truth.** I_clean = s157_imp_intensity.cleaned_truth (s124_pp.v53_inputs per day: FFW | IEM flash LSR cells, with the
+report-only cells kept). Check: impact rows 95,546 (the 157 C3 count); otherwise STOP.
+
+**Arms (Days 1-3; Candidate C features, MIN30 office factor, LOMO by month, as deployed):**
+- **C0** deployed fit on the old truth (157 C0 predictions).
+- **P0** the same fit on I_clean (office counts from I_clean too).
+- **P0n** P0 with the office-factor column dropped (as 158 L1), for the office question only.
+
+**Lower-chain rule (P0 vs C0, each through the live chain s133_d45.shadow, vs PP v5.3, 2025-07-02 .. 2026-09-30):**
+non-inferiority at MRGL+ and SLGT+: the day-block bootstrap CI (1000 resamples, seeds 159 and 2) of CSI(P0) - CSI(C0)
+has lower bound >= -.01 on each of Days 1-3, for both seeds. MDT+ / HIGH, false MDT+ / HIGH reported (that end is being
+rebuilt). **Pass:** the I_clean fit becomes the lower chain of the rebuild, deployed with phase 4 (not now). **Fail:**
+recorded; the lower chain keeps the deployed fit and the difference is reported to the forecaster.
+
+**Office question (independent truth).** Truth: FFW CONSIDERABLE / CATASTROPHIC tag cells (ffw_truth.npz "sig") for the
+valid day, dilated one cell (3x3). Score: AUC of the calibrated value (before the chain) over all Days 1-3 land rows, P0
+vs P0n, per lead day; day-block bootstrap of the AUC difference (1000 resamples, seeds 159 and 2, ties handled exactly).
+- **Real skill:** CI > 0 for both seeds on at least 2 of 3 days.
+- **Not shown:** otherwise, unless **negative:** CI < 0 for both seeds on at least 2 of 3 days.
+Not shown or negative -> the office factor is documented as reporting climatology (model card) and stays out of the
+upper end (already the design). Caveat stated with the result: sig tags come from the same offices' warnings, so they
+are independent of LSR report density but not of office warning habits.
