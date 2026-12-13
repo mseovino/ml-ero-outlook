@@ -9254,3 +9254,35 @@ period (not scored).
   severity model at those leads. Reading of the rule (the pre-registration named a fallback only for "all leads"):
   the section 6 fallback applies at the leads that failed, i.e. **no impact-scale HIGH at Days 2-3** in the rebuild.
 - Modest absolute skill for MDT+ (AUC about .65) - the ingredients sharpen MDT+ placement; they do not make it easy.
+
+## 161 Rebuild phases 2-3: severity models, category map, head-to-head vs the live chain (pre-registered 2026-12-13, before any number; UPPER_END_REBUILD.md 3.2-3.3, 5.2)
+**Severity models (frozen before scoring).** LightGBM on the s160 RI features (142 rainfall set + c00 ingredients; no
+location / season), Model B / 142 settings, 300 rounds, seed 101, trained on every s160 conditional row with valid date
+< 2025-07-02 (2008-2019 and 2021-09 .. 2025-07-01; the scoring window is never seen). Targets: s_M = P(PP >= MDT within
+1 cell | PP >= SLGT within 1 cell) at Days 1-3; s_H = P(PP HIGH within 1 cell | ...) at Day 1 only (160). Applied to
+every 142 candidate cell (GEFS mean 24-h QPF >= model-climate p90) in the scoring window; other cells s = 0.
+
+**Rebuilt impact-scale grid (Days 1-3).** c = clean-truth Candidate C value (159 P0, LOMO).
+- Lower chain: c, then S(15) SLGT small-area and the M line (G', Q, K, remap, V retired per 158); values capped at .39.
+- MDT where (c >= a1 and s_M >= b1) or c >= a2; then the D small-area rule (live D_n per day); MDT cells take
+  clip(c, .40, .69).
+- HIGH (Day 1 only) where MDT and c >= a3 and s_H >= b3, in groups of >= 3 cells (as PP HIGH); value .70.
+- Threshold grids: a1 {.15, .20, .25, .30, .35}, b1 {.2, .3, .4, .5, .6}, a2 {.40, .50, .60, off}; a3 {.30, .40, .50},
+  b3 {.05, .10, .15, .20, .30}, plus "no HIGH".
+- Fit: leave-one-month-out on PP v5.3 (2025-07-02 .. 2026-09-30). For each held month and day: (a1, b1, a2) maximizing
+  MDT+ CSI on the other months, then (a3, b3 or none) maximizing HIGH CSI there (Day 1). The held month is scored with
+  those thresholds. Selected thresholds reported per fold.
+
+**Comparison (vs the live chain C0 through s133_d45.shadow, same keys), day-block bootstrap 1000, seeds 161 and 2.**
+- (1) MRGL+ and SLGT+ CSI: CI lower bound of rebuilt - live >= -.01 at each of Days 1-3.
+- (2) MDT+ CSI: CI lower bound >= -.01 at each of Days 1-3.
+- (3) False MDT+ cells (forecast >= .40, PP < SLGT), Days 1-3 summed: <= 0.8 x live.
+- (4) False HIGH cells (>= .70, PP < MDT), summed: <= 0.5 x live; cool-season false HIGH <= live.
+- (5) Day 1 HIGH CSI >= live Day 1 HIGH CSI - .01.
+- Days 2-3 HIGH are removed by 160; the live chain's Days 2-3 HIGH hits are reported as the cost, not a criterion.
+- **PASS = all of (1)-(5).**
+- Pass: the rebuilt upper end is offered to the forecaster for deployment on judgment (phase 4: no shadow, docs,
+  static upload, before 2027-06-01).
+- Fail: recorded, no live change; the failing criteria decide what is tried next.
+- Descriptive: the same comparison against FFW significant tags (cells >= .40 hit / miss); by season; the 12/14/26 FL
+  Day 2 case if its inputs are available.
