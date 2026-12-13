@@ -9688,3 +9688,38 @@ The 12/14/26 case cannot be scored (the soil archive ends 2026-10-04; the live f
 - Reading: antecedent soil adds nothing to the live MDT decision beyond region and season; FFG and the coverage already
   carry most of it (as 94-95 found for coverage). The run header printed "Section 169" (copied script); corrected in the
   output file and the script.
+
+## 171 Is the upper-end trade-off partly a truth artifact? CREST streamflow as an evaluation-only truth (pre-registered 2026-12-13, before any number)
+165-170 found that right and wrong live MDT / HIGH areas carry the same values. That could be real, or partly because
+PP-IS (built from warnings and reports) labels the upper end noisily. An independent, physically based truth can
+tell the two apart. This is evaluation only: nothing is trained on it.
+
+**Data:**
+- MRMS FLASH CREST maximum unit streamflow (public AWS archive, from 2020-10), hourly snapshots 13Z .. 12Z of each ERO
+  day, 2025-07-02 .. 2026-09-30.
+- Each 0.5-degree cell takes the max over its 1-km pixels and the 24 hours (m3/s/km2).
+- data/processed/crest_usf/usf_<date>.npz; raw files are not kept.
+
+**CREST-PP (CP):**
+- the PP recipe on streamflow: impact cells I_c = cell max >= U;
+- probability = the land-normalized Gaussian (sigma 2.5, s124 gauss) of I_c;
+- categories at .05 / .15 / .40 / .70 (no severity rule).
+- U is set once so that the window's total CP >= MRGL cell count equals PP v5.3's >= MRGL count (frequency-matched; no
+  physical threshold chosen by eye).
+
+**Measures (Days 1-3; areas as 162; PP = PP v5.3):**
+- (a) Agreement between the truths: day-level MDT+ and HIGH days (2 x 2 tables); for live MDT+ areas, the share of
+  PP verdicts (verified / wrong) that CP reproduces.
+- (b) Live MDT+ areas scored against CP: share verified, share wrong.
+- (c) The 165 R-arm trade-off curve scored against CP.
+
+**Pre-declared reading:**
+- "Partly a truth artifact" if both:
+  - live MDT+ share verified is >= .10 higher under CP than under PP;
+  - >= 30% of live MDT+ areas that are wrong under PP are verified under CP.
+- "Trade-off is real" if CP reproduces >= 70% of PP's verified / wrong verdicts on live MDT+ areas and the shares
+  verified differ by < .05.
+- Anything else is "mixed", reported as such.
+
+**Descriptive:** SE cool-season live MDT areas under CP; the 12/01/26 CA and 12/14/26 FL days (pulled through
+2026-12-15 when available).
