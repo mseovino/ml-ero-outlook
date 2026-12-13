@@ -498,6 +498,7 @@ stay on the laptop.
   retries for the fresh 06Z AI runs until 17:30Z and only then allows the lagged stand-in (past dates: at once).
   Caveat: section 39 found the lagged-AIGEFS fallback slightly worse than leaving AIGEFS missing in the backtest; the
   nightly has used it since 10-21 anyway, and this display-only layer now follows the same policy.
+- 2026-12-13 VALIDATION 157b: season-split impact calibration (C4 / C5) - NONE PASS; runs hotter in the cool season. HIGH on the impact scale is P(any impact) >= .70, which is not what PP HIGH (high-end) means.
 - 2026-12-13 VALIDATION 157 (forecaster asked, after a Day 2 impact-scale HIGH in north FL vs WPC 25% Slight): intensity terms (AI peak 6-h / FFG, CAPE, office x intensity, cleaned truth) in the impact calibration - NONE PASS, no live change. Cool-season impact-scale HIGH has never verified (0/43 cells, Days 1-2).
 - 2026-12-09 map: "Impact-scale update" layer (fg_imp_upd) for Days 1-3. live_impact_overlay update 16z|u20 runs the
   v3.3 chain on output/updates/<init>_16z (Day 1) / _u20 (Days 2-3, only when meta status ok) after each update run;

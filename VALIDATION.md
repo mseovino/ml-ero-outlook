@@ -9046,3 +9046,15 @@ cells at most half of C0's, and cool-season false MDT+ cells not above C0's.
 
 **Selection:** among passing, the largest full-sample (SLGT+ + MDT+) CSI summed over Days 1-3; within .005, C5 (the
 smaller change). None pass -> recorded, no live change. After a pass: replay the 12/13 00Z Day 2 Florida case.
+
+## 157b Result (run 2026-12-13; scripts/s157b_season_cal.py; output/s157b_season_cal.txt) - NONE PASS, no live change
+- Reproduction: C0 equals s148 candidate C exactly. Summed full-sample CSI: C0 1.335, C4 1.332, C5 1.334.
+- Both fail rule 3 in the wrong direction: cool-season false HIGH 56 (C4) / 67 (C5) vs 24; cool-season false MDT+
+  383 / 489 vs 291. Both fail rule 4 (bootstrap); rules 1-2 pass.
+- The season-only calibration runs *hotter* in the cool season (Days 1-3 cool rows >= .70: 113 / 111 vs 43). Cool-season
+  Day 2 MDT+ CSI rises (.090 -> .110 / .117) while false HIGH doubles.
+- Reading: on the impact truth the model is trained on (any FFW / flash report / rain-checked report within the cell),
+  a cool-season coverage .70 really does carry a high chance of *some* impact. PP v5.x HIGH, however, needs high-end
+  density / severity (149), which never happened in the cool season at Days 2-3. The impact-scale ladder applies a
+  P(any impact) >= .70 threshold for HIGH, so no recalibration of P(any impact) can make it mean high-end. Together
+  with 137-142 (no Days 2-3 HIGH signal found), HIGH on the impact scale is a definition problem, not a calibration one.
