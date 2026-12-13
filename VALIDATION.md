@@ -9677,3 +9677,14 @@ MDT decision.
   - the HIGH flag at the 167 volume.
 
 The 12/14/26 case cannot be scored (the soil archive ends 2026-10-04; the live file can be fetched for display only).
+
+## 170 Result (run 2026-12-13; scripts/s170_soil_curve.py; output/s170_soil_curve.txt) - FAIL, no live change
+- Curves overlap with R. At 142 wrong, RS reaches 206 verified (needed 228); at 207 verified it has 139 wrong (needed
+  121).
+- P_M Brier .2331 vs .2326; HIGH flag at the 167 volume: .09 vs .08 PP HIGH nearby.
+- SE cool-season live MDT cells (68) sat on very dry soils: percentile quartiles 6 / 11 / 17. That fits the
+  forecasters' "heavy rain on dry ground" explanation, but the region x season term already captures it (P_M .069
+  either way; observed 0).
+- Reading: antecedent soil adds nothing to the live MDT decision beyond region and season; FFG and the coverage already
+  carry most of it (as 94-95 found for coverage). The run header printed "Section 169" (copied script); corrected in the
+  output file and the script.
