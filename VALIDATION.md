@@ -9305,3 +9305,47 @@ every 142 candidate cell (GEFS mean 24-h QPF >= model-climate p90) in the scorin
   - 160's finding that Days 2-3 HIGH has no ingredient signal beyond rainfall;
   - 157c: cool-season impact-scale HIGH 0 / 43;
   - 158: the raw coverage grid scores better HIGH than the live chain at Days 2-3.
+
+## 162 Where do the live impact-scale MDT / HIGH areas go wrong? (descriptive, run 2026-12-13; scripts/s162_placement.py; output/s162_placement.txt)
+Context: the forecaster's view (2026-12-13) is that PP-IS is a little hot but legitimate. The model may sit above WPC
+when impacts justify it, so the defect to fix is being wrong, not frequency. Scored as areas (8-connected): verified =
+PP >= MDT within 2 cells (HIGH areas: PP HIGH); wrong = PP <= SLGT within 2 cells. Days 1-3, 2025-07-02 .. 2026-09-30.
+- MDT+ areas 549: verified 295, wrong 254 (Days 1 / 2 / 3 wrong 66 / 93 / 95).
+- HIGH areas 150: PP HIGH 20, PP MDT only 74, wrong 56.
+- Verified vs wrong (medians):
+  | Level | Size, verified vs wrong | Office-driven (not >= threshold without the office factor) | Raw coverage peak | AI peak 6-h / FFG |
+  |---|---|---|---|---|
+  | MDT+ | 20 vs **4** cells | 43% vs **58%** | .60 vs .49 | .20 vs .18 |
+  | HIGH | 8 vs **2** cells | 25% vs **57%** | (no clear difference) | .28 vs .26 |
+- Wrong share by region x season, MDT+:
+  - cool season: SE 12 / 12, NE 5 / 5, MDWST 6 / 7, Pacific 38 / 76;
+  - warm season: West-other 54%, SE 55%, MDWST 46%, NE 30%, Plains 24%.
+- Reading: the wrong MDT / HIGH are mostly small isolated spikes made by per-cell multipliers (office, urban) on
+  moderate coverage. The truth and the ERO probability are neighbourhood quantities. Intensity does not separate
+  right from wrong. The 12/14/26 FL Day 2 HIGH (one cell .72, JAX office factor, cool season) is this pattern.
+
+## 163 MDT / HIGH must hold at neighbourhood scale (pre-registered 2026-12-13, before any number; follows 162)
+**Rule (demote-only; MRGL / SLGT untouched; nothing promoted).** f = live chain on the calibrated grid c; fs = the
+same chain on c smoothed with a land-normalized Gaussian (sigma s cells). Where f >= .40, the category is min(cat(f),
+cat(fs)), with the value capped at the top of that category (.39 / .69). Arms: live; N1 (s = 1); N1.5 (s = 1.5);
+N2.5 (s = 2.5, the PP-I smoothing).
+
+**Primary measures (the forecaster's definition of best, as decisions; Days 1-3 summed, 2025-07-02 .. 2026-09-30, PP
+v5.3, areas as 162):**
+- wrong MDT+ areas and wrong HIGH areas (PP <= SLGT near);
+- verified MDT+ areas (PP >= MDT near) and PP-HIGH-verified HIGH areas retained.
+
+**Pass (each arm vs live):**
+- (1) wrong MDT+ areas <= 0.7 x live;
+- (2) wrong HIGH areas <= 0.6 x live;
+- (3) verified MDT+ areas >= 0.9 x live;
+- (4) PP-HIGH-verified HIGH areas >= 0.8 x live;
+- (5) cell CSI MDT+ and HIGH: day-block bootstrap CI lower bound (rebuilt - live) >= -.01 at each of Days 1-3 for
+  MDT+, and >= -.02 for HIGH summed over Days 1-3 (seeds 163, 2);
+- (6) cool-season wrong MDT+ areas <= 0.5 x live.
+
+**Selection:** among passing arms, the largest sigma whose verified MDT+ areas are within 2% of the best passing
+arm's (prefer the PP scale). None pass -> recorded, no live change.
+
+**Descriptive:** the published 12/01/26 (SoCal) and 12/13/26 (FL Day 2) grids through the same rule (on the site's
+calibrated grid fg_imp_pre, approximate: no AIFS / severity rules).
