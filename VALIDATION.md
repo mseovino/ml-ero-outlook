@@ -9349,3 +9349,15 @@ arm's (prefer the PP scale). None pass -> recorded, no live change.
 
 **Descriptive:** the published 12/01/26 (SoCal) and 12/13/26 (FL Day 2) grids through the same rule (on the site's
 calibrated grid fg_imp_pre, approximate: no AIFS / severity rules).
+
+## 163 Result (run 2026-12-13; output/s163_neighbourhood.txt) - NONE PASS, no live change
+- Live: MDT+ areas 549 (verified 295 / wrong 254), HIGH areas 150 (PP HIGH 20 / wrong 56).
+- N1: MDT+ 203 (139 / 64), HIGH 19 (8 / 2). N1.5: MDT+ 139 (104 / 35), HIGH 5. N2.5: MDT+ 63 (50 / 13), HIGH 1.
+- Every arm passes the false-alarm criteria (1), (2), (6) by a wide margin, and every arm fails the retention criteria
+  (3), (4), (5). N1 keeps 47% of verified MDT+ areas and 40% of PP-HIGH-verified HIGH areas, and cell CSI MDT+ drops
+  .017-.032.
+- Published cases (approximate chain): 12/01 Day 1 SoCal HIGH (2 cells) is removed by every arm; 12/14 FL Day 2 HIGH
+  is demoted and its MDT kept (N1 24 cells, N2.5 16).
+- Reading: smoothing the forecast removes wrong spikes but also removes real peaks. A smoothed forecast is an expected
+  field, and PP is a realization, which has peaks. So the neighbourhood scale alone cannot set magnitude; the right
+  and wrong upper-end areas do not differ in shape enough for a spatial rule to separate them.
