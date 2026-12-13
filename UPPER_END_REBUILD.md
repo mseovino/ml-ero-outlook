@@ -29,12 +29,12 @@ The lower end (coverage, MRGL / SLGT) is where the model's value is, and this re
 | Piece | Decision | Why (158 unless noted) |
 |---|---|---|
 | Coverage first guess (Model A, v2.0 HFA + urban) | **Unchanged** | The core of the product. Never uses WPC outlooks. |
-| Candidate C calibration + office factor, for MRGL / SLGT | **Keep, refit on clean truth** | The office factor earns at MRGL+ / SLGT+. Caveat: PP is built from the same reports, so part of the gain may be reporting climatology (see 5.4). |
+| Candidate C calibration + office factor, for MRGL / SLGT | **Keep, refit on clean truth** (159: passes) | The office factor earns at MRGL+ / SLGT+, and also on independent FFW damage tags (159), so it is not just report density. |
 | S (SLGT small-area), M line | **Keep** | Earn, small. |
 | D (MDT small-area) | **Keep as a cleanup on the new MDT** | CSI-neutral, but removes ~2,000 false MDT+ cells. |
 | mdt_remap, K2, QPF floor, V | **Retire** | Remap only stretches MDT coverage; the new model sets MDT directly. K, Q, V do almost nothing. |
 | Guard G' | **Retire** | Slightly harmful overall (helps cool, hurts warm). |
-| Office factor as an MDT / HIGH driver | **Remove** | Reporting density is not consequence; it produced the 12/14 FL HIGH. |
+| Office factor as an MDT / HIGH driver | **Not a free boost** | It produced the 12/14 FL HIGH by amplifying coverage. It has real skill on damage tags (159), so it may enter the severity model as a tested feature (phase 2), never as a multiplier on coverage. |
 | Model B severity (s71 / s115i) | **Superseded for MDT / HIGH** | Never reached tau at any of 603 impact-scale HIGH cells (157c). |
 
 ## 3. The new upper end
@@ -129,7 +129,7 @@ did. In that case the fallback is section 6.
 
 | Phase | Work | Output |
 |---|---|---|
-| 0 | **Truth fix (already a must-do):** rebuild the s114 impact truth with IEM flash LSRs in place of the gauge copy (s124_pp.v53_inputs). Refit Candidate C on it for MRGL / SLGT. | Clean truth; refitted lower chain |
+| 0 (done 12/13, VALIDATION 159: pass) | **Truth fix (already a must-do):** rebuild the s114 impact truth with IEM flash LSRs in place of the gauge copy (s124_pp.v53_inputs). Refit Candidate C on it for MRGL / SLGT. | Clean truth; refitted lower chain |
 | 1 | Check reforecast availability of the ingredient fields and build them if available; then the severity model on the long record (3.2) with a pre-registered skill gate | s fields 2002-2026 (minus 2020) |
 | 2 | Category map (3.3) on PP-IS; pre-registered candidates and selection | Candidate upper end |
 | 3 | Pre-registered head-to-head vs the live chain (5.2) plus the case set | Pass / fail |
@@ -172,8 +172,8 @@ stopped at the first pass.
 
 ### 5.4 The office-factor question
 
-In the kept lower chain, test once: is the office factor's gain still there when scored on FFW significant tags
-instead of PP? If it is not, it is reporting climatology, and the doc / model card says so.
+Done (159): the office factor raises AUC against FFW significant tags by .013-.016 at every lead. It is not only
+reporting climatology; office warning habits are not excluded.
 
 ## 6. If it fails
 

@@ -9217,3 +9217,16 @@ Jun-Sep) the point AUC(RI) - AUC(R) >= -.01.
 
 Descriptive: top features by gain, warm-season MCS-day hits (the 140b-142 misses), and the 12/14/26 FL case is out of
 period (not scored).
+
+## 159 Result (run 2026-12-13; scripts/s159_clean_truth.py; output/s159_clean_truth.txt) - lower chain PASS; office factor REAL SKILL
+- Truth check: clean impact truth has 95,546 impact rows (as pre-registered).
+- Clean-truth Candidate C (P0) mean coefficients Days 1-3: logit p +1.07 / +1.10 / +1.11, urban +.78 / +.76 / +.70,
+  d30 +.29 / +.27 / +.26, office +.84 / +.85 / +.82 (close to the deployed fit).
+- Lower-chain rule, P0 - C0 through the live chain vs PP v5.3: MRGL+ -.000 / -.003 / -.002, SLGT+ +.001 / +.003 / +.011
+  (Day 3 SLGT+ CI +.007..+.015). Every MRGL+ / SLGT+ CI lower bound >= -.01: **PASS**. MDT+ / HIGH: no significant
+  change. The clean-truth fit becomes the lower chain of the rebuild (deployed with phase 4).
+- Office question: AUC vs FFW CONSIDERABLE / CATASTROPHIC cells (dilated 1 cell) with vs without the office factor:
+  +.0125 / +.0147 / +.0158 (CIs about +.011 .. +.018, both seeds): **REAL SKILL**. The 158 reading "possibly reporting
+  climatology" is not supported on this independent truth (caveat: tags come from the same offices' warnings, so office
+  warning habits are not excluded). Design consequence: the office factor stays in the lower chain without the caveat,
+  and enters the upper-end severity work only as a tested candidate feature (phase 2), not as a free boost.
