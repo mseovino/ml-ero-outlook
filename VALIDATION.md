@@ -9008,3 +9008,21 @@ recorded, no live change.
 
 **After a pass (descriptive, not in the rule):** replay the 12/13 00Z Day 2 Florida case; Dec-Feb split; held-back
 Jul-Sep 2026. Deployment is the forecaster's judgment (no shadow; section 155 precedent).
+
+## 157 Result (run 2026-12-13; scripts/s157_imp_intensity.py; output/s157_imp_intensity.txt) - NONE PASS, no live change
+- Reproduction: C0 equals s148 candidate C (MIN30) exactly (max |diff| 0). No missing r / CAPE on Days 1-3 rows.
+- Fitted terms (Days 1-3 means): log r -.09 to -.26 (negative: once the coverage probability is known, higher AI peak
+  6-h / FFG means slightly *fewer* impacts - the coverage model already uses r); CAPE +.15 to +.24; office x log r
+  -.01 to -.10.
+- Summed full-sample (SLGT+ + MDT+) CSI, Days 1-3: C0 1.335, C1 1.366, C2 1.367, C3 1.369 (gains mostly Days 2-3 SLGT+).
+- Every candidate fails rule 2 (cool-season Day 1 MDT+: C0 .090 -> .073 / .081 / .068), rule 3 (low-intensity false
+  MDT+ 2101 / 1989 / 2915 vs 2105; false HIGH 219 / 192 / 240 vs 235) and rule 4 (Day 2 MDT+ CI lower bounds -.011
+  to -.014).
+- C3 (cleaned truth) raises low-intensity false MDT+ by 38%: the IEM flash LSRs add impact cells (91,965 -> 95,546
+  rows), so the calibration runs hotter. Not a finding against the cleanup itself; a note for the pre-June refit.
+- Descriptive: in the cool season, the impact-scale chain's HIGH never verified at any lead (C0 Day 1 0/25 cells,
+  Day 2 0/18, Day 3 none issued; PP HIGH cool-season cells 13, all at Day 1 dates). The 12/13 Florida Day 2 HIGH is
+  in a population with no verified cool-season HIGH.
+- Reading: AI peak 6-h QPF / FFG is not an intensity signal the calibration can use beyond what the coverage model
+  already has. The calibration's top end (.70+) is learned mostly from warm-season cases; season enters only as an
+  intercept per region.
