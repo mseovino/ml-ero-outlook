@@ -9179,3 +9179,41 @@ vs P0n, per lead day; day-block bootstrap of the AUC difference (1000 resamples,
 Not shown or negative -> the office factor is documented as reporting climatology (model card) and stays out of the
 upper end (already the design). Caveat stated with the result: sig tags come from the same offices' warnings, so they
 are independent of LSR report density but not of office warning habits.
+
+## 160 Rebuild phase 1: do forecast ingredients separate high-end from ordinary events? (pre-registered 2026-12-13, before any table is built; UPPER_END_REBUILD.md 3.2a)
+**Why.** 137-142 showed GEFS rainfall alone, over 13 years of v5-hist, does not identify HIGH (142: the model learned
+where / when HIGH is common). The rebuild's severity model is only worth building if the ingredients 142 never had
+(instability, moisture, moisture flux, storm motion vs Corfidi vectors) add real conditional skill. This tests that,
+once, before any model is built.
+
+**Data.**
+- Rows: the 142 candidate population (land cells with GEFS ensemble-mean 24-h QPF >= model-climate 90th percentile at
+  that lead; s142_highmodel.feats), Days 1-3, kept only where an event is nearby: **PP >= SLGT within 1 cell** (the
+  conditioning set).
+- Truth: v5-hist 2008-2019, v5-ext 2021-09 .. 2025-07-01, PP v5.3 after (s142_highmodel.truths).
+- Targets (separately): **MDT** = PP >= MDT within 1 cell; **HIGH** = PP HIGH within 1 cell.
+- Ingredients: GEFS control member c00 at the day's two times (18Z, 06Z), reforecast (gefs_refcst_ingr/refi_*, 2007-2019)
+  and operational (opi_*, 2021 on), same fields and processing. Per cell and day:
+  - CAPE max, PWAT max, q850 max;
+  - 850-mb wind speed max (LLJ) and moisture flux q850 x |V850| max;
+  - cloud-layer mean wind (mean of 850 / 700 / 500 / 300 vectors) speed;
+  - Corfidi upwind (|mean - V850|) and downwind (|2 mean - V850|) speed minima;
+  - 850-500 shear;
+  - 3x3 maxima of PWAT and moisture flux.
+
+**Feature sets (LightGBM, Model B / 142 settings, 300 rounds, no monotone constraints on ingredients):**
+- **B** where / when baseline: latitude, longitude, day-of-year sin / cos.
+- **R** 142 rainfall set without season / longitude (F9 + percentiles + neighbourhood maxima + extent).
+- **RI** R + ingredients (no location or season).
+
+**Split:** develop 2008-2017; test once 2021-09-01 .. 2026-09-30 (2018-2019 unused; no threshold here). Seeds 101, 202.
+
+**Gate (per lead day and target):** on the test rows, AUC(RI) - AUC(B) and AUC(RI) - AUC(R) each have a day-block
+bootstrap 95% CI > 0 (1000 resamples, seeds 160 and 2; both model seeds); and in each season (cool Oct-May, warm
+Jun-Sep) the point AUC(RI) - AUC(R) >= -.01.
+- Pass for a target at a lead -> the severity model for that target / lead is built in phase 2.
+- **HIGH fails at all leads** -> impact-scale HIGH goes to the section 6 fallback (none issued).
+- **MDT fails at all leads** -> the upper end is coverage-only (section 6) and the rebuild stops at the lower chain.
+
+Descriptive: top features by gain, warm-season MCS-day hits (the 140b-142 misses), and the 12/14/26 FL case is out of
+period (not scored).
