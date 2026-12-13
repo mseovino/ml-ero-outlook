@@ -9026,3 +9026,23 @@ Jul-Sep 2026. Deployment is the forecaster's judgment (no shadow; section 155 pr
 - Reading: AI peak 6-h QPF / FFG is not an intensity signal the calibration can use beyond what the coverage model
   already has. The calibration's top end (.70+) is learned mostly from warm-season cases; season enters only as an
   intercept per region.
+
+## 157b Season-split impact calibration (pre-registered 2026-12-13, before any number; forecaster asked)
+**Why.** 157: cool-season impact-scale HIGH never verified (0/43 cells), and the calibration's top end is learned
+mostly from warm-season cases (season is only a per-region intercept). Second look at the same 2025-26 sample, so a
+pass is weaker evidence than a prospective one.
+
+**Arms (Days 1-3; Days 4-5 incumbent; MIN30 office factor; LOMO by month as s148):**
+- **C0** deployed Candidate C (as 157).
+- **C4** separate cool (Oct-May) and warm (Jun-Sep) fits: logistic and isotonic both trained only on the test
+  month's season (other months of that season).
+- **C5** shared logistic (as C0), isotonic step fitted on the test month's season only.
+
+**Scoring:** as 157 (deployed chain, PP v5.3, Days 1-3, 2025-07-02 .. 2026-09-30), plus cool-season false MDT+ cells
+(forecast >= .40, PP < SLGT) and cool-season false HIGH cells (forecast >= .70, PP < MDT), Days 1-3 summed.
+
+**Pass rule (vs C0; all must hold):** 157 rules 1, 2 and 4 unchanged; rule 3 replaced by: cool-season false HIGH
+cells at most half of C0's, and cool-season false MDT+ cells not above C0's.
+
+**Selection:** among passing, the largest full-sample (SLGT+ + MDT+) CSI summed over Days 1-3; within .005, C5 (the
+smaller change). None pass -> recorded, no live change. After a pass: replay the 12/13 00Z Day 2 Florida case.
