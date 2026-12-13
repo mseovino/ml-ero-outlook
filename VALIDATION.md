@@ -8966,3 +8966,45 @@ has a CI above 0 on both seeds unless noted.
 - No refit now. The effect is small, and these are scored against PP rather than the raw truth. A refit on the cleaned
   truth, with a pre-registered comparison, is listed for the next impact-layer refit, and should come before the nudger
   activates on 2027-06-01.
+
+## 157 Intensity in the impact calibration (pre-registered 2026-12-13, before any number; forecaster asked)
+**Why.** The 12/13 00Z run put a Day 2 impact-scale HIGH (.72) over north-central Florida (valid 12/14) where WPC had
+a 25% Slight. The coverage first guess there was .69 (near-certain widespread 2-3 in of ensemble rain, CAPE 600-900
+J/kg), but the peak 6-h AI rain was only .26-.39 x the 6-h FFG (~5 in). Candidate C has no intensity input: its
+dominant term is logit(coverage p), and the JAX office factor (+.83, 6th of 115) lifted .69 to ~.67-.72. The
+forecaster judged MDT justifiable there but not HIGH, and asked for a fix in the calibration itself rather than a rule
+that removes HIGH.
+
+**Arms (Days 1-3; Days 4-5 stay on the incumbent in every arm, since their inputs have no intensity fields):**
+- **C0** the deployed Candidate C (MIN30 office factor, s148), leave-one-month-out as in s148.
+- **C1** C0 + intensity terms: log(clip(r, .05, 3)) with r = max(AIFS, AIGEFS) peak 6-h QPF / 6-h FFG (the map's
+  r_pk6), and min(CAPE, 3000) / 1000 (GEFS max CAPE, the map's cape); a missing-value indicator for each, with the
+  missing value set to 0.
+- **C2** C1 + office factor x log-intensity interaction (the office factor's effect may depend on intensity).
+- **C3** C2 fitted on the cleaned impact truth: the s114 I truth with the UFVS LSRFLASH (= USGS gauge copy) cells
+  replaced by rain-driven IEM flash LSRs (s124_pp.v53_inputs, the PP v5.3 source); the office counts use the same
+  cleaned truth. This is the pre-June refit item from section 156.
+- Same logistic + isotonic form, same LOMO-by-month folds as s148.
+
+**Reproduction check (stop if it fails):** C0 from the new code equals s148 candidate_c(..., "MIN30") on every row
+(max |diff| < 1e-6).
+
+**Scoring:** each arm through the deployed impact chain (s133_d45.shadow: MDT remap, area rules, guard, QPF floor,
+severity override), Days 1-3, valid 2025-07-02 .. 2026-09-30, vs PP v5.3, national land. Metrics: SLGT+ (.15) and
+MDT+ (.40) CSI; false MDT+ cells (forecast >= .40, PP < SLGT) where r < .5 ("low-intensity false MDT+"); HIGH (.70)
+hits / false (PP < MDT) cells.
+
+**Pass rule (a candidate vs C0; all must hold):**
+1. Full sample, each of Days 1-3: SLGT+ CSI >= C0 - .005 and MDT+ CSI >= C0 - .01.
+2. Cool season (Oct-May), each of Days 1-3: SLGT+ >= C0 - .005; MDT+ summed over Days 1-3 >= C0's sum - .005.
+3. Target: low-intensity false MDT+ cells, Days 1-3 summed, at least 20% below C0; false HIGH cells (Days 1-3) not
+   above C0.
+4. Bootstrap over valid days (seeds 150 and 2, 1000 draws each): Days 1-3 SLGT+ and MDT+ CSI difference lower bound
+   >= -.01. The fits are deterministic (no random seed), so the two bootstrap seeds are the seed check.
+
+**Selection:** among passing candidates, the largest full-sample (SLGT+ + MDT+) CSI summed over Days 1-3; within
+.005 of the best, C3 is preferred (it also carries the cleaned truth), otherwise the simpler of C1 / C2. None pass ->
+recorded, no live change.
+
+**After a pass (descriptive, not in the rule):** replay the 12/13 00Z Day 2 Florida case; Dec-Feb split; held-back
+Jul-Sep 2026. Deployment is the forecaster's judgment (no shadow; section 155 precedent).
