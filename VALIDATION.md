@@ -9565,3 +9565,16 @@ The forecaster's direction:
 
 **Reported:** by lead and season; live HIGH and WPC HIGH days for context; the 12/01 and 12/14 published grids (fit
 on all months). Pass -> offered for deployment on judgment with live MDT unchanged. Fail -> recorded.
+
+## 167 Result (run 2026-12-13; scripts/s167_high_flag.py; output/s167_high_flag.txt) - FAIL (1), (2), (3), (5); no live change
+- kappa .10: 125 flag days, 8% with PP HIGH nearby, 72% with PP >= MDT nearby, 10 of 41 PP HIGH days caught.
+  Cool season: 17 days, PP HIGH 0%, MDT+ 65%.
+- Other settings: kappa .08 gives 143 days at 8%; kappa .15 gives 73 days at 11%.
+- Context: live HIGH 114 days at 14% (16 caught); WPC HIGH 5 days at 100% (same-data caveat).
+- Cases: 12/01/26 CA Day 1 flagged on 11 cells (P_H .13); 12/14/26 FL Day 2 not flagged (.03).
+- Reading: P_H separates the two cases but not high-end days in general. It is built only from the live value plus
+  region, season and day, so it mostly says "warm season and a high live value", which live HIGH already says. With
+  the present inputs, no relabeling of the live field (163, 165, 166, 167) finds HIGH-level discrimination. Earning
+  HIGH needs new information:
+  - CAM input (REFS hindcast) for the convective high end;
+  - for the stratiform / AR high end like 12/01, AR-specific inputs (IVT, duration, terrain), not yet tried.
