@@ -9058,3 +9058,25 @@ smaller change). None pass -> recorded, no live change. After a pass: replay the
   density / severity (149), which never happened in the cool season at Days 2-3. The impact-scale ladder applies a
   P(any impact) >= .70 threshold for HIGH, so no recalibration of P(any impact) can make it mean high-end. Together
   with 137-142 (no Days 2-3 HIGH signal found), HIGH on the impact scale is a definition problem, not a calibration one.
+
+## 157c Impact-scale HIGH needs Model B severity, as PP HIGH does (pre-registered 2026-12-13, before any number; forecaster asked)
+**Why.** 157 / 157b: impact-scale HIGH is P(any impact) >= .70, while PP v5.1 HIGH needs high-end severity evidence
+(149). Make the forecast use the same kind of definition.
+
+**Arms (Days 1-3; the deployed chain, then the HIGH step last; Days 4-5 unchanged):**
+- **C0** deployed impact-scale chain (s133_d45.shadow on deployed Candidate C).
+- **S1** a cell keeps a value >= .70 only where Model B severity >= that lead's tau (the existing HIGH-gate / rule V
+  thresholds, s115i_sev.TAU: Day 1 .405, Day 2 .40, Day 3 .133 - not chosen here); otherwise min(value, .69).
+- **S2** cluster form, as PP v5.1: each 8-connected cluster of cells >= .70 keeps HIGH if any of its cells has
+  severity >= tau; otherwise all its cells become min(value, .69).
+- Known up front (115i.2): in the backtest, severity >= tau occurs in 7 Day 1 cells and 0 Day 2 cells, so S1 / S2
+  will remove almost all Days 1-2 HIGH. MRGL / SLGT / MDT+ are unchanged by construction (checked).
+
+**Scoring:** Days 1-3, 2025-07-02 .. 2026-09-30, vs PP v5.3: HIGH hits (forecast >= .70 and PP HIGH), forecast HIGH
+cells, false HIGH (PP < MDT), HIGH CSI; full and cool season; HIGH days.
+
+**Pass rule (vs C0):** (1) MDT+ / SLGT+ identical (construction check); (2) false HIGH cells, Days 1-3 summed, at
+least 30% below C0; (3) HIGH CSI summed over Days 1-3 >= C0's; (4) cool-season false HIGH not above C0. Counts are
+too small for a bootstrap rule; day-block bootstrap of the HIGH CSI difference (seeds 150, 2) is reported.
+**Selection:** among passing, the higher summed HIGH CSI; within .005, S2 (matches the PP definition). None pass ->
+recorded, no live change.
