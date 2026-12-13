@@ -9,6 +9,7 @@ disagrees with this file, this file wins.
 Stabilize the deployed system, accumulate independent verification, and investigate the gap between flood
 likelihood and flood consequence. **Not a broad model-tuning phase.** No deployment change follows from the 11/02
 record (it shows correct execution and publication, not better forecasts that day).
+**Update 2026-12-13 (forecaster):** after VALIDATION 157 / 157b / 157c failed and the 158 layer audit (4 of 9 layers earn), the impact-scale upper end (MDT / HIGH) will be rebuilt before 2027-06-01 per UPPER_END_REBUILD.md. The coverage first guess (MRGL / SLGT) is the core and is not touched. No more rule / calibration tweaks to the current upper end; the live map is unchanged until the rebuild passes.
 | Priority | Work | Decision it informs |
 |---|---|---|
 | 1 | Each nightly: manifest passes, workflow completes, run health reported; degraded inputs reported as DEGRADED, never treated as equivalent | Is the deployed pipeline healthy? |
