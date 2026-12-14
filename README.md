@@ -87,7 +87,7 @@ practically perfect ERO (section 128).
   - **Days 2-3 MDT** (since 2026-12-02, `VALIDATION.md` 127 re-run in 139): a calibrated value of .35 (Day 2) / .30
     (Day 3) maps to MDT (.40 at Day 1); the MDT small-area minimum is 15 cells at Day 2 and 20 at Days 1 and 3. Scored
     against PP v5, this roughly doubles the MDT area toward v5's (more of v5's MDT caught, more MDT that does not verify).
-- **MDT / HIGH operating point** (Days 1-3, since 2026-12-13; `VALIDATION.md` 166, 172, 173; `scripts/op166.py`,
+- **MDT / HIGH operating point: OFF** (deployed and rolled back 2026-12-13, `models/OP166_OFF`: it removed MDTs that beat WPC, e.g. 12/06/26 Tennessee at Days 2-1). Kept dormant for reference (Days 1-3; `VALIDATION.md` 166, 172, 173; `scripts/op166.py`,
   `models/op166.json`). Applied last, to cells at MDT or above. Each cell's chance of a practically perfect MDT (and
   HIGH) nearby comes from its value, the lead day and region x season. A cell keeps MDT only above a per-day threshold
   set so MDT days run at about 1.35 x WPC's MDT-day frequency in the 2025-07 .. 2026-09 backtest (Day 1 20%, Day 2 8%,

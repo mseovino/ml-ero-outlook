@@ -9817,3 +9817,10 @@ Otherwise FAIL. HIGH (live >= .70 Day 1 areas vs PP HIGH) is descriptive only (t
   output changes. Map export identical with it off (build time and code-hash key only).
 - Rollback: create `models/OP166_OFF` (then `run_health write` and re-upload the static bundle); the previous field is
   `pre166` in every Day 1-3 `day{d}_impactov.npz`.
+- **Rolled back the same night (2026-12-13, forecaster decision; `models/OP166_OFF`, static bundle re-uploaded before
+  the first night used it).** A replay found 166 removed the 12/06/26 Tennessee MDT at Days 2 and 1 (57 and 70 cells;
+  P_M about .30 vs theta .66 / .54); WPC never issued MDT and the event verified MDT. Backtest: real MDT days (PP MDT+
+  nearby) caught 189 live vs 82 with 166; those where WPC had no MDT 132 vs 51; with a PP HIGH 28 vs 16. The 107 lost
+  were mostly Days 2-3 warm-season Midwest / Plains / Northeast, 65 with PP MDT areas of 20+ cells. With precision
+  unchanged (.67 vs .68), 166 removed hits and false alarms at the same rate, including most of the MDTs that beat WPC,
+  which the forecaster values most. The impact layer is back to its pre-166 values; `scripts/op166.py` stays dormant.
