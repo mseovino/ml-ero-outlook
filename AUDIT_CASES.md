@@ -1201,3 +1201,11 @@ barrier island south of Cape Canaveral by mid-morning 11/19, with record floodin
 - The 166 operating point (rolled back 12/13) would have removed the Day 2 and Day 3 MDTs (P_M ~.22 at Day 2).
 - The Day 2 HIGH cell was likely too hot even if MDT verifies.
 - **Questions for verification:** does PP reach MDT over central Florida, and where? Was our 2-day lead on the MDT right?
+
+**12/12 Louisiana: SLGT that likely busted, for WPC and for us (logged 2026-12-14, before final verification).**
+- WPC: SLGT at Day 1 (08Z and 16Z); the forecaster's early read is that it did not verify.
+- Ours:
+  - Day 1 impact layer: peak .41 (one MDT-level cell), SLGT on 21 cells in 29-33N, 89-94W.
+  - The next day's window (valid 12/13): still SLGT on 13 cells at Day 2, while WPC went MRGL, then none.
+- **Questions for verification:** PP over Louisiana for 12/12 and 12/13. If both are below SLGT, this is a case where
+  the model was as hot as WPC's upgrade, or hotter, and stayed hot a day longer.
