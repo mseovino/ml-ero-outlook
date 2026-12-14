@@ -9748,3 +9748,36 @@ tell the two apart. This is evaluation only: nothing is trained on it.
 - Reading: there is no sign that the false-alarm side of the trade-off is a PP artifact; wrong areas are wrong by both
   truths. CREST with the PP recipe cannot serve as an MDT / HIGH truth (scale mismatch). Not pursued further as a
   truth; the data stay for case review.
+
+## 172 Do HRRR rate and FFG exceedance separate right from wrong live MDT areas? (pre-registered 2026-12-13, before any number)
+**Question:** sections 165-171 found that verified and wrong live MDT+ areas carry the same live values, and that no
+0.5-degree global-ensemble input (IVT, duration, upslope, soil) moves the trade-off. HRRR is the only CAM input the
+live chain has. Does its rainfall rate or FFG exceedance separate verified from wrong live MDT+ areas, beyond the live
+value itself? No retraining; the areas are the ones already scored in 165-171.
+
+**Decision rule (set by the forecaster before the run):** if HRRR does not separate them, the upper end has reached the
+limit of what the inputs carry; ship the 166 operating point and Enhanced.
+
+**Scope:** Day 1 only. The HRRR set (time-lagged 18Z D-1 + 00Z D, `v20_inputs_2run`) covers only the Day 1 window;
+Days 2-3 have no CAM input. Window 2025-07-02 .. 2026-09-30, live chain as in 171 (Candidate C + shadow rules), truth
+PP v5.3. Areas: 8-connected live cells >= .40; verified = PP >= MDT within 2 cells, wrong = PP <= SLGT within 2 cells
+(as 162-171).
+
+**Area features** (max over the area dilated by 1 cell, to allow placement error): `hrrr_pk1` (peak 1-h rate, cell
+max), `hrrr_pk3`, `hrrr_tot`, `r_hrrr_pk1`, `r_hrrr_pk3`, `r_hrrr_tot` (ratios to FFG 1/3/6 h), `p_hrrr_n5`.
+Baseline: logit(area max live value), log(size), cool-season flag.
+
+**Tests:**
+- (a) Univariate AUC (verified vs wrong) for each feature, 95% CI from 1000 day-block bootstraps.
+- (b) Area logistic, leave-one-month-out: baseline vs baseline + all HRRR features (standardized, C = 1). AUC gain
+  with day-block bootstrap CI (1000 draws, seeds 0-2 reported).
+- (c) Operating check: demote (to .39) areas whose out-of-fold (b) probability is below the threshold that removes 30% of
+  wrong areas; count verified areas lost, for the HRRR model and the baseline model.
+
+**PASS** (all of):
+1. (b) AUC gain >= .05 with the bootstrap 95% lower bound > 0, in all three seeds;
+2. (c) at 30% of wrong areas removed, the HRRR model loses <= 10% of verified areas and at least 10 fewer verified
+   areas than the baseline model at the same 30%.
+
+Otherwise FAIL. HIGH (live >= .70 Day 1 areas vs PP HIGH) is descriptive only (too few cases). Descriptive cases:
+12/01/26 CA and 12/14/26 FL if live HRRR files exist.
