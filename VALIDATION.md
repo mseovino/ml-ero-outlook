@@ -9991,3 +9991,11 @@ promotion; .025 is live. Everything else in the chain is unchanged.
 - Reading: one MRGL line for all leads made long-lead MRGL progressively too broad. Per-lead lines make the MRGL area
   consistent with Day 1 at equal or better CSI, at the cost of some MRGL detection at Days 3-5. Offered to the
   forecaster as a narrow change (`M_t_day` in `models/impact_overlay.json`).
+- **Deployed 2026-12-14 (forecaster OK):** `rules.M_t_day` in `models/impact_overlay.json` (read by
+  `scripts/impact_overlay.rules`; falls back to `M_t` .025 when absent). Applies to the 00Z impact layer and the 16Z /
+  ~17Z updates.
+- **Parity on copies of 10 archived runs (old vs new config):** Day 1 identical; every other difference is a cell the
+  old line promoted to exactly .05 that now keeps its value (.025 up to the new line); nothing else changed.
+- **MRGL+ cells removed on those Oct-Nov runs:** Day 2 15%, Day 3 12%, Day 4 34%, Day 5 40%.
+- **Rollback:** delete `M_t_day` from the config (previous file kept locally), then `run_health write` and re-upload
+  the static bundle.

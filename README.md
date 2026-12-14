@@ -77,7 +77,9 @@ practically perfect ERO (section 128).
 - **Rules, applied in order:**
   - small-area rules: isolated SLGT under 15 cells -> MRGL; isolated MDT under 20 cells -> SLGT unless the peak is
     70% or more;
-  - the MRGL line at 2.5%;
+  - the MRGL line: cells from the line up to 5% are raised to MRGL. The line is set per lead (since 2026-12-14,
+    `VALIDATION.md` 175): 2.5% at Day 1, 3% at Day 2, 3.5% at Days 3-4, 4% at Day 5, so the MRGL area is about the same
+    size relative to the truth at every lead (one 2.5% line made Days 2-5 MRGL progressively too broad);
   - a guard: never more than one category below the first guess (capped at SLGT);
   - a QPF floor: first guess >= 30% and AIFS >= 2 in -> at least SLGT;
   - a **severity override**: where Model B reaches its HIGH threshold, a calibrated MDT the area rules removed is

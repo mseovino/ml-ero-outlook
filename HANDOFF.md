@@ -498,6 +498,7 @@ stay on the laptop.
   The 12/08 on-demand rerun (22:03Z) got a FRESH 06Z AIGEFS: on outage days it is late, not absent. So the update
   retries for the fresh 06Z AI runs until 17:30Z and only then allows the lagged stand-in (past dates: at once).
   Caveat: section 39 found the lagged-AIGEFS fallback slightly worse than leaving AIGEFS missing in the backtest; the
+- 2026-12-14 DEPLOYED VALIDATION 175: per-lead MRGL line (models/impact_overlay.json rules.M_t_day = D1 .025, D2 .030, D3 .035, D4 .035, D5 .040). Parity on 10 runs: Day 1 identical, only intended MRGL cells drop (Days 4-5 lose 34-40% of MRGL cells on Oct-Nov runs). Rollback: remove M_t_day + run_health write + static upload.
 - 2026-12-14 VALIDATION 175 result: PASS. Per-lead MRGL lines D1 .025 / D2 .030 / D3 .035 / D4 .035 / D5 .040 bring MRGL bias to ~1.24 at every lead (was up to 1.76 at Day 5) at equal or better CSI; MRGL POD down at Days 3-5. Awaiting forecaster OK to deploy.
 - 2026-12-14 VALIDATION 175 pre-registered: lead-dependent MRGL line (Day 1 .025 kept; Days 2-5 t chosen to match Day 1 MRGL bias vs PP; CSI non-inferiority).
 - 2026-12-14 VALIDATION 174c (descriptive): low-CAPE Mid-Atlantic/NE MRGL is ~PP-sized at Day 1 but 1.25-1.45x PP at Days 2-5, nearly all from the MRGL-line rule M(.025) (one t for all leads) promoting the flatter long-lead .025-.05 tail. Candidate: lead-dependent MRGL line (needs pre-registration).

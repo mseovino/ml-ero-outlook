@@ -177,7 +177,7 @@ def day_rules(model, day):
 
 def rules(c, model, raw, aifs_in=None, day=None):
     """115e chain: S(15) SLGT small-area -> D(20) MDT small-area -> [115l K2: keep D-removed MDT groups with AIFS >=
-    2 in] -> M(.025) MRGL line -> guard G' against raw, then (115g) the QPF floor: raw >= Q_r and AIFS 24-h QPF >= Q_in
+    2 in] -> M(.025; per lead via rules M_t_day since 175) MRGL line -> guard G' against raw, then (115g) the QPF floor: raw >= Q_r and AIFS 24-h QPF >= Q_in
     inches -> at least SLGT (AIFS steps skipped if aifs_in None)."""
     r = model["rules"]
     dn = r["D_n"] if day is None else day_rules(model, day)[1]
@@ -186,7 +186,8 @@ def rules(c, model, raw, aifs_in=None, day=None):
     c = _small(c, 0.40, 0.70, 0.399, dn, r["buf_km"])
     if r.get("K"):
         c = keep_corroborated(c, c1, aifs_in, r["K"]["q_in"], dn, r["buf_km"])
-    c = np.where(np.isfinite(c) & (c >= r["M_t"]) & (c < 0.05), 0.05, c)
+    mt = r.get("M_t_day", {}).get(str(day), r["M_t"]) if day is not None else r["M_t"]   # 175: per-lead MRGL line
+    c = np.where(np.isfinite(c) & (c >= mt) & (c < 0.05), 0.05, c)
     c = guard_cap(c, raw)
     if aifs_in is not None and "Q_r" in r:
         m = np.isfinite(c) & (np.nan_to_num(raw, nan=0.0) >= r["Q_r"]) & (np.nan_to_num(aifs_in, nan=0.0) >= r["Q_in"]) & (c < 0.15)
