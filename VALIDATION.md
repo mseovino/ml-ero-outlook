@@ -9781,3 +9781,17 @@ Baseline: logit(area max live value), log(size), cool-season flag.
 
 Otherwise FAIL. HIGH (live >= .70 Day 1 areas vs PP HIGH) is descriptive only (too few cases). Descriptive cases:
 12/01/26 CA and 12/14/26 FL if live HRRR files exist.
+
+## 172 Result (run 2026-12-13; scripts/s172_hrrr_areas.py; output/s172_hrrr_areas.txt) - FAIL
+- Day 1, 396 grids: 169 live MDT+ areas, 103 verified / 66 wrong; all have HRRR.
+- (a) Univariate AUCs are weak (CIs mostly near .5 at the low end): live max value .54, log size .65, `hrrr_pk1` .62,
+  `r_hrrr_pk1` .63, `p_hrrr_n5` .63, `hrrr_pk3` .60, `r_hrrr_pk3` .58, `hrrr_tot` .53, `r_hrrr_tot` .50. Verified areas
+  have somewhat higher peak 1-h rates (median 69 vs 57 mm) but they are also larger, and size carries the same signal.
+- (b) Leave-one-month-out: baseline (live value, size, season) AUC .614; + HRRR .566; gain -.048 (95% CI about
+  [-.11, +.01], all three seeds). Criterion 1 fails.
+- (c) Removing 30% of wrong areas loses 26/103 verified with the baseline and 24/103 with HRRR. Criterion 2 fails.
+- Descriptive, HIGH: 80 live Day 1 HIGH areas, 8 with PP HIGH nearby; those 8 have higher HRRR peak rates (1-h median 96
+  vs 67 mm; 3-h ratio to FFG .72 vs .49). Too few to act on; noted for the REFS era.
+- Reading: HRRR's rate and FFG exceedance do not separate right from wrong live MDT+ areas beyond the live value and
+  size (HRRR is already an input to the coverage model). With 165-171, the upper end has reached the limit of what the
+  current inputs carry. Per the forecaster's pre-set rule: ship the 166 operating point and Enhanced.

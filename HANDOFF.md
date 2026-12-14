@@ -498,6 +498,7 @@ stay on the laptop.
   The 12/08 on-demand rerun (22:03Z) got a FRESH 06Z AIGEFS: on outage days it is late, not absent. So the update
   retries for the fresh 06Z AI runs until 17:30Z and only then allows the lagged stand-in (past dates: at once).
   Caveat: section 39 found the lagged-AIGEFS fallback slightly worse than leaving AIGEFS missing in the backtest; the
+- 2026-12-13 VALIDATION 172 result: FAIL. HRRR peak rate / FFG exceedance do not separate verified from wrong live Day 1 MDT+ areas beyond live value and size (AUC gain -.05). Upper end at the input limit; per the forecaster rule, ship 166 operating point and Enhanced.
 - 2026-12-13 VALIDATION 172 pre-registered: do HRRR rate / FFG-exceedance features separate verified from wrong live Day 1 MDT+ areas beyond the live value? Forecaster decision rule: if not, ship the 166 operating point and Enhanced.
 - 2026-12-13 VALIDATION 171 CREST streamflow evaluation truth: wrong live MDT areas are wrong by streamflow too (only 4% flip); CREST cannot carry an MDT/HIGH truth with the PP recipe (MDT+ cells 1166 vs 4439, HIGH days 1 vs 14). The trade-off is not a PP artifact. CREST daily cell maxima kept in data/processed/crest_usf (2025-07-02..2026-12-12).
 - 2026-12-13 VALIDATION 170 CPC soil moisture on the live MDT curve: FAIL (adds nothing beyond region x season; SE cool MDT cells sat on very dry soils, median 11th pct). Rerunning the live chain back to 2021 is not possible (AIFS ENS / v20 inputs start 2025-07); the upper-end sample grows only prospectively.
