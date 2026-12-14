@@ -1182,3 +1182,22 @@ barrier island south of Cape Canaveral by mid-morning 11/19, with record floodin
   instability: a stratiform setup. The low-CAPE rule only limits cells to SLGT, so it did not act here.
 - **Questions for verification:** did any flood impacts or FFG / ARI exceedances occur? If not, this is another
   cool-season eastern over-forecast at the MRGL / SLGT level (see the Southeast cool-season MDT finding, 162-165).
+
+**12/14 central Florida: our MDT at Days 3-2-1, WPC MDT at Day 1 only (logged 2026-12-14, before verification).**
+- Ours (impact layer, Florida box):
+  - Day 3 (12/12 run): MDT 28 cells, peak .68.
+  - Day 2 (12/13 run): MDT 24 cells plus 1 HIGH cell, peak .72.
+  - Day 1 (12/14 run): MDT 10 cells, peak .56, 28-29.5N 81.5-83W.
+- WPC:
+  - no MDT in the 08Z / 20Z Day 3 and Day 2 outlooks;
+  - MDT across central Florida on Day 1 (per the forecaster).
+- Day 1 guidance in our MDT area (medians):
+  - HRRR 24-h QPF ~4.7 in (5 in or more at the top of the map's scale; the 00Z HRRR had a foot locally per the
+    forecaster);
+  - AIFS 2.7 in, GEFS 1.7 in;
+  - CAPE 760 J/kg, PW 1.9 in;
+  - 6-h FFG 5 in or more, peak 6-h / FFG .27.
+  - A convective event, not the low-instability regime of 174.
+- The 166 operating point (rolled back 12/13) would have removed the Day 2 and Day 3 MDTs (P_M ~.22 at Day 2).
+- The Day 2 HIGH cell was likely too hot even if MDT verifies.
+- **Questions for verification:** does PP reach MDT over central Florida, and where? Was our 2-day lead on the MDT right?
