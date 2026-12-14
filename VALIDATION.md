@@ -9911,3 +9911,27 @@ QPF / FFG ratio as inputs (no new area rule). "Not over-forecast" -> large R are
 - **Next:** re-check at the end of the cool season (2027-03-31) with a pre-registered rule. If East low-instability
   MRGL / SLGT verification is still below WPC's, refit the impact calibration with CAPE and the QPF / FFG ratio as
   inputs (archive the ratio inputs for every run until then).
+
+## 174c Descriptive: why low-instability Mid-Atlantic / Northeast MRGL shrinks at Day 1 (run 2026-12-14; scripts/s174c_mrgl_line_lead.py; output/s174c_mrgl_line_lead.txt)
+- **Why:** the forecaster sees large MRGL / SLGT in low-instability, rain-under-FFG Mid-Atlantic / Northeast setups at
+  Days 2-5 that relax by Day 1. Descriptive only, not pre-registered.
+- **Data:** published maps for valid 2026-10-16 .. 12-14; cells in 35-45.5N, 69-81.5W with GEFS c00 day-max CAPE < 250.
+- **Cells by lead, summed over 59 valid dates:**
+
+  | Field | Level | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
+  |---|---|---|---|---|---|---|
+  | Impact layer (published) | MRGL+ | 441 | 599 | 551 | 605 | 627 |
+  | PP | MRGL+ | 426 | 439 | 429 | 426 | 460 |
+  | Impact layer (published) | SLGT+ | 124 | 129 | 101 | 51 | 15 |
+  | PP | SLGT+ | 89 | 96 | 97 | 97 | 96 |
+
+  - Day 1 MRGL is about PP's size; Days 2-5 run 1.25-1.45x PP. SLGT has no Day 1 relaxation.
+- **Mechanism:**
+  - Nearly all of the extra MRGL comes from the MRGL-line rule (`M(t)`, 115b: cells from .025 to .05 raised to MRGL,
+    one t for all leads, chosen on the old truth against WPC's MRGL+ POD).
+  - Cells it adds: Day 1 +101 (on 311 pre-rule cells), Day 2 +292, Day 3 +278, Day 4 +502, Day 5 +439.
+  - The coverage guard adds 4-29 per lead.
+  - Longer-lead impact probabilities are flatter, so more cells fall in the .025-.05 band and the rule promotes them.
+  - At Day 1 the field is sharper (HRRR in the base, shorter lead), so the rule adds less.
+- **Candidate (needs its own pre-registration):** a lead-dependent MRGL line, chosen per lead to match PP's MRGL+
+  frequency on the backtest, with an MRGL+ CSI non-inferiority check.
