@@ -1209,3 +1209,24 @@ barrier island south of Cape Canaveral by mid-morning 11/19, with record floodin
   - The next day's window (valid 12/13): still SLGT on 13 cells at Day 2, while WPC went MRGL, then none.
 - **Questions for verification:** PP over Louisiana for 12/12 and 12/13. If both are below SLGT, this is a case where
   the model was as hot as WPC's upgrade, or hotter, and stayed hot a day longer.
+
+**12/15 south / central Florida, Day 2 from the 12/14 run: WPC SLGT, ours MRGL (logged 2026-12-14, before verification).**
+- WPC 08Z Day 2: SLGT on 20 cells, 24.5-28.5N, 80-82.5W. Ours: MRGL at most (published max .14).
+- Our chain in WPC's SLGT:
+  - coverage first guess median .075, max .23 (14 SLGT cells in Florida);
+  - impact calibration median .03, max .15;
+  - after rules max .14.
+- Guidance in WPC's SLGT (medians):
+  - GEFS 1.9 in, AIFS 1.0 in, AIGEFS 1.3 in;
+  - CAPE 40 J/kg (max 640), PW 1.4 in;
+  - 6-h FFG ~4.9 in, peak 6-h / FFG .18.
+- Context:
+  - 30-day rain is about 1.5-2.5x normal there (the map's wetness layer).
+  - The Miami-area urban share reaches .66.
+  - Day 1 HRRR QPF in this area: median .7 in, max 2.3 in.
+- The forecaster's read of WPC's reasons: continuation from Day 1, urban areas, and areas made sensitive by heavy November
+  rain.
+- Structural gap: the model's Day 2 FFG and antecedent inputs are from 00Z on the run day, so Day 1's forecast rain
+  cannot lower Day 2's effective FFG.
+- **Questions for verification:** PP over south / central Florida on 12/15 (was SLGT needed?), and whether any impacts
+  fell in the urban southeast coast.
