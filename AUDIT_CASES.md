@@ -1173,3 +1173,12 @@ barrier island south of Cape Canaveral by mid-morning 11/19, with record floodin
     have been removed under the earlier min 15); final peak .39. The coverage first guess fell .69 (125 cells >= .40)
     -> .54 (39 cells) between the 12/03 and 12/04 runs: the inputs cooled and the rule removed what was left.
     WPC: SLGT at Days 3-5. Verification after 12/06.
+
+**12/14 Mid-Atlantic / Northeast and NC / VA, Day 2 from the 12/13 run (logged 2026-12-13, before verification).**
+- Impact-scale MRGL+ on 196 cells (35-45.5N, 69-81.5W), SLGT on 32 (central / eastern NC into southwest VA); WPC 08Z
+  Day 2 has MRGL on 18 cells in that box and nothing over most of it.
+- Guidance in the MRGL area (medians): GEFS 0.9 in, AIFS 0.8 in, 6-h FFG 2.7 in, peak 6-h QPF / FFG .22, CAPE 60 J/kg,
+  PW 1.2 in. SLGT cells: GEFS 1.5 in, AIFS 1.0 in, FFG 3.1 in, CAPE 80 J/kg. Rain well under FFG with almost no
+  instability: a stratiform setup. The low-CAPE rule only limits cells to SLGT, so it did not act here.
+- **Questions for verification:** did any flood impacts or FFG / ARI exceedances occur? If not, this is another
+  cool-season eastern over-forecast at the MRGL / SLGT level (see the Southeast cool-season MDT finding, 162-165).
