@@ -9824,3 +9824,31 @@ Otherwise FAIL. HIGH (live >= .70 Day 1 areas vs PP HIGH) is descriptive only (t
   were mostly Days 2-3 warm-season Midwest / Plains / Northeast, 65 with PP MDT areas of 20+ cells. With precision
   unchanged (.67 vs .68), 166 removed hits and false alarms at the same rate, including most of the MDTs that beat WPC,
   which the forecaster values most. The impact layer is back to its pre-166 values; `scripts/op166.py` stays dormant.
+
+## 174 Are MRGL / SLGT too large in low-instability, rain-under-FFG setups? (pre-registered 2026-12-14, before any number)
+**Why:** live 12/14/26 Day 2: impact-scale MRGL on ~200 cells and SLGT on 32 over the Mid-Atlantic / NC-VA where WPC
+had MRGL on 18, with CAPE ~60 J/kg and peak 6-h QPF ~.2 x FFG. Out of sample (125, Oct-Nov 2026) the impact layer's
+MRGL / SLGT CSI is level with or below WPC's, while its overall MRGL area is not larger than PP's (bias .84), which
+points to placement by regime rather than overall size.
+
+**Regime (fixed before this test; section 72 / `scripts/support72.regime_of`):** R = GEFS c00 day-max CAPE < 250 J/kg
+and peak 6-h QPF < 0.5 x 6-h FFG, the peak being max(AIFS ENS, AIGEFS) (`r_aifs_pk6`, `r_ag_pk6` in
+`v20_inputs_2run`); O = everything else with both inputs present.
+
+**Data:** live impact-layer chain (as 165-172; leave-one-month-out calibration), Days 1-3, 2025-07-02 .. 2026-09-30,
+truth PP v5.3; land cells with both regime inputs.
+
+**Measures, per day and pooled, for MRGL+ (>= .05) and SLGT+ (>= .15):**
+- area bias = forecast cells / PP cells at that level, within R and within O;
+- verification rate = share of forecast cells with PP at that level or above within 1 cell, in R vs O;
+- WPC's issued categories scored the same way (context only).
+- 95% CIs from 1000 day-block bootstraps (seeds 0-2).
+
+**Pre-declared reading:** "over-forecast in R" if, pooled over Days 1-3, for both MRGL+ and SLGT+:
+1. the area bias in R has a 95% lower bound > 1.25 in all three seeds, and
+2. the verification rate in R is <= 0.75 x the rate in O.
+"Not over-forecast" if the R bias upper bound < 1.25 for both levels. Otherwise "mixed".
+Splits reported: cool / warm season, East (NE, SE, MDWST) / Plains / West.
+
+**Consequence:** "over-forecast" -> a separate pre-registered refit of the impact calibration with CAPE and the
+QPF / FFG ratio as inputs (no new area rule). "Not over-forecast" -> large R areas are earning their place; no change.
