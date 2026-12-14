@@ -9852,3 +9852,31 @@ Splits reported: cool / warm season, East (NE, SE, MDWST) / Plains / West.
 
 **Consequence:** "over-forecast" -> a separate pre-registered refit of the impact calibration with CAPE and the
 QPF / FFG ratio as inputs (no new area rule). "Not over-forecast" -> large R areas are earning their place; no change.
+
+## 174 Result (run 2026-12-14; scripts/s174_regime_r.py; output/s174_regime_r.txt) - MIXED (pre-declared label)
+- 1164 Days 1-3 grids, all with regime inputs.
+- **MRGL+:**
+  - In R: bias 1.34 (95% CI about [1.25, 1.43], lower bound not > 1.25 in all seeds), verification .51.
+  - In O: bias 1.39, verification .63.
+  - The impact layer's MRGL is about a third larger than PP's everywhere, not specifically in R. R cells verify less
+    often (.51 vs .63; ratio .81, above the .75 line).
+  - WPC in the same R cells: bias 1.68, verification .40.
+- **SLGT+:**
+  - In R: bias .88 (CI [.77, 1.01]), verification .56.
+  - In O: bias .82, verification .64.
+  - Not too large in R; slightly small. WPC in R: bias 1.02, verification .41.
+- **Weakest spot: East cool season in R.**
+  - MRGL+: bias 1.55, verification .41, the same as WPC there (1.55 / .37).
+  - SLGT+: bias .51, verification .41 (WPC .67 / .26).
+  - Low verification in this regime is shared with WPC, not model-specific.
+- **Other splits:**
+  - Warm-season West R SLGT runs large (1.42, verification .45).
+  - Cool-season West R is well sized (MRGL .92, verification .67).
+- **Reading:**
+  - Over the backtest, impact-layer MRGL / SLGT in regime R are not larger than WPC's and verify more often.
+  - The 12/14 Mid-Atlantic map (model much larger than WPC) is a case, not the average pattern.
+  - MRGL broadness (bias ~1.35) is general.
+  - The calibration refit is not triggered.
+- **Caveats:**
+  - PP is built from the impact data the model is calibrated to, which favours the model in these comparisons.
+  - The out-of-sample Oct-Nov 2026 period (where MRGL / SLGT CSI was level with or below WPC) is not in this backtest.
