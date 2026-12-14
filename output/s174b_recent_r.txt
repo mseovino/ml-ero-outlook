@@ -1,0 +1,14 @@
+recent grids 174
+last-year grids 171
+
+MRGL+  (size = forecast / PP cells; verified = share of forecast cells with PP at the level within 1 cell)
+  all  lowCAPE | 2025: model 1.33/0.50  WPC 1.74/0.39 | 2026: model 1.30/0.51  WPC 1.43/0.50  (2026 PP cells 11384, model cells 14845)
+  all  other   | 2025: model 1.32/0.55  WPC 1.56/0.57 | 2026: model 1.06/0.69  WPC 1.03/0.70  (2026 PP cells 5302, model cells 5624)
+  East lowCAPE | 2025: model 3.64/0.23  WPC 5.99/0.19 | 2026: model 1.77/0.39  WPC 1.60/0.43  (2026 PP cells 3142, model cells 5551)
+  East other   | 2025: model 1.79/0.34  WPC 2.11/0.38 | 2026: model 1.03/0.66  WPC 0.98/0.62  (2026 PP cells 2514, model cells 2582)
+
+SLGT+  (size = forecast / PP cells; verified = share of forecast cells with PP at the level within 1 cell)
+  all  lowCAPE | 2025: model 0.81/0.66  WPC 0.85/0.53 | 2026: model 0.85/0.60  WPC 0.93/0.61  (2026 PP cells 3835, model cells 3265)
+  all  other   | 2025: model 0.84/0.47  WPC 1.19/0.55 | 2026: model 0.73/0.62  WPC 0.67/0.65  (2026 PP cells 2403, model cells 1758)
+  East lowCAPE | 2025: model 0.97/0.17  WPC 2.82/0.32 | 2026: model 1.00/0.48  WPC 0.74/0.58  (2026 PP cells 903, model cells 902)
+  East other   | 2025: model 0.93/0.26  WPC 1.21/0.46 | 2026: model 0.41/0.78  WPC 0.35/0.61  (2026 PP cells 1285, model cells 533)

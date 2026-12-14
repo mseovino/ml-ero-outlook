@@ -9880,3 +9880,34 @@ QPF / FFG ratio as inputs (no new area rule). "Not over-forecast" -> large R are
 - **Caveats:**
   - PP is built from the impact data the model is calibrated to, which favours the model in these comparisons.
   - The out-of-sample Oct-Nov 2026 period (where MRGL / SLGT CSI was level with or below WPC) is not in this backtest.
+
+## 174b Descriptive follow-up: low-instability MRGL / SLGT this fall vs last fall (run 2026-12-14; scripts/s174b_recent_r.py; output/s174b_recent_r.txt)
+- **Why:** 174 ended at 2026-09-30; the forecaster has noticed large MRGL / SLGT in low-instability, rain-under-FFG
+  setups recently. Not pre-registered; descriptive only, no change can come from it.
+- **Data:**
+  - 2026: published impact layer, WPC 08Z and PP from the public map JSONs (Oct 14 .. early Dec, 174 Day 1-3 grids; recent
+    PP days may be preliminary).
+  - 2025: the backtest chain on the same calendar window (171 grids).
+  - Low-CAPE = GEFS c00 day-max CAPE < 250 J/kg (the QPF / FFG ratio is not archived locally for every recent run).
+- **Result:** cells "size / verified", where size is forecast cells / PP cells and verified is the share of forecast
+  cells with PP at that level within 1 cell.
+
+  | Area, setup, level | 2025 model | 2025 WPC | 2026 model | 2026 WPC |
+  |---|---|---|---|---|
+  | East low-CAPE, MRGL+ | 3.64 / .23 | 5.99 / .19 | 1.77 / .39 | 1.60 / .43 |
+  | East low-CAPE, SLGT+ | .97 / .17 | 2.82 / .32 | 1.00 / .48 | .74 / .58 |
+  | All regions low-CAPE, MRGL+ | 1.33 / .50 | 1.74 / .39 | 1.30 / .51 | 1.43 / .50 |
+  | All regions other setups, MRGL+ | 1.32 / .55 | 1.56 / .57 | 1.06 / .69 | 1.03 / .70 |
+
+- **Reading:**
+  - The forecaster's impression holds, modestly and only in the East low-instability setup: this fall the model's
+    MRGL / SLGT there run larger than WPC's (MRGL 1.77 vs 1.60; SLGT 1.00 vs .74) and verify less often (.39 vs .43;
+    .48 vs .58).
+  - Last fall the model was smaller than WPC there and verified more often.
+  - The model itself has hardly changed between the falls in size or verification (all-region low-CAPE MRGL 1.33 / .50
+    vs 1.30 / .51); WPC drew much tighter areas this fall. Year-to-year weather differences are large.
+  - Other setups: the model and WPC are about level in 2026.
+  - About 60 days and few systems per fall: indicative only.
+- **Next:** re-check at the end of the cool season (2027-03-31) with a pre-registered rule. If East low-instability
+  MRGL / SLGT verification is still below WPC's, refit the impact calibration with CAPE and the QPF / FFG ratio as
+  inputs (archive the ratio inputs for every run until then).

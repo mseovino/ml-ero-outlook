@@ -134,7 +134,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (242)
+## Research record (243)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -319,6 +319,7 @@ Groups:
 | `s171_crest_truth` | 171 | Section 171: is the upper-end trade-off partly a truth artifact? CREST streamflow as an evaluation-only truth (VALIDATION.md 171). |
 | `s172_hrrr_areas` | 172 | Section 172: do HRRR rate / FFG-exceedance features separate verified from wrong live Day 1 MDT+ areas beyond the live value? (VALIDATION.md 172) pyth... |
 | `s174_regime_r` | 174 | Section 174: are impact-layer MRGL / SLGT areas too large in regime R (low instability, rain well under FFG)? (VALIDATION.md 174) python -m scripts.s1... |
+| `s174b_recent_r` | 174 | Section 174b (descriptive): low-instability MRGL / SLGT this fall vs last fall, model and WPC vs PP (VALIDATION.md 174b). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
