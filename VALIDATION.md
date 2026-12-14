@@ -9967,3 +9967,27 @@ promotion; .025 is live. Everything else in the chain is unchanged.
 
 **If PASS:** offer the forecaster the per-lead lines as a narrow change to `models/impact_overlay.json`
 (`M_t_day`), deploy on judgment with docs. **If FAIL:** record it; no change.
+
+## 175 Result (run 2026-12-14; scripts/s175_mrgl_line.py; output/s175_mrgl_line.txt) - PASS
+- 1899 grids (Days 1-5). The identity (final field for any t = rule-off chain with t .. .05 raised) matched the full
+  chain on 48 of 48 sampled grids; SLGT+ is unchanged by the rule.
+- Live MRGL+ bias vs PP grows with lead: 1.24 / 1.42 / 1.48 / 1.60 / 1.76 (Days 1-5).
+- Chosen lines (matching Day 1's 1.24): Day 1 .025 (kept), Day 2 .030, Day 3 .035, Day 4 .035, Day 5 .040.
+- Criterion 1, MRGL+ CSI at every changed lead, with the bootstrap 95% lower bounds of the difference in brackets:
+  - Day 2: .411 -> .413 ([-.001]);
+  - Day 3: .392 -> .394 ([-.000]);
+  - Day 4: .362 -> .368 ([+.002]);
+  - Day 5: .336 -> .341 ([-.000]).
+  - Every lead clears the line in all three seeds.
+- Criterion 2: pooled Days 2-5 MRGL+ CSI .3736 -> .3788.
+- Bias Days 2-5 -> 1.24 / 1.23 / 1.24 / 1.24.
+- MRGL+ POD falls: .70 -> .65 (Day 2), .70 -> .63 (Day 3), .69 -> .60 (Day 4), .69 -> .57 (Day 5). WPC's MRGL+ POD
+  for context: .64 (Day 2), .59 (Day 3).
+- East low-CAPE: bias 1.51 / 1.61 / 1.83 / 2.11 -> 1.28 / 1.27 / 1.27 / 1.31, CSI equal or up.
+- Fall 2026 published maps (approximate; the pre-rule field is stored at 1% precision, too coarse to resolve .025 vs
+  .030):
+  - bias Day 3 1.30 -> 1.09, Day 4 1.40 -> .97, Day 5 1.46 -> 1.14;
+  - CSI Days 2, 3 and 5 up slightly, Day 4 .353 -> .340.
+- Reading: one MRGL line for all leads made long-lead MRGL progressively too broad. Per-lead lines make the MRGL area
+  consistent with Day 1 at equal or better CSI, at the cost of some MRGL detection at Days 3-5. Offered to the
+  forecaster as a narrow change (`M_t_day` in `models/impact_overlay.json`).
