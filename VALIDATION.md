@@ -9935,3 +9935,35 @@ QPF / FFG ratio as inputs (no new area rule). "Not over-forecast" -> large R are
   - At Day 1 the field is sharper (HRRR in the base, shorter lead), so the rule adds less.
 - **Candidate (needs its own pre-registration):** a lead-dependent MRGL line, chosen per lead to match PP's MRGL+
   frequency on the backtest, with an MRGL+ CSI non-inferiority check.
+
+## 175 Lead-dependent MRGL line (pre-registered 2026-12-14, before any number)
+**Why:** 174c found that the MRGL-line rule (`M_t` = .025 for every lead; cells from t up to .05 raised to MRGL) adds
+far more MRGL at Days 2-5 than at Day 1. Low-CAPE Mid-Atlantic / Northeast MRGL is about PP-sized at Day 1 and
+1.25-1.45x PP at Days 2-5. The line was chosen once (115b) on the old truth against WPC's MRGL+ detection rate, and
+never by lead.
+
+**Candidates:** per lead d = 1..5, t_d in {.010, .015, .020, .025, .030, .035, .040, .045, .050}. .050 means no
+promotion; .025 is live. Everything else in the chain is unchanged.
+
+**Data:**
+- backtest 2025-07-02 .. 2026-09-30, Days 1-5, live impact chain (leave-one-month-out calibration, `s157_preds` C0);
+- truth PP v5.3; land cells.
+
+**Selection (per lead):**
+- Day 1 keeps .025 (judged about right; it is the reference).
+- For Days 2-5, t_d is the candidate whose pooled MRGL+ area bias vs PP (forecast cells / PP cells) is closest to the
+  Day 1 bias at .025; on a tie within .02, the value nearer .025 wins.
+
+**PASS** (all of):
+1. MRGL+ cell CSI vs PP at the chosen t_d is >= live CSI - .005 at every changed lead (day-block bootstrap lower bound
+   of the difference > -.010, seeds 0-2).
+2. Pooled Days 2-5 MRGL+ CSI is not lower than live.
+3. SLGT+ and above are unchanged (by construction; checked).
+
+**Reported:**
+- MRGL+ POD and bias by lead, live vs chosen, with WPC's issued MRGL+ POD as context (Days 1-3);
+- the East low-CAPE (< 250 J/kg) subset;
+- a descriptive approximation on the fall 2026 published maps, from the pre-rule field at 1% precision.
+
+**If PASS:** offer the forecaster the per-lead lines as a narrow change to `models/impact_overlay.json`
+(`M_t_day`), deploy on judgment with docs. **If FAIL:** record it; no change.
