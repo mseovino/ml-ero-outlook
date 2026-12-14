@@ -498,6 +498,7 @@ stay on the laptop.
   The 12/08 on-demand rerun (22:03Z) got a FRESH 06Z AIGEFS: on outage days it is late, not absent. So the update
   retries for the fresh 06Z AI runs until 17:30Z and only then allows the lagged stand-in (past dates: at once).
   Caveat: section 39 found the lagged-AIGEFS fallback slightly worse than leaving AIGEFS missing in the backtest; the
+- 2026-12-14 cloud_state: data/processed/v20_inputs_live_2run now kept 400 days in the state (was 2) so the 174b re-check has QPF/FFG ratios for every run (~0.3 MB/run).
 - 2026-12-14 VALIDATION 174b (descriptive): this fall East low-CAPE MRGL/SLGT run larger than WPC and verify less often (MRGL 1.77/.39 vs 1.60/.43; SLGT 1.00/.48 vs .74/.58); the model is unchanged vs last fall, WPC tightened. Re-check 2027-03-31; possible calibration refit with CAPE + QPF/FFG.
 - 2026-12-14 VALIDATION 174 result: MIXED. Impact-layer MRGL is ~1.35x PP everywhere (R and O alike); SLGT not oversized in R (.88). In R the layer is smaller and verifies more often than WPC (WPC MRGL bias 1.68, verif .40). East cool-season R verifies poorly for both. No calibration refit triggered; 12/14 Mid-Atlantic logged as a case.
 - 2026-12-14 VALIDATION 174 pre-registered: are impact-layer MRGL / SLGT areas too large in regime R (CAPE < 250, peak 6-h < .5 x FFG; section 72 definition)? Prompted by 12/14 Mid-Atlantic Day 2.

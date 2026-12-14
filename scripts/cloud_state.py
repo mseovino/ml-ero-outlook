@@ -36,8 +36,9 @@ RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3, "data/proce
                **{d: 2 for d in ("data/gefs", "data/ai", "data/processed/sev5_inputs", "data/processed/ingr_inputs",
                                  "data/processed/d45_inputs", "data/processed/v14_live", "data/processed/ffg",
                                  "data/processed/aifs_single", "data/processed/mrms",
-                                 "data/processed/dryness", "data/processed/v20_inputs_live_2run",
+                                 "data/processed/dryness",
                                  "data/processed/v2a_live_2run", "data/processed/hrrr_live")},
+               "data/processed/v20_inputs_live_2run": 400,  # ~0.3 MB/run; QPF / FFG ratios for the 2027-03-31 re-check (VALIDATION 174b)
                "data/processed/stage4": 10}  # Stage A antecedent (D-2..D-4) + practically perfect rain check (pp_live, final at +6 d)
 DATE = re.compile(r"(20\d{6})")
 
