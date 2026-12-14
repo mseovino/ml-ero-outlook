@@ -19,12 +19,13 @@ from shapely import STRtree, box
 from shapely.geometry import shape
 from shapely.validation import make_valid
 
+from ero.categories import EDGES
 from ero import config as C, grid, ufvs
 
 FFW_DIR = C.PROCESSED / "ffw_live"
 MAJ_DIR = C.PROCESSED / "ffw_live_maj"
 IEM = "https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py"
-THR = [0.05, 0.15, 0.40, 0.70]
+THR = list(EDGES)                 # ero/categories.py
 LIVE, SHADOW = C.OUTPUT / "live", C.OUTPUT
 _TREE = None
 

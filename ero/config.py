@@ -35,8 +35,7 @@ def day_fhrs(day: int) -> list[int]:
 
 # ERO definition: probability of rainfall exceeding flash flood guidance within 25 mi (40 km) of a point
 NEIGHBOR_KM = 40.0
-ERO_LEVELS = {"MRGL": 1, "SLGT": 2, "MDT": 3, "HIGH": 4}
-ERO_THRESHOLDS = {"MRGL": 0.05, "SLGT": 0.15, "MDT": 0.40, "HIGH": 0.70}
+from ero.categories import LEVELS as ERO_LEVELS, THRESHOLDS as ERO_THRESHOLDS  # noqa: E402 (one source: ero/categories.py)
 
 # WPC issuance cycle compared against our 00Z GEFS forecast (the ~08Z Day 1-3 package)
 WPC_CYCLE = 8

@@ -182,6 +182,7 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 ## Repository layout
 
 - `ero/`: core library (grids, ingest, verification).
+  - `ero/categories.py`: the ERO category edges (MRGL .05, SLGT .15, MDT .40, HIGH .70) in one place, and an optional Enhanced band for WPC's Enhanced category (launch 2027-04-05). `ENH_LOW = None` keeps Enhanced off and every output unchanged. Category codes 0-4 never change: Enhanced is a sub-band of SLGT, reported as a separate mask (`enh_mask`, `enh_cells` in the impact-overlay meta, `lines_enh` on the map). To turn it on, set `ENH_LOW` once WPC publishes a numeric definition.
 - `scripts/`: training, live runs, scoring, viewer and map. **`scripts/README.md`** lists every script by group
   (regenerate with `python -m scripts.script_index`).
 - Key live scripts:
