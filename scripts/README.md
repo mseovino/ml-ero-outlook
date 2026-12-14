@@ -37,7 +37,7 @@ Groups:
 | `shadow_hindcast` | Impact-scale shadow hindcast for archived live runs from before the live shadow (display only). |
 | `viewer` | Local viewer: the FIRST GUESS (v2.0 HFA + maps/gates + Model B HIGH gate) on top, then observations, the Model B severity behind the HIGH decisions, a... |
 
-## Live pipeline: libraries (90)
+## Live pipeline: libraries (92)
 
 | Script | What it does (first docstring line) |
 |---|---|
@@ -97,6 +97,7 @@ Groups:
 | `ne_analogs` | Northeast low-rate analogs (informal diagnostic, 2026-10-13; no model change). |
 | `ne_fix` | Section 34: storm-motion / instability / duration inputs for the first-guess base (Northeast overshoot). |
 | `office_scale` | Office-scale category check (2026-10-15, measurement only; WPC decks: "MRGL: ~75%+ never produce an LSR in the CWA; SLGT: LSR in the CWA ~20-50%; MDT:... |
+| `op166` | Section 166 operating point for the impact-scale MDT / HIGH, live since 2026-12-13 (VALIDATION.md 166, 172, 173). |
 | `predict_base_2026` | 2026 base predictions (Days 1-5) from FORWARD models (trained through May 2024), for the v1.2 stacking sample. |
 | `refcst68` | Section 68: long-history (2007-2019 GEFSv12 reforecast) test of a West forced-transport exemption from the cap (rules: VALIDATION.md section 68). |
 | `refcst_pull` | GEFSv12 reforecast 6-h QPF (5 members, 00Z, Days 1-5) for Model B's longer history (VALIDATION.md section 29 next lever). |
@@ -117,6 +118,7 @@ Groups:
 | `s116_feats` | Section 116 inputs per (00Z init, lead day): rel = AIGEFS member-mean 24-h QPF / q2 (2-yr daily cell-mean Stage IV, nearest-cell fill where Stage IV i... |
 | `s124_lsr` | Section 124.7: IEM flood LSRs as impact evidence (VALIDATION.md 124.7). |
 | `s124_pp` | Section 124.2-124.4: practically perfect (PP) impact maps (draft definitions) and a descriptive FFW damage-tag check. |
+| `s133_d45` | Section 133 (descriptive): Days 4-5 categories vs PP v5, with Days 1-3 alongside (VALIDATION.md 133). |
 | `s95` | Section 95 (post-hoc variant of 94): CPC soil moisture input outside the West - S1E / S2E (section 94 columns centred at .5 and multiplied by E = not ... |
 | `stack_alternatives` | Section 31: compare the frozen Stage B stack configuration (logistic C=1) with C=0.1, C=10 and a LightGBM stack, for v1.2 inputs (Days 1-5, isotonic) ... |
 | `support72` | Limited calibration support (display only; section 72 strata; forecaster's OK 2026-10-31). |
@@ -132,7 +134,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (242)
+## Research record (241)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -274,7 +276,6 @@ Groups:
 | `s129_model_b` | 129 | Section 129: learned category layer (Model B) trained on PP v5, vs the current shadow chain (VALIDATION.md 129). |
 | `s130_live_gap` | 130 | Section 130 (descriptive): live MDT gap. |
 | `s132_subcell` | 132 | Section 132: sub-cell features for the impact-scale calibration (VALIDATION.md 132). |
-| `s133_d45` | 133 | Section 133 (descriptive): Days 4-5 categories vs PP v5, with Days 1-3 alongside (VALIDATION.md 133). |
 | `s134_csu` | 134 | Section 134 (descriptive): CSU-MLP alongside WPC, the coverage first guess and the impact-scale map, vs PP v5 (VALIDATION.md 134). |
 | `s135_d45_mdt` | 135 | Section 135 map review: Days 4-5 MDT confidence rule (VALIDATION.md 135; display only, nothing live). |
 | `s136_highend_trace` | 136 | Section 136 (descriptive): where the high-end signal is lost (VALIDATION.md 136). |

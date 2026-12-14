@@ -87,6 +87,17 @@ practically perfect ERO (section 128).
   - **Days 2-3 MDT** (since 2026-12-02, `VALIDATION.md` 127 re-run in 139): a calibrated value of .35 (Day 2) / .30
     (Day 3) maps to MDT (.40 at Day 1); the MDT small-area minimum is 15 cells at Day 2 and 20 at Days 1 and 3. Scored
     against PP v5, this roughly doubles the MDT area toward v5's (more of v5's MDT caught, more MDT that does not verify).
+- **MDT / HIGH operating point** (Days 1-3, since 2026-12-13; `VALIDATION.md` 166, 172, 173; `scripts/op166.py`,
+  `models/op166.json`). Applied last, to cells at MDT or above. Each cell's chance of a practically perfect MDT (and
+  HIGH) nearby comes from its value, the lead day and region x season. A cell keeps MDT only above a per-day threshold
+  set so MDT days run at about 1.35 x WPC's MDT-day frequency in the 2025-07 .. 2026-09 backtest (Day 1 20%, Day 2 8%,
+  Day 3 3.7% of days; a product setting, never a model input); HIGH needs a second threshold the same way. Everything
+  else becomes .39 (SLGT). Backtest: MDT days 278 -> about 130 with the same share verified (.67 vs .68; WPC .70);
+  HIGH days 114 -> about 13. It removes most cool-season Southeast MDTs and would not have kept the 12/01/26 SoCal HIGH
+  (MDT kept). The inputs cannot tell right from wrong MDT areas (sections 165-172), so this is a frequency choice: as
+  conservative as WPC, a little more frequent. Days 4-5 unchanged. Rollback: create `models/OP166_OFF`, then
+  `run_health write` and re-upload the static bundle. The value before this step is kept as `pre166` in
+  `day{d}_impactov.npz`.
 - **Days 4-5** (`VALIDATION.md` 133): MRGL / SLGT are the useful categories. An MDT at Days 4-5 is rare (Day 4 3%,
   Day 5 1% of days) and has marked a real significant event nearby every time in the backtest (SLGT or worse; MDT+
   8 of 12 at Day 4), but its placement is loose: read it as "significant event likely in this region" (the map adds this note

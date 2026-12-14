@@ -9795,3 +9795,25 @@ Otherwise FAIL. HIGH (live >= .70 Day 1 areas vs PP HIGH) is descriptive only (t
 - Reading: HRRR's rate and FFG exceedance do not separate right from wrong live MDT+ areas beyond the live value and
   size (HRRR is already an input to the coverage model). With 165-171, the upper end has reached the limit of what the
   current inputs carry. Per the forecaster's pre-set rule: ship the 166 operating point and Enhanced.
+
+## 173 Deployment: the 166 MDT / HIGH operating point and Enhanced groundwork (2026-12-13, deploy on judgment)
+- Basis: 166 failed its own pre-registered criteria (they were stricter than WPC's day precision vs PP), but sections
+  165-172 show the inputs cannot tell right from wrong upper-end areas, so the upper end is a frequency choice. The
+  forecaster's rule before 172: if HRRR does not separate them, ship 166 and Enhanced. 172 failed, so both ship. Stated
+  plainly: this is a deployment on judgment, not on a passed test.
+- What changes: the impact-scale layer (the default map), Days 1-3, last step (`scripts/op166.py`,
+  `models/op166.json`, called from `scripts/live_impact_overlay.py` for the 00Z run and the 16Z / ~17Z updates).
+  Coverage (MRGL / SLGT) and Days 4-5 are unchanged; the issued coverage first guess is unchanged.
+- Final fit on all 1164 Day 1-3 grids (2025-07-02 .. 2026-09-30): theta_M .535 / .659 / .682 (166 leave-one-month-out
+  medians .54 / .65 / .66); theta_H .348 / .315 / .835. In-sample MDT days 79 / 31 / 14 of 396 / 386 / 382; HIGH days
+  6 / 3 / 4 (166 out-of-fold: 132 MDT days, 12 HIGH days).
+- Expected (166 backtest): MDT days 278 -> ~130 at the same share verified (.67 vs live .68, WPC .70 in context);
+  wrong MDT days fall with them; HIGH from 114 days at 14% HIGH nearby to ~12 at 17%; cool-season Southeast MDT
+  mostly removed (12/14/26 FL Day 2 -> SLGT); 12/01/26 SoCal MDT kept, HIGH lost.
+- Parity: on 10 archived runs (copies) the live output equals `op166.apply` on the saved `pre166` field (float32
+  rounding only); Days 4-5 carry no `pre166` and are unchanged; any failure in the step falls back to the unchanged
+  layer and is logged in `meta_impactov.json` ("op166").
+- Enhanced: `ero/categories.py` merged; `ENH_LOW` stays None (off) until WPC publishes a numeric definition, so no
+  output changes. Map export identical with it off (build time and code-hash key only).
+- Rollback: create `models/OP166_OFF` (then `run_health write` and re-upload the static bundle); the previous field is
+  `pre166` in every Day 1-3 `day{d}_impactov.npz`.

@@ -104,14 +104,29 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
         nst = {"error": str(e)[:100]}
     det = apply_init_detail(int(init), probs, valid, d30, aifs, sevs, cal_override=nud)
     sh = {d: g for d, (g, _) in det.items()}
+    pre166, op = {}, {}
+    try:   # section 166 / 173: MDT / HIGH operating point on Days 1-3 (models/op166.json); any failure -> unchanged
+        from scripts.op166 import MODEL as OPM, apply as op166
+        if OPM.exists() and not (C.MODELS / "OP166_OFF").exists():
+            opm = json.loads(OPM.read_text())
+            for d in sorted(sh):
+                if d <= 3:
+                    pre166[d] = sh[d]
+                    sh[d], op[str(d)] = op166(sh[d], d, valid[d], opm)
+        else:
+            op = {"applied": False, "reason": "models/op166.json missing or models/OP166_OFF present"}
+    except Exception as e:
+        sh.update(pre166)
+        op = {"error": str(e)[:150]}
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
-            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, **(extra or {})}
+            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, "op166": op, **(extra or {})}
     for d, g in sh.items():
         cat = cat_of(np.nan_to_num(g, nan=0.0)).astype(np.uint8)
+        extra_ = {"pre166": pre166[d].astype(np.float32)} if d in pre166 else {}   # before the 166 operating point
         np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat,
-                            pre=det[d][1].astype(np.float32))  # pre = before area rules (display only)
+                            pre=det[d][1].astype(np.float32), **extra_)  # pre = before area rules (display only)
         meta["days"][str(d)] = {"max": float(np.nanmax(g)) if np.isfinite(g).any() else None,
                                 "cells": [int((cat == k).sum()) for k in (1, 2, 3, 4)]}
         em = enh_mask(g)
