@@ -10120,3 +10120,39 @@ candidate beats live by more than .0005, live stays.
   is about PP-sized after 176 (1.17).
 - **Not covered:** the 2026-12-16 Maine SLGT came from the 16Z HRRR update. Its coverage jump made the guard set .15.
   The update chain is not in this backtest (00Z chain only), so 177 says nothing about update-specific behaviour.
+
+## 178 Intensity refit below MDT only (pre-registered 2026-12-16, before any number)
+**Why:** the forecaster (2026-12-16) wants to stop broad low-instability, under-FFG MRGL / SLGT ("a few of these
+cases recently"). 176 trimmed the MRGL line; 177 (guard) did nothing. The remaining lever is the calibration.
+157 fitted it with intensity terms (C1: + log peak-6h AI rain / FFG6 and CAPE; C3: C1 on the cleaned impact truth).
+Both raised SLGT+ CSI but failed 157's MDT rules (cool-season Day 1 MDT+, low-intensity false MDT+).
+Since 12/16 the forecaster's rule is that MRGL / SLGT are judged on accuracy and MDT / HIGH on impacts. So this
+test uses the 157 fits only below the MDT line and leaves MDT+ exactly as live.
+
+**Caveat:** this is a second look at 157's leave-one-month-out predictions (`s157_preds.npz`), whose summed CSI was
+seen, so a pass is weaker evidence than a fresh fit.
+
+**Candidates (Days 1-3; Days 4-5 unchanged):** with t_d the live MDT remap point (Day 1 .40, Day 2 .35, Day 3 .30)
+and C0 the live calibration:
+- H1: calibrated value = C0 where C0 >= t_d, else min(C1, t_d - 1e-6);
+- H3: the same with C3.
+
+So every calibrated MDT+ cell is identical to live, and no new MDT+ is possible. All rules as live (175, 176, guard).
+
+**Data:** backtest 2025-07-02 .. 2026-09-30, Days 1-3, truth PP v5.3, land cells.
+
+**Score:** mean of pooled Days 1-3 MRGL+ and SLGT+ CSI vs PP (as 177).
+
+**PASS** (all of, for the chosen candidate):
+1. Score gain over live > +.002, with day-block bootstrap (seeds 0-2) lower bound > 0.
+2. MRGL+ and SLGT+ CSI each >= live - .005 at each of Days 1-3.
+3. MDT+ cells identical to live (checked).
+
+**Selection:** the passing candidate with the higher score; within .001, H1 (it needs no truth change).
+
+**Reported:**
+- MRGL+ / SLGT+ bias, POD and CSI by lead and season, all cells and East R cells;
+- the 2026-12-16 Day 1 Northeast case, approximately (calibration only, from the published inputs), if feasible.
+
+**If PASS:** offer it. A live deploy needs the C1 / C3 coefficients refitted on all months and the intensity inputs
+at run time (the same files 176 reads). **If FAIL:** record it; no change.
