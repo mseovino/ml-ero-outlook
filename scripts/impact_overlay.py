@@ -82,10 +82,10 @@ def _strata_grid(valid, regs):
     return np.where(regs != "", np.char.add(np.char.add(regs.astype(str), "|"), season), "").astype(object)
 
 
-def calibrate(p, day, valid, d30, model, regs=None, cwa=None):
+def calibrate(p, day, valid, d30, model, regs=None, cwa=None, key="days", extra=None):
     """Candidate C value grid for one lead day (NaN where p is NaN). With regs / cwa None, the per-cell region labels
     and office factors stored in the model file are used (live: no shapefiles needed)."""
-    md = model["days"][str(day)]
+    md = model[key][str(day)]
     if cwa is None:
         fac = np.array(model["cell_factor"]).reshape(grid.NY, grid.NX)
         regs = np.array(model["cell_region"], object).reshape(grid.NY, grid.NX)
@@ -96,10 +96,33 @@ def calibrate(p, day, valid, d30, model, regs=None, cwa=None):
     st = _strata_grid(valid, regs)
     m = np.isfinite(p) & L
     X = _feats(p[m], U[m], np.nan_to_num(d30[m]), fac[m], st[m], model["strata"])
+    if extra is not None:   # 178: intensity columns (grids), appended as in the fit
+        X = np.column_stack([X] + [np.asarray(e)[m] for e in extra])
     z = 1 / (1 + np.exp(-(X @ np.array(md["coef"]) + md["intercept"])))
     out = np.full(p.shape, np.nan)
     out[m] = np.interp(z, md["iso_x"], md["iso_y"])
     return out
+
+
+def intensity_cols(r, cape):
+    """157 / 178 intensity columns: log(clip(r, .05, 3)), min(CAPE, 3000) / 1000, missing indicators (value 0).
+    r = max(AIFS ENS, AIGEFS) peak 6-h rain / 6-h FFG; CAPE = GEFS mean CAPE, max over the day (ingr_inputs)."""
+    r, cape = np.asarray(r, float), np.asarray(cape, float)
+    mr, mc = ~np.isfinite(r), ~np.isfinite(cape)
+    lr = np.where(mr, 0.0, np.log(np.clip(np.nan_to_num(r, nan=1.0), 0.05, 3.0)))
+    cc = np.where(mc, 0.0, np.minimum(np.nan_to_num(cape), 3000.0) / 1000.0)
+    return lr, cc, mr.astype(float), mc.astype(float)
+
+
+def calibrate_c1(p, day, valid, d30, model, r, cape):
+    """178 H1: the intensity calibration (model "days_c1", Days 1-3) for one lead day."""
+    return calibrate(p, day, valid, d30, model, key="days_c1", extra=intensity_cols(r, cape))
+
+
+def h1_hybrid(c0, c1, t):
+    """178: the deployed calibration at and above the MDT remap point t, the intensity calibration (capped just below t)
+    below it, so calibrated MDT+ cells are never changed or created."""
+    return np.where(np.isfinite(c0) & (c0 >= t), c0, np.minimum(c1, t - 1e-6))
 
 
 def _small(p, lo, hi_peak, cap, n_min, buf):
@@ -204,20 +227,32 @@ def rules(c, model, raw, aifs_in=None, day=None, regime_r=None):
     return c
 
 
-def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None, cal_override=None, regimes=None):
+def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None, cal_override=None, regimes=None, inten=None, cf=None):
     """As apply_init, but returns {day: (final grid, calibrated grid before the area rules / guard / QPF floor)}.
     The second grid is display-only (map readout). sevs {day: (severity grid, tau)} enables rule V (115i, v3.1).
-    regimes {day: bool grid of regime R cells} enables the 176 MRGL line there (missing day -> live line)."""
+    regimes {day: bool grid of regime R cells} enables the 176 MRGL line there (missing day -> live line).
+    inten {day: (r grid, CAPE grid)} enables the 178 intensity calibration below the MDT remap point on rules H1_days
+    (not where the nudger replaced the calibration); cf, a dict, receives {day: final grid with the plain calibration}
+    for those days (counterfactual, display / verification only)."""
     model = json.loads(MODEL.read_text())
-    aifs_in, sevs, regimes = aifs_in or {}, sevs or {}, regimes or {}
+    aifs_in, sevs, regimes, inten = aifs_in or {}, sevs or {}, regimes or {}, inten or {}
+    h1_days = model["rules"].get("H1_days", []) if "days_c1" in model else []
     use_v = model["rules"].get("V", False)
     out = {}
     for d, p in probs.items():
         c0 = (cal_override or {}).get(d)   # section 155: the impact nudger's calibrated grid replaces Candidate C
-        cal = mdt_remap(c0 if c0 is not None else calibrate(p, d, valid_of[d], d30, model), day_rules(model, d)[0])   # 128: Day 3 t .35
+        t = day_rules(model, d)[0]
+        base = c0 if c0 is not None else calibrate(p, d, valid_of[d], d30, model)
+        h1 = c0 is None and d in h1_days and d in inten
+        raw_cal = h1_hybrid(base, calibrate_c1(p, d, valid_of[d], d30, model, *inten[d]), t) if h1 else base
+        cal = mdt_remap(raw_cal, t)   # 128: Day 3 t .35
         fin = rules(cal, model, p, aifs_in.get(d), d, regimes.get(d))
         if use_v and d in sevs:
             fin = sev_override(fin, cal, *sevs[d])
+        if h1 and cf is not None:   # 178 counterfactual: the same chain on the plain calibration
+            cal0 = mdt_remap(base, t)
+            f0 = rules(cal0, model, p, aifs_in.get(d), d, regimes.get(d))
+            cf[d] = sev_override(f0, cal0, *sevs[d]) if use_v and d in sevs else f0
         out[d] = (fin, cal)
     return out
 

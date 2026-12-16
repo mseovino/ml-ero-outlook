@@ -10181,3 +10181,22 @@ at run time (the same files 176 reads). **If FAIL:** record it; no change.
     definitions 157 trained on and 176 reads);
   - the C0 / C1 hybrid at the MDT remap point.
   - Offered to the forecaster; no live change yet.
+
+**178 deploy build (2026-12-16; forecaster OK to deploy).**
+- **All-months fit** (`python -m scripts.s178_fit write`): Days 1-3 intensity coefficients, log r -.23 / -.16 / -.07
+  and CAPE +.24 / +.15 / +.18, as in 157. The live apply path (`impact_overlay.calibrate_c1`) reproduces the fit
+  exactly (max |diff| 0). Stored as "days_c1" with `rules.H1_days` [1, 2, 3].
+- **Live behaviour** (`impact_overlay.h1_hybrid`): used where the run's ratio and CAPE inputs exist and the nudger did
+  not replace the calibration.
+  - Missing inputs -> plain calibration.
+  - Any error -> plain calibration (logged in `meta_impactov.json` as `h1`).
+  - Each run also saves `prob_c0`, the same chain on the plain calibration, for live verification.
+- **Copies of 10 archived runs:**
+  - Days 4-5 identical; MDT+ identical on every run.
+  - `prob_c0` equals the old output exactly.
+  - A run without inputs (20261101) was unchanged; a deliberately broken model file fell back and was logged.
+  - Oct-Nov MRGL+ / SLGT+ cells: Day 1 +1% / -21%, Day 2 -3% / -9%, Day 3 -7% / -15%.
+- **2026-12-16 Day 1 Northeast** (00Z inputs; published reproduced exactly, 59 MRGL+):
+  - with 176: 43;
+  - with 176 + 178: 47.
+  - 178 does not reduce this case: most of what is left comes from the guard (coverage SLGT -> impact MRGL).
