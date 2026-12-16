@@ -134,7 +134,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (245)
+## Research record (246)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -322,6 +322,7 @@ Groups:
 | `s174b_recent_r` | 174 | Section 174b (descriptive): low-instability MRGL / SLGT this fall vs last fall, model and WPC vs PP (VALIDATION.md 174b). |
 | `s174c_mrgl_line_lead` | 174 | Section 174c (descriptive): why low-CAPE Mid-Atlantic / Northeast MRGL shrinks at Day 1 (VALIDATION.md 174c). |
 | `s175_mrgl_line` | 175 | Section 175: lead-dependent MRGL line (VALIDATION.md 175). |
+| `s176_regime_mrgl` | 176 | Section 176: regime-dependent MRGL line (VALIDATION.md 176). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

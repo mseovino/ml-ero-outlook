@@ -10035,3 +10035,22 @@ of the best, the higher x wins (fewer weak MRGLs; the forecaster prefers that).
 
 **If PASS:** offer the forecaster the regime line as a narrow config change (the live layer would need the CAPE and
 ratio grids the map already computes). **If FAIL:** record it; no change.
+
+## 176 Result (run 2026-12-16; scripts/s176_regime_mrgl.py; output/s176_regime_mrgl.txt) - PASS
+- 1164 Days 1-3 grids; identity check 0 mismatches on 30 grids; all grids had regime inputs; SLGT+ unchanged.
+- **Pooled Days 1-3 MRGL+ CSI** (live .4131): x .030 .4134, .035 .4141, .040 .4143 (best), .045 .4137, .050 .4134.
+  All five candidates meet criterion 1. By lead, the largest drop is -.0010 (Day 3 at .050).
+- **Selection as pre-declared:** all five are within .001 of the best, so the highest x wins: **x = .050** (no MRGL
+  promotion in regime R).
+- **Criterion 2:** R-cell MRGL+ verification .614 -> .672 (WPC issued MRGL+ in R, context: .485). PASS.
+- **Size:** MRGL+ bias Days 1-3 1.24 -> 1.14 (cool season 1.17 -> 1.03); POD .65 -> .63.
+- **East R cells** (CSI / bias / POD), live -> .050:
+  - Days 1-3: .309 / 1.27 / .53 -> .295 / .85 / .42;
+  - cool season: .244 / 1.35 / .46 -> .234 / .88 / .36;
+  - at x = .040 instead: .305 / 1.01 / .47.
+- **PP MRGL+ cells in R no longer covered at .050:** West other 3324, Midwest 2116, NE 1386, Plains 1294, SE 795,
+  Pacific 683 (fewer than half at .040).
+- **Reading:** the rule settles the choice at .050, but the .001 tie band was wider than every difference between
+  candidates, so in effect it picked the most aggressive line. .050 swings East R MRGL from 1.27x PP to .85x
+  (under-forecast). .040 has the best CSI and leaves East R at about PP size. Both are offered to the forecaster
+  with that trade stated; no live change without the forecaster's OK.
