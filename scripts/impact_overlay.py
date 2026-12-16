@@ -117,13 +117,14 @@ def _small(p, lo, hi_peak, cap, n_min, buf):
     return out
 
 
-def guard_cap(c, raw):
-    """G' (115e): the category is never below min(raw category - 1, SLGT); raised to the bottom of the floor band."""
+def guard_cap(c, raw, top=2):
+    """G' (115e): the category is never below min(raw category - 1, top) (top 2 = SLGT); raised to the bottom of the floor
+    band."""
     thr = np.array([0.05, 0.15, 0.40, 0.70])
     bot = np.array([0.0, 0.05, 0.15, 0.40, 0.70])
     rc = np.searchsorted(thr, np.nan_to_num(raw, nan=0.0), side="right")
     fc = np.searchsorted(thr, np.nan_to_num(c, nan=0.0), side="right")
-    floor = np.minimum(np.maximum(rc - 1, 0), 2)
+    floor = np.minimum(np.maximum(rc - 1, 0), top)
     return np.where(np.isfinite(c) & (fc < floor), bot[floor], c)
 
 
@@ -190,7 +191,13 @@ def rules(c, model, raw, aifs_in=None, day=None, regime_r=None):
     if regime_r is not None and "M_t_R" in r and day in r.get("M_t_R_days", []):   # 176: higher line in regime R
         mt = np.where(regime_r, max(mt, r["M_t_R"]), mt)
     c = np.where(np.isfinite(c) & (c >= mt) & (c < 0.05), 0.05, c)
-    c = guard_cap(c, raw)
+    g = guard_cap(c, raw)
+    gr = r.get("guard_R") if regime_r is not None and day in r.get("M_t_R_days", []) else None   # 177 (dormant unless set)
+    if gr == "mrgl":
+        g = np.where(regime_r, guard_cap(c, raw, top=1), g)
+    elif gr == "off":
+        g = np.where(regime_r, c, g)
+    c = g
     if aifs_in is not None and "Q_r" in r:
         m = np.isfinite(c) & (np.nan_to_num(raw, nan=0.0) >= r["Q_r"]) & (np.nan_to_num(aifs_in, nan=0.0) >= r["Q_in"]) & (c < 0.15)
         c = np.where(m, 0.15, c)

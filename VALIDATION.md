@@ -10108,3 +10108,15 @@ candidate beats live by more than .0005, live stays.
 
 **If PASS:** deploy on the forecaster's standing rule (narrow config change; code wired dormant beforehand).
 **If FAIL:** record it; no change.
+
+## 177 Result (run 2026-12-16; scripts/s177_regime_guard.py; output/s177_regime_guard.txt) - FAIL, no change
+- 1164 Days 1-3 grids; chain check 0 mismatches; MDT+ unchanged by construction (checked).
+- **Score (mean of MRGL+ and SLGT+ CSI):** live .3569; G-mrgl .3568 (-.0001); G-off .3572 (+.0003). Both meet
+  criterion 1 but neither beats live by more than .0005, so live stays.
+- **Effect size:** G-off removes guard-floored MRGL in R. Of the PP MRGL+ cells in R, 694 are no longer covered
+  (MRGL+ CSI +.0008). Capping the floor at MRGL uncovers 167 PP SLGT+ cells in R (SLGT+ CSI -.0002). In the 00Z
+  backtest chain the guard rarely binds in regime R.
+- **Descriptive:** in the East R cool season, SLGT+ is *under*-forecast in the backtest (bias .58, POD .17), and MRGL+
+  is about PP-sized after 176 (1.17).
+- **Not covered:** the 2026-12-16 Maine SLGT came from the 16Z HRRR update. Its coverage jump made the guard set .15.
+  The update chain is not in this backtest (00Z chain only), so 177 says nothing about update-specific behaviour.
