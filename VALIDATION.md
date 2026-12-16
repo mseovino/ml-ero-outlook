@@ -10200,3 +10200,6 @@ at run time (the same files 176 reads). **If FAIL:** record it; no change.
   - with 176: 43;
   - with 176 + 178: 47.
   - 178 does not reduce this case: most of what is left comes from the guard (coverage SLGT -> impact MRGL).
+- **Deployed 2026-12-16 (forecaster OK after seeing the 12/16 case):** static bundle with "days_c1" and
+  `rules.H1_days`. Rollback: remove `H1_days` (or "days_c1") from the config, then `run_health write` and a static
+  upload. **Live check:** compare `prob` with `prob_c0` against PP at the 2027-03-31 re-check (174b).

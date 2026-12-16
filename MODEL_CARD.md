@@ -286,6 +286,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | D | 20 cells; Day 2: 15; Day 3: 20 | isolated MDT smaller than this -> SLGT unless peak >= .70 |
 | MDT remap | Day 2: 0.35 -> .40; Day 3: 0.3 -> .40 | impact-scale MDT: this calibrated value maps to MDT (.15 and .70 fixed, piecewise linear; VALIDATION 128) |
 | K | AIFS >= 2.0 in | a MDT group removed by D keeps its calibrated values when AIFS Single 24-h QPF reaches this anywhere in it (Days 1-3; 115l) |
+| H1 | Days 1-3 below the MDT remap point: calibration with log(peak 6-h AI rain / FFG6) and GEFS CAPE terms (`days_c1`, VALIDATION 178, since 2026-12-16); at and above the remap point the plain calibration, so MDT+ never changes; falls back to the plain calibration when inputs are missing | intensity-aware MRGL / SLGT |
 | M | Day 1 .025, Day 2 .030, Days 3-4 .035, Day 5 .040 (`M_t_day`, VALIDATION 175, since 2026-12-14; was .025 at every lead); .040 at Days 1-3 in regime R, CAPE < 250 and peak 6-h AI rain < .5 FFG6 (`M_t_R`, VALIDATION 176, since 2026-12-16) | cells from the line up to 5% are raised to MRGL |
 | buffer | 60 km | how close features must be to count as one area |
 | guard | cap_slgt | never more than one category below the first guess, capped at SLGT |

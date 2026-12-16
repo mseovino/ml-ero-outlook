@@ -81,7 +81,10 @@ practically perfect ERO (section 128).
     `VALIDATION.md` 175): 2.5% at Day 1, 3% at Day 2, 3.5% at Days 3-4, 4% at Day 5, so the MRGL area is about the same
     size relative to the truth at every lead (one 2.5% line made Days 2-5 MRGL progressively too broad). Since
     2026-12-16 (`VALIDATION.md` 176) the line is 4% at Days 1-3 in low-instability, under-FFG cells (GEFS CAPE < 250
-    J/kg and peak 6-h AI rain < half the 6-h FFG), where weak MRGLs verified worst;
+    J/kg and peak 6-h AI rain < half the 6-h FFG), where weak MRGLs verified worst. Since 2026-12-16
+    (`VALIDATION.md` 178), below the MDT line the Days 1-3 calibration also uses CAPE and peak 6-h rain vs FFG (more
+    MRGL / SLGT with instability and heavy rates, less without); MDT and HIGH are unchanged by construction, and each
+    run also saves the plain-calibration result (`prob_c0`) for live verification;
   - a guard: never more than one category below the first guess (capped at SLGT);
   - a QPF floor: first guess >= 30% and AIFS >= 2 in -> at least SLGT;
   - a **severity override**: where Model B reaches its HIGH threshold, a calibrated MDT the area rules removed is
