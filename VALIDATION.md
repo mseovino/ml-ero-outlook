@@ -10156,3 +10156,28 @@ So every calibrated MDT+ cell is identical to live, and no new MDT+ is possible.
 
 **If PASS:** offer it. A live deploy needs the C1 / C3 coefficients refitted on all months and the intensity inputs
 at run time (the same files 176 reads). **If FAIL:** record it; no change.
+
+## 178 Result (run 2026-12-16; scripts/s178_refit_below_mdt.py; output/s178_refit_below_mdt.txt) - PASS (H1)
+- 1164 Days 1-3 grids; chain check 0 mismatches; MDT+ identical to live (checked).
+- **Score (mean of MRGL+ and SLGT+ CSI):**
+  - live .3569;
+  - H1 .3627 (+.0058; bootstrap lower bounds +.0034 to +.0038);
+  - H3 .3630 (+.0061).
+  - Both pass. H3 is within .001, so H1 is chosen (no truth change).
+- **H1 by lead:**
+  - MRGL+ CSI +.0021 / +.0018 / +.0015;
+  - SLGT+ CSI +.0040 / +.0100 / +.0170 (Day 3 SLGT+ .258 -> .275).
+  - Pooled bias MRGL+ 1.19 -> 1.21, SLGT+ .83 -> .87. Cool-season SLGT+ CSI .243 -> .256.
+- **Where it moves:** the intensity terms add SLGT where CAPE / rain-vs-FFG are high and take it away where they are
+  low. In East R cells, H1 trims more:
+  - MRGL+ bias 1.01 -> .90, SLGT+ .73 -> .56;
+  - but accuracy there dips slightly (MRGL+ CSI .273 -> .269, SLGT+ .213 -> .193).
+  - PP cells in R no longer covered: MRGL+ 2571, SLGT+ 1692.
+  - The overall gain comes from higher-intensity setups.
+- **Evidence caveat:** second look at 157's leave-one-month-out predictions (as pre-registered).
+- **Deploy needs:**
+  - H1 (C1) coefficients refitted on all months, Days 1-3;
+  - the live calibration reading the run's `v20_inputs_live_2run` ratio and `ingr_inputs` CAPE (the same files and
+    definitions 157 trained on and 176 reads);
+  - the C0 / C1 hybrid at the MDT remap point.
+  - Offered to the forecaster; no live change yet.
