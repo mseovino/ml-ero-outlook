@@ -10072,3 +10072,39 @@ is the best one (MDT / HIGH come down to impacts). So **x = .040** (best pooled 
   coverage category), which made 28 of the 59 Day 1 Northeast MRGL cells on 2026-12-16 and the 16Z-update SLGT in
   Maine. That is section 177.
 - **Rollback:** remove `M_t_R` from the config, then `run_health write` and a static upload.
+
+## 177 Regime-dependent guard (pre-registered 2026-12-16, before any number)
+**Why:** the guard rule G' (115e) keeps the impact category at least one below the coverage first guess, up to SLGT:
+coverage SLGT -> impact at least MRGL; coverage MDT+ -> impact at least SLGT. The coverage scale runs about one
+category hot, most of all in broad rain shields. On 2026-12-16:
+- the guard made 28 of the 59 Day 1 Northeast MRGL cells (00Z);
+- in the 16Z update it set 5 Maine cells to exactly .15 (SLGT) with ~1 in of rain, peak 6-h rain ~30% of FFG, CAPE
+  20-40 J/kg and snow on the back end. The forecaster thinks no area belongs there.
+
+176 cannot reach these cells.
+
+**Change tested:** in regime R cells (as deployed in 176, live CAPE source), Days 1-3:
+- G-mrgl: the guard floor tops out at MRGL (coverage MDT+ no longer forces SLGT);
+- G-off: no guard.
+
+Outside R, and at Days 4-5, nothing changes. All other rules, including 175/176, as live.
+
+**Data:** backtest 2025-07-02 .. 2026-09-30, Days 1-3, live chain (`s157_preds` C0), truth PP v5.3, land cells.
+
+**Selection (forecaster rule for MRGL / SLGT: the most accurate wins):** the score is the mean of pooled Days 1-3
+MRGL+ CSI and SLGT+ CSI vs PP. The candidate with the highest score among those meeting criterion 1 is chosen. If no
+candidate beats live by more than .0005, live stays.
+
+**PASS** (all of):
+1. MRGL+ and SLGT+ CSI each >= live - .002 pooled and >= live - .005 at each of Days 1-3; day-block bootstrap (seeds
+   0-2) lower bound of the pooled score difference > -.010.
+2. The chosen candidate's score beats live by more than .0005.
+3. MDT+ unchanged (the guard never sets MDT; checked).
+
+**Reported:**
+- MRGL+ / SLGT+ bias, POD and CSI by lead, all cells and East R cells;
+- cool and warm season;
+- PP SLGT+ and MRGL+ cells in R no longer covered.
+
+**If PASS:** deploy on the forecaster's standing rule (narrow config change; code wired dormant beforehand).
+**If FAIL:** record it; no change.
