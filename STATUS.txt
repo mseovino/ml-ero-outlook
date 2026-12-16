@@ -1,0 +1,2 @@
+upload run 49846335598 2026-12-16T16:28Z: static.tar.gz -> static: success
+release static assets: static-20261102T002345Z.tar.gz 78198394, static-e2.tar.gz 78189118, static.tar.gz 143938012
