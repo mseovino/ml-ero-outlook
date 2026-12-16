@@ -102,7 +102,21 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
         nud, nst = live_cal(init, probs, valid, d30, out)
     except Exception as e:
         nst = {"error": str(e)[:100]}
-    det = apply_init_detail(int(init), probs, valid, d30, aifs, sevs, cal_override=nud)
+    regimes, rst = {}, {}
+    try:   # section 176: regime R (CAPE < 250 J/kg, peak 6-h AI rain < .5 x FFG6) from the run's 00Z inputs; any failure -> live line
+        from scripts.support72 import regime_of
+        fi, fv = C.PROCESSED / "ingr_inputs" / f"{init}.npz", C.PROCESSED / "v20_inputs_live_2run" / f"{init}.npz"
+        if fi.exists() and fv.exists():
+            with np.load(fi) as zi, np.load(fv) as zv:
+                for d in probs:
+                    ks = [f"{d}_cape_max", f"{d}_r_aifs_pk6", f"{d}_r_ag_pk6"]
+                    if d <= 3 and ks[0] in zi.files and ks[1] in zv.files and ks[2] in zv.files:
+                        ratio = np.fmax(zv[ks[1]].astype(float), zv[ks[2]].astype(float))
+                        regimes[d] = regime_of(zi[ks[0]].astype(float), ratio) == "R"
+        rst = {"days": sorted(regimes), "cells": {str(d): int(g.sum()) for d, g in regimes.items()}}
+    except Exception as e:
+        regimes, rst = {}, {"error": str(e)[:100]}
+    det = apply_init_detail(int(init), probs, valid, d30, aifs, sevs, cal_override=nud, regimes=regimes)
     sh = {d: g for d, (g, _) in det.items()}
     pre166, op = {}, {}
     try:   # section 166 / 173: MDT / HIGH operating point on Days 1-3 (models/op166.json); any failure -> unchanged
@@ -121,7 +135,7 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
-            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, "op166": op, **(extra or {})}
+            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, "op166": op, "regime_r": rst, **(extra or {})}
     for d, g in sh.items():
         cat = cat_of(np.nan_to_num(g, nan=0.0)).astype(np.uint8)
         extra_ = {"pre166": pre166[d].astype(np.float32)} if d in pre166 else {}   # before the 166 operating point

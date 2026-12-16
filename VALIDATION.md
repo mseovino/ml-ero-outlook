@@ -10054,3 +10054,21 @@ ratio grids the map already computes). **If FAIL:** record it; no change.
   candidates, so in effect it picked the most aggressive line. .050 swings East R MRGL from 1.27x PP to .85x
   (under-forecast). .040 has the best CSI and leaves East R at about PP size. Both are offered to the forecaster
   with that trade stated; no live change without the forecaster's OK.
+
+**176 forecaster decision and deploy (2026-12-16).** The forecaster's rule for MRGL / SLGT: the most accurate option
+is the best one (MDT / HIGH come down to impacts). So **x = .040** (best pooled CSI), not the tie-break pick .050.
+- **Live CAPE check** (`python -m scripts.s176_regime_mrgl live`; output/s176_regime_mrgl_live.txt): the live layer
+  reads CAPE from `data/processed/ingr_inputs` (GEFS mean CAPE, max over the day), not the c00 two-time CAPE above.
+  The two agree on 94% of cells at CAPE < 250. Rerun with the live CAPE: .040 still has the best pooled CSI (+.0013;
+  Days 1-3 +.0025 / +.0008 / +.0007); R verification .606 -> .642; East R bias 1.30 -> 1.01.
+- **Deployed:** `rules.M_t_R` = .04, `M_t_R_days` = [1, 2, 3] in `models/impact_overlay.json`.
+  `scripts/live_impact_overlay.py` builds the regime-R grid from the run's ingr_inputs and v20_inputs_live_2run
+  files. Missing inputs or any failure fall back to the live line, recorded in `meta_impactov.json` as `regime_r`.
+  The 16Z / ~17Z updates use the same 00Z inputs.
+- **Parity on copies of 10 archived runs (old vs new):**
+  - Days 4-5 identical; the only differences are cells promoted to exactly .05 that now keep their value (< .04).
+  - MRGL+ cells removed: Day 1 12%, Day 2 6%, Day 3 5%.
+- **What it does not touch:** MRGL from the guard rule (G': the impact category is never more than one below the
+  coverage category), which made 28 of the 59 Day 1 Northeast MRGL cells on 2026-12-16 and the 16Z-update SLGT in
+  Maine. That is section 177.
+- **Rollback:** remove `M_t_R` from the config, then `run_health write` and a static upload.

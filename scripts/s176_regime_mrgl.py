@@ -1,5 +1,7 @@
 """Section 176: regime-dependent MRGL line (VALIDATION.md 176).
-    python -m scripts.s176_regime_mrgl   -> output/s176_regime_mrgl.txt
+    python -m scripts.s176_regime_mrgl [live]   -> output/s176_regime_mrgl.txt (live: _live.txt)
+live: CAPE from the live ingredient files (data/processed/ingr_inputs, GEFS mean CAPE, max over the day), as the live
+layer reads it, instead of the c00 two-time CAPE of section 174 (94% cell agreement on CAPE < 250).
 In regime R cells (CAPE < 250 J/kg and peak 6-h AI rain < .5 x FFG6) the MRGL line is max(lead line, x); elsewhere the
 live per-lead line (175). Same identity as 175: the final field for any line equals the chain with the rule off, with
 cells line <= p < .05 raised to .05 (checked against the full live chain first).
@@ -17,7 +19,8 @@ from scripts.s160_ingredients import ingredients
 from scripts.s164_two_tier import init_of
 from scripts.support72 import regime_of
 
-OUTF = C.OUTPUT / "s176_regime_mrgl.txt"
+LIVE_CAPE = len(__import__("sys").argv) > 1 and __import__("sys").argv[1] == "live"
+OUTF = C.OUTPUT / ("s176_regime_mrgl_live.txt" if LIVE_CAPE else "s176_regime_mrgl.txt")
 VDIR = C.PROCESSED / "v20_inputs_2run"
 XS = [0.030, 0.035, 0.040, 0.045, 0.050]
 EAST = ("NE", "SE", "MDWST")
@@ -77,6 +80,12 @@ def main():
         f0 = shadow(GC[k], ML[k], AI.get(k), SV.get(k), d, m0)
         R = np.zeros_like(L)
         G, vf = ingredients(ini, d), VDIR / f"{ini}.npz"
+        if LIVE_CAPE:
+            lf = C.PROCESSED / "ingr_inputs" / f"{ini}.npz"
+            G = None
+            if lf.exists():
+                with np.load(lf) as zl:
+                    G = {"cape_max": zl[f"{d}_cape_max"].astype(float)} if f"{d}_cape_max" in zl.files else None
         if G is not None and vf.exists():
             with np.load(vf) as zv:
                 if f"{d}_r_aifs_pk6" in zv.files:

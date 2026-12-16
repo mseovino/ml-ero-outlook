@@ -175,7 +175,7 @@ def day_rules(model, day):
     return r.get("mdt_t", {}).get(str(day), 0.40), r.get("D_n_day", {}).get(str(day), r["D_n"])
 
 
-def rules(c, model, raw, aifs_in=None, day=None):
+def rules(c, model, raw, aifs_in=None, day=None, regime_r=None):
     """115e chain: S(15) SLGT small-area -> D(20) MDT small-area -> [115l K2: keep D-removed MDT groups with AIFS >=
     2 in] -> M(.025; per lead via rules M_t_day since 175) MRGL line -> guard G' against raw, then (115g) the QPF floor: raw >= Q_r and AIFS 24-h QPF >= Q_in
     inches -> at least SLGT (AIFS steps skipped if aifs_in None)."""
@@ -187,6 +187,8 @@ def rules(c, model, raw, aifs_in=None, day=None):
     if r.get("K"):
         c = keep_corroborated(c, c1, aifs_in, r["K"]["q_in"], dn, r["buf_km"])
     mt = r.get("M_t_day", {}).get(str(day), r["M_t"]) if day is not None else r["M_t"]   # 175: per-lead MRGL line
+    if regime_r is not None and "M_t_R" in r and day in r.get("M_t_R_days", []):   # 176: higher line in regime R
+        mt = np.where(regime_r, max(mt, r["M_t_R"]), mt)
     c = np.where(np.isfinite(c) & (c >= mt) & (c < 0.05), 0.05, c)
     c = guard_cap(c, raw)
     if aifs_in is not None and "Q_r" in r:
@@ -195,17 +197,18 @@ def rules(c, model, raw, aifs_in=None, day=None):
     return c
 
 
-def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None, cal_override=None):
+def apply_init_detail(init, probs, valid_of, d30, aifs_in=None, sevs=None, cal_override=None, regimes=None):
     """As apply_init, but returns {day: (final grid, calibrated grid before the area rules / guard / QPF floor)}.
-    The second grid is display-only (map readout). sevs {day: (severity grid, tau)} enables rule V (115i, v3.1)."""
+    The second grid is display-only (map readout). sevs {day: (severity grid, tau)} enables rule V (115i, v3.1).
+    regimes {day: bool grid of regime R cells} enables the 176 MRGL line there (missing day -> live line)."""
     model = json.loads(MODEL.read_text())
-    aifs_in, sevs = aifs_in or {}, sevs or {}
+    aifs_in, sevs, regimes = aifs_in or {}, sevs or {}, regimes or {}
     use_v = model["rules"].get("V", False)
     out = {}
     for d, p in probs.items():
         c0 = (cal_override or {}).get(d)   # section 155: the impact nudger's calibrated grid replaces Candidate C
         cal = mdt_remap(c0 if c0 is not None else calibrate(p, d, valid_of[d], d30, model), day_rules(model, d)[0])   # 128: Day 3 t .35
-        fin = rules(cal, model, p, aifs_in.get(d), d)
+        fin = rules(cal, model, p, aifs_in.get(d), d, regimes.get(d))
         if use_v and d in sevs:
             fin = sev_override(fin, cal, *sevs[d])
         out[d] = (fin, cal)

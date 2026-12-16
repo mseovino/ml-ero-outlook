@@ -79,7 +79,9 @@ practically perfect ERO (section 128).
     70% or more;
   - the MRGL line: cells from the line up to 5% are raised to MRGL. The line is set per lead (since 2026-12-14,
     `VALIDATION.md` 175): 2.5% at Day 1, 3% at Day 2, 3.5% at Days 3-4, 4% at Day 5, so the MRGL area is about the same
-    size relative to the truth at every lead (one 2.5% line made Days 2-5 MRGL progressively too broad);
+    size relative to the truth at every lead (one 2.5% line made Days 2-5 MRGL progressively too broad). Since
+    2026-12-16 (`VALIDATION.md` 176) the line is 4% at Days 1-3 in low-instability, under-FFG cells (GEFS CAPE < 250
+    J/kg and peak 6-h AI rain < half the 6-h FFG), where weak MRGLs verified worst;
   - a guard: never more than one category below the first guess (capped at SLGT);
   - a QPF floor: first guess >= 30% and AIFS >= 2 in -> at least SLGT;
   - a **severity override**: where Model B reaches its HIGH threshold, a calibrated MDT the area rules removed is
@@ -146,7 +148,7 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 |---|---|
 | `MODEL_CARD.md` | How every layer was trained: data, inputs, weights, thresholds (generated from the live model files by `scripts/model_card.py`) |
 | `HANDOFF.md` | Current state, rules, gotchas, deployment procedure, deletions log |
-| `VALIDATION.md` | Every pre-registered test and its result, sections 1–172 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end, layer audit, rebuild, two-tier upper end and input checks (IVT, soil, CREST, HRRR): 157–172) |
+| `VALIDATION.md` | Every pre-registered test and its result, sections 1–176 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end, layer audit, rebuild, two-tier upper end and input checks (IVT, soil, CREST, HRRR): 157–172; MRGL lines: 175–176) |
 | `AUDIT_CASES.md` | Live case log: forecasts vs WPC vs what happened, including forecaster reasoning |
 | `DESIGN_TARGET.md` | What the target should be, including the ERO definition from WPC training |
 | `UPPER_END_REBUILD.md` | Design (2026-12-13) for rebuilding the impact-scale MDT / HIGH end after VALIDATION 157-158: coverage stays, severity model on the long record, small category map on PP-IS |
