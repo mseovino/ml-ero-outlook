@@ -9999,3 +9999,39 @@ promotion; .025 is live. Everything else in the chain is unchanged.
 - **MRGL+ cells removed on those Oct-Nov runs:** Day 2 15%, Day 3 12%, Day 4 34%, Day 5 40%.
 - **Rollback:** delete `M_t_day` from the config (previous file kept locally), then `run_health write` and re-upload
   the static bundle.
+
+## 176 Regime-dependent MRGL line (pre-registered 2026-12-16, before any number)
+**Why:** the forecaster has seen the same case several times this fall: a broad Day 1-3 MRGL in the East with light
+to moderate rain (~.7 in / 24 h), peak 6-h rain ~20% of FFG and almost no CAPE (e.g. Day 1 valid 2026-12-16,
+Pennsylvania to Maine, where WPC had nothing). Flooding there is not impossible, but not MRGL-likely. On that day 50
+of the 64 MRGL cells came only from the MRGL-line rule (calibrated 2.5-5% raised to 5%). 174 found MRGL in regime R
+verifies worse than elsewhere (.51 vs .63) at about the same size; 175 left the Day 1 line at .025.
+
+**Change tested:** in regime R cells only (`support72.regime_of`: GEFS c00 day-max CAPE < 250 J/kg and
+max(AIFS ENS, AIGEFS) peak 6-h rain < .5 x FFG6), the MRGL line is t_R instead of the lead's live line. Outside R
+nothing changes. Days 1-3 only (the regime inputs exist only there; Days 4-5 already have the higher 175 lines).
+
+**Candidates:** t_R = max(lead line, x), x in {.030, .035, .040, .045, .050}. x = .050 means no MRGL promotion in R.
+Live: Day 1 .025, Day 2 .030, Day 3 .035 everywhere.
+
+**Data:**
+- backtest 2025-07-02 .. 2026-09-30, Days 1-3, live impact chain incl. the 175 per-lead lines (leave-one-month-out
+  calibration, `s157_preds` C0);
+- truth PP v5.3; land cells; grids without regime inputs keep the live chain.
+
+**Selection:** among candidates meeting criterion 1, the one with the highest pooled Days 1-3 MRGL+ CSI; within .001
+of the best, the higher x wins (fewer weak MRGLs; the forecaster prefers that).
+
+**PASS** (all of):
+1. Pooled Days 1-3 MRGL+ CSI vs PP >= live - .002, and >= live - .005 at each of Days 1-3; day-block bootstrap
+   (seeds 0-2) lower bound of the pooled difference > -.010.
+2. In regime R, the share of MRGL+ cells within 2 cells of PP MRGL+ (verification) rises.
+3. SLGT+ unchanged (by construction; checked).
+
+**Reported:**
+- MRGL+ bias / POD / CSI by lead, all cells and East-R cells, live vs chosen; WPC issued MRGL+ in R as context;
+- the cool season (Oct-May) and warm season separately;
+- PP MRGL+ cells in R lost from our MRGL (missed events), by region.
+
+**If PASS:** offer the forecaster the regime line as a narrow config change (the live layer would need the CAPE and
+ratio grids the map already computes). **If FAIL:** record it; no change.
