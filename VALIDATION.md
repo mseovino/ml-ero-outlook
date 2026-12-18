@@ -10239,3 +10239,63 @@ ratio (max of AIFS and AIGEFS, as 176) < x are set to .39 (SLGT), with x in {.25
   near the cells). With fewer than 10 West MDT days the result is descriptive and a deploy is a judgment call.
 
 **If PASS:** offer it to the forecaster. **If FAIL:** record it; no change.
+
+## 179 Result (run 2026-12-18; scripts/s179_west.py; output/s179_west.txt) - 179b FAIL, 179c FAIL, no change
+- 1,899 grids (Days 1-5), backtest 2025-07-02 .. 2026-09-30.
+
+**179a, West MRGL+ bias by lead (backtest):**
+
+| Lead | All months | Cool season |
+|---|---|---|
+| Day 1 | 1.07 | .80 |
+| Day 2 | 1.03 | .76 |
+| Day 3 | 1.03 | .75 |
+| Day 4 | 1.01 | .82 |
+| Day 5 | 1.04 | .83 |
+
+- In the backtest, Days 4-5 are not systematically wider than Days 1-3 in the West.
+- Cool-season Days 4-5 under-forecast SLGT+ (bias .44 / .31).
+- Live runs 10/14-12/18 against provisional PP (62 valid days) differ:
+
+| Lead | Live MRGL+ bias | Live SLGT+ bias |
+|---|---|---|
+| Day 1 | .78 | .74 |
+| Day 2 | 1.05 | .91 |
+| Day 3 | 1.03 | .65 |
+| Day 4 | 1.31 | .45 |
+| Day 5 | 1.41 | .44 |
+
+So this season Days 4-5 are wide at MRGL and Day 1 is narrow; the backtest does not show that pattern.
+
+**179b (West Days 4-5 scale): FAIL.** Every candidate lowers the score.
+- Pacific k .9: -.0015; Pacific k .5: -.0104; West sets: -.012 to -.120.
+- Cool-season gain is negative throughout.
+- On the live runs, scaling also lowers MRGL+ CSI (Day 4 .379 -> .335-.345; Day 5 .341 -> .322-.331). So the extra
+  Day 4-5 area holds hits as well as misses.
+- Caveat: the live candidates are re-chained from the published pre-rule grid, which differs from the published
+  Days 4-5 field in 1,754 West category cells (regional maps). So the live comparison is approximate.
+
+**179c (West MDT needs peak 6-h ratio >= x): FAIL.**
+
+| Candidate | West MDT+ CSI | Forecast cells |
+|---|---|---|
+| live | .121 | 3,760 |
+| x .25 | .086 | 839 |
+| x .35 | .052 | 415 |
+| x .50 | .024 | 128 |
+
+- 57 West MDT days. Many low-ratio West MDTs verified MDT+ in PP: cool-season Pacific cases (12/09-12/10/2025, ratio
+  about .2) and monsoon cases (ratio .1-.2).
+- Rain / FFG6 does not separate West MDT hits from misses, so the 12/19 Day 3 MDT (ratio about .12) is not unusual
+  against history.
+
+**Extra descriptive check (not pre-registered, no selection): did 176 + 178 cost the Pacific region?**
+- Pacific cool-season MRGL+ CSI: Day 1 .465 -> .453, Day 2 .465 -> .455, Day 3 .453 -> .449; bias about .96 -> .88.
+- Pacific cool-season SLGT+: unchanged within .007.
+- WEST other: mixed, within about +/-.01.
+- This is a small loss, recorded for the 2027-03-31 re-check. A Pacific exemption from the 176 line would need its own
+  pre-registration.
+
+**Conclusion:** no backtest evidence for a West lead or MDT fix. The 12/18-12/19 swings look like this season's
+behaviour, not a model-structure bias: live Days 4-5 are wide at MRGL and live Day 1 is narrow. Re-check at
+2027-03-31 together with 174b / 178, with final PP.
