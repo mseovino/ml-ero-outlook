@@ -10323,3 +10323,20 @@ predictions (the same rule for every arm). Days 1-3 fitted separately.
 - Anything else: "mixed", reported as such.
 - Implication: climbing -> keep the April refit (the +65 Oct-Dec days are ~+14%); consider moving it earlier only if
   B's .75 -> 1.00 gain is >= .005 BSS. Flat or mixed -> April refit stays as planned, with no extra urgency.
+
+## 180 Result (run 2026-12-18; scripts/s180_learning_curve.py; output/s180_learning_curve.txt) - FLAT
+
+| Test | f .50 | f .75 | f 1.00 | gain .50->.75 | gain .75->1.00 | seed SD (.75) | MRGL+ CSI (.50/.75/1.00) |
+|---|---|---|---|---|---|---|---|
+| A warm held-back (96 days) | .1208 | .1225 | .1228 | +.0018 | +.0003 | .0011 | .151 / .150 / .151 |
+| B cool LOMO Nov-Mar (101 days) | .1915 | .1966 | .1954 | +.0051 | -.0012 | .0013 | .199 / .203 / .201 |
+
+Fair categorical BSS, Days 1-3 pooled; f < 1 is the mean of seeds 0-2.
+
+**Verdict: FLAT** in both tests (pre-registered rule): going from 75% to 100% of the training days adds nothing
+beyond seed noise. Halving the data costs a little (about .002 warm, .005 cool), so the curve has levelled off
+somewhere around 9-12 months of data. Caveat: this is the linear stack on fixed inputs; it says nothing about richer
+models that could use more data, or about new regimes the Oct-Dec 2026 days might add.
+
+**Implication:** no case for an early refit. The April 2027 refit stays as planned; its value will come mainly from
+final truth and from more cool-season *variety* (events), not from row count.
