@@ -10203,3 +10203,39 @@ at run time (the same files 176 reads). **If FAIL:** record it; no change.
 - **Deployed 2026-12-16 (forecaster OK after seeing the 12/16 case):** static bundle with "days_c1" and
   `rules.H1_days`. Rollback: remove `H1_days` (or "days_c1") from the config, then `run_health write` and a static
   upload. **Live check:** compare `prob` with `prob_c0` against PP at the 2027-03-31 re-check (174b).
+
+## 179 West lead consistency and West MDT (pre-registered 2026-12-18, before any number)
+**Why:** the forecaster (2026-12-18) did not like the Pacific Northwest run-to-run behaviour for 12/18 and 12/19.
+- 12/18: about .39 at Days 5-4, then nothing at Days 2-1.
+- 12/19: MRGL / small SLGT at Days 5-4, then MDT at Day 3, then .39 at Day 2.
+
+A look at the published runs, 10/18-12/19, Pacific Northwest land: MRGL+ cells summed over 30 days with all five leads
+were D5 823, D4 695, D3 492, D2 456, D1 234. The QPF barely changed between leads. The Days 4-5 model (E2) has no FFG
+input; the Days 1-3 model does, and Pacific Northwest FFG is about 4-5 in / 6 h. The 12/19 Day 3 MDT had peak 6-h AI
+rain about .12 x FFG6 and CAPE about 20.
+
+**Data:** backtest 2025-07-02 .. 2026-09-30, `s157_preds.npz` C0 through the live chain (`s133_d45.shadow`), truth
+PP v5.3, land cells. West = regions "Pacific" and "WEST other". Live runs since 10/14 against provisional PP are a
+check only, not used for selection.
+
+**179a (descriptive):** West MRGL+ / SLGT+ / MDT+ forecast cells, bias, POD and CSI by lead (Days 1-5), all months and
+cool season (Oct-May), backtest and live.
+
+**179b (candidate: West Days 4-5 scale):** on Days 4-5 in West cells, both the calibrated value and the raw coverage
+(which drives the guard) are multiplied by k, then the live chain runs.
+- k in {.5, .6, .7, .8, .9}; region sets {Pacific} and {Pacific + WEST other}. Other regions and Days 1-3 are unchanged.
+- **Score:** mean of West MRGL+ and SLGT+ CSI pooled over Days 4-5.
+- **PASS** (chosen candidate):
+  1. score gain >= +.005, day-block bootstrap (seeds 0-2) lower bound > 0;
+  2. West MRGL+ and SLGT+ CSI each >= live - .005 at Day 4 and at Day 5;
+  3. cool-season score gain >= 0.
+- **Selection:** best score among passing; within .002, the larger k (smaller change), then the Pacific-only set.
+
+**179c (candidate: West MDT needs intensity, Days 1-3):** West cells with final value >= .40 and peak 6-h AI rain
+ratio (max of AIFS and AIGEFS, as 176) < x are set to .39 (SLGT), with x in {.25, .35, .50}.
+- MRGL+ and SLGT+ are unchanged by construction (checked).
+- **PASS:** West MDT+ CSI >= live and West MDT+ forecast cells fall. Within .005 of the best CSI, the larger x.
+- West MDT is rare, so every West MDT day in the backtest is listed (valid, lead, cells, peak ratio, PP max on and
+  near the cells). With fewer than 10 West MDT days the result is descriptive and a deploy is a judgment call.
+
+**If PASS:** offer it to the forecaster. **If FAIL:** record it; no change.
