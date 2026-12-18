@@ -10299,3 +10299,27 @@ So this season Days 4-5 are wide at MRGL and Day 1 is narrow; the backtest does 
 **Conclusion:** no backtest evidence for a West lead or MDT fix. The 12/18-12/19 swings look like this season's
 behaviour, not a model-structure bias: live Days 4-5 are wide at MRGL and live Day 1 is narrow. Re-check at
 2027-03-31 together with 174b / 178, with final PP.
+
+## 180 Learning curve for the Days 1-3 coverage stack (pre-registered 2026-12-18, before any number)
+
+**Question.** Is the v2.0 Days 1-3 stack still data-limited? If skill still rises with more training days, the
+planned April 2027 refit (full 2026-27 cool season) should pay off, and an earlier refit might be worth it. If it is
+flat, data volume is not the bottleneck. Research only; nothing live changes.
+
+**Design.** Same rows, features (v1.0 base + add-ons + v2.0 2-run columns), labels (official masked UFVS) and fitter
+(lr_fit(1.0), seed-0 negative sampling) as the live v2.0. Each arm keeps a random fraction f of the training *valid
+days* (f = 0.50, 0.75, 1.00; seeds 0, 1, 2 for f < 1). Calibration: isotonic on the arm's own in-sample training
+predictions (the same rule for every arm). Days 1-3 fitted separately.
+- **A (warm, held back):** train on the fit period (inits to 2026-06-30), test on the held-back inits 2026-07-01 on.
+- **B (cool, leave-one-month-out):** for each of Nov 2025, Dec 2025, Jan, Feb, Mar 2026, train on the other fit-period
+  months, test on that month; pooled.
+
+**Metric.** Primary: fair categorical BSS (fit_v20.cat_table), Days 1-3 pooled. Secondary: MRGL+ (>= .05) CSI.
+
+**Decision rule.**
+- "Still climbing" if, in both A and B, mean BSS rises from f .50 to .75 *and* from .75 to 1.00, with the .75 -> 1.00
+  gain larger than the seed SD of the .75 arm.
+- "Flat" if the .75 -> 1.00 gain is within the seed SD (or negative) in both A and B.
+- Anything else: "mixed", reported as such.
+- Implication: climbing -> keep the April refit (the +65 Oct-Dec days are ~+14%); consider moving it earlier only if
+  B's .75 -> 1.00 gain is >= .005 BSS. Flat or mixed -> April refit stays as planned, with no extra urgency.
