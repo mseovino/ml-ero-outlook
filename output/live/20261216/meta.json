@@ -1,0 +1,61 @@
+{
+ "created_utc": "2026-12-16T06:57:30.327676+00:00",
+ "late_after_08z": false,
+ "init": "2026-12-16 00Z",
+ "git_commit": "4d42051331e8913f2c3e84c5ab9e8294d562d856",
+ "git_dirty": true,
+ "model_file": "ero_lgbm.txt",
+ "model_sha256": "99cd0dd942d63777dfbdfb6c6be97130063abf1197e39a027f98968916486eb7",
+ "v3_model_file": "ero_v3_final.txt",
+ "v3_model_sha256": "9dee66502bc60a65979200cb932e9aab5630ef6f6d18e8615de915a1a8450f1c",
+ "blend": "0.5 * v2 + 0.5 * v3 (smoothed after blending)",
+ "grids": {
+  "day1": {
+   "valid": "2026-12-16",
+   "sha256": "73341388677880a2c16826c628c218d25dd9c2fa254fb7f27fff77f9e81b0833",
+   "max_prob": 0.11795011162757874
+  },
+  "day2": {
+   "valid": "2026-12-17",
+   "sha256": "a335f3c0ce2b3998d3e8046637e84cedf5a21fc24f5c96758fc7c6a04c033b94",
+   "max_prob": 0.16512459516525269
+  },
+  "day3": {
+   "valid": "2026-12-18",
+   "sha256": "269af6ec8b233048a56e95b97d5e357c42714b250884d355f99795e7df5d1539",
+   "max_prob": 0.17340804636478424
+  }
+ },
+ "v11_stack_sha256": "5a101f429302a54b5ce8f5beca3ad70315dea86a428d879c46782a0c51fa623c",
+ "ai_inputs": {
+  "aifsens_ep": "ok",
+  "aigefs": "ok",
+  "ifsens_ep12": "ok"
+ },
+ "v11_missing": {
+  "day1": {
+   "aifsens_missing": false,
+   "aigefs_missing": false
+  },
+  "day2": {
+   "aifsens_missing": false,
+   "aigefs_missing": false
+  },
+  "day3": {
+   "aifsens_missing": false,
+   "aigefs_missing": false
+  }
+ },
+ "health": {
+  "status": "COMPLETE",
+  "components": {
+   "Days 4-5": "ok",
+   "v1.2": "ok",
+   "v2.0": "ok",
+   "Model B (v2.0 base)": "ok",
+   "impact layer": "ok"
+  },
+  "warnings": [],
+  "manifest_problems": []
+ }
+}

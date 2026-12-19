@@ -1,0 +1,69 @@
+{
+ "init": "20261216",
+ "model_sha256": "8fc40c4ad7c4a9a844d483f17167165cfeb54483ed86fa8a04943190d1c1624b",
+ "days": {
+  "1": {
+   "max": 0.0940405426002134,
+   "cells": [
+    59,
+    0,
+    0,
+    0
+   ]
+  },
+  "2": {
+   "max": 0.149,
+   "cells": [
+    25,
+    0,
+    0,
+    0
+   ]
+  },
+  "3": {
+   "max": 0.07708497763746386,
+   "cells": [
+    18,
+    0,
+    0,
+    0
+   ]
+  },
+  "4": {
+   "max": 0.149,
+   "cells": [
+    60,
+    0,
+    0,
+    0
+   ]
+  },
+  "5": {
+   "max": 0.15,
+   "cells": [
+    27,
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "written": "2026-12-16T07:47Z",
+ "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
+ "aifs_source": "v20_inputs_live_2run/20261216.npz",
+ "aifs_days": [
+  1,
+  2,
+  3
+ ],
+ "sev_override_days": [
+  1,
+  2,
+  3
+ ],
+ "nudger": {},
+ "op166": {
+  "applied": false,
+  "reason": "models/op166.json missing or models/OP166_OFF present"
+ }
+}
