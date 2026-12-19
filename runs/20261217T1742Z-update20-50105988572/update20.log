@@ -1,0 +1,17 @@
+not produced: inputs ['aigefs_06z'], cache ok
+update20: inputs late at 16:52Z; retrying in 10 min (deadline 17:40Z)
+not produced: inputs ['aigefs_06z'], cache ok
+update20: inputs late at 17:02Z; retrying in 10 min (deadline 17:40Z)
+not produced: inputs ['aigefs_06z'], cache ok
+update20: inputs late at 17:12Z; retrying in 10 min (deadline 17:40Z)
+not produced: inputs ['aigefs_06z'], cache ok
+update20: inputs late at 17:22Z; retrying in 10 min (deadline 17:40Z)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_1_states_provinces_lakes.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_coastline.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+/opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/cartopy/io/__init__.py:263: DownloadWarning: Downloading: https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_boundary_lines_land.zip
+  warnings.warn(f'Downloading: {url}', DownloadWarning)
+Model B (v2.0 (Days 4-5: v1.2)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/updates/20261217_u20: day2 sev max 0.064 HIGH 0 (base 70%+: 0); day3 sev max 0.243 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 0)
+Days 2-3 update written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/updates/20261217_u20: {'2': 0.05, '3': 0.544}
+impact overlay 20261217: day2 max 0.03 MRGL/SLGT/MDT/HIGH [0, 0, 0, 0]; day3 max 0.40 MRGL/SLGT/MDT/HIGH [21, 12, 0, 0]

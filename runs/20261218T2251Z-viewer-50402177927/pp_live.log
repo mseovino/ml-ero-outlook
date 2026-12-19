@@ -1,0 +1,14 @@
+IEM LSR 2026-12-12 attempt 0: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:139: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[ff] = np.where(df.remark[ff].str.contains(NONRAIN), "flash_nonrain", "flash_rain")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:141: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[fl] = np.where(df.remark[fl].str.contains(RIVER), "river", "flood_check")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:143: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  sev = np.where(df.remark.str.contains(S2), 2, np.where(df.remark.str.contains(S1) | t.eq("DEBRIS FLOW"), 1, 0))
+pp_live 2026-12-17: no truth (no LSR)
+pp_live 2026-10-15: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 98/63/7/0
+pp_live 2026-12-12: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-13: provisional (final); MRGL/SLGT/MDT/HIGH cells 45/0/0/0
+pp_live 2026-12-14: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 148/44/0/0
+pp_live 2026-12-15: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 44/15/0/0
+pp_live 2026-12-16: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
