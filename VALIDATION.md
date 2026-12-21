@@ -10382,3 +10382,35 @@ East = all other land. Cool = Oct-May, warm = Jun-Sep (as 179).
 
 **If PASS:** offer it to the forecaster; deploy on their OK (no shadow), with rollback. **If FAIL:** record it, no
 change; the gauge-only impact-truth refit (must-do before June 2027) is the next lever.
+
+## 181 Result (run 2026-12-21; scripts/s181_mdt_ceiling.py; output/s181_mdt_ceiling.txt) - FAIL in all four strata, no change
+- 1,899 grids (Days 1-5); ingredient inputs present on every grid; MRGL+ / SLGT+ unchanged (checked).
+
+**Backtest, MDT+ CSI vs PP v5.3, pooled Days 1-5 (live -> best candidate):**
+
+| Stratum | Live CSI | Live MDT fcst cells (hits / PP MDT obs) | Best candidate | Why it fails |
+|---|---|---|---|---|
+| East cool | .007 | 295 (9 / 1,048) | c<100: unchanged | only 2-5 changed days (needs 10); c<250+ lowers CSI |
+| East warm | .120 | 6,277 (2,221 / 14,506) | c<100 x<.35: +.000 | no gain; c<250 -.002, c<500 -.015 |
+| West cool | .139 | 939 (322 / 1,698) | c<100 x<.35: -.023 | removed cells 77-83% PP >= SLGT (real events) |
+| West warm | .084 | 3,039 (568 / 4,288) | c<100 x<.35: -.002 | removed cells 45-68% PP >= SLGT |
+
+- In the backtest the model is **not** hot at MDT in the East cool season: 295 MDT cells over 854 grids, bias .28.
+  There is almost nothing for a ceiling to remove, so the East-cool hunch cannot be tested on the backtest.
+- West: as 179c, low-CAPE / low-ratio West MDTs often verify (cool-season Pacific events).
+
+**Descriptive: published runs 10/14-12/21 vs provisional PP (67 valid days; not for selection):**
+- East Days 1-3: 586 MDT cells on 30 of 207 grids, 2.8 per grid, about 8x the backtest East-cool rate per grid.
+  - With PP: 79 of 474 hit PP MDT+ (17%); 259 (55%) had PP >= SLGT.
+  - 12/21 Day 3 alone has 112 cells.
+  - The ceilings would remove 25 (c<100 x<.35) to 103 (c<500 x<.75).
+- East Days 4-5: MDT on only 3 grids.
+  - 12/02 Day 5 and 12/03 Day 4 verified well: 73 of 92 hit PP MDT+. The ceilings would have removed 54-80 of those.
+  - 12/21 Day 4: 80 cells, not yet verifiable.
+- West: Days 1-3 248 of 504 hit PP MDT+; Days 4-5 49 of 55. The ceilings would change little (15 / 0 cells).
+
+**Conclusion:** no ceiling passes; no change. A CAPE / rate ceiling would also have removed the verified 12/02-12/03
+Days 4-5 East MDT. The real finding is a **backtest-to-live gap**: live East Days 1-3 MDT this cool season is far more
+frequent, and far less often verified, than the backtest model's. The next step is to find where in the live chain those
+cells come from (calibration, H1 / mdt_remap, V' severity restore, K2, nudger) before any new rule. That needs its own
+pre-registration. The gauge-only impact-truth refit (must-do before June 2027) stays the structural lever.
