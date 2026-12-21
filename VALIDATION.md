@@ -10835,3 +10835,24 @@ alone 29% (16-42%). The other kept cells (wet or CAPE, 1.5-3 in): 11% (9-13%). N
 removed. Cutoffs of 2-3.5 in were looked at; 3 in was taken as the round value.
 **Past model maps:** gives back 3 cells (12/13 and 12/14/2026, 0 hits, provisional PP), so it is untested on real model hits. 12/21 run: 4 cells back.
 **Looked at, not taken:** giving back every remap-only MDT with both CAPE and wet ground: +85 past cells, +13 hits, all from 5/25-26/2026; 15 other days had none.
+
+## 190 Pacific Northwest Days 4-5: does a cool-season Slight need wet ground? (pre-registered 2026-12-21, before any 2007-2019 number for this region)
+**Why:** since 10/14 the Days 4-5 maps drew SLGT in the Pacific Northwest on 8 (Day 4) and 7 (Day 5) valid days; provisional PP had not even
+MRGL there on any of them, and most were gone by Day 3. Sections 154 and 179 showed that rain extremeness and a plain scale-down do not help.
+
+**Exploratory look that produced the idea (not evidence):** Pacific Northwest Day 4-5 SLGT+ areas, 2025-26 backtest and this season. GEFS rain is
+the same for busts and hits (about 0.8-1.5 in). Mean soil-moisture percentile (0-10 cm, start of the valid day): PP SLGT+ cases .71-.82 (three
+storms), busts mostly .08-.70 (highest .76).
+
+**Independent test:** GEFSv12 reforecast control, Day 3, Oct-May 2007-2019 (data/processed/s189_refcst) vs PP v5-hist. Region: land, 45N and
+north, 120W and west. Cells with 24-h rain >= 1.0 in. Wet = soil at or above the cell's own Oct-May 70th percentile.
+**PASS (all):**
+1. PP SLGT+ rate on not-wet cells <= half the rate on wet cells;
+2. the upper bound (95%, season-block bootstrap, 2000 draws, seeds 0-1) of that ratio is < 1;
+3. not-wet rate below wet rate in at least 2 of 3 seasons that have any PP SLGT+ in these cells;
+4. at least 75% of the PP SLGT+ cells are on wet ground (what the rule would keep).
+
+Reported only: MRGL+; 60th / 80th percentile; rain >= 1.5 in; Oct-Dec and Jan-May separately.
+**Then, if it passes (candidate rule):** Oct-May, this region, Days 4-5: a SLGT+ cell that is not wet is shown at .14 (MRGL). Check on the 2025-26
+backtest against PP v5.3 (SLGT+ hits kept >= 85%, SLGT+ CSI not lower) and on this season's runs (context only). Days 1-3 reported only.
+Nothing goes live without the forecaster's OK.
