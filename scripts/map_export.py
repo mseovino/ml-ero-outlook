@@ -750,11 +750,14 @@ def export(s):
                 with np.load(fi) as zi:
                     gi = np.where(L, zi["prob"].astype(float), np.nan)
                     gp = np.where(L, zi["pre"].astype(float), np.nan) if "pre" in zi.files else None
+                    ht = zi["hatch"].astype(bool) & L if "hatch" in zi.files else None   # section 187: higher-end potential
                 fld = field("fg_imp", gi)
                 if fld is not None:
                     fld["lines"] = lines(np.nan_to_num(gi, nan=0.0))
                     fld["lines_s"] = cell_lines(np.nan_to_num(gi, nan=0.0))
                     dd["fields"]["fg_imp"] = fld
+                    if ht is not None and ht.any():
+                        dd["hiend"] = {"cells": cells(ht), "n": int(ht.sum())}
                 fp_ = field("fg_imp_pre", gp) if gp is not None else None
                 if fp_ is not None:
                     dd["fields"]["fg_imp_pre"] = fp_

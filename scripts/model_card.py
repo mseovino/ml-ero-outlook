@@ -21,6 +21,10 @@ MIN_CELLS = int(re.search(r"^MIN_CELLS = (\d+)", (C.ROOT / "scripts" / "live_mod
 lines = []
 
 
+EAST_COOL = ("last step, since 2026-12-22 (VALIDATION 187): Day 3 MDT needs a calibrated .40 (no remap boost), else .39; Days 4-5 "
+             "areas >= .25 mostly in the Northeast are shown at .24; cells that lose MDT are hatched as higher-end potential")
+
+
 def w(s=""):
     lines.append(s)
 
@@ -340,6 +344,7 @@ def main():
         ("guard", r["guard"], "never more than one category below the first guess, capped at SLGT"),
         ("QPF floor", f"first guess >= {r['Q_r']}, AIFS >= {r['Q_in']} in", "at least SLGT"),
         ("V'", r["V"], "Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT"),
+        ("East cool", "Oct-May, not Pacific / WEST other (`scripts/east_cool.py`)", EAST_COOL),
     ])
     w("**Scoring (VALIDATION 125, 128, 131):** category CSI against PP-IS v5, a forecaster-reviewed practically "
       "perfect ERO. Backtest Jul 2025 - Oct 2026, Day 1 / 2 / 3: SLGT+ .334 / .299 / .252, MDT+ .165 / .122 / .071 "

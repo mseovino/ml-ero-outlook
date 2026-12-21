@@ -9,19 +9,19 @@
 <style>
 :root {
   --bg: #eef0f3; --card: rgba(255,255,255,0.97); --text: #16191d; --muted: #616a75; --faint: #8a929c; --line: #e1e4e8;
-  --accent: #2557d6; --accent-soft: #e8eefc; --chip: #f3f5f7; --warn: #8a5a00; --warn-bg: #fff4d6; --hatch: #2a46c8;
+  --accent: #2557d6; --accent-soft: #e8eefc; --chip: #f3f5f7; --warn: #8a5a00; --warn-bg: #fff4d6; --hatch: #2a46c8; --hiend: #a3123a;
   --shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 20px rgba(16,24,40,.10); --radius: 12px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0f1215; --card: rgba(23,27,32,0.97); --text: #e7eaee; --muted: #a0a9b4; --faint: #77808b; --line: #2c333b;
-    --accent: #8cadff; --accent-soft: #1f2a44; --chip: #20262d; --warn: #f2d38a; --warn-bg: #3a2f17; --hatch: #a9b9ff;
+    --accent: #8cadff; --accent-soft: #1f2a44; --chip: #20262d; --warn: #f2d38a; --warn-bg: #3a2f17; --hatch: #a9b9ff; --hiend: #a3123a;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.45);
   }
 }
 :root[data-theme="dark"] {
   --bg: #0f1215; --card: rgba(23,27,32,0.97); --text: #e7eaee; --muted: #a0a9b4; --faint: #77808b; --line: #2c333b;
-  --accent: #8cadff; --accent-soft: #1f2a44; --chip: #20262d; --warn: #f2d38a; --warn-bg: #3a2f17; --hatch: #a9b9ff;
+  --accent: #8cadff; --accent-soft: #1f2a44; --chip: #20262d; --warn: #f2d38a; --warn-bg: #3a2f17; --hatch: #a9b9ff; --hiend: #a3123a;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.45);
 }
 .city { white-space: nowrap; font-weight: 600; font-size: 12.5px; letter-spacing: .01em; color: #15181c;
@@ -95,6 +95,7 @@ select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); ba
 .ssw { border: 1.5px dashed var(--warn); background: transparent; }
 #readout .sup { color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 6px 8px; margin-top: 6px; font-size: 11.5px; line-height: 1.4; }
 #readout .sup b { display: block; margin-bottom: 2px; }
+.hsw2 { background: repeating-linear-gradient(-45deg, var(--hiend) 0 2px, transparent 2px 6px); border: 1px solid var(--hiend); }
 .hsw { background: repeating-linear-gradient(45deg, var(--hatch) 0 2px, transparent 2px 5px); border: 1px solid var(--hatch); }
 #readout { position: absolute; z-index: 1000; right: 10px; bottom: 26px; width: 300px; max-height: calc(100% - 150px); overflow: auto; padding: 10px 12px; display: none; font-size: 12.5px; }
 #readout .h { font-weight: 600; margin-bottom: 2px; }
@@ -270,13 +271,14 @@ else if (matchMedia("(max-width: 760px)").matches) map.setView([37.5, -96.5], 3.
 else map.fitBounds([[24, -125], [50, -66]], { paddingTopLeft: [300, 70], paddingBottomRight: [10, 60] });
 map.on("moveend", () => { if (DATA) writeHash(); });
 const svgR = L.svg({ padding: 0.5 }).addTo(map);
-(() => {  // hatch pattern for the low-CAPE rule cells
-  const NS = "http://www.w3.org/2000/svg", defs = document.createElementNS(NS, "defs"), pat = document.createElementNS(NS, "pattern");
-  pat.setAttribute("id", "hatch"); pat.setAttribute("width", "6"); pat.setAttribute("height", "6");
-  pat.setAttribute("patternUnits", "userSpaceOnUse"); pat.setAttribute("patternTransform", "rotate(45)");
-  const ln = document.createElementNS(NS, "line");
-  for (const [a, v] of [["x1", 0], ["y1", 0], ["x2", 0], ["y2", 6], ["stroke-width", 2]]) ln.setAttribute(a, v);
-  ln.setAttribute("stroke", css("--hatch")); pat.appendChild(ln); defs.appendChild(pat);
+(() => {  // hatch patterns: low-CAPE rule cells; higher-end potential (VALIDATION 187)
+  const NS = "http://www.w3.org/2000/svg", defs = document.createElementNS(NS, "defs");
+  for (const [id, rot, col, sz] of [["hatch", 45, "--hatch", 6], ["hatch2", -45, "--hiend", 7]]) {
+    const pat = document.createElementNS(NS, "pattern"), ln = document.createElementNS(NS, "line");
+    for (const [a, v] of [["id", id], ["width", sz], ["height", sz], ["patternUnits", "userSpaceOnUse"], ["patternTransform", `rotate(${rot})`]]) pat.setAttribute(a, v);
+    for (const [a, v] of [["x1", 0], ["y1", 0], ["x2", 0], ["y2", sz], ["stroke-width", 2], ["stroke", css(col)]]) ln.setAttribute(a, v);
+    pat.appendChild(ln); defs.appendChild(pat);
+  }
   svgR._container.insertBefore(defs, svgR._container.firstChild);
 })();
 
@@ -411,6 +413,8 @@ function draw() {
     style: f => ({ fill: false, color: dark ? "#f2f2f2" : "#1d1f22", weight: f.properties.cat >= 3 ? 2 : 1.4, dashArray: f.properties.cat === 1 ? "4 3" : null, opacity: 0.85 }) }));
   if (S.capped && D.capped) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.capped.cells }, { renderer: svgR, interactive: false,
     style: { fillColor: "url(#hatch)", fillOpacity: 1, color: css("--hatch"), weight: 1 } }));
+  if (S.base === "fg_imp" && D.hiend) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.hiend.cells }, { renderer: svgR, interactive: false,
+    style: { fillColor: "url(#hatch2)", fillOpacity: 1, color: css("--hiend"), weight: 1 } }));
   if (S.sup && D.support && D.support.n) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.support.cells }, { renderer: svgR, interactive: false,
     style: { fill: false, color: css("--warn"), weight: 2.6, dashArray: "6 4", opacity: 0.95 } }));
   if (S.wpc && S.cyc) {
@@ -445,6 +449,7 @@ function draw() {
   if (D.pp) st.push(`<p><b>Practically perfect (v5.3):</b> ${D.pp.status}. What an ideal ERO would have drawn for this day, from FFWs, damage tags and flood reports after the event (VALIDATION.md 128); ${D.pp.status === "final" ? "final" : "provisional until the final verification posting (about 6 days)"}.</p>`);
   if (S.base === "wet" && DATA.wet) st.push(`<p>${DATA.wet.note}.</p>`);
   if (S.base === "chg") st.push(`<p>First guess minus the previous run's first guess for the same valid day.</p>`);
+  if (S.base === "fg_imp" && D.hiend) st.push(`<p><b>Higher-end potential (hatched, ${D.hiend.n} cells):</b> ${HIEND}</p>`);
   if (d45mdt()) st.push(`<p><b>Day ${S.day} MDT:</b> ${D45NOTE}</p>`);
   $("status").innerHTML = st.join("") || "<p>-</p>";
   writeHash();
@@ -452,6 +457,7 @@ function draw() {
 
 // Days 4-5 MDT (VALIDATION 133 / 135, 2026-12-02): rare; in the backtest always near a SLGT-or-worse event, but loosely placed
 const D45NOTE = "a significant event is likely in this region, but placement is loose at Days 4-5 (in the backtest, about half verified MDT where drawn; none verified below Slight nearby).";
+const HIEND = "Model values here reach Moderate, but the East cool-season record does not support showing it: Day 3 needs a stronger signal, and on Days 4-5 areas mostly in the Northeast stop at Slight (Oct-May). Watch for an upgrade at shorter lead.";
 function d45mdt() {
   if (S.day < 4) return false;
   const g = S.base === "fg" ? grids.fg : (grids.f || {})[S.base];
@@ -473,6 +479,7 @@ function legend(D) {
   }
   const keys = [];
   if (S.capped && D.capped) keys.push(`<span class="k"><span class="ksw hsw"></span>${ruleText(D)}</span>`);
+  if (S.base === "fg_imp" && D.hiend) keys.push(`<span class="k" title="${HIEND}"><span class="ksw hsw2"></span>higher-end potential</span>`);
   if (S.sup && D.support && D.support.n) keys.push(`<span class="k"><span class="ksw ssw"></span>limited calibration support</span>`);
   if (S.wpc && S.cyc) keys.push(...[1, 2, 3, 4].map(c => `<span class="k"><span class="kln" style="border-color:${CCOL[c]}"></span>WPC ${CATN[c]}</span>`));
   if (S.base !== "none" && D.fields && D.fields[S.base] && D.fields[S.base].lines) keys.push(`<span class="k"><span class="kln" style="border-color:${dark ? "#d2a8f0" : "#6a2c91"}"></span>categories of this layer (dashed = MRGL)</span>`);

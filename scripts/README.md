@@ -22,6 +22,7 @@ Groups:
 | `href_capture` | Nightly HREF and REFS capture (NOMADS keeps ~2 days; there is no public archive). |
 | `live_archive` | Prospective archive: run today's Day 1-3 ML ERO from the 00Z GEFS and save it with provenance, before the verifying periods end. |
 | `live_fixes` | Corrected reruns of archived live runs, for display only (the archive itself is never modified, and live scoring keeps using what was issued). |
+| `east_cool` | Live, last step of the impact layer: East Oct-May MDT limits on Days 3-5 and the "higher-end potential" mask (VALIDATION.md 187). |
 | `live_impact_overlay` | Live, display only (VALIDATION.md 115c / Phase 2): impact-scale first guess shadow for an init. |
 | `live_update` | INFORMAL Day 1 16Z update (2026-10-21, user request; not validated, display only). |
 | `live_update20` | Days 2-3 daytime update, experimental (VALIDATION.md section 86 T1 + sections 87/87b Q; forecaster's OK 2026-11-01 for the probability layer, 2026-11-... |
@@ -335,6 +336,7 @@ Groups:
 | `s185_east_cool_events` | 185 | Section 185: East cool-season MDT at Days 3-5 scored event by event (Day 3 remap off supported; nothing live). |
 | `s186_local_history` | 186 | Section 186: East cool ranking with seasonal office history / CAPE (none supported; nothing live). |
 | `s186b_mdt_by_region` | 186 | Exploratory: East cool MDT cells and hits by region and lead. |
+| `s188_d45_gefs` | 188 | Section 188: Days 4-5 blend with less GEFS weight (none supported; nothing live). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

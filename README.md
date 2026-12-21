@@ -105,6 +105,9 @@ practically perfect ERO (section 128).
   conservative as WPC, a little more frequent. Days 4-5 unchanged. Rollback: create `models/OP166_OFF`, then
   `run_health write` and re-upload the static bundle. The value before this step is kept as `pre166` in
   `day{d}_impactov.npz`.
+- **East cool-season MDT limits** (since the 2026-12-22 00Z run, Oct-May, `VALIDATION.md` 185, 187; `scripts/east_cool.py`): Day 3 MDT
+  needs a calibrated .40 (no remap boost); on Days 4-5 an area mostly in the Northeast stops at a plain SLGT. Cells that lose MDT are
+  hatched as "higher-end potential". Rollback: `ENABLED = False` in that file.
 - **Days 4-5** (`VALIDATION.md` 133): MRGL / SLGT are the useful categories. An MDT at Days 4-5 is rare (Day 4 3%,
   Day 5 1% of days) and has marked a real significant event nearby every time in the backtest (SLGT or worse; MDT+
   8 of 12 at Day 4), but its placement is loose: read it as "significant event likely in this region" (the map adds this note
@@ -151,7 +154,7 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 |---|---|
 | `MODEL_CARD.md` | How every layer was trained: data, inputs, weights, thresholds (generated from the live model files by `scripts/model_card.py`) |
 | `HANDOFF.md` | Current state, rules, gotchas, deployment procedure, deletions log |
-| `VALIDATION.md` | Every pre-registered test and its result, sections 1–186 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end, layer audit, rebuild, two-tier upper end and input checks (IVT, soil, CREST, HRRR): 157–172; MRGL lines: 175–178; West lead and MDT checks: 179; learning curve: 180; low-instability MDT ceiling (failed): 181; live East MDT source and ceilings (all failed): 182–184) |
+| `VALIDATION.md` | Every pre-registered test and its result, sections 1–188 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end, layer audit, rebuild, two-tier upper end and input checks (IVT, soil, CREST, HRRR): 157–172; MRGL lines: 175–178; West lead and MDT checks: 179; learning curve: 180; low-instability MDT ceiling (failed): 181; live East MDT source and ceilings (all failed): 182–184) |
 | `AUDIT_CASES.md` | Live case log: forecasts vs WPC vs what happened, including forecaster reasoning |
 | `DESIGN_TARGET.md` | What the target should be, including the ERO definition from WPC training |
 | `UPPER_END_REBUILD.md` | Design (2026-12-13) for rebuilding the impact-scale MDT / HIGH end after VALIDATION 157-158: coverage stays, severity model on the long record, small category map on PP-IS |

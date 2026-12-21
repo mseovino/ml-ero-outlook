@@ -103,7 +103,7 @@ LOG = C.OUTPUT / "live" / "d45_mdt_log.csv"   # prospective Days 4-5 MDT log (VA
 
 
 def log_d45(v, cat, status=""):
-    """Record every Days 4-5 impact-scale MDT the map showed for valid day v, with PP v5 on the MDT cells and within
+    """Record every Days 4-5 impact-scale MDT the model had (before the section 187 display cap) for valid day v, with PP v5 on the MDT cells and within
     ~200 km (4 cells). Rows are replaced when the day is rebuilt (provisional -> final)."""
     import csv
     from scipy import ndimage as ndi
@@ -118,7 +118,7 @@ def log_d45(v, cat, status=""):
         if not p.exists():
             continue
         with np.load(p) as z:
-            g = np.nan_to_num(z["prob"].astype(float))
+            g = np.nan_to_num(z["pre_ec" if "pre_ec" in z.files else "prob"].astype(float))   # before the 187 East cool cap
         m = (g >= 0.40) & L
         if not m.any():
             continue

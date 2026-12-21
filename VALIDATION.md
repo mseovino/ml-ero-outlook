@@ -10743,3 +10743,38 @@ isotonic, leave-one-month-out). Primary: Brier skill vs the impact truth, Days 4
 **Reported, not deciding:** what verified (impact truth, PP v5.3) where E2 is far above NB, which tests the
 "GEFS out of step" idea directly; cells and PP hit shares at .15 / .25 / .40; a replay of the 12/21 run if a candidate passes.
 **Limits:** one cool season (Oct 2025 - May 2026). Nothing goes live from this section without the forecaster's OK.
+
+## 187 East cool-season MDT limits on Days 3-5 (forecaster decision 2026-12-21; live from the 12/22 00Z run)
+**Not a pre-registered test.** Day 3 rests on 185 (R supported). Days 4-5 is forecaster judgment, chosen after seeing the cases.
+Last step of the impact layer, valid months Oct-May, never in Pacific / WEST other (`scripts/east_cool.py`):
+- **Day 3:** MDT that exists only because of the .30 -> .40 remap is shown at .39 (185 R).
+- **Days 4-5:** each connected area of values >= .25 is judged as a whole; if more than half of its cells are in the
+  Northeast, all of it is shown at .24 (plain SLGT). Other areas are unchanged.
+- Cells that lose MDT are hatched on the map as "higher-end potential". Probabilities before the step are kept (`pre_ec`), and
+  the prospective Days 4-5 MDT log (135) uses them. Any failure leaves the map unchanged. Rollback: `ENABLED = False`.
+
+**Record behind the Days 4-5 choice** (East Oct-May, backtest + live with provisional PP), PP SLGT+ in the .25-.40 band:
+SE 87% (121 cells, 13 days), PLAINS 71% (100, 13), MDWST 53% (168, 9), NE 0% (31, 4). So a 25% cap for the whole East,
+considered first, is not supported and was dropped. MDT outside the NE has one past event (12/06), which verified, so it stays.
+**Effect on 451 past Days 4-5 maps:** 5 change (3/16/26 twice, 11/06, 11/26, 12/14): 31 cells lowered, none verified SLGT+.
+12/06 is unchanged. **12/21 run (copy test):** Day 3 MDT 112 -> 47; Day 4 80 -> 0, no 25% left in the East; West unchanged.
+**Costs:** Day 3 R lost 2 of 10 past hits; a real NE event on the scale of 1/9/2024 would show as a hatched SLGT on Days 4-5.
+Day 3 still shows 55% cells where the calibration itself is that high.
+
+## 188 Result (run 2026-12-21; scripts/s188_d45_gefs.py; output/s188_d45_gefs.txt) - no candidate supported
+385 valid days (2025-07-05 to 2026-10-04). Brier skill vs the impact truth (P(better than E2), seeds 0-2):
+
+| Stratum | E2 (live) | NB no GEFS | MIX | LOW |
+|---|---|---|---|---|
+| All | .0709 | .0564 (0%) | .0685 (2-3%) | .0701 (21-22%) |
+| East cool | .0557 | .0434 (0%) | .0535 (12-13%) | .0559 (59-60%) |
+| East warm | .0670 | .0555 (0%) | .0664 (31-32%) | .0678 (80-81%) |
+| West cool | .1095 | .0489 (0%) | .0958 (3-4%) | .0991 (0-1%) |
+| West warm | .0617 | .0457 (0%) | .0560 (3-4%) | .0575 (4-6%) |
+
+- The GEFS base carries real skill; removing or halving it is worse everywhere.
+- **The "GEFS out of step" idea has support where the gap is large** (reported, not deciding): East cells >= .15 with E2 more
+  than 1 logit above the model without the GEFS. Cool: 142 cells, 14 days, forecast .24, observed impact .05, PP SLGT+ 13%
+  (vs 36-37% at smaller gaps). Warm: 759 cells, 85 days, forecast .21, observed .11. Below a 1-logit gap E2 is about right in
+  the warm season; in the cool season it is high from about +.5 (.22 forecast, .14 observed).
+- Next candidate (needs its own pre-registration): lower E2 only where the gap exceeds a set size, East only.

@@ -139,15 +139,30 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     except Exception as e:
         sh.update(pre166)
         op = {"error": str(e)[:150]}
+    pre_ec, hatch, ec = {}, {}, {}
+    try:   # sections 185 / 187: East cool-season MDT limits on Days 3-5 (scripts/east_cool.py); any failure -> unchanged
+        from scripts.east_cool import apply as east_cool
+        mdl = json.loads(MODEL.read_text())
+        for d in sorted(sh):
+            r_ = east_cool(sh[d], det[d][1], d, valid[d], mdl)
+            if r_ is not None:
+                n0 = int((np.nan_to_num(sh[d]) >= 0.40).sum())
+                pre_ec[d], (sh[d], hatch[d]) = sh[d], r_
+                ec[str(d)] = {"mdt_before": n0, "mdt_after": int((np.nan_to_num(sh[d]) >= 0.40).sum()), "hatched": int(hatch[d].sum())}
+    except Exception as e:
+        sh.update(pre_ec)
+        pre_ec, hatch, ec = {}, {}, {"error": str(e)[:150]}
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
-            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, "op166": op, "regime_r": rst, "h1": h1, **(extra or {})}
+            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, "op166": op, "east_cool": ec, "regime_r": rst, "h1": h1, **(extra or {})}
     for d, g in sh.items():
         cat = cat_of(np.nan_to_num(g, nan=0.0)).astype(np.uint8)
         extra_ = {"pre166": pre166[d].astype(np.float32)} if d in pre166 else {}   # before the 166 operating point
         if d in cf:   # 178: the same chain on the plain calibration (counterfactual for verification)
             extra_["prob_c0"] = cf[d].astype(np.float32)
+        if d in hatch:   # values before the East cool-season step, and the cells it took out of MDT
+            extra_["pre_ec"], extra_["hatch"] = pre_ec[d].astype(np.float32), hatch[d]
         np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat,
                             pre=det[d][1].astype(np.float32), **extra_)  # pre = before area rules (display only)
         meta["days"][str(d)] = {"max": float(np.nanmax(g)) if np.isfinite(g).any() else None,
