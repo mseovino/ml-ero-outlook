@@ -10856,3 +10856,13 @@ Reported only: MRGL+; 60th / 80th percentile; rain >= 1.5 in; Oct-Dec and Jan-Ma
 **Then, if it passes (candidate rule):** Oct-May, this region, Days 4-5: a SLGT+ cell that is not wet is shown at .14 (MRGL). Check on the 2025-26
 backtest against PP v5.3 (SLGT+ hits kept >= 85%, SLGT+ CSI not lower) and on this season's runs (context only). Days 1-3 reported only.
 Nothing goes live without the forecaster's OK.
+
+**190 Result (scripts/s190_pnw_soil.py; output/s190_pnw_soil.txt): FAIL, on criterion 2 only.** PP SLGT+ on 0.73% of not-wet cells vs 2.52% of wet
+cells, ratio .29 (criterion 1 met); upper bounds .96 / 1.05 (criterion 2 needs both < 1: not met); 5 of 7 seasons (met); 139 of 174 hit cells on
+wet ground, 80% (met). Only 14 storm days carry the SLGT+ cells. MRGL+: 4.3% vs 8.0%, ratio .54 (.88 / .90).
+
+### 190b Replication, Oct-May 2021-10 to 2025-05 (written after the 190 result, before any number from this period)
+A second sample after a near miss is weaker evidence than a first pass, so it must stand on its own. Same region, rain and 70th-percentile
+definitions; operational GEFS ensemble mean at Day 4 (dataset_d15m) vs PP v5-ext; each cell's percentile from these same months.
+**Replicates if:** ratio <= .5 here, and 190 + 190b pooled has both upper bounds (seeds 0-1) < 1. Otherwise no rule is offered on this basis.
+The effect of the candidate rule on the 2025-26 backtest and on this season is computed either way, as description only.
