@@ -11027,3 +11027,16 @@ the MRGL limit. The dry-ground-only version removes SLGT cells at 27% / 1%. So t
 **Decision 2026-12-21:** the section 191a cut (Pacific Northwest, Days 4-5, Oct-May) goes live from the 12/22 00Z run (forecaster OK; scripts/west_cool.py). The section 194 raise for the
 rest of the West stays off. Description of why it helps (backtest / this season, cells that verified PP SLGT+, Days 4-5): median first guess .13 / .11, after the impact calibration .06 / .07;
 46% / 47% of them are in our MRGL and only 19% / 21% in our SLGT, so the storms are mostly found but graded one level low. The three best days give 29% / 65% of the added hits.
+
+## 196 The raise only in Southern California, Arizona and New Mexico (pre-registered 2026-12-21, before scoring without the big days)
+**Why:** the forecaster finds a case for S CA, AZ and NM but not for the whole West; three days carried 65% of this season's added hits in section 194.
+**Change:** as section 194 (final values in [.05, .40) x 1.5, kept in [.05, .39], Oct-May, Days 4-5) in two boxes only, within the regions Pacific / WEST other:
+SCA = lon <= -114.5, lat < 37.5 (with southern Nevada); AZNM = lon > -114.5, lat < 37.
+**Already seen (194, all days):** share of added cells on PP SLGT+: SCA 47% / 27%, AZNM 40% / 37% (last / this season). So this is a stress test on known data, not independent evidence.
+**Scored without the three valid days with the most added hits, per season, both boxes together. PASS (all):**
+1. PP SLGT+ CSI higher in each box in each season;
+2. both boxes: 2.5% day-block bound of the CSI gain > 0 at seeds 0-1 in each season;
+3. UFVS observes the added cells >= 15% of the time in each box in each season;
+4. valid days counted once (neighbourhood CSI as in 194): more better than worse in each season;
+5. on all days, SLGT+ bias <= 1.25 in each box and season.
+**Reported only:** northern California / southern Oregon and the interior, same measures; k 1.25 and 1.75. Nothing goes live without the forecaster's OK.
