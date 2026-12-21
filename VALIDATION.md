@@ -10602,3 +10602,35 @@ the motivation. A pass is a judgment-call deploy, offered with that caveat. **If
 **Conclusion of 181-184:** no ceiling (CAPE / rate, severity, remap, higher East-cool bar) improves MDT skill in any
 stratum. Removing MDT costs real hits everywhere. Within this system the lever is placement (better mesoscale inputs:
 the REFS / RRFS hindcast route), not frequency. The 12/21 Days 3-4 case is scored when PP is final.
+
+**Correction to the 181-184 conclusion (2026-12-21, after the forecaster questioned it):** "placement, not frequency"
+is wrong for the East cool season. The bias near 1 came from pooling, and one event (valid 2026-12-06) dominated it:
+- live East Days 1-3: 474 MDT cells, 79 hits; without 12/06, 334 cells and 17 hits (5%);
+- backtest East cool Days 1-3: 295 MDT cells, 9 hits (3%);
+- the 12/21 run had 112 (Day 3) and 80 (Day 4) East MDT cells; the largest East cool-season PP MDT+ day is 65 cells
+  (12/06; provisional PP), 34 in the backtest.
+The MDT areas are too large and overconfident there. Pooled-cell CSI hid this. The test results themselves stand.
+
+## 185 East cool-season MDT at Days 3-5, event by event (pre-registered 2026-12-21, before any candidate number)
+**Why:** 181-184 scored pooled cells, so one event decided them. Forecaster: Day 3 looks well placed but about one
+category hot; Day 4 follows a slow GEFS and is up to two categories hot.
+
+**Already seen before writing this:** the correction numbers above, and MDT area / hits by forecast size and lead.
+So this is a guide for a forecaster decision, not independent proof.
+
+**Scope:** East land cells, valid month Oct-May, Days 3-5 only. Everything else is untouched by construction.
+**Data:** backtest (as 184) and published runs 10/14-12/21 with provisional PP.
+
+**Candidates** (changed cells go to .39 = SLGT, to be marked "higher-end potential"; MRGL+ / SLGT+ areas unchanged):
+- **R** (Day 3): MDT only where the calibrated value before the Day 3 remap is >= .40.
+- **CAP** (Days 3-5): no MDT. HIGH, if any, is left alone.
+- **AG** (Days 4-5, live runs only; no backtest field): MDT only where AIFS ENS P(24-h >= 1 in) >= .80.
+
+**Events:** valid days with any live-rule MDT in scope; consecutive valid days are one event.
+**Event score:** mean |forecast category - PP category| over the cells the live rule calls MDT, averaged over an event's
+grids. Each event counts once.
+
+**Supported if**, separately for Day 3 and Days 4-5: (1) mean event score improves; (2) at least 2 of 3 events improve;
+(3) at least 5 events. Fewer than 5 events = "not enough cases": report only.
+**Always listed:** every event, with MDT cells, hits, PP >= SLGT, hits lost, and what 12/06 and the 12/21 run become.
+**Decision:** the forecaster's, with the list in hand.
