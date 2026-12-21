@@ -332,6 +332,7 @@ Groups:
 | `s182_mdt_source` | 182 | Section 182: which live chain step makes East MDT (descriptive; nothing live). |
 | `s183_mdt_severity` | 183 | Section 183: MDT needs Model B severity; Days 2-3 remap off (failed; nothing live). |
 | `s184_east_cool_mdt` | 184 | Section 184: higher MDT bar in the East cool season, backtest + live runs (failed; nothing live). |
+| `s185_east_cool_events` | 185 | Section 185: East cool-season MDT at Days 3-5 scored event by event (Day 3 remap off supported; nothing live). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

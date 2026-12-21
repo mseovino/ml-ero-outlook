@@ -10634,3 +10634,22 @@ grids. Each event counts once.
 (3) at least 5 events. Fewer than 5 events = "not enough cases": report only.
 **Always listed:** every event, with MDT cells, hits, PP >= SLGT, hits lost, and what 12/06 and the 12/21 run become.
 **Decision:** the forecaster's, with the list in hand.
+
+## 185 Result (run 2026-12-21; scripts/s185_east_cool_events.py; output/s185_east_cool_events.txt) - Day 3 SUPPORTED; Days 4-5 not enough cases
+**Day 3: 12 events (14 grids), 214 MDT cells, 10 hits (5%).**
+
+| Candidate | Mean event score (lower is better) | Events better / same / worse | MDT cells kept | Hits kept |
+|---|---|---|---|---|
+| live | 1.81 | - | 214 | 10 |
+| R (no Day 3 remap) | 1.16 | 11 / 1 / 0 | 80 | 8 |
+| CAP (no MDT) | 0.93 | 11 / 1 / 0 | 0 | 0 |
+
+- 12/21 run Day 3: 112 East MDT cells live, 47 under R.
+- R thins every part of the area; it does not choose the most defensible part (Pennsylvania / New Jersey / New York
+  keeps 10 of 15, the Panhandle / southwest Georgia side 4 of 19).
+
+**Days 4-5: one event (valid 12/06) and it verified:** 92 MDT cells, 73 hits. CAP would have made it worse. There is no
+backtest case. AG could not be scored: the archived 12/06 runs have no AIFS ENS field. 12/21 run Day 4 under AG: 80 -> 46.
+
+**Caveats:** the live truth is provisional PP; the Day 3 error pattern was partly seen beforehand; 183 rejected "remap
+off" on pooled cells over Days 1-3. **Status:** nothing live changed; Day 3 R is offered for a forecaster decision.
