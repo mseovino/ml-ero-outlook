@@ -10997,3 +10997,13 @@ each event counted once so that one storm cannot decide it.
 3. no season has more events that go from no SLGT area (< 8 cells) to a false one (8+ cells, none within 2 cells of PP SLGT+) than events that gain hits.
 This season uses valid days to 12/14 for UFVS (later days are not final). **Reported only:** UFVS frequency of the current SLGT+ and MDT+ cells by region, and of the Pacific
 Northwest cells that section 191a would lower.
+
+## 195 Blend with the previous run, Days 1-4 (pre-registered 2026-12-21, before any candidate was scored)
+**Why:** the final map uses one GEFS cycle; averaging with the previous day's map for the same valid day is a cheap larger ensemble and reduces run-to-run jumps. 33a tested a
+filter (delete what the last run did not have), not a blend.
+**Change tested:** s = (1 - w) logit(p, lead d) + w logit(p, lead d+1, previous init), p clipped to [.002, .98], w in {0, .2, .35, .5}. The MRGL and SLGT lines on s are set so
+that the number of cells per level equals the current map's number over the training months (same area, so only placement is judged). Cells now MDT+ stay MDT+; no new MDT.
+**Groups (8):** Day 1, 2, 3, 4 x Oct-May, Jun-Sep. All land. Truth PP v5.3. Only valid days with both leads.
+**Selection:** w with the highest mean of MRGL+ and SLGT+ CSI; within .002 the smaller w. **A group is adopted if all hold:** (1) nested leave-one-month-out gain of that mean
+>= +.005 (w and lines from the other months); (2) 0.5% day-block bound > 0 at seeds 0-1; (3) neither level loses more than .002; (4) Oct-May: this season's published maps, with
+the backtest lines and w, mean CSI not lower. Nothing goes live without the forecaster's OK.

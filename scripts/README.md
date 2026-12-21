@@ -341,6 +341,14 @@ Groups:
 | `s190_pnw_soil` | 190 | Section 190: wet ground as a condition for a Pacific Northwest cool-season Slight, 2007-2019 (failed one criterion narrowly). |
 | `s190b_pnw_soil` | 190b | Section 190b: replication on 2021-2025 and the pooled bound (replicates; nothing live). |
 | `s190c_pnw_rule` | 190 | Section 190: effect of the candidate rule on our own maps (description). |
+| `s191_soil_pull` | 191 | GEFS-mean 0-10 cm soil moisture at the start of the valid day, Days 1-5, by month (input for `s191_pnw_scale`). |
+| `s191_pnw_scale` | 191 | Section 191: lower impact scale in the Pacific Northwest box, Oct-May (Days 4-5 pass, Days 1-3 fail; not live). |
+| `s192_west_up` | 192 | Section 192: higher impact scale in three boxes in the rest of the West, Days 4-5 (failed, MRGL too wide). |
+| `s192b_west_promote` | 192b | Section 192b: the same, only where a Marginal already exists (passes; second look at the same data; not live). |
+| `s193_chain_maps` | 193 | Section 193: rebuild the live-chain backtest maps by lead (argv: output directory, leads). |
+| `s193_slight_line` | 193 | Section 193: Slight line by region, season and lead, 36 groups (only the West, Days 4-5, Oct-May adopted; not live). |
+| `s193b_se_and_package` | 193b | Section 193b: Southeast cool-season setting (not adopted) and national effect of the West change. |
+| `s194_ufvs_events` | 194 | Section 194: the West Days 4-5 change against UFVS and event by event (`pull` first, then score). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
