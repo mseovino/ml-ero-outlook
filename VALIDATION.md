@@ -10778,3 +10778,27 @@ Day 3 still shows 55% cells where the calibration itself is that high.
   (vs 36-37% at smaller gaps). Warm: 759 cells, 85 days, forecast .21, observed .11. Below a 1-logit gap E2 is about right in
   the warm season; in the cool season it is high from about +.5 (.22 forecast, .14 observed).
 - Next candidate (needs its own pre-registration): lower E2 only where the gap exceeds a set size, East only.
+
+## 189 East cool-season MDT on Days 3-5 needs instability or wet ground (pre-registered 2026-12-21, before any 2007-2019 number)
+**Why:** after 187, Day 3 of the 12/21 run still shows a Northeast MDT area (17Z update 13 cells, up to .68) with GEFS-mean CAPE
+of 20-50 J/kg. The forecaster asked for something that fixes such a case without hurting others. RRFS / REFS do not reach these leads.
+**Exploratory findings that produced the rule (post hoc, 2021-10 to 2026-12, not evidence for it):**
+- A CAPE floor alone keeps the past model MDT hits but would also block real low-CAPE events: 28% of East cool-season PP MDT
+  cells (days with 15+ cells) had Day 4 GEFS-mean CAPE < 150 (12/2023, 1/2024, 2/2025).
+- Rain amount alone does not separate this run from those events. Soil moisture does better: with CAPE < 150 and Day 4 GEFS rain >= 1.5 in,
+  PP MDT+ was 5-15% of cells below the 80th soil percentile and 26-39% above it.
+- Cutoffs (150 J/kg, 80th percentile) were chosen on these data.
+**Rule (fixed here):** East (as 187), Oct-May, Days 3-5: a cell in [.40, .70) after the 187 step is shown at .39 (hatched) if the GEFS-mean
+CAPE (180-0 mb, max of the 5 6-hourly times of the valid day) is < 150 J/kg AND the GEFS-mean 0-10 cm soil moisture at the start of the
+valid day is below the 80th percentile of that cell's Oct-May values. Missing soil or CAPE -> unchanged. HIGH, SLGT and MRGL unchanged.
+**Independent test:** GEFSv12 reforecast control member, Day 3 (F60-F84), valid Oct-May 2007-2019, against PP v5-hist (used for "does
+this happen", not for scoring the model; the ML model cannot be rerun for those years). Percentiles from the reforecast's own Oct-May days.
+Differences from live: one member rather than the mean, and surface rather than 180-0 mb CAPE.
+**PASS** (East cells, CAPE < 150, Day 3 rain >= 1.5 in), all of:
+1. PP MDT+ rate below the 80th soil percentile is at most half the rate above it, and the upper 97.5% day-block bootstrap bound of the
+   ratio is < 1 (seeds 0-2);
+2. PP MDT+ rate below the 80th percentile is <= 15%;
+3. the ratio is < 1 in at least two thirds of the cool seasons that have any PP MDT+ cell in the sample.
+**Reported:** the same with rain >= 1.0 in, NE and non-NE separately, the real events the rule would have lowered (cost), and the effect
+on every past model MDT map (backtest + live), with hits lost.
+**If PASS:** build on a copy, show before / after, live only on the forecaster's OK. **If FAIL:** no change.
