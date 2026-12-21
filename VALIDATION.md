@@ -11130,3 +11130,14 @@ label set; B3 comes before B2 because it is one model set. Rule (f), the replay 
 - **Cost of B3, stated plainly:** MDT+ CSI .110 -> .106, interval -.0074..-.0005. It is inside the registered limit (-.01) but it is a real, small loss. B2 has none by construction but needs both model sets live.
 - **Also:** MDWST Oct-May SLGT+ .191 -> .180 (P(worse) 98%, inside the .02 rule). The gains are small overall; Day 3 SLGT+ (+.010) and WEST other Oct-May (+.020) are the largest.
 - **Caveat:** 198b was designed after 198 on the same data, so these numbers are not an independent confirmation. Nothing is live.
+
+## 198 (f) Result: replay of this season (run 2026-12-21; output/s198d_score.txt, s198e_check.txt) - B3 PASSES; not live, waiting for the forecaster's OK
+- **Setup:** 25 archived 00Z runs, 10/14-11/09 (valid 10/14-11/13, 125 day-grids), through the live code (first guess, maps, gates, impact chain, East and West steps) with the live models and with B3 as real
+  model files. The training data end 10/04, so this season is out of sample. The replay reproduces the archived first guess exactly on every run made with the current stack (10/25 on); earlier runs used an older one.
+- **SLGT+ CSI:** PP v5.3 .185 -> .205 (P(better) 92%, 95% -.007..+.037); UFVS with the reports .137 -> .150 (97%, -.001..+.019). Higher at every lead day on both truths. Smallest gain with any
+  3 days removed +.005 / +.009. MRGL+ .328 -> .337 / .164 -> .169. MDT+ about even (.066 -> .069 / .027 -> .028).
+- **Where:** nearly all of it is WEST other (SLGT+ cells 1,220 -> 1,599; PP CSI .206 -> .246; share right 59% -> 57%). Elsewhere flat or slightly lower on few cells: SE .115 -> .104, NE .200 -> .161
+  (72 -> 36 cells), Plains .159 -> .156, Pacific .256 -> .249. Pacific Northwest box unchanged (5 -> 6 cells).
+- **Large area changes (>= 40 cells and 1.5x):** three. Two West Day 5 Slights grew and verified about as well as before (PP Slight+ inside 55 -> 91 of 142, 30 -> 57 of 79); one Midwest Day 2 false Marginal shrank 109 -> 61.
+- **Limits:** one month, a few storms, mostly Southwest. The 12/19-12/22 event is not in it (its inputs are only in the cloud state), so the effect on that event is unknown.
+- **If approved:** stack_v20_hfa_u_2run, lowrate_cal (+ _hfa_u), stack_e2, d45_fixes, impact_overlay. The June nudger was fitted on the old calibration and must be refitted before 2027-06-01.

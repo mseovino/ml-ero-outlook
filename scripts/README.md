@@ -360,6 +360,12 @@ Groups:
 | `s197c_wpc_pp_knows` | 197 | Audit: does WPC's served practically perfect file react to the missing reports (inconclusive). |
 | `s197d_rain_warning_check` | 197 | Audit: rain layers against our Stage IV by day shift; warnings against reports. |
 | `s197e_river_words` | 197 | Audit: loosely worded river reports and their effect on PP. |
+| `s198_flash_refit` | 198 | Refit of the first guess and impact calibration on truths with the real flash flood reports. |
+| `s198b_score` | 198 | Scores the refits (rules a-e) and the 198b candidates. |
+| `s198c_candidate` | 198 | Candidate B3 as model files in a scratch folder. |
+| `s198d_replay` | 198 | Season replay through the live code, live models vs B3. |
+| `s198e_replay_check` | 198 | Replay checks: bootstrap, leave-days-out, by area. |
+| `s198f_replay_maps` | 198 | Before / after maps for replay cases. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
