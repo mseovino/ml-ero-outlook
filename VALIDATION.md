@@ -11007,3 +11007,7 @@ that the number of cells per level equals the current map's number over the trai
 **Selection:** w with the highest mean of MRGL+ and SLGT+ CSI; within .002 the smaller w. **A group is adopted if all hold:** (1) nested leave-one-month-out gain of that mean
 >= +.005 (w and lines from the other months); (2) 0.5% day-block bound > 0 at seeds 0-1; (3) neither level loses more than .002; (4) Oct-May: this season's published maps, with
 the backtest lines and w, mean CSI not lower. Nothing goes live without the forecaster's OK.
+
+**195 Result (scripts/s195_prev_run_blend.py; output/s195_prev_run_blend.txt): FAIL in all 8 groups.** At equal area the previous run adds no placement skill: the best weight is 0 in 7 of 8
+groups (.2 for Day 2 Oct-May, nested gain +.001), and SLGT+ CSI falls steadily with the weight on Days 3-4. This season's maps look a little better on Days 1 and 3 (68 days), which does not
+change the verdict. No change.
