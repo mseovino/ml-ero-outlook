@@ -10946,3 +10946,13 @@ unchanged by construction, and no new MDT is made (.39 limit). k = 2 is reported
 **PASS (all):** (1) SLGT+ CSI higher in each box in both seasons; (2) boxes pooled: day-block 2.5% bound of the SLGT+ CSI gain > 0 at seeds 0-1 in both seasons;
 (3) SLGT+ bias <= 1.25 in each box and season; (4) of the added SLGT+ cells, at least 1 in 3 verify SLGT+ in each season, pooled.
 Nothing goes live without the forecaster's OK.
+
+**192b Result (scripts/s192b_west_promote.py; output/s192b_west_promote.txt): PASS on all four criteria** (second look at the same data as 192).
+
+| West outside the Pacific Northwest box, Days 4-5 | SLGT+ CSI now | x1.5 | SLGT+ bias A / B / C | added cells | on PP SLGT+ / MRGL+ |
+|---|---|---|---|---|---|
+| Oct-May 2025-26, PP v5.3 | .185 | .255 | .34 / .35 / .04 -> .73 / .60 / .20 | 732 | 43% / 71% |
+| 10/14-12/19/2026, provisional PP | .189 | .279 | .16 / .50 / .24 -> .53 / 1.10 / .65 | 957 | 39% / 69% |
+
+Lower bounds of the CSI gain: +.036 / +.036 and +.031 / +.033. Every box gains in both seasons. The MRGL+ area is unchanged. Cost: whole days of false SLGT, mainly 10/29-10/31 and
+11/16-11/17/2026. NOT live; offered.
