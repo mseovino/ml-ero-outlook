@@ -10682,3 +10682,31 @@ on B and on L separately; (3) B Brier score vs the impact truth (all East cool c
 **Reported:** mean forecast vs observed impact and PP >= SLGT by office group (PHI / CTP / OKX; MOB / TAE / FFC; GSP;
 RNK / LWX) in the cool season; Day 3 event score as 185 with and without the remap; the 12/21 Day 3 replay by area.
 **Use:** a supported candidate is offered to the forecaster together with 185 R; nothing goes live from this section.
+
+## 186 Result (run 2026-12-21; scripts/s186_local_history.py; output/s186_local_history.txt) - no candidate supported
+119 day-leads (100 backtest, 19 live). Pooled within-day AUC: C0 .600; N .564; OS .601; CP .608; OSX .596; OSXC .597.
+- **OS** (seasonal office history): +.0007, lower bounds about -.014. **CP** (CAPE + rain/FFG): +.0079, lower bounds
+  about -.005, and negative on live runs. **N** (no office term): clearly worse (-.036).
+- So the local-history explanation is not the fix, although the office term does lift PA / NJ / NY.
+- Baseline check: the refit C0 differs from the s157 C0 by .0006 on average (isolated cells up to .28 at isotonic
+  steps, different solver). All arms use the same refit.
+
+**186 follow-up by region (EXPLORATORY: found after looking, not pre-registered; scripts/s186b_mdt_by_region.py).**
+East cool season, final MDT cells, backtest + live runs with provisional PP:
+
+| Region | Leads | MDT cells | PP >= MDT | PP >= SLGT |
+|---|---|---|---|---|
+| NE (VA to Maine) | Days 1-5 | 123 | 0 | 10 |
+| SE | Days 1-2 | 133 | 64 | 113 |
+| SE | Day 3 | 91 | 1 | 53 |
+| SE | Days 4-5 | 69 | 69 | 69 |
+| MDWST | Days 1-5 | 194 | 17 | 147 |
+
+- The NE cells come from three events only (3/16/26, 11/06/26, 11/26/26). Wider support: NE first guess >= .25 on
+  live Days 1-3 is 420 cells on 11 days with no PP >= MDT.
+- NE did have cool-season PP MDT on 3/31/26 (12 cells) and 5/24/26 (9); the model drew no MDT there on either day.
+- **Combined option:** (a) NE Oct-May: MDT shown as SLGT with higher-end potential, Days 1-5; (b) SE / MDWST Oct-May:
+  Day 3 without the remap (185 R). On all past cases: 610 -> 417 MDT cells, hits 151 -> 149. The 12/06 event keeps
+  every hit.
+- 12/21 run: Day 3 112 -> 16 MDT cells (SE 13, MDWST 3); Day 4 80 -> 2.
+- **Status:** nothing live changed; offered for the forecaster's judgment.
