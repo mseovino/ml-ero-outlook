@@ -10802,3 +10802,26 @@ Differences from live: one member rather than the mean, and surface rather than 
 **Reported:** the same with rain >= 1.0 in, NE and non-NE separately, the real events the rule would have lowered (cost), and the effect
 on every past model MDT map (backtest + live), with hits lost.
 **If PASS:** build on a copy, show before / after, live only on the forecaster's OK. **If FAIL:** no change.
+
+## 189 Result (run 2026-12-21) - PASS on the 2007-2019 test, narrowly on criterion 1; built, waiting for the forecaster's OK
+All 3,162 Oct-May days 2007-2019 were read. (A first download stopped after 359 days, 2007-2008, and its partial score, ratio .53, was seen
+before the full one. The rule and the criteria were not changed.)
+| East, CAPE < 150, rain >= 1.5 in | Cells | Days | PP MDT+ | PP SLGT+ |
+|---|---|---|---|---|
+| soil below the 80th percentile | 19,056 | 1,189 | 4.6% | 18% |
+| soil at or above it | 8,739 | 752 | 9.4% | 31% |
+1. Ratio .49 (needs <= .50), upper bound .71-.72 (seeds 0-2): pass, narrowly. 2. 4.6% <= 15%: pass. 3. Ratio < 1 in 11 of 14 seasons: pass.
+Rain >= 1.0 in: ratio .41. For comparison, CAPE >= 150: 9.5% not wet, 23.7% wet.
+- **Not NE:** 4.1% vs 9.8% (ratio .42). **NE: 6.8% vs 7.0% (ratio .96): wet ground does not separate the NE cases.**
+- **Cost:** 21% of real MDT cells with rain >= 1.5 in (all CAPE) are in the lowered class, e.g. most of 10/8/2009, 12/1/2010, 4/16/2011, 12/21/2013 and
+  10/31/2019. The rule stops at Day 3, so Days 1-2 can still show them.
+**Past model MDT maps** (exact rule, same-run CAPE and soil, after the 187 step, with PP): Day 3 131 -> 117 cells, hits 17 -> 17; Days 4-5
+102 -> 97, hits 73 -> 73. 12/06/2026 keeps all its hits.
+
+### 189b No wet-ground exception in the Northeast (post hoc: decided after the 189 result, so not covered by its pass)
+**Why:** a second round of rain wets the ground by itself. Used on Day 3, the 189 rule would keep 61 of the 80 cells that the 12/21 run had for
+12/24, 98% of them in the NE with CAPE near 70. NE cells with CAPE < 150 had PP MDT+ on 5-7% (rain 1.5-2 in), 7-11% (2-2.5 in) and
+10-24% (over 2.5 in) in 2007-2019. In 2021-2026 the wet class was higher (35-69%), but on 3-9 days, mostly 1/2024.
+**Rule:** in the NE an MDT on Days 3-5 needs CAPE >= 150, wet ground or not. Past model NE MDT after 187 with PP: 28 cells, 2 events, 0 hits.
+With 189 + 189b, past maps: Day 3 131 -> 113 cells, hits 17 -> 17; Days 4-5 102 -> 97, hits 73 -> 73.
+**Cost:** events like 12/18/2023 and 1/9/2024 would show as a hatched high-end SLGT until Day 2.
