@@ -11106,3 +11106,20 @@ PP v5.3 and the clean impact truth share sources, so (2) favors A and B over LIV
 - (e) MDT+ pooled: interval not below -.01, and false MDT+ cells (PP below SLGT) up by no more than 5%.
 - (f) Then, before any deployment, a replay of this season (from 2026-10-14) through the live code: the same categories where nothing should change, no new glaring areas, and SLGT+ CSI not lower vs UFVS-c.
 **Choice:** B if it passes; else A if it passes; else nothing changes. Reported, not rules: UFVS-c frequency of SLGT cells, bias, official UFVS scores.
+
+## 198 Result (run 2026-12-21; output/s198_first.txt, s198_end.txt) - A FAIL and B FAIL on rule (e): too many false Moderates; everything else passes
+- **Reproduction:** not bit-exact. Median difference from the stored live backtest under 1e-4, mean about 0, single cells up to .37 (Days 4-5). Cause found: the solver stops at a slightly different
+  point with 2 threads than with more (largest coefficient change .05), the same size as a seed change. All arms were fitted with 2 threads, so the comparison is paired; the rebuilt arm is the LIVE reference.
+- **(1) First guess refit vs Flash Flood Warnings alone, seeds 0-2: better on every seed.** Days 1-3 fair BSS .0843 / .0843 / .0849 -> .0869 / .0869 / .0867; Days 4-5 .0391 / .0390 / .0389 -> .0399 /
+  .0401 / .0405; P(worse) 0% everywhere. Also not worse on UFVS as served (Days 1-3 +.0005..+.0009, Days 4-5 +.0012..+.0014). Rule (a) PASS.
+- **(2) End product vs PP v5.3** (1,899 grids; CSI, bias): SLGT+ LIVE .263 (.76), A .268 (.80), B .267 (.80), P(better) 100% on every seed for both; MRGL+ .391 -> .392 / .392; MDT+ .110 for all.
+  Rules (b), (c), (d) PASS for both. Largest losses: MDWST Oct-May SLGT+ .191 -> .175 (A) / .180 (B), inside the .02 rule. Largest gain: WEST other Oct-May .190 -> .205 / .210.
+- **(e) FAIL:** false MDT+ cells 2,248 -> 2,744 (A) / 2,725 (B), +22% / +21% (allowed 5%). The Moderate cutoffs (128 / 140) were set on the old calibration, whose values are a little lower.
+
+## 198b The same refits with the Moderate frequency held (pre-registered 2026-12-21, AFTER seeing 198; same data, so exploratory in that sense; before any 198b number)
+**Candidates:**
+- **B3:** B with the Days 1-3 MDT remap points raised so that the calibrated MDT+ cell count per lead equals LIVE's over the backtest. No truth is used to set them. Days 4-5 keep .40.
+- **B2:** B below MDT; LIVE's own MDT+ cells exactly (new cells >= .40 are set to .39). Needs both model sets live.
+- **A2:** A below MDT; LIVE's own MDT+ cells exactly.
+**Rules:** (b)-(e) of 198 unchanged ((a) is already decided for the B stacks). **Choice:** B3 if it passes, then B2, then A2. B comes first because its first guess is better on warnings, which are in neither
+label set; B3 comes before B2 because it is one model set. Rule (f), the replay of this season, still applies before any deployment.
