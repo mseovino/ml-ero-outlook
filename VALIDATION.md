@@ -11011,3 +11011,15 @@ the backtest lines and w, mean CSI not lower. Nothing goes live without the fore
 **195 Result (scripts/s195_prev_run_blend.py; output/s195_prev_run_blend.txt): FAIL in all 8 groups.** At equal area the previous run adds no placement skill: the best weight is 0 in 7 of 8
 groups (.2 for Day 2 Oct-May, nested gain +.001), and SLGT+ CSI falls steadily with the weight on Days 3-4. This season's maps look a little better on Days 1 and 3 (68 days), which does not
 change the verdict. No change.
+
+**194 Result (scripts/s194_ufvs_events.py; output/s194_ufvs_events.txt): PASS on all three criteria.**
+
+| West without the Pacific Northwest box, Days 4-5, Oct-May | added SLGT cells | UFVS observed | events better / worse | mean neighbourhood CSI | new false areas / events gaining hits |
+|---|---|---|---|---|---|
+| 2025-26 | 874 | 33.8% | 32 / 12 | .240 -> .367 | 9 / 46 |
+| 10/14-12/14/2026 (62 UFVS days) | 1140 | 26.8% | 21 / 3 | .164 -> .315 | 16 / 24 |
+
+Counted once per valid day: better 20, worse 5; and 13 / 1. Events of this season run to 12/19 against provisional PP. NOT live; offered.
+**Reported only, section 191a cut in the Pacific Northwest (scripts/s194b_pnw_cut_ufvs.py):** UFVS frequency of the SLGT cells it removes 20% / 1% (last / this season; n 153 / 153), of those it
+keeps 40% / 0%. Pooled the removed cells are at about 10%, i.e. MRGL odds, but last season alone they met the SLGT definition (mainly 12/08-12/09/2025). Removed MRGL cells: 7% / 5%, at
+the MRGL limit. The dry-ground-only version removes SLGT cells at 27% / 1%. So the cut is right on PP and on this season, and only borderline on UFVS last season.

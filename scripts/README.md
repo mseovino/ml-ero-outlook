@@ -349,6 +349,7 @@ Groups:
 | `s193_slight_line` | 193 | Section 193: Slight line by region, season and lead, 36 groups (only the West, Days 4-5, Oct-May adopted; not live). |
 | `s193b_se_and_package` | 193b | Section 193b: Southeast cool-season setting (not adopted) and national effect of the West change. |
 | `s194_ufvs_events` | 194 | Section 194: the West Days 4-5 change against UFVS and event by event (`pull` first, then score). |
+| `s194b_pnw_cut_ufvs` | 194 | Section 194, reported only: UFVS and PP frequency of the cells the section 191a cut removes. |
 | `s195_prev_run_blend` | 195 | Section 195: blend with the previous run's map at equal area, Days 1-4 (failed in all groups). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
