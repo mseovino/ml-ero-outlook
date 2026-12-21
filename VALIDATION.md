@@ -11123,3 +11123,10 @@ PP v5.3 and the clean impact truth share sources, so (2) favors A and B over LIV
 - **A2:** A below MDT; LIVE's own MDT+ cells exactly.
 **Rules:** (b)-(e) of 198 unchanged ((a) is already decided for the B stacks). **Choice:** B3 if it passes, then B2, then A2. B comes first because its first guess is better on warnings, which are in neither
 label set; B3 comes before B2 because it is one model set. Rule (f), the replay of this season, still applies before any deployment.
+
+## 198b Result (run 2026-12-21; output/s198b_run.txt) - B3, B2 and A2 all pass (b)-(e); B3 is the choice by the registered order, pending the replay (f)
+- **Remap points:** Day 1 .40 -> .40, Day 2 .35 -> .3635, Day 3 .30 -> .3277 (matched to LIVE's calibrated MDT+ count; Day 2 lands 5% below it because of ties in the calibrated values).
+- **B3 vs LIVE, PP v5.3, Days 1-5:** SLGT+ CSI .263 -> .267 (bias .76 -> .79), P(better) 100% on every seed; MRGL+ .391 -> .392 (bias 1.21 -> 1.25); false MDT+ cells 2,248 -> 2,189.
+- **Cost of B3, stated plainly:** MDT+ CSI .110 -> .106, interval -.0074..-.0005. It is inside the registered limit (-.01) but it is a real, small loss. B2 has none by construction but needs both model sets live.
+- **Also:** MDWST Oct-May SLGT+ .191 -> .180 (P(worse) 98%, inside the .02 rule). The gains are small overall; Day 3 SLGT+ (+.010) and WEST other Oct-May (+.020) are the largest.
+- **Caveat:** 198b was designed after 198 on the same data, so these numbers are not an independent confirmation. Nothing is live.
