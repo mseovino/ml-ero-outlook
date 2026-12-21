@@ -10524,3 +10524,56 @@ PP >= MDT and PP >= SLGT. Descriptive: published runs 10/14-12/21 vs provisional
 `day{d}_modelb20.npz`), and the 12/21 Day 3.
 
 **If PASS:** offer to the forecaster; deploy on their OK with rollback. **If FAIL:** record it, no change.
+
+## 183 Result (run 2026-12-21; scripts/s183_mdt_severity.py; output/s183_mdt_severity.txt) - FAIL in all strata, no change
+- 1,164 Days 1-3 grids, severity on all; MRGL+ / SLGT+ unchanged (checked).
+
+**Severity rule S(k):**
+- East cool: removes all 9 East cool hits (CSI .010 -> 0).
+- Warm season and West: CSI -.03 to -.14. Many verified MDTs have severity below tau.
+- Live East: the S rules lower precision (PP >= MDT 17% -> 0-10%).
+- Model B severity does not separate good from bad MDT.
+
+**Remap off (R):**
+- East cool: CSI -.001 and MDT cells -26%, but only 7 changed days (needs 10).
+- East warm: -.021 (Day 3 .152 -> .102). West: -.011 / -.019.
+- Live East: precision 17% -> 19%.
+
+**Diagnostic after 183 (not for selection):**
+- Impact truth under backtest MDT cells:
+  - East cool .22, the same as East cool SLGT cells;
+  - East warm .51.
+- Regular-flood-LSR-only share of the truth:
+  - East .01-.02;
+  - West cool .24 (the gauge / LSRREG truth issue matters in the West cool season, not the East).
+- The C0 reliability on impact truth is good in East cool up to .50 (forecast .44 / observed .43). So the calibration
+  is calibrated to its own truth.
+- Calibrated >= .40 groups, Days 1-3, by size:
+  - East warm groups of 10-79 cells: PP >= MDT .32-.45, PP >= SLGT .86-.93;
+  - East cool groups of 10-39 cells: PP >= MDT .21-.24, PP >= SLGT .76-.77;
+  - only 6 East cool groups of 20+ cells in the whole backtest;
+  - small East cool pockets (1-9 cells): impact .38-.47 but PP >= MDT .05, so the area rule is right to remove them.
+- **Reading:** the same impact probability means less PP-category density in the East cool season (sparser,
+  more isolated impacts). The probability -> MDT conversion, not the probability, is what is off there.
+
+## 184 Higher MDT bar in the East cool season (pre-registered 2026-12-21, before any number)
+**Candidate:** East land cells, valid month Oct-May, Days 1-5: a final value in [.40, t_EC) is set to .39, with
+t_EC in {.45, .50, .55, .60}. HIGH, MRGL+ and SLGT+ unchanged (checked). Other strata unchanged.
+
+**Evidence (pooled; the backtest alone has too few East cool MDT groups):**
+- (B) backtest 2025-07-02 .. 2026-09-30 East cool, Days 1-5, live chain as s181, truth PP v5.3;
+- (L) published runs 2026-10-14 .. 2026-12-21, final `fg_imp`, East, Days 1-5, provisional PP (valid days with PP).
+
+**Score:** MDT+ CSI vs PP on B + L pooled (cell counts summed).
+
+**PASS** (chosen t_EC):
+1. pooled CSI gain >= +.005, with day-block bootstrap (valid days, seeds 0-2) lower bound > 0;
+2. non-inferior on each source: CSI on B >= live - .005, and on L >= live - .005;
+3. >= 10 changed valid days pooled.
+- **Selection:** best pooled CSI among passing; within .003, the smaller t_EC (smaller change).
+
+**Reported:** fcst / hits / CSI by source and lead group; removed cells with PP >= MDT / >= SLGT; the 12/02-12/03
+Days 4-5 East MDT (verified) and the 12/21 Days 3-4.
+
+**Caveat:** L uses provisional PP, and the forecaster's 12/21 complaint motivated the test, so L is not independent of
+the motivation. A pass is a judgment-call deploy, offered with that caveat. **If FAIL:** no change.
