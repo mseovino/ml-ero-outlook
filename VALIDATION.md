@@ -11080,3 +11080,29 @@ MDT+ on the 58 affected days.
 **Not shown:** whether WPC's own scores lack the reports. In its served practically perfect files, isolated flash-report clusters reach 5% in 5 of 39 and regular-report clusters in 7 of 38.
 **Scripts:** s197_ufvs_flash_gap, s197b_layer_identity, s197c_wpc_pp_knows, s197d_rain_warning_check, s197e_river_words. **Next (each needs its own pre-registration or OK):** UFVS truth with the real reports
 for scoring, then as a refit target for the first-guess stack; the wording fix for river reports as a PP version change; scoring by event and by region as the default.
+
+## 198 Refit on truths that include the real flash flood reports (pre-registered 2026-12-21, before any fit or score)
+**Why.** Section 197: the UFVS file named flash flood reports is a gauge copy, so the first-guess stacks (Days 1-3 v2.0, Days 4-5 E2) and their regional maps were trained on a truth that counts only
+69% of cells near a real flash flood report. The impact calibration was also fitted on the old impact truth (section 159 passed the clean one for its lower chain but it was not deployed).
+
+**Truth.** UFVS-c = the training truths as they are (ufvs_v2_masked; v2w for the West cool-season maps) OR land cells within 40 km of a rain-driven NWS flash flood report. Nothing is removed.
+
+**Arms** (same rows, inputs, folds, fitter, calibration map, regional maps, gates; all leave one month out, Jul-Oct 2026 held back as before; valid 2025-07-02 .. 2026-09-30):
+- LIVE: stacks and maps on the current labels; impact calibration on the old impact truth. Must reproduce the stored live backtest first.
+- A: LIVE first guess; impact calibration on the clean impact truth (159's).
+- B: stacks and maps on UFVS-c; impact calibration on the clean impact truth.
+Each goes through the same live chain (178 hybrid, remap, area rules, severity override; without the East and Pacific Northwest cool-season steps, which only lower cells and are the same for all arms).
+
+**Scores.**
+- (1) First guess, arm B stacks vs current stacks, fair BSS on Flash Flood Warnings alone (a truth neither label set contains): Days 1-3 and Days 4-5 pooled, seeds 0-2.
+- (2) End product vs PP v5.3: CSI at MRGL+, SLGT+, MDT+; Days 1-5 pooled, by lead day, and by region x season (6 regions, Oct-May / Jun-Sep). 7-day blocks, 1000 resamples, seeds 0-2.
+PP v5.3 and the clean impact truth share sources, so (2) favors A and B over LIVE in one respect: it measures agreement with the category truth in use, not an independent truth. (1) is the independent check.
+
+**Rules, for an arm to be offered for deployment:**
+- (a) B only: (1) not worse: P(worse) < 50% for both lead groups on every seed.
+- (b) SLGT+ CSI pooled Days 1-5 higher than LIVE with P(better) >= 90% on every seed; MRGL+ pooled not lower by more than .002.
+- (c) No lead day where the 95% interval of the MRGL+ or SLGT+ change reaches below -.01.
+- (d) No region x season group with an SLGT+ loss above .02 and P(worse) >= 90%.
+- (e) MDT+ pooled: interval not below -.01, and false MDT+ cells (PP below SLGT) up by no more than 5%.
+- (f) Then, before any deployment, a replay of this season (from 2026-10-14) through the live code: the same categories where nothing should change, no new glaring areas, and SLGT+ CSI not lower vs UFVS-c.
+**Choice:** B if it passes; else A if it passes; else nothing changes. Reported, not rules: UFVS-c frequency of SLGT cells, bias, official UFVS scores.
