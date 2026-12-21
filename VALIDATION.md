@@ -10340,3 +10340,45 @@ models that could use more data, or about new regimes the Oct-Dec 2026 days migh
 
 **Implication:** no case for an early refit. The April 2027 refit stays as planned; its value will come mainly from
 final truth and from more cool-season *variety* (events), not from row count.
+
+## 181 MDT ceiling for low instability and low rain rate, by season and East / West (pre-registered 2026-12-21, before any number)
+**Why:** the forecaster (2026-12-21, on the ERO desk) found the 12/21 run's Days 3-4 MDT far hotter than the setup
+supports: a fast, low-CAPE system with 2-3 in totals and modest rates got Day 3 MDT over about half of the issued SLGT
+and Day 4 MDT (to .64) where the issued outlook was MRGL. The existing low-instability rules did not act: G-conv / D2b
+needs CAPE < 50 (Days 1-3), the Days 4-5 G cap needs CAPE < 50 and peak 6-h < 1 in, and 179c (West only, ratio only)
+failed. The forecaster's point: a first guess that the desk must routinely discount is not a good first guess. Their
+hunch (stated as a hunch): an East cool-season version may be the one that helps.
+
+**Candidate rule (applied after the whole live chain, Days 1-5):** a land cell with final value in [.40, .70) is set to
+.39 (top of SLGT) if CAPE_max < c and the peak 6-h rain ratio < x.
+- Days 1-3: CAPE = `ingr_inputs` `{d}_cape_max`; ratio = max(AIFS, AIGEFS) peak 6-h / FFG6 (`v20_inputs_2run`, as 176).
+- Days 4-5: CAPE = `d45_inputs` `{d}_cape_max`; ratio = max(AIGEFS, GEFS) peak 6-h (`d45_inputs`, in) / init-time FFG6
+  (`v20_inputs_2run` `1_ffg6`, mm).
+- Missing inputs -> cell unchanged. HIGH (>= .70) is left to Model B and unchanged. MRGL+ and SLGT+ unchanged by
+  construction (checked).
+- Grid: c in {100, 250, 500} J/kg x x in {.35, .50, .75}.
+
+**Strata (judged separately):** East cool, East warm, West cool, West warm. West = regions Pacific + WEST other (as 179);
+East = all other land. Cool = Oct-May, warm = Jun-Sep (as 179).
+
+**Data:** backtest 2025-07-02 .. 2026-09-30, Days 1-5, s157 C0 through the live chain exactly as s179 (176 regime line,
+178 H1, Days 4-5 via s133 shadow); truth PP v5.3, land cells.
+
+**Score (per stratum):** MDT+ CSI vs PP, pooled over Days 1-5.
+
+**PASS for a stratum** (chosen candidate):
+1. MDT+ CSI gain >= +.005 over live, with day-block bootstrap (seeds 0-2) 2.5th-percentile lower bound > 0;
+2. MDT+ CSI >= live - .01 at Days 1-3 pooled and at Days 4-5 pooled (no lead group made materially worse);
+3. at least 10 valid days in the stratum where the candidate changes a live MDT cell; fewer -> descriptive only.
+- **Selection within a stratum:** best CSI among passing; within .003 of it, the candidate changing the fewest cells.
+- Strata are decided independently; the deployable rule is the union of passing strata, each with its own (c, x).
+  A pass in only one stratum is the expected shape if the hunch is right; no stratum is favoured in advance.
+
+**Reported:**
+- per stratum and lead group: MDT+ forecast cells, hits, CSI, bias, POD for live and every candidate;
+- for the chosen candidates, the share of removed MDT cells with PP >= SLGT (removed cells were still at least SLGT-worthy);
+- descriptive (not for selection): published runs since 2026-10-14 vs provisional PP, and the 12/21 run Days 3-4 (cells
+  that would change, by area).
+
+**If PASS:** offer it to the forecaster; deploy on their OK (no shadow), with rollback. **If FAIL:** record it, no
+change; the gauge-only impact-truth refit (must-do before June 2027) is the next lever.
