@@ -11040,3 +11040,16 @@ SCA = lon <= -114.5, lat < 37.5 (with southern Nevada); AZNM = lon > -114.5, lat
 4. valid days counted once (neighbourhood CSI as in 194): more better than worse in each season;
 5. on all days, SLGT+ bias <= 1.25 in each box and season.
 **Reported only:** northern California / southern Oregon and the interior, same measures; k 1.25 and 1.75. Nothing goes live without the forecaster's OK.
+
+**196 Result (scripts/s196_southwest_raise.py; output/s196_southwest_raise.txt): FAIL** on criteria 2 (this season's bound -.019), 3 (AZNM: UFVS 10% / 8%) and 5 (SCA bias 1.27 this season).
+
+| Box, Days 4-5, x1.5 | added cells on PP SLGT+ (last / this season) | UFVS observed | PP CSI all days | PP CSI without the 3 biggest days |
+|---|---|---|---|---|
+| S CA | 47% / 27% | 39% / 28% | .271 -> .350; .359 -> .365 | .254 -> .330; .285 -> .293 |
+| AZ / NM | 40% / 37% | 11% / 12% | .041 -> .159; .122 -> .202 | .000 -> .072; .078 -> .108 |
+| N CA / S OR (reported only) | 32% / 35% | 44% / 47% | .157 -> .202; .126 -> .231 | .175 -> .219; .126 -> .235 |
+| interior (reported only) | 6% / 39% | 31% / 38% | .000 -> .012; .179 -> .329 | .000 -> .000 in both |
+
+**Limits section 194:** its pooled UFVS pass hid that the added AZ / NM cells flood at MRGL, not SLGT, frequency in both seasons, and the interior gain comes from the biggest days only.
+**Exploratory, found after the fact (scripts/s196b_by_box_events.py):** northern California south of 42N gains in both seasons on both truths: CSI .172 -> .226 (11 days better, 1 worse) and
+.130 -> .268 (5 better, 0 worse), day-block bounds +.009 / +.036. Southern Oregon gains nothing. One of four boxes picked after seeing the numbers, so weaker evidence. Nothing goes live.

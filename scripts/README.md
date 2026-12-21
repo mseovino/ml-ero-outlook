@@ -352,6 +352,8 @@ Groups:
 | `s194_ufvs_events` | 194 | Section 194: the West Days 4-5 change against UFVS and event by event (`pull` first, then score). |
 | `s194b_pnw_cut_ufvs` | 194 | Section 194, reported only: UFVS and PP frequency of the cells the section 191a cut removes. |
 | `s195_prev_run_blend` | 195 | Section 195: blend with the previous run's map at equal area, Days 1-4 (failed in all groups). |
+| `s196_southwest_raise` | 196 | Section 196: the Days 4-5 raise only in S CA and AZ / NM, without the biggest days (failed). |
+| `s196b_by_box_events` | 196 | Exploratory: the same raise by box, day by day (northern California looks best). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
