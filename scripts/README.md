@@ -134,7 +134,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (253)
+## Research record (255)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -330,6 +330,8 @@ Groups:
 | `s180_learning_curve` | 180 | Section 180: learning curve for the v2.0 Days 1-3 coverage stack (research only; nothing live). |
 | `s181_mdt_ceiling` | 181 | Section 181: MDT ceiling for low CAPE and low rain/FFG, by season and East/West (failed; nothing live). |
 | `s182_mdt_source` | 182 | Section 182: which live chain step makes East MDT (descriptive; nothing live). |
+| `s183_mdt_severity` | 183 | Section 183: MDT needs Model B severity; Days 2-3 remap off (failed; nothing live). |
+| `s184_east_cool_mdt` | 184 | Section 184: higher MDT bar in the East cool season, backtest + live runs (failed; nothing live). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

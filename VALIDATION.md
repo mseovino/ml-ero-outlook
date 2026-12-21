@@ -10577,3 +10577,28 @@ Days 4-5 East MDT (verified) and the 12/21 Days 3-4.
 
 **Caveat:** L uses provisional PP, and the forecaster's 12/21 complaint motivated the test, so L is not independent of
 the motivation. A pass is a judgment-call deploy, offered with that caveat. **If FAIL:** no change.
+
+## 184 Result (run 2026-12-21; scripts/s184_east_cool_mdt.py; output/s184_east_cool_mdt.txt) - FAIL, no change
+- B 854 grids, L 325 grids; MRGL+ / SLGT+ / HIGH unchanged (checked).
+
+**Pooled MDT+ CSI (live .063):** every raised bar loses.
+
+| t_EC | Pooled CSI | Live-run CSI (L) |
+|---|---|---|
+| live | .063 | .125 |
+| .45 | .048 | .094 |
+| .50 | .011 | .017 |
+| .55 | .006 | - |
+| .60 | .002 | - |
+
+- The live East MDT hits sit mostly at .40-.50.
+- It would also have removed the verified 12/02 Day 5 / 12/03 Day 4 MDT (44 / 48 cells -> 0-4 at t .50).
+
+**This season's live East MDT is not too frequent against provisional PP:**
+- Days 1-3: 474 forecast cells vs 494 PP MDT cells (bias about .96), CSI .089.
+- Days 4-5: 92 vs 306, CSI .225.
+- The errors are placement (precision 17% at Days 1-3), not size.
+
+**Conclusion of 181-184:** no ceiling (CAPE / rate, severity, remap, higher East-cool bar) improves MDT skill in any
+stratum. Removing MDT costs real hits everywhere. Within this system the lever is placement (better mesoscale inputs:
+the REFS / RRFS hindcast route), not frequency. The 12/21 Days 3-4 case is scored when PP is final.
