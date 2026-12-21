@@ -10710,3 +10710,14 @@ East cool season, final MDT cells, backtest + live runs with provisional PP:
   every hit.
 - 12/21 run: Day 3 112 -> 16 MDT cells (SE 13, MDWST 3); Day 4 80 -> 2.
 - **Status:** nothing live changed; offered for the forecaster's judgment.
+
+**186 follow-up, longer history check (2026-12-21, forecaster's question): option (a) is WITHDRAWN.**
+- The region table above uses only 2025-07 onward. The reconstructed PP (v5-ext, 2021-09 to 2026-09; v5-hist, 2007-2019)
+  shows real NE cool-season MDT events: v5-ext has 18 NE MDT+ days in 1,216 cool-season days, including 12/18/2023
+  (121 NE cells, 57 HIGH), 1/9/2024 (92, 19 HIGH; WPC also had MDT), 5/13/2025 (60) and 10/26/2021 (46). v5-hist adds
+  many more (for example 10/31/2019, 1/25/2010).
+- So the 185 / correction text "largest East cool-season PP MDT+ day is 65 cells" holds only for 2025-07 onward.
+- 0 of 123 cells from three events cannot support a blanket NE rule; a rule would have hidden the 12/2023 and 1/2024
+  type of event. The region boundary is also a hard edge (about 36.25N, 80.75W) through the southern Blue Ridge.
+- 185 R (Day 3, no remap) does not depend on region and still stands as an option.
+- Next: compare the big NE cool-season events with the false alarms (rain, rain / FFG, wetness, snowmelt).
