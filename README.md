@@ -111,6 +111,9 @@ practically perfect ERO (section 128).
   Since the same run (`VALIDATION.md` 189, 189b, 189c), an East cool-season MDT on Days 3-5 also needs GEFS-mean CAPE of at least 150 J/kg or
   soil moisture in the cell's top 20% (in the Northeast only CAPE counts); on Day 3 outside the Northeast, 3 in or more of GEFS-mean rain on such
   wet ground keeps an MDT. Rollback of this part only: `GATE = False`.
+- **Pacific Northwest, Days 4-5** (since the 2026-12-22 00Z run, Oct-May, `VALIDATION.md` 191, 194; `scripts/west_cool.py`): the impact-scale
+  values are turned down north of 45N and west of 120W, more on dry ground (x .35) than on wet ground (x .85), because Slight areas there ran too hot.
+  In the backtest 72 of 83 SLGT hits are kept. The values before this step are kept as `pre_wc` in `day{d}_impactov.npz`. Rollback: `ENABLED = False`.
 - **Days 4-5** (`VALIDATION.md` 133): MRGL / SLGT are the useful categories. An MDT at Days 4-5 is rare (Day 4 3%,
   Day 5 1% of days) and has marked a real significant event nearby every time in the backtest (SLGT or worse; MDT+
   8 of 12 at Day 4), but its placement is loose: read it as "significant event likely in this region" (the map adds this note

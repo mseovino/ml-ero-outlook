@@ -11023,3 +11023,7 @@ Counted once per valid day: better 20, worse 5; and 13 / 1. Events of this seaso
 **Reported only, section 191a cut in the Pacific Northwest (scripts/s194b_pnw_cut_ufvs.py):** UFVS frequency of the SLGT cells it removes 20% / 1% (last / this season; n 153 / 153), of those it
 keeps 40% / 0%. Pooled the removed cells are at about 10%, i.e. MRGL odds, but last season alone they met the SLGT definition (mainly 12/08-12/09/2025). Removed MRGL cells: 7% / 5%, at
 the MRGL limit. The dry-ground-only version removes SLGT cells at 27% / 1%. So the cut is right on PP and on this season, and only borderline on UFVS last season.
+
+**Decision 2026-12-21:** the section 191a cut (Pacific Northwest, Days 4-5, Oct-May) goes live from the 12/22 00Z run (forecaster OK; scripts/west_cool.py). The section 194 raise for the
+rest of the West stays off. Description of why it helps (backtest / this season, cells that verified PP SLGT+, Days 4-5): median first guess .13 / .11, after the impact calibration .06 / .07;
+46% / 47% of them are in our MRGL and only 19% / 21% in our SLGT, so the storms are mostly found but graded one level low. The three best days give 29% / 65% of the added hits.

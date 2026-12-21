@@ -23,6 +23,7 @@ Groups:
 | `live_archive` | Prospective archive: run today's Day 1-3 ML ERO from the 00Z GEFS and save it with provenance, before the verifying periods end. |
 | `live_fixes` | Corrected reruns of archived live runs, for display only (the archive itself is never modified, and live scoring keeps using what was issued). |
 | `east_cool` | Live, last step of the impact layer: East Oct-May MDT limits on Days 3-5 and the "higher-end potential" mask (VALIDATION.md 187, 189). |
+| `west_cool` | Live, after `east_cool`: Pacific Northwest Oct-May Days 4-5 turned down by soil wetness (VALIDATION 191a); the raise for the rest of the West (194) is in the file but off. Input `pnw_soil_q70.npz`. |
 | `live_impact_overlay` | Live, display only (VALIDATION.md 115c / Phase 2): impact-scale first guess shadow for an init. |
 | `live_update` | INFORMAL Day 1 16Z update (2026-10-21, user request; not validated, display only). |
 | `live_update20` | Days 2-3 daytime update, experimental (VALIDATION.md section 86 T1 + sections 87/87b Q; forecaster's OK 2026-11-01 for the probability layer, 2026-11-... |

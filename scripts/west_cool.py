@@ -2,7 +2,7 @@
   Pacific Northwest box (land, lat >= 45N, lon <= 120W): the calibrated value and the issued first guess are multiplied by .35 on dry ground and
       .85 on wet ground (GEFS-mean 0-10 cm soil at the start of the valid day at or above the cell's Oct-May 70th percentile, scripts/pnw_soil_q70.npz)
       and the area rules are run again; only cells in the box change, and only downward. Missing soil -> unchanged.
-  Rest of the West (regions Pacific and WEST other): final values in [.05, .40) times 1.5, kept in [.05, .39]. The Marginal area and every MDT stay as they are.
+  OFF, not approved: rest of the West (regions Pacific and WEST other): final values in [.05, .40) times 1.5, kept in [.05, .39]. The Marginal area and every MDT stay as they are.
 Values before this step are kept in day*_impactov.npz as pre_wc. Rollback: ENABLED = False (all), PNW = False or REST = False."""
 from pathlib import Path
 
@@ -10,9 +10,9 @@ import numpy as np
 
 from scripts.impact_overlay import COOL, day_rules, mdt_remap, rules
 
-ENABLED = False   # offered 2026-12-21; needs the forecaster's OK
+ENABLED = True
 PNW, K_DRY, K_WET = True, .35, .85
-REST, K_REST = True, 1.5
+REST, K_REST = False, 1.5   # rest of the West (194): offered 2026-12-21, not approved, off
 SOIL_Q70 = Path(__file__).with_name("pnw_soil_q70.npz")
 
 
