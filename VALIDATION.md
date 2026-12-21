@@ -10653,3 +10653,32 @@ backtest case. AG could not be scored: the archived 12/06 runs have no AIFS ENS 
 
 **Caveats:** the live truth is provisional PP; the Day 3 error pattern was partly seen beforehand; 183 rejected "remap
 off" on pooled cells over Days 1-3. **Status:** nothing live changed; Day 3 R is offered for a forecaster decision.
+
+## 186 East cool season: which areas should rank highest? Local history by season, and CAPE (pre-registered 2026-12-21, before any number)
+**Why (forecaster):** the 12/21 Day 3 map keeps MDT over PA / NJ / NY rather than the FL Panhandle / S AL / SW GA side.
+Traced: the first guess is about equal (.56 vs .53); the impact calibration's urban + office terms lift PA / NJ / NY
+(calibrated .52 vs .36). The office history pools all months, and CAPE is not in the first guess or in the calibration
+at MDT level.
+
+**Already known:** 157 (CAPE + rain/FFG) and 157b (season-split fits) failed on pooled category CSI. Not tested before:
+an office history computed by season, and any score of ranking within a day.
+
+**Candidates** (candidate C form, MIN30 office rule, leave-one-month-out, Days 1-3; used only on East land in Oct-May):
+- **C0** live calibration.
+- **N** no office term.
+- **OS** office term from same-season months, shrunk to that office's all-month rate with 30 pseudo cell-days.
+- **OSX** OS + separate cool-season urban and office weights.
+- **CP** C0 + the 157 intensity columns (log rain/FFG, CAPE).
+- **OSXC** OSX + the 157 columns + a cool-season CAPE weight.
+
+**Data:** (B) backtest cool-season valid days, leave-one-month-out; (L) published runs 10/14-12/21 (first guess and
+inputs as run; fits on all backtest months, which end before most of them), provisional PP.
+
+**Primary score:** mean within-day AUC for PP >= SLGT among East cells with first guess >= .25, over days with at least 5
+cells of each class (Days 1-3 pooled; Day 3 also shown). It measures ranking only, so an overall shift cannot win.
+**Supported if:** (1) B + L pooled AUC gain over C0 has a day-block bootstrap lower bound > 0 (seeds 0-2); (2) gain >= 0
+on B and on L separately; (3) B Brier score vs the impact truth (all East cool cells) not worse than C0 by > 1%.
+**Selection:** largest pooled gain; within .003, the simpler (order N, OS, CP, OSX, OSXC).
+**Reported:** mean forecast vs observed impact and PP >= SLGT by office group (PHI / CTP / OKX; MOB / TAE / FFC; GSP;
+RNK / LWX) in the cool season; Day 3 event score as 185 with and without the remap; the 12/21 Day 3 replay by area.
+**Use:** a supported candidate is offered to the forecaster together with 185 R; nothing goes live from this section.
