@@ -4,11 +4,12 @@ import datetime as dt
 import sys
 
 import numpy as np
+import pandas as pd
 
-from ero import ufvs
+from ero import config as C, grid, ufvs
 from scripts.s193_slight_line import COOL, load
 
-LAY = (["ST4gFFG"], ["ST4gARI"], ["LSRFLASH"], ["LSRREG", "USGS"])
+LAY = (["ST4gFFG"], ["ST4gARI"], ["USGS"])   # the UFVS LSRFLASH layer is a copy of USGS (section 156): never use it as a flash flood report
 
 
 def main(D):
@@ -19,15 +20,22 @@ def main(D):
     n = W & (lat >= 37.5) & (lat < 42) & (lon <= -119)
     B = {"N CA coast": n & (lon <= -122.5), "N CA inland": n & (lon > -122.5), "PNW box": land & (lat >= 45) & (lon <= -120),
          "S CA": W & (lon <= -114.5) & (lat < 37.5), "AZ/NM": W & (lon > -114.5) & (lat < 37)}
+    rp = pd.read_parquet(C.PROCESSED / "iem_lsr_reports.parquet")   # NWS local storm reports, to 11/29/2026
+    last = int(rp.eroday.max())
+    near = lambda t: {int(d): grid.points_within(x.lat.values.astype(float), x.lon.values.astype(float)) for d, x in t.groupby("eroday")}
+    FL, OT = near(rp[rp.cause == "flash_rain"]), near(rp[rp.cause != "flash_rain"])
+    z = np.load(C.PROCESSED / "ffw_truth.npz")
+    WR = {int(d): a.astype(bool) for d, a in zip(z["dates"], z["obs"])}
+    zero = np.zeros(W.shape, bool)
     cache = {}
 
     def lay(v):
         if v not in cache:
             x = [ufvs._rasterize_day(dt.datetime.strptime(str(v), "%Y%m%d").date(), q) for q in LAY]
-            cache[v] = None if any(a is None for a in x) else np.stack([np.nan_to_num(np.asarray(a, float)) > 0 for a in x])
+            cache[v] = None if any(a is None for a in x) else np.stack([np.nan_to_num(np.asarray(a, float)) > 0 for a in x] + [FL.get(v, zero), OT.get(v, zero), WR.get(v, zero)])
         return cache[v]
     for lab, f, p in (("last season", {k: v for k, v in F.items() if k[0] // 100 % 100 in COOL}, P), ("this season", F2, P2)):
-        ks = [k for k in f if k[1] in (4, 5) and (lab == "last season" or k[0] <= 20261214)]
+        ks = [k for k in f if k[1] in (4, 5) and (lab == "last season" or k[0] <= last)]
         print(lab)
         for r, R in B.items():
             c = {"PP Slight+": [], "added": [], "our Slight now": []}
@@ -40,8 +48,8 @@ def main(D):
             for q, x in c.items():
                 if x:
                     z = np.concatenate(x, 1)
-                    a, y = z[:4] > 0, z[4]
-                    print(f"  {r:12s} {q:15s} n{y.size:4d} on {len(set(y))} days | rain>FFG {a[0].mean():.0%}, rain>ARI {a[1].mean():.0%} | flash flood report {a[2].mean():.0%}, other flood report / gauge {a[3].mean():.0%} | rain only, no report {((a[0] | a[1]) & ~a[2] & ~a[3]).mean():.0%}")
+                    a, y = z[:6] > 0, z[6]
+                    print(f"  {r:12s} {q:15s} n{y.size:4d} on {len(set(y))} days | rain>FFG {a[0].mean():.0%}, rain>ARI {a[1].mean():.0%} | gauge {a[2].mean():.0%} | flash flood LSR {a[3].mean():.0%}, other flood LSR {a[4].mean():.0%}, FFW {a[5].mean():.0%} | rain only {((a[0] | a[1]) & ~a[2:].any(0)).mean():.0%}")
                 else:
                     print(f"  {r:12s} {q:15s} none")
     print("days with a missing layer:", [k for k, x in cache.items() if x is None])

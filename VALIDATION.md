@@ -11053,7 +11053,30 @@ SCA = lon <= -114.5, lat < 37.5 (with southern Nevada); AZNM = lon > -114.5, lat
 **Limits section 194:** its pooled UFVS pass hid that the added AZ / NM cells flood at MRGL, not SLGT, frequency in both seasons, and the interior gain comes from the biggest days only.
 **Exploratory, found after the fact (scripts/s196b_by_box_events.py):** northern California south of 42N gains in both seasons on both truths: CSI .172 -> .226 (11 days better, 1 worse) and
 .130 -> .268 (5 better, 0 worse), day-block bounds +.009 / +.036. Southern Oregon gains nothing. One of four boxes picked after seeing the numbers, so weaker evidence. Nothing goes live.
-**What the UFVS hits are (exploratory, scripts/s196c_hit_types.py; output/s196c_hit_types.txt; last / this season):** forecaster question whether northern California is hard to flood, like
-the Pacific Northwest coast. Added cells on the N CA coast (west of 122.5W): flash flood reports 0% / 0%, other flood reports or gauges 23% / 32%, rain over FFG 27% / 15%. Inland N CA:
-flash flood reports 5% / 5%, other flooding 32% / 39%, rain over FFG 35% / 34%. Pacific Northwest box: rain over FFG 0% / 0%. So N CA hits are mostly slower flooding and rain
-exceedance, not flash flooding, and the coast had no flash flood report even where PP was SLGT+. The N CA raise is not offered; REST stays False.
+**What the UFVS hits are (exploratory, scripts/s196c_hit_types.py; output/s196c_hit_types.txt; last season / this season to 11/29).** CORRECTED the same day: the first version used the
+UFVS "LSRFLASH" layer as flash flood reports, but that layer is a copy of the USGS gauges (section 156). With the NWS storm reports, added cells near a flash flood report: N CA coast
+(west of 122.5W) 3% / 0%, N CA inland 3% / 7%, S CA 9% / 4%, AZ / NM 21% / 11%, Pacific Northwest box 1% / 0%. Near another flood report: N CA coast 21% / 46%, inland 36% / 70%. So N CA
+flooding is mostly not flash flooding, as the forecaster expected, but not absent. The N CA raise is not offered; REST stays False.
+
+## 197 Audit of the verification layers (2026-12-21; forecaster asked; measurement, no live change)
+**Question:** does each layer contain what its name says, on the right day, and do our truths use it correctly?
+
+| Layer | Verdict | Evidence |
+|---|---|---|
+| UFVS LSRFLASH ("flash flood reports") | WRONG CONTENT | same size as the USGS file in every served copy (all lead / issue names, about 900 days); 39% of its points repeat the next day; 0% of 18,900 real flash flood reports are in it |
+| UFVS LSRREG (regular flood reports) | OK | 93% of FLOOD reports within .1 deg (coordinates are rounded); about 1% of flash flood reports |
+| UFVS USGS | OK as gauges | includes gauges that stay high for days |
+| UFVS ST4gFFG, ST4gARI | right day | cells rank .89 in our own Stage IV 6-h rain on the day itself, .56-.69 one day off |
+| UFVS ST4gARI, missing files | PARTIAL GAP | 98 of 529 valid days since 7/2025 have no file; 3 exist under another name; most are quiet days, but 8% have 100+ of our own 5-yr exceedance points |
+| Flash Flood Warnings | OK | 95% of flash flood reports are in a warned cell that day, 21-24% one day off; no bad durations. A cell counts if a warning touches it: 37% of warned cells are < 5% covered |
+| NWS reports, FLASH FLOOD | OK | 33 of 33,012 mention a non-rain cause. 1,234 are debris flows, counted as flash floods |
+| NWS reports, FLOOD | SMALL ERRORS | about half of the "river" class (180 of 365 since 7/2025) is only loosely worded ("minor flooding" on a road); 90 of them had 1 in+ of rain |
+
+**Which of our truths miss the real flash flood reports** (share of cells near one that the truth counts): Storm Events labels (first-guess base) 93%; section 114 impact truth 86%; UFVS
+v2 / v2w (first-guess stack, official score) **69%**. PP v5.3 already uses the real reports. The gap in UFVS cells is largest in AZ / NM Oct-May (32%), S CA (20%), AZ / NM (18%) and the NE (18%) Jun-Sep.
+**Effect on this week's results:** section 196 still FAILS (this season's bound -.019, S CA bias 1.27, AZ / NM 11% without the biggest days), but AZ / NM is no longer clearly Marginal: 22% / 18% on all
+days instead of 11% / 14%. The section 191a cut is unchanged (removed SLGT cells 20% last season; 6% to 11/26 this season). Refiling the river reports changes PP by +0.4% MRGL+, +0.6% SLGT+, +1.3%
+MDT+ on the 58 affected days.
+**Not shown:** whether WPC's own scores lack the reports. In its served practically perfect files, isolated flash-report clusters reach 5% in 5 of 39 and regular-report clusters in 7 of 38.
+**Scripts:** s197_ufvs_flash_gap, s197b_layer_identity, s197c_wpc_pp_knows, s197d_rain_warning_check, s197e_river_words. **Next (each needs its own pre-registration or OK):** UFVS truth with the real reports
+for scoring, then as a refit target for the first-guess stack; the wording fix for river reports as a PP version change; scoring by event and by region as the default.

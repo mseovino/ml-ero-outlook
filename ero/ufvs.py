@@ -3,6 +3,8 @@
 Daily GeoJSON layers (available from ~2024-06-22): ST4 > FFG areas (already drawn as ~40-km neighborhoods),
 ST4 > 5-yr ARI points, Flash and regular flood LSRs, and USGS flood observations. Rasterized to our grid with the
 ERO's 40-km rule, they give the same "truth" WPC uses to verify the ERO and CSU-MLP.
+WARNING (VALIDATION 156, 197): the served LSRFLASH file is a copy of the USGS gauge file. It holds no flash flood reports, so this truth misses
+them; for real flash flood reports use data/processed/iem_lsr_reports.parquet (cause "flash_rain"). LSRREG is correct (regular flood reports, rounded to .1 deg).
 """
 import datetime as dt
 import os
