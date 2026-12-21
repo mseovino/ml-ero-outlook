@@ -10721,3 +10721,25 @@ East cool season, final MDT cells, backtest + live runs with provisional PP:
   type of event. The region boundary is also a hard edge (about 36.25N, 80.75W) through the southern Blue Ridge.
 - 185 R (Day 3, no remap) does not depend on region and still stands as an option.
 - Next: compare the big NE cool-season events with the false alarms (rain, rain / FFG, wetness, snowmelt).
+
+## 188 Days 4-5 less dependent on the GEFS (pre-registered 2026-12-21, before any candidate number)
+(Section 187 is the East cool-season display change for Days 3-5: forecaster judgment, written up when it goes live.)
+
+**Question (forecaster, 2026-12-21):** the Days 4-5 blend (E2) leans on the GEFS-only base model (logit weight .73 on
+Day 4, .68 on Day 5). When the GEFS is out of step with the other ensembles, the map follows it. Can that be reduced
+without losing skill?
+
+**Candidates**, same rows and leave-one-month-out as E2 (66), before the West / low-CAPE limits, which are not changed:
+- **E2** live blend (reference).
+- **NB** the blend without any GEFS term (base, gefs_agree, gefs_agree_nmax, gefs_missing): AIFS ENS, AIGEFS, EPS, add-on A.
+- **MIX** average of E2 and NB in logit space.
+- **LOW** MIX where it is lower than E2, otherwise E2 (only lowers, when the GEFS is higher than the rest).
+
+**Scoring:** each arm gets the same recalibration to the impact truth (logistic on its logit + region x season, then
+isotonic, leave-one-month-out). Primary: Brier skill vs the impact truth, Days 4-5 pooled.
+**Supported if:** (1) East Oct-May skill is higher than E2 with P(better) >= 80% at seeds 0-2 (7-day blocks);
+(2) skill over all regions and months is not lower; (3) none of East warm / West cool / West warm has P(better) < 10%.
+**Selection:** highest East cool skill among the supported; within .0005, MIX, then LOW, then NB.
+**Reported, not deciding:** what verified (impact truth, PP v5.3) where E2 is far above NB, which tests the
+"GEFS out of step" idea directly; cells and PP hit shares at .15 / .25 / .40; a replay of the 12/21 run if a candidate passes.
+**Limits:** one cool season (Oct 2025 - May 2026). Nothing goes live from this section without the forecaster's OK.
