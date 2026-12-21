@@ -10896,3 +10896,21 @@ region, cool season: .39 forecast vs .22 observed, .69 vs .50 (official label). 
   every interval includes zero. Not enough days yet; keep capturing.
 - The city / office boosts are not clearly at fault: averaged by day, boosted and unboosted SLGT+ areas verify the same (about 40%), and the final map ranks
   cells as well as or better than the first guess.
+
+## 191 Pacific Northwest only: lower the impact scale in the cool season (pre-registered 2026-12-21, before any candidate was scored)
+**Why (seen before writing this):** bias against PP v5.3, Oct-May 2025-26, live chain. Pacific Northwest box (land, 45N+, 120W and west): MRGL+ 1.47 on
+Days 1-3 and 2.83 on Days 4-5; SLGT+ .92 and 1.48. The rest of the West is too low (Days 4-5 SLGT+ .34 S OR / N CA, .35 S CA / S NV, .04 Four
+Corners / Rockies). Section 179b scaled the whole Pacific region, which mixes the two, and failed. So the size of the box bias is known; whether a
+correction improves skill, and by how much, is not.
+
+**Candidates (box only, Oct-May):** calibrated value and raw coverage are multiplied by k_dry on cells below their own 70th-percentile soil moisture
+(section 190 definition) and by k_wet on the others, then the live chain runs. k_dry in {1, .85, .7, .5, .35}, k_wet in {1, .85, .7, .5}, k_dry <= k_wet.
+No soil value -> k_wet. Judged separately for Days 4-5 (191a) and Days 1-3 (191b; the 176 / 178 steps are left out on both sides).
+**Score:** mean of MRGL+ and SLGT+ CSI in the box, pooled over the leads. **Selection:** highest score; within .003 the smaller change.
+**PASS (all):**
+1. nested leave-one-month-out (the pair is chosen on the other months): pooled score gain >= +.010;
+2. chosen pair: day-block bootstrap (2000 draws, seeds 0-1) 2.5% bound of the gain > 0;
+3. SLGT+ hits kept >= 85%, and no storm (valid day with 5+ PP SLGT+ cells in the box) loses all its SLGT+ hits at a lead where it had 5 or more;
+4. MRGL+ CSI and SLGT+ CSI each not lower.
+This season's published runs are context only (provisional PP has no box MRGL+ at all, so any cut looks good there).
+Nothing goes live without the forecaster's OK.
