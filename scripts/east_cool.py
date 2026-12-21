@@ -6,10 +6,12 @@ Last step of the live impact layer, valid months Oct-May, all regions except Pac
              unchanged. Forecaster judgment, not a skill result.
   Days 3-5 : then (section 189) a remaining MDT needs instability or wet ground: GEFS-mean CAPE >= 150 J/kg (max of the valid
              day) or 0-10 cm soil moisture at the start of the valid day at or above the cell's Oct-May 80th percentile
-             (models/east_soil_q80.npz, 2021-2026); else .39. In the Northeast only CAPE counts (189b).
+             (scripts/east_soil_q80.npz, 2021-2026); else .39. In the Northeast only CAPE counts (189b).
              Day 3 outside the Northeast: >= 3 in of GEFS-mean rain on wet ground keeps, or gives back, an MDT (189c). HIGH is unchanged. Missing inputs -> unchanged.
 Cells that lose MDT are returned as the "higher-end potential" mask (hatched on the map).
 Rollback: ENABLED = False (all) or GATE = False (section 189 only). Values before this step are kept in day*_impactov.npz as pre_ec."""
+from pathlib import Path
+
 import numpy as np
 from scipy import ndimage as ndi
 
@@ -17,6 +19,7 @@ from scripts.impact_overlay import COOL, day_rules, mdt_remap
 
 ENABLED = True
 GATE, CAPE_MIN = True, 150.0   # section 189
+SOIL_Q80 = Path(__file__).with_name("east_soil_q80.npz")   # in git, not in models/: the static bundle and its manifest stay as they are
 RAIN_KEEP = 3.0   # section 189c, in; None = off
 NE_WET_OK = False   # section 189b: in the Northeast wet ground alone does not keep an MDT
 WEST = ("Pacific", "WEST other", "")

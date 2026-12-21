@@ -10803,7 +10803,7 @@ Differences from live: one member rather than the mean, and surface rather than 
 on every past model MDT map (backtest + live), with hits lost.
 **If PASS:** build on a copy, show before / after, live only on the forecaster's OK. **If FAIL:** no change.
 
-## 189 Result (run 2026-12-21) - PASS on the 2007-2019 test, narrowly on criterion 1; built, waiting for the forecaster's OK
+## 189 Result (run 2026-12-21) - PASS on the 2007-2019 test, narrowly on criterion 1; DEPLOYED with 189b and 189c from the 12/22 00Z run (forecaster's OK)
 All 3,162 Oct-May days 2007-2019 were read. (A first download stopped after 359 days, 2007-2008, and its partial score, ratio .53, was seen
 before the full one. The rule and the criteria were not changed.)
 | East, CAPE < 150, rain >= 1.5 in | Cells | Days | PP MDT+ | PP SLGT+ |

@@ -79,6 +79,40 @@ def main():
     write(init, out, d30, aifs, src)
 
 
+def east_step(init, sh, pre, valid):
+    """Last step of the chain (scripts/east_cool.py): (final grids, grids before it, hatch masks, meta record)."""
+    sh, pre_ec, hatch, ec = dict(sh), {}, {}, {}
+    try:   # sections 185 / 187: East cool-season MDT limits on Days 3-5; any failure -> unchanged
+        from scripts import east_cool as east
+        mdl = json.loads(MODEL.read_text())
+        for d in sorted(sh):
+            r_ = east.apply(sh[d], pre[d], d, valid[d], mdl)
+            if r_ is not None:
+                n0 = int((np.nan_to_num(sh[d]) >= 0.40).sum())
+                pre_ec[d], (sh[d], hatch[d]) = sh[d], r_
+                ec[str(d)] = {"mdt_before": n0, "mdt_after": int((np.nan_to_num(sh[d]) >= 0.40).sum()), "hatched": int(hatch[d].sum())}
+    except Exception as e:
+        sh.update(pre_ec)
+        return sh, {}, {}, {"error": str(e)[:150]}
+    try:   # section 189: a remaining East cool-season MDT needs instability or wet ground; any failure -> the 187 result
+        todo = [d for d in pre_ec if (np.nan_to_num(pre_ec[d]) >= 0.40).any()] if east.GATE else []
+        if todo:
+            with np.load(east.SOIL_Q80) as zq:
+                q80 = zq["q80"]
+            inp = east.gate_inputs(init, todo)
+            for d in todo:
+                if d not in inp:
+                    ec[str(d)]["gate"] = "inputs missing; unchanged"
+                    continue
+                g_, cut, back = east.gate(sh[d], *inp[d], q80, valid[d], mdl, before=pre_ec[d] if d == 3 else None)
+                sh[d], hatch[d] = g_, (hatch[d] | cut) & ~back
+                ec[str(d)].update(gate=int(cut.sum()), given_back=int(back.sum()), mdt_after=int((np.nan_to_num(g_) >= 0.40).sum()),
+                                  hatched=int(hatch[d].sum()))
+    except Exception as e:
+        ec["gate_error"] = str(e)[:150]
+    return sh, pre_ec, hatch, ec
+
+
 def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     """Shadow for one archived run directory from its issued first guess; shared by the live step and the hindcast."""
     d0 = dt.datetime.strptime(init, "%Y%m%d")
@@ -139,33 +173,7 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     except Exception as e:
         sh.update(pre166)
         op = {"error": str(e)[:150]}
-    pre_ec, hatch, ec = {}, {}, {}
-    try:   # sections 185 / 187: East cool-season MDT limits on Days 3-5 (scripts/east_cool.py); any failure -> unchanged
-        from scripts.east_cool import apply as east_cool
-        mdl = json.loads(MODEL.read_text())
-        for d in sorted(sh):
-            r_ = east_cool(sh[d], det[d][1], d, valid[d], mdl)
-            if r_ is not None:
-                n0 = int((np.nan_to_num(sh[d]) >= 0.40).sum())
-                pre_ec[d], (sh[d], hatch[d]) = sh[d], r_
-                ec[str(d)] = {"mdt_before": n0, "mdt_after": int((np.nan_to_num(sh[d]) >= 0.40).sum()), "hatched": int(hatch[d].sum())}
-    except Exception as e:
-        sh.update(pre_ec)
-        pre_ec, hatch, ec = {}, {}, {"error": str(e)[:150]}
-    try:   # section 189: a remaining East cool-season MDT needs instability or wet ground; any failure -> the 187 result
-        from scripts import east_cool as east
-        todo = [d for d in pre_ec if (np.nan_to_num(pre_ec[d]) >= 0.40).any()] if east.GATE else []
-        if todo:
-            q80, inp = np.load(C.MODELS / "east_soil_q80.npz")["q80"], east.gate_inputs(init, todo)
-            for d in todo:
-                if d not in inp:
-                    ec[str(d)]["gate"] = "inputs missing; unchanged"
-                    continue
-                g_, cut, back = east.gate(sh[d], *inp[d], q80, valid[d], mdl, before=pre_ec[d] if d == 3 else None)
-                sh[d], hatch[d] = g_, (hatch[d] | cut) & ~back
-                ec[str(d)].update(gate=int(cut.sum()), given_back=int(back.sum()), mdt_after=int((np.nan_to_num(g_) >= 0.40).sum()), hatched=int(hatch[d].sum()))
-    except Exception as e:
-        ec["gate_error"] = str(e)[:150]
+    sh, pre_ec, hatch, ec = east_step(init, sh, {d: det[d][1] for d in sh}, valid)
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",

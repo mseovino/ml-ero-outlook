@@ -22,7 +22,9 @@ lines = []
 
 
 EAST_COOL = ("last step, since 2026-12-22 (VALIDATION 187): Day 3 MDT needs a calibrated .40 (no remap boost), else .39; Days 4-5 "
-             "areas >= .25 mostly in the Northeast are shown at .24; cells that lose MDT are hatched as higher-end potential")
+             "areas >= .25 mostly in the Northeast are shown at .24; cells that lose MDT are hatched as higher-end potential; since the same run (189): MDT "
+             "on Days 3-5 also needs GEFS CAPE >= 150 or soil moisture >= the 80th percentile (Northeast: CAPE only), and Day 3 "
+             "rain >= 3 in on wet ground outside the Northeast keeps it")
 
 
 def w(s=""):

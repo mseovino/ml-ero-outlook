@@ -108,6 +108,9 @@ practically perfect ERO (section 128).
 - **East cool-season MDT limits** (since the 2026-12-22 00Z run, Oct-May, `VALIDATION.md` 185, 187; `scripts/east_cool.py`): Day 3 MDT
   needs a calibrated .40 (no remap boost); on Days 4-5 an area mostly in the Northeast stops at a plain SLGT. Cells that lose MDT are
   hatched as "higher-end potential". Rollback: `ENABLED = False` in that file.
+  Since the same run (`VALIDATION.md` 189, 189b, 189c), an East cool-season MDT on Days 3-5 also needs GEFS-mean CAPE of at least 150 J/kg or
+  soil moisture in the cell's top 20% (in the Northeast only CAPE counts); on Day 3 outside the Northeast, 3 in or more of GEFS-mean rain on such
+  wet ground keeps an MDT. Rollback of this part only: `GATE = False`.
 - **Days 4-5** (`VALIDATION.md` 133): MRGL / SLGT are the useful categories. An MDT at Days 4-5 is rare (Day 4 3%,
   Day 5 1% of days) and has marked a real significant event nearby every time in the backtest (SLGT or worse; MDT+
   8 of 12 at Day 4), but its placement is loose: read it as "significant event likely in this region" (the map adds this note

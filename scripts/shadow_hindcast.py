@@ -30,6 +30,9 @@ LIVE = C.OUTPUT / "live"
 # they were are kept next to them as *_asissued (display only; nothing is deleted).
 CORRECT = {s: "corrected 2026-11-29: the 30-day wetness input was missing (cloud Stage IV archive gap 10/23-11/18); "
               "re-run with the full archive" for s in ("20261126", "20261127", "20261128", "20261129")}
+# Runs that get only the last step (scripts/east_cool.py) applied to the grids as issued, at the forecaster's request.
+RESTEP = {"20261221": "corrected 2026-12-21: the East cool-season MDT rules (VALIDATION 187, 189) were applied after the run; "
+                      "the values as issued are kept in the archive"}
 INPUTS = C.PROCESSED / "shadow_hindcast_inputs.npz"
 FIT_END = "20261004"  # last valid day in the calibration sample (the section 114 truth cache ends 10/04)
 
@@ -57,7 +60,47 @@ def build(a, b):
     print(f"wrote {INPUTS} ({INPUTS.stat().st_size / 1e6:.1f} MB, {len(out)} grids)")
 
 
+def restep(s, reason):
+    """Apply the last step to an archived run once; the files as issued are kept as *_asissued. Nothing is written unless every
+    input could be read (retried at the next cloud run)."""
+    from scripts.live_impact_overlay import east_step
+    p = LIVE / s
+    mf = p / "meta_impactov.json"
+    if not mf.exists():
+        return "not archived here"
+    meta = json.loads(mf.read_text())
+    if meta.get("east_cool"):
+        return "already applied"
+    d0, z = dt.datetime.strptime(s, "%Y%m%d"), {}
+    for d in (3, 4, 5):
+        with np.load(p / f"day{d}_impactov.npz") as f:
+            z[d] = {k: f[k] for k in f.files}
+    valid = {d: int((d0 + dt.timedelta(days=d - 1)).strftime("%Y%m%d")) for d in z}
+    sh, pre_ec, hatch, ec = east_step(s, {d: x["prob"] for d, x in z.items()}, {d: x["pre"] for d, x in z.items()}, valid)
+    if "error" in ec or "gate_error" in ec or any(isinstance(v.get("gate"), str) for v in ec.values()):
+        return f"inputs not ready, nothing written: {ec}"
+    from ero.categories import cat_of
+    for f in [p / f"day{d}_impactov.npz" for d in z] + [mf]:
+        keep = f.with_name(f.stem + "_asissued" + f.suffix)
+        if not keep.exists():
+            shutil.copy2(f, keep)
+    for d in hatch:
+        g = sh[d]
+        cat = cat_of(np.nan_to_num(g, nan=0.0)).astype(np.uint8)
+        np.savez_compressed(p / f"day{d}_impactov.npz", **{**z[d], "prob": g.astype(np.float32), "cat": cat,
+                                                            "pre_ec": pre_ec[d].astype(np.float32), "hatch": hatch[d]})
+        meta["days"][str(d)] = {"max": float(np.nanmax(g)), "cells": [int((cat == k).sum()) for k in (1, 2, 3, 4)]}
+    meta.update(east_cool=ec, corrected=reason, corrected_utc=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"))
+    mf.write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    return f"applied: {ec}"
+
+
 def run():
+    for s, reason in RESTEP.items():
+        try:
+            print(f"restep {s}: {restep(s, reason)}", flush=True)
+        except Exception as e:
+            print(f"restep {s}: FAILED {str(e)[:150]}", flush=True)
     from scripts.live_impact_overlay import write
     if not INPUTS.exists():
         print(f"shadow hindcast: {INPUTS} missing; nothing to do")
