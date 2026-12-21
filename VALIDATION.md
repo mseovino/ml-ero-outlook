@@ -10971,3 +10971,13 @@ The Pacific Northwest box is left out (section 191).
 4. Oct-May groups: this season's published maps (out of sample, provisional PP) SLGT+ CSI not lower. Jun-Sep groups have no independent season: they are
    reported as candidates for the June 2027 refit, not offered now.
 Nothing goes live without the forecaster's OK.
+
+**193 Result (scripts/s193_slight_line.py; output/s193_slight_line.txt).** 2 of 36 groups adopted, both Oct-May, Days 4-5: Pacific without the Pacific Northwest box (k 2, SLGT+ CSI
+.227 -> .327; this season .324 -> .344) and WEST other (k 2, .054 -> .182; this season .136 -> .262). This agrees with 192b, which used other boxes and scaled an earlier step.
+- SE Oct-May improves in both seasons at every lead group but fails criterion 3: the CSI-best k draws too much (bias 1.24 / 1.82 / 1.35).
+- MDWST, PLAINS and NE Days 4-5 Oct-May: too wide at the CSI-best k, and MDWST gets worse this season. No change.
+- Jun-Sep: no group meets criteria 1-3. No candidate for the June 2027 refit from this test. The WEST other excess on Days 1-3 is not improved by a smaller k.
+
+### 193b SE, Oct-May: size-matched setting (written after the 193 result, before scoring; same data, so weaker evidence)
+For each lead group k = the largest tested value whose backtest SLGT+ bias is <= 1.2 (chosen by size, not by CSI). **Adopted per lead group if:** backtest CSI gain has a 0.5% bound
+> 0 at both seeds; this season's CSI is not lower and its bias is <= 1.3; and at least 1 in 3 of the added SLGT+ cells verify SLGT+ in each season.
