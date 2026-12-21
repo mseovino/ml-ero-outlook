@@ -33,7 +33,7 @@ def day_path(d):
 def _fetch(url, session):
     for k in range(5):
         try:
-            r = session.get(url, timeout=120)
+            r = session.get(url, timeout=(10, 120))   # connect limit: an unreachable server must not hold up the nightly run
             if r.status_code == 404:
                 return None
             if r.status_code < 500:
