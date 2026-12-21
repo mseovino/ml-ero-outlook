@@ -338,6 +338,9 @@ Groups:
 | `s186b_mdt_by_region` | 186 | Exploratory: East cool MDT cells and hits by region and lead. |
 | `s188_d45_gefs` | 188 | Section 188: Days 4-5 blend with less GEFS weight (none supported; nothing live). |
 | `s189_soil_gate` | 189 | Section 189: wet ground and CAPE as conditions for an East cool-season MDT, GEFS reforecast 2007-2019 vs PP (passed; live in `east_cool`). |
+| `s190_pnw_soil` | 190 | Section 190: wet ground as a condition for a Pacific Northwest cool-season Slight, 2007-2019 (failed one criterion narrowly). |
+| `s190b_pnw_soil` | 190b | Section 190b: replication on 2021-2025 and the pooled bound (replicates; nothing live). |
+| `s190c_pnw_rule` | 190 | Section 190: effect of the candidate rule on our own maps (description). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

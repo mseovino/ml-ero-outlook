@@ -10866,3 +10866,33 @@ A second sample after a near miss is weaker evidence than a first pass, so it mu
 definitions; operational GEFS ensemble mean at Day 4 (dataset_d15m) vs PP v5-ext; each cell's percentile from these same months.
 **Replicates if:** ratio <= .5 here, and 190 + 190b pooled has both upper bounds (seeds 0-1) < 1. Otherwise no rule is offered on this basis.
 The effect of the candidate rule on the 2025-26 backtest and on this season is computed either way, as description only.
+
+**190b Result (scripts/s190b_pnw_soil.py; output/s190b_pnw_soil.txt): REPLICATES.** PP SLGT+ on 0 of 335 not-wet cells vs 51 of 1,218 wet cells
+(4 storm days). Pooled with 190: ratio .24, upper bounds .57 / .56. MRGL+ pooled ratio .48 (.73 / .73).
+
+**Candidate rule on our own maps (scripts/s190c_pnw_rule.py; description):**
+
+| Days 4-5, Pacific Northwest | SLGT+ cells | hits | CSI | bias |
+|---|---|---|---|---|
+| 2025-26 backtest, now | 374 | 83 | .153 | 1.48 |
+| 2025-26 backtest, with the rule | 341 | 83 | .163 | 1.35 |
+| This season (provisional PP, context), now | 392 | 0 | - | - |
+| This season, with the rule | 292 | 0 | - | - |
+
+- It loses no backtest hit, but removes only about a quarter of this season's false cells and none of the bust days completely.
+- Days 1-3 would lose 6 of 104 hits (CSI .167 -> .165; chain without the 176 / 178 steps): not a candidate there.
+- **Status: not live; offered to the forecaster as a small, safe improvement, not as the fix.**
+
+**Where the high Days 4-5 numbers come from (exploratory).** Valid 11/10: v1.0 base .16, v1.2 .44, E2 .60 at Day 4; .07 / .26 at Day 3 with the same
+GEFS rain. The stack step raises busts and hits alike (AIGEFS spread, low-threshold ECMWF ENS terms); there is no input error. E2 first guess in this
+region, cool season: .39 forecast vs .22 observed, .69 vs .50 (official label). Section 66 already recorded E2 as slightly worse in the West cool season.
+**Next candidate (needs its own pre-registration):** v1.2 instead of E2, or soil moisture as a stack input, for the West cool season at Days 4-5.
+
+### 190d Review of 10/14 - 12/19/2026 (67 valid days, published maps before 187 / 189, provisional PP; exploratory)
+- Too high: 11/26 Northeast (59-73 SLGT and 12-30 MDT cells on Days 1-3, PP MRGL only; first guess max already .69), 12/13-12/14 Southeast, 10/29 Plains.
+- Missed at every lead: 10/23 NM, 10/30 W TX, 10/31 Gulf Coast, 11/04 TN / GA. GEFS-mean rain over the flooded cells was only 0.1-0.6 in. For 10/31 the
+  RRFS had local maxima of about 5-7 in at Days 1-3 (highest Stage IV pixel about 16 in, not quality-checked), but the REFS probability of exceeding FFG was 16% at most.
+- REFS P(rain > FFG) added to the final map (leave-one-day-out, 45-46 days): Day 2 CSI at equal size MRGL+ .319 -> .364, SLGT+ .282 -> .294, Day 1 no change;
+  every interval includes zero. Not enough days yet; keep capturing.
+- The city / office boosts are not clearly at fault: averaged by day, boosted and unboosted SLGT+ areas verify the same (about 40%), and the final map ranks
+  cells as well as or better than the first guess.
