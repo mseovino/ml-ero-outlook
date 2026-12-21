@@ -10981,3 +10981,19 @@ Nothing goes live without the forecaster's OK.
 ### 193b SE, Oct-May: size-matched setting (written after the 193 result, before scoring; same data, so weaker evidence)
 For each lead group k = the largest tested value whose backtest SLGT+ bias is <= 1.2 (chosen by size, not by CSI). **Adopted per lead group if:** backtest CSI gain has a 0.5% bound
 > 0 at both seeds; this season's CSI is not lower and its bias is <= 1.3; and at least 1 in 3 of the added SLGT+ cells verify SLGT+ in each season.
+
+**193b Result (output/s193b.txt): not adopted.** SE Oct-May gains in both seasons at every lead (CSI .179 -> .208, .142 -> .189, .048 -> .158; bounds > 0), but only 28 / 25 / 26% of the
+added cells verify last season (1 in 3 was required; this season 37 / 44 / 37%). National effect of the West Days 4-5 change alone (k 1.5): SLGT+ CSI .119 -> .139
+last season, .195 -> .240 this season.
+
+## 194 The West Days 4-5 change against UFVS and event by event (pre-registered 2026-12-21, before any UFVS number for this change)
+**Why:** forecaster: UFVS alone ignores impacts, PP alone is broad. So a change is checked three ways: UFVS for the honesty of the probabilities, PP for the category, and
+each event counted once so that one storm cannot decide it.
+**Change:** Oct-May, Days 4-5, regions Pacific (without the Pacific Northwest box) and WEST other: final values in [.05, .40) times 1.5, kept in [.05, .39].
+**PASS (all):**
+1. UFVS (full, frozen-precipitation mask; within 40 km as posted): the added SLGT cells are observed >= 15% of the time in each season (the definition of SLGT);
+2. events: valid days with 8+ SLGT cells in the West in PP or in either map. Neighbourhood CSI against PP SLGT+ (hit = within 2 cells) is better in more events than
+   it is worse, in each season, and the mean over events is higher in each season;
+3. no season has more events that go from no SLGT area (< 8 cells) to a false one (8+ cells, none within 2 cells of PP SLGT+) than events that gain hits.
+This season uses valid days to 12/14 for UFVS (later days are not final). **Reported only:** UFVS frequency of the current SLGT+ and MDT+ cells by region, and of the Pacific
+Northwest cells that section 191a would lower.
