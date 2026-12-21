@@ -10914,3 +10914,25 @@ No soil value -> k_wet. Judged separately for Days 4-5 (191a) and Days 1-3 (191b
 4. MRGL+ CSI and SLGT+ CSI each not lower.
 This season's published runs are context only (provisional PP has no box MRGL+ at all, so any cut looks good there).
 Nothing goes live without the forecaster's OK.
+
+**191 Result (scripts/s191_pnw_scale.py; output/s191_pnw_scale.txt).**
+
+| Box, backtest | Pair (dry / wet) | MRGL+ CSI | MRGL+ bias | SLGT+ CSI | SLGT+ bias | SLGT+ hits | Verdict |
+|---|---|---|---|---|---|---|---|
+| 191a Days 4-5 | now | .190 | 2.83 | .153 | 1.48 | 83 | |
+| | **.35 / .85 (chosen)** | .246 | 1.87 | .164 | 1.03 | 72 | **PASS** |
+| | .35 / 1 (dry only) | .233 | 2.04 | .164 | 1.34 | 83 | |
+| 191b Days 1-3 | .35 / 1 (chosen) | .269 -> .292 | 1.47 -> 1.19 | .167 -> .166 | .92 -> .84 | 99 of 104 | FAIL (criteria 2 and 4) |
+
+191a: nested gain +.032, lower bounds +.0086 / +.0087, no storm lost. The chosen k_dry is the edge of the tested range. This season (context,
+approximate re-chain): false SLGT+ cells 392 -> 251, MRGL+ 949 -> 710; so most of this season's false area would still be drawn. NOT live; offered.
+
+## 192 Rest of the West, Days 4-5: raise the impact scale in the cool season? (pre-registered 2026-12-21, before any candidate was scored)
+**Why (seen before writing this):** Days 4-5 SLGT+ bias, Oct-May: backtest .34 (S OR / N CA), .35 (S CA / S NV), .04 (Four Corners / Rockies); this season
+.16 / .50 / .24 against provisional PP, while 46-87% of the SLGT+ cells we do draw verify.
+**Candidates, each box on its own:** A = West, 38-45N, W of 119W; B = West, south of 38N, W of 114W; C = West, E of 114W. Calibrated value and raw coverage times
+k in {1, 1.15, 1.3, 1.5, 1.75, 2, 2.5}, then the live chain. A cell that was below .40 is held at .39, so the step never makes a new MDT.
+**Score** as 191; selection: highest score, within .003 the smaller k.
+**PASS (all):** (1) nested leave-one-month-out gain >= +.010; (2) day-block 2.5% bound > 0 at both seeds; (3) MRGL+ and SLGT+ CSI each not lower, bias of
+each <= 1.25; (4) this season's published runs (out of sample, provisional PP, approximate re-chain): score not lower, and neither CSI lower by more than .01.
+Nothing goes live without the forecaster's OK.
