@@ -10936,3 +10936,13 @@ k in {1, 1.15, 1.3, 1.5, 1.75, 2, 2.5}, then the live chain. A cell that was bel
 **PASS (all):** (1) nested leave-one-month-out gain >= +.010; (2) day-block 2.5% bound > 0 at both seeds; (3) MRGL+ and SLGT+ CSI each not lower, bias of
 each <= 1.25; (4) this season's published runs (out of sample, provisional PP, approximate re-chain): score not lower, and neither CSI lower by more than .01.
 Nothing goes live without the forecaster's OK.
+
+**192 Result (scripts/s192_west_up.py; output/s192_{A,B,C}.txt): FAIL in all three boxes**, each on one criterion, although the score rises in both seasons
+for every k up to 2 (A and C: the chosen k makes MRGL+ too wide, bias 1.43 / 2.01; B: k 2.5 is best last season but lowers this season's score).
+
+### 192b Second look: raise only what is already MRGL (written after the 192 result, before scoring; same data, so weaker evidence)
+One fixed setting, no selection: **k = 1.5** in boxes A, B and C together, Oct-May, Days 4-5, applied only to cells whose live value is already MRGL+; the MRGL+ area is
+unchanged by construction, and no new MDT is made (.39 limit). k = 2 is reported only.
+**PASS (all):** (1) SLGT+ CSI higher in each box in both seasons; (2) boxes pooled: day-block 2.5% bound of the SLGT+ CSI gain > 0 at seeds 0-1 in both seasons;
+(3) SLGT+ bias <= 1.25 in each box and season; (4) of the added SLGT+ cells, at least 1 in 3 verify SLGT+ in each season, pooled.
+Nothing goes live without the forecaster's OK.
