@@ -10414,3 +10414,28 @@ Days 4-5 East MDT. The real finding is a **backtest-to-live gap**: live East Day
 frequent, and far less often verified, than the backtest model's. The next step is to find where in the live chain those
 cells come from (calibration, H1 / mdt_remap, V' severity restore, K2, nudger) before any new rule. That needs its own
 pre-registration. The gauge-only impact-truth refit (must-do before June 2027) stays the structural lever.
+
+## 182 Where live East MDT comes from (pre-registered 2026-12-21, before any number; descriptive, no selection)
+**Why:** 181 found live East Days 1-3 MDT this cool season (10/14-12/21) about 8x more frequent per run than the
+backtest model's East cool-season MDT, and 17% verified against provisional PP. Before any new rule, find the step.
+
+**Data:** published runs 2026-10-14 .. 2026-12-21 (site JSON: `fg` coverage first guess, `fg_imp_pre` = impact
+calibration after H1 and the MDT remap, before the area rules / guard / QPF floor / V'; `fg_imp` final). Backtest
+comparison: s157 coverage grids and C0 for valid dates 2025-10-14 .. 2025-12-31 (same calendar window) and all
+cool-season months. East land cells, Days 1-3 (Days 4-5 reported alongside, same steps where fields exist).
+
+**182a, step attribution of each live final MDT+ cell:**
+- rules-made: `fg_imp_pre` < .40 (created after calibration: K2, V', area rules);
+- remap-made: `fg_imp_pre` >= .40 but the calibrated value before the remap < .40 (inverse of `mdt_remap` with the
+  day's t: Day 2 .35, Day 3 .30);
+- calibration-made: calibrated value >= .40 before the remap.
+
+**182b, upstream:** per run, East land cells with coverage first guess >= .40 and >= .55, live vs backtest (same
+window and all cool months), and the calibrated value at a fixed coverage value (is the coverage model hotter, or the
+calibration?).
+
+**182c, inputs:** live East MDT+ cells per run split by run health (complete vs degraded / AI ensemble lagged or
+missing), from the run status.
+
+**Reported:** counts and shares; the 12/21 run Days 3-4 by the same steps. **Use:** names the step for a separate,
+pre-registered fix. No live change from 182.
