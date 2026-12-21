@@ -10439,3 +10439,42 @@ missing), from the run status.
 
 **Reported:** counts and shares; the 12/21 run Days 3-4 by the same steps. **Use:** names the step for a separate,
 pre-registered fix. No live change from 182.
+
+## 182 Result (run 2026-12-21; scripts/s182_mdt_source.py; output/s182_mdt_source.txt) - descriptive
+**182a: every live East MDT+ cell (10/14-12/21) comes from the calibration step; none from the rules.**
+
+| Lead | MDT+ cells | Calibrated >= .40 | Made by the MDT remap | Made by the rules |
+|---|---|---|---|---|
+| Day 1 | 172 | 100% | 0 (t .40) | 0 |
+| Day 2 | 190 | 66% | 34% (t .35) | 0 |
+| Day 3 | 224 | 42% | 58% (t .30) | 0 |
+| Day 4 | 128 | 100% | - | 0 |
+| Day 5 | 44 | 100% | - | 0 |
+
+- 12/21 run: Day 3 112 cells = 65 remap + 47 calibration; Day 4 80 cells, all calibration.
+
+**182b: the coverage model is not hotter live; the calibration's top end is.**
+- East cells per run with coverage >= .40, live vs backtest all cool months:
+  - Day 1: 8.4 vs 9.1;
+  - Day 2: 4.8 vs 4.1;
+  - Day 3: 4.1 vs 2.4.
+  - The backtest's same calendar window (Oct-Dec 2025) was quiet: 1.0 / .5 / .5.
+- Mean calibrated value (before the remap) at coverage .55-.70, live vs backtest cool months:
+  - Day 1: .402 vs .361 (share >= .40: 58% vs 41%);
+  - Day 2: .462 vs .376 (76% vs 44%);
+  - Day 3: .444 vs .372 (57% vs 28%).
+  - At .40-.55 live is about +.03 higher; below .40 the two agree.
+- Caveat: the published coverage grid tops out at .69, so live coverage >= .70 sits in the .55-.70 bin, which inflates
+  that bin's live mean. The .40-.55 bin and the remap share are not affected.
+- Note: the backtest C0 is leave-one-month-out. Live uses the final all-months fit, plus the 148 office factor
+  (since 12/07) and 178 H1 below the remap point.
+
+**182c: inconclusive.** The AIGEFS field is in the published JSON only on the last few runs (6 of 207 Days 1-3 grids),
+and a 12-h lag is not visible there.
+
+**Reading:** the hot live East MDT is made in two places:
+1. the Days 2-3 MDT remap (t .35 / .30), which turns calibrated .30-.40 into MDT and makes 34% / 58% of Days 2-3 MDT;
+2. a calibration top end that is higher live than the leave-one-month-out backtest at the same coverage.
+
+Both are candidates for a pre-registered fix. The next check is whether the live all-months calibration (with office
+factor) is hotter than the OOF calibration on the *same* backtest inputs (isolates fit vs inputs).
