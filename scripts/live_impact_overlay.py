@@ -154,16 +154,16 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
         pre_ec, hatch, ec = {}, {}, {"error": str(e)[:150]}
     try:   # section 189: a remaining East cool-season MDT needs instability or wet ground; any failure -> the 187 result
         from scripts import east_cool as east
-        todo = [d for d in pre_ec if (np.nan_to_num(sh[d]) >= 0.40).any()] if east.GATE else []
+        todo = [d for d in pre_ec if (np.nan_to_num(pre_ec[d]) >= 0.40).any()] if east.GATE else []
         if todo:
             q80, inp = np.load(C.MODELS / "east_soil_q80.npz")["q80"], east.gate_inputs(init, todo)
             for d in todo:
                 if d not in inp:
                     ec[str(d)]["gate"] = "inputs missing; unchanged"
                     continue
-                g_, cut = east.gate(sh[d], *inp[d], q80, valid[d], mdl)
-                sh[d], hatch[d] = g_, hatch[d] | cut
-                ec[str(d)].update(gate=int(cut.sum()), mdt_after=int((np.nan_to_num(g_) >= 0.40).sum()), hatched=int(hatch[d].sum()))
+                g_, cut, back = east.gate(sh[d], *inp[d], q80, valid[d], mdl, before=pre_ec[d] if d == 3 else None)
+                sh[d], hatch[d] = g_, (hatch[d] | cut) & ~back
+                ec[str(d)].update(gate=int(cut.sum()), given_back=int(back.sum()), mdt_after=int((np.nan_to_num(g_) >= 0.40).sum()), hatched=int(hatch[d].sum()))
     except Exception as e:
         ec["gate_error"] = str(e)[:150]
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},

@@ -10825,3 +10825,13 @@ Rain >= 1.0 in: ratio .41. For comparison, CAPE >= 150: 9.5% not wet, 23.7% wet.
 **Rule:** in the NE an MDT on Days 3-5 needs CAPE >= 150, wet ground or not. Past model NE MDT after 187 with PP: 28 cells, 2 events, 0 hits.
 With 189 + 189b, past maps: Day 3 131 -> 113 cells, hits 17 -> 17; Days 4-5 102 -> 97, hits 73 -> 73.
 **Cost:** events like 12/18/2023 and 1/9/2024 would show as a hatched high-end SLGT until Day 2.
+
+### 189c Heavy rain on wet ground keeps an MDT, Day 3 outside the Northeast (post hoc: chosen after the 189 result and after seeing the 12/21 run)
+**Why:** the forecaster was concerned that areas that may really be upgraded were lost. On 12/21 Day 3 the 187 step, not 189, removed every MDT cell
+on the southern Appalachian escarpment (calibrated just under .40), where the GEFS mean had 3-4.5 in on wet ground in long-duration upslope flow.
+**Evidence, 2007-2019, outside the NE:** rain >= 3 in on wet ground: PP MDT+ 35% (day-block 95% range 23-45%; 1,641 cells, 265 days); with CAPE < 150
+alone 29% (16-42%). The other kept cells (wet or CAPE, 1.5-3 in): 11% (9-13%). NE with CAPE < 150 and 3-4 in on wet ground: 12%, so the NE is left out.
+**Rule:** Day 3, not NE: >= 3 in GEFS-mean 24-h rain and soil at or above the 80th percentile keeps an MDT, and gives back one that only the 187 step
+removed. Cutoffs of 2-3.5 in were looked at; 3 in was taken as the round value.
+**Past model maps:** gives back 3 cells (12/13 and 12/14/2026, 0 hits, provisional PP), so it is untested on real model hits. 12/21 run: 4 cells back.
+**Looked at, not taken:** giving back every remap-only MDT with both CAPE and wet ground: +85 past cells, +13 hits, all from 5/25-26/2026; 15 other days had none.
