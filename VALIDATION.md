@@ -10478,3 +10478,49 @@ and a 12-h lag is not visible there.
 
 Both are candidates for a pre-registered fix. The next check is whether the live all-months calibration (with office
 factor) is hotter than the OOF calibration on the *same* backtest inputs (isolates fit vs inputs).
+
+**182d (diagnostic, added before 183; no selection):**
+- The live calibration is reproduced exactly from each run's own inputs: `day{d}_modelb20.npz` prob, d30 recomputed
+  from the cloud Stage IV daily file. 12/21 Day 3 (115 MDT cells), 12/12 and 11/24 Days 1-3: max |diff| 0. The cloud
+  Stage IV daily file has no missing days since 2025-06.
+- The live all-months fit vs the leave-one-month-out C0, on the same backtest cool-month inputs (East): means within
+  about .01 in every coverage bin. So the fit is not the cause.
+- Live d30 (East, 10/14-12/21): mean -.09, p90 +.75, against backtest cool months -.31 / +.41. Wetter, but with
+  coefficient about .3 that is about +.07 logit: small.
+- The published coverage grid is the issued first guess, capped at .69 below HIGH. The 182b top bin therefore mixes
+  in cells whose uncapped coverage is >= .70.
+
+**Reading:** no bug. The live chain does what it was built to do. East cool-season MDT has low precision in the
+backtest too: 9 of 295 forecast cells hit PP MDT+, CSI .007. It was simply rare there, because the 2025 cool season was
+quiet: East coverage >= .40 averaged 1.0 / .5 / .5 cells per run, Oct-Dec 2025. This season is active, so the same
+weak MDT shows up often.
+
+## 183 MDT needs a severity signal; Days 2-3 remap (pre-registered 2026-12-21, before any number)
+**Why:** 181 / 182 show the live East MDT is made by the calibration (plus the Days 2-3 remap), not by intensity rules.
+East cool MDT has low precision even in the backtest. The ERO SOP (and the forecaster's rule since 12/16) is that MDT /
+HIGH are for impacts. Model B severity (100-yr rain within 100 km; Days 1-3, tau .405 / .40 / .133) is the system's
+impact-severity signal, so an MDT without any severity support is the obvious suspect.
+
+**Candidates (Days 1-3, applied after the live chain as in s181; land cells with final in [.40, .70)):**
+- S(k): set to .39 if Model B severity < k x tau_d, with k in {.25, .50, 1.0}. Missing severity -> unchanged.
+- R: set to .39 if the calibrated value before the MDT remap is < .40 (MDT made only by the Days 2-3 remap).
+- R+S(.50).
+
+MRGL+ / SLGT+ unchanged by construction (checked). Days 4-5 unchanged (no severity there).
+
+**Strata, data, truth:** as 181: East / West x cool (Oct-May) / warm. Backtest 2025-07-02 .. 2026-09-30, Days 1-3,
+s157 C0 through the live chain, severity from `sev_grids()`, truth PP v5.3.
+
+**PASS for a stratum** (chosen candidate):
+1. MDT+ CSI pooled Days 1-3 >= live - .002, and the day-block bootstrap (seeds 0-2) 2.5th percentile of the CSI
+   change > -.010 (non-inferior);
+2. MDT+ forecast cells reduced by >= 25%;
+3. >= 10 valid days with a changed cell.
+- **Selection within a stratum:** highest MDT+ CSI among passing; within .002, the one with fewer MDT forecast cells.
+- Strata decided independently; deployable rule = union of passing strata.
+
+**Reported:** per stratum and lead, MDT+ fcst / hits / CSI / bias for live and every candidate; removed cells with
+PP >= MDT and PP >= SLGT. Descriptive: published runs 10/14-12/21 vs provisional PP (live severity from
+`day{d}_modelb20.npz`), and the 12/21 Day 3.
+
+**If PASS:** offer to the forecaster; deploy on their OK with rollback. **If FAIL:** record it, no change.
