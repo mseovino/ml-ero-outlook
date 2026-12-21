@@ -10956,3 +10956,18 @@ Nothing goes live without the forecaster's OK.
 
 Lower bounds of the CSI gain: +.036 / +.036 and +.031 / +.033. Every box gains in both seasons. The MRGL+ area is unchanged. Cost: whole days of false SLGT, mainly 10/29-10/31 and
 11/16-11/17/2026. NOT live; offered.
+
+## 193 Slight line by region, season and lead, Days 1-5 (pre-registered 2026-12-21, before any candidate was scored)
+**Why (seen before writing this):** SLGT+ bias of the live chain by region: Days 4-5 .08-.68 almost everywhere in both seasons of the year (WEST other warm 1.10) while MRGL+ bias is
+mostly 1.0-1.4; SE cool too low at every lead (backtest .69 / .53 / .48 / .18, this season .61 / .62 / .37 / .36); WEST other warm 1.28-1.36 on Days 1-3.
+**Change tested:** final values in [.05, .40) are multiplied by k and kept inside [.05, .39]. The MRGL+ area and every MDT+ cell stay exactly as they are; only the
+SLGT line (and the .25 shade) moves. k in {.7, .85, 1, 1.25, 1.5, 1.75, 2}.
+**Groups (36):** region (Pacific without the Pacific Northwest box, WEST other, MDWST, NE, PLAINS, SE) x season (Oct-May, Jun-Sep) x lead (Days 1-2, 3, 4-5).
+The Pacific Northwest box is left out (section 191).
+**Selection in a group:** highest SLGT+ CSI; within .003 the k nearest 1. **A group is adopted if all hold:**
+1. nested leave-one-month-out SLGT+ CSI gain >= +.010;
+2. day-block bootstrap (4000 draws, seeds 0-1): 0.5% bound of the gain > 0 (strict because of 36 groups);
+3. SLGT+ bias after the change between .5 and 1.2, or closer to 1 than before without passing 1.2;
+4. Oct-May groups: this season's published maps (out of sample, provisional PP) SLGT+ CSI not lower. Jun-Sep groups have no independent season: they are
+   reported as candidates for the June 2027 refit, not offered now.
+Nothing goes live without the forecaster's OK.
