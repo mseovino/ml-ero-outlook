@@ -11053,3 +11053,7 @@ SCA = lon <= -114.5, lat < 37.5 (with southern Nevada); AZNM = lon > -114.5, lat
 **Limits section 194:** its pooled UFVS pass hid that the added AZ / NM cells flood at MRGL, not SLGT, frequency in both seasons, and the interior gain comes from the biggest days only.
 **Exploratory, found after the fact (scripts/s196b_by_box_events.py):** northern California south of 42N gains in both seasons on both truths: CSI .172 -> .226 (11 days better, 1 worse) and
 .130 -> .268 (5 better, 0 worse), day-block bounds +.009 / +.036. Southern Oregon gains nothing. One of four boxes picked after seeing the numbers, so weaker evidence. Nothing goes live.
+**What the UFVS hits are (exploratory, scripts/s196c_hit_types.py; output/s196c_hit_types.txt; last / this season):** forecaster question whether northern California is hard to flood, like
+the Pacific Northwest coast. Added cells on the N CA coast (west of 122.5W): flash flood reports 0% / 0%, other flood reports or gauges 23% / 32%, rain over FFG 27% / 15%. Inland N CA:
+flash flood reports 5% / 5%, other flooding 32% / 39%, rain over FFG 35% / 34%. Pacific Northwest box: rain over FFG 0% / 0%. So N CA hits are mostly slower flooding and rain
+exceedance, not flash flooding, and the coast had no flash flood report even where PP was SLGT+. The N CA raise is not offered; REST stays False.
