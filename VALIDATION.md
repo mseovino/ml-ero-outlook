@@ -11141,3 +11141,10 @@ label set; B3 comes before B2 because it is one model set. Rule (f), the replay 
 - **Large area changes (>= 40 cells and 1.5x):** three. Two West Day 5 Slights grew and verified about as well as before (PP Slight+ inside 55 -> 91 of 142, 30 -> 57 of 79); one Midwest Day 2 false Marginal shrank 109 -> 61.
 - **Limits:** one month, a few storms, mostly Southwest. The 12/19-12/22 event is not in it (its inputs are only in the cloud state), so the effect on that event is unknown.
 - **If approved:** stack_v20_hfa_u_2run, lowrate_cal (+ _hfa_u), stack_e2, d45_fixes, impact_overlay. The June nudger was fitted on the old calibration and must be refitted before 2027-06-01.
+
+## 198 storm check (cloud diag run 2026-12-22 01:25Z; scripts/s198g_storm.py) - HELD, not deployed
+- **Setup:** the live models and B3 on the 12/19, 12/20 and 12/21 00Z runs with the live run's own inputs. The harness reproduces the archived first guess to under 1e-4 on every day.
+- **Northeast Days 3-4: not hotter.** 12/21 run, NE region: Day 3 SLGT+ 91 -> 79 cells, 25%+ 64 -> 48; Day 4 192 -> 193, no 25%+ in either. Moderates 18 -> 14 cells on Day 3, none on Day 4 in either.
+- **Reason for the hold:** the 12/21 Day 2 Slight in southern Louisiana / Mississippi (20 cells live) disappears. B3's first guess there is slightly HIGHER (up to .30 vs .26), but its impact calibration gives lower values,
+  the area >= .15 shrinks, and the 15-cell size rule then removes what is left (values held at .149). The model already draws too few cool-season Slights in the Southeast (backtest bias .41).
+- **Next:** score valid 12/22 (Day 2) and 12/23-12/24 (Days 3-4) for both when the truth is in, then decide. No live file was changed.

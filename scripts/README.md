@@ -366,6 +366,7 @@ Groups:
 | `s198d_replay` | 198 | Season replay through the live code, live models vs B3. |
 | `s198e_replay_check` | 198 | Replay checks: bootstrap, leave-days-out, by area. |
 | `s198f_replay_maps` | 198 | Before / after maps for replay cases. |
+| `s198g_storm` | 198 | Live models vs B3 on the 12/19-12/21 runs. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
