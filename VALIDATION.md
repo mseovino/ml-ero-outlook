@@ -11163,3 +11163,11 @@ Oct-May SLGT+ .190 -> .210, bias .40 -> .56; replay .206 -> .246), so passing th
 - (g) Seam: grids that gain a jump of two or more categories across the region border <= 1% of grids.
 **Also:** runs from 11/10 on that neither fit nor choice has seen, if there is enough interior West activity to test; at least the count of false Slights. **Choice:** W if all pass; otherwise nothing. The storm-check hold on the
 East is unaffected, and going live needs the forecaster's OK.
+
+## 199 Result (run 2026-12-22; output/s199.txt) - FAIL on (b) and (c); nothing deployed
+- **Passes (a), (d), (e), (f), (g).** Backtest SLGT+ vs PP v5.3 .190 -> .210 (95% +.007..+.038; with the worst month out +.016), bias .40 -> .56; replay .206 -> .246 (UFVS with reports .149 -> .175, as served .137 -> .155);
+  7 events caught better, 0 worse, 5 new false areas; seam jump on 1 of 854 grids.
+- **Fails (b):** vs Flash Flood Warnings alone SLGT+ .112 -> .111, P(worse) 59% (limit 50%): no gain on the truth least related to the added reports (UFVS as served does gain, .047 -> .057).
+- **Fails (c):** share of MDT+ cells that verify 39% -> 36% (28 of 72 -> 31 of 87; limit 3 points).
+- **Also:** Day 1 is worse (.283 -> .270, P(worse) 88%); the gain is Days 2-4, mostly Day 3 (.200 -> .258). The added Slight cells verify less often than the old ones (55% -> 48% overall).
+- **Unseen runs since 11/10:** the interior West had PP Slights on 11/19 (5 cells), 12/01 (49) and 12/02 (59). The 12/01-12/02 event is run with both versions next (inits 11/27-12/02). One event; it is reported and cannot change this FAIL.
