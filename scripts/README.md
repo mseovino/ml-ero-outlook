@@ -369,6 +369,11 @@ Groups:
 | `s198g_storm` | 198 | Live models vs B3 on the 12/19-12/21 runs. |
 | `s199_west_only` | 199 | The 198 refit only in the interior West, Oct-May: rules and scores. |
 | `s199b_december` | 199b | Both versions on the unseen 12/01-12/02 Southwest event. |
+| `s200_pull` | 200 | Hourly RRFS (Days 1-3) and HRRR f25-48 rain on the 0.5-deg grid. |
+| `s200_truth` | 200 | Warnings and flash flood reports for the fall 2026 test days. |
+| `s200_rrfs_d2` / `s200_score` | 200 | RRFS as a Day 2 input learned from HRRR: training, rules, scores. |
+| `s200_explore` | 200b | The same by season (exploratory). |
+| `s200_chain` | 200 | Candidate Day 2 through the live chain; written, not run yet. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

@@ -11200,3 +11200,24 @@ East is unaffected, and going live needs the forecaster's OK.
   - (e) False MDT+ cells (PP below Slight) up <= 10%; SLGT+ bias no more than the larger of 1.1 and live.
 - **Reported, not used to decide:** Oct / Nov / Dec, East / West, the HRRR stand-in itself on the test days (not available at run time), Days 1 and 3.
 - **Limits stated now:** about 65 days with few events. A pass makes it a candidate for the forecaster to approve, not a live change. A fail means waiting for the hindcast or spring.
+
+### 200 Result (run 2026-12-22; output/s200a.txt, s200b.txt) - FAIL on (b); nothing deployed; (c)-(e) not run
+- **Data:** Step A trained on 1,384 HRRR days (389 rounds). RRFS and HRRR rain are close on 61 shared days (24-h total mean 2.34 vs 2.23 mm, 99th percentile 32.2 vs 31.8; hourly peak 99th percentile 71.8 vs 64.5).
+- **(a) PASS:** HRRR stand-in, 337 days: Brier skill .1693 (control) -> .1768, P(worse) 0%.
+- **Choice days** (08-14..09-30, 48): live .1593, control .1597, U .1718, M .1717 -> candidate U (RRFS as it is).
+- **(b) FAIL:** test days (10-15..12-19, 64) vs UFVS with reports: live .2605, control .2606, U .2603; P(worse than live) 52%. Oct .161 -> .164, Nov .311 -> .299, Dec .273 -> .291. The HRRR stand-in, 12 h fresher, reaches
+  only .2638 on the same days, so little of this is RRFS itself.
+
+### 200b By season (exploratory, after the FAIL; output/s200d.txt)
+| Raw Day 2 probability | Days | Skill vs UFVS with reports | P(worse) | Skill vs warnings | P(worse) |
+|---|---|---|---|---|---|
+| HRRR, Jun-Sep | 163 | .1458 -> .1559 | 0% | .0736 -> .0760 | 20% |
+| **RRFS, 08-14..09-30** | 48 | **.1593 -> .1718** | 0% | **.0698 -> .0861** | 0% |
+| HRRR, Oct-Dec | 89 | .2847 -> .2817 | 70% | -.5552 -> -.4523 | 0% |
+| HRRR, Jan-Mar | 33 | .2292 -> .2302 | 42% | -.7027 -> -.7145 | 64% |
+| HRRR, Apr-May | 52 | .1510 -> .1560 | 4% | -.0590 -> -.0879 | 100% |
+| RRFS, 10-15..12-19 | 64 | .2605 -> .2603 | 52% | -.0789 -> -.0063 | 0% |
+- **Reading:** hi-res rain helps Day 2 in the warm season, in HRRR (163 days) and RRFS (48 days, weights never fitted on RRFS), East and West. In the cool season it does not improve the flood probability; it lowers it
+  (15%+ cells 4,571 -> 3,786), which agrees better with warnings.
+- **Next:** a Jun-Sep Day 2 candidate with its own pre-registration, scored on the final outlooks (scripts/s200_chain.py and `final`, written but not run), decided before 2027-06-01. Aug-Sep 2026 has been looked at, so
+  June 2027 on is the only unseen RRFS warm season. Cool season: not retried on these days.
