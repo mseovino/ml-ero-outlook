@@ -11148,3 +11148,18 @@ label set; B3 comes before B2 because it is one model set. Rule (f), the replay 
 - **Reason for the hold:** the 12/21 Day 2 Slight in southern Louisiana / Mississippi (20 cells live) disappears. B3's first guess there is slightly HIGHER (up to .30 vs .26), but its impact calibration gives lower values,
   the area >= .15 shrinks, and the 15-cell size rule then removes what is left (values held at .149). The model already draws too few cool-season Slights in the Southeast (backtest bias .41).
 - **Next:** score valid 12/22 (Day 2) and 12/23-12/24 (Days 3-4) for both when the truth is in, then decide. No live file was changed.
+
+## 199 The 198 refit (B3) only in the interior West, Oct-May (pre-registered 2026-12-22, before any 199 number)
+**Why:** B3's gain was nearly all in region WEST other (inland of 117W to about 104.5W); it lost a Louisiana Slight. **Known bias of this test:** the region was picked after seeing 198's results by region (backtest
+Oct-May SLGT+ .190 -> .210, bias .40 -> .56; replay .206 -> .246), so passing the plain scores proves little. The rules below ask harder questions of the same data, and unseen runs are used where they exist.
+**Candidate W:** the live product everywhere, except B3's final value in WEST other on Oct-May valid days, Days 1-5. Jun-Sep stays live: the live model already draws 1.25x too many Slights there and B3 1.40x.
+**Rules (all in WEST other, Oct-May valid days, Days 1-5 pooled, unless stated):**
+- (a) Backtest, PP v5.3: SLGT+ CSI higher with P(better) >= 90% on 3 bootstrap seeds, and still higher with any one month left out and with any one 3-day block left out.
+- (b) Truths WITHOUT the added reports: SLGT+ CSI vs UFVS as served and vs Flash Flood Warnings alone, both with P(worse) < 50%.
+- (c) MRGL+ CSI P(worse) < 90%; share of MDT+ cells that verify (PP MDT+) not down more than 3 points; false MDT+ cells (PP below Slight) up <= 5% of the nationwide count.
+- (d) SLGT+ bias stays <= 1.0.
+- (e) Events (Slight areas >= 8 cells): new false areas (no PP Slight within about 100 km) no more than events newly caught or caught better.
+- (f) Season replay (10/14-11/13): SLGT+ CSI higher on PP, UFVS with reports and UFVS as served, and not lower on any of them with any 3 days removed.
+- (g) Seam: grids that gain a jump of two or more categories across the region border <= 1% of grids.
+**Also:** runs from 11/10 on that neither fit nor choice has seen, if there is enough interior West activity to test; at least the count of false Slights. **Choice:** W if all pass; otherwise nothing. The storm-check hold on the
+East is unaffected, and going live needs the forecaster's OK.
