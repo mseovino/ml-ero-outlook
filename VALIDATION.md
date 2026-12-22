@@ -11171,3 +11171,11 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Fails (c):** share of MDT+ cells that verify 39% -> 36% (28 of 72 -> 31 of 87; limit 3 points).
 - **Also:** Day 1 is worse (.283 -> .270, P(worse) 88%); the gain is Days 2-4, mostly Day 3 (.200 -> .258). The added Slight cells verify less often than the old ones (55% -> 48% overall).
 - **Unseen runs since 11/10:** the interior West had PP Slights on 11/19 (5 cells), 12/01 (49) and 12/02 (59). The 12/01-12/02 event is run with both versions next (inits 11/27-12/02). One event; it is reported and cannot change this FAIL.
+
+## 199b The unseen 12/01-12/02 Southwest event (run 2026-12-22; output/s199b.txt) - B3 better on it; 199 stays FAIL
+- **Setup:** inits 11/27-12/02 rebuilt in the cloud from the public archives, then both versions through the live code on the same inputs. The rebuilt first guess differs from the archived one by up to .2 in single
+  cells (cause not traced; probably inputs that were late or later revised), so this compares the two versions, not what was issued.
+- **Interior West, valid 12/01-12/02 (10 grids), PP v5.3:** SLGT+ CSI .383 -> .410 (right / drawn 284/486 -> 322/567), MRGL+ .604 -> .614, MDT+ .209 -> .263 (39/106 -> 49/115, so the MDT+ share right went up, 37% -> 43%).
+  Largest single gain: Day 1 on 12/02, Slight cells right 1 -> 11 of 59. False Slight cells 202 -> 245.
+- **Rest of the country, all valid days of these runs (12/01-12/06):** SLGT+ .374 -> .360, MRGL+ .469 -> .483, MDT+ .686 -> .704.
+- **Reading:** one event, same direction as the backtest and the replay for the interior West; again no Slight gain elsewhere. By the pre-registration it cannot overturn the FAIL. Status: parked, off.
