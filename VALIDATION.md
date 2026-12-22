@@ -11179,3 +11179,24 @@ East is unaffected, and going live needs the forecaster's OK.
   Largest single gain: Day 1 on 12/02, Slight cells right 1 -> 11 of 59. False Slight cells 202 -> 245.
 - **Rest of the country, all valid days of these runs (12/01-12/06):** SLGT+ .374 -> .360, MRGL+ .469 -> .483, MDT+ .686 -> .704.
 - **Reading:** one event, same direction as the backtest and the replay for the interior West; again no Slight gain elsewhere. By the pre-registration it cannot overturn the FAIL. Status: parked, off.
+
+## 200 RRFS as a model input on Day 2, learned from five years of HRRR (pre-registered 2026-12-22, before any 200 score; forecaster asked)
+- **Why:** 120 failed because REFS weights were learned on Aug-Sep only. HRRR has the same hourly rain back to 2021. So the rain-to-flooding step is learned on HRRR at Day 2 range, and RRFS is put through it. RRFS is
+  never used to fit a weight against flooding.
+- **Data:** 12Z HRRR f25-48 (the day after the run), valid 2021-09-17 on; 00Z RRFS f37-60 (Day 2), inits 2026-08-13 on (scripts/s200_pull.py). Hourly rain as 0.5-deg cell mean and max.
+- **Step A:** LightGBM, live Stage A settings, one run's rain features + month + location (no antecedent rain, so nothing from after the run can leak in); trained on HRRR valid <= 2025-06-30, rounds by early stopping
+  on 2025-01..06.
+- **Step B (Day 2):** logistic on [logit live raw Day 2 stack (out of fold), logit Step A, its 5x5 maximum, 1-h and 3-h peak / FFG], labels as live. Fitted on HRRR, valid 2025-07-02..2026-08-12. Then the live maps, gates
+  and impact step, unchanged. Control C: the same logistic with the live stack alone (separates RRFS from plain recalibration).
+- **Known mismatch:** HRRR f25-48 is 12 h fresher than RRFS f37-60, so Step B may trust RRFS a little too much. No RRFS day: the live value stays.
+- **Two versions:** U = RRFS as it is; M = RRFS rain features quantile-mapped to HRRR's (pooled land cells, valid 08-14..10-13, no flood data used). The better one on valid 08-14..09-30 (Brier skill vs UFVS with reports) is
+  the candidate; the other is reported only.
+- **Test:** Day 2, valid 10/15-12/19 (inits 10/14-12/18), live chain as of 12/22 rebuilt for every init. The Oct-Nov days were used for REFS in 120, never for this.
+- **Rules (all):**
+  - (a) Step B on HRRR beats control C, leave one month out, valid 2025-07..2026-08-12: Brier skill, P(worse) < 10%.
+  - (b) Test days, raw Day 2 probability vs UFVS with reports: beats live and control C, P(worse) < 20% each, and still beats live with any one month left out.
+  - (c) Final outlook vs PP v5.3: SLGT+ CSI higher, P(better) >= 80%, still not lower with any 3 days removed; MRGL+ P(worse) < 80%.
+  - (d) Final outlook vs Flash Flood Warnings alone: SLGT+ CSI P(worse) < 50%.
+  - (e) False MDT+ cells (PP below Slight) up <= 10%; SLGT+ bias no more than the larger of 1.1 and live.
+- **Reported, not used to decide:** Oct / Nov / Dec, East / West, the HRRR stand-in itself on the test days (not available at run time), Days 1 and 3.
+- **Limits stated now:** about 65 days with few events. A pass makes it a candidate for the forecaster to approve, not a live change. A fail means waiting for the hindcast or spring.
