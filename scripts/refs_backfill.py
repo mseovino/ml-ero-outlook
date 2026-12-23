@@ -58,7 +58,8 @@ def fetch(session, d, h, p, f):
     return out
 
 
-def backfill(d, h, session, pool):
+def backfill(d, h, session, pool, whole=False):
+    """Save one cycle; whole=True saves it only when every file is there (a cycle still being posted is left for the next run)."""
     out_p = MODELS["refs"]["out"] / f"refs_{d:%Y%m%d}{h:02d}.npz"
     if out_p.exists():
         return "exists"
@@ -90,6 +91,8 @@ def backfill(d, h, session, pool):
                 eccodes.codes_release(g)
     if not out:
         return f"nothing ({missing} files missing)"
+    if whole and missing:
+        return f"incomplete ({missing} files missing) - not saved, retry next run"
     out["source"] = np.array("aws")
     part = out_p.with_name(out_p.stem + ".partial.npz")
     np.savez_compressed(part, **out)

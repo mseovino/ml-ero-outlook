@@ -4,6 +4,8 @@ model. REFS (RRFS-based ensemble, SCN 26-48) replaces HREF (planned Oct 6, slipp
 file records which) -> data/processed/refs/refs_<YYYYMMDDHH>.npz.
 HREF (with NAM, HiResW ARW and SREF) was retired 2026-11-04 (forecaster); NOMADS href/prod ends at href.20261103, so
 HREF cycles from 11/04 on report FAILED / missing in the log (not a step failure). REFS continues from refs/prod.
+Since 2026-11-12 NOMADS has not answered the cloud runner for REFS, so REFS falls back to NOAA's public copy on AWS
+(scripts/refs_backfill.py, same keys; source "aws"; added 2026-12-23).
 
 For each 00Z/12Z cycle still on NOMADS and not yet captured: products ffri (P > FFG, P > 2/5/10/100-yr ARI), eas
 (neighbourhood P of 1-24 h QPF thresholds), lpmm and pmmn (probability-matched QPF), forecast hours 1-48.
@@ -93,6 +95,19 @@ def _refs_stage(d, h, session):
     return None
 
 
+def _refs_aws(d, h):
+    """The same capture from the AWS copy (complete about 3.7 h after the cycle)."""
+    if dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.datetime(d.year, d.month, d.day, h) > dt.timedelta(hours=24):
+        return "not on NOMADS; more than a day old, saved last night (gaps: scripts/refs_backfill.py)"
+    from concurrent.futures import ThreadPoolExecutor
+
+    from scripts.refs_backfill import backfill
+    s = requests.Session()
+    s.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=16))
+    with ThreadPoolExecutor(16) as pool:
+        return "not on NOMADS; AWS " + backfill(d, h, s, pool, whole=True)
+
+
 def capture(d, h, session, suffix="", model="href"):
     out_p = MODELS[model]["out"] / f"{model}_{d:%Y%m%d}{h:02d}{suffix}.npz"
     if out_p.exists():
@@ -101,7 +116,7 @@ def capture(d, h, session, suffix="", model="href"):
     if model == "refs":
         stage = _refs_stage(d, h, session)
         if stage is None:
-            return "not on NOMADS (prod or para)"
+            return _refs_aws(d, h)
     out, missing = {}, 0
     for p in PRODUCTS:
         for f in MODELS[model]["hours"]:
