@@ -21,6 +21,8 @@ record (it shows correct execution and publication, not better forecasts that da
 **Update 2026-12-23 (overnight model tests, VALIDATION 200c-205, 198h; nothing live changed):**
 - Failed: NBM rain probabilities as an input (201, 205, 205b), keeping small MDTs the previous run had (202), averaging seeds (203), the 198 refit B3 on 11/14-12/19 (198h: not worse, not clearly better; stays off).
 - Summer RRFS / HRRR step (200c-200f): raw probabilities pass on Days 2 and 3, the final outlook does not (RRFS Slights .328 -> .323 on 48 days). Closed on these days; score again on June 2027 RRFS days.
+- **June 2027 candidate (207, 207b): 12Z HRRR f25-48 in the ~17Z Day 2 update, Jun-Sep.** Slight CSI vs PP v5.3 .331 -> .345 on 212 days at the same area, all double checks hold. Oct-May fails (208). To do: live code with a
+  fallback, parity run, a check on the first June 2027 days, the forecaster's OK.
 - Passed as a recipe: the summer impact nudger on corrected labels (204b, NEW6). It must be fitted on the first guess that is live in spring and approved before 2027-06-01; the June version now in models/ still uses the old labels.
 - Local file rebuilt: data/processed/st4_cell_daily.npz was damaged when several test processes ran dryness_for at once (it rewrites the file in place). Rebuilt from the daily files and compared day by day. Never call
   dryness_for from parallel jobs; read data/processed/dryness/ or use Dryness().grids. The fix (write beside, then swap) is on the local branch atomic-dryness, tested on copies; it is live code and waits for the forecaster's OK.
