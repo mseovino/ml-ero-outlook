@@ -396,6 +396,11 @@ Groups:
 | `s223_small_slights` / `s223b_events` | 223 | Slight small-area minimum in the East (fails) and the Southeast factors on Days 1-3 (pass, offered). |
 | `s225_scorecard` | 225 | **The fixed scorecard for "better"** (UFVS probability, PP v5.3, warnings, Moderates, storms); use `card()` for every candidate. |
 | `s224_midday_last` / `s224b_checks` / `s224c_shifts` | 224 | REFS last in the finished midday Days 2-3 (Day 2 passes both seasons, Day 3 warm only), with wrong-day controls. |
+| `s226_hrrr_last` | 226 | The added-last step on a year of HRRR days, with observed rain as the ceiling. |
+| `s227_smooth` | 227 | **REFS added last and smoothed: better on all runs**; no-information and wrong-day controls, Moderates (arm Z1). |
+| `s228_rest` | 228 | The same for overnight Day 3 (RRFS), the Day 1 update (12Z REFS) and REFS + RRFS mixes. |
+| `s229_pmm` | 229 | REFS probability-matched mean added last, Day 1 (fewer false Moderates, not adopted). |
+| `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

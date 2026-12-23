@@ -11923,3 +11923,12 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Signal:** REFS LPMM hourly rain f13-36 (saved for Day 1 only), as the RRFS signal in 228: largest of 1-h / 3-h rain over FFG, 3x3 mean, rank-mapped, sigma 2, strength 2.3. Arms: PMM alone; mean of PMM and REFS P(> FFG); REFS alone for reference, same days.
 - **Rules:** as the mixes in 228 for Slights (arm Z2): replaces REFS alone only if BETTER and higher on PP, warnings and UFVS (Brier). For Moderates (arm Z1), where high totals should matter most: MDT+ CSI above REFS alone and no more false Moderate cells.
 - If the mix wins either, the PMM is pulled for Day 2 and tested once there.
+
+## 229 Result (run 2026-12-23; scripts/s229_pmm.py; output/s229.txt) - the PMM helps, but does not beat the REFS odds on every rule
+| Day 1, 112 days, live -> | SLGT+ CSI vs PP | vs warnings | UFVS+reports Brier | Storms PP; UFVS | MDT+ CSI (arm Z1) | False Moderate cells |
+|---|---|---|---|---|---|---|
+| REFS P(> FFG) alone | .334 -> .345 | .200 -> .206 | 1.6% lower | 35/16; 42/21 | .164 -> .203 | 323 -> 240 |
+| PMM alone | -> .352 | -> .211 | 0.8% lower | 32/20; 37/31 | -> .196 | -> **166** |
+| PMM + REFS odds | -> .352 | -> .211 | 1.3% lower | 35/17; 45/22 | -> .199 | -> **176** |
+- **Verdict by the registered rules: REFS odds alone stays** (the mix gains less on the UFVS probability score, and its MDT+ CSI is .004 below). The Day 2 PMM is not pulled.
+- **What it does well:** about a quarter fewer false Moderate cells than the REFS odds alone (176 against 240) at almost the same Moderate score, and slightly better Slights on PP and warnings. Worth a second look on new days for the Moderate step, Day 1.

@@ -21,8 +21,9 @@ record (it shows correct execution and publication, not better forecasts that da
 **Update 2026-12-23 (day; RRFS / REFS and the final steps, VALIDATION 212-224; nothing live changed):**
 - **Every candidate now gets the same scorecard (225, scripts/s225_scorecard.py `card()`):** UFVS with reports as a probability, PP v5.3 for size and category, warnings alone, and storm counts; Moderates by impacts only.
 - **Waiting for the forecaster (near miss last season on the 225 card, P 89% of 90%):** Southeast Slight factors, Days 1-3, Oct-May (223: Slight CSI vs PP .274 -> .292 this fall; second look after 210, limits listed there).
-- **REFS in the ~17Z Day 2 update, applied after the final steps (224):** Slight CSI .322 -> .341, better in both seasons. Candidate; confirm on days from valid 12-20 (storm first), then the forecaster's OK. Day 3: warm season only.
-- REFS in the overnight Day 2, applied last (222): a lead; same new days. Day 1 fails. REFS or RRFS put in before the final steps fails (213, 216).
+- **MAIN CANDIDATE (227, 228): REFS P(> FFG) added after the final steps and smoothed (sigma 2 cells, strength 2.3).** BETTER than live on the 225 card for all six runs: overnight Day 1 / 2 (00Z REFS) and Day 3 (00Z RRFS), the Day 1 update and midday Days 2-3 (12Z REFS). Slight CSI vs PP up .011-.028, UFVS and warnings also better.
+  Letting it re-rank Moderates too raises MDT+ CSI on overnight Days 1-2 and midday Days 2-3 with fewer false cells (exploratory). Nothing re-fitted from here; confirm on days from valid 12-20, the 12/22-12/24 storm first, then live code and the forecaster's OK. This replaces the readings of 213, 216, 222 and 224.
+- HRRR added last helps only the midday Day 2 in the warm season (226); it does not replace 207. PMM on Day 1 (229): fewer false Moderates, not adopted.
 
 **Update 2026-12-23 (overnight model tests, VALIDATION 200c-205, 198h; nothing live changed):**
 - Failed: NBM rain probabilities as an input (201, 205, 205b), keeping small MDTs the previous run had (202), averaging seeds (203), the 198 refit B3 on 11/14-12/19 (198h: not worse, not clearly better; stays off).
