@@ -12137,3 +12137,8 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - The 225 card for M -> Q says NOT BETTER in every group and season; storms against PP 46 better / 87 worse (Days 1-3), 25 / 99 (Days 4-5).
 - **Reading:** the size comes back, but the larger Slights of such a night are not a mistake by these scores, and cutting them costs more than it saves. Only the Moderates gain (false 3,319 -> 2,721), and still stay above a normal night (2,271).
 - With 238 this closes the question: neither a refit nor a resize beats the live model on a night without the AIGEFS. Read its Moderates with more caution on such a night; the Slights can stand.
+
+## 211b The 12/23 run added to the storm scoring (written 2026-12-23 ~22:20Z; warnings and reports through ~20:30Z on 12-23 already seen, final truth not)
+- **Added maps, fixed now** (data/processed/s211/run1223.npz): run 12/23, Day 1 (valid 12/23) and Day 2 (12/24), as live on the site and with the REFS step of 237 replayed (00Z REFS, gaps filled from RRFS). Day 3 (12/25) is outside the storm window: context.
+- **Question, descriptive only:** the 12/22 run had the western Florida Panhandle near 40% on Day 2, the 12/23 run 15-25% on Day 1. Report both runs for valid 12/23 side by side in 30-32N, 88-84W and for the Southeast: Slight and Moderate cells right / drawn / observed, and the values where warnings with a CONSIDERABLE tag were issued.
+- Known beforehand that Day 1 was too low there, so this can show how large the miss was, not whether the model backs off too often; section 195 (blends with the previous run failed in all groups) stays the evidence for that.
