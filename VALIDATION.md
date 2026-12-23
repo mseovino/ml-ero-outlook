@@ -11531,3 +11531,9 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Reading:** the wider Slight covers more of what PP calls a Slight and almost never loses an event, but this season the added cells flood less than half as often as the ones already drawn. They clear the 15% that defines a Slight,
   so this is a trade (more caught, softer edges), not an error in the live map. The largest gain is Day 3 (.241 -> .370 vs PP this season).
 - **Next:** the 12/22-12/24 storm is scored both ways for information. No new factors on these days.
+
+### 207c Code for the candidate (2026-12-23; not live)
+- `scripts/hrrr_d2.py` holds the frozen weights, the mapping and the download; nothing live imports it. The change to `live_update20.py` is on the local branch `hrrr-midday-day2`.
+- **Checks:** same result as 207 on all 212 days except 148 of 735,004 cells in another category (the mapping is stored as 3,401 quantiles); three real downloads give the same peak rain as the stored data; October-May, a missing HRRR
+  run, missing FFG and broken features all return today's update unchanged with a note.
+- **Still open:** the coverage-scale map of the update (Model B layer) would also get the new Day 2 values and was not scored; the step should be refitted if the update's stack or labels change before June.
