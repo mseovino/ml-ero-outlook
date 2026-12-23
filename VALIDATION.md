@@ -11277,3 +11277,14 @@ East is unaffected, and going live needs the forecaster's OK.
 | Day 4 | .1019 / .1017 / .1016 | .1018 | 90% | .213 -> .213 | 70% |
 | Day 5 | .0793 / .0794 / .0792 | .0793 | 17% | .168 -> .169 | 70% |
 - Rule (a) fails on Days 2-5. The seeds differ by only .0001-.0005 in skill, so there is almost no seed noise to average out. Not worth three times the files.
+
+## 204 Summer impact nudger refitted on corrected flood reports (pre-registered 2026-12-23, before any 204 score)
+- **Why:** the nudger that switches on 2027-06-01 (155) was trained on impact labels that count some gauge-only cells as flash flood reports (156, 197). It has to be refitted before June. Its tree count also sat at the 200
+  cap in every fit.
+- **Arms (Jun-Sep, Days 1-3, live first guess, leave one month out, three seeds averaged, section 152 procedure):** B = live calibration without the nudger; OLD = nudger on the old labels (what would switch on);
+  NEW = calibration and nudger on the corrected labels (s157 cleaned_truth); NEW6 = NEW with a cap of 600 trees.
+- **Scoring:** through today's live rules (s178 chain: .35 / .30 remap, size rule, AIFS exception, severity step), valid Jul-Sep 2025 and Jun-Sep 2026, vs PP v5.3, plus Flash Flood Warnings alone.
+- **Rules for NEW (and NEW6) to replace OLD:** (a) SLGT+ CSI at least OLD - .005 and MDT+ at least OLD - .01 on each lead; (b) SLGT+ and MDT+ CSI summed over the leads at least OLD's - .005; (c) that sum at least .01 above B;
+  (d) SLGT+ vs warnings, summed over the leads, not below OLD by more than .005; (e) false MDT+ cells <= 1.1 x OLD. NEW6 is taken over NEW only if it passes and its sum is at least .005 higher.
+- **Limits stated now:** it replaces wrong labels, so the bar is "no worse", not "better". It stays on the live first guess: if 198 B3 or an NBM step goes live first, the final fit has to be repeated on that base (same script).
+  Nothing goes live; the final fit is made only after the forecaster decides on those.
