@@ -12201,3 +12201,25 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - Strengths, cool season, fit i: CAPE +.26 / +.33 / +.39 (Days 1 / 2 / 3; placebo +.06 / +.14 / +.25), upwind propagation about 0, cloud-layer wind -.12 to -.20 alone and about 0 with the others. In the cool season instability carries the impact signal, storm speed does not. Rule (4) fails too: the corfidi sign changes on Day 1.
 - Warm season (reported only): no arm better; PP SLGT+ .327 to .317 / .321 / .297 / .318.
 - Reading: with 101 this closes storm motion at Marginal and Slight as a correction on the finished map. It stays in the June 2027 warm-season step, which was trained inside the calibration and passed.
+
+## 242 Result (run 2026-12-23; scripts/s242_mpd.py; output/s242_count.txt) - ideas only
+- **Data:** 2,201 MPDs read, 2,123 joined (valid 2025-07-02..2026-09-30): serious flooding 759, minor 839, nothing 525. Where our Day 1 map was LOW (1,329): 333 / 551 / 445. Where it was HIGH (794): 426 / 288 / 80, so an MPD inside our Slight verified 90% of the time.
+- **Leads by the rule** (serious against nothing; LOW, then HIGH): terrain 49% / 20%, 35% / 29%; anomalous moisture 28% / 19%, 23% / 12%; slow storms 38% / 31%, 28% / 16%; dry soil 5% / 11%, 4% / 8% (fewer serious floods); warnings already out (known only on the day); "isolated" wording (says nothing new).
+- **Not leads:** wet soil 17% / 16% and 29% / 32%; soil percentiles 5% / 5%; stream levels 3% / 3%; low FFG 19% / 21%; training 47% / 56% and 60% / 60%; low-level jet, upper jet, fronts. The numbers quoted (rates, PWAT, storm speed, soil percentile) hardly differ either. So National Water Model soil and stream data are not worth fetching for this.
+- **Burn scars** 27% / 9% in LOW areas, but mostly because they are a western reason: west of 104W 60% / 48%, and 44% / 59% inside our Slights. **Exploratory, chosen after looking:** at the same outlook level in the West, serious flooding with / without a scar mentioned: under 3% 26% / 19% (35 and 16 MPDs), 3-8% 56% / 34% (52, 44), 8-15% 65% / 47% (68, 72), 15% and more 71% / 78% (80, 94).
+- **Part 2 (16 events, ERD, AFD and the MPDs in reach; not every text could be matched):**
+  - *Overdone:* the texts often named a limit: fast bowing lines (ND 8/7/2025), severe drought with low streams (MO / IL 10/18/2025), convection that decayed and left stable air (AR 4/24/2026), morning cloud (AZ 9/2/2025).
+  - *Missed:* six events, training or repeating storms in most. High FFG or dry soil was given as a reason for less flooding before two that flooded (AR / LA 9/24/2025, TX 11/20/2025); near normal soil and high FFG before a third (TX 9/7/2025).
+  - TX 11/20/2025 was carried by the high-resolution ensembles (HREF, RRFS): the kind of miss REFS should help with.
+- **What the model lacks from this list:** burn scars. Terrain, moisture anomaly, storm motion and 30-day dryness are inputs already; storm motion as a correction failed in 243.
+
+## 244 Burn scars in the West (pre-registered 2026-12-23, before any perimeter was downloaded; deferred in 61 and not run in 132 F3)
+- **Why now:** 242. The forecaster was unsure about burn scars in October; this is a test only, and a pass goes to the forecaster first.
+- **Data:** public interagency wildfire perimeters (WFIGS, and the interagency perimeter history for older fires), fires of 1,000 acres or more. Per cell and valid day: share of the cell burned by fires that started between 3 years and 14 days earlier. Signal = log(1 + 100 x share).
+- **Placebo O:** the same with fires that started 8 to 11 years earlier (same country, healed).
+- **Step:** as 239 / 241 / 243, last on the finished map, cells under .40, west of 104W only, tables learned on western cells, strength per lead and season from the other months, mapped back onto the live distribution of the West. Fit truths u (UFVS + reports) and i (warnings or flash flood reports). Data: 238 arm T, Days 1-3 decide, Days 4-5 reported.
+- **Testable only if** at least 30 cell-days with a scar share of 1% or more have a flash flood report.
+- **Rules, all needed:** (1) 225 card BETTER, Days 1-3 pooled, all days; (2) warm and cool each: PP and warnings SLGT+ CSI not lower by more than .003; (3) Brier against flash flood reports alone, West, lower (offices watch scars closely, so warnings alone are not enough); (4) the placebo of the same fit gains less on PP and on warnings.
+  Both fits pass: the lower UFVS + reports Brier.
+- **Then, only after a pass:** tables frozen, maps with the REFS step in, overnight Days 1 and 2, valid 2026-08-14..12-19: PP and warnings SLGT+ CSI not lower, Brier lower.
+- One run. No other fire size, age or signal.
