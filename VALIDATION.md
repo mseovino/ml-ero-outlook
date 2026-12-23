@@ -11831,3 +11831,12 @@ East is unaffected, and going live needs the forecaster's OK.
   Day 3 warm beats all 45 shifts; Day 3 cool does not (17% as good vs PP, all better vs warnings).
 - **On top of the 223 Southeast factors:** Day 2 .322 -> .342, cool .300 -> .329 (100%). The factors alone change nothing in the midday update on these 37 cool days (Day 2 .300 -> .300, Day 3 .266 -> .267); their gain in 223 is the overnight run's.
 - **Reading:** Day 2 is a candidate for the whole year, Day 3 for the warm season only. The days were used by 217 for the raw version, so confirmation is on days from valid 12-20, with the 12/22-12/24 storm first, nothing re-fitted.
+
+## 225 One fixed scorecard for "better" (written 2026-12-23, before it was run on any candidate)
+- **Why:** the forecaster asked whether we judge "better" correctly: UFVS alone ignores impacts, PP v5.3 alone is smoothed. Tests so far used both, but in a mix that changed from test to test (224 did not include UFVS). From here on every candidate gets the same card.
+- **Marginal and Slight are flood probabilities.** All of: (1) **UFVS with reports, as a probability** (Brier score of values below .40): P(worse) < 50%, and cells added to the Slight flood at least 15% of the time; (2) **PP v5.3, for size and placement:** SLGT+ CSI higher with P(better) >= 90%, MRGL+ CSI not lower by more than .002;
+  (3) **unsmoothed impacts:** flash flood warnings alone, SLGT+ CSI P(worse) < 50%. This guards against a gain that comes only from PP's smoothing.
+- **Moderate and High are impact calls.** PP v5.3 MDT+ CSI not lower by more than .010, false Moderates not above 1.10 x, and warnings inside Moderates as a check. UFVS neither approves nor blocks a Moderate.
+- **Storm by storm:** region-events (consecutive active days in one region, 5 regions). More better than worse against PP and against UFVS with reports, so one big storm cannot decide it.
+- **Reading:** all hold = better. UFVS or warnings fail while PP passes = a trade-off, said so and put to the forecaster. PP fails = not better.
+- **First use:** 223 W (Southeast factors, Days 1-3) and 224 Z2 (midday REFS, Days 2 and 3). Stated openly: their PP and warnings scores, and W's UFVS CSI and events in the Southeast, are already known; the Brier scores and 224's UFVS and event results are not.
