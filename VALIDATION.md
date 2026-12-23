@@ -11613,3 +11613,8 @@ East is unaffected, and going live needs the forecaster's OK.
   .003 lower in the warm or the cool part; (e) SLGT+ CSI vs Flash Flood Warnings alone, P(worse) < 50%.
 - **If a lead passes:** shown to the forecaster as a candidate, with before / after for recent days. No variant is tried if it fails. The first independent look is the 12/22-12/24 storm.
 - **Limits stated now:** the same days as 212, so this tests whether the gain survives the final steps, not whether it is real.
+
+## 214 How much could a better rain forecast help? Ceiling by lead and season (diagnostic, set up 2026-12-23 before any number; forecaster asked about Day 3, the cool season and REFS probabilities)
+- **Question:** the 212 gains were small on Day 3 and in the cool season. Is that because RRFS / REFS rain is not much better, or because better rain would not help the model there?
+- **Method:** as 212 B, but the AIFS seat gets the OBSERVED Stage IV total (AIFS 6-h timing kept), and also the average of observed and AIFS. Days 1-3, warm / cool, CSI vs PP v5.3 at live's area, next to the 212 arms.
+- **No rule and no candidate:** nobody has the observed rain in advance. It decides only where section 215 spends its tests. The live weights were set for an uncertain forecast, so this understates the true ceiling.
