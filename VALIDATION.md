@@ -11576,3 +11576,12 @@ East is unaffected, and going live needs the forecaster's OK.
   from "one more run"). Reported by season; A needs skill vs UFVS with reports above the HRRR pair over the 93 days and not lower in winter.
 - **If an arm passes:** the final outlooks (calibration, area rules) are the next test, registered separately. Nothing goes live from this.
 - **Limits stated now:** the August-December RRFS days were used for Day 2 in 200, never for these arms. One fall, few Moderates.
+
+### 212 additions (written 2026-12-23, still before any 212 score; forecaster asked to check model versions and to favor REFS)
+- **Version check:** NOAA calls the retrospective the "final retrospective parallel output used in the evaluation of RRFSv1"; the field evaluated that package April-June 2025. The public workflow log shows no change of physics suite since; it shows new
+  observations (WindBorne, GOES-19 lightning), small numerics changes (June 2026) and speedups. So: the version-1 model, not an early prototype, but not identical to operations. Public archives (NOAA, dynamical.org) all start 2026-08-13 or later.
+  A rain comparison (RRFS / HRRR ratio, retrospective against 2026, same season) is reported before the retrospective is used for anything.
+- **REFS rain, never captured before (only its probabilities):** ensemble mean 6-h rain f18-f60 and localized probability-matched mean (LPMM) 1-h rain f13-f36, 00Z, from the operational bucket.
+- **BR, the AIFS seat with REFS (Days 1-2):** as B, with the REFS mean in place of RRFS. **AR, the HRRR seat with REFS (Day 1):** as A, with the REFS LPMM as the third run. **ABR (Day 1):** both.
+- **Rule change for the larger number of arms:** Day 1 arms need P(better) >= 97.5% (six arms), Day 2 arms >= 95% (two), Day 3 >= 90% (one). All else as registered. If more than one passes, the largest gain in mean CSI is taken.
+- **Known in advance:** the REFS probabilities were used on Aug-Nov days in 120; the REFS rain amounts and these seats were not. REFS contains two HRRR members, so AR adds less new information than its size suggests.
