@@ -11968,3 +11968,21 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Models, all starting from the finished live map (offset):** A fixed step (strength 2.3, REFS odds only); B one fitted strength; C ridge logistic, REFS odds, RRFS ratio and (overnight) REFS P(> 5-yr ARI), each with a cool-season and a West term; D small gradient-boosted trees on the same signals plus the unsmoothed odds. No latitude / longitude inputs.
 - **Scores on the held-out months:** Brier vs UFVS + reports, change from live; Slight CSI vs PP with the live number of Slight cells per season.
 - **Reading fixed now:** (1) C or D on all days better than A by >= 0.3 points of Brier and not lower on PP CSI = there is more to get now, goes to the card. (2) Otherwise, C or D still improving by >= 0.3 points from 40 days to all days = short of data. (3) Neither = the signals themselves are the limit at this length, and more of the same days would add little.
+
+## 232 Result (run 2026-12-23; output/s232_<run>.txt, output/s232b_refs_<run>.txt) - most of what REFS gives is learned from about 60 days
+Brier change from live (Slight CSI vs PP at the live cell count), held-out months; live CSI .334 / .324 / .322:
+| Trained on all other days | Overnight Day 1 | Overnight Day 2 | Midday Day 2 |
+|---|---|---|---|
+| A fixed step | -2.0% (.345) | -1.9% (.341) | -2.3% (.350) |
+| B one fitted strength | -2.4% (.344) | -1.9% (.337) | -2.8% (.358) |
+| C ridge, three signals | -2.3% (.337) | -1.0% (.332) | -2.8% (.354) |
+| D trees | -5.5% (.333) | -4.4% (.333) | -4.4% (.342) |
+- **By the registered reading:** (1) holds only for C on midday Day 2 -> to the card in 233. Elsewhere (2) holds through D (.9 and 1.0 points better from 40 days to all).
+- **232b, control added after seeing that (post hoc):** trees with NO REFS input also gain with more days, by rescaling the live map to UFVS (-2.6%, -1.5%, -0.8% on all days). The part that comes from the signal, at 20 / 40 / 60 / all days: Day 1 -2.7 / -2.7 / -2.9 / -3.0; overnight Day 2 -2.2 / -2.3 / -3.0 / -3.0; midday Day 2 -3.5 / -3.6 / -3.7 / -3.6 points. So reading (2) was mostly the rescaling: from 60 days on the REFS part is flat, within this Aug-Dec sample.
+- **Open:** the trees take more UFVS skill from REFS (3.0-3.6 points) than the fixed step (1.9-2.3). 233 tests that part alone.
+
+## 233 The trees' REFS part added last (pre-registered 2026-12-23, before any 233 number)
+- **Arm T:** live logit + (trees with REFS / RRFS signals - trees without them), both trained on the other months against UFVS + reports as in 232b; then the usual mapping onto the live distribution below MDT (Moderates untouched). Settings as in 232b, none tried.
+- **Arm C** (midday Day 2 only, sent here by 232): ridge on REFS odds and RRFS ratio, the same mapping.
+- **Rule:** replaces the fixed step on a run only if BETTER on the card, and higher on PP and warnings SLGT+ CSI and lower UFVS Brier than the fixed step on the same days. Adopted for all runs or per run; a win on one run only is a lead for new days, not a change.
+- **Year of HRRR days (information):** the 232b curve on ~400 days, to see whether a signal part keeps growing past 100 days.
