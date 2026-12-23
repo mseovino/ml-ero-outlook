@@ -18,6 +18,13 @@ record (it shows correct execution and publication, not better forecasts that da
 | 4 | Section 81 continues prospectively; rules, sample and endpoint frozen (>= 60 final-UFVS days or 2027-03-01, whichever is later); no early promotion or extension; not altered by T1+Q or by the consequence work | Should FFG-based categories ever be promoted? |
 | 5 | Collect cases only: CAPE-conditional calibration of low-rate cells (independent Plains / upper-Midwest cases, replicate on post-10/04 data before pre-registering; section 84), ensemble threshold-exceedance inputs, Moderate-footprint analysis (peripheral area vs real risk WPC does not outline) | Future improvements, none live now |
 
+**Update 2026-12-23 (overnight model tests, VALIDATION 201-205, 198h; nothing live changed):**
+- Failed: NBM rain probabilities as an input (201, 205, 205b), keeping small MDTs the previous run had (202), averaging seeds (203), the 198 refit B3 on 11/14-12/19 (198h: not worse, not clearly better; stays off).
+- Passed as a recipe: the summer impact nudger on corrected labels (204b, NEW6). It must be fitted on the first guess that is live in spring and approved before 2027-06-01; the June version now in models/ still uses the old labels.
+- Local file rebuilt: data/processed/st4_cell_daily.npz was damaged when several test processes ran dryness_for at once (it rewrites the file in place). Rebuilt from the daily files and compared day by day. Never call
+  dryness_for from parallel jobs; read data/processed/dryness/ or use Dryness().grids. An atomic write in build_dryness.py is proposed, not made (it is live code).
+- New local data: data/processed/nbm/ (93 MB, regenerable with scripts/s201_pull.py), s201/, s204/, s205/.
+
 ## Rules from the user (non-negotiable)
 - Never delete anything without the user's explicit OK (rename/move aside instead).
 - Disk: superseded, regenerable data may be deleted if free space falls below ~120 GB; never go below 100 GB. Log

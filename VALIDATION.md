@@ -11364,3 +11364,24 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Rules (Days 1-5 pooled, 3-day blocks):** (a) SLGT+ CSI vs PP v5.3 higher, P(better) >= 80%, not lower with any 3 days removed; (b) SLGT+ vs UFVS with reports and vs warnings alone, each P(worse) < 50%; (c) false MDT+ cells
   <= 1.1 x live and MDT+ CSI no more than .01 lower; (d) outside the interior West (WEST other), SLGT+ CSI vs PP no more than .01 lower.
 - **Meaning:** pass = recommend it to the forecaster once the 12/22-12/24 storm is scored; fail on (d) only = the interior-West version (199) is the one to look at; otherwise B3 stays off.
+
+### 205b Result (run 2026-12-23; output/s205b.txt) - FAIL; the NBM is closed as an input until next summer
+- Day 4, 36 unseen days (11/14-12/19): MRGL+ .338 -> .348, SLGT+ .290 -> .279, .40 level .383 -> .262, P(better) 47%, warnings P(worse) 99%. Day 5: .310 -> .308, .238 -> .218. The one pass in 205 does not repeat.
+
+### 198h Result (run 2026-12-23; output/s198h.txt) - FAIL on (a); B3 stays off
+| Days 1-5, valid 11/14-12/19 (179 day-grids) | Live | B3 | P(better) |
+|---|---|---|---|
+| MRGL+ CSI vs PP v5.3 | .380 | .386 | 90% |
+| **SLGT+ CSI vs PP v5.3** | .310 | .313 | **60%** (needs 80%) |
+| MDT+ CSI vs PP v5.3 | .283 | .310 | 88% |
+| SLGT+ vs UFVS with reports | .230 | .235 | 86% |
+| SLGT+ vs warnings alone | .198 | .199 | 58% |
+- With the worst 3 days removed the SLGT+ change is -.003. (b), (c) (false MDT+ 97 -> 86) and (d) (outside WEST other .301 -> .299) pass.
+- **By lead, SLGT+:** Day 1 .318 -> .327, **Day 2 .354 -> .332 (P(better) 18%, cells 757 -> 607)**, Day 3 .302 -> .306, Day 4 .327 -> .346, Day 5 .245 -> .249. The Day 2 loss is the same behaviour as the lost Louisiana
+  Slight on 12/21. Plains .194 -> .152, Midwest .376 -> .408, others flat.
+- **Check:** the live maps equal the section 200 rebuild on 38 of 39 runs; 12/18 differs (9 final cells in another category, cause not traced). Live and B3 use the same inputs within each job.
+- **Reading:** not worse than live, not clearly better. Still to come: the 12/22-12/24 storm. A pass there alone would not overturn this FAIL.
+
+### 199c Interior West only, same days (exploratory; output/s199c.txt)
+- SLGT+ vs PP .373 -> .398, MDT+ .209 -> .263, MRGL+ .417 -> .406, SLGT+ vs warnings .192 -> .181 (P(worse) 65%). Nearly all of it is the 12/01-12/02 event already counted in 199b (right cells 284 -> 322 there, 292 -> 331
+  here), so this is not new evidence. It misses on warnings again, as in 199. Parked.
