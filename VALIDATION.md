@@ -11542,3 +11542,12 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Why:** from 2027-06-01 the impact nudger replaces the plain impact calibration on Jun-Sep days, in the updates too. 207 was scored with the plain calibration.
 - **Setup:** the nudger as it stands in models/ (section 155 recipe, old labels, 200 trees), trained leave one month out on the overnight Day 2 as live, then applied to the update without and with HRRR. Same 212 days, same chain.
 - **Rules:** (a)-(d) of 207 with the nudger on both sides. If this fails, 207 is not a June candidate as it stands. No other variant.
+
+### 207d Result (run 2026-12-23; output/s207d.txt) - PASS; the candidate also holds with the June nudger on
+| Day 2 update with the nudger, 212 days | Now (T1) | With 12Z HRRR | P(better) |
+|---|---|---|---|
+| MRGL+ CSI vs PP v5.3 | .441 | .444 | 99% |
+| **SLGT+** | .336 | **.347** | 100% |
+| MDT+ | .166 | .179 | 99% |
+| False MDT+ cells | 887 | 866 | |
+- SLGT+ 2025 .266 -> .277, 2026 .370 -> .381. In 2025 alone false MDT+ rises 150 -> 202 while MDT+ CSI goes .143 -> .148. The refit reproduces section 204's overnight nudger values exactly (3e-8).

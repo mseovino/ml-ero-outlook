@@ -385,6 +385,7 @@ Groups:
 | `s206_size_cut_hatch` | 206 | Do Moderate areas cut by the size rule verify better than ordinary Slights (no; no hatch). |
 | `s207_update_hrrr` / `s207b_checks` | 207, 207b, 208 | 12Z HRRR f25-48 in the ~17Z Day 2 update: passes Jun-Sep with its double checks, fails Oct-May. |
 | `hrrr_d2` | 207c | The 207 step as live-ready code with fallbacks; not live, nothing imports it. |
+| `s207d_nudger` | 207d | The 207 candidate through the June impact nudger (passes). |
 | `s209_night_hrrr` | 209 | 00Z HRRR f37-48 for the overnight Day 2: download and Step A (scored by `s207_update_hrrr`). |
 | `s210_se_slights` | 210 | Wider Southeast cool-season Slights (193b factors) on the corrected truths and by event (fails this season). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
