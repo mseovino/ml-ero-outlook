@@ -39,10 +39,7 @@ def pool():
     P = pp(sorted({k[0] for k in M["live"]}))
     for nm, a, b in (("W vs live", "live", "W"), ("R vs live", "live", "R"), ("both vs live", "live", "both"), ("both vs R", "R", "both"), ("both vs W", "W", "both")):
         for h, ds in (("Days 1-3", (1, 2, 3)), ("Day 1", (1,)), ("Day 2", (2,)), ("Day 3", (3,))):
-            K = [k for k in M[a] if k[1] in ds]
-            i = {k: k[0] * 10 + k[1] for k in K}                       # one id per map: the card counts maps, truths repeat by valid day
-            T = lambda X: {i[k]: X[k[0]] for k in K}
-            card(f"{nm}, {h}", {i[k]: M[a][k] for k in K}, {i[k]: M[b][k] for k in K}, T(P), T(UR), T(W), out)
+            card(f"{nm}, {h}", {k: g for k, g in M[a].items() if k[1] in ds}, M[b], P, UR, W, out)
     (C.OUTPUT / "s234.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 

@@ -12002,3 +12002,15 @@ Brier change from live (Slight CSI vs PP at the live cell count), held-out month
 - **Question:** 223 (Southeast factors, Oct-May, Days 1-3) and 227 / 228 were tested apart. Do they double up?
 - **Maps, cool-season REFS / RRFS days to 12-19, overnight Days 1-3:** live; wider Southeast alone (W); step alone (R); both (W first, as part of the final steps, then the step with the widened map's own distribution). Leave one month out as before.
 - **Card:** both against live, and both against R alone. **Rule:** together only if both-against-R is BETTER, or a trade-off with no loss on warnings or PP, on the three days pooled; otherwise recommend one of them. Moderates untouched.
+
+## 234 Result (run 2026-12-23; output/s234.txt) - the two changes add up; the strict rule is missed by .0001
+Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
+| Map | SLGT+ CSI vs PP | vs warnings (warned cells inside, of 2476) | UFVS Brier | Storms PP; UFVS | Card vs live |
+|---|---|---|---|---|---|
+| Live | .272 | .1693 (971) | | | |
+| Wider Southeast alone | .290 | .1741 (1061) | -0.6% | 5/1; 6/2 | BETTER |
+| REFS / RRFS step alone | .291 | .1769 (1008) | -1.2% | 15/6; 15/17 | TRADE-OFF |
+| **Both** | **.310** | .1768 (1076) | **-1.8%** | 17/3; 18/13 | **BETTER** (also Day 1, 2 and 3 alone: .293, .343, .294) |
+- **Rule (both against the step alone):** PP .291 -> .310 (P 100%), Brier -0.6%, storms 13/5 and 20/6, but warnings .1769 -> .1768. That is a trade-off WITH a loss of .0001, so the registered rule is not met. In practice a tie: 68 more warned cells inside, 456 more cells drawn.
+- **Reading:** they do not double up. Both together is BETTER than live on each day, which neither change manages alone in the cool season (step alone: Day 2 only; Southeast alone: Days 2 and 3).
+- **Limits:** the same 60-odd cool-season days as before (third look at the Southeast factors on them), one autumn, and part of the PP gain is simply more Slight area (4232 -> 4686 cells). Score live, each alone and both on days from valid 12-20.

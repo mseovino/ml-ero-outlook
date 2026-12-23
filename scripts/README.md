@@ -400,6 +400,12 @@ Groups:
 | `s227_smooth` | 227 | **REFS added last and smoothed: better on all runs**; no-information and wrong-day controls, Moderates (arm Z1). |
 | `s228_rest` | 228 | The same for overnight Day 3 (RRFS), the Day 1 update (12Z REFS) and REFS + RRFS mixes. |
 | `s229_pmm` | 229 | REFS probability-matched mean added last, Day 1 (fewer false Moderates, not adopted). |
+| `refs_last` | 230 | **The frozen REFS / RRFS step as code (NOT live)**; `build <run>` for the six runs, then `merge` -> models/refs_last.npz. |
+| `s230_parity`, `s230_new_days` | 230 | The code against the test, and a first look at valid 12-20 to 12-22 (preliminary truth). |
+| `s231_lagged`, `s231b_cv` | 231 | Two REFS runs averaged (not adopted; the older run is a good fallback); the step on months its tables never saw. |
+| `s232_curve`, `s232b_control` | 232 | Learning curve: does the step need more days? (levels off at about 60); trees without REFS as control; a year of HRRR. |
+| `s233_trees` | 233 | Trees / ridge on the same signals added last (fail: worse placement vs PP). |
+| `s234_both` | 234 | Wider Southeast Slights and the step together, cool season: the gains add up. |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
