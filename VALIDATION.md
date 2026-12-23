@@ -11418,3 +11418,17 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Setup:** the 200c / 200d probabilities and the live raw ones, each through the live small-area rule, impact calibration (live model file, not refitted), and today's area rules (s178 chain). Final categories compared as drawn.
 - **Rule (the candidate goes to the forecaster in spring as an outlook change, not only a probability change):** SLGT+ CSI vs PP v5.3 higher with P(better) >= 90% (HRRR Day 2) and >= 80% (RRFS Days 2-3 pooled); MRGL+ no more
   than .002 lower; false MDT+ cells <= 1.1 x live in each. If only the false-MDT rule fails, a matched Moderate line (as 204b) is the registered next step.
+
+### 200e Result (run 2026-12-23; output/s200e.txt) - FAIL as built (false Moderates; RRFS Slight gain too small)
+| Final outlook vs PP v5.3 | MRGL+ | SLGT+ (P better) | MDT+ | MDT+ cells | False MDT+ |
+|---|---|---|---|---|---|
+| HRRR Day 2, 212 days | .425 -> .433 | .330 -> .351 (100%) | .149 -> .165 | 3,049 -> 4,944 | 675 -> 1,140 |
+| RRFS Day 2, 48 days | .394 -> .405 | .335 -> .341 | .138 -> .160 | 968 -> 1,229 | 347 -> 404 |
+| RRFS Day 3, 47 days | .363 -> .375 | .302 -> .302 | .135 -> .146 | 959 -> 1,297 | 311 -> 374 |
+- RRFS Days 2-3 pooled SLGT+ P(better) 67% (80% needed). The impact calibration was fitted on the live probabilities and was not refitted here; the new ones run higher.
+
+## 200f Day 2 again with the impact calibration refitted on the new probabilities (pre-registered 2026-12-23, after 200e, before any 200f score)
+- **Arms, Day 2, leave one month out, live labels and recipe (s157 C0):** L = live probabilities; H = the HRRR step on Jun-Sep days, live elsewhere; U = H, but the RRFS step on its 48 days. For H and U the Moderate line is moved so the
+  Jun-Sep calibrated count equals L's (no flood data used). Then today's area rules.
+- **Rules:** H on the 212 days: SLGT+ CSI higher with P(better) >= 90%; U on the 48 RRFS days: P(better) >= 80%; MRGL+ no more than .002 lower and false MDT+ <= 1.1 x L in both. Day 3 has no HRRR stand-in to calibrate on, so it is
+  not tested. This is the last variant on these days; pass or fail, the next look is June 2027 data.

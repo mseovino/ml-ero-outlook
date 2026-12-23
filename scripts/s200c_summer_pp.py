@@ -68,6 +68,7 @@ def day3():
         a, b = np.zeros(L.shape, np.float32), np.zeros(L.shape, np.float32)
         a[IY, IX], b[IY, IX] = g.predict(matrix(f, v), num_threads=4), B3[v]
         z3.append((v, B3[v], M[v // 100].predict_proba(cols(b, fg, a, f["pk1"], f["pk3"]))[:, 1]))
+    globals()["Z3"] = z3
     PP = pp_backtest([v for v, *_ in z3])
     z3 = [x for x in z3 if x[0] in PP]
     vs, p, q = np.array([x[0] for x in z3]), np.stack([x[1] for x in z3]), np.stack([x[2] for x in z3])
