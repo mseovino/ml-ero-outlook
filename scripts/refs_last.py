@@ -1,8 +1,8 @@
-"""REFS odds of rain above flash flood guidance, added after the final steps (VALIDATION.md 227 / 228 / 230). NOT LIVE: nothing in the pipeline imports this yet.
+"""REFS odds of rain above flash flood guidance, added after the final steps (VALIDATION.md 227 / 228 / 230). Used live by scripts/live_refs.py.
 The recipe is frozen: signal smoothed (sigma 2 cells), centred on the mean signal at the same outlook level, strength 2.3, mapped back onto the live distribution.
     apply(run, prob, signal, valid, moderates=False) -> new prob (same grid)      run: d1, u1, o2, m2, o3, m3
     V2A_TAG=2run python -m scripts.refs_last build <run>, then merge      -> models/refs_last.npz, from the REFS days up to valid 2026-12-19
-signal: grid of the day's largest REFS P(rain > FFG) (0-1; 3-h and 6-h windows, cell maximum); with source="rrfs" the RRFS rain / FFG ratio (scripts.s226_hrrr_last.ratio)."""
+signal: grid of the day's largest REFS P(rain > FFG) (0-1; 3-h and 6-h windows, cell maximum); with source="rrfs" the RRFS rain / FFG ratio (scripts.s226_hrrr_last.ratio); "refs00" = the 00Z REFS in the Day 1 update."""
 import sys
 
 import numpy as np
@@ -68,6 +68,11 @@ def apply(run, prob, signal, valid, moderates=False, source="refs", model=None, 
     if fill is not None and source == "refs" and gap.any():
         s[gap] = _rank(np.nan_to_num(fill)[gap], z[f"{k}_rrfs"], t["raw"])
         gap = gap & ~np.isfinite(fill)
+    if source == "refs00":                                   # Day 1 update on the 00Z run (231): its own distribution onto the 12Z one
+        if fill is not None and gap.any():
+            s[gap] = _rank(np.nan_to_num(fill)[gap], z[f"d1_{season(valid)}_rrfs"], z[f"d1_{season(valid)}_raw"])
+            gap = gap & ~np.isfinite(fill)
+        s[L] = _rank(s[L], z[f"d1_{season(valid)}_raw"], t["raw"])
     f = _rank(_smooth(s), t["smooth"], t["raw"])
     f = np.where(gap[L], t["mean"][np.searchsorted(EDGE, lgt(np.clip(p, .002, .995)))], f)
     e = _score(p, f, t)

@@ -450,6 +450,7 @@ function draw() {
   if (S.base === "wet" && DATA.wet) st.push(`<p>${DATA.wet.note}.</p>`);
   if (S.base === "chg") st.push(`<p>First guess minus the previous run's first guess for the same valid day.</p>`);
   if (S.base === "fg_imp" && D.hiend) st.push(`<p><b>Higher-end potential (hatched, ${D.hiend.n} cells):</b> ${HIEND}</p>`);
+  if (D.refs && D.refs[S.base]) st.push(`<p><b>REFS step:</b> ${D.refs[S.base]}. Marginal and Slight areas are adjusted by the chance of rain above flash flood guidance; Moderate and High are not changed.</p>`);
   if (d45mdt()) st.push(`<p><b>Day ${S.day} MDT:</b> ${D45NOTE}</p>`);
   $("status").innerHTML = st.join("") || "<p>-</p>";
   writeHash();

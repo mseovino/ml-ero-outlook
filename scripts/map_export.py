@@ -479,6 +479,10 @@ FIELDS = {
                        group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_imp_upd": dict(label="Impact-scale update (v3.3; Day 1 ~16Z: 06Z + 12Z HRRR, informal; Days 2-3 ~17Z: 12Z GEFS + 06Z AI, experimental)",
                        group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
+    "fg_imp_norefs": dict(label="Impact-scale first guess without the REFS step (as made until 12/23; for comparison)",
+                          group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
+    "fg_imp_upd_norefs": dict(label="Impact-scale update without the REFS step (for comparison)",
+                              group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "fg_u20": dict(label="Days 2-3 update, ~17Z (experimental: 12Z GEFS + 06Z AI; outlines = categories, verified sections 87/87b)",
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "q_aigefs": dict(label="AIGEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
@@ -662,6 +666,11 @@ def export(s):
             rec["specs"][k]["label"] = rec["specs"][k]["label"].replace("Impact-scale ", f"Impact-scale ({tag}) ", 1)
         rec["imp_hindcast"] = hc.get("corrected") or ("hindcast: current shadow v3.2 applied to the first guess as issued; "
                                                       "out of sample (the shadow was fitted on valid days to 10/04)")
+    rs = {k: refs_step(p) for k, p in (("fg_imp", LIVE / s), ("16z", C.OUTPUT / "updates" / f"{s}_16z"), ("u20", C.OUTPUT / "updates" / f"{s}_u20"))}
+    if rs["fg_imp"]:   # section 237: REFS / RRFS step on Days 1-3
+        rec["specs"]["fg_imp"]["label"] = rec["specs"]["fg_imp"]["label"].replace("(v3.3;", "(v3.3 + REFS on Days 1-3;", 1)
+    if rs["16z"] or rs["u20"]:
+        rec["specs"]["fg_imp_upd"]["label"] = rec["specs"]["fg_imp_upd"]["label"].replace("(v3.3;", "(v3.3 + REFS;", 1)
     if ratio is not None and np.isfinite(ratio[L]).any():
         rec["wet"] = {"bands": bands(np.where(L, ratio, 0), WET_LEVELS),
                       "grid": b64(np.where(np.isfinite(ratio), np.clip(np.rint(ratio * 10), 0, 254), 255)),
@@ -737,11 +746,13 @@ def export(s):
                 if fu.exists():
                     with np.load(fu) as zu:
                         gu = np.where(L, zu["prob"].astype(float), np.nan)
+                        gur = np.where(L, zu["pre_refs"].astype(float), np.nan) if "pre_refs" in zu.files else None
                     fld = field("fg_imp_upd", gu)
                     if fld is not None:
                         fld["lines"] = lines(np.nan_to_num(gu, nan=0.0))
                         fld["lines_s"] = cell_lines(np.nan_to_num(gu, nan=0.0))
                         dd["fields"]["fg_imp_upd"] = fld
+                        no_refs(dd, "fg_imp_upd", gur, rs["16z" if day == 1 else "u20"].get(str(day)))
             except Exception:
                 traceback.print_exc()
         fi = LIVE / s / f"day{day}_impactov.npz"  # impact-scale shadow (display only; scripts/live_impact_overlay.py)
@@ -750,12 +761,14 @@ def export(s):
                 with np.load(fi) as zi:
                     gi = np.where(L, zi["prob"].astype(float), np.nan)
                     gp = np.where(L, zi["pre"].astype(float), np.nan) if "pre" in zi.files else None
+                    gr = np.where(L, zi["pre_refs"].astype(float), np.nan) if "pre_refs" in zi.files else None   # before the REFS step
                     ht = zi["hatch"].astype(bool) & L if "hatch" in zi.files else None   # section 187: higher-end potential
                 fld = field("fg_imp", gi)
                 if fld is not None:
                     fld["lines"] = lines(np.nan_to_num(gi, nan=0.0))
                     fld["lines_s"] = cell_lines(np.nan_to_num(gi, nan=0.0))
                     dd["fields"]["fg_imp"] = fld
+                    no_refs(dd, "fg_imp", gr, rs["fg_imp"].get(str(day)))
                     if ht is not None and ht.any():
                         dd["hiend"] = {"cells": cells(ht), "n": int(ht.sum())}
                 fp_ = field("fg_imp_pre", gp) if gp is not None else None
@@ -773,6 +786,25 @@ def export(s):
             dd["support"] = {"cells": cells(flag), "grid": b64(idx), "strata": recs, "n": int((flag & L).sum())}
         rec["days"][str(day)] = dd
     return rec
+
+
+def refs_step(folder):
+    """{day: {"applied", "source" or "reason"}} of the REFS / RRFS step (scripts/live_refs.py) of a run; {} when the step was not in use."""
+    try:
+        r = json.loads((folder / "meta_impactov.json").read_text()).get("refs_step") or {}
+    except Exception:
+        return {}
+    return {k: v for k, v in r.items() if isinstance(v, dict)}
+
+
+def no_refs(dd, key, g, st):
+    """Add the map without the REFS step (comparison layer) and the source line of the step for one day."""
+    if st:
+        dd.setdefault("refs", {})[key] = st["source"] if st.get("applied") else f"not applied ({st.get('reason', 'unknown')})"
+    fld = field(f"{key}_norefs", g) if g is not None else None
+    if fld is not None:
+        fld["lines"], fld["lines_s"] = lines(np.nan_to_num(g, nan=0.0)), cell_lines(np.nan_to_num(g, nan=0.0))
+        dd["fields"][f"{key}_norefs"] = fld
 
 
 def imp_hindcast(s):

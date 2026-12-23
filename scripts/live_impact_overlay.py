@@ -180,10 +180,16 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
         sh, pre_wc, wc = west.step(init, sh, {d: det[d][1] for d in sh}, probs, valid, json.loads(MODEL.read_text()))
     except Exception as e:
         wc = {"error": str(e)[:150]}
+    pre_rf, rf = {}, {}
+    try:   # sections 227-237: REFS / RRFS step on Marginal and Slight, Days 1-3 (scripts/live_refs.py); any failure -> unchanged
+        from scripts import live_refs
+        sh, pre_rf, rf = live_refs.step(init, sh, valid, (extra or {}).get("update"), out)
+    except Exception as e:
+        rf = {"error": str(e)[:150]}
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
-            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, "op166": op, "east_cool": ec, **({"west_cool": wc} if wc else {}), "regime_r": rst, "h1": h1, **(extra or {})}
+            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, "op166": op, "east_cool": ec, **({"west_cool": wc} if wc else {}), "refs_step": rf, "regime_r": rst, "h1": h1, **(extra or {})}
     for d, g in sh.items():
         cat = cat_of(np.nan_to_num(g, nan=0.0)).astype(np.uint8)
         extra_ = {"pre166": pre166[d].astype(np.float32)} if d in pre166 else {}   # before the 166 operating point
@@ -193,6 +199,8 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
             extra_["pre_ec"], extra_["hatch"] = pre_ec[d].astype(np.float32), hatch[d]
         if d in pre_wc:   # values before the West cool-season step
             extra_["pre_wc"] = pre_wc[d].astype(np.float32)
+        if d in pre_rf:   # values before the REFS / RRFS step (the map as it was made until 2026-12-23)
+            extra_["pre_refs"] = pre_rf[d].astype(np.float32)
         np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat,
                             pre=det[d][1].astype(np.float32), **extra_)  # pre = before area rules (display only)
         meta["days"][str(d)] = {"max": float(np.nanmax(g)) if np.isfinite(g).any() else None,
@@ -203,6 +211,7 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
             meta["enh_low"] = enh_low()
     (out / "meta_impactov.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"impact overlay {init}: " + "; ".join(f"day{d} max {v['max']:.2f} MRGL/SLGT/MDT/HIGH {v['cells']}" for d, v in meta["days"].items()))
+    print(f"REFS step {init}: " + ("; ".join(f"day{d} {v.get('source') or v.get('reason')} {v.get('cells_before', '')} -> {v.get('cells_after', '')}" if isinstance(v, dict) else f"{d}: {v}" for d, v in rf.items()) or "nothing"))
 
 
 if __name__ == "__main__":
