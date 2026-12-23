@@ -12153,3 +12153,7 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
   Both pass: the one with the lower UFVS + reports Brier; within 0.05 points B.
 - **Then, only for a passing arm:** the same with the live REFS step already in, overnight Days 1 and 2, valid 2026-08-14..12-19, tables frozen from valid up to 2026-08-12: PP and warnings SLGT+ CSI not lower and Brier lower on both leads.
 - One run. No other smoothing, constant, bins or period. The index values for the places named above are printed for the forecaster, before the scores, and decide nothing.
+
+## 241b The same index fitted to impacts (registered 2026-12-23 after seeing the fitted strengths of 241, before any 241 score)
+- The strengths of 241 are negative (A -.3 to -.8; B near 0 in summer, -.1 to -.4 in the cool season): the finished map is calibrated to impacts and carries an office term, while 241 fits against UFVS + reports, which counts rain above guidance wherever nobody warns. The sign then shows the difference between two truths, not how easily a place floods.
+- **241b:** arms, data, step and rules of 241; only the fit uses Flash Flood Warnings or flash flood reports. 241 is scored as registered too. If 241b passes and 241 does not, that is said together with this note.
