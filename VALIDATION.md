@@ -11674,3 +11674,14 @@ East is unaffected, and going live needs the forecaster's OK.
 - With no change the replay returns live exactly on every run. 78 cloud maps against the stored live raw values: 4 differ by more than .02 (largest .11; both sides of the comparison use the same map).
 - **Reading:** raw gains of .005-.007 in SLGT+ CSI are too small for the calibration and area rules to pass on. One 12/03 Slight shows how: 21 hits of 23 cells became 1 of 1.
 - Closed as registered; no variant of the rain-only change on these days. 216, registered before this score, carries the larger REFS FFG change.
+
+### 217 Result (run 2026-12-23; output/s217.txt) - PASS: M2 on Day 3 and M3 on Day 2, raw midday first guess
+
+| Raw midday first guess at its own cell counts, vs PP v5.3 | MRGL+ | SLGT+ | SLGT+ warm / cool | .40 level | P(better) | Warnings skill | Verdict |
+|---|---|---|---|---|---|---|---|
+| **M2 Day 3**, 12Z REFS P(> FFG) f48-60, number fixed at 2.3 (83 days) | .322 -> .330 | .241 -> **.253** | .251 -> .265 / .197 -> .202 | .072 -> .090 | 100% | .034 -> .051 | **PASS, taken** |
+| M1 / M3 Day 3 (RRFS rain; both) | .325 / .333 | .243 / .251 | cool .191 / .193 | .085 / .100 | 86 / 99.6% | .041 / .056 | fail (a, c) / fail (c) |
+| M1 / M2 Day 2 (84 days) | .338 -> .344 / .351 | .261 -> .266 / .279 | cool .194 / .195 (.193) | .132 / .155 (.122) | 100% | .043 / .075 (.037) | pass |
+| **M3 Day 2**, both | .338 -> .355 | .261 -> **.285** | .277 -> .306 / .193 -> .196 | .122 -> .156 | 100% | .037 -> .079 | **PASS, taken** |
+- The Day 3 gain is a warm-season one; in the cool season (37 days, Nov-Dec only) it is small and uncertain (P(better) 76%). RRFS rain lowers cool-season Day 3 again, as in 212 and 215.
+- **Next:** the final midday outlook, registered separately, only after 216 shows whether this kind of change survives the final steps at all.
