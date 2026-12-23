@@ -11726,3 +11726,12 @@ East is unaffected, and going live needs the forecaster's OK.
 ### 219b Result (run 2026-12-23; output/s219.txt) - FAIL: the two signals do not add up in the cool season; no further signal on these days
 - G5, cool: Day 1 SLGT+ .278 -> .284 (G4 alone .286), Day 2 .277 -> .284 (G3 alone .286); MRGL+ .356 / .344. All days it is as good as or better than P1 (Day 2 SLGT+ .272 -> .295, P1 .290), which is a warm-season gain (.270 -> .298).
 - **Reading:** five REFS / RRFS signals level off at about +.005-.009 cool-season SLGT+ CSI on the raw first guess. Telling them apart needs more cool-season days, not more signals.
+
+## 220 What does the cool-season Slight miss? (diagnostic, set up 2026-12-23 before any number; forecaster asked)
+- **Question:** 214 found observed daily rain adds little to the cool-season Day 1-3 Slights. Is the rest rain rate, ground state, snow, or where floods are warned and reported?
+- **Data:** live raw Day 1 first guess out of sample. Cool = valid 2025-10-14..2026-04-30 and 2026-10-14..12-12; warm = 2025-07-02..09-30 for comparison. Truth PP v5.3 (built from warnings and rain-driven reports).
+- **Observed layers (known only afterwards):** RAIN Stage IV 24 h; RATE Stage IV largest 6 h and MRMS rain / FFG (largest of 1 / 3 / 6 h); GROUND 30- and 60-day wetness, 72-h rain, CPC soil moisture; FLOW CREST unit streamflow; SNOW frozen share of the precipitation; PLACE population, urban share,
+  relief, and the cell's own past PP rate for the season (2021-09..2025-06, no overlap).
+- **Part A, information test:** a small tree model gets the live first guess plus one layer group (and all together); fitted within the season on other 14-day blocks, scored at live's cell counts (MRGL+ / SLGT+ / .40 CSI). Control: the live first guess alone through the same model.
+- **Part B, the misses:** impact cells (warning or report) outside our Slight, sorted by the observed reason: rain at or above FFG; rain at 50-100% of FFG; high streamflow only; none of these. The reverse too: cells with rain above FFG, how often anything was warned or reported, by population and season.
+- **No rule, no candidate.** Observed layers are not available in advance; ground state, snow and place are, so only those could lead to a test.
