@@ -11385,3 +11385,14 @@ East is unaffected, and going live needs the forecaster's OK.
 ### 199c Interior West only, same days (exploratory; output/s199c.txt)
 - SLGT+ vs PP .373 -> .398, MDT+ .209 -> .263, MRGL+ .417 -> .406, SLGT+ vs warnings .192 -> .181 (P(worse) 65%). Nearly all of it is the 12/01-12/02 event already counted in 199b (right cells 284 -> 322 there, 292 -> 331
   here), so this is not new evidence. It misses on warnings again, as in 199. Parked.
+
+### 198i Northeast cool-season Slights (exploratory, 2026-12-23; no rule proposed)
+- On 11/14-12/19 only 7 of 260 Northeast Slight cells verified (PP v5.3). It is storms, not a steady habit: 11/26 (183 cells over Days 1-4, 0 right; PP had 108 Marginal cells), 12/14 (68, 0 right); last season 3/16 (204, 1
+  right). 11/06, 3/26 and 3/31 were mostly right.
+- Rain, soil wetness, FFG and NBM rain odds do not separate the hits from the misses in these nine storms. Add the 12/22-12/24 storm before looking again.
+
+## 200c Does the summer RRFS / HRRR gain hold on PP v5.3? (pre-registered 2026-12-23, before any 200c score)
+- **Why:** 200b found a Jun-Sep Day 2 gain on UFVS with reports and on warnings. 201 showed a UFVS gain can disappear on PP, and PP was never checked for 200b.
+- **Setup:** section 200 Step B exactly, fitted and scored on Jun-Sep days, leave one month out (HRRR stand-in); RRFS days 08-14..09-30 use weights from HRRR months other than the day's own. Compared with the live raw Day 2.
+- **Rule (keep it as the June 2027 candidate):** equal area vs PP v5.3, mean MRGL+ / SLGT+ CSI higher with P(better) >= 90% for HRRR and >= 80% for RRFS, SLGT+ not lower in either, warnings P(worse) < 50% in both.
+  Fail = the idea is dropped as designed, not carried to June.
