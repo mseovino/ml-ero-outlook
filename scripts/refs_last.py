@@ -21,11 +21,16 @@ _w = ndi.gaussian_filter(L.astype(float), SIGMA, mode="constant")
 
 
 def refs_signal(path, lo, hi, need):
-    """Largest REFS P(rain > FFG) of the cell over forecast hours lo-hi (3-h and 6-h windows), 0-1; None with fewer than `need` windows."""
+    """Largest REFS P(rain > FFG) of the cell over forecast hours lo-hi (3-h and 6-h windows), 0-1; None with fewer than `need` windows.
+    NaN where the run has no guidance (coded -10; about one 00Z run in ten lacks it over most of the South, East and Midwest, VALIDATION 235)."""
     with np.load(path, allow_pickle=True) as z:
         K = set(z.files)
         x = [z[k] for n in (3, 6) for h in range(lo, hi - n + 1, 3) if (k := f"ffri|ppffg|{h}-{h + n}|{n * 1000}|max") in K]
-    return np.clip(np.nan_to_num(np.nanmax(np.stack(x), 0)), 0, 100) / 100 if len(x) >= need else None
+    if len(x) < need:
+        return None
+    x = np.stack(x).astype(float)
+    m = ~(np.isfinite(x) & (x > -5)).any(0)
+    return np.where(m, np.nan, np.clip(np.max(np.where(np.isfinite(x), x, -10), 0), 0, 100) / 100)
 
 
 HOURS = {"d1": (12, 36, 12), "o2": (36, 60, 12), "u1": (0, 24, 12), "m2": (24, 48, 12), "m3": (48, 60, 5)}     # REFS forecast hours and windows needed
@@ -51,14 +56,21 @@ def _score(p, f, t):
     return z + B * (f - t["mean"][np.searchsorted(EDGE, z)]) + 1e-6 * p
 
 
-def apply(run, prob, signal, valid, moderates=False, source="refs", model=None):
+def apply(run, prob, signal, valid, moderates=False, source="refs", model=None, fill=None):
+    """fill: RRFS rain / FFG ratio grid for cells where REFS has no guidance (NaN in signal); without it those cells keep their level (no push)."""
     z = model if model is not None else np.load(MODEL)
     k = f"{run}_{season(valid)}"
     t = {n: z[f"{k}_{n}"] for n in ("mean", "raw", "smooth", "all", "low", "live", "live_low")}
-    p, s = np.nan_to_num(prob)[L].astype(float), np.where(L, np.nan_to_num(signal), 0.0).astype(float)
+    p, gap = np.nan_to_num(prob)[L].astype(float), np.isnan(np.asarray(signal, float)) & L
+    s = np.where(L, np.nan_to_num(signal), 0.0).astype(float)
     if source == "rrfs":
         s[L] = _rank(s[L], z[f"{k}_rrfs"], t["raw"])
-    e = _score(p, _rank(_smooth(s), t["smooth"], t["raw"]), t)
+    if fill is not None and source == "refs" and gap.any():
+        s[gap] = _rank(np.nan_to_num(fill)[gap], z[f"{k}_rrfs"], t["raw"])
+        gap = gap & ~np.isfinite(fill)
+    f = _rank(_smooth(s), t["smooth"], t["raw"])
+    f = np.where(gap[L], t["mean"][np.searchsorted(EDGE, lgt(np.clip(p, .002, .995)))], f)
+    e = _score(p, f, t)
     if moderates:
         q = _rank(e, t["all"], t["live"])
     else:                                                    # Moderate and High keep their values; the rest stays below
@@ -99,7 +111,11 @@ def build(run):
     order = np.argsort(np.ravel_multi_index((IY, IX), L.shape))
     assert L.sum() == len(IY)
     p, arms, V, *_ = data(run)
-    F, R = next(iter(arms.values()))[:, order], None
+    F, R = next(iter(arms.values())), None
+    if run in ("d1", "o2"):                                  # 00Z runs: gaps in the guidance filled from RRFS (235)
+        from scripts.s235_score import Z, filled
+        F = filled(run, V, np.stack([Z[f"F_{run}_{v}"] for v in V]).astype(float))
+    F = F[:, order]
     if run != "u1":                                          # the Day 1 update falls back on the 00Z REFS, not on RRFS
         X = rrfs(int(run[1]), run[0] == "m")
         R = np.stack([X[v] for v in V]).astype(float)[:, order]

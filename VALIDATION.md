@@ -12026,3 +12026,25 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - **Signal:** R24 = REFS P(24-h rain > 10-yr amount), cell max, whole ERO day (one window, no other return period tried), rank-mapped onto the REFS odds distribution, smoothed as the odds.
 - **Runs:** overnight Days 1 and 2 (with the 235 fix), Day 1 update, midday Day 2. **Arms, Moderates included (Z1):** odds alone; R24 alone; mean of both. Slights (Z2) with the mean reported.
 - **Rule for Moderates:** the mean (or R24) replaces the odds only if, pooled over the four runs, MDT+ CSI vs PP is higher and false Moderate cells are not more, and neither season is lower. The 12-23 case itself is outside the sample and is only shown.
+
+## 235 Result (run 2026-12-23; output/s235.txt, output/s230_*.txt, output/s231b_*.txt, output/s234.txt) - gaps in the 00Z guidance filled from RRFS: adopted in the frozen code
+| Affected days (13 Day 1, 12 Day 2), SLGT+ CSI | vs PP | vs warnings | vs UFVS + reports |
+|---|---|---|---|
+| Live | .3745 | .2146 | .2198 |
+| Missing read as zero (215-234) | .3721 | .2170 | .2118 |
+| **R: RRFS fill** | **.4053** | **.2257** | **.2241** |
+| N: neutral | .3844 | .2176 | .2174 |
+- **Rule: R.** Overnight Day 1, all days: .334 -> .351 (was .345), cool season .276 -> .299 (was .286), warnings there .175 -> .187 (was .178). Overnight Day 2 unchanged (.324 -> .342).
+- **Code:** scripts/refs_last.py marks the gaps, fills them from RRFS (`fill`), and leaves cells alone when RRFS is missing too. Tables of d1 and o2 rebuilt. On months the tables never saw: Day 1 .334 -> .352, Day 2 .324 -> .342, both BETTER; Moderates .164 -> .199 (false 323 -> 213) and .152 -> .198 (437 -> 232).
+- **234 rerun with the fix, cool season Days 1-3:** live .272, Southeast factors .290, step .295, both **.313**; both against live BETTER on each day. Against the step alone the factors add on PP (.295 -> .313) but warnings go .181 -> .179: the 234 rule is still not met.
+- **Consequence for live use:** the overnight runs need the RRFS pull as well as REFS.
+
+## 236 Result (run 2026-12-23; output/s236.txt) - rarity of the 24-h rain does not improve the Moderates: not adopted
+| Four runs pooled | MDT+ CSI vs PP | Drawn | False | Warned inside | warm / cool CSI |
+|---|---|---|---|---|---|
+| Live | .163 | 4573 | 1361 | 1794 | .159 / .179 |
+| **REFS odds above guidance** | **.194** | 4005 | **754** | 1885 | .191 / .204 |
+| 10-yr rain odds | .149 | 6551 | 2422 | 2182 | .144 / .171 |
+| Mean of both | .173 | 5149 | 1432 | 2066 | .172 / .179 |
+- Rarity alone is below live; the mean is below the odds in both seasons and on every run. For Slights the mean is also behind on every run (.344 / .339 / .345 / .340 against .351 / .342 / .354 / .350).
+- **The case (valid 12-23, midday Day 2):** the mean would have drawn 10 Moderate cells in the South and 7 in the Northeast; the odds 0 and 12. One case does not outweigh the pooled result; score it with the storm.

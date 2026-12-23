@@ -406,6 +406,8 @@ Groups:
 | `s232_curve`, `s232b_control` | 232 | Learning curve: does the step need more days? (levels off at about 60); trees without REFS as control; a year of HRRR. |
 | `s233_trees` | 233 | Trees / ridge on the same signals added last (fail: worse placement vs PP). |
 | `s234_both` | 234 | Wider Southeast Slights and the step together, cool season: the gains add up. |
+| `s235_missing`, `s235_fields` | 235 | Runs where the 00Z REFS has no flash flood guidance (coded -10, was read as zero odds); fields with the gaps marked. |
+| `s235_score` | 235, 236 | `fix`: gaps filled from RRFS (adopted); `rare`: 10-yr rain odds for Moderates (fail). |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
