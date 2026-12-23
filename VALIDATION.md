@@ -11519,3 +11519,15 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Rules, each season on its own:** (a) SLGT+ CSI vs UFVS with reports higher, P(better) >= 90% (3-day blocks); (b) vs Flash Flood Warnings P(worse) < 50%; (c) the added cells flood (UFVS with reports) at least 15% of the time, the
   meaning of a Slight, and at least half as often as the Slight cells already drawn; (d) by event (rain periods split by a dry day) at least 2 better for each 1 worse vs PP v5.3.
 - **A pass** is offered to the forecaster as a choice after the 12/22-12/24 storm is scored with and without it. It is not deployed from this alone.
+
+### 210 Result (run 2026-12-23; output/s210.txt) - FAIL this season on (a) and (c); not offered
+| Southeast SLGT+ CSI, Oct-May, Days 1-5 | Last season | This season 10/14-12/19 |
+|---|---|---|
+| vs PP v5.3 | .132 -> .186 (P(better) 100%) | .259 -> .338 (98%) |
+| vs UFVS with reports | .091 -> .128 (100%) | .218 -> .234 (**83%**, 90% needed) |
+| vs warnings | .078 -> .093 | .229 -> .225 (P(worse) 47%) |
+| Added cells that flood (UFVS with reports) | 18% (drawn now: 26%) | 22% (drawn now: 51%; **half needed**) |
+| Events better / worse | 9 / 1 | 5 / 1 |
+- **Reading:** the wider Slight covers more of what PP calls a Slight and almost never loses an event, but this season the added cells flood less than half as often as the ones already drawn. They clear the 15% that defines a Slight,
+  so this is a trade (more caught, softer edges), not an error in the live map. The largest gain is Day 3 (.241 -> .370 vs PP this season).
+- **Next:** the 12/22-12/24 storm is scored both ways for information. No new factors on these days.

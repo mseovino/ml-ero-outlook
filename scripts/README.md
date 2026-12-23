@@ -385,6 +385,7 @@ Groups:
 | `s206_size_cut_hatch` | 206 | Do Moderate areas cut by the size rule verify better than ordinary Slights (no; no hatch). |
 | `s207_update_hrrr` / `s207b_checks` | 207, 207b, 208 | 12Z HRRR f25-48 in the ~17Z Day 2 update: passes Jun-Sep with its double checks, fails Oct-May. |
 | `s209_night_hrrr` | 209 | 00Z HRRR f37-48 for the overnight Day 2: download and Step A (scored by `s207_update_hrrr`). |
+| `s210_se_slights` | 210 | Wider Southeast cool-season Slights (193b factors) on the corrected truths and by event (fails this season). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |
