@@ -414,6 +414,7 @@ Groups:
 | `s238_no_aigefs` | 238 | Does the model need the AIGEFS? Refit without it, and the same model with it missing: `prep`, `fit`, `maps`, `score`, `night`. |
 | `s239_sofar` | 239 | Rain and warnings already seen by 14Z as a last step on the Day 1 update, scored on flooding after 15Z only: fails. `rain`, `reports`, `events`, `signals`, `score main`. |
 | `s240_missing_size` | 240 | Nights without the AIGEFS mapped back to the usual outlook size: fails. `maps`, `score 13`, `score 45` (needs the 238 tables). |
+| `s241_local_index` | 241 | How easily each place floods for the same rain (index from 2007-2025 warnings), as a last step: fails. `build`, `steps A\|B\|P u\|i`, `score <arm>` (needs the 238 maps). |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |

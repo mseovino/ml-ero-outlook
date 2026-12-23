@@ -12165,3 +12165,15 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - **Part 2, read in depth:** 16 days or more, picked by a fixed rule from the outcomes (not by the text): the largest impactful floods we missed, the largest we caught, the largest Slight or Moderate areas where nothing happened, and small floods, spread over seasons and regions. ERD, MPDs and the AFD of the office most affected.
 - **Use:** a list of candidate inputs, each marked in the model already / tested / new and forecastable / only known on the day. A candidate goes to its own registered test. The texts are WPC and office products: never an input, paraphrased only, no names.
 - About 30 reasons are looked at, so a few will separate by chance; Part 2 and a later test decide.
+
+## 241 and 241b Result (run 2026-12-23; scripts/s241_local_index.py; output/s241_<arm>.txt) - FAIL, every arm; nothing changes
+- Index: 5,615 days, 117,376 warned cell-days. Compared with the same rain nationally: Mobile 2.4 times as many warned days, Pensacola 1.8, Fort Walton Beach 1.7, Crestview 1.4, Dothan 1.4, Panama City 1.25, Enterprise 1.2, Marianna 1.2, Bainbridge 1.1, Tallahassee 1.0, Albany 1.0, Valdosta .95. Dothan / Enterprise against southwest Georgia agrees with the forecaster; the western Panhandle does not come out as hard to flood. Warnings, not floods: office habit is in these numbers.
+- Days 1-3, 1,161 maps, card NOT BETTER for all six (PP SLGT+ CSI / warnings SLGT+ CSI / Brier on UFVS + reports / Brier on reports alone); live .318 / .179:
+
+| Fit | A index | B inside the office | Placebo |
+|---|---|---|---|
+| 241 (UFVS + reports) | .286 / .162 / -0.25% / +2.32% | .317 / .178 / 0.00% / +0.05% | .318 / .179 / +0.01% / 0.00% |
+| 241b (warnings or reports) | .319 / .184 / +0.77% / -0.31% | .310 / .179 / +0.16% / -0.18% | .317 / .179 / +0.02% / -0.01% |
+
+- Best arm, 241b A: warnings up (.179 to .184), PP flat (.318 to .319, better in 60% of resamples), UFVS + reports probability worse, PP lower in the cool season (.278 to .267). It moves Slights toward offices that warn often. B, the part the forecaster's question is about (places inside one office), gains nothing on warnings and loses on PP.
+- Reading: which places flood easily is mostly in the model already through the office term, the urban term, flash flood guidance and position. A finer map of past warnings adds no skill.
