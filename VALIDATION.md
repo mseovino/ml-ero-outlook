@@ -11506,3 +11506,16 @@ East is unaffected, and going live needs the forecaster's OK.
 ### 209b The same with the Moderate line matched (registered 2026-12-23, after 209; a second look, so it needs more to pass)
 - **Change:** the Day 2 Moderate line for the candidate is moved so that the number of calibrated cells at or above it equals the live count on the same Jun-Sep days (as 204b and 200f; no flood data used).
 - **Rules:** all five of 207, **and** all of 207b (controls, forward split, any week out, regions). No further variant.
+
+### 209b Result (run 2026-12-23; output/s209b.txt, s209b_checks.txt) - FAIL on (c) again; closed
+- Moderate line .35 -> .3568. SLGT+ .330 -> .337 and all of 207b hold (without HRRR no gain; week-old HRRR 31% of it; fitted on 2025, 2026 .363 -> .369; any week out +.005 to +.009; no region worse), but false MDT+ is still 675 -> 756.
+  HRRR joins calibrated cells into larger areas, so more of them pass the 15-cell rule. By the registration there is no further variant. Look again only with June 2027 days, together with 207.
+- Rerunning 207 after the code change gives the same result to within one cell (thread count); same verdict.
+
+## 210 Southeast cool-season Slights again, on the truths 193b did not use (pre-registered 2026-12-23, before any 210 score)
+- **Why:** the live Slights in the Southeast are too small in Oct-May at every lead (193; on 11/14-12/19 1,151 cells drawn, 2,490 observed). 193b found a better CSI vs PP in both seasons but was not adopted, because fewer than 1 in 3 added
+  cells verified last season. Since then the forecaster set the Slight as a plain flood probability judged by accuracy, and the report layer was corrected (197).
+- **Setup:** the 193b factors unchanged (final values .05-.40 in SE, Oct-May: Days 1-2 x1.25, Day 3 x1.5, Days 4-5 x1.75; Marginal area and Moderates untouched). Backtest Oct 2025-May 2026 and the live chain rebuilt for 10/14-12/19 2026.
+- **Rules, each season on its own:** (a) SLGT+ CSI vs UFVS with reports higher, P(better) >= 90% (3-day blocks); (b) vs Flash Flood Warnings P(worse) < 50%; (c) the added cells flood (UFVS with reports) at least 15% of the time, the
+  meaning of a Slight, and at least half as often as the Slight cells already drawn; (d) by event (rain periods split by a dry day) at least 2 better for each 1 worse vs PP v5.3.
+- **A pass** is offered to the forecaster as a choice after the 12/22-12/24 storm is scored with and without it. It is not deployed from this alone.
