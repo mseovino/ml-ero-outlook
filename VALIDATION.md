@@ -11241,3 +11241,12 @@ East is unaffected, and going live needs the forecaster's OK.
   - (d) vs Flash Flood Warnings alone: P(worse than live) < 50% (Days 1-3 on test days, Days 4-5 on fit days).
 - **Reported, not used to decide:** each season, East / West, .40 at equal area.
 - **Limits stated now:** the test days were used for other candidates (120, 200), never for the NBM. A pass still needs the final outlooks (maps, gates, impact step) checked and the forecaster's approval; nothing goes live.
+
+## 202 Keep a small MDT the previous run already had, Days 1-2 (pre-registered 2026-12-23, before any 202 score)
+- **Why:** on 12/22 a Day 2 MDT disappeared in the next map because its area fell just under the 15-cell minimum. 115l found that previous-run agreement does not separate good small MDTs from bad ones, so no accuracy gain is
+  expected. The question is whether keeping them removes some run-to-run flips at no cost.
+- **Rule H(m):** Day d (1, 2): a MDT area removed by the size rule, with at least m cells, keeps its values when the previous run's final outlook for the same valid day had a MDT within 60 km. m = 1, 5, 10.
+- **Data:** the 198 live-chain backtest maps (valid 2025-07..2026-09), PP v5.3. East cool-season MDT limits (189) are not in these maps, so the previous Day 3 map can have a few MDTs that would now be hatched only.
+- **Rules (Days 1-2 pooled):** (a) MDT+ CSI no more than .001 lower; (b) false MDT+ cells (PP below Slight) up <= 5%; (c) share of kept cells with PP MDT+ at least .9 x the live MDT cells' share; (d) dropped MDTs
+  (previous-run MDT areas with no MDT within 60 km in the new run) down by >= 20%; (e) at least 10 kept areas, else not decidable. Candidate = the smallest m that passes all.
+- **Limits stated now:** overnight-to-overnight only. The 12/22 case was overnight-to-update at the same lead, which has no backtest maps here. Nothing goes live from this alone.
