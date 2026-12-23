@@ -171,7 +171,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .legend .t { font-size: 12.5px; font-weight: 600; margin-bottom: 6px; } .legend .t span { font-weight: 400; color: var(--muted); }
 .ramp { display: flex; } .ramp > span { min-width: 58px; flex: 1; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ramp i { display: block; height: 10px; margin-bottom: 3px; } .ramp > span:first-child i { border-radius: 3px 0 0 3px; } .ramp > span:last-child i { border-radius: 0 3px 3px 0; }
-.ramp b { font-weight: 600; color: var(--text); }
+.ramp b { font-weight: 600; color: var(--text); } .ramp.many > span { min-width: 27px; }
 .keys { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; } .keys:empty { display: none; }
 .k { display: inline-flex; align-items: center; gap: 6px; }
 .k .ln { display: inline-flex; } .k .ln i { width: 9px; border-top: 3px solid; }
@@ -299,6 +299,7 @@ const PROB = { levels: [0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], colors: ["#3f
 const PAL = {
   prob: PROB.colors,
   qpf: ["#c7e9c0", "#74c476", "#31a354", "#2b8cbe", "#08589e", "#6a51a3", "#c51b8a"],
+  rqpf: ["#c7e9c0", "#74c476", "#31a354", "#2b8cbe", "#08589e", "#6a51a3", "#c51b8a", "#7f0f2f", "#d7301f", "#f98b3c", "#ffd34d", "#fff7c9"],
   seq: ["#deebf7", "#9ecae1", "#4292c6", "#2171b5", "#08306b"],
   ratio: ["#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15"],
   ffg: ["#b2182b", "#ef8a62", "#fddbc7", "#d1e5f0", "#67a9cf", "#2166ac"],
@@ -630,7 +631,7 @@ async function loadRun() {
 function specOf(key) {
   if (key === "fg" || key === "pre") return { levels: PROB.levels, colors: PROB.colors, fmt: "pct", pal: "prob" };
   if (key === "wet") return { levels: WETL, colors: PAL.wet, fmt: "x" };
-  if (key === "refs") return S.rkey === "qpf" ? { levels: RQ, colors: PAL.qpf, fmt: "in", unit: "in" } : { levels: RP, colors: RCOL, fmt: "pct" };
+  if (key === "refs") return S.rkey === "qpf" ? { levels: RQ, colors: PAL.rqpf.slice(0, rqTop()), fmt: "in", unit: "in" } : { levels: RP, colors: RCOL, fmt: "pct" };
   const s = DATA.specs[key]; return { ...s, colors: PAL[s.pal] };
 }
 const pick = o => o && ((S.sm && o.bands_s) || o.bands);   // raw 0.5-deg cells when exported (2026-12-01)
@@ -769,7 +770,7 @@ function legend(D) {
     if (sp.pal === "prob") h += probRamp();
     else {
       const f = v => fmt({ fmt: sp.fmt }, v).replace('"', "").replace(" pts", "").replace(/(\.\d)0$/, "$1").replace(/\.0$/, "");
-      h += `<div class="ramp">${sp.colors.map((c, i) => c ? `<span><i style="background:${c}"></i>${S.base === "chg" && sp.levels[i] < 0 ? f(sp.levels[i + 1]) : f(sp.levels[i])}${S.base === "chg" ? "" : "+"}</span>` : "").join("")}</div>`;
+      h += `<div class="ramp${sp.colors.length > 7 ? " many" : ""}">${sp.colors.map((c, i) => c ? `<span><i style="background:${c}"></i>${S.base === "chg" && sp.levels[i] < 0 ? f(sp.levels[i + 1]) : f(sp.levels[i])}${S.base === "chg" || (sp.colors.length > 7 && i < sp.colors.length - 1) ? "" : "+"}</span>` : "").join("")}</div>`;
     }
   }
   const k = [];
@@ -876,7 +877,7 @@ function pointNotes(D, k) {
 // ---------- REFS: the newest ensemble run, whatever the outlook used ----------
 // Files refs_<valid day>_<cycle>.json from scripts/refs_layers.py (its own job, four times a day); refs.json lists them.
 // S.rkey is the product: ffg_<hours|any>, rain_<hours>_<inches>, ari_<hours>_<years> or qpf. S.rc is a chosen cycle, "" = the newest whole-day one.
-const RP = [.05, .10, .20, .30, .50, .70, .90, 1.01], RQ = [.1, .25, .5, 1, 1.5, 2, 3, 1e9], RH = ["1", "3", "6", "12", "24"];
+const RP = [.05, .10, .20, .30, .50, .70, .90, 1.01], RQ = [.1, .25, .5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 1e9], RH = ["1", "3", "6", "12", "24"];
 const RCOL = DARK ? ["#234766", "#2a628c", "#357fb3", "#559cd0", "#86bce4", "#b9daf2", "#eaf5fd"] : ["#d9e8f5", "#b3d1e9", "#82b5da", "#4d94c7", "#2673b0", "#125194", "#08306b"];
 const RROWS = [["Over FFG", h => `ffg_${h}`], ...["0.5", "1", "2", "3", "5", "8"].map(a => [`${a} in`, h => `rain_${h}_${a}`]), ...["2", "5", "10", "25", "50", "100"].map(y => [`${y}-year`, h => `ari_${h}_${y}`])];
 let RIDX = { days: {} };
@@ -894,6 +895,8 @@ function refsFile(n) {   // the loaded file, or null while it loads (then the pa
   return null;
 }
 const refsNow = () => { const v = DATA.days[S.day].valid, c = cycNow(v); return c ? getRefs(v, c) : null; };
+// mean rain colors in use: up to 3 inches always, the higher steps only when this run's 24-hour total reaches them (the same for every time step)
+function rqTop() { const F = refsNow(), e = F && F.f.qpf; return Math.max(7, ...(e ? e.b.map(b => b[0] + 1) : [])); }
 const hrs = h => `${h}-hour`, inch = a => `${a} ${+a === 1 ? "inch" : "inches"}`;
 function refsName(k) {
   const [a, h, t] = k.split("_");

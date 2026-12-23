@@ -2,7 +2,8 @@
 # nightly.yml: it reads no model state and can neither delay nor change a forecast run.
 # One start per cycle is enough: the job stays and publishes each valid day the moment its last forecast hour is up.
 # Exact starts: one cron-job.org entry, workflow_dispatch with body {"ref":"master"} (no inputs), crontab "2 2,8,14,20 * * *" UTC.
-# GitHub's own schedule below is the fallback (it can be late); with nothing left to wait for, a run ends at once. By hand: push to refs-now/<anything>.
+# GitHub's own schedule below is the fallback (it can be late); with nothing left to wait for, a run ends at once. By hand: push to refs-now/<anything>;
+# refs-now/redo builds every REFS file on the site again (after a change of levels or format).
 name: refs
 
 on:
@@ -41,7 +42,7 @@ jobs:
         env:
           SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
           SITE_REPO: ${{ vars.SITE_REPO }}
-        run: python -m scripts.refs_layers watch "https://x-access-token:${SITE_TOKEN}@github.com/${SITE_REPO}.git" gh-pages
+        run: python -m scripts.refs_layers ${{ github.ref_name == 'refs-now/redo' && 'redo' || 'watch' }} "https://x-access-token:${SITE_TOKEN}@github.com/${SITE_REPO}.git" gh-pages
       - name: Delete the trigger branch
         if: always() && startsWith(github.ref_name, 'refs-now/')
         run: git push origin --delete "${GITHUB_REF_NAME}"

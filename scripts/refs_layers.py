@@ -13,7 +13,8 @@ Source: s3://noaa-rrfs-ops-pds. Hours are posted as they finish, so each valid d
 to 2.9 h after the cycle, Day 2 about 40 minutes later (posting times of 2026-12-02 to 12-23), well before hour 60 (3.2-3.7 h).
     python -m scripts.refs_layers build <outdir> [<YYYYMMDDHH> ...]     build the files of these cycles (default: newest posted)
     python -m scripts.refs_layers publish <git url> [branch]            build what the published site lacks, add it, drop old days
-    python -m scripts.refs_layers watch <git url> [branch]              the same, then wait for the rest of the newest cycle"""
+    python -m scripts.refs_layers watch <git url> [branch]              the same, then wait for the rest of the newest cycle
+    python -m scripts.refs_layers redo <git url> [branch]               build every file on the site again (push to refs-now/redo)"""
 import base64
 import datetime as dt
 import json
@@ -37,7 +38,7 @@ RAIN = {1: (12.7, 25.4, 50.8, 76.2), 3: (12.7, 25.4, 50.8, 76.2, 127.0), 6: (12.
         12: tuple(IN), 24: tuple(IN)}
 YEARS = (2, 5, 10, 25, 50, 100)
 PROB = (.05, .10, .20, .30, .50, .70, .90, 1.01)
-QPF = (.1, .25, .5, 1, 1.5, 2, 3, 1e9)
+QPF = (.1, .25, .5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 1e9)     # as RQ in map_page.html
 LAT0, LON0, FD, NY, NX = 50.0, -125.0, 0.1, 261, 591  # drawing grid, north to south; the readout grid is every 2nd point
 KEEP_ALL, KEEP, WIN = 3, 7, 2                         # valid days with every cycle kept / with 00Z and 12Z kept / with the single windows kept
 FILE = re.compile(r"refs(w?)_(\d{8})_(\d{10})(?:_\d+)?\.json")
@@ -419,13 +420,21 @@ def watch(url, branch="gh-pages", minutes=110):
     print("REFS layers: done watching")
 
 
-def publish(url, branch="gh-pages", jobs=None):
+def redo(url, branch="gh-pages"):
+    """Build every REFS file on the site again (after a change of the contour levels or the file format)."""
+    with tempfile.TemporaryDirectory() as d:
+        have = _site(url, branch, d)[1]()[1]
+    js = sorted({(FILE.fullmatch(n)[3], FILE.fullmatch(n)[2]) for n in have if not FILE.fullmatch(n)[1]}, reverse=True)
+    publish(url, branch, [(dt.datetime.strptime(c, "%Y%m%d%H"), dt.datetime.strptime(v, "%Y%m%d").date()) for c, v in js], again=True)
+
+
+def publish(url, branch="gh-pages", jobs=None, again=False):
     """Add the missing files to the published site. Works on the newest commit without downloading the site, and starts over when another job
     published in between (a full site build carries these files along, see nightly.yml)."""
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as new:
         git, fetch = _site(url, branch, d)
         head, have = fetch()
-        done = build(wanted(have) if jobs is None else [j for j in jobs if name(*j) not in have], new)
+        done = build(wanted(have) if jobs is None else [j for j in jobs if again or name(*j) not in have], new)
         if not done:
             print("REFS layers: nothing new")
             return []
@@ -464,5 +473,7 @@ if __name__ == "__main__":
         publish(sys.argv[2], *sys.argv[3:4])
     elif sys.argv[1] == "watch":
         watch(sys.argv[2], *sys.argv[3:4])
+    elif sys.argv[1] == "redo":
+        redo(sys.argv[2], *sys.argv[3:4])
     else:
         raise SystemExit(__doc__)
