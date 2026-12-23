@@ -12237,3 +12237,12 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 
 - The effect exists: fitted to impacts in the warm season, fresh scars get +.22 to +.25 per unit against +.06 to +.11 for healed ones. It is too local to help a 0.5-degree outlook: raising the burned cells means lowering others that verify on PP just as often, and flood reports alone do not support it.
 - Reading: burn scars stay with the forecaster. A display-only outline of recent large fires on the map would be possible if the forecaster wants it.
+
+## 245 and 246 A second opinion (CSU) and recent flooding nearby (pre-registered 2026-12-23, before any 245 / 246 number)
+- **245, CSU:** the Colorado State flood model (GEFS v2022, public on WPC's FTP), 00Z run of the same day, both versions (FFG / ARI and UFVS targets) as two signals (logits, limited to .002-.9). So far a comparison only (134: well below our Slight skill on its own). It is a model, not a human product. Research only: using it live would be a new decision by the forecaster.
+- **246, recent flooding:** share of the 3x3 cells with a Flash Flood Warning or rain-driven flash flood report, mean over the three latest complete ERO days at run time (run day minus 2, 3, 4; for a Day d outlook the run day is the valid day minus d - 1). Not in the model: it has 30-day rain, not whether places flooded.
+- **Placebos:** 245 the CSU run of 14 days earlier; 246 the same three days one year (364 days) earlier.
+- **Step:** as 243 (all land under .40, centred by outlook level and season, strengths per lead and season from the other months, mapped back onto the live distribution); fits u (UFVS + reports) and i (warnings or flash flood reports). Data 238 arm T, Days 1-3 decide, Days 4-5 reported.
+- **Rules for each, all needed:** (1) 225 card BETTER, Days 1-3 pooled, all days; (2) warm and cool each: PP and warnings SLGT+ CSI not lower by more than .003; (3) Brier against flash flood reports alone lower; (4) the placebo of the same fit gains less on PP and on warnings.
+- **Then, only after a pass:** tables frozen, maps with the REFS step in, overnight Days 1 and 2, valid 2026-08-14..12-19: PP and warnings SLGT+ CSI not lower, Brier lower.
+- These are the seventh and eighth ideas tried as a last step since 237, so a single narrow pass can be chance; the second check is there for that. One run, no other settings.
