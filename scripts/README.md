@@ -374,6 +374,8 @@ Groups:
 | `s200_rrfs_d2` / `s200_score` | 200 | RRFS as a Day 2 input learned from HRRR: training, rules, scores. |
 | `s200_explore` | 200b | The same by season (exploratory). |
 | `s200_chain` | 200 | Candidate Day 2 through the live chain; written, not run yet. |
+| `s200c_summer_pp` | 200c, 200d | Summer HRRR / RRFS step, raw probabilities against PP v5.3, Days 2 and 3 (passes). |
+| `s200e_summer_final` / `s200f_summer_refit` | 200e, 200f | The same step in the final outlook, without and with a refitted impact calibration (both fail). |
 | `s201_pull` / `s201_score` / `s201b_why` | 201 | National Blend rain probabilities as an input: download, rules, and why it failed. |
 | `s202_keep_prev_mdt` | 202 | Keep a small MDT the previous run had (fails; the size rule stays). |
 | `s203_seed_bag` | 203 | Average of three stack seeds (adds nothing). |

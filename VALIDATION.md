@@ -11432,3 +11432,13 @@ East is unaffected, and going live needs the forecaster's OK.
   Jun-Sep calibrated count equals L's (no flood data used). Then today's area rules.
 - **Rules:** H on the 212 days: SLGT+ CSI higher with P(better) >= 90%; U on the 48 RRFS days: P(better) >= 80%; MRGL+ no more than .002 lower and false MDT+ <= 1.1 x L in both. Day 3 has no HRRR stand-in to calibrate on, so it is
   not tested. This is the last variant on these days; pass or fail, the next look is June 2027 data.
+
+### 200f Result (run 2026-12-23; output/s200f.txt) - FAIL on RRFS Slights; the summer step is not ready, closed on these days
+| Final outlook vs PP v5.3, Day 2, calibration refitted | MRGL+ | SLGT+ (P better) | MDT+ (P better) | False MDT+ |
+|---|---|---|---|---|
+| HRRR step, 212 days | .423 -> .431 | .319 -> .332 (100%) | .148 -> .142 (20%) | 636 -> 576 |
+| RRFS step, 48 days | .391 -> .402 | .328 -> .323 (28%) | .135 -> .135 (59%) | 367 -> 299 |
+- The refit fixes the false Moderates of 200e and HRRR passes all three rules. RRFS fails: its Slights are no better than today's. Marginals improve in every version (200c-200f).
+- **Reading:** the Slight gain is real for HRRR at 25-48 h and unproven for RRFS at 37-60 h. This sample cannot say whether that is the 12 h of extra lead, the different model, or one late summer. The raw-probability passes of
+  200c / 200d stand, but they do not make an outlook change.
+- **Next:** no more variants on these days. Score again on June 2027 RRFS days. Not a candidate for 2027-06-01 unless new data pass.
