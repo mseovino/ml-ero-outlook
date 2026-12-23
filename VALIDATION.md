@@ -12281,3 +12281,12 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - The gain on PP seen in 152 is area, not placement: F draws 26% more Slight cells, nearly all of it in October-November and March-May; at equal area PP goes down (Dec-Feb .312 -> .270).
 - What it does learn is where warnings are issued: warnings SLGT+ rises in both arms, while UFVS + reports gets worse in both. Same pattern as fit i in 241-246.
 - Day 1, reported only: F .272 -> .278 on PP, .140 -> .149 on warnings, Brier UFVS + reports +0.35%.
+
+## 248 Moisture and low-level flow from the AIFS (pre-registered 2026-12-23, before any field was downloaded)
+- **Why:** all moisture and wind inputs in the model come from the GEFS; the newer models give it only rain and CAPE. In the MPDs (242), terrain and unusually high moisture came up more often before serious flooding we had low than before nothing. This is the last input on the list that has not been tried.
+- **Data:** ECMWF AIFS Single, 00Z run of the same day (open data archive; live already reads its rain by about 05:40Z), 6-hourly steps of each 12Z-12Z outlook day, Days 1-3, on the 0.5-degree grid.
+- **Signals:** M = precipitable water, window mean, as a standardized anomaly against the model's own monthly climatology; T = largest 850 hPa moisture transport (humidity times wind speed); U = largest 850 hPa upslope moisture flow (humidity times wind up the terrain gradient, never below 0).
+- **Step:** as 243 and 245 (all land under .40, centred by outlook level and season, strengths per lead and season from the other months, mapped back onto the live distribution); fits u (UFVS + reports) and i (warnings or flash flood reports). Data 238 arm T. **Placebo X:** the run of 14 days earlier.
+- **Rules, all needed:** (1) 225 card BETTER, Days 1-3 pooled, all days; (2) warm and cool each: PP and warnings SLGT+ CSI not lower by more than .003; (3) Brier against flash flood reports alone lower; (4) the placebo of the same fit gains less on PP and on warnings.
+- **Then, only after a pass:** tables frozen, maps with the REFS step in, overnight Days 1 and 2, valid 2026-08-14..12-19: PP and warnings SLGT+ CSI not lower, Brier lower. Nothing live without the forecaster.
+- Ninth idea as a last step since 237: a single narrow pass can be chance. One run, no other fields, levels or settings.
