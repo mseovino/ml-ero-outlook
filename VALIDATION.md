@@ -11699,3 +11699,12 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Reading:** where REFS does flag, it is about as informative in the cool season as in summer on Day 1, with or without instability; on Day 2 not in the convective cool cells. It flags about a third as often there (25%+ against under 5%: 223 : 2179, summer 2303 : 7264), so the
   score moves less. The CSI gain in cool-season convection is therefore smaller than in summer.
 - **Limits:** cool-season flagged cells are few and clustered in a few storms; no rule, no candidate.
+
+## 219 REFS / RRFS signals that also respond in the cool season, Days 1-2 (pre-registered 2026-12-23, before any 219 score; forecaster's goal: gains all year)
+- **Why:** 218: P(> FFG) is informative in the cool season but flags about a third as often. 214: the daily rain total has nothing left to give there; rain rate was not tested.
+- **Start and method:** exactly 215 (start = the 212 winner, one number per arm, means and number from the other months, mapped back onto the live distribution). Only the signal changes:
+  - **G1** P(6-h rain > 2-yr ARI). **G2** ladder: the mean of P(> 1-yr), P(> 2-yr), P(> 5-yr ARI) in 6 h and P(> FFG). **G3** square root of P(> FFG), so low odds count more.
+  - **G4** rain rate: largest hourly rain / 1-h FFG, capped at 1, 3x3 mean; from the REFS probability-matched mean on Day 1, from the 00Z RRFS on Day 2.
+- **Pass, each lead, judged on the COOL part (from 10-14), vs PP v5.3, counts matched in the cool part, 7-day blocks:** (a) mean MRGL+ / SLGT+ CSI above LIVE with P(better) >= 97.5% (four arms); (b) cool SLGT+ not below 215 P1; (c) all days: SLGT+ no more than .003 below P1; (d) cool Brier vs
+  warnings alone against live, P(worse) < 50%. If several pass, the largest cool gain.
+- **Limits stated now:** 62-63 cool days in about ten weeks, already used by 212-218, and the idea came from looking at them (218). A pass is a lead to confirm on new days, not proof.
