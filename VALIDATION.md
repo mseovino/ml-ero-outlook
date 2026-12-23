@@ -12093,3 +12093,27 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
   R + W replaces R only if its SLGT+ CSI vs PP after is higher by .003 or more.
 - **Check on the real update:** Day 1 update maps of 2026-08-14..12-19 with the live REFS step already applied; strengths and tables frozen from the main data. SLGT+ CSI vs PP after and vs warnings after not lower, Brier not higher. If this fails, the signal only repeats what the 12Z HRRR and REFS already say, and it stops there.
 - One run. No other window, percentile, cap or smoothing. A pass is put to the forecaster with examples; nothing goes live by itself.
+
+## 239 Result (run 2026-12-23; scripts/s239_sofar.py; output/s239_main.txt, s239_explore.txt) - FAIL on rule 1 for both arms; stopped before the check on the real update
+- **Data:** 347 days (164 warm, 183 cool). Radar rain missing for 1 of 540 days, 4 without a signal. Of the warned cell-days, 90% (14,947 of 16,553) had a new warning after 15Z.
+
+| Scored on flooding after 15Z | SLGT+ CSI vs PP after | vs warnings after | Flood Brier | Storms better / worse (PP) | Card |
+|---|---|---|---|---|---|
+| R (rain so far) | .333 -> .332 | .180 -> .180 | 0.00% | 46 / 57 | NOT BETTER |
+| R + W (rain and warnings) | .333 -> .334 (P 78%) | .180 -> .182 | -0.26% | 56 / 56 | NOT BETTER |
+
+- **Season, R + W:** warm .347 -> .347, cool .284 -> .291 (P 96%; the card says TRADE-OFF). Rules 2 and 3 pass for R + W; rule 1 does not.
+- **On the regular 12Z-12Z day R + W looks better** (.339 -> .347, card BETTER). Most of that is credit for flooding that had already happened when the update runs, which is why the after-15Z truth was fixed beforehand. It is no reason to turn it on.
+- **Strengths:** rain alone gets about zero weight in summer; together with warnings it turns negative (rain without a warning by 14Z lowers the later odds a little).
+- **Not run:** the check on the real update and any other form.
+- **Exploratory, after the result (no candidate):** the link is not straight. Inside our Slights, new flooding after 15Z by rain already fallen / guidance:
+
+| Rain so far / guidance | Jun-Sep | Oct-May |
+|---|---|---|
+| under 25% | 23% (13,557 cells) | 16% (3,645) |
+| 25-50% | 20% | 21% |
+| 50-80% | 29% (746) | 33% (248) |
+| 80% or more | 44% (287 cells, 51 days) | 58% (19 cells, 7 days) |
+
+  Too few cells to move Slights, and they are inside a Slight already; the information points at Moderates. Look at it again with REFS for Moderates at the end of March 2027, pre-registered on days after 2026-08-12.
+- **12-23 replay of the REFS step (laptop):** the 00Z REFS had no guidance on 45% of land including the Southeast; the RRFS fill worked. Western Panhandle .21 -> .27 and .37 -> .40, Dothan .48 unchanged.
