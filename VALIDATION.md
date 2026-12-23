@@ -11288,3 +11288,31 @@ East is unaffected, and going live needs the forecaster's OK.
   (d) SLGT+ vs warnings, summed over the leads, not below OLD by more than .005; (e) false MDT+ cells <= 1.1 x OLD. NEW6 is taken over NEW only if it passes and its sum is at least .005 higher.
 - **Limits stated now:** it replaces wrong labels, so the bar is "no worse", not "better". It stays on the live first guess: if 198 B3 or an NBM step goes live first, the final fit has to be repeated on that base (same script).
   Nothing goes live; the final fit is made only after the forecaster decides on those.
+
+### 201 Result (run 2026-12-23; output/s201.txt) - FAIL on (c) and (d); nothing deployed
+- **(a) and (b) pass easily.** Candidate B (LightGBM). Brier skill vs UFVS with reports, live -> B:
+
+  | Lead | Fit days (leave one month out) | Test days, Oct-Dec |
+  |---|---|---|
+  | Day 1 | .2085 -> .2188 | .2682 -> .2887 |
+  | Day 2 | .1663 -> .1793 | .2605 -> .2745 |
+  | Day 3 | .1434 -> .1563 | .2448 -> .2526 |
+  | Day 4 | .1019 -> .1199 | .1290 -> .1592 (25 days) |
+  | Day 5 | .0793 -> .0947 | .0829 -> .1052 (25 days) |
+- **(c) fails:** at equal area on the test days SLGT+ CSI vs PP v5.3 goes down on Days 1-3 (.266 -> .256, .279 -> .271, .272 -> .256; P(better) 7-27%). On Days 4-5 MRGL+ rises (.324 -> .333, .301 -> .311) but SLGT+ falls
+  (.213 -> .207, .168 -> .163). **(d) fails:** worse against warnings on every lead.
+
+### 201b Why (exploratory; output/s201b.txt)
+- **Most of the gain is location and month, not the NBM.** Test-day flood skill with location + month only: Day 1 .2834, Day 2 .2655, Day 3 .2466; with the NBM only: .2735, .2571, .2386 (live .2682, .2605, .2448).
+- **Reading:** the step learns where and when UFVS tends to count flooding (mostly the West). That raises the UFVS score and lowers agreement with PP and with warnings. A better UFVS Brier score alone is therefore not a
+  reason to change the first guess; the PP and warning checks have to stay in every test.
+
+## 205 NBM on impact labels, after the impact calibration (pre-registered 2026-12-23, before any 205 score)
+- **Why:** 201 trained on UFVS. The final categories are about impacts, so the same NBM fields are tried on impact labels (Flash Flood Warning or rain-driven flash report, s157 cleaned_truth), without location or month.
+- **Base K:** the live impact calibration before the area rules (Candidate C, leave one month out: s198 cal<lead>_a0_old C0).
+- **Arms:** small LightGBM (201 B settings) starting from logit K. N1 = [logit K, logit live first guess, the 8 NBM columns]; N0 = the first two only (what plain recalibration gives). Out of sample in five month groups.
+- **Test days:** valid 10/15-12/19, Days 1-3, calibration recomputed with the live model file; the arms are fitted once on all fit days. Days 4-5: fit days only (25 test days reported).
+- **Scoring:** equal area (K's cell counts at .05, .15, .40) vs PP v5.3; 7-day block bootstrap on fit days, 3-day on test days.
+- **Rules, each lead on its own:** (a) fit days: mean MRGL+ / SLGT+ CSI above K with P(better) >= 95%, and above N0; SLGT+ alone not lower; .40 level not more than .01 lower; (b) vs warnings alone, Brier, P(worse than K) < 50%;
+  (c) Days 1-3: on the test days the mean MRGL+ / SLGT+ CSI above K with P(better) >= 80% and SLGT+ not lower.
+- **Limits stated now:** chosen after seeing 201 on the same days, so the test days are no longer blind for the NBM in general. A passing lead still needs the area rules, a replay and the forecaster's approval.
