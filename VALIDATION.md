@@ -11559,3 +11559,20 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Report:** SLGT+ and MDT+ right / drawn / observed by lead for the country, Southeast and Northeast, and the 12/22 Day 2 Moderate that the size rule cut in the midday update.
 - **What it can change:** nothing by itself. B3 stays off (198h). WIDE is shown to the forecaster as a choice only if, in the Southeast over the three days, its SLGT+ CSI vs PP is higher and its added cells verify PP Slight at least half as
   often as the cells already drawn. One storm cannot start a new variant.
+
+## 212 RRFS inside the model without a flood hindcast: three ways in (pre-registered 2026-12-23, before any 212 score; forecaster asked)
+- **Why:** 120, 200 and 207-209 added a new step after the model, whose weights had to be learned from floods. Here RRFS takes a place the live model already has, so no weight is ever fitted to flooding on RRFS days. Day 1 has never been
+  tested with RRFS as an input (153 was a Moderate gate only).
+- **New data:** NOAA's public RRFS retrospective (Jul 2023, Jan 8 - Feb 8 2024, May 2024; 93 days, 00Z, hourly rain to f84, one run). Earlier notes called it an older configuration, not for training; here it is only a check.
+- **A, the HRRR seat (Day 1):** the live Day 1 model takes the 18Z + 00Z HRRR as a pair. RRFS 00Z f13-36 becomes a third run: every HRRR input is computed for each of the three possible pairs, exactly as live, and averaged.
+- **B, the AIFS seat (Days 1-3):** the stack's strongest rain input is the AIFS Single 24-h total. It becomes a blend of AIFS and RRFS rain. The RRFS share (0 to 1 by .1) and its smoothing (none or 3x3 mean) are chosen per lead by the lowest
+  squared error of log rain against Stage IV, leave one month out. That is learned from rain, which falls every day, not from floods.
+- **AB (Day 1):** both.
+- **How:** the live stack weights are kept; the input change moves the live logit before its calibration map. With no change it must return the live value.
+- **Days:** valid 2026-08-14..12-19 with every input; warm = to 10-13, cool = from 10-14.
+- **Rules, raw first guess at the live area, vs PP v5.3 (each arm and lead):** (a) mean MRGL+ / SLGT+ CSI higher, P(better) >= 95% for the three Day 1 arms, >= 90% for Days 2-3 (7-day blocks); (b) SLGT+ alone not lower; (c) SLGT+ no more
+  than .003 lower in the warm or the cool part; (d) skill vs UFVS with reports and vs warnings alone, P(worse) < 50% each.
+- **Retrospective check for A:** the HRRR-to-flooding model refitted without the retrospective months; pair average with RRFS against the HRRR pair, and against a control whose third run is the previous 12Z HRRR (separates "another model"
+  from "one more run"). Reported by season; A needs skill vs UFVS with reports above the HRRR pair over the 93 days and not lower in winter.
+- **If an arm passes:** the final outlooks (calibration, area rules) are the next test, registered separately. Nothing goes live from this.
+- **Limits stated now:** the August-December RRFS days were used for Day 2 in 200, never for these arms. One fall, few Moderates.
