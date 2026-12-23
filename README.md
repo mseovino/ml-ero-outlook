@@ -4,41 +4,43 @@ A machine-learning **first-guess Excessive Rainfall Outlook (ERO)** for CONUS, D
 something to look at, put down and adjust, that flags significant events **earlier than the issued outlook** without
 glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlooks as an input, only as the comparison.
 
-*Current as of 2026-12-02.* For day-to-day state, read `HANDOFF.md`.
+*Current as of 2026-12-23.* For day-to-day state, read `HANDOFF.md`.
 
 ## Start here
 
-- **Interactive map:** https://mseovino.github.io/ml-ero-site/map/
-- **Static viewer:** https://mseovino.github.io/ml-ero-site/
+- **Site:** https://mseovino.github.io/ml-ero-site/ (opens the map; four pages: Map, Side by side, Scores, About)
 - **Which run:**
-  - each night's 00Z run appears around **05Z** as *"(EARLY, preliminary)"*;
+  - each night's 00Z run appears around **05Z**, marked *"(early)"*;
   - the official run replaces it around **07Z**;
-  - Days 2–3 get an experimental afternoon update around **17Z**.
-- **Map layers worth knowing** (the menu lists them in this order):
-  - **Impact-scale first guess (v3.3 + REFS on Days 1-3)**: the default map; categories meant to read like an issued ERO (below).
-  - **First guess, coverage scale (v2.0)**: the underlying model (below), on the UFVS coverage scale.
-  - **Days 2–3 update (~17Z)**, **change since previous run**, and **impact-scale, before rules** (what the rules
-    changed).
-  - **Rainfall and instability guidance fields.**
-  - **Older / experimental**: earlier layers kept for reference (FFG-scale first guess, impact layer, and others), and the
-    impact-scale maps **without the REFS step**, for comparison.
-- **Overlays:** WPC outlook, verification (observed: UFVS coverage), **Practically perfect (v5)** for finished days
-  (dotted category outlines with the evidence behind them: warning-impact dots, report-only dots, CONSIDERABLE
-  squares, CATASTROPHIC crosses, serious-report triangles; provisional about a day after the valid day, final after
-  about 6 days), **NWS offices (CWA)** boundaries with office IDs from zoom 5, and **Exact 0.5° cells**, which shows
-  the raw grid.
-- **How the fills are drawn** (display only; the forecast is the 0.5° grid, and hover values are exact): contoured
+  - Day 1 gets a midday update around **16Z**, Days 2–3 around **17Z**.
+- **Map, layers on the left** (one map at a time):
+  - **First guess**: the impact-scale map (v3.3 + REFS step on Days 1–3), with categories meant to read like an issued ERO (below).
+  - **Midday update** and **Change from the last run**.
+  - **REFS**: a viewer for the newest run of NOAA's high-resolution ensemble, whatever run the outlook used. One table of
+    chances, amounts down and hours across: rain over flash flood guidance (1, 3, 6 h), 0.5 to 8 inches (1, 3, 6, 12, 24 h)
+    and 2 to 100-year rain (6, 24 h), plus the mean rain. Every run (00, 06, 12, 18Z) appears about 4 hours after its cycle
+    and covers Days 1–2; earlier runs stay one click away (all runs for 3 days, 00Z and 12Z for 7). The map shows the highest
+    window of the day at each spot; a **time slider** (with play, or **,** and **.**) steps through the single windows, and the
+    point details chart them for the chosen spot.
+  - **Guidance and other layers**: rain and instability fields, the coverage-scale first guess (v2.0), and the
+    first guess without the REFS step.
+- **Compare with:** the WPC outlook (each issuance), observed flooding (UFVS), and **Practically perfect (v5)** for finished
+  days (dotted category outlines with the evidence behind them; provisional about a day after the valid day, final after
+  about 6). **Map options** adds NWS offices, raw grid cells and opacity.
+- **Point details:** select a point for its values on every day and layer, and all its REFS chances.
+- **Side by side:** Days 1–5 of one run, or one date as each run saw it. **Scores:** the live record. **About:** what the
+  layers mean, update times and shortcuts.
+- **How the fills are drawn** (display only; the forecast is the 0.5° grid, and point values are exact): contoured
   like an analysis through the grid-point values (a smooth surface through each point's probability, nudged inside
   its own category so no point changes category), each piece drawn at the true size of its cells, and nested like an
   issued ERO (each category inside the next one down, with a ring of at least 0.25°). Every grid point is checked to
   sit in its own category. Coastal areas are drawn to the shoreline.
-- **Run menu:** every nightly run since 10/14 (the start of the current model). For runs before 11/26, the
-  impact-scale shadow is a hindcast and is labelled so. Older runs show the outlook, WPC and verification layers;
-  guidance fields are kept only for recent runs.
-- **Hover** anywhere for exact values of every layer.
-- **Keyboard shortcuts** (press **?** on the map): **1–5** days, **←/→** previous / next day, **↑/↓** newer / older
-  run for the same valid date (dprog/dt; **L** turns the valid-time lock off), **F** cycles the outlook fills,
-  **W / O / P / C / E** toggle WPC, observed, practically perfect, NWS offices and exact cells.
+- **Run menu:** every nightly run since 10/14 (the start of the current model). For runs before 11/26 the first guess was
+  added afterward, and the status button says so. Guidance fields are kept only for recent runs.
+- **Keyboard shortcuts:** **1–5** days, **←/→** previous / next day, **↑/↓** newer / older run for the same valid date
+  (dprog/dt; **L** turns that lock off), **R** REFS and back, **F** cycles the outlook maps, **W / O / P / C / E** toggle
+  WPC, observed, practically perfect, NWS offices and raw cells.
+- **Older image viewer:** https://mseovino.github.io/ml-ero-site/classic.html (coverage-scale model and earlier versions).
 - **How it was trained, inputs and weights:** `MODEL_CARD.md`.
 - **Four-panel comparison (local tool):** `python -m scripts.compare4 <site map dir> YYYYMMDD DAY` draws the
   impact-scale map, WPC 08Z, CSU-MLP (GEFS v2022, from WPC's public FTP; `scripts/csu_mlp.py`) and practically
@@ -197,6 +199,8 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 - **State between runs:** private releases (`static` = models and fixed inputs, `state`, `fixes`).
 - **Results:** mirrored to the `results` branch; run reports on `status`.
 - **Laptop:** development, refits and backtests; deploys go through git only (see `HANDOFF.md`, cloud pipeline).
+- **REFS layers:** their own small job (`.github/workflows/refs.yml`, `scripts/refs_layers.py`), four times a day; display only,
+  and it cannot delay or change a forecast run.
 - **Front-end-only changes** (map page, viewer text): `git push origin master:refs/heads/run/viewer` rebuilds and
   republishes the site in minutes without a model run.
 

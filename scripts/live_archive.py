@@ -263,7 +263,7 @@ def main():
         draw(f"{init:%Y%m%d}")
     except Exception as e:
         print(f"internal-level maps failed: {e}")
-    try:  # local viewer page (output/viewer/index.html); never blocks archiving
+    try:  # local viewer page (output/viewer/classic.html); never blocks archiving
         from scripts.viewer import main as build_viewer
         build_viewer()
     except Exception as e:

@@ -2,6 +2,7 @@
 scripts/map_export.py): state / province lines, country borders, coastlines (Natural Earth 10m, simplified .002 deg)
 and major-city labels from Natural Earth.   python -m scripts.map_assets_build
 NWS office (CWA) boundaries + labels from data/raw/nws_cwa:   python -m scripts.map_assets_build cwa
+Land, lakes and county lines of the map's own basemap (2026-12-23, replaces the web tiles):   python -m scripts.map_assets_build base
 """
 import json
 from pathlib import Path
@@ -82,10 +83,43 @@ def cwa():
     print(f"cwa.json: {len(labels)} offices, {(OUT / 'cwa.json').stat().st_size / 1e3:.0f} kB")
 
 
+def base():
+    """base.json: the lower 48, neighboring land and lakes as polygons; counties.json: county lines (loaded from zoom 6)."""
+    from shapely import line_merge, unary_union
+    from shapely.geometry import MultiPolygon
+    parts = lambda g: [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon"]
+    read = lambda cat, name: shpreader.Reader(shpreader.natural_earth("10m", cat, name)).records()
+    wide, near = box(-175, 2, -25, 78), box(-131, 21, -61, 53)
+
+    def polys(name, amin, clip):
+        return [p for r in read("physical", name) for p in parts(r.geometry.buffer(0).intersection(clip)) if p.area >= amin]
+
+    def simple(g, tol, amin):
+        return [q for p in parts(g) if p.area >= amin for q in parts(p.simplify(tol).buffer(0))]
+    us = unary_union([r.geometry.buffer(0) for r in read("cultural", "admin_1_states_provinces_lakes")
+                      if r.attributes.get("adm0_a3") == "USA" and r.attributes.get("name") not in ("Alaska", "Hawaii")])
+    land = unary_union(polys("land", 0.02, wide)).difference(us.buffer(0.004))
+    close = us.buffer(0.3)
+    lakes = unary_union([p for p in polys("lakes", 0.03, wide) + polys("lakes_north_america", 0.06, near)
+                         if p.area >= 1.5 or p.intersects(close)])   # far from the U.S. only the big ones
+    far = land.difference(box(-130.9, 21.1, -61.1, 52.9))            # coarser away from the U.S.; overlaps the near part, so no seam
+    geo = {"us": us, "land": None, "lakes": lakes}
+    geo["us"], geo["lakes"] = MultiPolygon(simple(us, 0.006, 0.002)), MultiPolygon(simple(lakes, 0.006, 0.03))
+    geo["land"] = MultiPolygon(parts(unary_union(simple(land.intersection(near), 0.012, 0.02) + simple(far, 0.05, 0.4))))
+    (OUT / "base.json").write_text(json.dumps(rnd({k: mapping(v) for k, v in geo.items()}), separators=(",", ":")), encoding="utf-8")
+    cs = [g for g in (r.geometry.buffer(0) for r in read("cultural", "admin_2_counties_lakes")) if g.intersects(box(-125.5, 24, -66, 50))]
+    e = line_merge(unary_union([g.boundary for g in cs]).simplify(0.006))
+    (OUT / "counties.json").write_text(json.dumps(rnd(mapping(e)), separators=(",", ":")), encoding="utf-8")
+    for f in ("base.json", "counties.json"):
+        print(f, f"{(OUT / f).stat().st_size / 1e3:.0f} kB")
+
+
 def main():
     import sys
     if sys.argv[1:] == ["cwa"]:
         return cwa()
+    if sys.argv[1:] == ["base"]:
+        return base()
     OUT.mkdir(exist_ok=True)
     states, countries = shared_edges()
     coast = [f for f in lines("10m", "physical", "coastline", 0.006, clip=box(-129, 22, -62, 51.5))
@@ -105,12 +139,13 @@ def main():
         if pop < 60000:
             continue
         cities.append({"n": a.get("name"), "lat": round(y, 3), "lon": round(x, 3), "p": pop,
-                       "c": 1 if a.get("adm0cap") else 0})
+                       "c": 1 if a.get("adm0cap") else 0, **({"s": a.get("adm1name")} if a.get("adm0_a3") == "USA" else {})})   # s = state, U.S. only
     cities.sort(key=lambda c: -c["p"])
     (OUT / "cities.json").write_text(json.dumps(cities, separators=(",", ":")), encoding="utf-8")
     for f in ("bounds.json", "cities.json"):
         print(f, f"{(OUT / f).stat().st_size / 1e3:.0f} kB")
     print("cities", len(cities), "state features", len(states))
+    base()
 
 
 if __name__ == "__main__":

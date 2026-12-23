@@ -33,6 +33,7 @@ LIVE = C.OUTPUT / "live"
 OUT = C.OUTPUT / "viewer" / "map"
 PRECAP = C.PROCESSED / "map_precap"
 PAGE = Path(__file__).with_name("map_page.html")
+ASSETS = ("base.json", "bounds.json", "cities.json", "counties.json", "cwa.json")
 PROB_LEVELS = [0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01]
 CAT_LEVELS = EDGES  # ERO category lines (ero/categories.py) (smoothing floors only at these, not at the .25/.55 color bands)
 WET_LEVELS = [1.5, 2.0, 3.0, 5.0, 1e9]  # 30-day rain as a multiple of normal
@@ -771,6 +772,13 @@ def export(s):
                     no_refs(dd, "fg_imp", gr, rs["fg_imp"].get(str(day)))
                     if ht is not None and ht.any():
                         dd["hiend"] = {"cells": cells(ht), "n": int(ht.sum())}
+                # change since the previous run, on the same scale as the main map (until 2026-12-23 it compared the coverage-scale maps)
+                fv = LIVE / f"{init - dt.timedelta(days=1):%Y%m%d}" / f"day{day + 1}_impactov.npz"
+                if day < 5 and fv.exists():
+                    with np.load(fv) as zv:
+                        fc = field("chg", gi - np.where(L, zv["prob"].astype(float), np.nan))
+                    if fc is not None:
+                        dd["fields"]["chg"] = fc
                 fp_ = field("fg_imp_pre", gp) if gp is not None else None
                 if fp_ is not None:
                     dd["fields"]["fg_imp_pre"] = fp_
@@ -909,11 +917,11 @@ def main(n=0):
             LIVE = base
     keep = {f"{d['init']}.json" for d in done}
     for p in OUT.glob("*.json"):
-        if p.name != "inits.json" and p.name not in keep:
-            p.unlink()  # older exported runs (regenerable)
+        if p.name[:1] == "2" and p.name not in keep:
+            p.unlink()  # older exported runs (regenerable); the overlays and scores.json stay
     (OUT / "inits.json").write_text(json.dumps({"runs": done, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ")}), encoding="utf-8")
     shutil.copy2(PAGE, OUT / "index.html")
-    for a in ("bounds.json", "cities.json", "cwa.json"):  # static overlays (scripts/map_assets_build.py)
+    for a in ASSETS:  # static overlays (scripts/map_assets_build.py)
         shutil.copy2(PAGE.with_name("map_assets") / a, OUT / a)
     print(f"map: {len(done)} runs -> {OUT}")
 

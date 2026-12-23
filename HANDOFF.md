@@ -18,6 +18,12 @@ record (it shows correct execution and publication, not better forecasts that da
 | 4 | Section 81 continues prospectively; rules, sample and endpoint frozen (>= 60 final-UFVS days or 2027-03-01, whichever is later); no early promotion or extension; not altered by T1+Q or by the consequence work | Should FFG-based categories ever be promoted? |
 | 5 | Collect cases only: CAPE-conditional calibration of low-rate cells (independent Plains / upper-Midwest cases, replicate on post-10/04 data before pre-registering; section 84), ensemble threshold-exceedance inputs, Moderate-footprint analysis (peripheral area vs real risk WPC does not outline) | Future improvements, none live now |
 
+**Update 2026-12-23 (site redesign and REFS viewer; display only, no forecast change):**
+- **Site:** `scripts/map_page.html` rewritten as one page with four views (Map, Side by side, Scores, About). The site root redirects to `map/`; the old image viewer is `classic.html`. Basemap is our own (`scripts/map_assets/base.json`, `counties.json`; built by `python -m scripts.map_assets_build base`). Scores come from `map/scores.json`, written by `scripts/viewer.py`.
+- **REFS viewer:** `scripts/refs_layers.py` + `.github/workflows/refs.yml` (its own job and concurrency group). Files on the site: `map/refs_<valid>_<cycle>.json` (highest window of the day), `map/refsw_<valid>_<cycle>_<hours>.json` (every single window, for the time slider; loaded on demand, kept 2 days) and `map/refs.json` (index), added by a commit on top of gh-pages; every nightly / viewer publish carries them over. Source: AWS `noaa-rrfs-ops-pds`, products ffri, prob, lpmm. Run it by hand: `git push origin master:refs/heads/refs-now/x`.
+- **Timing:** GitHub's schedule only (often late). For exact starts add four cron-job.org calls to refs.yml: 03:45, 09:18, 15:43, 21:19Z (the forecaster's account).
+- **Known problem, not fixed:** the nightly NOMADS REFS capture (`scripts/href_capture.py`) reports "refs not on NOMADS" on the runner in every log kept (12/21-12/23); the last local capture is 11/30 00Z. The same address works from the laptop. Nothing is lost: AWS has every cycle since August and `scripts/refs_backfill.py` refills with the same keys. The live REFS step does not use this capture.
+
 **Update 2026-12-23 (REFS step LIVE from the 12-24 00Z run, VALIDATION 237; approved by the forecaster):**
 - Marginals and Slights on Days 1-3, all six runs, `scripts/live_refs.py` as the last step of `live_impact_overlay.write`. Moderates untouched (the forecaster expects REFS / RRFS should adjust them eventually, with more data: re-score arm Z1 at the end of March 2027). Southeast factors stay off.
 - **To do:** check the first runs (meta_impactov.json `refs_step`, log line "REFS step"); score `prob` against `pre_refs` ONCE at the end of January 2027, off if worse on both PP and warnings; the 12/22-12/24 storm around 12/27 is a look, not the decision.
@@ -373,7 +379,7 @@ stay on the laptop.
   01Z Day 1 update at ~00:30Z; proper 12Z/18Z-trained versions after the 12Z/18Z HRRR history backfill.
 - 2026-11-30: the first early (04:50Z) run to finish before 06:40Z failed at "Publish public site": the early run
   builds no viewer page (output/viewer/index.html). Fix: in early mode the site step clones the published gh-pages,
-  replaces only map/ (`cloud_state site-map`), and pushes; the viewer page stays as the nightly left it.
+  replaces only map/ (`cloud_state site-map`), and pushes; the viewer page stays as the nightly left it. (Since 12-23 that page is `classic.html`.)
 - Section 125 rolling scorecard: `python -m scripts.s125_scorecard oos <public site map/ dir>` (see its docstring for
   the tag / IEM refresh first).
 - 2026-12-01: PP-IS v5 locked (VALIDATION 128, forecaster review) and is now the default target in s124_pp / s125-127

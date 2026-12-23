@@ -8,7 +8,7 @@ Inventory from a traced run plus a from-scratch rerun of 2026-10-18 that reprodu
     python -m scripts.cloud_state pack-static OUT.tar.gz
     python -m scripts.cloud_state pack-state OUT.tar.gz
     python -m scripts.cloud_state unpack IN.tar.gz
-    python -m scripts.cloud_state site OUTDIR        # index.html + the images it links, for the public site
+    python -m scripts.cloud_state site OUTDIR        # the map, the older image viewer and its images, for the public site
 """
 import datetime as dt
 import re
@@ -72,6 +72,12 @@ def unpack(src):
     print(f"unpacked {n} files from {src}")
 
 
+# the site's front page: straight to the interactive map (2026-12-23; before, the image viewer was the front page)
+FRONT = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Excessive Rainfall First Guess</title>'
+         '<meta http-equiv="refresh" content="0; url=map/"><script>location.replace("map/" + location.hash)</script></head>'
+         '<body><a href="map/">Excessive Rainfall First Guess</a></body></html>')
+
+
 def site(outdir, map_only=False):
     """Copy the viewer page and every image it references into outdir (public site).
     map_only (the early run, which builds no viewer): outdir already holds the published site; only map/ is replaced."""
@@ -82,7 +88,7 @@ def site(outdir, map_only=False):
         _site_map(view / "map", out)
         print(f"site: map only -> {out} (viewer page kept from the published site)")
         return
-    html = (view / "index.html").read_text(encoding="utf-8")
+    html = (view / "classic.html").read_text(encoding="utf-8")   # the older image viewer; the site itself is map/
     refs = sorted(set(re.findall(r'"(\d{8}/[^"]+\.png)"', html)) | set(re.findall(r'(?:src|href)="([\w./-]+\.png)"', html)))
     n = 0
     for r in refs:
@@ -90,17 +96,18 @@ def site(outdir, map_only=False):
             (out / r).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(view / r, out / r)
             n += 1
-    (out / "index.html").write_text(html, encoding="utf-8")
+    (out / "classic.html").write_text(html, encoding="utf-8")
+    (out / "index.html").write_text(FRONT, encoding="utf-8")
     _site_map(view / "map", out)
     (out / ".nojekyll").write_text("")
-    print(f"site: index.html + {n} of {len(refs)} referenced images -> {out}")
+    print(f"site: map/ + classic.html + {n} of {len(refs)} referenced images -> {out}")
 
 
 def _site_map(mp, out):
     """Interactive map (scripts/map_export.py): page + per-run JSON."""
     if (mp / "index.html").is_file():
         (out / "map").mkdir(exist_ok=True)
-        for f in [mp / "index.html", mp / "inits.json", mp / "bounds.json", mp / "cities.json", mp / "cwa.json", *mp.glob("2*.json")]:
+        for f in [mp / "index.html", *mp.glob("*.json")]:
             if f.is_file():
                 shutil.copy2(f, out / "map" / f.name)
 

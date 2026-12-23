@@ -271,6 +271,12 @@ jobs:
           else
             python -m scripts.cloud_state site /tmp/site
           fi
+          # the REFS layers are added by their own job (refs.yml); carry the published ones into this build
+          rm -rf /tmp/live
+          if git clone -q --depth 1 --filter=blob:none --sparse -b gh-pages "https://x-access-token:${SITE_TOKEN}@github.com/${SITE_REPO}.git" /tmp/live \
+             && git -C /tmp/live sparse-checkout set --no-cone '/map/refs*.json'; then
+            cp /tmp/live/map/refs*.json /tmp/site/map/ 2>/dev/null || true
+          fi
           cd /tmp/site
           git init -q -b gh-pages
           git config user.name "ml-ero bot"; git config user.email "actions@users.noreply.github.com"

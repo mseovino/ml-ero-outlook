@@ -3,176 +3,298 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ML ERO Map</title>
+<title>Excessive Rainfall First Guess</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// theme: the system's, unless the visitor picked one (before the first paint, so the page does not flash)
+(() => {
+  let t = null; try { t = localStorage.getItem("ero_theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+})();
+</script>
 <style>
 :root {
-  --bg: #eef0f3; --card: rgba(255,255,255,0.97); --text: #16191d; --muted: #616a75; --faint: #8a929c; --line: #e1e4e8;
-  --accent: #2557d6; --accent-soft: #e8eefc; --chip: #f3f5f7; --warn: #8a5a00; --warn-bg: #fff4d6; --hatch: #2a46c8; --hiend: #a3123a;
-  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 20px rgba(16,24,40,.10); --radius: 12px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1215; --card: rgba(23,27,32,0.97); --text: #e7eaee; --muted: #a0a9b4; --faint: #77808b; --line: #2c333b;
-    --accent: #8cadff; --accent-soft: #1f2a44; --chip: #20262d; --warn: #f2d38a; --warn-bg: #3a2f17; --hatch: #a9b9ff; --hiend: #a3123a;
-    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.45);
-  }
+  --bg: #f4f5f7; --panel: #ffffff; --raise: #f1f3f6; --text: #171a1f; --muted: #57606b; --faint: #7d8691; --line: #dfe3e8;
+  --accent: #2557d6; --accent-soft: #e9effd; --good: #1a7f4b; --warn: #8a5a00; --warn-bg: #fdf3d7; --bad: #b3261e; --bad-bg: #fdeceb;
+  --hatch: #2a46c8; --hiend: #a3123a; --edge: rgba(20,24,28,.45); --sea: #dde5ec; --land: #f3f3f0; --us: #ffffff; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.12);
 }
 :root[data-theme="dark"] {
-  --bg: #0f1215; --card: rgba(23,27,32,0.97); --text: #e7eaee; --muted: #a0a9b4; --faint: #77808b; --line: #2c333b;
-  --accent: #8cadff; --accent-soft: #1f2a44; --chip: #20262d; --warn: #f2d38a; --warn-bg: #3a2f17; --hatch: #a9b9ff; --hiend: #a3123a;
-  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.45);
+  color-scheme: dark;
+  --bg: #101317; --panel: #171b20; --raise: #20262d; --text: #e8ebef; --muted: #a7b0bb; --faint: #808a96; --line: #2b323a;
+  --accent: #8cadff; --accent-soft: #1f2a44; --good: #5cc48d; --warn: #f0cf82; --warn-bg: #352b16; --bad: #ff9c94; --bad-bg: #3d1e1c;
+  --hatch: #a9b9ff; --hiend: #ff6f95; --edge: rgba(10,12,15,.55); --sea: #11151a; --land: #1c2127; --us: #2a3139; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.45);
 }
-.city { white-space: nowrap; font-weight: 600; font-size: 12.5px; letter-spacing: .01em; color: #15181c;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; transform: translate(6px, -9px); pointer-events: none; }
-.city.big { font-size: 13.5px; font-weight: 700; }
-.city::before { content: ""; position: absolute; left: -7px; top: 6px; width: 5px; height: 5px; border-radius: 50%;
-  background: currentColor; box-shadow: 0 0 0 1.5px #fff; }
-html.dk .city { color: #eef2f6; text-shadow: 0 0 3px #0b0d10, 0 0 3px #0b0d10, 0 0 2px #0b0d10; }
-html.dk .city::before { box-shadow: 0 0 0 1.5px #0b0d10; }
-.cwa { white-space: nowrap; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: #8a4a00; opacity: .9;
-  text-shadow: 0 0 2px #fff, 0 0 2px #fff; transform: translate(-50%, -50%); }
-html.dk .cwa { color: #ffc98a; text-shadow: 0 0 3px #0b0d10, 0 0 2px #0b0d10; }
-html.dk .leaflet-tile-pane { filter: brightness(1.45) contrast(1.08); }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
-  font: 13.5px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-#map { position: absolute; inset: 0; background: var(--bg); }
-.leaflet-container { font: inherit; background: var(--bg); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
-  backdrop-filter: blur(6px); }
-.top { position: absolute; z-index: 1000; top: 10px; left: 10px; right: 10px; display: flex; align-items: center; gap: 10px;
-  padding: 7px 10px; flex-wrap: wrap; }
-.brand { display: flex; flex-direction: column; line-height: 1.15; margin-right: 4px; }
-.brand b { font-size: 14px; letter-spacing: -.01em; }
-.brand span { font-size: 11px; color: var(--faint); }
-select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
-.seg { display: flex; background: var(--chip); border-radius: 9px; padding: 3px; gap: 2px; overflow-x: auto; }
-.seg button { border: 0; background: transparent; color: var(--muted); border-radius: 7px; padding: 4px 10px; font: inherit;
-  cursor: pointer; line-height: 1.1; white-space: nowrap; }
-.seg button small { display: block; font-size: 10.5px; color: var(--faint); }
-.seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
-.seg button.on small { color: var(--muted); }
-.seg button:disabled { opacity: .35; cursor: default; }
-.spacer { flex: 1; }
-.pill { font-size: 11.5px; color: var(--warn); background: var(--warn-bg); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
-.pill a { color: inherit; }
-.layers { position: absolute; z-index: 1000; top: 76px; left: 10px; width: 292px; max-height: calc(100% - 200px); overflow: auto; padding: 12px 14px; }
-.sec { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin: 12px 0 6px; }
-.sec:first-child { margin-top: 0; }
-.layers select { width: 100%; }
-.sw-row { display: flex; align-items: center; gap: 9px; padding: 5px 0; cursor: pointer; user-select: none; }
-.sw-row .lbl { flex: 1; }
-.sw-row .n { color: var(--faint); font-size: 11.5px; }
-.sw-row.dis { opacity: .4; cursor: default; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+a { color: var(--accent); }
+#app { height: 100%; height: 100dvh; display: flex; flex-direction: column; }
+
+/* header: the same on every view; one row on a wide screen, two on a narrow one */
+.bar { display: flex; align-items: center; gap: 0 18px; padding: 0 16px; min-height: 56px; flex: none; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { line-height: 1.2; white-space: nowrap; }
+.brand b { font-size: 15px; letter-spacing: -.01em; }
+.brand small { display: block; font-size: 11.5px; color: var(--muted); }
+.tabs { display: flex; gap: 2px; height: 56px; }
+.tabs button { border: 0; background: none; padding: 0 12px; color: var(--muted); border-bottom: 2px solid transparent; border-top: 2px solid transparent; white-space: nowrap; }
+.tabs button:hover { color: var(--text); }
+.tabs button.on { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+.sp { flex: 1; }
+.stat { border: 1px solid var(--line); background: none; border-radius: 8px; padding: 5px 10px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.stat::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 7px; }
+.stat.warn::before { background: #e0a100; }
+.stat.bad { color: var(--bad); border-color: var(--bad); }
+.stat.bad::before { background: var(--bad); }
+.stat:hover, .icon:hover { background: var(--raise); }
+.icon { border: 1px solid var(--line); background: none; border-radius: 8px; width: 32px; height: 32px; padding: 0; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.pop { position: absolute; z-index: 1500; right: 16px; top: 56px; width: 340px; max-width: calc(100% - 32px); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: var(--shadow); padding: 12px 14px; font-size: 13px; display: none; }
+.pop.open { display: block; }
+.pop p { margin: 0 0 6px; } .pop p:last-child { margin: 0; } .pop b { display: block; margin-bottom: 4px; }
+.tools { display: flex; align-items: center; gap: 12px; }
+.step { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.step button { border: 0; background: none; width: 30px; color: var(--muted); font-size: 16px; line-height: 1; }
+.step button:hover:not(:disabled) { background: var(--raise); color: var(--text); }
+.step button:disabled { opacity: .35; }
+.step select { border: 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: var(--panel); padding: 6px 8px; font-weight: 600; }
+.seg { display: flex; gap: 2px; background: var(--raise); border-radius: 9px; padding: 3px; }
+.seg button { border: 0; background: none; border-radius: 7px; padding: 4px 11px; color: var(--muted); line-height: 1.15; white-space: nowrap; }
+.seg button small { display: block; font-size: 11px; color: var(--faint); font-weight: 400; }
+.seg button:hover:not(:disabled) { color: var(--text); }
+.seg button.on { background: var(--panel); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.16); }
+:root[data-theme="dark"] .seg button.on { background: #333c47; }
+.seg button:disabled { opacity: .4; }
+[hidden] { display: none !important; }
+
+main { flex: 1; min-height: 0; position: relative; }
+.view { position: absolute; inset: 0; display: none; }
+#app[data-tab="map"] #v-map { display: flex; }
+#app[data-tab="compare"] #v-compare, #app[data-tab="scores"] #v-scores, #app[data-tab="about"] #v-about { display: block; overflow: auto; }
+
+/* side panel */
+.side { width: 296px; flex: none; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.side .seg { margin: 12px 14px 4px; } .side .seg button { flex: 1; padding: 5px 8px; }
+.pane { flex: 1; overflow: auto; padding: 6px 14px 16px; }
+.side h3 { font-size: 13px; margin: 14px 0 4px; font-weight: 600; }
+.side details { border-top: 1px solid var(--line); }
+.side summary { list-style: none; cursor: pointer; padding: 9px 0; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.side summary::-webkit-details-marker { display: none; }
+.side summary::before { content: ""; width: 6px; height: 6px; border-right: 1.6px solid var(--faint); border-bottom: 1.6px solid var(--faint); transform: rotate(-45deg); margin: 0 4px 0 1px; transition: transform .12s; }
+.side details[open] > summary::before { transform: rotate(45deg); }
+.side summary .n { margin-left: auto; font-weight: 400; color: var(--faint); font-size: 12px; }
+.side details > div { padding-bottom: 10px; }
+.lay { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 6px 10px; color: var(--text); }
+.lay:hover:not(:disabled) { background: var(--raise); }
+.lay.on { background: var(--accent-soft); font-weight: 600; }
+.lay small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 1px; }
+.lay:disabled { color: var(--faint); }
+.lay em { font-style: normal; font-weight: 400; font-size: 12px; float: right; color: var(--faint); }
+.sw { display: flex; align-items: center; gap: 9px; padding: 5px 0; cursor: pointer; user-select: none; }
+.sw .lbl { flex: 1; } .sw .n { font-size: 12px; color: var(--faint); }
+.sw.dis { color: var(--faint); cursor: default; }
 .switch { position: relative; width: 30px; height: 18px; flex: none; }
-.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-.switch i { position: absolute; inset: 0; background: var(--line); border-radius: 999px; transition: .15s; }
-.switch i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
-  box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: .15s; }
-.switch input:checked + i { background: var(--accent); }
-.switch input:checked + i::after { left: 14px; }
-.cyc { display: flex; gap: 4px; margin: 2px 0 4px 39px; flex-wrap: wrap; }
-.cyc button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 6px; padding: 1px 7px;
-  font: inherit; font-size: 11.5px; cursor: pointer; }
+.switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; z-index: 1; cursor: inherit; }
+.switch i { position: absolute; inset: 0; background: #b9c0c9; border-radius: 999px; transition: background .12s; }
+:root[data-theme="dark"] .switch i { background: #465059; }
+.switch i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .12s; }
+.switch input:checked + i { background: var(--accent); } .switch input:checked + i::after { left: 14px; }
+.switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sw.dis .switch { opacity: .45; }
+.cyc { display: flex; gap: 4px; margin: 0 0 6px 39px; flex-wrap: wrap; }
+.cyc button { border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 6px; padding: 1px 8px; font-size: 12px; }
 .cyc button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.op { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-top: 8px; }
-.op input { flex: 1; accent-color: var(--accent); }
-.status { font-size: 11.5px; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
-.status p { margin: 0 0 4px; }
-.legend { position: absolute; z-index: 1000; left: 10px; bottom: 26px; padding: 9px 12px; min-width: 300px; max-width: min(560px, calc(100% - 20px)); }
-.legend .t { font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
-.bar { display: flex; border-radius: 4px; overflow: hidden; height: 10px; }
-.bar span { flex: 1; }
-.ticks { display: flex; font-size: 10.5px; color: var(--faint); margin-top: 3px; }
-.ticks span { flex: 1; text-align: center; white-space: nowrap; }
-.keys { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--muted); margin-top: 7px; }
-.keys:empty { display: none; }
-.k { display: inline-flex; align-items: center; gap: 5px; }
-.ksw { width: 14px; height: 10px; border-radius: 2px; }
-.kln { width: 16px; height: 0; border-top: 3px solid; border-radius: 2px; }
-.ssw { border: 1.5px dashed var(--warn); background: transparent; }
-#readout .sup { color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 6px 8px; margin-top: 6px; font-size: 11.5px; line-height: 1.4; }
-#readout .sup b { display: block; margin-bottom: 2px; }
-.hsw2 { background: repeating-linear-gradient(-45deg, var(--hiend) 0 2px, transparent 2px 6px); border: 1px solid var(--hiend); }
-.hsw { background: repeating-linear-gradient(45deg, var(--hatch) 0 2px, transparent 2px 5px); border: 1px solid var(--hatch); }
-#readout { position: absolute; z-index: 1000; right: 10px; bottom: 26px; width: 300px; max-height: calc(100% - 150px); overflow: auto; padding: 10px 12px; display: none; font-size: 12.5px; }
-#readout .h { font-weight: 600; margin-bottom: 2px; }
-#readout .h small { font-weight: 400; color: var(--faint); margin-left: 6px; }
-#readout .g { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin: 7px 0 2px; }
-#readout table { width: 100%; border-collapse: collapse; }
-#readout td { padding: 1.5px 0; }
-#readout td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.tag { display: inline-block; min-width: 38px; text-align: center; padding: 0 5px; border-radius: 4px; font-size: 11px; font-weight: 600; color: #111; margin-left: 4px; }
-.none { color: var(--faint); margin-left: 6px; }
-.rule { color: var(--hatch); font-weight: 600; }
-.toggle { display: none; }
-.leaflet-top.leaflet-right { top: 64px; }
-.leaflet-bar { border: 1px solid var(--line) !important; box-shadow: var(--shadow) !important; border-radius: 10px !important; overflow: hidden; }
+.refs { margin: 4px 0 8px; } .refs .cyc { margin: 4px 0 6px; } .refs p { margin: 5px 0; font-size: 12px; color: var(--muted); }
+.side .rx { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 12px; table-layout: fixed; }
+.side .rx th, .side .rx td { border: 0; padding: 0; text-align: center; font-weight: 400; color: var(--muted); font-size: 12px; } .side .rx th:first-child { width: 62px; text-align: left; }
+.side .rx tr.gap th, .side .rx tr.gap td { padding-top: 6px; }
+.rx button { width: 100%; border: 0; border-radius: 4px; background: var(--raise); color: var(--muted); padding: 2px 0; font-size: 12px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.rx button:hover { box-shadow: 0 0 0 1.5px var(--muted); } .rx button.on { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); position: relative; z-index: 1; }
+.range { display: flex; align-items: center; gap: 10px; padding: 5px 0; } .range input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.side h4 { margin: 8px 0 2px 10px; font-size: 12px; font-weight: 500; color: var(--faint); }
+.lnk { border: 0; background: none; padding: 0; color: var(--accent); font-size: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.notes p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); } .notes p b { color: var(--text); font-weight: 600; }
+
+/* point details */
+.pt .where { font-size: 15px; font-weight: 600; margin-top: 8px; } .pt .sub { color: var(--muted); font-size: 12.5px; }
+.big { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; }
+.big .v { font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.pt table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pt td, .pt th { padding: 4px 0; text-align: left; font-weight: 400; border-top: 1px solid var(--line); }
+.pt th { color: var(--faint); font-size: 12px; border-top: 0; }
+.pt tr.cur td { font-weight: 600; }
+.pt td:last-child, .pt th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.pt .days td:nth-child(n+2), .pt .days th:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+.pt .empty { color: var(--muted); padding: 24px 6px; }
+.tag { display: inline-block; min-width: 42px; text-align: center; padding: 1px 6px; border-radius: 4px; font-size: 11.5px; font-weight: 650; color: #14171a; }
+.none { color: var(--faint); }
+.sup { color: var(--muted); background: var(--raise); border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 12.5px; }
+.sup b { display: block; color: var(--text); }
+
+/* map */
+.mapwrap { flex: 1; position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; background: var(--sea); }
+.leaflet-container { font: inherit; background: var(--sea); }
+.maptop { position: absolute; z-index: 900; left: 16px; top: 12px; max-width: calc(100% - 76px); pointer-events: none; }
+.maptitle { text-shadow: 0 0 6px var(--sea), 0 0 6px var(--sea), 0 0 3px var(--sea); }
+.maptitle b { display: block; font-size: 19px; letter-spacing: -.015em; line-height: 1.25; }
+.maptitle span { color: var(--muted); font-size: 13px; }
+.rbar { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 5px 11px 5px 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); font-size: 12.5px; max-width: 100%; }
+.rbar[hidden] { display: none; }
+.rbar button { border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 6px; padding: 3px 9px; font-size: 12.5px; white-space: nowrap; } .rbar button.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.rbar input { width: 210px; min-width: 60px; flex: 0 1 auto; accent-color: var(--accent); } .rbar input.off { opacity: .5; }
+.rbar span { color: var(--text); font-variant-numeric: tabular-nums; min-width: 86px; }
+.hrs { display: flex; align-items: stretch; gap: 2px; height: 46px; border-bottom: 1px solid var(--line); }
+.hrs button { flex: 1; min-width: 0; border: 0; padding: 0; background: none; display: flex; align-items: flex-end; border-radius: 3px 3px 0 0; } .hrs button:hover { background: var(--raise); } .hrs button.on { background: var(--accent-soft); }
+.hrs i { display: block; width: 100%; background: #2673b0; border-radius: 3px 3px 0 0; } [data-theme="dark"] .hrs i { background: #559cd0; }
+.hrs button.on i { background: var(--accent); }
+.hrl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--faint); margin-top: 3px; }
+.leaflet-bar { border: 1px solid var(--line) !important; box-shadow: var(--shadow) !important; border-radius: 8px !important; overflow: hidden; }
+.leaflet-bar a { background: var(--panel) !important; color: var(--text) !important; border-color: var(--line) !important; }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--panel) 75%, transparent) !important; color: var(--faint) !important; font-size: 10.5px; }
+.leaflet-control-attribution a { color: var(--muted) !important; }
+.leaflet-control-scale-line { background: none !important; color: var(--muted) !important; border-color: var(--faint) !important; text-shadow: none !important; }
+.city { white-space: nowrap; font-weight: 500; font-size: 11.5px; color: #2a3036; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; transform: translate(6px, -9px); pointer-events: none; }
+.city.big_ { font-weight: 600; font-size: 12px; }
+.city::before { content: ""; position: absolute; left: -7px; top: 6.5px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 1px #fff; }
+[data-theme="dark"] .city { color: #dfe5eb; text-shadow: 0 0 3px #0b0d10, 0 0 3px #0b0d10, 0 0 2px #0b0d10; }
+[data-theme="dark"] .city::before { box-shadow: 0 0 0 1px #0b0d10; }
+.cwa { white-space: nowrap; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: #8a4a00; text-shadow: 0 0 2px #fff, 0 0 2px #fff; transform: translate(-50%, -50%); }
+[data-theme="dark"] .cwa { color: #ffc98a; text-shadow: 0 0 3px #0b0d10, 0 0 2px #0b0d10; }
+.legend { position: absolute; z-index: 900; left: 12px; bottom: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 9px 12px 8px; max-width: min(500px, calc(100% - 170px)); }
+.legend .ramp { max-width: 400px; }
+.legend .t { font-size: 12.5px; font-weight: 600; margin-bottom: 6px; } .legend .t span { font-weight: 400; color: var(--muted); }
+.ramp { display: flex; } .ramp > span { min-width: 58px; flex: 1; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ramp i { display: block; height: 10px; margin-bottom: 3px; } .ramp > span:first-child i { border-radius: 3px 0 0 3px; } .ramp > span:last-child i { border-radius: 0 3px 3px 0; }
+.ramp b { font-weight: 600; color: var(--text); }
+.keys { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; } .keys:empty { display: none; }
+.k { display: inline-flex; align-items: center; gap: 6px; }
+.k .ln { display: inline-flex; } .k .ln i { width: 9px; border-top: 3px solid; }
+.k .dots i { border-top-style: dotted; }
+.sq { width: 13px; height: 10px; border-radius: 2px; display: inline-block; } .rd { border-radius: 50%; }
+#tip { position: absolute; z-index: 950; pointer-events: none; display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 6px 9px; font-size: 12.5px; white-space: nowrap; }
+#tip div { display: flex; justify-content: space-between; gap: 14px; color: var(--muted); } #tip div b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+#toast { position: absolute; z-index: 1200; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); border-radius: 8px; padding: 7px 13px; font-size: 13px; display: none; pointer-events: none; max-width: calc(100% - 40px); }
+#toggle, #sideclose { display: none; }
+
+/* page views */
+.page { max-width: 1480px; margin: 0 auto; padding: 18px 20px 32px; }
+.page.text { max-width: 820px; }
+.page h2 { font-size: 20px; letter-spacing: -.01em; margin: 6px 0 6px; } .page h3 { font-size: 15.5px; margin: 26px 0 6px; }
+.page p { margin: 0 0 10px; } .lead { color: var(--muted); max-width: 100ch; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.cardx { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-align: left; padding: 0; display: flex; flex-direction: column; }
+button.cardx:hover { border-color: var(--accent); }
+.cardx header { display: flex; align-items: baseline; gap: 8px; padding: 10px 13px 6px; } .cardx header b { font-size: 14.5px; } .cardx header span { color: var(--muted); font-size: 12.5px; }
+.cardx canvas { width: 100%; aspect-ratio: 16 / 10; display: block; }
+.cardx footer { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 13px 11px; font-size: 12.5px; color: var(--muted); } .cardx footer .tag, .cardx footer .none { margin-left: 5px; }
+.cardx.info { padding: 14px 16px; } .cardx.info h4 { margin: 0 0 8px; font-size: 14.5px; } .cardx.info p { color: var(--muted); font-size: 13px; } .cardx.info .legend2 { margin: 2px 0 12px; }
+.cardx .wait { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; color: var(--faint); font-size: 13px; text-align: center; padding: 0 20px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px 14px; margin-top: 14px; overflow-x: auto; }
+.box table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 640px; } .box td, .box th { border-top: 1px solid var(--line); padding: 7px 10px 7px 0; text-align: left; vertical-align: top; font-weight: 400; }
+.box th.v { white-space: normal; width: 210px; } .box tr:first-child th { font-weight: 600; border-top: 0; } .box .m { color: var(--muted); font-size: 12.5px; }
+dl { display: grid; grid-template-columns: 190px 1fr; gap: 8px 18px; margin: 8px 0; } dt { font-weight: 600; } dd { margin: 0; color: var(--muted); }
+kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: 12px ui-monospace, Consolas, monospace; text-align: center; background: var(--panel); color: var(--text); }
+
+@media (max-width: 1240px) { .bar { flex-wrap: wrap; } .tabs { height: 48px; } .tools { order: 9; width: 100%; padding: 7px 0; border-top: 1px solid var(--line); margin: 0 -16px; padding-left: 16px; width: calc(100% + 32px); } }
+@media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  .top { gap: 6px; padding: 6px 8px; }
-  .brand span:not(.keep), .pill .long { display: none; }
-  .seg { order: 5; width: 100%; }
-  .layers { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 14px 14px 0 0; display: none; z-index: 1002; }
-  .layers.open { display: block; }
-  .toggle { display: inline-block; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 5px 10px; font: inherit; }
-  .legend { bottom: 22px; max-width: calc(100% - 20px); }
-  #readout { left: 10px; right: 10px; width: auto; bottom: 96px; max-height: 42%; }
-  .leaflet-top.leaflet-right { top: 104px; }
+  .bar { gap: 0 8px; padding: 8px 12px 0; } .brand { flex: 1; } .brand small { font-size: 11px; }
+  .stat span { display: none; } .stat { padding: 0; width: 32px; height: 32px; } .stat::before { margin: 0; }
+  .bar .sp { display: none; } .tabs { order: 8; width: 100%; height: 38px; margin: 0 -4px; } .tabs button { flex: 1; padding: 0 4px; }
+  .tools { flex-wrap: wrap; gap: 7px; padding: 7px 12px; margin: 0 -12px; width: calc(100% + 24px); } .maptop { left: 10px; top: 8px; } .rbar { margin-top: 5px; flex-wrap: wrap; } .rbar input { flex: 1 1 90px; } .maptitle b { font-size: 15px; } .maptitle span { font-size: 11.5px; } .step { flex: 1; } .step select { flex: 1; min-width: 0; } .step button { width: 36px; }
+  #toggle { display: inline-block; border: 1px solid var(--line); background: none; border-radius: 8px; padding: 6px 14px; }
+  #days { width: 100%; order: 5; } #days button { flex: 1; padding: 4px 2px; } #modes { width: 100%; } #modes button { flex: 1; }
+  .side { position: absolute; z-index: 1100; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; border: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: var(--shadow); display: none; }
+  .side.open { display: flex; } #sideclose { display: block; border: 0; background: none; color: var(--accent); padding: 8px 14px 0; text-align: right; font-weight: 600; }
+  .side .seg { margin-top: 4px; } .legend { left: 8px; bottom: 22px; max-width: calc(100% - 16px); padding: 7px 9px; } .ramp > span { min-width: 42px; font-size: 10.5px; } .ramp b { display: block; }
+  .box { padding: 2px 12px 10px; } .box table { min-width: 0; font-size: 12px; } .box th.v { width: auto; } .box .m { font-size: 11px; } .box td, .box th { padding-right: 6px; }
+  .scoretab tr:first-child { display: none; } .scoretab tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--line); } .scoretab tr:nth-child(2) { border-top: 0; }
+  .scoretab th.v { grid-column: 1 / -1; font-weight: 600; font-size: 13px; } .scoretab td, .scoretab th.v { border: 0; padding: 0; } .scoretab td::before { content: attr(data-h); display: block; color: var(--muted); font-size: 11px; }
+  .leaflet-control-scale { display: none; } .grid { grid-template-columns: minmax(0, 1fr); } .page { padding: 12px 12px 28px; } dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 8px; }
 }
-#toast { position: absolute; z-index: 1200; left: 50%; bottom: 70px; transform: translateX(-50%); padding: 7px 12px; font-size: 13px;
-  display: none; white-space: nowrap; pointer-events: none; }
-#keys { position: absolute; z-index: 1300; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 340px; max-width: calc(100% - 32px);
-  padding: 14px 16px; display: none; font-size: 13px; }
-#keys table { width: 100%; border-collapse: collapse; }
-#keys td { padding: 3px 0; vertical-align: top; }
-#keys td:first-child { white-space: nowrap; width: 92px; padding-right: 8px; }
-#keys kbd { display: inline-block; min-width: 18px; padding: 1px 5px; border: 1px solid var(--faint); border-radius: 4px; font: 12px ui-monospace, monospace; text-align: center; }
 </style>
 </head>
 <body>
-<div id="map"></div>
-<div class="top card">
-  <div class="brand"><b>ML ERO first guess</b><span id="built">Loading...</span></div>
-  <select id="run" aria-label="Run"></select>
-  <div class="seg" id="days"></div>
-  <div class="spacer"></div>
-  <button class="toggle" id="toggle">Layers</button>
-  <div class="pill">Experimental<span class="long"> - not an official NWS/WPC product</span> &middot; <a href="../index.html">viewer</a></div>
+<div id="app" data-tab="map">
+<header class="bar">
+  <div class="brand"><b>Excessive Rainfall First Guess</b><small>Experimental. Not an official NWS or WPC product.</small></div>
+  <nav class="tabs" id="tabs" aria-label="Views">
+    <button data-t="map">Map</button><button data-t="compare">Side by side</button><button data-t="scores">Scores</button><button data-t="about">About</button>
+  </nav>
+<div class="tools" id="tools">
+  <div class="step" id="runstep"><button id="older" aria-label="Older run" title="Older run, same day number">&lsaquo;</button><select id="run" aria-label="Model run"></select><button id="newer" aria-label="Newer run" title="Newer run, same day number">&rsaquo;</button></div>
+  <div class="step" id="datestep" hidden><button id="dolder" aria-label="Earlier date">&lsaquo;</button><select id="vdate" aria-label="Valid date"></select><button id="dnewer" aria-label="Later date">&rsaquo;</button></div>
+  <button id="toggle">Layers</button>
+  <div class="seg" id="days" aria-label="Forecast day"></div>
+  <div class="seg" id="modes" hidden><button data-m="run">One run, Days 1&ndash;5</button><button data-m="valid">One date, run to run</button></div>
 </div>
-<div class="layers card" id="panel">
-  <div class="sec">Shown as fill</div>
-  <select id="base" aria-label="Filled field"></select>
-  <div class="op">Opacity <input type="range" id="op" min="0.25" max="1" step="0.05" value="0.75"></div>
-  <div class="sec">Overlays</div>
-  <label class="sw-row" id="o-capped"><span class="switch"><input type="checkbox" id="capped"><i></i></span><span class="lbl">Low-CAPE rule cells</span><span class="n" id="n-capped"></span></label>
-  <label class="sw-row" id="o-sup"><span class="switch"><input type="checkbox" id="sup"><i></i></span><span class="lbl">Limited calibration support</span><span class="n" id="n-sup"></span></label>
-  <label class="sw-row" id="o-sm"><span class="switch"><input type="checkbox" id="sm"><i></i></span><span class="lbl">Exact 0.5° cells (as computed)</span></label>
-  <label class="sw-row" id="o-fgl"><span class="switch"><input type="checkbox" id="fgl"><i></i></span><span class="lbl">First-guess outlines</span></label>
-  <label class="sw-row" id="o-wpc"><span class="switch"><input type="checkbox" id="wpc"><i></i></span><span class="lbl">WPC outlook</span></label>
-  <div class="cyc" id="cyc"></div>
-  <label class="sw-row" id="o-obs"><span class="switch"><input type="checkbox" id="obs"><i></i></span><span class="lbl">Verification (observed)</span></label>
-  <label class="sw-row" id="o-pp"><span class="switch"><input type="checkbox" id="pp"><i></i></span><span class="lbl">Practically perfect (v5.3)</span></label>
-  <label class="sw-row" id="o-cwa"><span class="switch"><input type="checkbox" id="cwa"><i></i></span><span class="lbl">NWS offices (CWA)</span></label>
-  <div class="status" id="status"></div>
-  <div class="status" style="margin-top:6px;color:var(--faint)">Press <b>?</b> for keyboard shortcuts.</div>
+  <span class="sp"></span>
+  <button class="stat" id="stat" aria-expanded="false"><span>Loading</span></button>
+  <button class="icon" id="theme" aria-label="Switch between light and dark"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg></button>
+</header>
+<div class="pop" id="pop"></div>
+<main>
+  <section class="view" id="v-map">
+    <aside class="side" id="side">
+      <button id="sideclose">Done</button>
+      <div class="seg" id="panes"><button data-p="layers">Layers</button><button data-p="point">Point details</button></div>
+      <div class="pane" id="p-layers">
+        <div id="laylist"></div>
+        <h3>Compare with</h3>
+        <label class="sw" id="o-wpc"><span class="switch"><input type="checkbox" id="wpc"><i></i></span><span class="lbl">WPC outlook</span></label>
+        <div class="cyc" id="cyc"></div>
+        <label class="sw" id="o-obs"><span class="switch"><input type="checkbox" id="obs"><i></i></span><span class="lbl">Observed flooding</span><span class="n" id="n-obs"></span></label>
+        <label class="sw" id="o-pp"><span class="switch"><input type="checkbox" id="pp"><i></i></span><span class="lbl">Practically perfect</span><span class="n" id="n-pp"></span></label>
+        <div id="laymore" style="margin-top:10px"></div>
+        <details id="d-opt"><summary>Map options</summary><div>
+          <div class="range"><label for="op">Shading strength</label><input type="range" id="op" min="0.2" max="1" step="0.05"></div>
+          <label class="sw" id="o-hide"><span class="switch"><input type="checkbox" id="hide"><i></i></span><span class="lbl">Hide shading</span></label>
+          <label class="sw" id="o-fgl"><span class="switch"><input type="checkbox" id="fgl"><i></i></span><span class="lbl">Outline the first guess</span></label>
+          <label class="sw" id="o-cwa"><span class="switch"><input type="checkbox" id="cwa"><i></i></span><span class="lbl">NWS offices</span></label>
+          <label class="sw" id="o-sm"><span class="switch"><input type="checkbox" id="sm"><i></i></span><span class="lbl">Raw 0.5&deg; grid cells</span></label>
+        </div></details>
+        <details id="d-notes"><summary>Notes on this map<span class="n" id="n-notes"></span></summary><div class="notes" id="status"></div></details>
+      </div>
+      <div class="pane pt" id="p-point" hidden></div>
+    </aside>
+    <div class="mapwrap"><div id="map"></div><div class="maptop"><div class="maptitle" id="maptitle"></div><div class="rbar" id="rbar" hidden></div></div><div class="legend" id="legend"></div><div id="tip"></div><div id="toast"></div></div>
+  </section>
+  <section class="view" id="v-compare"><div class="page"><h2 id="ctitle"></h2><p class="lead" id="clead"></p><div class="grid" id="cgrid"></div></div></section>
+  <section class="view" id="v-scores"><div class="page"><h2>Scores</h2>
+    <p class="lead">These track the underlying flood-coverage model that the first guess is built on, not the final map on the Map tab. They update as observations come in, and recent days are preliminary.</p>
+    <div id="scorebox"></div></div></section>
+  <section class="view" id="v-about"><div class="page text">
+    <h2>About this site</h2>
+    <p>This is a machine-learning first guess for the Excessive Rainfall Outlook, Days 1&ndash;5. It is a starting point for a forecaster, not a forecast to act on. For the official outlook, see <a href="https://www.wpc.ncep.noaa.gov/qpf/excessive_rainfall_outlook_ero.php">WPC's Excessive Rainfall Outlook</a>.</p>
+    <h3>How to read the map</h3>
+    <p>Shading shows the first guess. Marginal and Slight are the chance of flash flooding within about 25 miles of a point. Moderate and High also need a strong signal for impacts. Colored outlines are WPC's outlook, shown for comparison. The model never uses WPC's outlooks.</p>
+    <dl><dt>Marginal, 5%</dt><dd>Isolated flash flooding possible.</dd><dt>Slight, 15%</dt><dd>Scattered flash flooding possible. The 25% shade marks the upper half of Slight.</dd><dt>Moderate, 40%</dt><dd>Numerous flash floods likely. The 55% shade marks the upper part of Moderate.</dd><dt>High, 70%</dt><dd>Widespread flash flooding expected.</dd></dl>
+    <h3>When it updates</h3>
+    <dl><dt>About 05Z</dt><dd>An early look, marked &ldquo;early.&rdquo; The official run replaces it.</dd><dt>About 07&ndash;08Z</dt><dd>The overnight run: the First guess layer, Days 1&ndash;5.</dd><dt>About 04, 09:30, 16 and 21:30Z</dt><dd>Each new REFS run, for the REFS layers only.</dd><dt>About 16Z</dt><dd>Midday update for Day 1, using the 12Z HRRR.</dd><dt>About 17Z</dt><dd>Midday update for Days 2&ndash;3, using the 12Z GEFS.</dd></dl>
+    <h3>Layers</h3>
+    <dl id="glossary"></dl>
+    <h3>REFS</h3>
+    <p>REFS layers show the newest run of NOAA's high-resolution ensemble as soon as it is in, even when our outlook used an earlier one. REFS runs every six hours and reaches 60 hours, so it covers Days 1 and 2. The table gives the chance of rain over flash flood guidance (FFG), of set rain amounts, and of rare rain, such as an amount expected once in 10 years. Hatched areas have no data.</p>
+    <p>Values are for the highest window of the day at each spot. For 3 inches in 3 hours, that is the best of eight 3-hour windows, so neighboring spots can peak at different times. The slider above the map steps through the windows one by one.</p>
+    <h3>Comparisons after the event</h3>
+    <dl><dt>Observed flooding</dt><dd>Points where rain exceeded flash flood guidance or flooding was reported within about 25 miles. A radar estimate fills in for the first day or so. It runs low, most of all in the West.</dd>
+    <dt>Practically perfect</dt><dd>The outlook that would have been ideal in hindsight, drawn from flash flood warnings, damage tags and flood reports. Provisional about a day after the event, final after about six days.</dd></dl>
+    <h3>Keyboard shortcuts</h3>
+    <dl><dt><kbd>1</kbd> to <kbd>5</kbd></dt><dd>Forecast day</dd><dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Previous or next day</dd><dt><kbd>&uarr;</kbd> <kbd>&darr;</kbd></dt><dd>Newer or older run for the same valid date. <kbd>L</kbd> switches to keeping the day number instead.</dd><dt><kbd>F</kbd></dt><dd>Next outlook layer (<kbd>Shift</kbd> for the previous one)</dd><dt><kbd>R</kbd></dt><dd>REFS and back. <kbd>,</kbd> <kbd>.</kbd> step through the day.</dd><dt><kbd>W</kbd> <kbd>O</kbd> <kbd>P</kbd></dt><dd>WPC outlook, observed flooding, practically perfect</dd><dt><kbd>C</kbd> <kbd>E</kbd></dt><dd>NWS offices, raw grid cells</dd></dl>
+    <h3>More</h3>
+    <p><a href="https://github.com/mseovino/ml-ero-outlook/blob/master/MODEL_CARD.md">Model card</a>: inputs, training and known limits.<br><a href="../classic.html">Older viewer</a>: map images of the coverage-scale model and earlier versions.</p>
+  </div></section>
+</main>
 </div>
-<div class="legend card" id="legend"></div>
-<div id="readout" class="card"></div>
-<div id="toast" class="card"></div>
-<div id="keys" class="card"><b>Keyboard shortcuts</b>
-<table>
-<tr><td><kbd>1</kbd>&ndash;<kbd>5</kbd></td><td>Day 1&ndash;5</td></tr>
-<tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>previous / next day</td></tr>
-<tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>newer / older run, same valid date (dprog/dt)</td></tr>
-<tr><td><kbd>L</kbd></td><td>valid-time lock on / off (off: &uarr; &darr; keep the day number)</td></tr>
-<tr><td><kbd>F</kbd></td><td>next outlook fill (<kbd>Shift</kbd>+<kbd>F</kbd> previous)</td></tr>
-<tr><td><kbd>W</kbd> <kbd>O</kbd> <kbd>P</kbd></td><td>WPC outlook, observed, practically perfect</td></tr>
-<tr><td><kbd>C</kbd> <kbd>E</kbd></td><td>NWS offices, exact 0.5&deg; cells</td></tr>
-<tr><td><kbd>?</kbd> <kbd>Esc</kbd></td><td>this list / close</td></tr>
-</table></div>
 <script>
+"use strict";
+// ---------- constants ----------
 const PROB = { levels: [0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], colors: ["#3fcf3f", "#f2ec3a", "#f0a650", "#f04a43", "#a8403c", "#e64be0"] };
 const PAL = {
   prob: PROB.colors,
@@ -187,105 +309,88 @@ const PAL = {
 };
 const WETL = [1.5, 2, 3, 5, 1e9];
 const CATN = ["none", "MRGL", "SLGT", "MDT", "HIGH"];
-const CCOL = [null, "#2e9e2e", "#d4a800", "#d62728", "#c31fc0"];
-const TAGC = [null, "#8fd18f", "#f2e35e", "#e5534b", "#e043d1"];
+const TAGC = [null, "#8fd18f", "#f2e35e", "#f0776f", "#e97be0"];
+// Plain names for the layers: [name, short line under it when it is on the map]. A key missing here falls back to the exporter's label.
+const NAMES = {
+  fg_imp: ["First guess", "From the overnight (00Z) run."],
+  fg_imp_upd: ["Midday update", d => d === 1 ? "Rebuilt near 16Z with the 12Z HRRR and 06Z guidance. Experimental." : "Rebuilt near 17Z with the 12Z GEFS and 06Z AI models. Experimental."],
+  chg: ["Change from the last run", "For the same valid date. Red is higher, blue is lower."],
+  q_gefs: ["GEFS mean rain", "24-hour total."], q_aigefs: ["AIGEFS mean rain", "24-hour total."], q_aifs: ["AIFS rain", "24-hour total."], q_hrrr: ["HRRR rain", "24-hour total."],
+  p_ens1: ["AIFS ensemble, 1 inch or more", "Chance over 24 hours."],
+  r_pk6: ["Peak 6-h rain vs flood guidance", "AI-model rain divided by 6-hour flash flood guidance. 1x means it is reached."],
+  ffg6: ["6-h flash flood guidance", "Rain needed in 6 hours to start flash flooding."],
+  pwat: ["Precipitable water", "GEFS mean."], cape: ["Peak CAPE", "GEFS."], wet: ["30-day rain vs normal", "How wet it has been going in."],
+  fg: ["Coverage scale", "The underlying flood-coverage model (v2.0). It runs higher than the first guess."],
+  fg_u20: ["Coverage scale, midday update", "Days 2–3, near 17Z. Experimental."],
+  fg_imp_norefs: ["First guess without REFS", "For comparison: before the REFS adjustment."],
+  fg_imp_upd_norefs: ["Midday update without REFS", "For comparison: before the REFS adjustment."],
+  fg_imp_pre: ["First guess before map rules", "Calibration only."],
+  pre: ["Coverage scale before the low-instability rule", ""],
+  p_ffg: ["Chance of rain over flood guidance", "Within about 25 miles. Not yet verified live."],
+  fg_ffg: ["Flood-guidance scale", "An earlier experimental version."],
+  imp: ["Impact layer", "An earlier version. Chance of a warning or flash flood report."],
+};
+const GROUPS = [
+  ["", ["fg_imp", "fg_imp_upd", "chg", "refs"]],
+  ["Rainfall guidance", ["q_gefs", "q_aigefs", "q_aifs", "q_hrrr", "p_ens1"]],
+  ["Flood guidance and moisture", ["r_pk6", "ffg6", "pwat", "cape", "wet"]],
+  ["Other versions", ["fg", "fg_imp_norefs", "fg_imp_upd_norefs"]],
+];
+// Retired from the menu (2026-12-23 redesign); still exported, and a link with base=<key> still shows them
+const RETIRED = ["fg_u20", "fg_imp_pre", "pre", "p_ffg", "fg_ffg", "imp", "p_refs_ffg", "p_refs_ari5"];
+const GLOSS = ["fg_imp", "fg_imp_upd", "chg", "r_pk6", "ffg6", "wet", "fg", "fg_imp_norefs"];
+// Days 4-5 MDT (VALIDATION 133 / 135): rare; in the backtest always near a SLGT-or-worse event, but loosely placed
+const D45NOTE = "A significant event is likely in the region, but placement is loose this far out. In testing, about half of these verified as Moderate where drawn, and all had at least a Slight event nearby.";
+const HIEND = "Model values here reach Moderate, but the record for cool-season events in the East does not support drawing it yet. Watch for an upgrade at shorter range.";
+const DARK = document.documentElement.dataset.theme === "dark";
+const CCOL = DARK ? [null, "#4fd44f", "#ffd21f", "#ff5a52", "#f56cf2"] : [null, "#2e9e2e", "#d4a800", "#d62728", "#c31fc0"];   // outlines
+const INK = DARK ? "#f2f2f2" : "#16191d", HALO = DARK ? "#0f1215" : "#ffffff";
+
+// ---------- state ----------
 const $ = id => document.getElementById(id);
-const S = { run: null, day: 1, base: "fg_imp", want: "fg_imp", capped: true, sup: true, fgl: false, wpc: true, cyc: null, obs: true, sm: false, cwa: false, pp: false, op: 0.75 };
-let RUNS = [], BUILT = "", DATA = null, grids = {}, layers = [];
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const S = { tab: "map", run: null, day: 1, base: "fg_imp", want: "fg_imp", last: "fg_imp", capped: false, sup: false, fgl: false, wpc: true, cyc: null, obs: true, sm: false, cwa: false, pp: false, op: 0.9,
+            lock: true, mode: "run", vdate: null, rkey: "ffg_any", rc: "", rw: 0, pane: "layers", pt: null };
+const FLAGS = ["capped", "sup", "fgl", "wpc", "obs", "sm", "cwa", "pp"];
+let RUNS = [], BUILT = "", DATA = null, grids = {}, layers = [], CITIES = [];
+const isMobile = () => matchMedia("(max-width: 760px)").matches;
 
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get("run")) S.run = h.get("run");
-  if (h.get("day")) S.day = +h.get("day");
-  if (h.get("base")) S.base = S.want = h.get("base");
-  for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm", "cwa", "pp"]) if (h.has(k)) S[k] = h.get(k) === "1";
-  if (h.get("cyc")) S.cyc = h.get("cyc");
+  if (["map", "compare", "scores", "about"].includes(h.get("tab"))) S.tab = h.get("tab");
+  if (h.get("mode") === "valid") S.mode = "valid";
+  if (/^\d{8}$/.test(h.get("run") || "")) S.run = h.get("run");
+  if (/^[1-5]$/.test(h.get("day") || "")) S.day = +h.get("day");
+  if (/^\w+$/.test(h.get("base") || "")) { S.base = S.want = h.get("base"); if (S.want !== "none") S.last = S.want; }
+  for (const k of FLAGS) if (h.has(k)) S[k] = h.get(k) === "1";
+  if (/^(qpf|ffg_(any|\d)|(rain|ari)_\d+_[\d.]+)$/.test(h.get("refs") || "")) S.rkey = h.get("refs");
+  if (/^\d{10}$/.test(h.get("rc") || "")) S.rc = h.get("rc");
+  if (/^\d{1,2}$/.test(h.get("rw") || "")) S.rw = Math.min(24, +h.get("rw"));
+  if (/^\d\dZ$/.test(h.get("cyc") || "")) S.cyc = h.get("cyc");
   if (h.get("v")) { const v = h.get("v").split(",").map(Number); if (v.length === 3 && v.every(isFinite)) S.view = v; }
 }
 function writeHash() {
-  const c = map.getCenter();
-  const h = new URLSearchParams({ run: S.run, day: S.day, base: S.base, capped: +S.capped, sup: +S.sup, fgl: +S.fgl, wpc: +S.wpc, obs: +S.obs, sm: +S.sm, cwa: +S.cwa, pp: +S.pp,
-    cyc: S.cyc || "", v: [c.lat.toFixed(2), c.lng.toFixed(2), map.getZoom()].join(",") });
-  history.replaceState(null, "", "#" + h.toString());
+  const c = map.getCenter(), h = { tab: S.tab, run: S.run, day: S.day, base: S.want };
+  if (S.tab === "compare" && S.mode === "valid") h.mode = "valid";
+  for (const k of FLAGS) h[k] = +S[k];
+  if (S.want === "refs") { h.refs = S.rkey; if (S.rc) h.rc = S.rc; if (S.rw) h.rw = S.rw; }
+  if (S.cyc) h.cyc = S.cyc;
+  h.v = [c.lat.toFixed(2), c.lng.toFixed(2), map.getZoom()].join(",");
+  history.replaceState(null, "", "#" + new URLSearchParams(h));
 }
 
-const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-const map = L.map("map", { zoomSnap: 0.25, zoomControl: false, minZoom: 3, maxZoom: 10, keyboard: false });  // keys: our shortcuts (below)
-L.control.zoom({ position: "topright" }).addTo(map);
-L.control.scale({ position: "bottomright", metric: false, maxWidth: 110 }).addTo(map);
-map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-map.createPane("labels"); map.getPane("labels").style.zIndex = 650; map.getPane("labels").style.pointerEvents = "none";
-const tile = k => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_${k}/MapServer/tile/{z}/{y}/{x}`;
-L.tileLayer(tile("Base"), { attribution: "Basemap &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors", maxNativeZoom: 16 }).addTo(map);
-if (dark) document.documentElement.classList.add("dk");
-// own boundaries and city labels (scripts/map_assets; the tile reference layer was too faint, esp. in dark mode)
-map.createPane("bounds"); map.getPane("bounds").style.zIndex = 640; map.getPane("bounds").style.pointerEvents = "none";
-const bR = L.canvas({ pane: "bounds", padding: 0.5 });
-fetch("bounds.json").then(r => r.json()).then(b => {
-  const st = (c, w) => ({ renderer: bR, interactive: false, style: { color: c, weight: w, fill: false, opacity: 1 } });
-  L.geoJSON(b.coast, st(dark ? "rgba(205,215,226,0.70)" : "rgba(40,60,85,0.55)", 1.0)).addTo(map);
-  L.geoJSON(b.states, st(dark ? "rgba(225,231,238,0.62)" : "rgba(25,30,36,0.55)", 1.15)).addTo(map);
-  L.geoJSON(b.countries, st(dark ? "rgba(240,244,248,0.85)" : "rgba(20,24,28,0.80)", 1.7)).addTo(map);
-}).catch(() => {});
-let CITIES = [], cityLayer = L.layerGroup().addTo(map);
-function drawCities() {
-  cityLayer.clearLayers();
-  const z = map.getZoom(), minPop = z < 4.5 ? 2.5e6 : z < 5.25 ? 9e5 : z < 6 ? 3.5e5 : z < 7 ? 1.5e5 : 6e4;
-  const placed = [], b = map.getBounds().pad(0.1);
-  for (const c of CITIES) {
-    if (c.p < minPop && !(c.c && z >= 4)) continue;
-    if (!b.contains([c.lat, c.lon])) continue;
-    const pt = map.latLngToContainerPoint([c.lat, c.lon]);
-    if (placed.some(q => Math.abs(q.x - pt.x) < 70 && Math.abs(q.y - pt.y) < 18)) continue;
-    placed.push(pt);
-    cityLayer.addLayer(L.marker([c.lat, c.lon], { pane: "labels", interactive: false, keyboard: false,
-      icon: L.divIcon({ className: "", iconSize: null, html: `<div class="city${c.p >= 2.5e6 ? " big" : ""}">${c.n}</div>` }) }));
-  }
-}
-fetch("cities.json").then(r => r.json()).then(c => { CITIES = c; drawCities(); }).catch(() => {});
-map.on("zoomend moveend", drawCities);
-// NWS forecast-office (CWA) boundaries and IDs (scripts/map_assets/cwa.json); loaded on first use, IDs from zoom 5
-let CWA = null, cwaLines = null;
-const cwaLbl = L.layerGroup();
-function drawCwaLabels() {
-  cwaLbl.clearLayers();
-  if (!S.cwa || !CWA || map.getZoom() < 5) return;
-  const b = map.getBounds().pad(0.1);
-  for (const [id, lat, lon] of CWA.labels) if (b.contains([lat, lon]))
-    cwaLbl.addLayer(L.marker([lat, lon], { pane: "labels", interactive: false, keyboard: false,
-      icon: L.divIcon({ className: "", iconSize: null, html: `<div class="cwa">${id}</div>` }) }));
-}
-function drawCwa() {
-  if (S.cwa && !CWA) { fetch("cwa.json").then(r => r.json()).then(c => { CWA = c; drawCwa(); }).catch(() => {}); return; }
-  if (!cwaLines && CWA) cwaLines = L.geoJSON(CWA.lines, { renderer: bR, interactive: false,
-    style: { color: dark ? "rgba(255,201,138,0.80)" : "rgba(138,74,0,0.75)", weight: 1.1, dashArray: "4 3", fill: false } });
-  if (cwaLines) S.cwa ? cwaLines.addTo(map) : map.removeLayer(cwaLines);
-  S.cwa ? cwaLbl.addTo(map) : map.removeLayer(cwaLbl);
-  drawCwaLabels();
-}
-map.on("zoomend moveend", drawCwaLabels);
-readHash();
-if (S.view) map.setView([S.view[0], S.view[1]], S.view[2]);
-else if (matchMedia("(max-width: 760px)").matches) map.setView([37.5, -96.5], 3.25);
-else map.fitBounds([[24, -125], [50, -66]], { paddingTopLeft: [300, 70], paddingBottomRight: [10, 60] });
-map.on("moveend", () => { if (DATA) writeHash(); });
-const svgR = L.svg({ padding: 0.5 }).addTo(map);
-(() => {  // hatch patterns: low-CAPE rule cells; higher-end potential (VALIDATION 187)
-  const NS = "http://www.w3.org/2000/svg", defs = document.createElementNS(NS, "defs");
-  for (const [id, rot, col, sz] of [["hatch", 45, "--hatch", 6], ["hatch2", -45, "--hiend", 7]]) {
-    const pat = document.createElementNS(NS, "pattern"), ln = document.createElementNS(NS, "line");
-    for (const [a, v] of [["id", id], ["width", sz], ["height", sz], ["patternUnits", "userSpaceOnUse"], ["patternTransform", `rotate(${rot})`]]) pat.setAttribute(a, v);
-    for (const [a, v] of [["x1", 0], ["y1", 0], ["x2", 0], ["y2", sz], ["stroke-width", 2], ["stroke", css(col)]]) ln.setAttribute(a, v);
-    pat.appendChild(ln); defs.appendChild(pat);
-  }
-  svgR._container.insertBefore(defs, svgR._container.firstChild);
-})();
-
+// ---------- small helpers ----------
 function dec(b) { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
-function catOf(p) { return p >= 70 ? 4 : p >= 40 ? 3 : p >= 15 ? 2 : p >= 5 ? 1 : 0; }
-function tag(c) { return c ? `<span class="tag" style="background:${TAGC[c]}">${CATN[c]}</span>` : `<span class="none">none</span>`; }
-function fmtDate(s, long) { const d = new Date(s + "T12:00:00Z"); return d.toLocaleDateString("en-US", long ? { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" } : { weekday: "short", day: "numeric", timeZone: "UTC" }); }
+const catOf = p => p >= 70 ? 4 : p >= 40 ? 3 : p >= 15 ? 2 : p >= 5 ? 1 : 0;
+const tag = c => c ? `<span class="tag" style="background:${TAGC[c]}">${CATN[c]}</span>` : `<span class="none">none</span>`;
+const at = s => new Date(s + "T12:00:00Z");
+const fmtD = (d, o) => d.toLocaleDateString("en-US", { timeZone: "UTC", ...o });
+const dShort = s => fmtD(at(s), { weekday: "short", month: "numeric", day: "numeric" });       // Wed, 12/23
+const dLong = s => fmtD(at(s), { weekday: "short", month: "short", day: "numeric" });           // Wed, Dec 23
+const iso = s => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`;
+const addDays = (s, n) => new Date(at(s).getTime() + n * 864e5).toISOString().slice(0, 10);
+const nDays = (a, b) => Math.round((at(a) - at(b)) / 864e5);
+const runName = r => `${dShort(iso(r))} 00Z`;
 function fmt(sp, v) {
   if (v == null || !isFinite(v)) return "-";
   switch (sp.fmt) {
@@ -297,290 +402,769 @@ function fmt(sp, v) {
   }
   return `${v}`;
 }
-function ruleText(D) { return D.capped && D.capped.rule === "d2b" ? "limited to Slight (D2b, doctrine - not validated)" : "capped to 14%"; }
+const nameOf = k => k === "refs" ? refsName(S.rkey) : (NAMES[k] || [((DATA && DATA.specs[k]) || {}).label || k])[0];
+const descOf = (k, d) => { const x = (NAMES[k] || [])[1]; return typeof x === "function" ? x(d) : x || ""; };
+let toastT = null;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 2600); }
 
-function baseOptions(D) {
-  // 2026-12-01 (forecaster): the impact-scale first guess leads; older / experimental outlook layers grouped last
-  const sp = DATA.specs || {}, f = D.fields || {};
-  const lab = k => (sp[k] ? sp[k].label : k);
-  const first = ["fg_imp", "fg_imp_upd", "fg", "fg_u20", "chg", "fg_imp_pre"];
-  const opts = [["Outlook", first.filter(k => k === "fg" || sp[k]).map(k => k === "fg"
-    ? ["fg", "First guess, coverage scale (v2.0)", true] : [k, lab(k), !!f[k]])]];
-  const older = [["pre", "Coverage first guess before low-CAPE rule", !!D.pre]];
-  const groups = {};
-  for (const [k, s] of Object.entries(sp)) {
-    if (s.group === "Outlook") { if (!first.includes(k)) older.push([k, s.label, !!f[k]]); }
-    else (groups[s.group] = groups[s.group] || []).push([k, s.label, !!f[k]]);
+// ---------- map ----------
+// Albers equal-area for the lower 48, the shape of WPC's own graphics; the small maps use the same one. The scale is set so
+// zoom numbers mean about the same as on a web map at 38N (older links keep their view).
+const RAD = Math.PI / 180;
+const AEA = (() => {
+  const p1 = 29.5 * RAD, p2 = 45.5 * RAD, p0 = 37.5 * RAD, l0 = -96 * RAD, n = (Math.sin(p1) + Math.sin(p2)) / 2, C = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1), r0 = Math.sqrt(C - 2 * n * Math.sin(p0)) / n;
+  return {
+    xy(lon, lat) { const r = Math.sqrt(Math.max(0, C - 2 * n * Math.sin(lat * RAD))) / n, t = n * (lon * RAD - l0); return [r * Math.sin(t), r0 - r * Math.cos(t)]; },
+    project(ll) { const [x, y] = AEA.xy(ll.lng, ll.lat); return L.point(x, y); },
+    unproject(p) { const r = Math.hypot(p.x, r0 - p.y), t = Math.atan2(p.x, r0 - p.y); return L.latLng(Math.asin(Math.max(-1, Math.min(1, (C - (r * n) ** 2) / (2 * n)))) / RAD, (t / n + l0) / RAD); },
+    bounds: L.bounds([-1.5, -1.5], [1.5, 1.5]),
+  };
+})();
+const KS = 1 / (2 * Math.PI * Math.cos(38 * RAD));
+const CRS = L.extend({}, L.CRS.Earth, { code: "AEA-CONUS", projection: AEA, transformation: new L.Transformation(KS, 0.5, -KS, 0.5) });
+const map = L.map("map", { crs: CRS, zoomSnap: 0.25, zoomControl: false, minZoom: 2.5, maxZoom: 10, keyboard: false });
+L.control.zoom({ position: "topright" }).addTo(map);
+const Home = L.Control.extend({ options: { position: "topright" }, onAdd() {
+  const d = L.DomUtil.create("div", "leaflet-bar"), a = L.DomUtil.create("a", "", d); a.href = "#"; a.title = "Whole country"; a.setAttribute("role", "button"); a.setAttribute("aria-label", "Whole country");
+  a.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" style="vertical-align:-2px"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  L.DomEvent.on(a, "click", e => { L.DomEvent.stop(e); fitUS(); }); return d; } });
+new Home().addTo(map);
+L.control.scale({ position: "bottomright", metric: false, maxWidth: 110 }).addTo(map);
+map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a> | Map data: Natural Earth');
+for (const [p, z] of [["base", 150], ["bounds", 640], ["labels", 650]]) { map.createPane(p); map.getPane(p).style.zIndex = z; map.getPane(p).style.pointerEvents = "none"; }
+// Own basemap (scripts/map_assets, Natural Earth): the lower 48, its neighbors, lakes, borders and, zoomed in, counties
+const bR = L.canvas({ pane: "bounds", padding: 0.5 }), gR = L.canvas({ pane: "base", padding: 0.5 });
+const getJ = f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+// long straight segments (49N, state lines) get extra points so they follow the curve of the projection
+function dense(c) {
+  if (typeof c[0][0] !== "number") return c.map(dense);
+  const o = [c[0]];
+  for (let i = 1; i < c.length; i++) {
+    const a = c[i - 1], b = c[i], m = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / 0.5);
+    for (let k = 1; k < m; k++) o.push([a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m]);
+    o.push(b);
   }
-  for (const g of ["Rainfall guidance", "Hydrology & instability"]) if (groups[g]) opts.push([g, groups[g]]);
-  opts.push(["Older / experimental", older]);
-  opts.push(["Context", [["wet", "30-day rain vs normal (antecedent)", !!DATA.wet], ["none", "None", true]]]);
-  return opts;
+  return o;
 }
+const denseG = g => ({ type: g.type, coordinates: dense(g.coordinates) });
+const BASE = Promise.all([getJ("base.json"), getJ("bounds.json")]).then(([g, b]) => {
+  const o = { us: denseG(g.us), land: denseG(g.land), lakes: denseG(g.lakes) };
+  for (const k of ["coast", "states", "countries"]) o[k] = b[k].features.map(f => denseG(f.geometry));
+  coastIndex(g);
+  return o;
+});
+const LINE = DARK ? { coast: "rgba(205,218,230,.42)", states: "rgba(215,225,235,.34)", countries: "rgba(228,236,244,.62)", county: "rgba(215,225,235,.13)" }
+                  : { coast: "rgba(50,70,95,.45)", states: "rgba(40,50,62,.34)", countries: "rgba(30,38,48,.62)", county: "rgba(40,50,62,.13)" };
+BASE.then(b => {
+  const fill = c => ({ renderer: gR, interactive: false, style: { stroke: false, fill: true, fillColor: css(c), fillOpacity: 1 } });
+  const line = (c, w) => ({ renderer: bR, interactive: false, style: { color: c, weight: w, fill: false, opacity: 1 } });
+  L.geoJSON(b.land, fill("--land")).addTo(map); L.geoJSON(b.us, fill("--us")).addTo(map); L.geoJSON(b.lakes, fill("--sea")).addTo(map);
+  L.geoJSON(b.lakes, line(LINE.coast, 0.8)).addTo(map);
+  for (const [k, w] of [["coast", 0.9], ["states", 0.9], ["countries", 1.3]]) b[k].forEach(g => L.geoJSON(g, line(LINE[k], w)).addTo(map));
+  if (DATA) draw();   // outlines are trimmed at the shoreline once it is known
+}).catch(e => console.error("basemap", e));
+let COUNTY = null;
+function drawCounties() {   // county lines from zoom 6, loaded on first use
+  if (map.getZoom() < 6) { if (COUNTY && COUNTY.addTo) map.removeLayer(COUNTY); return; }
+  if (!COUNTY) COUNTY = getJ("counties.json").then(g => { COUNTY = L.geoJSON(g, { renderer: bR, interactive: false, style: { color: LINE.county, weight: 0.8, opacity: 1 } }); drawCounties(); }).catch(() => { COUNTY = null; });
+  else if (COUNTY.addTo) COUNTY.addTo(map);
+}
+// Outlook outlines are cut at the shoreline when exported, so along a ragged coast they trace every inlet. trim() leaves
+// the shoreline parts out: the edge of an area then ends at the coast, as on a hand-drawn outlook.
+const SHORE = new Set(), SC = 0.05, sk = (x, y) => Math.round(x / SC) * 10000 + Math.round(y / SC);
+function coastIndex(g) {
+  const ring = r => { for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i], m = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / 0.04));
+    for (let k = 0; k < m; k++) { const x = a[0] + (b[0] - a[0]) * k / m, y = a[1] + (b[1] - a[1]) * k / m; for (const dx of [-SC, 0, SC]) for (const dy of [-SC, 0, SC]) SHORE.add(sk(x + dx, y + dy)); } } };
+  for (const p of g.us.coordinates) p.forEach(ring);
+}
+const TRIM = new WeakMap(), nearShore = q => SHORE.has(sk(q[0], q[1]));
+function trim(fs) {
+  if (!fs || !SHORE.size) return fs || [];
+  if (TRIM.has(fs)) return TRIM.get(fs);
+  const out = fs.map(f => {
+    const g = f.geometry; if (!g) return f;
+    const rings = g.type === "Polygon" || g.type === "MultiLineString" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : [g.coordinates], keep = [];
+    for (const r of rings) {
+      let cur = [];
+      const flush = () => { let d = 0; for (let i = 1; i < cur.length; i++) d += Math.hypot(cur[i][0] - cur[i - 1][0], cur[i][1] - cur[i - 1][1]); if (d > 0.25) keep.push(cur); cur = []; };
+      for (let i = 1; i < r.length; i++) {
+        const a = r[i - 1], b = r[i], sea = nearShore(a) && nearShore(b) && nearShore([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+        if (sea) { if (cur.length) flush(); } else { if (!cur.length) cur.push(a); cur.push(b); }
+      }
+      if (cur.length) flush();
+    }
+    return { type: "Feature", properties: f.properties, geometry: { type: "MultiLineString", coordinates: keep } };
+  });
+  TRIM.set(fs, out);
+  return out;
+}
+const cityLayer = L.layerGroup().addTo(map);
+function drawCities() {
+  cityLayer.clearLayers();
+  const z = map.getZoom(), minPop = z < 4.5 ? 2.5e6 : z < 5.25 ? 9e5 : z < 6 ? 3.5e5 : z < 7 ? 1.5e5 : 6e4;
+  const placed = [], b = map.getBounds().pad(0.1);
+  for (const c of CITIES) {
+    if (c.p < minPop || (!c.s && z < 6)) continue;   // neighbors' cities only when zoomed in
+    if (!b.contains([c.lat, c.lon])) continue;
+    const pt = map.latLngToContainerPoint([c.lat, c.lon]);
+    if (placed.some(q => Math.abs(q.x - pt.x) < 78 && Math.abs(q.y - pt.y) < 18)) continue;
+    placed.push(pt);
+    cityLayer.addLayer(L.marker([c.lat, c.lon], { pane: "labels", interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "", iconSize: null, html: `<div class="city${c.p >= 2.5e6 ? " big_" : ""}">${c.n}</div>` }) }));
+  }
+}
+fetch("cities.json").then(r => r.json()).then(c => { CITIES = c; drawCities(); if (S.pt) showPoint(); }).catch(() => {});
+// NWS forecast-office (CWA) boundaries and IDs (scripts/map_assets/cwa.json); loaded on first use, IDs from zoom 5
+let CWA = null, cwaLines = null;
+const cwaLbl = L.layerGroup();
+function drawCwaLabels() {
+  cwaLbl.clearLayers();
+  if (!S.cwa || !CWA || map.getZoom() < 5) return;
+  const b = map.getBounds().pad(0.1);
+  for (const [id, lat, lon] of CWA.labels) if (b.contains([lat, lon]))
+    cwaLbl.addLayer(L.marker([lat, lon], { pane: "labels", interactive: false, keyboard: false, icon: L.divIcon({ className: "", iconSize: null, html: `<div class="cwa">${id}</div>` }) }));
+}
+function drawCwa() {
+  if (S.cwa && !CWA) { fetch("cwa.json").then(r => r.json()).then(c => { CWA = c; drawCwa(); }).catch(() => {}); return; }
+  if (!cwaLines && CWA) cwaLines = L.geoJSON(CWA.lines, { renderer: bR, interactive: false,
+    style: { color: DARK ? "rgba(255,201,138,0.80)" : "rgba(138,74,0,0.75)", weight: 1.1, dashArray: "4 3", fill: false } });
+  if (cwaLines) S.cwa ? cwaLines.addTo(map) : map.removeLayer(cwaLines);
+  S.cwa ? cwaLbl.addTo(map) : map.removeLayer(cwaLbl);
+  drawCwaLabels();
+}
+map.on("zoomend moveend", () => { drawCities(); drawCwaLabels(); drawCounties(); });
+readHash();
+$("app").dataset.tab = S.tab;
+// the lower 48 framed in the map, clear of the title and the legend
+const CORNERS = [[-124.8, 48.5], [-124.5, 40.3], [-117.2, 32.4], [-97.2, 25.7], [-80.8, 24.6], [-66.9, 44.8], [-68, 47.5], [-95.2, 49.5], [-123, 49.1]];
+let refit = false;   // the page opened on another view: the map has no size yet, so frame it when it is first shown
+function fitUS() {
+  if (!map.getSize().x) { refit = true; map.setView([38.7, -96.6], 4.5, { animate: false }); return; }
+  refit = false;
+  const q = CORNERS.map(p => AEA.xy(...p)), xs = q.map(p => p[0]), ys = q.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const s = map.getSize(), m = isMobile(), pad = m ? [10, 10, 44, 84] : [24, 24, 40, 40];   // left, right, top, bottom
+  const px = Math.min((s.x - pad[0] - pad[1]) / (x1 - x0), (s.y - pad[2] - pad[3]) / (y1 - y0)) / KS, z = Math.max(2.5, Math.floor(Math.log2(px / 256) * 4) / 4), u = KS * 256 * 2 ** z;
+  map.setView(AEA.unproject(L.point((x0 + x1) / 2 - (pad[0] - pad[1]) / 2 / u, (y0 + y1) / 2 + (pad[2] - pad[3]) / 2 / u)), z, { animate: false });
+}
+if (S.view) map.setView([S.view[0], S.view[1]], S.view[2]); else fitUS();
+map.on("moveend", () => { if (DATA) writeHash(); });
+const svgR = L.svg({ padding: 0.5 }).addTo(map);
+(() => {  // hatch patterns: low-instability cells; higher-end potential (VALIDATION 187)
+  const NS = "http://www.w3.org/2000/svg", defs = document.createElementNS(NS, "defs");
+  for (const [id, rot, col, sz] of [["hatch", 45, "--hatch", 6], ["hatch2", -45, "--hiend", 7]]) {
+    const pat = document.createElementNS(NS, "pattern"), ln = document.createElementNS(NS, "line");
+    for (const [a, v] of [["id", id], ["width", sz], ["height", sz], ["patternUnits", "userSpaceOnUse"], ["patternTransform", `rotate(${rot})`]]) pat.setAttribute(a, v);
+    for (const [a, v] of [["x1", 0], ["y1", 0], ["x2", 0], ["y2", sz], ["stroke-width", 2], ["stroke", css(col)]]) ln.setAttribute(a, v);
+    pat.appendChild(ln); defs.appendChild(pat);
+  }
+  svgR._container.insertBefore(defs, svgR._container.firstChild);
+})();
 
+// ---------- runs ----------
+const CACHE = new Map();   // run -> promise of its data; the newest few are kept
+function getRun(init) {
+  if (!CACHE.has(init)) {
+    const p = fetch(`${init}.json`, { cache: "no-cache" }).then(x => { if (!x.ok) throw new Error(`run ${init}: ${x.status}`); return x.json(); });
+    p.catch(() => CACHE.delete(init));
+    CACHE.set(init, p);
+    if (CACHE.size > 8) CACHE.delete(CACHE.keys().next().value);
+  }
+  return CACHE.get(init);
+}
 async function loadRuns() {
   const r = await fetch("inits.json", { cache: "no-store" }).then(x => x.json());
-  RUNS = r.runs;
-  $("run").innerHTML = RUNS.map(x => `<option value="${x.init}">${x.init.slice(4, 6)}/${x.init.slice(6)} 00Z run${x.early ? " (EARLY, preliminary)" : ""}</option>`).join("");
+  RUNS = r.runs; BUILT = r.built;
+  const by = {};
+  for (const x of RUNS) (by[fmtD(at(iso(x.init)), { month: "long", year: "numeric" })] ||= []).push(x);
+  $("run").innerHTML = Object.entries(by).map(([m, xs]) => `<optgroup label="${m}">${xs.map(x => `<option value="${x.init}">${runName(x.init)}${x.early ? " (early)" : ""}</option>`).join("")}</optgroup>`).join("");
   if (!RUNS.find(x => x.init === S.run)) S.run = RUNS.length ? RUNS[0].init : null;
-  $("run").value = S.run;
-  BUILT = r.built;
+  if (RUNS.length) {
+    const a = iso(RUNS[RUNS.length - 1].init), b = addDays(iso(RUNS[0].init), 4), out = [];
+    for (let i = nDays(b, a); i >= 0; i--) out.push(addDays(a, i));
+    $("vdate").innerHTML = out.map(v => `<option value="${v}">Valid ${dShort(v)}</option>`).join("");
+  }
   if (S.run) await loadRun();
 }
-// Header line (2026-11-09 audit): the newest run's date, whether it is the run expected by now, and run health.
-// "updated <export time>" alone looked fresh even when the nightly run had failed and an older run was shown.
-function headerNote() {
-  const el = $("built");
-  if (!RUNS.length) { el.textContent = "no runs"; return; }
-  const now = new Date();
-  const exp = new Date(now.getTime() - (now.getUTCHours() >= 10 ? 0 : 864e5));  // the nightly finishes by ~08Z; expect today's 00Z run from 10Z
-  const want = exp.toISOString().slice(0, 10).replace(/-/g, "");
-  const newest = RUNS[0].init, cur = RUNS.find(x => x.init === S.run) || RUNS[0];
-  const parts = [], tip = [];
-  let warn = false;
-  if (newest < want) { parts.push(`STALE: newest run ${newest.slice(4, 6)}/${newest.slice(6)} 00Z`); tip.push(`The ${want.slice(4, 6)}/${want.slice(6)} 00Z run is not here; the nightly run may have failed.`); warn = true; }
-  if (cur.early) { parts.push("EARLY preliminary run"); tip.push("Early run (~05:45Z): same models, but the newest AI ensembles may not be in yet (lagged inputs are listed below). Display only, never archived or scored; the official 00Z run replaces it at ~07Z."); warn = true; }
-  if (cur.imp_hindcast) { parts.push(/^corrected/.test(cur.imp_hindcast) ? "impact shadow: corrected rerun" : "impact shadow: hindcast"); tip.push("The impact-scale shadow for this run was added afterwards (" + cur.imp_hindcast + "). The first guess and all other layers are as issued."); }
-  const h = cur.health;
-  if (h && h.status && h.status !== "COMPLETE") { parts.push(`run ${h.status.toLowerCase()}`); tip.push(...(h.notes || [])); warn = true; }
-  parts.push(`page built ${BUILT}`);
-  el.textContent = parts.join(" \u00b7 ");
-  el.title = tip.join("\n");
-  el.style.color = warn ? "var(--warn)" : "";
-  el.style.fontWeight = warn ? "600" : "";
-  el.classList.toggle("keep", warn);
+// Status button: the newest run's date, whether it is the run expected by now, and the health of the selected run (2026-11-09 audit).
+function plainNote(n) {
+  let m;
+  if ((m = /^aigefs: lagged (\d+) h/.exec(n))) return `The AIGEFS ensemble was late, so this run used the one from ${m[1]} hours earlier.`;
+  if ((m = /^aifsens_ep: lagged (\d+) h/.exec(n))) return `The AIFS ensemble was late, so this run used the one from ${m[1]} hours earlier.`;
+  if ((m = /^aigefs: (\d+) of (\d+) members/.exec(n))) return `Only ${m[1]} of ${m[2]} AIGEFS members had arrived.`;
+  if (/^aigefs: FAILED/.test(n)) return "The AIGEFS ensemble was missing from this run.";
+  if ((m = /^Day (\d): r_ag_pk6 on (\d+)% of land/.exec(n))) return `Day ${m[1]}: AIGEFS rain compared with flood guidance covered only ${m[2]}% of land.`;
+  return n;
+}
+function status() {
+  const el = $("stat"), say = (t, c) => { el.innerHTML = `<span>${t}</span>`; el.className = "stat " + c; };
+  if (!RUNS.length) { say("No runs", "bad"); return; }
+  const now = new Date(), exp = new Date(now.getTime() - (now.getUTCHours() >= 10 ? 0 : 864e5));  // the nightly finishes by ~08Z; expect today's 00Z run from 10Z
+  const want = exp.toISOString().slice(0, 10).replace(/-/g, ""), newest = RUNS[0].init, cur = RUNS.find(x => x.init === S.run) || RUNS[0], h = cur.health;
+  const li = [];
+  if (newest < want) { say("Latest run is missing", "bad"); li.push(`The ${runName(want)} run is not here yet. The newest one is ${runName(newest)}.`); }
+  else if (cur.early) { say("Early run", "warn"); li.push("This is the early look. The official run replaces it near 07Z. Some ensembles may not be in yet."); }
+  else if (h && h.status && h.status !== "COMPLETE") say((h.notes || []).some(n => /FAILED/.test(n)) ? "An input was missing" : "Some inputs were late", "warn");
+  else say(cur.init === newest ? "Up to date" : "Past run", "");
+  if (h && h.status !== "COMPLETE") li.push(...(h.notes || []).map(plainNote));
+  const hc = cur.imp_hindcast;
+  if (hc) li.push(/^corrected/.test(hc) ? `This run was corrected afterward (${(/^corrected ([\d-]+)/.exec(hc) || [])[1] || "later"}). The original is kept in the archive.` : "This run is older than the current first guess, which was added to it afterward. It was not seen live.");
+  $("pop").innerHTML = `<b>${runName(cur.init)} run</b>${li.map(x => `<p>${x}</p>`).join("") || "<p>All inputs arrived on time.</p>"}<p style="color:var(--faint)">Site updated ${BUILT.replace(/^\d{4}-(\d\d)-(\d\d) /, "$1/$2 at ")}.</p>`;
 }
 async function loadRun() {
-  DATA = await fetch(`${S.run}.json`, { cache: "no-store" }).then(x => x.json());
+  const want = S.run;
+  let d;
+  try { d = await getRun(want); } catch (e) { toast("Could not load that run. Try again in a moment."); return; }
+  if (want !== S.run) return;   // a newer choice was made while this one loaded
+  DATA = d;
   const ds = Object.keys(DATA.days).map(Number);
   if (!ds.includes(S.day)) S.day = ds.length ? Math.min(...ds) : 1;
-  $("days").innerHTML = [1, 2, 3, 4, 5].map(d => {
-    const v = DATA.days[d];
-    return `<button data-d="${d}" ${v ? "" : "disabled"}>Day ${d}<small>${v ? fmtDate(v.valid) : "-"}</small></button>`;
-  }).join("");
-  $("days").querySelectorAll("button").forEach(b => b.onclick = () => { S.day = +b.dataset.d; draw(); });
-  headerNote();
-  draw();
+  $("run").value = S.run;
+  const i = RUNS.findIndex(x => x.init === S.run);
+  $("newer").disabled = i <= 0; $("older").disabled = i >= RUNS.length - 1;
+  $("days").innerHTML = [1, 2, 3, 4, 5].map(k => { const v = DATA.days[k]; return `<button data-d="${k}" ${v ? "" : "disabled"}>Day ${k}<small>${v ? fmtD(at(v.valid), { weekday: "short", day: "numeric" }) : "-"}</small></button>`; }).join("");
+  status(); draw();
+  if (S.tab === "compare") drawCompare();
 }
 
+// ---------- layers ----------
 function specOf(key) {
-  if (key === "fg" || key === "pre") return { levels: PROB.levels, colors: PROB.colors, fmt: "pct", label: key === "fg" ? "First guess" : "Model before low-CAPE rule" };
-  if (key === "wet") return { levels: WETL, colors: PAL.wet, fmt: "x", label: "30-day rain vs normal" };
+  if (key === "fg" || key === "pre") return { levels: PROB.levels, colors: PROB.colors, fmt: "pct", pal: "prob" };
+  if (key === "wet") return { levels: WETL, colors: PAL.wet, fmt: "x" };
+  if (key === "refs") return S.rkey === "qpf" ? { levels: RQ, colors: PAL.qpf, fmt: "in", unit: "in" } : { levels: RP, colors: RCOL, fmt: "pct" };
   const s = DATA.specs[key]; return { ...s, colors: PAL[s.pal] };
 }
+const pick = o => o && ((S.sm && o.bands_s) || o.bands);   // raw 0.5-deg cells when exported (2026-12-01)
 function bandsOf(D, key) {
-  const pick = o => o && ((S.sm && o.bands_s) || o.bands);  // "Exact 0.5° cells": the unsmoothed cells when exported (2026-12-01)
   if (key === "fg") return pick(D.fg);
   if (key === "pre") return D.pre && D.pre.bands;
   if (key === "wet") return DATA.wet && DATA.wet.bands;
+  if (key === "refs") return refsBands();
   return D.fields && pick(D.fields[key]);
 }
 const linesOf = o => o && ((S.sm && o.lines_s) || o.lines);
+const has = (D, k) => k === "fg" ? !!D.fg : k === "pre" ? !!D.pre : k === "wet" ? !!DATA.wet : k === "refs" ? cycOf(D.valid).length > 0 : !!(D.fields && D.fields[k]);
+const mainKey = D => has(D, "fg_imp") ? "fg_imp" : "fg";
+function groupsOf(D) {   // the layers on offer for this day; a guidance field new to the exporter lands in the last group
+  const known = new Set(GROUPS.flatMap(g => g[1]).concat(RETIRED)), extra = Object.keys(DATA.specs || {}).filter(k => !known.has(k));
+  return GROUPS.map(([g, ks]) => [g, (g === "Other versions" ? ks.concat(extra, RETIRED.includes(S.base) ? [S.base] : []) : ks).filter(k => !g || has(D, k))]);
+}
+function drawList(D) {
+  const why = k => k === "fg_imp_upd" ? (S.day > 3 ? "Days 1–3 only" : RUNS[0] && S.run === RUNS[0].init ? "not out yet" : "none") : k === "chg" && S.day === 5 ? "Days 1–4 only" : k === "refs" ? (Object.keys(RIDX.days).some(v => v > D.valid) ? "not kept" : "not out yet") : "none";
+  const row = k => {
+    const ok = has(D, k), on = S.base === k, ds = on ? descOf(k, S.day) : "";
+    return `<button class="lay${on ? " on" : ""}" data-k="${k}" aria-pressed="${on}" ${ok ? "" : "disabled"}>${ok ? "" : `<em>${why(k)}</em>`}${k === "refs" ? "REFS" : nameOf(k)}${k === "refs" && ok ? `<small>Chances of heavy rain. Newest run ${cycName(cycOf(D.valid)[0])}.</small>` : ds ? `<small>${ds}</small>` : ""}</button>${k === "refs" && on ? refsPick(D) : ""}`;
+  };
+  const gs = groupsOf(D), old = document.querySelector("#laymore details"), rest = gs.slice(1).filter(g => g[1].length);
+  $("laylist").innerHTML = gs[0][1].map(row).join("");
+  $("laymore").innerHTML = rest.length ? `<details ${(old && old.open) || rest.some(g => g[1].includes(S.base)) ? "open" : ""}><summary>Guidance and other layers</summary><div>${rest.map(([g, ks]) => `<h4>${g}</h4>${ks.map(row).join("")}`).join("")}</div></details>` : "";
+  document.querySelectorAll(".lay").forEach(b => b.onclick = () => setBase(b.dataset.k));
+  wireRefs($("laylist"));
+}
+function setBase(k) { S.want = k; if (k !== "none") S.last = k; draw(); }
 
 function draw() {
   layers.forEach(l => map.removeLayer(l)); layers = [];
-  const D = DATA.days[S.day]; if (!D) return;
+  const D = DATA && DATA.days[S.day]; if (!D) return;
   $("days").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.d === S.day));
   grids = { fg: dec(D.fg.grid), pre: D.pre ? dec(D.pre.grid) : null, cap: D.capped ? dec(D.capped.grid) : null, sup: D.support ? dec(D.support.grid) : null,
-            scope: DATA.note_scope ? dec(DATA.note_scope) : null,
-            obs: D.obs ? dec(D.obs.grid) : null, pp: D.pp ? dec(D.pp.grid) : null, wet: DATA.wet ? dec(DATA.wet.grid) : null, wetmm: DATA.wet ? dec(DATA.wet.mm) : null, wpc: {}, f: {} };
+            scope: DATA.note_scope ? dec(DATA.note_scope) : null, obs: D.obs ? dec(D.obs.grid) : null, pp: D.pp ? dec(D.pp.grid) : null,
+            wet: DATA.wet ? dec(DATA.wet.grid) : null, wetmm: DATA.wet ? dec(DATA.wet.mm) : null, wpc: {}, f: {} };
   for (const [k, v] of Object.entries(D.fields || {})) grids.f[k] = dec(v.grid);
   const cycs = Object.keys(D.wpc || {});
   for (const c of cycs) grids.wpc[c] = dec(D.wpc[c].grid);
   if (!cycs.includes(S.cyc)) S.cyc = cycs.length ? cycs[cycs.length - 1] : null;
-  const opts = baseOptions(D);
-  const avail = new Set(opts.flatMap(([, xs]) => xs.filter(x => x[2]).map(x => x[0])));
-  S.base = avail.has(S.want) ? S.want : avail.has("fg_imp") ? "fg_imp" : "fg";   // Days 4-5 have no impact-scale layer
-  $("base").innerHTML = opts.map(([g, xs]) => `<optgroup label="${g}">${xs.map(([k, l, ok]) => `<option value="${k}" ${ok ? "" : "disabled"}>${l}${ok ? "" : " (n/a)"}</option>`).join("")}</optgroup>`).join("");
-  $("base").value = S.base;
+  S.base = S.want === "none" ? "none" : has(D, S.want) ? S.want : mainKey(D);
+  drawList(D); refsBar();
+  $("maptitle").innerHTML = `<b>Day ${S.day}${S.base === "none" ? "" : " " + (/^(First|Midday|Change|Peak|Coverage|Precip|Chance|Flood|Impact)/.test(nameOf(S.base)) ? nameOf(S.base).charAt(0).toLowerCase() + nameOf(S.base).slice(1) : nameOf(S.base))}</b><span>${S.base === "refs" && winNow() ? `${span(winNow())} ${fmtD(winStart(D), { weekday: "short", month: "short", day: "numeric" })}` : `${S.base === "refs" && partDay(cycNow(D.valid), D.valid) ? cycName(cycNow(D.valid)) : `12Z ${dLong(D.valid)}`} to 12Z ${dLong(addDays(D.valid, 1))}`}${S.base === "refs" ? `, ${cycName(cycNow(D.valid))} REFS run` : ""}</span>`;
   const setOpt = (id, ok) => { $(id).disabled = !ok; $("o-" + id).classList.toggle("dis", !ok); $(id).checked = ok && S[id]; };
-  setOpt("capped", !!D.capped); setOpt("sup", !!(D.support && D.support.n)); setOpt("fgl", true); setOpt("sm", true); setOpt("wpc", cycs.length > 0); setOpt("obs", !!D.obs); setOpt("pp", !!D.pp);
-  $("n-capped").textContent = D.capped ? `${D.capped.n}` : "";
-  $("n-sup").textContent = D.support ? `${D.support.n}` : "";
+  setOpt("fgl", true); setOpt("sm", true);
+  setOpt("wpc", cycs.length > 0); setOpt("obs", !!D.obs); setOpt("pp", !!D.pp);
+  $("hide").checked = S.base === "none";
+  const done = Date.now() > at(D.valid).getTime() + 864e5, wait = done ? "being scored" : "after the event";
+  $("n-obs").textContent = D.obs ? obsShort(D.obs.source) : wait;
+  $("n-pp").textContent = D.pp ? (D.pp.status === "final" ? "final" : "provisional") : wait;
   $("cyc").innerHTML = cycs.map(c => `<button data-c="${c}" class="${c === S.cyc ? "on" : ""}">${c}</button>`).join("");
-  $("cyc").style.display = S.wpc && cycs.length ? "flex" : "none";
+  $("cyc").hidden = !(S.wpc && cycs.length > 1);
   $("cyc").querySelectorAll("button").forEach(b => b.onclick = () => { S.cyc = b.dataset.c; draw(); });
-  if (S.base !== "none") {
-    const sp = specOf(S.base), feats = bandsOf(D, S.base) || [];
-    const outline = S.base === "fg" || S.base === "pre";
-    layers.push(L.geoJSON({ type: "FeatureCollection", features: feats }, { renderer: svgR, interactive: false,
-      style: f => ({ fillColor: sp.colors[f.properties.band] || "transparent", fillOpacity: S.op, color: outline ? "rgba(0,0,0,0.32)" : "transparent", weight: outline ? 0.6 : 0 }) }));
-  }
-  const fl = S.base !== "none" && D.fields && D.fields[S.base] && linesOf(D.fields[S.base]);  // category outlines of a field (Days 2-3 update, impact-scale shadow)
-  if (fl) layers.push(L.geoJSON({ type: "FeatureCollection", features: fl }, { renderer: svgR, interactive: false,
-    style: f => ({ fill: false, color: dark ? "#d2a8f0" : "#6a2c91", weight: f.properties.cat >= 3 ? 2.2 : 1.5, dashArray: f.properties.cat === 1 ? "4 3" : null, opacity: 0.95 }) }));
-  if (S.fgl) layers.push(L.geoJSON({ type: "FeatureCollection", features: linesOf(D.fg) }, { renderer: svgR, interactive: false,
-    style: f => ({ fill: false, color: dark ? "#f2f2f2" : "#1d1f22", weight: f.properties.cat >= 3 ? 2 : 1.4, dashArray: f.properties.cat === 1 ? "4 3" : null, opacity: 0.85 }) }));
-  if (S.capped && D.capped) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.capped.cells }, { renderer: svgR, interactive: false,
-    style: { fillColor: "url(#hatch)", fillOpacity: 1, color: css("--hatch"), weight: 1 } }));
-  if (S.base === "fg_imp" && D.hiend) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.hiend.cells }, { renderer: svgR, interactive: false,
-    style: { fillColor: "url(#hatch2)", fillOpacity: 1, color: css("--hiend"), weight: 1 } }));
-  if (S.sup && D.support && D.support.n) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.support.cells }, { renderer: svgR, interactive: false,
-    style: { fill: false, color: css("--warn"), weight: 2.6, dashArray: "6 4", opacity: 0.95 } }));
-  if (S.wpc && S.cyc) {
-    const feats = { type: "FeatureCollection", features: D.wpc[S.cyc].lines };
-    layers.push(L.geoJSON(feats, { renderer: svgR, interactive: false, style: { fill: false, color: dark ? "#0f1215" : "#ffffff", weight: 5, opacity: 0.9 } }));
-    layers.push(L.geoJSON(feats, { renderer: svgR, interactive: false, style: f => ({ fill: false, color: CCOL[f.properties.cat], weight: 2.4, opacity: 1 }) }));
-  }
-  if (S.obs && D.obs) layers.push(L.geoJSON({ type: "FeatureCollection", features: D.obs.points }, { renderer: svgR, interactive: false,
-    pointToLayer: (f, ll) => L.circleMarker(ll, { renderer: svgR, radius: 3.2, weight: 1, color: dark ? "#0f1215" : "#ffffff", fillColor: dark ? "#f2f2f2" : "#16191d", fillOpacity: 0.9 }) }));
-  if (S.pp && D.pp) {  // practically perfect ERO (PP-IS v5): dotted category outlines + evidence markers (VALIDATION 128)
-    const pl = { type: "FeatureCollection", features: D.pp.lines };
-    layers.push(L.geoJSON(pl, { renderer: svgR, interactive: false, style: f => ({ fill: false, color: CCOL[f.properties.cat], weight: 3.2, dashArray: "0.1 6", lineCap: "round", opacity: 1 }) }));
-    const pts = (fs, mk) => L.geoJSON({ type: "FeatureCollection", features: fs || [] }, { renderer: svgR, interactive: false, pointToLayer: (f, ll) => mk(ll) });
-    const icon = (svg, s) => L.divIcon({ className: "", iconSize: [s, s], iconAnchor: [s / 2, s / 2], html: svg });
-    const ink = dark ? "#f2f2f2" : "#16191d", halo = dark ? "#0f1215" : "#ffffff";
-    layers.push(pts(D.pp.imp, ll => L.circleMarker(ll, { renderer: svgR, radius: 2.2, weight: 0.8, color: halo, fillColor: ink, fillOpacity: 0.95 })));
-    layers.push(pts(D.pp.rep, ll => L.circleMarker(ll, { renderer: svgR, radius: 3, weight: 0.8, color: halo, fillColor: "#7a3db8", fillOpacity: 0.95 })));
-    const sq = icon(`<svg width="11" height="11"><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="${halo}" stroke-width="3"/><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="#d96f00" stroke-width="1.6"/></svg>`, 11);
-    const xx = icon(`<svg width="13" height="13"><path d="M2 2L11 11M11 2L2 11" stroke="${halo}" stroke-width="4"/><path d="M2 2L11 11M11 2L2 11" stroke="${ink}" stroke-width="2"/></svg>`, 13);
-    const tri = icon(`<svg width="13" height="13"><path d="M6.5 1.5L12 11.5H1Z" fill="#1f5fd1" stroke="${halo}" stroke-width="1"/></svg>`, 13);
-    layers.push(pts(D.pp.con, ll => L.marker(ll, { icon: sq, interactive: false, keyboard: false })));
-    layers.push(pts(D.pp.cat, ll => L.marker(ll, { icon: xx, interactive: false, keyboard: false })));
-    layers.push(L.layerGroup((D.pp.s2 || []).map(([x, y]) => L.marker([y, x], { icon: tri, interactive: false, keyboard: false }))));
-  }
-  layers.forEach(l => l.addTo(map));
-  legend(D);
-  const st = [];
-  if (D.meta) st.push(`<p><b>Low-CAPE rule:</b> ${D.meta}.</p>`);
-  if (D.support && D.support.n) st.push(`<p><b>Limited calibration support:</b> ${D.support.n} cells where the recent sample behind the final calibration is thin or today's probability is above anything in it (display only; probabilities and categories unchanged).</p>`);
-  if (D.pre && D.pre.source !== "run") st.push(`<p>Pre-rule field ${D.pre.source}.</p>`);
-  if (D.obs) st.push(`<p><b>Verification:</b> ${D.obs.source}.</p>`);
-  if (D.pp) st.push(`<p><b>Practically perfect (v5.3):</b> ${D.pp.status}. What an ideal ERO would have drawn for this day, from FFWs, damage tags and flood reports after the event (VALIDATION.md 128); ${D.pp.status === "final" ? "final" : "provisional until the final verification posting (about 6 days)"}.</p>`);
-  if (S.base === "wet" && DATA.wet) st.push(`<p>${DATA.wet.note}.</p>`);
-  if (S.base === "chg") st.push(`<p>First guess minus the previous run's first guess for the same valid day.</p>`);
-  if (S.base === "fg_imp" && D.hiend) st.push(`<p><b>Higher-end potential (hatched, ${D.hiend.n} cells):</b> ${HIEND}</p>`);
-  if (D.refs && D.refs[S.base]) st.push(`<p><b>REFS step:</b> ${D.refs[S.base]}. Marginal and Slight areas are adjusted by the chance of rain above flash flood guidance; Moderate and High are not changed.</p>`);
-  if (d45mdt()) st.push(`<p><b>Day ${S.day} MDT:</b> ${D45NOTE}</p>`);
-  $("status").innerHTML = st.join("") || "<p>-</p>";
-  writeHash();
-}
 
-// Days 4-5 MDT (VALIDATION 133 / 135, 2026-12-02): rare; in the backtest always near a SLGT-or-worse event, but loosely placed
-const D45NOTE = "a significant event is likely in this region, but placement is loose at Days 4-5 (in the backtest, about half verified MDT where drawn; none verified below Slight nearby).";
-const HIEND = "Model values here reach Moderate, but the East cool-season record does not support showing it: Day 3 needs a stronger signal, and on Days 4-5 areas mostly in the Northeast stop at Slight (Oct-May). Watch for an upgrade at shorter lead.";
-function d45mdt() {
-  if (S.day < 4) return false;
-  const g = S.base === "fg" ? grids.fg : (grids.f || {})[S.base];
-  if (!g || !(S.base === "fg" || S.base === "fg_imp" || S.base === "fg_imp_upd" || S.base === "fg_u20")) return false;
-  for (let i = 0; i < g.length; i++) if (g[i] >= 40 && g[i] !== 255) return true;
-  return false;
-}
-function legend(D) {
-  let html = "";
+  const add = (features, style, extra) => layers.push(L.geoJSON({ type: "FeatureCollection", features: features || [] }, { renderer: svgR, interactive: false, style, ...extra }));
   if (S.base !== "none") {
     const sp = specOf(S.base);
-    const idx = sp.colors.map((c, i) => i).filter(i => sp.colors[i]);
-    const f = v => fmt({ fmt: sp.fmt }, v);
-    const lab = i => S.base === "chg" ? (sp.levels[i] < 0 ? `${f(sp.levels[i + 1])}` : `${f(sp.levels[i])}`) : f(sp.levels[i]);
-    const unit = sp.unit === "in" ? " (in)" : sp.unit === "J/kg" ? " (J/kg)" : sp.unit === "x FFG" ? " (x FFG)" : "";
-    html += `<div class="t">${sp.label}${unit}</div>`;
-    html += `<div class="bar">${idx.map(i => `<span style="background:${sp.colors[i]}"></span>`).join("")}</div>`;
-    html += `<div class="ticks">${idx.map(i => `<span>${lab(i)}</span>`).join("")}</div>`;
+    add(bandsOf(D, S.base), f => ({ fillColor: sp.colors[f.properties.band] || "transparent", fillOpacity: S.op, weight: 0, color: "transparent" }));
+    const own = S.base === "fg" ? linesOf(D.fg) : D.fields && linesOf(D.fields[S.base]);   // category edges of a probability layer
+    if (own) add(trim(own), { fill: false, color: css("--edge"), weight: 1 });
   }
-  const keys = [];
-  if (S.capped && D.capped) keys.push(`<span class="k"><span class="ksw hsw"></span>${ruleText(D)}</span>`);
-  if (S.base === "fg_imp" && D.hiend) keys.push(`<span class="k" title="${HIEND}"><span class="ksw hsw2"></span>higher-end potential</span>`);
-  if (S.sup && D.support && D.support.n) keys.push(`<span class="k"><span class="ksw ssw"></span>limited calibration support</span>`);
-  if (S.wpc && S.cyc) keys.push(...[1, 2, 3, 4].map(c => `<span class="k"><span class="kln" style="border-color:${CCOL[c]}"></span>WPC ${CATN[c]}</span>`));
-  if (S.base !== "none" && D.fields && D.fields[S.base] && D.fields[S.base].lines) keys.push(`<span class="k"><span class="kln" style="border-color:${dark ? "#d2a8f0" : "#6a2c91"}"></span>categories of this layer (dashed = MRGL)</span>`);
-  if (S.fgl) keys.push(`<span class="k"><span class="kln" style="border-color:${dark ? "#f2f2f2" : "#1d1f22"}"></span>first guess</span>`);
-  if (S.pp && D.pp) keys.push(`<span class="k"><span class="kln" style="border-color:${CCOL[3]};border-top-style:dotted"></span>practically perfect (v5, ${D.pp.status})</span>`,
-    `<span class="k"><span class="ksw" style="background:${dark ? "#f2f2f2" : "#16191d"};width:6px;height:6px;border-radius:50%"></span>warning impact</span>`,
-    `<span class="k"><span class="ksw" style="background:#7a3db8;width:8px;height:8px;border-radius:50%"></span>report only</span>`,
-    `<span class="k"><span class="ksw" style="background:none;border:1.6px solid #d96f00;width:7px;height:7px"></span>CONSIDERABLE</span>`,
-    `<span class="k"><b style="font-size:13px;line-height:1">&times;</b>&nbsp;CATASTROPHIC</span>`,
-    `<span class="k"><span style="color:#1f5fd1">&#9650;</span>&nbsp;serious report</span>`);
-  if (d45mdt()) keys.push(`<span class="k" style="color:var(--warn)" title="${D45NOTE}">Day ${S.day} MDT: significant event likely in the region; placement loose</span>`);
-  if (S.obs && D.obs) keys.push(`<span class="k"><span class="ksw" style="background:${dark ? "#f2f2f2" : "#16191d"};width:9px;height:9px;border-radius:50%"></span>observed</span>`);
-  html += `<div class="keys">${keys.join("")}</div>`;
-  $("legend").innerHTML = html;
+  const fgKey = mainKey(D), fgLines = trim(fgKey === "fg" ? linesOf(D.fg) : linesOf(D.fields.fg_imp));
+  if (S.fgl && S.base !== fgKey) {
+    add(fgLines, { fill: false, color: HALO, weight: 4, opacity: 0.8 });
+    add(fgLines, f => ({ fill: false, color: INK, weight: f.properties.cat >= 3 ? 2 : 1.4, dashArray: f.properties.cat === 1 ? "4 3" : null }));
+  }
+  const R = S.base === "refs" ? refsNow() : null, nd = R && R.f[S.rkey] && R.f[S.rkey].nd;
+  if (nd != null) add([{ type: "Feature", properties: {}, geometry: rings(R.nd[nd]) }], { fillColor: "url(#hatch)", fillOpacity: .55, weight: 0, color: "transparent" });
+  if (S.capped && D.capped) add(D.capped.cells, { fillColor: "url(#hatch)", fillOpacity: 1, color: css("--hatch"), weight: 1 });
+  if (S.base === "fg_imp" && D.hiend) add(D.hiend.cells, { fillColor: "url(#hatch2)", fillOpacity: 1, color: css("--hiend"), weight: 1 });
+  if (S.sup && D.support && D.support.n) add(D.support.cells, { fill: false, color: css("--text"), weight: 2, dashArray: "5 4" });
+  if (S.wpc && S.cyc) {
+    const w = trim(D.wpc[S.cyc].lines);
+    add(w, { fill: false, color: DARK ? "#0c0f12" : "#ffffff", weight: 4.6, opacity: 0.85 });
+    add(w, f => ({ fill: false, color: CCOL[f.properties.cat], weight: 2.4 }));
+  }
+  if (S.obs && D.obs) add(D.obs.points, null, { pointToLayer: (f, ll) => L.circleMarker(ll, { renderer: svgR, radius: 3.2, weight: 1, color: HALO, fillColor: INK, fillOpacity: 0.9 }) });
+  if (S.pp && D.pp) {  // practically perfect (PP-IS v5): dotted category outlines + evidence markers (VALIDATION 128)
+    add(trim(D.pp.lines), f => ({ fill: false, color: CCOL[f.properties.cat], weight: 3.2, dashArray: "0.1 6", lineCap: "round" }));
+    const pts = (fs, mk) => add(fs, null, { pointToLayer: (f, ll) => mk(ll) });
+    const icon = (svg, s) => L.divIcon({ className: "", iconSize: [s, s], iconAnchor: [s / 2, s / 2], html: svg });
+    pts(D.pp.imp, ll => L.circleMarker(ll, { renderer: svgR, radius: 2.2, weight: 0.8, color: HALO, fillColor: INK, fillOpacity: 0.95 }));
+    pts(D.pp.rep, ll => L.circleMarker(ll, { renderer: svgR, radius: 3, weight: 0.8, color: HALO, fillColor: "#7a3db8", fillOpacity: 0.95 }));
+    const sq = icon(`<svg width="11" height="11"><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="${HALO}" stroke-width="3"/><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="#d96f00" stroke-width="1.6"/></svg>`, 11);
+    const xx = icon(`<svg width="13" height="13"><path d="M2 2L11 11M11 2L2 11" stroke="${HALO}" stroke-width="4"/><path d="M2 2L11 11M11 2L2 11" stroke="${INK}" stroke-width="2"/></svg>`, 13);
+    const tri = icon(`<svg width="13" height="13"><path d="M6.5 1.5L12 11.5H1Z" fill="#1f5fd1" stroke="${HALO}" stroke-width="1"/></svg>`, 13);
+    pts(D.pp.con, ll => L.marker(ll, { icon: sq, interactive: false, keyboard: false }));
+    pts(D.pp.cat, ll => L.marker(ll, { icon: xx, interactive: false, keyboard: false }));
+    layers.push(L.layerGroup((D.pp.s2 || []).map(([x, y]) => L.marker([y, x], { icon: tri, interactive: false, keyboard: false }))));
+  }
+  if (S.pt) {   // the cell chosen for Point details
+    const c = cellAt(S.pt[0], S.pt[1]);
+    if (c) for (const [col, w] of [[HALO, 4.5], [INK, 2]]) layers.push(L.polygon([[c.lat - 0.25, c.lon - 0.25], [c.lat - 0.25, c.lon + 0.25], [c.lat + 0.25, c.lon + 0.25], [c.lat + 0.25, c.lon - 0.25]], { renderer: svgR, interactive: false, fill: false, color: col, weight: w }));
+  }
+  layers.forEach(l => l.addTo(map));
+  legend(D); notes(D); showPoint();
+  $("tip").style.display = "none";
+  writeHash();
+}
+const obsShort = s => /MRMS/.test(s) ? "radar estimate" : /provisional/.test(s) ? "provisional" : "final";
+function notes(D) {
+  const n = [], hot = S.base !== "none" && d45mdt();
+  if (hot) n.push(["Moderate at this range", D45NOTE]);
+  if (S.base === "fg_imp" && D.hiend) n.push(["Higher-end potential, hatched", HIEND]);
+  if (D.refs && D.refs[S.base]) n.push(["REFS adjustment", /^not applied/.test(D.refs[S.base]) ? `REFS guidance was not used here: ${D.refs[S.base].replace(/^not applied \(?|\)$/g, "")}.`
+    : `Marginal and Slight areas are adjusted by the chance of rain above flash flood guidance (${D.refs[S.base]}). Moderate and High are not changed.`]);
+  if (S.base === "refs") {
+    const F = refsNow(), g = F && F.gap[S.rkey];
+    n.push(["REFS chances", S.rkey === "qpf" ? "The probability-matched mean of the ensemble, with the 6-hour totals added up." : "The ensemble's own neighborhood chances. Whole day shows the highest window at each spot, so neighboring spots can peak at different times. The slider steps through the day."]);
+    if (g) n.push(["No data, hatched", `This run has no ${/^ffg/.test(S.rkey) ? "flash flood guidance" : "values"} over ${Math.round(g * 100)}% of the country. That is a gap, not a low chance.`]);
+  }
+  if (D.capped && D.capped.n) n.push(["Low instability", `${D.capped.n} grid cell${D.capped.n > 1 ? "s were" : " was"} ${D.capped.rule === "d2b" ? "held at Slight in the underlying model" : "capped at 14% in the underlying model"} because instability is low.`, "capped"]);
+  if (D.support && D.support.n) n.push(["Little history", `${D.support.n} cells have few similar recent cases behind their calibration. The values are unchanged. Select one of them for details.`, "sup"]);
+  if (D.obs) n.push(["Observed flooding", /MRMS/.test(D.obs.source) ? "This is a radar estimate until the official data are posted. It runs low, most of all in the West." : /provisional/.test(D.obs.source) ? "Provisional until the final posting, about five days after the event." : "Final."]);
+  if (D.pp && D.pp.status !== "final") n.push(["Practically perfect", "Provisional until about six days after the event."]);
+  if (S.base === "wet" && DATA.wet) n.push(["30-day rain", `${DATA.wet.note}.`]);
+  $("status").innerHTML = n.map(([a, b, k]) => `<p><b>${a}.</b> ${b}${k ? ` <button class="lnk" data-t="${k}">${S[k] ? "Hide them" : "Show them"}</button>` : ""}</p>`).join("") || "<p>Nothing to flag for this map.</p>";
+  $("status").querySelectorAll(".lnk").forEach(b => b.onclick = () => { S[b.dataset.t] = !S[b.dataset.t]; draw(); });
+  $("n-notes").textContent = n.length || "";
+}
+function d45mdt() {
+  if (S.day < 4 || !["fg", "fg_imp", "fg_imp_upd", "fg_u20"].includes(S.base)) return false;
+  const g = S.base === "fg" ? grids.fg : grids.f[S.base];
+  return !!g && g.some(v => v >= 40 && v !== 255);
+}
+const probRamp = () => `<div class="ramp">${[["5%", "MRGL"], ["15%", "SLGT"], ["25%", ""], ["40%", "MDT"], ["55%", ""], ["70%", "HIGH"]].map(([p, c], i) => `<span><i style="background:${PROB.colors[i]}"></i>${p}${c ? ` <b>${c}</b>` : ""}</span>`).join("")}</div>`;
+const lineKey = (t, dots) => `<span class="k"><span class="ln${dots ? " dots" : ""}">${[1, 2, 3, 4].map(c => `<i style="border-color:${CCOL[c]}"></i>`).join("")}</span>${t}</span>`;
+const dotKey = (col, t, s = 8) => `<span class="k"><span class="sq rd" style="background:${col};width:${s}px;height:${s}px"></span>${t}</span>`;
+function legend(D) {
+  let h = "";
+  if (S.base !== "none") {
+    const sp = specOf(S.base), unit = { in: " <span>inches</span>", "J/kg": " <span>J/kg</span>" }[sp.unit] || "";
+    h += `<div class="t">${nameOf(S.base)}${unit}</div>`;
+    if (sp.pal === "prob") h += probRamp();
+    else {
+      const f = v => fmt({ fmt: sp.fmt }, v).replace('"', "").replace(" pts", "").replace(/(\.\d)0$/, "$1").replace(/\.0$/, "");
+      h += `<div class="ramp">${sp.colors.map((c, i) => c ? `<span><i style="background:${c}"></i>${S.base === "chg" && sp.levels[i] < 0 ? f(sp.levels[i + 1]) : f(sp.levels[i])}${S.base === "chg" ? "" : "+"}</span>` : "").join("")}</div>`;
+    }
+  }
+  const k = [];
+  if (S.wpc && S.cyc) k.push(lineKey(`WPC ${S.cyc}`));
+  if (S.fgl && S.base !== mainKey(D)) k.push(`<span class="k"><span class="ln"><i style="border-color:${INK};width:18px;border-top-width:2px"></i></span>First guess</span>`);
+  if (S.base === "fg_imp" && D.hiend) k.push(`<span class="k"><span class="sq" style="background:repeating-linear-gradient(-45deg,var(--hiend) 0 2px,transparent 2px 6px);border:1px solid var(--hiend)"></span>Higher-end potential</span>`);
+  const RF = S.base === "refs" ? refsNow() : null;
+  if (RF && RF.f[S.rkey] && RF.f[S.rkey].nd != null) k.push(`<span class="k"><span class="sq" style="background:repeating-linear-gradient(45deg,var(--hatch) 0 2px,transparent 2px 5px);border:1px solid var(--hatch)"></span>No data</span>`);
+  if (S.capped && D.capped && D.capped.n) k.push(`<span class="k"><span class="sq" style="background:repeating-linear-gradient(45deg,var(--hatch) 0 2px,transparent 2px 5px);border:1px solid var(--hatch)"></span>Low instability</span>`);
+  if (S.sup && D.support && D.support.n) k.push(`<span class="k"><span class="sq" style="border:1.5px dashed var(--text)"></span>Little history</span>`);
+  if (S.obs && D.obs) k.push(dotKey(INK, "Observed flooding", 9));
+  if (S.pp && D.pp) k.push(lineKey("Practically perfect", 1), dotKey(INK, "Warning impact", 6), dotKey("#7a3db8", "Report only"),
+    `<span class="k"><span class="sq" style="border:1.6px solid #d96f00;width:8px;height:8px;border-radius:0"></span>Considerable</span>`, `<span class="k"><b>&times;</b>Catastrophic</span>`, `<span class="k"><span style="color:#1f5fd1">&#9650;</span>Serious report</span>`);
+  $("legend").innerHTML = h + `<div class="keys">${k.join("")}</div>`;
+  $("legend").hidden = !h && !k.length;
 }
 
-function readout(e) {
-  if (!DATA || !DATA.days[S.day]) return;
-  const D = DATA.days[S.day];
-  const iy = Math.round((e.latlng.lat - DATA.lat0) / DATA.dlat), ix = Math.round((e.latlng.lng - DATA.lon0) / DATA.dlon);
-  if (iy < 0 || ix < 0 || iy >= DATA.ny || ix >= DATA.nx) { $("readout").style.display = "none"; return; }
-  const k = iy * DATA.nx + ix, fg = grids.fg[k];
-  if (fg === 255) { $("readout").style.display = "none"; return; }
-  const sec = (title, rows) => rows.length ? `<div class="g">${title}</div><table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>` : "";
-  const out = [["First guess (UFVS scale)", `${fg}%${tag(catOf(fg))}`]];
-  if (grids.pre) out.push(["Model before rule (UFVS scale)", `${grids.pre[k]}%${tag(catOf(grids.pre[k]))}`]);
-  if (grids.cap && grids.cap[k]) out.push([`<span class="rule">Low-CAPE rule</span>`, `<span class="rule">${D.capped.rule === "d2b" ? "limited to Slight" : "capped to 14%"}</span>`]);
-  for (const c of Object.keys(grids.wpc)) out.push([`WPC ${c}`, tag(grids.wpc[c][k])]);
-  const gd = [], hy = [];
-  for (const [key, g] of Object.entries(grids.f)) {
-    if (g[k] === 255) continue;
-    const sp = DATA.specs[key], v = g[k] * sp.s + sp.o;
-    const row = [sp.label.replace(" (Day 1)", "").replace(" (display only)", ""), fmt(sp, v)];
-    (sp.group === "Rainfall guidance" ? gd : sp.group === "Outlook" ? out : hy).push(row);
+// ---------- hover and point details ----------
+function cellAt(lat, lng) {
+  if (!DATA) return null;
+  const iy = Math.round((lat - DATA.lat0) / DATA.dlat), ix = Math.round((lng - DATA.lon0) / DATA.dlon);
+  if (iy < 0 || ix < 0 || iy >= DATA.ny || ix >= DATA.nx) return null;
+  const k = iy * DATA.nx + ix;
+  return grids.fg && grids.fg[k] !== 255 ? { k, lat: DATA.lat0 + iy * DATA.dlat, lon: DATA.lon0 + ix * DATA.dlon } : null;
+}
+function valueAt(key, k) {   // text of one layer at a cell, or null
+  if (key === "fg" || key === "pre") { const g = grids[key]; return g && g[k] !== 255 ? `${g[k]}%` : null; }
+  if (key === "wet") return grids.wet && grids.wet[k] !== 255 ? `${(grids.wet[k] / 10).toFixed(1)}x (${(grids.wetmm[k] * 2 / 25.4).toFixed(1)}")` : null;
+  const g = grids.f[key], sp = DATA.specs[key]; if (!g || g[k] === 255 || !sp) return null;
+  return fmt(sp, g[k] * sp.s + sp.o);
+}
+const isProb = key => key === "fg" || key === "pre" || ((DATA.specs[key] || {}).pal === "prob");
+const pctAt = (key, k) => key === "fg" || key === "pre" ? grids[key][k] : Math.round(grids.f[key][k] * DATA.specs[key].s * 100);
+map.on("mousemove", e => {
+  const c = S.tab === "map" && !isMobile() ? cellAt(e.latlng.lat, e.latlng.lng) : null, t = $("tip");
+  if (!c) { t.style.display = "none"; return; }
+  const D = DATA.days[S.day], key = S.base === "none" ? mainKey(D) : S.base, v = key === "refs" ? null : valueAt(key, c.k), rows = [];
+  if (key === "refs") { const F = refsNow(), w = winNow(), x = F && (w ? winAt(w, e.latlng.lat, e.latlng.lng) : refsAt(F, S.rkey, e.latlng.lat, e.latlng.lng)); if (F && x !== undefined) { rows.push([nameOf(key) + (w ? `, ${span(w)}` : ""), x ? refsTxt(S.rkey, x) : "no data"]); const p = !w && x && refsPeak(F, S.rkey, x); if (p) rows.push(["Highest chance", p]); } }
+  if (v != null) rows.push([nameOf(key), v + (isProb(key) && catOf(pctAt(key, c.k)) ? ` ${CATN[catOf(pctAt(key, c.k))]}` : "")]);
+  if (S.wpc && S.cyc) rows.push([`WPC ${S.cyc}`, CATN[grids.wpc[S.cyc][c.k]]]);
+  if (S.obs && grids.obs) rows.push(["Observed flooding", grids.obs[c.k] ? "yes" : "no"]);
+  if (S.pp && grids.pp) rows.push(["Practically perfect", CATN[grids.pp[c.k]]]);
+  t.innerHTML = rows.map(r => `<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+  t.style.display = rows.length ? "block" : "none";
+  const w = $("map").clientWidth, p = e.containerPoint;
+  t.style.left = (p.x + 16 + t.offsetWidth > w ? p.x - t.offsetWidth - 12 : p.x + 16) + "px";
+  t.style.top = Math.max(4, p.y - t.offsetHeight - 8) + "px";
+});
+map.on("mouseout", () => $("tip").style.display = "none");
+map.on("click", e => {
+  if (!cellAt(e.latlng.lat, e.latlng.lng)) return;
+  S.pt = [e.latlng.lat, e.latlng.lng]; setPane("point"); $("side").classList.add("open"); draw();
+});
+function setPane(p) {
+  S.pane = p;
+  $("panes").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  $("p-layers").hidden = p !== "layers"; $("p-point").hidden = p !== "point";
+}
+function nearCity(lat, lon) {
+  let best = null;
+  for (const c of CITIES) { const d = Math.hypot((c.lat - lat) * 69, (c.lon - lon) * 69 * Math.cos(lat * Math.PI / 180)); if (!best || d < best[0]) best = [d, c.n + (c.s ? `, ${c.s}` : "")]; }
+  return best && best[0] < 120 ? (best[0] < 20 ? best[1] : `${Math.round(best[0] / 5) * 5} miles from ${best[1]}`) : null;
+}
+function showPoint() {
+  const el = $("p-point"), c = S.pt && cellAt(S.pt[0], S.pt[1]), D = DATA && DATA.days[S.day];
+  if (!c || !D) { el.innerHTML = `<p class="empty">Select a place on the map to see every value there.</p>`; return; }
+  const key = mainKey(D), p = pctAt(key, c.k), where = nearCity(c.lat, c.lon), ll = `${c.lat.toFixed(1)}°N, ${Math.abs(c.lon).toFixed(1)}°W`;
+  let h = `<div class="where">${where || ll}</div><div class="sub">${where ? ll + " · " : ""}Day ${S.day}, ${dLong(D.valid)}</div>`;
+  h += `<div class="big"><span class="v">${p}%</span>${tag(catOf(p))}</div><div class="sub">${nameOf(key)}</div>`;
+  // the same point on every day of this run
+  const rows = [1, 2, 3, 4, 5].filter(d => DATA.days[d]).map(d => {
+    const X = DATA.days[d], mk = mainKey(X), cell = o => { const g = dec(o.grid)[c.k]; return g === 255 ? null : g; };
+    const a = mk === "fg" ? cell(X.fg) : cell(X.fields.fg_imp), u = X.fields && X.fields.fg_imp_upd ? cell(X.fields.fg_imp_upd) : null;
+    const cy = Object.keys(X.wpc || {}), w = cy.length ? cell(X.wpc[cy.includes(S.cyc) ? S.cyc : cy[cy.length - 1]]) : null;
+    return { d, X, a, u, w };
+  }), anyU = rows.some(r => r.u != null);
+  h += `<h3>This point, by day</h3><table class="days"><tr><th>Day</th><th>First guess</th>${anyU ? "<th>Midday</th>" : ""}<th>WPC</th></tr>` + rows.map(r =>
+    `<tr class="${r.d === S.day ? "cur" : ""}"><td>${r.d}, ${fmtD(at(r.X.valid), { weekday: "short" })}</td><td>${chip(r.a)}</td>${anyU ? `<td>${r.u == null ? "" : chip(r.u)}</td>` : ""}<td>${r.w == null ? "-" : tag(r.w)}</td></tr>`).join("") + "</table>";
+  if (grids.obs || grids.pp) h += `<h3>What happened</h3><table>${grids.obs ? `<tr><td>Observed flooding</td><td>${grids.obs[c.k] ? "<b>yes</b>" : "no"}</td></tr>` : ""}${grids.pp ? `<tr><td>Practically perfect</td><td>${tag(grids.pp[c.k])}</td></tr>` : ""}</table>`;
+  h += pointNotes(D, c.k) + refsPoint(D);
+  for (const [g, ks] of groupsOf(D).slice(1, 3)) {
+    const r = ks.map(k => [k, valueAt(k, c.k)]).filter(x => x[1] != null);
+    if (r.length) h += `<h3>${g}</h3><table>${r.map(([k, v]) => `<tr><td>${nameOf(k)}</td><td>${v}</td></tr>`).join("")}</table>`;
   }
-  const ctx = [];
-  if (grids.wet && grids.wet[k] !== 255) ctx.push(["30-day rain", `${(grids.wet[k] / 10).toFixed(1)}x normal (${(grids.wetmm[k] * 2 / 25.4).toFixed(1)}")`]);
-  if (grids.obs) ctx.push(["Verification", grids.obs[k] ? "<b>observed</b>" : `<span class="none">not observed</span>`]);
-  if (grids.pp) ctx.push(["Practically perfect", grids.pp[k] ? `<b>${CATN[grids.pp[k]]}</b>` : `<span class="none">none</span>`]);
-  const lat = DATA.lat0 + iy * DATA.dlat, lon = DATA.lon0 + ix * DATA.dlon;
-  let sup = "";
+  if (!["none", key].includes(S.base) && isProb(S.base)) h += `<h3>On the map now</h3><table><tr><td>${nameOf(S.base)}</td><td>${valueAt(S.base, c.k) || "-"}</td></tr></table>`;
+  el.innerHTML = h; wireRefs(el);
+}
+const chip = v => v == null ? "-" : catOf(v) ? `<span class="tag" style="background:${TAGC[catOf(v)]}">${v}%</span>` : `<span class="none">${v}%</span>`;
+function pointNotes(D, k) {
+  let out = "";
+  const note = (t, x) => out += `<div class="sup"><b>${t}</b>${x}</div>`;
+  if (grids.cap && grids.cap[k]) note("Low instability", (D.capped.rule === "d2b" ? "Held at Slight in the underlying model because instability is low." : "Capped at 14% in the underlying model because instability is low.")
+    + (D.capped.rule === "d2b" && grids.scope && grids.scope[k] === 1 ? " Cells like this one tend to bring fewer warnings and impacts for the same rain chance." : ""));
   const r = grids.sup && grids.sup[k] !== 255 ? D.support.strata[grids.sup[k]] : null;
   if (r && r.flag) {
-    const pv = grids.pre ? grids.pre[k] : fg, pc = v => `${Math.round(v * 100)}%`;
-    const bin = r.bin >= 0.40 ? "40%+" : r.bin >= 0.25 ? "25-40%" : "15-25%";
-    const seen = r.cells ? `${r.cells} cells on ${r.days} day${r.days === 1 ? "" : "s"} (${r.systems} separate system${r.systems === 1 ? "" : "s"}); `
-      + `official verification (UFVS) observed ${pc(r.obs)}${r.days > 1 ? ` (likely range ${pc(r.lo)}-${pc(r.hi)})` : ""} against the model's ${pc(r.fc)}` : "none";
-    sup = `<div class="sup"><b>Limited calibration support</b>The final calibration step was fitted on forecasts from Jul 2025 - Oct 2026. `
-      + `Similar cells in that sample (${r.area}, ${r.regime}, ${r.season} season, ${bin}): ${seen}.`
-      + (r.above ? ` Today's ${pv}% is above the highest model value in that sample (${pc(r.pmax)}).` : "")
-      + ` This is about the recent calibration sample only: the underlying models were trained on 2002-2024 and likely include comparable weather. `
-      + `Display only: the probability and category are unchanged.</div>`;
+    const pv = grids.pre ? grids.pre[k] : grids.fg[k], pc = v => `${Math.round(v * 100)}%`, bin = r.bin >= 0.40 ? "40% or more" : r.bin >= 0.25 ? "25 to 40%" : "15 to 25%";
+    note("Little history", `Calibration used forecasts from July 2025 to October 2026. For cells like this one (${r.area}, ${r.regime}, ${r.season} season, ${bin}) it had `
+      + (r.cells ? `${r.cells} cells on ${r.days} day${r.days === 1 ? "" : "s"}. Flooding was observed in ${pc(r.obs)} of them, against ${pc(r.fc)} forecast${r.days > 1 ? ` (likely range ${pc(r.lo)} to ${pc(r.hi)})` : ""}.` : "none.")
+      + (r.above ? ` Today's ${pv}% is above anything in that sample (highest ${pc(r.pmax)}).` : "") + " The value shown is unchanged.");
   }
-  // D2b consequence note (doctrine proposal v2, forecaster 2026-11-04): governed D2b cells in scope; display only
-  if (grids.cap && grids.cap[k] && D.capped.rule === "d2b" && grids.scope && grids.scope[k] === 1)
-    sup += `<div class="sup"><b>Lower-consequence regime</b>Low CAPE and low forecast rainfall rates are associated with lower `
-      + `flash-flood warning and impact yield than other cells at comparable rainfall probabilities. The rainfall probability is unchanged.</div>`;
-  $("readout").innerHTML = `<div class="h">Day ${S.day} &middot; ${fmtDate(D.valid, true)}<small>${lat.toFixed(1)}&deg;N ${Math.abs(lon).toFixed(1)}&deg;W</small></div>` +
-    sec("Outlook", out) + sup + sec("Rainfall guidance", gd) + sec("Hydrology & instability", hy) + sec("Context", ctx);
-  $("readout").style.display = "block";
+  return out;
 }
-map.on("mousemove", readout); map.on("click", readout);
-map.on("mouseout", () => { if (!matchMedia("(max-width: 760px)").matches) $("readout").style.display = "none"; });
 
+// ---------- REFS: the newest ensemble run, whatever the outlook used ----------
+// Files refs_<valid day>_<cycle>.json from scripts/refs_layers.py (its own job, four times a day); refs.json lists them.
+// S.rkey is the product: ffg_<hours|any>, rain_<hours>_<inches>, ari_<hours>_<years> or qpf. S.rc is a chosen cycle, "" = the newest whole-day one.
+const RP = [.05, .10, .20, .30, .50, .70, .90, 1.01], RQ = [.1, .25, .5, 1, 1.5, 2, 3, 1e9], RH = ["1", "3", "6", "12", "24"];
+const RCOL = DARK ? ["#234766", "#2a628c", "#357fb3", "#559cd0", "#86bce4", "#b9daf2", "#eaf5fd"] : ["#d9e8f5", "#b3d1e9", "#82b5da", "#4d94c7", "#2673b0", "#125194", "#08306b"];
+const RROWS = [["Over FFG", h => `ffg_${h}`], ...["0.5", "1", "2", "3", "5", "8"].map(a => [`${a} in`, h => `rain_${h}_${a}`]), ...["2", "5", "10", "25", "50", "100"].map(y => [`${y}-year`, h => `ari_${h}_${y}`])];
+let RIDX = { days: {} };
+const RCACHE = new Map();
+const cycAt = c => new Date(`${iso(c.slice(0, 8))}T${c.slice(8)}:00:00Z`), cycName = c => `${c.slice(8)}Z ${fmtD(cycAt(c), { weekday: "short" })}`;
+const cycOf = v => RIDX.days[v] || [], partDay = (c, v) => cycAt(c) > at(v);
+function cycNow(v) { const cs = cycOf(v); return cs.includes(S.rc) ? S.rc : cs.find(c => !partDay(c, v)) || cs[0] || null; }
+const getRefs = (v, c) => refsFile(`refs_${v.replace(/-/g, "")}_${c}.json`);
+function refsFile(n) {   // the loaded file, or null while it loads (then the page is drawn again)
+  const x = RCACHE.get(n);
+  if (x) return x.f ? x : null;
+  RCACHE.set(n, {});
+  getJ(n).then(d => { RCACHE.set(n, d); if (RCACHE.size > 16) RCACHE.delete(RCACHE.keys().next().value); if (S.tab === "map" && DATA) draw(); })
+    .catch(() => { toast("Could not load that REFS run"); setTimeout(() => RCACHE.delete(n), 20000); });
+  return null;
+}
+const refsNow = () => { const v = DATA.days[S.day].valid, c = cycNow(v); return c ? getRefs(v, c) : null; };
+const hrs = h => `${h}-hour`, inch = a => `${a} ${+a === 1 ? "inch" : "inches"}`;
+function refsName(k) {
+  const [a, h, t] = k.split("_");
+  return a === "qpf" ? "REFS mean rain" : a === "ffg" ? `REFS chance of rain over ${h === "any" ? "" : hrs(h) + " "}flash flood guidance`
+    : a === "ari" ? `REFS chance of ${t}-year rain in ${h} hours` : `REFS chance of ${inch(t)} in ${h === "1" ? "1 hour" : h + " hours"}`;
+}
+NAMES.refs = ["REFS", ""];
+// outlines are stored in hundredths of a degree, each ring as one flat list: the first point, then the steps
+const rings = ps => ({ type: "MultiPolygon", coordinates: ps.map(p => p.map(r => { const o = []; let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) o.push([(x += r[i]) / 100, (y += r[i + 1]) / 100]); return o; })) });
+const feats = b => b.map(([i, g]) => ({ type: "Feature", properties: { band: i }, geometry: rings(g) }));
+function refsBands() {
+  const w = winNow(), F = refsNow();
+  if (w) { const x = winLayer(w); return x ? x.feats ||= feats(x[1]) : []; }
+  const e = F && F.f[S.rkey]; return e ? e.feats ||= feats(e.b) : [];
+}
+// The time slider. S.rw = end of the chosen window in hours after 12Z, 0 = the whole day (highest window at each spot).
+const durOf = k => k === "qpf" ? 6 : +k.split("_")[1] || 0, clock = h => String((12 + h) % 24).padStart(2, "0"), span = w => `${clock(w - durOf(S.rkey))}–${clock(w)}Z`;
+function winsOf(F) { const v = DATA.days[S.day].valid; return F && F.win && F.win[S.rkey] && ((RIDX.windows || {})[v] || []).includes(F.cycle) ? F.win[S.rkey] : []; }
+function winNow() { if (!S.rw || S.base !== "refs") return 0; const ws = winsOf(refsNow()); return ws.length ? ws.reduce((a, b) => Math.abs(b - S.rw) < Math.abs(a - S.rw) ? b : a) : 0; }
+const winFile = F => refsFile(`refsw_${F.valid.replace(/-/g, "")}_${F.cycle}_${durOf(S.rkey)}.json`);
+function winLayer(w) { const F = refsNow(), W = F && winFile(F); return W ? W.f[S.rkey].find(x => x[0] === w) : null; }
+function winAt(w, lat, lng) { const x = winLayer(w), F = refsNow(); return x ? refsVal(x.e ||= { g: x[2] }, F.grid, S.rkey, lat, lng) : undefined; }
+const winStart = D => new Date(at(D.valid).getTime() + (winNow() - durOf(S.rkey)) * 36e5);
+let playT = null;
+function play(on) { clearInterval(playT); playT = on ? setInterval(() => { if (S.tab !== "map" || S.base !== "refs") play(false); else if (refsNow() && winFile(refsNow())) stepWin(1, true); }, 900) : null; refsBar(); }
+function stepWin(d, wrap) {
+  const ws = winsOf(refsNow()); if (!ws.length) { toast("No time steps for this layer"); return; }
+  let i = S.rw ? ws.indexOf(winNow()) + d : d > 0 ? 0 : ws.length - 1;
+  if (i < 0 || i >= ws.length) i = wrap ? 0 : -1;
+  S.rw = i < 0 ? 0 : ws[i]; draw();
+}
+function refsBar() {
+  const el = $("rbar"), F = S.base === "refs" ? refsNow() : null, ws = winsOf(F); el.hidden = !ws.length;
+  if (!ws.length) { if (playT) { clearInterval(playT); playT = null; } return; }
+  const w = winNow(), start = winStart(DATA.days[S.day]);
+  if (!el.firstChild) {
+    el.innerHTML = `<button id="rday">Whole day</button><button id="rplay" aria-label="Play"></button><input type="range" id="rt" min="0" step="1" aria-label="Time of day"><span id="rlab"></span>`;
+    $("rday").onclick = () => { S.rw = 0; play(false); draw(); };
+    $("rplay").onclick = () => { if (playT) play(false); else { if (!S.rw) stepWin(1); play(true); } };
+    $("rt").oninput = e => { const a = winsOf(refsNow()); if (playT) play(false); S.rw = a[+e.target.value]; draw(); };
+  }
+  $("rday").className = w ? "" : "on"; $("rplay").innerHTML = playT ? '<svg width="10" height="11"><path d="M0 0h3.4v11H0zM6.4 0h3.4v11H6.4z" fill="currentColor"/></svg>' : '<svg width="10" height="11"><path d="M0 0l10 5.5L0 11z" fill="currentColor"/></svg>'; $("rplay").setAttribute("aria-label", playT ? "Pause" : "Play");
+  $("rt").max = ws.length - 1; $("rt").value = w ? ws.indexOf(w) : 0; $("rt").classList.toggle("off", !w);
+  $("rlab").textContent = !w ? (S.rkey === "qpf" ? "24-hour total" : `Highest ${durOf(S.rkey)}-hour window at each spot`) : !winFile(F) ? "Loading" : `${span(w)} ${fmtD(start, { weekday: "short" })}`;
+}
+// this spot through the day: one bar per window of the layer on the map
+function refsHours(la, lo) {
+  const F = refsNow(), ws = winsOf(F); if (S.base !== "refs" || !ws.length) return "";
+  if (!winFile(F)) return '<p class="sub">Loading the time of day</p>';
+  const vs = ws.map(w => winAt(w, la, lo)), q = S.rkey === "qpf", w0 = winNow(), top = q ? Math.max(1, ...vs.map(x => x ? x.v : 0)) : 100;
+  if (!vs.some(x => x)) return "";
+  const b = vs.map((x, i) => `<button data-w="${ws[i]}" class="${ws[i] === w0 ? "on" : ""}" title="${span(ws[i])}: ${x ? refsTxt(S.rkey, x) : "no data"}" aria-label="${span(ws[i])}: ${x ? refsTxt(S.rkey, x) : "no data"}"><i style="height:${x ? Math.max(1, Math.round(44 * x.v / top)) : 0}px"></i></button>`).join("");
+  return `<h3>${refsName(S.rkey).replace(/^REFS c/, "C")}, by time</h3><div class="hrs">${b}</div><div class="hrl"><span>${span(ws[0])}</span><span>${span(ws[ws.length - 1])}</span></div>`;
+}
+function unrun(b, n) {   // the readout grids shorten runs of 0 and 255 to the value and its length
+  const s = dec(b), a = new Uint8Array(n); let j = 0;
+  for (let i = 0; i < s.length; i++) { const v = s[i]; if (v === 0 || v === 255) { const m = s[++i]; a.fill(v, j, j + m); j += m; } else a[j++] = v; }
+  return a;
+}
+const refsAt = (F, k, lat, lng) => F.f[k] ? refsVal(F.f[k], F.grid, k, lat, lng) : undefined;
+function refsVal(e, grid, k, lat, lng) {   // {v: percent or inches, w: end of the peak window in hours after 12Z}; null = no data
+  const [la, lo, d, ny, nx] = grid, g = e.gd ||= unrun(e.g, ny * nx), y = (la - lat) / d, x = (lng - lo) / d, i = Math.floor(y), j = Math.floor(x), n = Math.round(y) * nx + Math.round(x);
+  if (i < 0 || j < 0 || i >= ny - 1 || j >= nx - 1 || g[n] === 255) return null;
+  let s = 0, m = 0;
+  for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) { const q = g[(i + a) * nx + j + b], w = (a ? y - i : i + 1 - y) * (b ? x - j : j + 1 - x); if (q !== 255) { s += q * w; m += w; } }
+  const w = e.w ? (e.wd ||= unrun(e.w, ny * nx))[n] : 0;
+  return { v: k === "qpf" ? s / m * .05 : s / m, w };
+}
+const zAt = (v, h) => `${String((12 + h) % 24).padStart(2, "0")}Z`;
+const refsTxt = (k, x) => k === "qpf" ? `${x.v.toFixed(1)}"` : `${Math.round(x.v)}%`;
+function refsPeak(F, k, x) { const h = +k.split("_")[1]; return x && x.w && h ? `${zAt(F.valid, x.w - h)}–${zAt(F.valid, x.w)}` : ""; }
+// one table for every product: rows = amount, columns = hours; cell(k) gives the value to show
+function refsTable(F, cell) {
+  const band = v => { let i = -1; RP.forEach((l, j) => { if (v >= l * 100 - .5 && j < 7) i = j; }); return i; }, light = i => DARK ? i >= 3 : i <= 3;
+  const row = ([lab, key], i) => `<tr class="${[1, 7].includes(i) ? "gap" : ""}"><th>${lab}</th>${RH.map(h => {
+    const k = key(h); if (F && !F.f[k]) return "<td></td>";
+    const v = F ? cell(k) : undefined, b = v == null ? -1 : band(v);
+    return !F && ((/^ffg/.test(k) && +h > 6) || (/^ari/.test(k) && !["6", "24"].includes(h))) ? "<td></td>" : `<td><button data-r="${k}" title="${refsName(k)}" class="${S.base === "refs" && S.rkey === k ? "on" : ""}" style="${b >= 0 ? `background:${RCOL[b]};color:${light(b) ? "#101418" : "#fff"}` : ""}">${v === undefined ? "&middot;" : v === null ? "&ndash;" : Math.round(v)}</button></td>`; }).join("")}</tr>`;
+  return `<table class="rx"><tr><th>%</th>${RH.map(h => `<th>${h} h</th>`).join("")}</tr>${RROWS.map(row).join("")}</table>`;
+}
+function refsPick(D) {   // the block under "REFS" in the layer list
+  const cs = cycOf(D.valid), c = cycNow(D.valid), F = refsNow(), u = D.refs || {};
+  const used = x => (x === S.run + "00" && [u.fg_imp, u.fg_imp_upd].some(t => /^00Z REFS/.test(t || ""))) || (x === S.run + "12" && /^12Z REFS/.test(u.fg_imp_upd || ""));
+  const b = k => `<button data-r="${k}" class="${S.rkey === k ? "on" : ""}">`;
+  return `<div class="refs"><div class="cyc">${cs.map(x => `<button data-rc="${x}" class="${x === c ? "on" : ""}" title="${partDay(x, D.valid) ? "Covers only the rest of the day" : ""}">${cycName(x)}${partDay(x, D.valid) ? "*" : ""}${used(x) ? " &#9679;" : ""}</button>`).join("")}</div>
+    ${cs.some(x => partDay(x, D.valid)) ? "<p>* Covers only the rest of the day.</p>" : ""}${cs.some(used) ? "<p>&#9679; Used by our outlook.</p>" : ""}
+    <div class="cyc">${b("ffg_any")}Over FFG, any window</button>${b("qpf")}Mean rain</button></div>
+    ${refsTable(F, k => F.f[k].mx)}<p>Highest chance in the country in any window of the day. Select one to map it.</p></div>`;
+}
+function wireRefs(el) {
+  el.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { S.rkey = b.dataset.r; setBase("refs"); });
+  el.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const w = +b.dataset.w; S.rw = w === winNow() ? 0 : w; if (playT) play(false); draw(); });
+  el.querySelectorAll("[data-rc]").forEach(b => b.onclick = () => { const v = DATA.days[S.day].valid; S.rc = ""; if (b.dataset.rc !== cycNow(v)) S.rc = b.dataset.rc; draw(); });
+}
+function refsPoint(D) {   // the block in Point details
+  const c = cycNow(D.valid); if (!c) return "";
+  const F = refsNow(), [la, lo] = S.pt;
+  if (!F) return `<h3>REFS, ${cycName(c)} run</h3><p class="sub">Loading</p>`;
+  const q = refsAt(F, "qpf", la, lo), pk = ["1", "3", "6"].map(h => [h, refsAt(F, `ffg_${h}`, la, lo)]).filter(x => x[1] && x[1].v >= 5).map(([h, x]) => `${h} h ${refsPeak(F, `ffg_${h}`, x)}`);
+  return `<h3>REFS chances, ${cycName(c)} run${partDay(c, D.valid) ? " (rest of the day)" : ""}</h3>${refsTable(F, k => { const x = refsAt(F, k, la, lo); return x ? x.v : null; })}
+    <div class="sub" style="margin-top:5px">${q ? `Mean rain ${q.v.toFixed(1)}". ` : ""}${pk.length ? `Flash flood guidance is most at risk ${pk.join(", ")}. ` : ""}Each value is the highest window of the day. Select one to map it.</div>${refsHours(la, lo)}`;
+}
+async function refreshRefs(first) {
+  let d; try { d = await fetch("refs.json", { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); }); } catch (e) { return; }
+  const old = RIDX; RIDX = d;
+  if (first || !DATA || d.built === old.built) return;
+  const v = DATA.days[S.day].valid, n = cycOf(v)[0];
+  if (S.tab === "map") draw();
+  if (n && n !== (old.days[v] || [])[0]) toast(`New REFS run: ${cycName(n)}`);
+}
+setInterval(() => { if (!document.hidden) refreshRefs(); }, 3e5);
+
+// ---------- side by side: small maps drawn from the same data ----------
+const CW = 640, CH = 400;
+const small = (() => {   // the map's projection, fitted to a CW x CH canvas
+  const q = CORNERS.map(p => AEA.xy(...p)), xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min((CW - 24) / (x1 - x0), (CH - 20) / (y1 - y0)), ox = (CW - k * (x1 - x0)) / 2, oy = (CH - k * (y1 - y0)) / 2;
+  return (lon, lat) => { const [x, y] = AEA.xy(lon, lat); return [ox + k * (x - x0), oy + k * (y1 - y)]; };
+})();
+function pathOf(geoms, keep) {
+  const p = new Path2D();
+  const ring = r => { if (keep && !r.some(q => q[0] > -130 && q[0] < -62 && q[1] > 22 && q[1] < 52)) return; r.forEach((q, i) => { const [x, y] = small(q[0], q[1]); i ? p.lineTo(x, y) : p.moveTo(x, y); }); };
+  for (const g of geoms) {
+    if (!g) continue;
+    if (g.type === "LineString") ring(g.coordinates);
+    else if (g.type === "Polygon" || g.type === "MultiLineString") g.coordinates.forEach(ring);
+    else if (g.type === "MultiPolygon") g.coordinates.forEach(a => a.forEach(ring));
+  }
+  return p;
+}
+const EDGES = BASE.then(b => ({ land: pathOf([b.land]), us: pathOf([b.us]), lakes: pathOf([b.lakes], true), ...Object.fromEntries(["coast", "states", "countries"].map(k => [k, pathOf(b[k], true)])) }));
+async function smallMap(cv, o) {   // o: {bands} or {pp}, wpc (lines), obs (points)
+  const E = await EDGES, r = Math.min(2, devicePixelRatio || 1);
+  cv.width = CW * r; cv.height = CH * r;
+  const c = cv.getContext("2d"); c.scale(r, r); c.lineJoin = "round";
+  c.fillStyle = css("--sea"); c.fillRect(0, 0, CW, CH);
+  for (const [k, v] of [["land", "--land"], ["us", "--us"], ["lakes", "--sea"]]) { c.fillStyle = css(v); c.fill(E[k], "evenodd"); }
+  for (const f of o.bands || []) { c.fillStyle = PROB.colors[f.properties.band]; c.fill(pathOf([f.geometry]), "evenodd"); }
+  for (const f of [...(o.pp || [])].sort((a, b) => a.properties.cat - b.properties.cat)) { c.fillStyle = PROB.colors[[0, 0, 1, 3, 5][f.properties.cat]]; c.fill(pathOf([f.geometry]), "evenodd"); }
+  for (const [k, w] of [["coast", 0.7], ["states", 0.7], ["countries", 1]]) { c.strokeStyle = LINE[k]; c.lineWidth = w; c.stroke(E[k]); }
+  for (const f of trim(o.wpc)) { const p = pathOf([f.geometry]); c.strokeStyle = HALO; c.lineWidth = 4; c.stroke(p); c.strokeStyle = CCOL[f.properties.cat]; c.lineWidth = 2; c.stroke(p); }
+  c.fillStyle = INK; c.strokeStyle = HALO; c.lineWidth = 0.8;
+  for (const f of o.obs || []) { const [x, y] = small(...f.geometry.coordinates); c.beginPath(); c.arc(x, y, 1.9, 0, 7); c.fill(); c.stroke(); }
+}
+function top_(g) { let m = 0; for (const v of g) if (v !== 255 && v > m) m = v; return m; }
+function dayCard(R, d, title, sub, click) {   // one forecast map: first guess with WPC outlines
+  const D = R.days[d], b = document.createElement("button"); b.className = "cardx";
+  const mk = D.fields && D.fields.fg_imp ? D.fields.fg_imp : D.fg, cy = Object.keys(D.wpc || {}), w = cy.length ? D.wpc[cy[cy.length - 1]] : null, m = top_(dec(mk.grid));
+  b.innerHTML = `<header><b>${title}</b><span>${sub}</span></header><canvas role="img" aria-label="${title} first guess, highest ${m}%"></canvas><footer><span>Highest ${m}%${catOf(m) ? tag(catOf(m)) : ""}</span>${w ? `<span>WPC ${cy[cy.length - 1]}${tag(top_(dec(w.grid)))}</span>` : ""}</footer>`;
+  b.onclick = click;
+  smallMap(b.querySelector("canvas"), { bands: mk.bands, wpc: w && w.lines });
+  return b;
+}
+function keyCard(title, text) {
+  const x = document.createElement("div"); x.className = "cardx info";
+  x.innerHTML = `<h4>${title}</h4><div class="legend2">${probRamp()}<div class="keys">${lineKey("WPC, latest issuance")}${S.mode === "valid" ? dotKey(INK, "Observed flooding") : ""}</div></div>${text.map(t => `<p>${t}</p>`).join("")}`;
+  return x;
+}
+let cmpToken = 0;
+async function drawCompare() {
+  if (!DATA) return;
+  const tok = ++cmpToken, G = $("cgrid"), go = (run, day) => async () => { S.run = run; S.day = day; S.want = "fg_imp"; setTab("map"); await loadRun(); };
+  $("modes").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === S.mode));
+  const val = S.mode === "valid"; $("runstep").hidden = val; $("datestep").hidden = !val; writeHash();
+  if (!val) {
+    $("ctitle").textContent = `${runName(S.run)} run, Days 1–5`;
+    $("clead").textContent = "The first guess for each day, with WPC's latest outlook outlined. Select a map to open it.";
+    const cards = [1, 2, 3, 4, 5].filter(d => DATA.days[d]).map(d => dayCard(DATA, d, `Day ${d}`, dLong(DATA.days[d].valid), go(S.run, d)));
+    G.replaceChildren(...cards, keyCard("Key", ["Outlines are WPC's outlook, for comparison. The model does not use it."]));
+    return;
+  }
+  const opts = [...$("vdate").options].map(o => o.value), v = S.vdate = opts.includes(S.vdate) ? S.vdate : DATA.days[S.day].valid;
+  $("vdate").value = v; const i = opts.indexOf(v); $("dnewer").disabled = i <= 0; $("dolder").disabled = i >= opts.length - 1;
+  $("ctitle").textContent = `Valid ${dLong(v)}`;
+  $("clead").textContent = "How the first guess for one date changed from Day 5 down to Day 1. Select a map to open it.";
+  const slots = [5, 4, 3, 2, 1].map(d => ({ d, run: addDays(v, 1 - d).replace(/-/g, "") }));
+  const hold = slots.map(s => { const x = document.createElement("div"); x.className = "cardx"; x.innerHTML = `<header><b>Day ${s.d}</b><span>${runName(s.run)} run</span></header><div class="wait">${RUNS.some(r => r.init === s.run) ? "Loading" : "This run is not available"}</div>`; return x; });
+  const last = keyCard("Key", ["Observed flooding and the practically perfect outlook appear here after the event."]);
+  G.replaceChildren(...hold, last);
+  let truth = null;
+  await Promise.all(slots.map(async (s, j) => {
+    if (!RUNS.some(r => r.init === s.run)) return;
+    let R; try { R = await getRun(s.run); } catch (e) { if (tok === cmpToken) hold[j].querySelector(".wait").textContent = "Could not load this run"; return; }
+    if (tok !== cmpToken || !R.days[s.d]) return;
+    if (R.days[s.d].obs || R.days[s.d].pp) truth = !truth || (R.days[s.d].pp && !truth.pp) ? R.days[s.d] : truth;
+    hold[j].replaceWith(dayCard(R, s.d, `Day ${s.d}`, `${runName(s.run)} run`, go(s.run, s.d)));
+  }));
+  if (tok !== cmpToken || !truth) return;
+  const x = document.createElement("div"); x.className = "cardx";
+  const t = truth.pp ? top_(dec(truth.pp.grid)) : 0;
+  x.innerHTML = `<header><b>What happened</b><span>${truth.pp ? (truth.pp.status === "final" ? "final" : "provisional") : "early look"}</span></header><canvas role="img" aria-label="Observed flooding and practically perfect outlook"></canvas><footer>${truth.pp ? `<span>Practically perfect${tag(t)}</span>` : ""}${truth.obs ? `<span>Dots: observed flooding (${obsShort(truth.obs.source)})</span>` : ""}</footer>`;
+  smallMap(x.querySelector("canvas"), { pp: truth.pp && truth.pp.lines, obs: truth.obs && truth.obs.points });
+  last.replaceWith(x);
+}
+
+// ---------- scores ----------
+let scoresLoaded = false;
+async function drawScores() {
+  if (scoresLoaded) return;
+  const none = `<div class="box"><p style="margin-top:12px">The scores are not available right now. They are rebuilt after each run.</p></div>`;
+  let s; try { s = await getJ("scores.json"); } catch (e) { $("scorebox").innerHTML = none; return; }
+  scoresLoaded = true;
+  const R = s.reliability || {}, C = s.catch || [], pc = v => v == null ? "-" : `${Math.round(v * 100)}%`;
+  let h = "";
+  if (R.rows) {
+    const word = (f, o, n) => n < 30 ? ["Too few to judge", "var(--faint)"] : o < f - 10 ? ["Too high", "var(--bad)"] : o > f + 10 ? ["Too low", "var(--accent)"] : ["About right", "var(--good)"];
+    h += `<h3>When it gives a chance, how often does flooding follow?</h3><p class="lead">Live runs, all five days together. Within 10 points counts as about right. A cell is about 30 miles across, and small samples swing a lot.</p>
+      <div class="box"><table class="scoretab"><tr><th class="v">Region</th>${R.bins.map(b => `<th>Forecast ${b[0]}&ndash;${b[1]}%</th>`).join("")}</tr>` + R.rows.map(([r, xs]) =>
+      `<tr><th class="v">${{ All: "Whole country", Rest: "Everywhere else" }[r] || r}</th>${xs.map((x, i) => { const dh = `data-h="Forecast ${R.bins[i][0]}&ndash;${R.bins[i][1]}%"`; if (!x) return `<td class="m" ${dh}>No cases</td>`; const w = word(x[0], x[1], x[2]);
+        return `<td ${dh}><b>${Math.round(x[0])}% forecast, ${Math.round(x[1])}% observed</b><div style="color:${w[1]}">${w[0]}</div><div class="m">${x[2].toLocaleString("en-US")} cells, ${x[3]} forecasts</div></td>`; }).join("")}</tr>`).join("") + "</table></div>";
+  }
+  if (C.length) {
+    const g = (d, t, p) => C.find(x => x.days === d && x.truth === t && x.prod === p), days = [...new Set(C.map(x => x.days))];
+    h += `<h3>Flooding caught at Slight or higher, Days 1&ndash;3</h3><p class="lead">Caught is the share of flooded cells inside a Slight or higher. Correct is the share of Slight or higher cells that flooded. WPC is shown for context: the model is calibrated to the same observations used here, and WPC's outlook is not.</p>
+      <div class="box"><table class="scoretab"><tr><th class="v">Period and what counts as flooding</th><th>Model caught</th><th>Model correct</th><th>WPC caught</th><th>WPC correct</th></tr>` + days.flatMap(d => ["cov", "imp"].map(t => {
+        const m = g(d, t, "First guess"), w = g(d, t, "WPC 08Z"); if (!m || !w) return "";
+        return `<tr><th class="v">Last ${d} days<div class="m">${t === "cov" ? "Observed flooding" : "Warnings and reports"}${m.radar ? `, ${m.radar} day${m.radar > 1 ? "s" : ""} on the radar estimate` : ""}</div></th><td data-h="Model caught"><b>${pc(m.slgt[0])}</b></td><td data-h="Model correct"><b>${pc(m.slgt[1])}</b></td><td data-h="WPC caught">${pc(w.slgt[0])}</td><td data-h="WPC correct">${pc(w.slgt[1])}</td></tr>`; })).join("") + "</table></div>";
+  }
+  $("scorebox").innerHTML = h || none;
+}
+
+// ---------- views, controls, keyboard ----------
+function setTab(t) {
+  S.tab = t; $("app").dataset.tab = t;
+  $("tabs").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.t === t); b.setAttribute("aria-current", b.dataset.t === t ? "page" : "false"); });
+  const m = t === "map", c = t === "compare";
+  $("tools").hidden = !m && !c; $("days").hidden = !m; $("toggle").hidden = !m; $("modes").hidden = !c;
+  $("runstep").hidden = c && S.mode === "valid"; $("datestep").hidden = !(c && S.mode === "valid");
+  if (m) { map.invalidateSize({ pan: false }); if (refit) fitUS(); if (DATA) draw(); }
+  if (c) drawCompare();
+  if (t === "scores") drawScores();
+  if (DATA) writeHash();
+}
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => setTab(b.dataset.t));
+$("panes").querySelectorAll("button").forEach(b => b.onclick = () => setPane(b.dataset.p));
+$("modes").querySelectorAll("button").forEach(b => b.onclick = () => { S.mode = b.dataset.m; if (S.mode === "valid") S.vdate = DATA.days[S.day].valid; drawCompare(); });
 $("run").onchange = e => { S.run = e.target.value; loadRun(); };
-$("base").onchange = e => { S.base = S.want = e.target.value; draw(); };
-for (const k of ["capped", "sup", "fgl", "wpc", "obs", "sm", "pp"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
+$("vdate").onchange = e => { S.vdate = e.target.value; drawCompare(); };
+const stepDate = k => { const s = $("vdate"), i = s.selectedIndex + k; if (i >= 0 && i < s.options.length) { S.vdate = s.options[i].value; drawCompare(); } };
+$("dolder").onclick = () => stepDate(1); $("dnewer").onclick = () => stepDate(-1);
+$("days").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) { S.day = +b.dataset.d; draw(); } };
+for (const k of ["fgl", "wpc", "obs", "sm", "pp"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
 $("cwa").checked = S.cwa; $("cwa").onchange = e => { S.cwa = e.target.checked; drawCwa(); if (DATA) writeHash(); };
-drawCwa();
-$("op").oninput = e => { S.op = +e.target.value; draw(); };
-$("toggle").onclick = () => $("panel").classList.toggle("open");
-// keyboard shortcuts (2026-12-02): days, dprog/dt with a valid-time lock, overlay toggles, fill cycling; "?" lists them
-let LOCK = true, toastT = null;
-function toast(msg) { const t = $("toast"); t.innerHTML = msg; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 2200); }
-const ymd = s => new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}T00:00:00Z`);
-async function stepRun(dir) {            // dir -1 = newer run (RUNS is newest first), +1 = older run
-  const ri = RUNS.findIndex(x => x.init === S.run);
-  const D = DATA.days[S.day];
-  const valid = D ? new Date(D.valid + "T00:00:00Z") : null;
+$("hide").onchange = e => setBase(e.target.checked ? "none" : S.last);
+$("op").value = S.op; $("op").oninput = e => { S.op = +e.target.value; draw(); };
+$("toggle").onclick = () => { setPane("layers"); $("side").classList.add("open"); };
+$("sideclose").onclick = () => $("side").classList.remove("open");
+$("stat").onclick = e => { e.stopPropagation(); $("stat").setAttribute("aria-expanded", $("pop").classList.toggle("open")); };
+document.addEventListener("click", e => { if (!e.target.closest("#pop")) { $("pop").classList.remove("open"); $("stat").setAttribute("aria-expanded", "false"); } });
+$("theme").onclick = () => { try { localStorage.setItem("ero_theme", DARK ? "light" : "dark"); } catch (e) {} location.reload(); };
+const ymd = s => new Date(iso(s) + "T00:00:00Z");
+async function stepRun(dir, hold = S.lock && S.tab === "map") {   // dir -1 = newer run (RUNS is newest first), +1 = older run; hold = keep the valid date (dprog/dt)
+  if (!DATA) return;
+  const ri = RUNS.findIndex(x => x.init === S.run), D = DATA.days[S.day], valid = D ? new Date(D.valid + "T00:00:00Z") : null;
   for (let j = ri + dir; j >= 0 && j < RUNS.length; j += dir) {
-    const r = RUNS[j];
-    const day = LOCK && valid ? Math.round((valid - ymd(r.init)) / 864e5) + 1 : S.day;
+    const r = RUNS[j], day = hold && valid ? Math.round((valid - ymd(r.init)) / 864e5) + 1 : S.day;
     if (day < 1 || day > 5 || (r.days && !r.days.map(Number).includes(day))) {
-      if (LOCK) { toast(dir < 0 ? "No newer run has this valid date" : "No older run has this valid date (Day 5 is the longest lead)"); return; }
+      if (hold) { toast(`No ${dir < 0 ? "newer" : "older"} run covers ${dLong(D.valid)}. The run menu has the rest.`); return; }
       continue;
     }
-    S.run = r.init; S.day = day; $("run").value = S.run;
+    S.run = r.init; S.day = day;
     await loadRun();
-    const V = DATA.days[S.day];
-    toast(`${LOCK ? "Valid " + (V ? fmtDate(V.valid, true) : "") + " &middot; " : ""}Day ${S.day} from the ${r.init.slice(4, 6)}/${r.init.slice(6)} 00Z run${r.early ? " (early)" : ""}`);
+    if (hold) toast(`${dLong(D.valid)} as Day ${S.day} of the ${runName(r.init)} run`);
     return;
   }
   toast(dir < 0 ? "This is the newest run" : "This is the oldest run");
 }
+$("older").onclick = () => stepRun(1, false); $("newer").onclick = () => stepRun(-1, false);
 function cycleFill(dir) {
-  const opts = [...$("base").options].filter(o => !o.disabled && o.parentElement.label === "Outlook");
-  if (!opts.length) return;
-  const i = opts.findIndex(o => o.value === S.base);
-  const o = opts[((i < 0 ? 0 : i + dir) + opts.length) % opts.length];
-  S.base = S.want = o.value; $("base").value = o.value; draw(); toast(o.textContent);
+  const D = DATA.days[S.day], ks = [...GROUPS[0][1], "fg"].filter(k => has(D, k)), i = ks.indexOf(S.base);
+  setBase(ks[((i < 0 ? 0 : i + dir) + ks.length) % ks.length]); toast(nameOf(S.base));
 }
 function toggle(k, name) {
   if ($(k).disabled) { toast(`${name}: not available for this day`); return; }
@@ -589,28 +1173,36 @@ function toggle(k, name) {
   toast(`${name} ${S[k] ? "on" : "off"}`);
 }
 document.addEventListener("keydown", e => {
-  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey || !DATA) return;
-  const k = e.key, ds = Object.keys(DATA.days).map(Number).sort(), i = ds.indexOf(S.day);
+  if (["SELECT", "TEXTAREA"].includes(e.target.tagName) || (e.target.tagName === "INPUT" && e.target.type === "range") || e.ctrlKey || e.metaKey || e.altKey || !DATA) return;
+  const k = e.key;
+  if (k === "Escape") { $("pop").classList.remove("open"); $("side").classList.remove("open"); return; }
+  if (S.tab === "compare" && S.mode === "valid" && (k === "ArrowUp" || k === "ArrowDown")) { stepDate(k === "ArrowUp" ? -1 : 1); e.preventDefault(); return; }
+  if (S.tab === "compare" && (k === "ArrowUp" || k === "ArrowDown")) { stepRun(k === "ArrowUp" ? -1 : 1); e.preventDefault(); return; }
+  if (S.tab !== "map") return;
+  const ds = Object.keys(DATA.days).map(Number).sort(), i = ds.indexOf(S.day);
   let done = true;
   if (/^[1-5]$/.test(k)) { if (DATA.days[+k]) { S.day = +k; draw(); } else toast(`Day ${k} is not in this run`); }
   else if (k === "ArrowRight") { if (i < ds.length - 1) { S.day = ds[i + 1]; draw(); } }
   else if (k === "ArrowLeft") { if (i > 0) { S.day = ds[i - 1]; draw(); } }
   else if (k === "ArrowUp") stepRun(-1);
   else if (k === "ArrowDown") stepRun(1);
-  else if (k === "l" || k === "L") { LOCK = !LOCK; toast(`Valid-time lock ${LOCK ? "on: ↑ ↓ keep the valid date" : "off: ↑ ↓ keep the day number"}`); }
+  else if (k === "l" || k === "L") { S.lock = !S.lock; toast(S.lock ? "Up and down keep the valid date" : "Up and down keep the day number"); }
+  else if (k === "r" || k === "R") { const on = S.base === "refs"; if (!on && !has(DATA.days[S.day], "refs")) toast("REFS: not available for this day"); else setBase(on ? "fg_imp" : "refs"); }
+  else if ((k === "," || k === ".") && S.base === "refs") { if (playT) play(false); stepWin(k === "." ? 1 : -1); }
   else if (k === "f") cycleFill(1);
   else if (k === "F") cycleFill(-1);
   else if (k === "w" || k === "W") toggle("wpc", "WPC outlook");
-  else if (k === "o" || k === "O") toggle("obs", "Verification (observed)");
-  else if (k === "p" || k === "P") toggle("pp", "Practically perfect (v5.3)");
+  else if (k === "o" || k === "O") toggle("obs", "Observed flooding");
+  else if (k === "p" || k === "P") toggle("pp", "Practically perfect");
   else if (k === "c" || k === "C") toggle("cwa", "NWS offices");
-  else if (k === "e" || k === "E") toggle("sm", "Exact 0.5° cells");
-  else if (k === "?" || k === "/") { const el = $("keys"); el.style.display = el.style.display === "block" ? "none" : "block"; }
-  else if (k === "Escape") $("keys").style.display = "none";
+  else if (k === "e" || k === "E") toggle("sm", "Raw grid cells");
+  else if (k === "?" || k === "/") setTab("about");
   else done = false;
   if (done) e.preventDefault();
 });
-loadRuns().catch(err => { $("built").textContent = "Could not load map data: " + err; });
+$("glossary").innerHTML = GLOSS.map(k => `<dt>${NAMES[k][0]}</dt><dd>${typeof NAMES[k][1] === "function" ? "The first guess rebuilt with newer morning guidance. Days 1–3 only. Experimental." : NAMES[k][1]}</dd>`).join("");
+setPane("layers"); drawCwa(); setTab(S.tab);
+refreshRefs(true).then(loadRuns).catch(e => { $("stat").className = "stat bad"; $("stat").innerHTML = "<span>Could not load the data</span>"; console.error(e); });
 </script>
 </body>
 </html>

@@ -167,8 +167,9 @@ def res_skill(cat, y):
     return 1 - np.sum((o - y) ** 2) / np.sum((y.mean() - y) ** 2)
 
 
-def table(obs_for, wpc_for, today=None, windows=(7, 30)):
-    """HTML table; obs_for(date) -> dict(obs, source, final) or None (the viewer's truth); wpc_for(init str)."""
+def table(obs_for, wpc_for, today=None, windows=(7, 30), data=None):
+    """HTML table; obs_for(date) -> dict(obs, source, final) or None (the viewer's truth); wpc_for(init str).
+    data: a list to fill with the same numbers (one dict per window, truth and product) for the site's Scores tab."""
     L = grid.land_mask()
     today = today or dt.datetime.now(dt.timezone.utc).date()
     valids = [today - dt.timedelta(days=k) for k in range(1, max(windows) + 2)]
@@ -214,13 +215,16 @@ def table(obs_for, wpc_for, today=None, windows=(7, 30)):
                     continue
                 cat = np.concatenate([r["cat"] for r in q]); y = np.concatenate([r[truth] for r in q]).astype(float)
                 rs = res_skill(cat, y)
-                part = []
+                part, num = [], {}
                 for lv in (2, 3):
                     m = cat >= lv
                     pod = y[m].sum() / max(y.sum(), 1)
                     prec = y[m].mean() if m.any() else np.nan
                     part.append(f"{pod:.2f}/{'-' if np.isnan(prec) else f'{prec:.2f}'}")
+                    num[lv] = [round(float(pod), 3), None if np.isnan(prec) else round(float(prec), 3)]   # caught, right when drawn
                 nd = len({(r['valid'], r['day']) for r in q})
+                if data is not None:
+                    data.append(dict(days=w, truth=truth, prod=prod, slgt=num[2], mdt=num[3], n=nd, radar=n_mrms if truth == "cov" else 0))
                 cells.append(f"<td>{'-' if np.isnan(rs) else f'{rs:.3f}'}<br><span class='m'>SLGT+ {part[0]} &middot; MDT+ {part[1]} &middot; {nd} day-leads</span></td>")
             note = f" <span class='m'>({n_mrms} d MRMS stand-in)</span>" if truth == "cov" and n_mrms else ""
             rows.append(f"<tr><th class='v'>last {w} days, {nm}{note}</th>{''.join(cells)}</tr>")

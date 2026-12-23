@@ -11,7 +11,7 @@ Groups:
 - **Legacy / one-off**: not run by the pipeline, not imported, not cited in the docs or tied to a VALIDATION section (mostly the early-Oct 2026 v1-v1.3 era). Candidates for retirement.
 
 
-## Live pipeline: entry points (21)
+## Live pipeline: entry points (22)
 
 | Script | What it does (first docstring line) |
 |---|---|
@@ -35,9 +35,10 @@ Groups:
 | `s102_log` | Section 102 prospective log (VALIDATION.md section 102, frozen ae5862e). |
 | `s90_log` | Section 90 nightly counterfactual log (VALIDATION.md section 90, frozen e5ef788). |
 | `score_live` | Score archived live forecasts (output/live/<init>/) against UFVS and WPC's 08Z ERO once UFVS is posted. |
+| `refs_layers` | REFS chances for the interactive map (flood guidance, rain amounts, rare rain, mean rain; whole day and every single window for the time slider), every REFS run as soon as it is posted; run by `.github/workflows/refs.yml`. Display only. `build <dir> [cycles]` makes the files without publishing. |
 | `shadow81` | Daily shadow review report (VALIDATION.md section 81; display / review only, never changes a forecast). |
 | `shadow_hindcast` | Impact-scale shadow hindcast for archived live runs from before the live shadow (display only). |
-| `viewer` | Local viewer: the FIRST GUESS (v2.0 HFA + maps/gates + Model B HIGH gate) on top, then observations, the Model B severity behind the HIGH decisions, a... |
+| `viewer` | Older image viewer (`classic.html`: coverage-scale model, observations, severity) and the numbers for the site's Scores page (`map/scores.json`). |
 
 ## Live pipeline: libraries (92)
 

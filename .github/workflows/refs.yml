@@ -1,0 +1,48 @@
+# REFS layers of the interactive map (scripts/refs_layers.py): every REFS run (00, 06, 12, 18Z) as soon as it is posted, about 3.7 h after the
+# cycle. Display only and separate from nightly.yml: it reads no model state and can neither delay nor change a forecast run.
+# GitHub's own schedule can be late, so it looks several times per cycle; a look with nothing new ends in seconds. For an exact start,
+# cron-job.org can call workflow_dispatch at 03:45, 09:18, 15:43 and 21:19Z (as it does for nightly.yml). By hand: push to refs-now/<anything>.
+name: refs
+
+on:
+  schedule:
+    - cron: "46,56 3 * * *"
+    - cron: "11,31,51 4,10,16,22 * * *"
+    - cron: "19,29,49 9 * * *"
+    - cron: "44,54 15 * * *"
+    - cron: "20,30,50 21 * * *"
+  push:
+    branches: ["refs-now/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: refs-layers
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refs:
+    if: vars.SITE_REPO != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUNBUFFERED: "1"
+      PYTHONFAULTHANDLER: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - run: pip install -q -r requirements-lock.txt
+      - name: Build and publish the new REFS layers
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
+          SITE_REPO: ${{ vars.SITE_REPO }}
+        run: python -m scripts.refs_layers publish "https://x-access-token:${SITE_TOKEN}@github.com/${SITE_REPO}.git" gh-pages
+      - name: Delete the trigger branch
+        if: always() && startsWith(github.ref_name, 'refs-now/')
+        run: git push origin --delete "${GITHUB_REF_NAME}"

@@ -1,6 +1,7 @@
 """Local viewer: the FIRST GUESS (v2.0 HFA + maps/gates + Model B HIGH gate) on top, then observations, the Model B severity behind the
 HIGH decisions, and the challengers in shadow; older/experimental versions behind "show other versions".
-    python -m scripts.viewer            -> output/viewer/index.html (open in a browser; local only)
+    python -m scripts.viewer            -> output/viewer/classic.html + map/scores.json
+Since 2026-12-23 this is the site's older viewer (linked from About); the site itself is scripts/map_page.html.
 Maps are re-rendered from the saved probability grids into output/viewer/<init>/ (cached; source files untouched).
 Once a day's 12Z-12Z window is over, observations are overlaid and each version gets a Brier score vs WPC's 08Z:
 provisional (latest UFVS posting, or an MRMS stand-in before it's posted; ero/provisional.py) until the official
@@ -375,7 +376,7 @@ img{width:100%;max-width:360px;cursor:zoom-in;border:1px solid #e1e4e8;border-ra
 </style></head><body>
 <div style="background:#fff3cd;color:#664d03;padding:4px 10px;font:13px sans-serif">Experimental machine-learning first guess for the Excessive Rainfall Outlook. Not an official NWS/WPC product; see <a href="https://www.wpc.ncep.noaa.gov/qpf/excessive_rainfall_outlook_ero.php">WPC's official ERO</a>.</div>
 HEALTHBANNER
-<div id="bar"><b>ML ERO viewer</b> <a href="map/index.html" title="zoomable map with layers">interactive map</a>
+<div id="bar"><b>Older viewer: coverage-scale model and earlier versions</b> <a href="map/index.html">Back to the main site</a>
 <select id="mode" title="M toggles"><option value="run">by run (init 00Z)</option><option value="valid">by valid day (Day 5 &rarr; Day 1)</option></select>
 <button id="prev" title="older (&larr;)">&#9664;</button><select id="sel"></select><button id="next" title="newer (&rarr;)">&#9654;</button>
 <input type="range" id="slider" min="0" max="0" value="0" title="date">
@@ -507,9 +508,10 @@ REL_BINS = [(0.25, 0.40), (0.40, 0.55), (0.55, 0.70), (0.70, 1.01)]
 REL_VERS = [FG20, V20B, "v1.2 (live)"]
 
 
-def live_reliability(L):
+def live_reliability(L, data=None):
     """Running reliability of live runs only (no re-runs): forecast bins vs observed frequency, by region.
-    Truth = final UFVS where available, else the latest provisional posting / MRMS stand-in."""
+    Truth = final UFVS where available, else the latest provisional posting / MRMS stand-in.
+    data: a dict to fill with the first guess's numbers for the site's Scores tab."""
     grp = group_of(grid.LAT2D, grid.LON2D)
     reg = np.where(grp == "WEST", "West", np.where(grp == "SE", "Southeast", "Rest"))
     acc = {}
@@ -544,6 +546,10 @@ def live_reliability(L):
             if counted:
                 n_final += t["final"]
                 n_prov += not t["final"]
+    if data is not None:
+        data.update(final=n_final, provisional=n_prov, bins=[[int(lo * 100), int(min(hi, 1) * 100)] for lo, hi in REL_BINS], rows=[
+            [r, [None if a is None else [round(100 * a[1] / a[0], 1), round(100 * a[2] / a[0], 1), a[0], len(a[3])]
+                 for a in (acc.get((FG20, r, b)) for b in range(len(REL_BINS)))]] for r in ("All", "West", "Southeast", "Rest")])
     head = "".join(f"<th>{int(lo*100)}-{int(min(hi,1)*100)}%</th>" for lo, hi in REL_BINS)
     rows = []
     for label in REL_VERS:
@@ -636,14 +642,15 @@ def main(n=7):
         prog = {}
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ")
+    sc = {"built": stamp, "reliability": {}, "catch": []}   # numbers of the two score tables, for the site's Scores tab
     try:
-        rel = live_reliability(L)
+        rel = live_reliability(L, sc["reliability"])
     except Exception:
         traceback.print_exc()
         rel = "<p class='m'>live reliability table failed to build (see log)</p>"
     try:  # two-truth scorecard (scripts/live_twotruth.py): coverage vs impacts, first guess / impact layer / WPC
         from scripts.live_twotruth import table as twotruth
-        rel += twotruth(obs_for, wpc_for)
+        rel += twotruth(obs_for, wpc_for, data=sc["catch"])
     except Exception:
         traceback.print_exc()
         rel += "<p class='m'>two-truth scorecard failed to build (see log)</p>"
@@ -652,9 +659,12 @@ def main(n=7):
     names.insert(names.index(AM_LABEL) + 1, HY_LABEL)
     names.insert(names.index(FG20) + 1, SEV)
     vers = json.dumps(names)
-    (OUT / "index.html").write_text(PAGE.replace("HEALTHBANNER", health_banner()).replace("RELTABLE", rel).replace("PROGDATA", json.dumps(prog)).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("OTHERS", json.dumps(OTHERS + [AM_LABEL, HY_LABEL])).replace("BUILT", stamp),
+    (OUT / "classic.html").write_text(PAGE.replace("HEALTHBANNER", health_banner()).replace("RELTABLE", rel).replace("PROGDATA", json.dumps(prog)).replace("DATA", json.dumps(data)).replace("VERS", vers).replace("OTHERS", json.dumps(OTHERS + [AM_LABEL, HY_LABEL])).replace("BUILT", stamp),
                                     encoding="utf-8")
-    print(f"viewer: {len(data)} inits -> {OUT / 'index.html'}")
+    # the same score numbers for the Scores tab of the interactive map (scripts/map_page.html, 2026-12-23)
+    (OUT / "map").mkdir(exist_ok=True)
+    (OUT / "map" / "scores.json").write_text(json.dumps(sc), encoding="utf-8")
+    print(f"viewer: {len(data)} inits -> {OUT / 'classic.html'}")
     return data
 
 
