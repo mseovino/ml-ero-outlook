@@ -11864,3 +11864,26 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Q2, ceiling:** the same with observed rain. If the ceiling is large and HRRR / REFS get a small part, better rain guidance (more members, more training) is what is missing. If the ceiling is small, the step or the final outlook is the limit and more REFS data would not help much.
 - **Q3, REFS days (valid 08-14..12-19):** strengths fitted per season on the HRRR days only, frozen, then applied to REFS, HRRR and their mean. Compared with 2.3. These days are heavily used: a lead only.
 - One run. No other signal, window or smoothing.
+
+## 226 Result (run 2026-12-23; scripts/s226_hrrr_last.py; output/s226_day1.txt, s226_day2.txt)
+(The first signal build lacked FFG for the fall Day 2 days; fixed before any score.)
+
+| Finished map, strength 2.3, live -> with the step | SLGT+ CSI vs PP | warm / cool | vs warnings | UFVS+reports Brier | Card |
+|---|---|---|---|---|---|
+| Day 1, HRRR, 347 unused days | .339 -> .332 | -.005 / -.011 | .194 -> .193 | 0.5% lower | NOT BETTER |
+| Day 1, observed rain, 299 days | .291 -> .322 | +.035 / +.025 | .166 -> .209 | 4.5% lower | ceiling |
+| Midday Day 2, HRRR, 337 unused days | .320 -> **.326** (P 93%) | +.007 (95%) / +.004 (60%) | .175 -> .179 | 0.8% lower | BETTER; warm BETTER, cool NOT BETTER |
+| Midday Day 2, observed rain, 264 days | .271 -> .311 | +.045 / +.032 | .146 -> .192 | 4.6% lower | ceiling |
+- **Q1:** the step helps the midday Day 2 in the warm season on 163 days no REFS test had used, so the method is not an accident of the REFS days. HRRR in the cool season or on Day 1 (where the model already has it): no. It gains less than 207 (HRRR before the final steps, Jun-Sep .331 -> .345), so it does not replace 207.
+- **REFS against HRRR on the same 84 midday Day 2 days:** warm .324 -> .343 / .342; **cool .300 -> .318 with REFS, .300 -> .282 with HRRR.** The cool-season gain is specific to the ensemble.
+- **Q2:** observed rain gives +.031 (Day 1) and +.040 (Day 2). REFS reaches +.019 on Day 2 (other days, so only a rough comparison) and nothing on Day 1.
+- **Observed rain at its fitted strength (10-14):** UFVS Brier 10-11% lower, warnings .166 -> .233 and .146 -> .227, yet PP CSI .291 -> .291 on Day 1. Better placed by both unsmoothed truths and no better by PP.
+- **Q3, a lead only:** the strengths learned on HRRR days (warm 2.9-3.2, cool 1.6-1.8) change little (Day 2 REFS .341 -> .343; mean of REFS and HRRR .348).
+
+## 227 Smoothing the signal to the scale of an outlook (pre-registered 2026-12-23 after 226, before any 227 number)
+- **Hypothesis from 226:** a rain signal on single 0.5-deg cells breaks a Slight into pieces; PP and the issued outlooks are smooth areas. The Day 1 REFS gain on warnings and UFVS then does not show in PP because of shape, not information.
+- **Change:** the signal is smoothed (Gaussian over land, sigma in cells) and mapped by rank back onto its own distribution before the 222 step (Z2, strength 2.3, nothing else changed).
+- **Choice of sigma from {0, .75, 1, 1.5, 2, 3}, without REFS and without the REFS days:** OBSERVED rain, valid 2025-07-02..2026-08-12, Day 1 and midday Day 2 pooled: highest SLGT+ CSI vs PP among those whose CSI vs warnings stays above live; within .002 the smaller sigma. If 0 is chosen, stop.
+- **Check on HRRR, same days:** the chosen sigma against 0, reported.
+- **Test, REFS days, once, chosen sigma only, 225 card against live:** overnight Day 1, overnight Day 2, midday Day 2, midday Day 3. Sigma 0 shown next to it.
+- **Limits:** the REFS days are heavily used, so BETTER = candidate, to be confirmed on days from valid 12-20.

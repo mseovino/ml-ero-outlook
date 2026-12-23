@@ -32,10 +32,10 @@ def sig():
     from scripts.s200_rrfs_d2 import rain
     A, o = np.load(PR / "s200" / "stepa_pred.npz"), {}
     for v in sorted({int(k.split("_")[-1]) for k in A.files if k.startswith("H_pk3")}):
-        q = PR / "v20_inputs_2run" / f"{vd(v, -1)}.npz"
+        q = PR / "ffg" / f"ffg_{vd(v, -1)}.npz"
         if v >= 20250702 and q.exists():
             with np.load(q) as f:
-                o[f"H2_{v}"] = ratio(A[f"H_pk1_{v}"], A[f"H_pk3_{v}"], f["2_ffg1"], f["2_ffg3"])[IY, IX]
+                o[f"H2_{v}"] = ratio(A[f"H_pk1_{v}"], A[f"H_pk3_{v}"], f["ffg1"], f["ffg3"])[IY, IX]
     fall = np.load(PR / "s205" / "fall.npz")
     for d in ("hrrr", "hrrr_live", "hrrr_s212"):
         for p in sorted((PR / d).glob("hrrr_d1_*.npz")):
@@ -118,12 +118,11 @@ def step(p, F, V, b, fitY=None):
     return np.where(p < .40, np.minimum(q, .399), p), used
 
 
-def score(d):
+def load(d):
+    """Finished live maps, truths, REFS signal, and signal(name) mapped onto the REFS distribution, for Day 1 overnight or the midday Day 2."""
     from scripts.s124_pp import pp_backtest
     from scripts.s200_score import truth
-    from scripts.s225_scorecard import card
-    d = int(d)
-    sg, (_, UR, W), out = np.load(D / "sig.npz"), truth(), [f"=== {'Day 1 overnight' if d == 1 else 'Day 2 midday'}, finished map"]
+    sg, (_, UR, W) = np.load(D / "sig.npz"), truth()
     if d == 1:
         z, R = np.load(PR / "s198" / "maps.npz"), np.load(PR / "s215" / "refs.npz")
         B = {int(k.split("_")[1]): z[k][IY, IX] for k in z.files if k.startswith("LIVE_") and k.endswith("_1")}
@@ -150,8 +149,14 @@ def score(d):
             for v in k:
                 o[v] = np.interp(np.searchsorted(q, x[v]) / len(q), np.linspace(0, 1, len(ref[s])), ref[s])
         return o
-    G = lambda V, a: {v: g for v, g in zip(V, a)}
+    return B, P, UR, W, RF, signal
 
+
+def score(d):
+    from scripts.s225_scorecard import card
+    d = int(d)
+    B, P, UR, W, RF, signal = load(d)
+    out = [f"=== {'Day 1 overnight' if d == 1 else 'Day 2 midday'}, finished map"]
     def grid_(x):
         g = np.zeros(L.shape)
         g[IY, IX] = x
