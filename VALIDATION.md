@@ -11887,3 +11887,24 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Check on HRRR, same days:** the chosen sigma against 0, reported.
 - **Test, REFS days, once, chosen sigma only, 225 card against live:** overnight Day 1, overnight Day 2, midday Day 2, midday Day 3. Sigma 0 shown next to it.
 - **Limits:** the REFS days are heavily used, so BETTER = candidate, to be confirmed on days from valid 12-20.
+
+## 227 Result (run 2026-12-23; scripts/s227_smooth.py; output/s227_choose.txt, s227_<run>.txt, s227b_<run>.txt; one line each: scripts/s225_brief.py) - REFS is BETTER on the 225 card for all four runs
+- **Choice (observed rain, older days):** SLGT+ CSI vs PP .2811 live, .3166 sigma 0, .3327 sigma 2, .3335 sigma 3 -> sigma 2. On the HRRR days the same order (.3293 live, .3289, .3382, .3410). Warnings and UFVS fall slowly as sigma grows (observed .199 -> .187; HRRR .1859 -> .1841, live .1842), so 2 is the most that is wanted.
+
+| REFS added last, smoothed, live -> with it | SLGT+ CSI vs PP | warm / cool | vs warnings | UFVS+reports Brier | Card all / warm / cool |
+|---|---|---|---|---|---|
+| **Overnight Day 1** (112 days) | .334 -> **.345** | .354 -> .366 / .276 -> .286 (P 88%) | .200 -> .206 | 1.6% lower | BETTER / BETTER / not better |
+| **Overnight Day 2** (109) | .324 -> **.342** | .332 -> .346 / **.301 -> .330** | .182 -> .192 | 1.2% lower | BETTER / BETTER / BETTER |
+| **Midday Day 2** (84) | .322 -> **.350** | .324 -> .353 / .300 -> .322 | .180 -> .194 | 1.6% lower | BETTER / BETTER / trade-off (storms 5/5, 7/10) |
+| **Midday Day 3** (83) | .303 -> **.314** | .306 -> .317 / .266 -> .289 (P 76%) | .166 -> .174 (cool .149 -> .135) | 1.2% lower | BETTER / BETTER / not better |
+- **Control, live map smoothed with no REFS:** PP CSI rises just as much (.334 -> .353, .324 -> .352, .322 -> .347, .303 -> .332) while UFVS+reports gets worse (Brier +0.7 to +1.8%, storms 8/55, 15/43, 10/43, 18/32) and warnings do too on most. **PP v5.3 alone would have approved a worse map.** Part of the PP gain of sigma 2 over sigma 0 is this shape effect; the UFVS and warnings gains are REFS.
+- **227b wrong-day control:** no shift of 15 reaches the real gain for all days on PP, warnings or UFVS on any run. By season the exceptions are midday cool days against warnings (Day 2 +.001, Day 3 -.014).
+- **227b, Moderates re-ranked too (arm Z1, exploratory):** MDT+ CSI .164 -> .203, .152 -> .207, .160 -> .200, .141 -> .171; false Moderate cells 323 -> 240, 437 -> 209, 398 -> 223, 473 -> 455; up in both seasons on every run. Warned cells inside Moderates rise overall (overnight Day 2 warm falls 307 -> 284).
+- **This changes 222:** overnight Day 1 failed because of shape, not because REFS had nothing to add.
+- **Status:** candidate on all four runs. Fixed now: sigma 2, strength 2.3, Z2 (Z1 alongside). To be confirmed on days from valid 12-20, the 12/22-12/24 storm first. The REFS days have been used many times.
+
+## 228 The same fixed step where REFS does not reach or a second model is at hand (pre-registered 2026-12-23, before any 228 number)
+- Sigma 2, strength 2.3, Z2; no fitting. RRFS signal as the HRRR one in 226 (one run, hourly rain / FFG, 3x3 mean), mapped by rank onto the REFS distribution of the same season.
+- **o3:** overnight Day 3 with the 00Z RRFS (REFS does not reach it). **u1:** the Day 1 update (issued maps from 10/21, rebuilt before) with the 12Z REFS.
+- **Mixes, mean of the two signals:** overnight Day 1 and Day 2, REFS + RRFS 00Z; midday Day 2 and Day 3, REFS + RRFS 12Z (for Day 3 the RRFS covers the 12 h REFS misses).
+- **Rule:** 225 card against live. A mix replaces REFS alone only if it is BETTER and its SLGT+ CSI is higher on all three truths. Season results reported. A lead only, same days.
