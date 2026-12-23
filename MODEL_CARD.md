@@ -1,6 +1,6 @@
 # Model card: ML Excessive Rainfall Outlook first guess
 
-*Generated 2026-12-09 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
+*Generated 2026-12-23 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
 
 Experimental and unofficial. **No layer uses WPC's issued outlooks as an input**; WPC EROs are used only as the comparison in verification. (One place WPC enters indirectly: Model B's HIGH threshold was set to the 100-yr rain rate observed inside WPC HIGH areas 2021-2024; see section 4.)
 
@@ -250,7 +250,7 @@ Model B Day 1 inputs (13) by gain share (`g5_` = GEFS 5-member: P(24-h / 6-h > 5
 
 **Impact truth (VALIDATION 114):** flash flood warning polygons, flash-flood LSRs, and flood LSRs with Stage IV >= 1 in within 25 km (rain-driven only), 40-km neighbourhood, 12Z-12Z.
 
-**Step 1, calibration.** Per lead day: logistic regression, then isotonic map, fitted on valid days 2025-07-02..2026-10-04, where the impact truth cache ends (leave-one-month-out for scoring; final fit on all of it). Source: VALIDATION 115/115c/115e; C fitted on all months 2025-07..2026-10; rules 115e (S15, D20, M.025, guard capped at SLGT); QPF floor 115g Q2b (raw >= .30 and AIFS >= 2 in -> SLGT); v3.2 rule V' (115j): Model B severity >= tau and calibration >= .40 -> restore calibrated MDT; v3.3 rule K2 (115l): D-removed MDT groups with AIFS Single >= 2 in keep their calibrated values; office factor MIN30 (148, 2026-12-07).
+**Step 1, calibration.** Per lead day: logistic regression, then isotonic map, fitted on valid days 2025-07-02..2026-10-04, where the impact truth cache ends (leave-one-month-out for scoring; final fit on all of it). Source: VALIDATION 115/115c/115e; C fitted on all months 2025-07..2026-10; rules 115e (S15, D20, M.025, guard capped at SLGT); QPF floor 115g Q2b (raw >= .30 and AIFS >= 2 in -> SLGT); v3.2 rule V' (115j): Model B severity >= tau and calibration >= .40 -> restore calibrated MDT; v3.3 rule K2 (115l): D-removed MDT groups with AIFS Single >= 2 in keep their calibrated values; office factor MIN30 (148, 2026-12-07); per-lead MRGL line M_t_day (175, 2026-12-14); regime-R MRGL line M_t_R .04 Days 1-3 (176, 2026-12-16); intensity calibration below MDT H1 (178, 2026-12-16).
 
 | Input | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 |
 |---|---|---|---|---|---|
@@ -322,9 +322,9 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 |---|---|
 | `models/ero_lgbm.txt` | 99cd0dd942d6 |
 | `models/ero_v3_final.txt` | 9dee66502bc6 |
-| `models/refs_last.npz` | 7d088eb92745 |
 | `models/stack_v20_hfa_u_2run.json` | 26e3f5e6cdb5 |
 | `models/stack_v20_hfa_ens_2run.json` | 231b5869487b |
+| `models/refs_last.npz` | 7d088eb92745 |
 | `models/lowrate_cal_hfa_u.json` | ec6c881c3f4c |
 | `models/doctrine_gate.json` | bec766fc9642 |
 | `models/modelb_v04d_r100_lgbm.json` | c3e8c410ea8e |

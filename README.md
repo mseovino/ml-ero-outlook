@@ -15,12 +15,13 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
   - the official run replaces it around **07Z**;
   - Days 2–3 get an experimental afternoon update around **17Z**.
 - **Map layers worth knowing** (the menu lists them in this order):
-  - **Impact-scale first guess (v3.3)**: the default map; categories meant to read like an issued ERO (below).
+  - **Impact-scale first guess (v3.3 + REFS on Days 1-3)**: the default map; categories meant to read like an issued ERO (below).
   - **First guess, coverage scale (v2.0)**: the underlying model (below), on the UFVS coverage scale.
   - **Days 2–3 update (~17Z)**, **change since previous run**, and **impact-scale, before rules** (what the rules
     changed).
   - **Rainfall and instability guidance fields.**
-  - **Older / experimental**: earlier layers kept for reference (FFG-scale first guess, impact layer, and others).
+  - **Older / experimental**: earlier layers kept for reference (FFG-scale first guess, impact layer, and others), and the
+    impact-scale maps **without the REFS step**, for comparison.
 - **Overlays:** WPC outlook, verification (observed: UFVS coverage), **Practically perfect (v5)** for finished days
   (dotted category outlines with the evidence behind them: warning-impact dots, report-only dots, CONSIDERABLE
   squares, CATASTROPHIC crosses, serious-report triangles; provisional about a day after the valid day, final after
@@ -167,7 +168,7 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 |---|---|
 | `MODEL_CARD.md` | How every layer was trained: data, inputs, weights, thresholds (generated from the live model files by `scripts/model_card.py`) |
 | `HANDOFF.md` | Current state, rules, gotchas, deployment procedure, deletions log |
-| `VALIDATION.md` | Every pre-registered test and its result, sections 1–188 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end, layer audit, rebuild, two-tier upper end and input checks (IVT, soil, CREST, HRRR): 157–172; MRGL lines: 175–178; West lead and MDT checks: 179; learning curve: 180; low-instability MDT ceiling (failed): 181; live East MDT source and ceilings (all failed): 182–184) |
+| `VALIDATION.md` | Every pre-registered test and its result, sections 1–237 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end, layer audit, rebuild, two-tier upper end and input checks (IVT, soil, CREST, HRRR): 157–172; MRGL lines: 175–178; West lead and MDT checks: 179; learning curve: 180; low-instability MDT ceiling (failed): 181; live East MDT source and ceilings (all failed): 182–184; East and Pacific Northwest cool-season rules: 185–194; corrected truth and refits: 195–199; RRFS / HRRR / NBM inputs: 200–207; REFS and RRFS as a last step, fixed scorecard, go-live: 212–237) |
 | `AUDIT_CASES.md` | Live case log: forecasts vs WPC vs what happened, including forecaster reasoning |
 | `DESIGN_TARGET.md` | What the target should be, including the ERO definition from WPC training |
 | `UPPER_END_REBUILD.md` | Design (2026-12-13) for rebuilding the impact-scale MDT / HIGH end after VALIDATION 157-158: coverage stays, severity model on the long record, small category map on PP-IS |

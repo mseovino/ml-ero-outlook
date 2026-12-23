@@ -345,13 +345,25 @@ def main():
           if r.get("mdt_t") else []),
         *([("K", f"AIFS >= {r['K']['q_in']} in", "a MDT group removed by D keeps its calibrated values when AIFS Single "
             "24-h QPF reaches this anywhere in it (Days 1-3; 115l)")] if r.get("K") else []),
-        ("M", f"{r['M_t']}", "cells from 2.5% up to 5% are raised to MRGL"),
+        # hand-written rows below: the live settings are described in words (VALIDATION 175-178, 173, 237)
+        ("H1",
+         "Days 1-3 below the MDT remap point: calibration with log(peak 6-h AI rain / FFG6) and GEFS CAPE terms (`days_c1`, VALIDATION 178, since 2026-12-16); at and above the remap point the plain calibration, so MDT+ never changes; falls back to the plain calibration when inputs are missing",
+         "intensity-aware MRGL / SLGT"),
+        ("M",
+         "Day 1 .025, Day 2 .030, Days 3-4 .035, Day 5 .040 (`M_t_day`, VALIDATION 175, since 2026-12-14; was .025 at every lead); .040 at Days 1-3 in regime R, CAPE < 250 and peak 6-h AI rain < .5 FFG6 (`M_t_R`, VALIDATION 176, since 2026-12-16)",
+         "cells from the line up to 5% are raised to MRGL"),
         ("buffer", f"{r['buf_km']:.0f} km", "how close features must be to count as one area"),
         ("guard", r["guard"], "never more than one category below the first guess, capped at SLGT"),
         ("QPF floor", f"first guess >= {r['Q_r']}, AIFS >= {r['Q_in']} in", "at least SLGT"),
         ("V'", r["V"], "Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT"),
         ("East cool", "Oct-May, not Pacific / WEST other (`scripts/east_cool.py`)", EAST_COOL),
         ("Pacific Northwest cool", "Oct-May, Days 4-5, lat >= 45N and lon <= 120W (`scripts/west_cool.py`)", WEST_COOL),
+        ("REFS step",
+         "Days 1-3, from the 2026-12-24 00Z run (`scripts/live_refs.py`, `scripts/refs_last.py`, `refs_last.npz`)",
+         "the very last step (VALIDATION 227-237): logit p + 2.3 x (REFS odds of rain above guidance, smoothed 2 cells, minus their mean at the same outlook level), mapped back onto the seasonal distribution of the live map; only cells below .40, capped at .399, so MDT / HIGH never change. RRFS fills guidance gaps and is the fallback; `pre_refs` keeps the values before it; off switch `models/REFS_LAST_OFF`. Slight CSI vs PP v5.3 on months its tables never saw: overnight Day 1 .334 -> .352, Day 2 .324 -> .342 (Aug-Dec 2026 only, about 120 days)"),
+        ("OP166",
+         "theta_M .54 / .66 / .68, theta_H .35 / .31 / .84 (Days 1 / 2 / 3)",
+         "OFF since the same night (`models/OP166_OFF`, rolled back 2026-12-13). When on: last step, Days 1-3: cells >= .40 keep MDT only where P(PP MDT nearby) from value + lead + region x season reaches theta_M (else .39); HIGH where P(PP HIGH nearby) also reaches theta_H (VALIDATION 166, 173; `models/op166.json`)"),
     ])
     w("**Scoring (VALIDATION 125, 128, 131):** category CSI against PP-IS v5, a forecaster-reviewed practically "
       "perfect ERO. Backtest Jul 2025 - Oct 2026, Day 1 / 2 / 3: SLGT+ .334 / .299 / .252, MDT+ .165 / .122 / .071 "
@@ -378,8 +390,9 @@ def main():
     w()
     w("- The first guess is a coverage forecast: expect it a category hot in impact terms; use the shadow layer for "
       "issued-ERO-like categories.")
-    w("- GEFS is coarse; Day 1 placement comes mostly from the time-lagged HRRR terms. RRFS / REFS are captured but "
-      "not yet inputs.")
+    w("- Enhanced (WPC, from 2027-04-05) is not issued yet: `ero/categories.py` holds a switchable Enhanced band (off; no numeric definition published). When on, it is an outline within SLGT and changes no other category.")
+    w("- GEFS is coarse; Day 1 placement comes mostly from the time-lagged HRRR terms. RRFS / REFS are not inputs of the "
+      "trained models (archive only since August 2026); they enter as the last step on Marginal and Slight (section 6).")
     w("- Training spans July 2025 onward for the stack (AI ensembles start then), so rare MDT/HIGH regimes, "
       "burn scars and West-coast atmospheric rivers have few examples.")
     w("- Truth is report- and warning-practice-dependent (offices differ; the shadow's office factor models this).")
@@ -390,7 +403,7 @@ def main():
     # ------------------------------------------------------------ 9
     w("## 9. Files the live run loads")
     w()
-    files = ["ero_lgbm.txt", "ero_v3_final.txt", stack_name, SEAS["stack"], "lowrate_cal_hfa_u.json",
+    files = ["ero_lgbm.txt", "ero_v3_final.txt", stack_name, SEAS["stack"], "refs_last.npz", "lowrate_cal_hfa_u.json",
              "doctrine_gate.json", MBc["model"]] + [MB["days"][d]["lgbm_file"] for d in ("1", "2", "3")] + \
             ["stack_e2.json", "d45_fixes.json", "impact_overlay.json", "impact_nudger/nudger.json"]
     table(["File", "SHA-256 (first 12)"], [(f"`models/{x}`", sha(x)) for x in files])

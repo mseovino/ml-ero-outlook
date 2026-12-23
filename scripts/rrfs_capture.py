@@ -1,6 +1,7 @@
 """RRFS (deterministic, 3 km) 24-h rainfall capture for ERO Days 1-3, from NOAA's operational RRFS bucket on AWS
-(s3://noaa-rrfs-ops-pds, public; 00Z runs to f084 since 2026-08-13). Capture only - not a model input (forecaster
-2026-12-05: RRFS reaches 84 h, so it covers Day 3 where REFS (f60) stops; archive it for a later pre-registered test).
+(s3://noaa-rrfs-ops-pds, public; 00Z runs to f084 since 2026-08-13). Archive only; the live REFS / RRFS step
+(scripts/live_refs.py) has its own downloads. Forecaster 2026-12-05: RRFS reaches 84 h, so it covers Day 3 where REFS
+(f60) stops; archive it for later pre-registered tests.
 
 Per 00Z cycle only the run-total APCP messages at f012 / f036 / f060 / f084 are fetched (byte ranges from the .idx
 files); Day d total = total(12 + 24 d) - total(12 + 24 (d - 1)). Reduced to the 0.5-deg grid as cell mean and cell
