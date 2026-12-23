@@ -11447,3 +11447,7 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Why:** the 12/22 Day 2 update lost a 12-cell Moderate to the 15-cell rule. 202 showed the rule itself should stay. A hatch says "watch for an upgrade", so it must point at more risk than an ordinary Slight does.
 - **Data:** 198 live-chain backtest, Days 1-3, valid 2025-07..2026-09, PP v5.3. Cut area = calibrated value >= .40 after the remap, shown at .399.
 - **Rule (hatch recommended to the forecaster):** cut cells verify MDT+ at >= 1.5 x the rate of the other Slight cells, P(higher) >= 90% (7-day blocks), and at least 1 in 4 cut areas has a MDT+ cell in it or within 60 km.
+
+### 206 Result (run 2026-12-23; output/s206.txt) - FAIL; no hatch for size-rule cuts
+- 988 cut areas (4,276 cells): MDT+ 10.8% against 7.5% for other Slight cells (1.45 x, P(higher) 100%), but only 17% of the areas have a MDT+ cell in or within 60 km (25% needed). SLGT+ 53% against 47%.
+- Cells that stop just short of Moderate (calibrated .30-.40) verify MDT+ at 12.2%, so a cut area is no more special than an ordinary high-end Slight. With 202: the 15-cell rule stays, and nothing is added to the map.

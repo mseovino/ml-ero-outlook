@@ -382,6 +382,7 @@ Groups:
 | `s204_nudger_clean` | 204 | Summer impact nudger on corrected labels: recipe for the refit due before 2027-06-01. |
 | `s205_nbm_impact` | 205 | National Blend on impact labels after the impact calibration (fails). |
 | `s206_unseen_fall` / `s199c_west_fall` | 205b, 198h, 199c | November-December runs rebuilt in the cloud: NBM Day 4 and the 198 refit against live. |
+| `s206_size_cut_hatch` | 206 | Do Moderate areas cut by the size rule verify better than ordinary Slights (no; no hatch). |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

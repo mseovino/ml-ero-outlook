@@ -23,7 +23,8 @@ record (it shows correct execution and publication, not better forecasts that da
 - Summer RRFS / HRRR step (200c-200f): raw probabilities pass on Days 2 and 3, the final outlook does not (RRFS Slights .328 -> .323 on 48 days). Closed on these days; score again on June 2027 RRFS days.
 - Passed as a recipe: the summer impact nudger on corrected labels (204b, NEW6). It must be fitted on the first guess that is live in spring and approved before 2027-06-01; the June version now in models/ still uses the old labels.
 - Local file rebuilt: data/processed/st4_cell_daily.npz was damaged when several test processes ran dryness_for at once (it rewrites the file in place). Rebuilt from the daily files and compared day by day. Never call
-  dryness_for from parallel jobs; read data/processed/dryness/ or use Dryness().grids. An atomic write in build_dryness.py is proposed, not made (it is live code).
+  dryness_for from parallel jobs; read data/processed/dryness/ or use Dryness().grids. The fix (write beside, then swap) is on the local branch atomic-dryness, tested on copies; it is live code and waits for the forecaster's OK.
+- Hatching Moderate areas cut by the 15-cell rule: tested, not supported (206).
 - New local data: data/processed/nbm/ (93 MB, regenerable with scripts/s201_pull.py), s201/, s204/, s205/.
 
 ## Rules from the user (non-negotiable)
