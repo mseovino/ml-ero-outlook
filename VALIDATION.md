@@ -11789,3 +11789,15 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Reading:** the order matters on Day 2: before the final steps cool SLGT+ fell .307 -> .289, after them it rises .301 -> .310 (109 / 111 days). These days have been used five times before, so this is not evidence enough to go live.
 - **Next, fixed now:** Z2 (Z1 alongside), Day 2, b = 2.3, on days from valid 12-20 on, nothing re-fitted. First look with the 12/22-12/24 storm, decision when at least 30 new days are in. Research-only scoring, no change to the site.
 - For the day updates (217, 221): the finished-outlook test must put the REFS step last; on Day 1 expect no Slight gain until new days show one.
+
+## 223 Small Slights in the East, October-May (pre-registered 2026-12-23, before any number)
+- **Why:** on 12/22 (prelim) the finished map had no Slight while the raw first guess held 11 of 12 warned cells in one; three of four runs before the event peaked at exactly .149, the cap of the Slight small-area rule (an isolated Slight under 15 cells becomes a Marginal).
+  143 kept 15 for all seasons together, but noted that in the East cool season smaller minimums scored slightly better, and in the West worse. The chain has changed since (176, 178).
+- **Change:** east of 104W, valid Oct-May, Days 1-3, the minimum S_n is one of {15 (live), 10, 8, 5, 0}, one value for all three leads. West, Jun-Sep, the Marginal line, the MDT rules and Days 4-5 stay. Restored cells keep their calibrated value, below .40.
+- **Arms:** S = the new minimum alone; SW = S, then the 193b / 210 Southeast factors (Days 1-2 x1.25, Day 3 x1.5); W = those factors alone (known from 210, reported for reference).
+- **Choice, last season only (Oct 2025-May 2026):** highest East SLGT+ CSI vs PP v5.3 pooled over Days 1-3; within .002 the larger minimum. If 15 is chosen, stop.
+- **Test, this fall (runs from 10-14, valid to 12-19), S and SW each against live, all land cells:** (a) SLGT+ CSI vs PP higher, P(better) >= 90% (7-day blocks); (b) MRGL+ and MDT+ no lower by more than .002 / .010; (c) SLGT+ CSI vs warnings alone and vs UFVS with reports P(worse) < 50%;
+  (d) the added Slight cells flood (UFVS with reports) at least 15% of the time in both seasons, the definition of a Slight; (e) no lead's SLGT+ CSI vs PP lower by more than .003.
+- **Stated openly:** the fall days were used by 210 for the W factors (not for S). 210's extra rule, added cells flooding at least half as often as those already drawn, is reported but no longer decides: a wider edge always floods less than the core, and the forecaster's standard for a Slight is
+  accuracy and the 15% meaning.
+- **A pass** goes to the forecaster with before / after maps, 12/22 as a separate case. Nothing goes live without their OK.
