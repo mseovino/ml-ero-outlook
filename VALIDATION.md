@@ -11221,3 +11221,23 @@ East is unaffected, and going live needs the forecaster's OK.
   (15%+ cells 4,571 -> 3,786), which agrees better with warnings.
 - **Next:** a Jun-Sep Day 2 candidate with its own pre-registration, scored on the final outlooks (scripts/s200_chain.py and `final`, written but not run), decided before 2027-06-01. Aug-Sep 2026 has been looked at, so
   June 2027 on is the only unseen RRFS warm season. Cool season: not retried on these days.
+
+## 201 NBM 24-h rain probabilities as a model input, Days 1-5 (pre-registered 2026-12-23, before any 201 score)
+- **Why:** the National Blend's calibrated 2.5-km rain probabilities have never been tried here. They blend far more ensembles than our stack, are corrected for terrain, reach Day 5, and are archived back to 2020. The 18Z
+  cycle posts about 02:25Z, before our 05Z run, and f(18+24d) is exactly our 12Z-12Z Day d.
+- **Data:** P(24-h rain > 1, 2, 3, 5 in) and the 90th percentile, 0.5-deg cell mean and max (scripts/s201_pull.py), 00Z runs 2025-06-30..2026-12-18. The NBM changed version in mid-2026 (fewer fields); not corrected for.
+- **Step added after the live raw first guess (per lead), fitted to the labels used live (UFVS as served):**
+  - A = logistic on [logit live, logit of the four cell-mean and the 2 / 3 / 5 in cell-max probabilities, log 90th percentile];
+  - B = small LightGBM on the same plus location and month, starting from the live logit (15 leaves, rate .03, 200 rounds, 2,000 rows per leaf, fixed);
+  - C = control, logistic on the live logit alone (separates the NBM from plain recalibration).
+- **Fit days:** valid 2025-07-02..2026-10-04, where the live value is already out of sample. Scored leave one month out. Candidate = A or B, whichever has the higher Brier skill pooled over leads there; the other is
+  reported only.
+- **Test days:** valid 10/15-12/19, Days 1-3 (live rebuild of every init). Days 4-5 have only the 25 October-November inits rebuilt, so they are reported there and judged on the fit days.
+- **Rules:**
+  - (a) Each lead, fit days, vs UFVS with reports: Brier skill above live and control, P(worse) < 10% each. A lead that fails is dropped.
+  - (b) Days 1-3 kept leads pooled, test days, vs UFVS with reports: P(worse than live) and P(worse than control) < 20%; no kept lead more than .002 below live; still better than live with any one month left out.
+  - (c) Equal area vs PP v5.3 (same number of cells at .05 and .15 as live): Days 1-3 test days, mean of MRGL+ and SLGT+ CSI higher with P(better) >= 80%, and SLGT+ alone not lower. Days 4-5: the same on the
+    fit days with P(better) >= 90%.
+  - (d) vs Flash Flood Warnings alone: P(worse than live) < 50% (Days 1-3 on test days, Days 4-5 on fit days).
+- **Reported, not used to decide:** each season, East / West, .40 at equal area.
+- **Limits stated now:** the test days were used for other candidates (120, 200), never for the NBM. A pass still needs the final outlooks (maps, gates, impact step) checked and the forecaster's approval; nothing goes live.
