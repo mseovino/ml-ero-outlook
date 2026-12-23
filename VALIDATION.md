@@ -11908,3 +11908,18 @@ East is unaffected, and going live needs the forecaster's OK.
 - **o3:** overnight Day 3 with the 00Z RRFS (REFS does not reach it). **u1:** the Day 1 update (issued maps from 10/21, rebuilt before) with the 12Z REFS.
 - **Mixes, mean of the two signals:** overnight Day 1 and Day 2, REFS + RRFS 00Z; midday Day 2 and Day 3, REFS + RRFS 12Z (for Day 3 the RRFS covers the 12 h REFS misses).
 - **Rule:** 225 card against live. A mix replaces REFS alone only if it is BETTER and its SLGT+ CSI is higher on all three truths. Season results reported. A lead only, same days.
+
+## 228 Result (run 2026-12-23; scripts/s228_rest.py; output/s228_<run>.txt) - BETTER on the card for the last two runs too; REFS alone stays
+| Run | Signal | SLGT+ CSI vs PP | warm / cool | vs warnings | Brier | Storms PP; UFVS | Card all / warm / cool |
+|---|---|---|---|---|---|---|---|
+| **Day 1 update** (103 days) | 12Z REFS | .340 -> **.355** | .361 -> .370 / .275 -> **.305** | .199 -> .204 | 2.2% lower | 30/14; 39/19 | BETTER / BETTER / BETTER |
+| **Overnight Day 3** (110) | 00Z RRFS | .286 -> **.303** | .302 -> .318 / .236 -> .258 | .167 -> .177 | 0.7% lower | 34/10; 34/21 | BETTER / BETTER / trade-off (storms 11/4, 9/12) |
+- **RRFS alone where REFS exists:** also BETTER on all days on every run (.334 -> .350, .324 -> .337, .322 -> .349, .303 -> .316), but with a smaller UFVS gain than REFS.
+- **REFS + RRFS:** PP and warnings about the same or slightly higher (.349, .343, .352, .317), UFVS gain slightly smaller on every run. The rule (higher on all three) is not met; REFS alone stays, RRFS is the fallback when REFS is missing.
+- **Reading:** 212-216 judged RRFS as adding nothing to the finished maps. Added last and smoothed, it does, so that conclusion was about the method.
+
+## 229 Probability-matched mean added last, Day 1 (pre-registered 2026-12-23, before any 229 number; forecaster's idea)
+- **Idea:** the PMM keeps the ensemble's high amounts when the location is uncertain. Tried twice before the added-last step existed (212 AR, 219 G4: small gains, one pass).
+- **Signal:** REFS LPMM hourly rain f13-36 (saved for Day 1 only), as the RRFS signal in 228: largest of 1-h / 3-h rain over FFG, 3x3 mean, rank-mapped, sigma 2, strength 2.3. Arms: PMM alone; mean of PMM and REFS P(> FFG); REFS alone for reference, same days.
+- **Rules:** as the mixes in 228 for Slights (arm Z2): replaces REFS alone only if BETTER and higher on PP, warnings and UFVS (Brier). For Moderates (arm Z1), where high totals should matter most: MDT+ CSI above REFS alone and no more false Moderate cells.
+- If the mix wins either, the PMM is pulled for Day 2 and tested once there.
