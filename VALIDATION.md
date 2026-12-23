@@ -11551,3 +11551,11 @@ East is unaffected, and going live needs the forecaster's OK.
 | MDT+ | .166 | .179 | 99% |
 | False MDT+ cells | 887 | 866 | |
 - SLGT+ 2025 .266 -> .277, 2026 .370 -> .381. In 2025 alone false MDT+ rises 150 -> 202 while MDT+ CSI goes .143 -> .148. The refit reproduces section 204's overnight nudger values exactly (3e-8).
+
+## 211 Scoring plan for the 12/22-12/24 storm (written 2026-12-23 ~06:25Z, before the truth for these days exists)
+- **Maps, fixed now:** runs 12/19-12/22, final outlooks for valid 12/22, 12/23, 12/24: LIVE (today's rules), B3 (198 refit), WIDE (LIVE with the 210 Southeast factors). Files storm.npz and run1222.npz. The maps as published at the time
+  (ARCH) are shown for context; some were made with older rules.
+- **Truth:** PP v5.3 when final (from about 12/27; provisional before), Flash Flood Warnings alone, flash flood reports. River and snowmelt flooding in New England is listed separately, not scored as a miss.
+- **Report:** SLGT+ and MDT+ right / drawn / observed by lead for the country, Southeast and Northeast, and the 12/22 Day 2 Moderate that the size rule cut in the midday update.
+- **What it can change:** nothing by itself. B3 stays off (198h). WIDE is shown to the forecaster as a choice only if, in the Southeast over the three days, its SLGT+ CSI vs PP is higher and its added cells verify PP Slight at least half as
+  often as the cells already drawn. One storm cannot start a new variant.

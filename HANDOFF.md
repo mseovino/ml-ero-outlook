@@ -25,6 +25,7 @@ record (it shows correct execution and publication, not better forecasts that da
   live_update20.py change is on local branch hrrr-midday-day2). To do: refit if the update's stack changes, score the coverage-scale map, check the first June 2027 days, the forecaster's OK.
 - 00Z HRRR f37-48 in the overnight Day 2, Jun-Sep (209, 209b): Slight .330 -> .337 and all checks hold, but false Moderates 1.12 x (limit 1.10). Look again with June 2027 days, together with 207.
 - Wider Southeast cool-season Slights (210): better vs PP in both seasons, but fails this season on UFVS with reports. Score the 12/22-12/24 storm both ways (scripts/s210_se_slights.py factors), for information.
+- **Next (from ~12/27): score the 12/22-12/24 storm** with the plan fixed in 211: `python -m scripts.pp_live 6`, then `python -m scripts.s211_storm_score`.
 - Passed as a recipe: the summer impact nudger on corrected labels (204b, NEW6). It must be fitted on the first guess that is live in spring and approved before 2027-06-01; the June version now in models/ still uses the old labels.
 - Local file rebuilt: data/processed/st4_cell_daily.npz was damaged when several test processes ran dryness_for at once (it rewrites the file in place). Rebuilt from the daily files and compared day by day. Never call
   dryness_for from parallel jobs; read data/processed/dryness/ or use Dryness().grids. The fix (write beside, then swap) is on the local branch atomic-dryness, tested on copies; it is live code and waits for the forecaster's OK.
