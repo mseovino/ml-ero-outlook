@@ -11267,3 +11267,13 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Rules, for Days 1-3 and Days 4-5 separately:** (a) Brier skill vs UFVS with reports above every single seed on each lead, P(worse than seed 0) < 10% on each lead; (b) equal area vs PP v5.3 (seed 0's cell counts at .05
   and .15): mean MRGL+ / SLGT+ CSI higher than seed 0 on each lead and P(better) >= 80% on at least half of the leads; (c) vs warnings alone P(worse) < 50% on each lead.
 - **Limits stated now:** the out-of-sample files use the old labels as live does; the maps after the stack are fitted to one seed and would need a check before any deploy.
+
+### 203 Result (run 2026-12-23; output/s203.txt) - FAIL; one seed stays
+| Lead | Brier skill, seeds 0 / 1 / 2 | Average | P(worse than seed 0) | SLGT+ CSI, equal area | P(better), MRGL+ / SLGT+ mean |
+|---|---|---|---|---|---|
+| Day 1 | .2085 / .2084 / .2085 | .2086 | 7% | .298 -> .297 | 4% |
+| Day 2 | .1663 / .1661 / .1658 | .1662 | 63% | .272 -> .273 | 93% |
+| Day 3 | .1433 / .1434 / .1432 | .1435 | 19% | .252 -> .253 | 99% |
+| Day 4 | .1019 / .1017 / .1016 | .1018 | 90% | .213 -> .213 | 70% |
+| Day 5 | .0793 / .0794 / .0792 | .0793 | 17% | .168 -> .169 | 70% |
+- Rule (a) fails on Days 2-5. The seeds differ by only .0001-.0005 in skill, so there is almost no seed noise to average out. Not worth three times the files.
