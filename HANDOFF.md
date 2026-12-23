@@ -19,7 +19,8 @@ record (it shows correct execution and publication, not better forecasts that da
 | 5 | Collect cases only: CAPE-conditional calibration of low-rate cells (independent Plains / upper-Midwest cases, replicate on post-10/04 data before pre-registering; section 84), ensemble threshold-exceedance inputs, Moderate-footprint analysis (peripheral area vs real risk WPC does not outline) | Future improvements, none live now |
 
 **Update 2026-12-23 (day; RRFS / REFS and the final steps, VALIDATION 212-224; nothing live changed):**
-- **Waiting for the forecaster:** Southeast Slight factors, Days 1-3, Oct-May (223: Slight CSI vs PP .274 -> .292 this fall; second look after 210, limits listed there).
+- **Every candidate now gets the same scorecard (225, scripts/s225_scorecard.py `card()`):** UFVS with reports as a probability, PP v5.3 for size and category, warnings alone, and storm counts; Moderates by impacts only.
+- **Waiting for the forecaster (near miss last season on the 225 card, P 89% of 90%):** Southeast Slight factors, Days 1-3, Oct-May (223: Slight CSI vs PP .274 -> .292 this fall; second look after 210, limits listed there).
 - **REFS in the ~17Z Day 2 update, applied after the final steps (224):** Slight CSI .322 -> .341, better in both seasons. Candidate; confirm on days from valid 12-20 (storm first), then the forecaster's OK. Day 3: warm season only.
 - REFS in the overnight Day 2, applied last (222): a lead; same new days. Day 1 fails. REFS or RRFS put in before the final steps fails (213, 216).
 

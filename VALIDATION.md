@@ -11840,3 +11840,16 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Storm by storm:** region-events (consecutive active days in one region, 5 regions). More better than worse against PP and against UFVS with reports, so one big storm cannot decide it.
 - **Reading:** all hold = better. UFVS or warnings fail while PP passes = a trade-off, said so and put to the forecaster. PP fails = not better.
 - **First use:** 223 W (Southeast factors, Days 1-3) and 224 Z2 (midday REFS, Days 2 and 3). Stated openly: their PP and warnings scores, and W's UFVS CSI and events in the Southeast, are already known; the Brier scores and 224's UFVS and event results are not.
+
+## 225 Result (run 2026-12-23; scripts/s225_scorecard.py; output/s225.txt)
+| Candidate | Card | UFVS+reports Brier | Added Slight cells flood | SLGT+ CSI vs PP | vs warnings | Storms better/worse, PP; UFVS |
+|---|---|---|---|---|---|---|
+| 224 REFS midday Day 2, all | **BETTER** | 2.1% lower | 33% | .322 -> .341 | .180 -> .195 | 34/6; 40/12 |
+| - warm / cool | BETTER / BETTER | 2.4% / 0.7% lower | 31% / 45% | .324 -> .344 / .300 -> .318 | up / up | 26/4, 29/4 / 8/2, 11/8 |
+| 224 REFS midday Day 3, warm | **BETTER** | 0.9% lower | 20% | .306 -> .312 | .167 -> .180 | 19/7; 22/7 |
+| - cool | NOT BETTER | 1.8% lower | 39% | .266 -> .267 | .149 -> .139 | 9/4; 14/6 |
+| 223 W Southeast Slights, this fall | BETTER | 0.6% lower | 28% | .274 -> .292 | .170 -> .175 | 5/1; 6/2 |
+| 223 W, last season | **NOT BETTER, by one point** | 0.2% lower | 21% | .252 -> .257 (P 89%, 90% needed) | .129 -> .130 | 10/0; 17/0 |
+- The rule is not loosened after the fact: 223 W is a near miss last season and a pass this fall. The 223 gain is not only PP's smoothing: the UFVS probability score improves in both seasons.
+- Neither candidate touches a Moderate, so the Moderate part of the card has not been tested by them.
+- **From here on** every candidate is run through this card, next to any extra rules of its own. Both candidates get the card again with the 12/22-12/24 storm.
