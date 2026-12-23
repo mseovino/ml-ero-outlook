@@ -11442,3 +11442,8 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Reading:** the Slight gain is real for HRRR at 25-48 h and unproven for RRFS at 37-60 h. This sample cannot say whether that is the 12 h of extra lead, the different model, or one late summer. The raw-probability passes of
   200c / 200d stand, but they do not make an outlook change.
 - **Next:** no more variants on these days. Score again on June 2027 RRFS days. Not a candidate for 2027-06-01 unless new data pass.
+
+## 206 Do Moderate areas cut by the size rule deserve a hatch on the map? (pre-registered 2026-12-23, before any 206 score; display only)
+- **Why:** the 12/22 Day 2 update lost a 12-cell Moderate to the 15-cell rule. 202 showed the rule itself should stay. A hatch says "watch for an upgrade", so it must point at more risk than an ordinary Slight does.
+- **Data:** 198 live-chain backtest, Days 1-3, valid 2025-07..2026-09, PP v5.3. Cut area = calibrated value >= .40 after the remap, shown at .399.
+- **Rule (hatch recommended to the forecaster):** cut cells verify MDT+ at >= 1.5 x the rate of the other Slight cells, P(higher) >= 90% (7-day blocks), and at least 1 in 4 cut areas has a MDT+ cell in it or within 60 km.
