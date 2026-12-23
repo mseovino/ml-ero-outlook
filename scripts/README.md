@@ -415,6 +415,7 @@ Groups:
 | `s239_sofar` | 239 | Rain and warnings already seen by 14Z as a last step on the Day 1 update, scored on flooding after 15Z only: fails. `rain`, `reports`, `events`, `signals`, `score main`. |
 | `s240_missing_size` | 240 | Nights without the AIGEFS mapped back to the usual outlook size: fails. `maps`, `score 13`, `score 45` (needs the 238 tables). |
 | `s241_local_index` | 241 | How easily each place floods for the same rain (index from 2007-2025 warnings), as a last step: fails. `build`, `steps A\|B\|P u\|i`, `score <arm>` (needs the 238 maps). |
+| `s243_storm_motion` | 243 | Storm motion, CAPE, rain timing as a last step under .40: fails. `steps R\|A\|X u\|i`, `score <arm>` (needs the 238 maps and data/processed/ingr_inputs). |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |

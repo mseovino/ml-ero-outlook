@@ -12187,3 +12187,17 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
   Several pass: the lowest UFVS + reports Brier; within 0.05 points the arm with fewer fields.
 - **Then, only for a passing arm:** tables frozen, on the maps with the REFS step in, overnight Days 1-3 that exist, valid 2026-10-01..11-11 (before the first run of the section 102 log, whose endpoints are not looked at): PP and warnings SLGT+ CSI not lower, Brier lower.
 - One run, no other fields, scaling or period.
+
+## 243 Result (run 2026-12-23; scripts/s243_storm_motion.py; output/s243_<arm>.txt) - FAIL, every arm; nothing changes
+| Cool season, Days 1-3 (527 maps; live .278 / .138) | PP SLGT+ | Warnings SLGT+ | Brier UFVS + reports | Brier warnings or reports |
+|---|---|---|---|---|
+| Ru | .251 | .130 | +0.26% | +1.79% |
+| Ri | .269 | .143 | +0.39% | -0.12% |
+| Au | .240 | .120 | +0.24% | +2.91% |
+| Ai | .266 | .143 | +0.85% | -0.32% |
+| Placebo Xi (494 maps; live .275 / .141) | .267 | .144 | +0.33% | -0.10% |
+
+- Fitted to impacts, warnings SLGT+ rises by .005 at the cost of about .01 on PP; the placebo with the fields of 14 days earlier does nearly the same, so most of that is where warnings are common, not the weather of the day.
+- Strengths, cool season, fit i: CAPE +.26 / +.33 / +.39 (Days 1 / 2 / 3; placebo +.06 / +.14 / +.25), upwind propagation about 0, cloud-layer wind -.12 to -.20 alone and about 0 with the others. In the cool season instability carries the impact signal, storm speed does not. Rule (4) fails too: the corfidi sign changes on Day 1.
+- Warm season (reported only): no arm better; PP SLGT+ .327 to .317 / .321 / .297 / .318.
+- Reading: with 101 this closes storm motion at Marginal and Slight as a correction on the finished map. It stays in the June 2027 warm-season step, which was trained inside the calibration and passed.
