@@ -11932,3 +11932,8 @@ East is unaffected, and going live needs the forecaster's OK.
 | PMM + REFS odds | -> .352 | -> .211 | 1.3% lower | 35/17; 45/22 | -> .199 | -> **176** |
 - **Verdict by the registered rules: REFS odds alone stays** (the mix gains less on the UFVS probability score, and its MDT+ CSI is .004 below). The Day 2 PMM is not pulled.
 - **What it does well:** about a quarter fewer false Moderate cells than the REFS odds alone (176 against 240) at almost the same Moderate score, and slightly better Slights on PP and warnings. Worth a second look on new days for the Moderate step, Day 1.
+
+## 230 The frozen recipe as code, and a first look at new days (registered 2026-12-23, before any score on valid 12-20 or later)
+- **(a) Code:** scripts/refs_last.py with fixed tables (models/refs_last.npz, REFS days to valid 12-19). Parity check: the 225 card on the same days must stay BETTER on every run, also with the RRFS fallback and with Moderates included. Not imported by anything live.
+- **(b) New days:** valid 12-20, 12-21, 12-22, the archived live maps of every run that covers them (overnight Days 1-3, Day 1 update, midday Days 2-3), live against the frozen code. Truth is preliminary: warnings from the NWS feed (majority-of-duration day), WPC's provisional UFVS files, and a PP v5.3 built from those (no IEM reports: the archive is down).
+- **Counted, all runs pooled:** Slight hits / drawn / observed against each truth, Brier vs UFVS. **Reading fixed now:** three days of one weather pattern cannot confirm anything. Worse on both warnings and UFVS pooled = a warning sign that stops the live code until final truth is in. Otherwise go on to the final scoring (~12-27).

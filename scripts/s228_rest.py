@@ -64,13 +64,12 @@ def onto(X, V, ref, RV):
     return o
 
 
-def main(case):
+def data(case):
+    """(finished live maps, signals {name: days x cells}, days, truths) of one run; the first signal is the run's own."""
     from scripts import s212_seats as S
     from scripts.s200_score import REP, truth
     from scripts.s201_score import base
     from scripts.s206_unseen_fall import F as FALL
-    from scripts.s225_scorecard import card
-    out, arms = [], {}
     if case in ("d1", "o2", "m2", "m3"):
         p, F, V, P, UR, W = days(case)
         R = rrfs(int(case[1]), case[0] == "m")
@@ -100,6 +99,13 @@ def main(case):
             K = [int(k[3:]) for k in z.files if k.startswith("F2_")]
             F = onto(F, V, np.stack([z[f"F2_{v}"] for v in K]).astype(float), K)
         arms = {"RRFS" if case == "o3" else "12Z REFS": F}
+    return p, arms, V, P, UR, W
+
+
+def main(case):
+    from scripts.s225_scorecard import card
+    p, arms, V, P, UR, W = data(case)
+    out = []
     a = {v: grid_(x) for v, x in zip(V, p)}
     for nm, G in arms.items():
         b = {v: grid_(x) for v, x in zip(V, step(p, smooth(G, V, 2), V, B23)[0])}
