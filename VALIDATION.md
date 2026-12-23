@@ -11940,7 +11940,7 @@ East is unaffected, and going live needs the forecaster's OK.
 
 ## 230 Result (run 2026-12-23; output/s230_<run>.txt, output/s230_new.txt) - the code reproduces the test; three new days show no warning sign and prove nothing
 - **(a) Parity:** all six runs stay BETTER on the card (all days), with REFS, with the RRFS fallback (Day 1 update: not tested, it would use the 00Z REFS) and with Moderates included. SLGT+ CSI vs PP: overnight .334 -> .345, .324 -> .341, .286 -> .306; Day 1 update .340 -> .355; midday .322 -> .351, .303 -> .313. Same days as the tables, so this checks the code, not the skill.
-- **Moderates included, MDT+ CSI (false cells):** overnight .164 -> .201 (323 -> 248), .152 -> .204 (437 -> 317), .146 -> .190 (371 -> 294); Day 1 update .179 -> .207 (203 -> 123); midday .160 -> .210 (398 -> 263), .141 -> .167 (473 -> 465). First numbers for overnight Day 3 and the Day 1 update.
+- **Moderates included, MDT+ CSI (false cells):** overnight .164 -> .201 (323 -> 248), .152 -> .204 (437 -> 317), .146 -> .190 (371 -> 294); Day 1 update .179 -> .207 (203 -> 123); midday .160 -> .210 (398 -> 263), .141 -> .167 (473 -> 465). **Corrected by 231b: these are same-day tables; on unseen months the Day 1 update has no Moderate gain (.179 -> .180).**
 - **(b) Valid 12-20 to 12-22, 14 maps pooled, preliminary truth (12-22 UFVS = MRMS stand-in, PP without reports):** Slight CSI vs warnings .125 -> .181, UFVS .059 -> .071, prelim PP .096 -> .108; Brier 201.3 -> 201.6 (flat). Slight cells drawn 84 -> 51, warned cells inside 16 -> 17 of 60. By the rule fixed before: go on to the final scoring.
 - **Against it:** midday Day 2 for 12-22 lost 4 of the 10 warned cells it had (21 -> 12 drawn). REFS had its highest odds NE of the warned cells and only .21 at most, so the step trimmed the Slight on the wrong side.
 - Overnight Day 3 valid 12-22 not scored (no FFG file for init 12-20). models/ is not in git: rebuild the tables with `refs_last build <run>` for the six runs, then `merge`.
@@ -11949,3 +11949,22 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Idea:** consecutive runs miss in different places; averaging them widens the ensemble. Whole-day overlap exists for three runs: overnight Day 1 (00Z f12-36 + the previous 12Z f24-48), Day 1 update (12Z f0-24 + 00Z f12-36), midday Day 2 (12Z f24-48 + 00Z f36-60). Overnight Day 2 and midday Day 3 have no full second run.
 - **Arms:** latest run alone (current candidate), older run alone (information only), equal mean (older run rank-mapped onto the latest run's distribution). Same frozen step (sigma 2, strength 2.3), same days for all arms.
 - **Rules, as in 228 / 229:** the mean replaces the latest run only if BETTER on the card and higher on PP and warnings SLGT+ CSI and lower UFVS Brier than the latest run alone. Per run; no weights tried. Moderates (Z1) reported, not deciding.
+
+## 231 Result (run 2026-12-23; output/s231_<run>.txt, output/s231b_<run>.txt) - the average does not replace the latest run; the Slight gains hold on unseen months
+| Run (days) | Live | Latest run | Older run | Mean | Brier latest / older / mean |
+|---|---|---|---|---|---|
+| Overnight Day 1 (82) | .344 | .354 | .352 | .356 | -1.5% / -1.1% / -1.4% |
+| Day 1 update (103) | .340 | .355 | .356 | .357 | -2.2% / -1.7% / -2.0% |
+| Midday Day 2 (82) | .320 | **.349** | .338 | .346 | -1.7% / -1.0% / -1.4% |
+- **Verdict: latest run alone stays** (the mean gains less on the UFVS Brier on every run). All arms are BETTER on the card over all days.
+- **Use:** the older run is a good fallback. The Day 1 update can use the 00Z REFS already in hand and need not wait for the 12Z run.
+- **Against it:** on these 35 cool-season days overnight Day 1 is lower vs PP with every arm (.321 -> .297 for the latest run, P(better) 22%); on all 64 cool days it is .276 -> .286. The cool-season Day 1 gain is not established.
+- **231b, tables that never saw the scored month (frozen code), all days:** SLGT+ CSI vs PP .334 -> .345, .324 -> .341, .286 -> .304 overnight; .340 -> .355 Day 1 update; .322 -> .350, .303 -> .314 midday. All six BETTER; in the cool season BETTER on four (not overnight Day 1, not midday Day 3).
+- **Moderates on unseen months, MDT+ CSI (false cells):** overnight .164 -> .198 (323 -> 239), .152 -> .204 (437 -> 230), .146 -> .193 (371 -> 302); midday .160 -> .202 (398 -> 223), .141 -> .170 (473 -> 460). **Day 1 update .179 -> .180**, and in the cool season .204 -> .092 (warned cells inside 78 -> 26): Moderates stay untouched there.
+
+## 232 Would more REFS days help? A learning curve (pre-registered 2026-12-23, before any 232 number)
+- **Question:** is the fixed step limited by the number of days or by what the signals hold?
+- **Runs:** overnight Days 1 and 2, midday Day 2. Each month held out in turn; training on 20, 40, 60 random days (4 draws) and on all days of the other months.
+- **Models, all starting from the finished live map (offset):** A fixed step (strength 2.3, REFS odds only); B one fitted strength; C ridge logistic, REFS odds, RRFS ratio and (overnight) REFS P(> 5-yr ARI), each with a cool-season and a West term; D small gradient-boosted trees on the same signals plus the unsmoothed odds. No latitude / longitude inputs.
+- **Scores on the held-out months:** Brier vs UFVS + reports, change from live; Slight CSI vs PP with the live number of Slight cells per season.
+- **Reading fixed now:** (1) C or D on all days better than A by >= 0.3 points of Brier and not lower on PP CSI = there is more to get now, goes to the card. (2) Otherwise, C or D still improving by >= 0.3 points from 40 days to all days = short of data. (3) Neither = the signals themselves are the limit at this length, and more of the same days would add little.
