@@ -11459,3 +11459,20 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Rules, final outlook vs PP v5.3:** (a) SLGT+ CSI higher, P(better) >= 90% (7-day blocks); (b) MRGL+ and MDT+ CSI no more than .002 / .010 lower; (c) false MDT+ <= 1.1 x; (d) SLGT+ CSI not lower in 2025 and in 2026 taken alone;
   (e) raw equal area: warnings P(worse) < 50%.
 - **Limits known now:** these HRRR days were already looked at in 200b-200f, so a pass makes it a June 2027 candidate that is checked on June 2027 days, not a deployment. One arm only.
+
+### 207 Result (run 2026-12-23; output/s207.txt) - PASS on all five rules; candidate for June 2027, nothing live
+| Day 2 update (~17Z), final outlook vs PP v5.3, 212 days | Now (T1) | With 12Z HRRR | P(better) |
+|---|---|---|---|
+| MRGL+ CSI | .433 | .438 | 100% |
+| **SLGT+ CSI** | .331 | **.345** | 100% |
+| MDT+ CSI | .165 | .175 | 94% |
+| False MDT+ cells | 742 | 689 | |
+- Area is unchanged by design (Slight cells 27,623 -> 28,154). SLGT+ by year: 2025 .261 -> .272, 2026 .364 -> .381. Raw equal area: SLGT+ .280 -> .295; UFVS with reports .1549 -> .1624; warnings .0820 -> .0965, P(worse) 0%.
+  2025 alone: MDT+ .146 -> .138 and false MDT+ 141 -> 178.
+
+### 207b Double checks (registered 2026-12-23, after 207, before any of these numbers)
+- **Timing:** the HRRR run used is the 12Z run on the update's own day, and T1's Day 2 is the same valid day.
+- **Controls:** (1) the same refit without any HRRR input, and (2) with HRRR from 7 days earlier, must each keep less than 1/3 of the SLGT+ gain. If not, the gain is the refit, not HRRR.
+- **Forward split:** weights and mapping fitted on 2025 only and scored on 2026: SLGT+ CSI higher.
+- **Stability:** the SLGT+ gain stays above 0 with any single week removed; no region (s114 list) loses more than .010 where at least 300 Slight cells are drawn.
+- The candidate stands only if all of these hold.
