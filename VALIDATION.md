@@ -11685,3 +11685,17 @@ East is unaffected, and going live needs the forecaster's OK.
 | **M3 Day 2**, both | .338 -> .355 | .261 -> **.285** | .277 -> .306 / .193 -> .196 | .122 -> .156 | 100% | .037 -> .079 | **PASS, taken** |
 - The Day 3 gain is a warm-season one; in the cool season (37 days, Nov-Dec only) it is small and uncertain (P(better) 76%). RRFS rain lowers cool-season Day 3 again, as in 212 and 215.
 - **Next:** the final midday outlook, registered separately, only after 216 shows whether this kind of change survives the final steps at all.
+
+## 218 Is the REFS FFG gain as large in cool-season convection as in summer? (exploratory, 2026-12-23; forecaster asked; output/s218.txt)
+- 215 arm P1, cells split by HRRR most-unstable CAPE on the valid day; counts matched inside each group. Raw first guess vs PP v5.3.
+
+| Group | SLGT+ live -> with REFS, Day 1 | Day 2 | Flooded / first guess said, where P(> FFG) >= 25% (cells): Day 1 | Day 2 |
+|---|---|---|---|---|
+| Summer, CAPE 1000+ | .323 -> .343 | .295 -> .315 | 28% / 18% (2303) | 27% / 17% (2293) |
+| Summer, CAPE < 1000 | .272 -> .277 | .228 -> .246 | 31% / 18% (769) | 23% / 18% (818) |
+| Cool, CAPE 500+ | .335 -> .338 | .347 -> .355 | 32% / 21% (223) | 23% / 22% (204) |
+| Cool, CAPE 100-500 | .238 -> .247 | .250 -> .254 | 39% / 23% (98) | 41% / 26% (119) |
+| Cool, CAPE < 100 | .189 -> .198 | .182 -> .185 | 30% / 20% (99) | 35% / 19% (105) |
+- **Reading:** where REFS does flag, it is about as informative in the cool season as in summer on Day 1, with or without instability; on Day 2 not in the convective cool cells. It flags about a third as often there (25%+ against under 5%: 223 : 2179, summer 2303 : 7264), so the
+  score moves less. The CSI gain in cool-season convection is therefore smaller than in summer.
+- **Limits:** cool-season flagged cells are few and clustered in a few storms; no rule, no candidate.
