@@ -11537,3 +11537,8 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Checks:** same result as 207 on all 212 days except 148 of 735,004 cells in another category (the mapping is stored as 3,401 quantiles); three real downloads give the same peak rain as the stored data; October-May, a missing HRRR
   run, missing FFG and broken features all return today's update unchanged with a note.
 - **Still open:** the coverage-scale map of the update (Model B layer) would also get the new Day 2 values and was not scored; the step should be refitted if the update's stack or labels change before June.
+
+### 207d The candidate through the June impact nudger (pre-registered 2026-12-23, before any 207d score)
+- **Why:** from 2027-06-01 the impact nudger replaces the plain impact calibration on Jun-Sep days, in the updates too. 207 was scored with the plain calibration.
+- **Setup:** the nudger as it stands in models/ (section 155 recipe, old labels, 200 trees), trained leave one month out on the overnight Day 2 as live, then applied to the update without and with HRRR. Same 212 days, same chain.
+- **Rules:** (a)-(d) of 207 with the nudger on both sides. If this fails, 207 is not a June candidate as it stands. No other variant.
