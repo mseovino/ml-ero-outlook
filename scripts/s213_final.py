@@ -13,7 +13,7 @@ import numpy as np
 
 from ero import config as C, grid
 
-D = C.PROCESSED / "s213"
+D = C.PROCESSED / os.environ.get("S213_SET", "s213")      # section 216: s216x, s216y
 D.mkdir(exist_ok=True)
 L = grid.land_mask()
 IY, IX = np.nonzero(L)
@@ -101,7 +101,7 @@ def score():
     model = json.loads(IO.MODEL.read_text())
     model["rules"].pop("guard_R", None)
     dry, SV = Dryness(), sev_grids()
-    for d in (1, 2):
+    for d in (2,) if D.name == "s216y" else (1, 2):
         V = sorted(int(k.split("_")[1]) for k in z.files if k.startswith("CAND") and k.endswith(f"_{d}"))
         warm = [v for v in V if v <= 20260930 and v in P and v in W]
         AI = aifs_grids([(v, d) for v in warm])
@@ -136,7 +136,7 @@ def score():
         j = np.argsort(N[:, 1, 1, 0] - N[:, 0, 1, 0] - .5 * (N[:, 1, 1, 1] - N[:, 0, 1, 1]))
         out.append("   days most changed (SLGT+ hits, cells drawn): worst " + "; ".join(f"{vs[i]} {N[i, 0, 1, 0]:.0f}/{N[i, 0, 1, 1]:.0f} -> {N[i, 1, 1, 0]:.0f}/{N[i, 1, 1, 1]:.0f}" for i in j[:4]) + " | best " + "; ".join(f"{vs[i]} {N[i, 0, 1, 0]:.0f}/{N[i, 0, 1, 1]:.0f} -> {N[i, 1, 1, 0]:.0f}/{N[i, 1, 1, 1]:.0f}" for i in j[::-1][:4]))
     print("\n".join(out))
-    (C.OUTPUT / "s213.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    (C.OUTPUT / f"{D.name}.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

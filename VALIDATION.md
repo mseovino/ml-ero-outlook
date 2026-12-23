@@ -11636,3 +11636,22 @@ East is unaffected, and going live needs the forecaster's OK.
   (d) Brier vs Flash Flood Warnings alone, P(worse) < 50%. If several pass, the fewest numbers fitted wins, then the largest gain.
 - **"Helps the cool season"** is claimed only if cool-part SLGT+ is higher with P(better) >= 90% on its own.
 - **A pass is a candidate only:** the final outlook comes next, and the 12/22-12/24 storm is the first independent look. These days have now been used by 212, 213 and 214.
+
+### 215 Result (run 2026-12-23; output/s215.txt, s215b.txt) - PASS: the REFS FFG probability helps on Days 1-2, also in the cool season on Day 1; Day 3 RRFS fails again
+
+| Raw first guess at the start's cell counts, vs PP v5.3 | MRGL+ | SLGT+ (live) | SLGT+ warm / cool | .40 level | P(better) | Warnings skill | Verdict |
+|---|---|---|---|---|---|---|---|
+| **P1 Day 1**, P(> FFG), one number | .371 -> .376 | .301 -> **.311** (.297) | .308 -> .321 / .285 -> .290 | .149 -> .164 | 100% | .082 -> .099, P(worse) 0% | **PASS**; cool SLGT+ P(better) 94% |
+| P2 / P3 / P4 Day 1 (5-yr ARI; both; by season) | .375 / .375 / .375 | .303 / .304 / .301 | | .152 / .153 / .153 | 86 / 90 / 80% | .089 / .091 / .093 | fail |
+| **P1 Day 2** | .350 -> .357 | .279 -> **.290** (.272) | .278 -> .292 / .281 -> .284 | .173 -> .174 | 100% | .050 -> .069, P(worse) 0% | **PASS**; cool SLGT+ P(better) 81% (not claimed) |
+| P2 Day 2, P(6-h > 5-yr ARI) | .350 -> .362 | .279 -> .289 | .278 -> .291 / .281 -> .280 | .173 -> .157 | 100% | .050 -> .059, P(worse) 22% | PASS |
+| P3 / P4 Day 2 | .362 / .362 | .289 / .285 | | .156 / .155 | 100% | .060 / .056 | pass, more numbers fitted |
+| D1 / D2 / D3 Day 3 (RRFS) | .328 / .326 / .328 | .250 / .246 / .250 (.248) | cool .269 / .266 / .266 (.272) | .124 / .122 / .125 | 95 / 33 / 82% | .032 | fail |
+- **Stable:** the P1 number is 2.1-2.4 in every left-out month on both leads. That is what 120 lacked.
+- **Control:** REFS from another day of the same month gives nothing (SLGT+ .299 / .301 Day 1, .279 / .279 Day 2), so it is weather, not location. Without its five best days P1 still gains (P(better) 100% on both leads).
+- **Selection:** the registered rule (one number fitted, then the largest mean CSI gain) picks P1 on Day 1 and P2 on Day 2, by .002. P2 loses at the .40 level and is weaker on warnings, so both Day 2 arms go to the final outlook, and that is where Day 2 is decided.
+- **Limits:** same days as 212-214; ranking only; 11/07 and 11/26 have no REFS probabilities.
+
+## 216 The REFS FFG step in the final outlook, Days 1-2 (pre-registered 2026-12-23, before any 216 score and before the 213 score)
+- **Sets:** X = P1 on Days 1 and 2; Y = P2 on Day 2. Both on top of the 212 winner, on the live distribution. Everything else, including the days and the live-code replay, as 213. Runs 11/01 and 11/04 are left out (their model inputs are not stored locally).
+- **Rules:** as 213 (a)-(e), each lead on its own against LIVE. If the 213 candidate also passes on a lead, the 216 set must have SLGT+ CSI at least as high to be preferred. On Day 2, if X and Y both pass, X is taken unless Y's SLGT+ CSI is more than .005 higher.
