@@ -12117,3 +12117,11 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 
   Too few cells to move Slights, and they are inside a Slight already; the information points at Moderates. Look at it again with REFS for Moderates at the end of March 2027, pre-registered on days after 2026-08-12.
 - **12-23 replay of the REFS step (laptop):** the 00Z REFS had no guidance on 45% of land including the Southeast; the RRFS fill worked. Western Panhandle .21 -> .27 and .37 -> .40, Dothan .48 unchanged.
+
+## 240 Nights without the AIGEFS: bring the first guess back to its usual size (pre-registered 2026-12-23, before any 240 number)
+- **Why:** 238 showed that a night with no AIGEFS gives a larger outlook (Slight area +16%, Moderate +17%, false Moderates in the cool season 259 -> 479), not a worse placed one. 5 of the 45 nights 11-09..12-23 had none. A refit without it did not fix this (238).
+- **Arm Q:** the first-guess probabilities of arm M (AIGEFS missing) mapped by rank onto the distribution of arm T (on time), per lead and season (Jun-Sep / Oct-May), tables from the other months; then the usual later steps and impact calibration. Ranks inside a map do not change, so placement is that of M.
+- **Data and scores:** as 238 (seed 0, 1,894 maps, valid 2025-07-02..2026-09-30).
+- **Q passes for a lead group (Days 1-3, Days 4-5) if:** (a) it meets the 238 rules for "as good as T" in BOTH seasons (M met them in neither group); (b) against M in both seasons: Brier not higher, warnings SLGT+ CSI not lower by more than .003, false Moderates not more.
+- **What follows a pass:** seeds 1 and 2 are not needed for a mapping; a second look on this fall's real nights without the AIGEFS is, before it is offered. It would only act on nights when neither the current run nor a stand-in is there. A fail = nothing changes, and the note on the site that such a night runs large stays the remedy.
+- One arm, one run.
