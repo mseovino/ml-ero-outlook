@@ -12268,3 +12268,16 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - **Arms:** cells at .40 or more on the live map stay as they are and nothing else may reach .40. F = nudged values as they come. E = same number of cells at every level as live (nudged ranking mapped onto the live values, per lead, all cool days together; no flood data used).
 - **Rules for each arm, all needed:** (1) 225 card BETTER, Days 2-3 pooled; (2) each lead alone, and Dec-Feb and the other cool months alone: PP and warnings SLGT+ CSI not lower by more than .003; (3) Brier against flash flood reports alone lower. Both pass: the one with the higher PP SLGT+ CSI. Day 1 is reported only.
 - **Second check, only after a pass:** one fit on all 15 months, then valid 2026-10-15..12-19, Days 2-3, against the live chain with the REFS step in: PP and warnings SLGT+ CSI not lower, Brier lower; and a nudger without its weather inputs must gain less on PP (otherwise it is only recalibration). Nothing goes live without the forecaster.
+
+## 247 Result (run 2026-12-23; scripts/s247_cool_nudger.py; output/s247.txt) - FAIL, both arms; the nudger stays warm season only
+- The first start stopped on a setup error before any number (204's loop needs an old-label arm); a one-tree dummy arm was added and never scored.
+
+| Days 2-3, valid Oct 2025 - May 2026, 347 maps | PP SLGT+ | Warnings SLGT+ | Brier UFVS + reports | Brier reports alone | Slight-or-higher cells |
+|---|---|---|---|---|---|
+| Live chain without the nudger | .227 | .116 | | | 7,566 |
+| F, nudged values as they come | .239 (P 83%) | .126 | +0.56% | +3.84% | 9,536 |
+| E, same area as live | .219 (P 22%) | .128 | +0.71% | -0.27% | 7,566 |
+
+- The gain on PP seen in 152 is area, not placement: F draws 26% more Slight cells, nearly all of it in October-November and March-May; at equal area PP goes down (Dec-Feb .312 -> .270).
+- What it does learn is where warnings are issued: warnings SLGT+ rises in both arms, while UFVS + reports gets worse in both. Same pattern as fit i in 241-246.
+- Day 1, reported only: F .272 -> .278 on PP, .140 -> .149 on warnings, Brier UFVS + reports +0.35%.

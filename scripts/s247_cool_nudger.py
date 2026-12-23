@@ -18,7 +18,7 @@ D.mkdir(exist_ok=True)
 
 def fit(d):
     """204's fit() with the cool months as folds; its NEW6 recipe and the live calibration B."""
-    N.D, N.WARM, N.ARMS = D, COOL, {"NEW6": ("clean", 600)}
+    N.D, N.WARM, N.ARMS = D, COOL, {"DUMMY": ("old", 1), "NEW6": ("clean", 600)}   # DUMMY: 204's loop needs an old-label arm; never scored
     N.fit(d)
 
 
