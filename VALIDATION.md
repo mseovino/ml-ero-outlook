@@ -11333,3 +11333,34 @@ East is unaffected, and going live needs the forecaster's OK.
 ### 205 note before any score (2026-12-23)
 - Data loading only: the test days' dryness is now read from the cached grids or computed in memory. The first version called the live refresh from several processes at once and damaged the local
   data/processed/st4_cell_daily.npz; it was rebuilt from the daily files (8,672 days, all compared; 24 days differ from the earlier copy by later Stage IV revisions). The cloud copy used by the nightly was never touched.
+
+### 204b Result (run 2026-12-23; output/s204b.txt) - NEW and NEW6 PASS every rule; NEW6 is the choice (recipe only, nothing live)
+| Jun-Sep, Days 1 / 2 / 3 | Moderate line | SLGT+ CSI | MDT+ CSI | SLGT+ vs warnings | False MDT+ | Sum of CSI |
+|---|---|---|---|---|---|---|
+| OLD | .40 / .35 / .30 | .361 / .332 / .297 | .191 / .164 / .148 | .210 / .187 / .169 | 2,505 | 1.493 |
+| NEW | .413 / .3675 / .307 | .361 / .335 / .303 | .186 / .162 / .146 | .210 / .189 / .173 | 2,696 | 1.493 |
+| **NEW6** | .4138 / .3858 / .3067 | .362 / .335 / .303 | .188 / .164 / .146 | .212 / .192 / .174 | 2,672 | 1.499 |
+- **Reading:** correcting the labels costs nothing and helps warnings a little. The size of the gain is small (+.006 summed over six scores); the reason to do it is that the labels are right.
+- **Before 2027-06-01:** final fit with NEW6's recipe on whichever first guess is live then, the matched Moderate line for Jun-Sep valid days, a parity run as in 155, and the forecaster's OK.
+
+### 205 Result (run 2026-12-23; output/s205.txt) - only Day 4 passes; Days 1, 2, 3, 5 FAIL
+| Lead | Fit days: MRGL+ / SLGT+ CSI, K -> N1 | P(better) | Warnings P(worse) | Test days: MRGL+ / SLGT+ | P(better) | Verdict |
+|---|---|---|---|---|---|---|
+| Day 1 | .412 -> .417 / .329 -> .337 | 100% | 22% | .364 -> .369 / .272 -> .266 | 46% | FAIL (c) |
+| Day 2 | .402 -> .403 / .301 -> .305 | 100% | 58% | .394 -> .401 / .314 -> .319 | 96% | FAIL (b) |
+| Day 3 | .376 -> .377 / .258 -> .261 | 88% | 94% | .382 -> .386 / .287 -> .276 | 7% | FAIL |
+| Day 4 | .352 -> .353 / .224 -> .233 | 100% | 8% | (25 days) .322 -> .324 / .185 -> .180 | 35% | PASS |
+| Day 5 | .328 -> .329 / .164 -> .169 | 87% | 70% | (25 days) .294 -> .288 / .144 -> .136 | 0% | FAIL |
+- **Reading:** on impact labels the NBM helps a little on the fit days at every lead, but the fall days do not confirm it. One pass in five leads can be chance.
+
+### 205b Day 4 on unseen days (pre-registered 2026-12-23, before those Day 4 maps exist)
+- The Day 4-5 first guess for the 11/10-12/18 runs has not been rebuilt before. It is rebuilt now in the cloud with the live models, and the 205 arms fitted on all fit days are applied unchanged. Valid 11/14-12/19.
+- **Rule, Day 4:** mean MRGL+ / SLGT+ CSI at equal area vs PP v5.3 above K with P(better) >= 80%, SLGT+ not lower, warnings P(worse) < 50%. Pass = offered to the forecaster; fail = the NBM is closed as an input until next summer.
+  Day 5 reported only.
+
+### 198h B3 vs live on valid 11/14-12/19 (pre-registered 2026-12-23, before any of these scores)
+- **Why:** B3 is held over one lost Louisiana Slight. The same cloud rebuild runs B3 next to live, which gives about five weeks nobody has scored for it (199b looked at one December event, interior West only).
+- **Data:** inits 11/10-12/18, Days 1-5, final outlooks through the live code, valid 11/14-12/19 (the first replay ended 11/13).
+- **Rules (Days 1-5 pooled, 3-day blocks):** (a) SLGT+ CSI vs PP v5.3 higher, P(better) >= 80%, not lower with any 3 days removed; (b) SLGT+ vs UFVS with reports and vs warnings alone, each P(worse) < 50%; (c) false MDT+ cells
+  <= 1.1 x live and MDT+ CSI no more than .01 lower; (d) outside the interior West (WEST other), SLGT+ CSI vs PP no more than .01 lower.
+- **Meaning:** pass = recommend it to the forecaster once the 12/22-12/24 storm is scored; fail on (d) only = the interior-West version (199) is the one to look at; otherwise B3 stays off.
