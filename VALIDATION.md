@@ -11756,3 +11756,12 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Caveats:** the truth is built partly from warnings, and forecasters issue those from the same radar rain, so .331 is flattering; it is observed rain, not a forecast. Ground state adding nothing may be because FFG already carries it.
 - **What the 00Z REFS showed (fall 2026, warned cells outside our Slight):** FFG odds of 10%+ in 20% of them on Day 1 (Day 2 27%), under 2% in 52% (48%); warm season 45% and 27%. Placement and lead time limit it, hence 221 (12Z run).
 - **Lead for later, warm season:** place (population, urban share, relief, past PP rate) alone gives SLGT+ .240 -> .291 and is known in advance. 91 days of one summer, and it may be learning where warnings are issued; the June nudger (204) covers some of it. Compare with the nudger, not with the plain first guess, before reading more into it.
+
+## 221 Result (run 2026-12-23; scripts/s221_day1.py; output/s221.txt) - PASS on the raw first guess; E3 selected
+- **Data:** 103 scored days (48 warm, 55 cool), 57 of them real archived updates (10-21 on, one with an incomplete 12Z HRRR, 12-01, kept as served), the rest rebuilt. 10-05..10-13 have no overnight first guess and 10-14..10-20 no update. The archived overnight maps and the table used elsewhere differ slightly on 36 of 57 days (later input and code fixes; correlation .967 or higher, SLGT+ .258 against .260).
+- **MRGL+ / SLGT+ / .40 CSI at the update's cell counts:** live 16Z update .354 / .288 / .158 | E1 update + 12Z REFS .361 / .298 / .174 | E2 with both runs .363 / .303 / .177 | **E3 overnight first guess + 12Z REFS .369 / .305 / .173**. All three pass (a)-(d); E3 has the highest SLGT+ and is simpler than E2.
+- **E3 by season, SLGT+:** warm .304 -> .322 (P 99%), cool .251 -> .259 (P 94%). Skill against warnings .0789 -> .1139, P(worse) 0%.
+- **References:** the live 16Z update is no better than the overnight first guess (SLGT+ .288 against .292). Overnight + 00Z REFS gives .304 (cool .261), so for Slights nearly all of the gain is REFS itself, not the later run; the 12Z run mainly sharpens skill against warnings (.0989 -> .1139).
+- **Goal check:** cool-season warned cells outside our Slight with REFS odds >= 10%: 26% with the 00Z run, 31% with the 12Z run. The 12 h shorter lead catches a few more, not most.
+- **Timing:** f24 of the 12Z REFS was posted 14:38-14:51Z on ten sampled days (11-16..12-22); the update takes about 12 min.
+- **Next:** finished-outlook test after the 216 verdict (same final steps). Nothing live.

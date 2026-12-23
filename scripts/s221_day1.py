@@ -62,7 +62,7 @@ def build():
         g = None
         if f.exists():
             with np.load(f) as z:
-                new = {h: (z[f"{s}{h}_mean"], z[f"{s}{h}_max"]) for h in ("06", "12") if f"{s}{h}_mean" in z.files}
+                new = {h: tuple(np.nan_to_num(z[f"{s}{h}_{k}"].astype(np.float32)) for k in ("mean", "max")) for h in ("06", "12") if f"{s}{h}_mean" in z.files and not np.isnan(z[f"{s}{h}_mean"]).all((1, 2)).any()}
             hr, fp, qp = S.runs_hrrr(s), C.PROCESSED / "ffg" / f"ffg_{s}.npz", C.PROCESSED / "ffg_q05" / f"ffg_{s}.npz"
             if len(new) == 2 and {"18", "00"} <= set(hr) and fp.exists() and qp.exists():
                 fg, q = dict(np.load(fp)), dict(np.load(qp))
