@@ -2,7 +2,7 @@
 
 A machine-learning **first-guess Excessive Rainfall Outlook (ERO)** for CONUS, Days 1–5, built for a WPC forecaster:
 something to look at, put down and adjust, that flags significant events **earlier than the issued outlook** without
-glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlooks as an input, only as the comparison.
+glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlooks or NWS flood watches as an input; WPC's outlooks are only the comparison.
 
 *Current as of 2026-12-23.* For day-to-day state, read `HANDOFF.md`.
 
