@@ -11655,3 +11655,12 @@ East is unaffected, and going live needs the forecaster's OK.
 ## 216 The REFS FFG step in the final outlook, Days 1-2 (pre-registered 2026-12-23, before any 216 score and before the 213 score)
 - **Sets:** X = P1 on Days 1 and 2; Y = P2 on Day 2. Both on top of the 212 winner, on the live distribution. Everything else, including the days and the live-code replay, as 213. Runs 11/01 and 11/04 are left out (their model inputs are not stored locally).
 - **Rules:** as 213 (a)-(e), each lead on its own against LIVE. If the 213 candidate also passes on a lead, the 216 set must have SLGT+ CSI at least as high to be preferred. On Day 2, if X and Y both pass, X is taken unless Y's SLGT+ CSI is more than .005 higher.
+
+## 217 12Z RRFS and REFS in the ~17Z Days 2-3 update (pre-registered 2026-12-23, before any 217 score; forecaster asked about Day 3)
+- **Why:** the 00Z REFS never reaches Day 3 and the 00Z RRFS adds nothing there. The 12Z RRFS covers all of Day 3 (f48-72) and the 12Z REFS its first 12 hours (f48-60); both were posted by about 15:35Z on the day checked.
+- **Baseline:** the raw midday Day 2 / Day 3 first guess: `early_detect_preds_u20_T1` through 10/04, then the archived updates from the cloud. Days without one are not used.
+- **Arms, Day 3 and Day 2, no number fitted to floods:** **M1** = RRFS in the AIFS seat of the update's own weights (total and 6-h peak blended; share and smoothing from Stage IV, other months); **M2** = the 215 step with REFS P(> FFG), number fixed at 2.3 from 215, means from the other
+  months; **M3** = M2 on top of M1. Day 3 uses REFS windows ending by f60 only.
+- **Pass, each lead, at the midday cell counts vs PP v5.3, 7-day blocks:** mean MRGL+ / SLGT+ CSI higher with P(better) >= 96.7%; SLGT+ not lower; SLGT+ no more than .003 lower in the warm or the cool part; Brier vs warnings alone P(worse) < 50%.
+  The largest gain wins, the simpler arm if within .001.
+- **Limits stated now:** fewer cool-season days than 215 (updates that were missed); the 2.3 was fitted on the same months for Days 1-2, so the days are not independent; raw first guess only.
