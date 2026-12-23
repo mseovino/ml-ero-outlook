@@ -85,7 +85,7 @@ def day3():
     print("Day 3 smoothing and share by left-out month:", used)
 
 
-def adjust(z0, X, y, V, season):
+def adjust(z0, X, y, V, season, fix=None):
     """Offset logistic regression on centred signals; means by first-guess level and season, everything from the other months."""
     from scipy.optimize import minimize
     P = np.array([part(int(v)) for v in V])
@@ -109,7 +109,7 @@ def adjust(z0, X, y, V, season):
             e = o + c @ b
             p = 1 / (1 + np.exp(-e))
             return np.logaddexp(0, e).sum() - (t * e).sum() + .5 * (b ** 2).sum(), c.T @ (p - t) + b
-        b = minimize(nll, np.zeros(X.shape[-1]), jac=True, method="BFGS").x
+        b = np.array(fix, float) if fix is not None else minimize(nll, np.zeros(X.shape[-1]), jac=True, method="BFGS").x
         out[P == m] = z0[P == m] + center(P == m, 1) @ b
         B[str(m)] = [round(float(x), 2) for x in b]
     return out, B

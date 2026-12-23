@@ -11664,3 +11664,13 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Pass, each lead, at the midday cell counts vs PP v5.3, 7-day blocks:** mean MRGL+ / SLGT+ CSI higher with P(better) >= 96.7%; SLGT+ not lower; SLGT+ no more than .003 lower in the warm or the cool part; Brier vs warnings alone P(worse) < 50%.
   The largest gain wins, the simpler arm if within .001.
 - **Limits stated now:** fewer cool-season days than 215 (updates that were missed); the 2.3 was fitted on the same months for Days 1-2, so the days are not independent; raw first guess only.
+
+### 213 Result (run 2026-12-23; output/s213.txt) - FAIL on both leads: the rain-only change does not survive the final steps
+
+| Final outlook vs PP v5.3 | MRGL+ | SLGT+ | SLGT+ warm / cool | MDT+ | False MDT cells | SLGT+ vs warnings | P(better) SLGT+ | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Day 1, RRFS in the HRRR seat (112 days) | .410 -> .411 | .345 -> .343 | .369 -> .366 / .276 -> .272 | .173 -> .173 | 256 -> 260 | .200 -> .202 | 30% | FAIL (a), (d) |
+| Day 2, REFS mean in the AIFS seat (111 days) | .390 -> .392 | .326 -> .326 | .332 -> .336 / .307 -> .298 | .152 -> .160 | 437 -> 427 | .182 -> .186 | 62% | FAIL (a), (d) |
+- With no change the replay returns live exactly on every run. 78 cloud maps against the stored live raw values: 4 differ by more than .02 (largest .11; both sides of the comparison use the same map).
+- **Reading:** raw gains of .005-.007 in SLGT+ CSI are too small for the calibration and area rules to pass on. One 12/03 Slight shows how: 21 hits of 23 cells became 1 of 1.
+- Closed as registered; no variant of the rain-only change on these days. 216, registered before this score, carries the larger REFS FFG change.
