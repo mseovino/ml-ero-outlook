@@ -11250,3 +11250,20 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Rules (Days 1-2 pooled):** (a) MDT+ CSI no more than .001 lower; (b) false MDT+ cells (PP below Slight) up <= 5%; (c) share of kept cells with PP MDT+ at least .9 x the live MDT cells' share; (d) dropped MDTs
   (previous-run MDT areas with no MDT within 60 km in the new run) down by >= 20%; (e) at least 10 kept areas, else not decidable. Candidate = the smallest m that passes all.
 - **Limits stated now:** overnight-to-overnight only. The 12/22 case was overnight-to-update at the same lead, which has no backtest maps here. Nothing goes live from this alone.
+
+### 202 Result (run 2026-12-23; output/s202.txt) - FAIL for all three sizes; the size rule stays
+| Rule | Areas kept | Cells | PP Moderate or higher | PP Slight or higher | MDT+ CSI | False MDT+ cells | Dropped MDT areas |
+|---|---|---|---|---|---|---|---|
+| Live | - | - | .31 (all live MDT cells) | - | .1562 | 1364 | 57 of 203 |
+| H(1) | 64 | 459 | .12 | .64 | .1557 | 1527 | 20 |
+| H(5) | 38 | 402 | .12 | .66 | .1557 | 1500 | 27 |
+| H(10) | 21 | 290 | .11 | .64 | .1557 | 1467 | 39 |
+- (a), (d), (e) pass; (b) false MDTs and (c) hit share fail. The size rule removes areas that verify as a Slight, not a Moderate, even when the previous run had them. A softer size rule is not supported. Showing them as
+  hatching (display only) stays open for the forecaster.
+
+## 203 Average of three stack seeds (pre-registered 2026-12-23, before any 203 score)
+- **Why:** the live stack is one random seed, and seed-to-seed differences are about as large as the gains we chase. Averaging seeds is cheap at run time (small tree models).
+- **Candidate:** mean logit of the three existing out-of-sample seeds of the live recipe (early_detect_preds_s198[d45]_a0_s0..2), Days 1-5, against seed 0 (the live seed). Valid 2025-07-02..2026-10-04.
+- **Rules, for Days 1-3 and Days 4-5 separately:** (a) Brier skill vs UFVS with reports above every single seed on each lead, P(worse than seed 0) < 10% on each lead; (b) equal area vs PP v5.3 (seed 0's cell counts at .05
+  and .15): mean MRGL+ / SLGT+ CSI higher than seed 0 on each lead and P(better) >= 80% on at least half of the leads; (c) vs warnings alone P(worse) < 50% on each lead.
+- **Limits stated now:** the out-of-sample files use the old labels as live does; the maps after the stack are fitted to one seed and would need a check before any deploy.
