@@ -11618,3 +11618,21 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Question:** the 212 gains were small on Day 3 and in the cool season. Is that because RRFS / REFS rain is not much better, or because better rain would not help the model there?
 - **Method:** as 212 B, but the AIFS seat gets the OBSERVED Stage IV total (AIFS 6-h timing kept), and also the average of observed and AIFS. Days 1-3, warm / cool, CSI vs PP v5.3 at live's area, next to the 212 arms.
 - **No rule and no candidate:** nobody has the observed rain in advance. It decides only where section 215 spends its tests. The live weights were set for an uncertain forecast, so this understates the true ceiling.
+
+### 214 Result (run 2026-12-23; output/s214.txt) - the cool season is not limited by the 24-h rain amount; Day 3 in the warm season is
+- CSI vs PP v5.3 at live's area, live -> live plus OBSERVED rain (smoothed like PP, weights fitted within the season on other weeks): SLGT+ warm Day 1 .306 -> .306, Day 2 .270 -> .273, **Day 3 .233 -> .254**; cool Day 1 .273 -> .268, Day 2 .279 -> .283, Day 3
+  .271 -> .275. In the AIFS seat at the live weights the picture is the same. PP and rain dates line up (correlation .38 at offset 0, .16 / .10 a day off).
+- **First check was unfair and is kept only as a record** (s214b: unsmoothed rain, weights fitted across seasons to another truth); s214c replaces it.
+- **Reading:** on these days a better daily rain total has little to give in the cool season. What is left is intensity, ground state and where floods get reported. For Day 3 the room is in the warm season; the summer step (200d) already reached .239 -> .254 there.
+- **Limits:** daily cell-mean rain only, so rain RATE is not tested; 46-59 days per part; PP is built from reports, not from rain.
+
+## 215 REFS exceedance probabilities on Days 1-2, wider RRFS on Day 3 (pre-registered 2026-12-23, before any 215 score; forecaster asked)
+- **Why it is not a repeat of 120:** 120 adjusted the impact-scale outlook and failed on too many Moderates and on November. Here REFS may only RE-RANK the raw first guess: the adjusted values are mapped back onto the live distribution, so the number of cells at each
+  level cannot grow.
+- **Days 1-2.** Start = the 212 winner (`s213/cand.npz`). Signals from the 00Z REFS, cell max over the day: F = P(rain > FFG), the larger of 3 h and 6 h; R = P(6-h rain > 5-yr ARI). logit p' = logit p + sum b (f - mean of f at that first-guess level and season). Means and b come from the
+  other months only (UFVS with reports). Arms: **P1** F; **P2** R; **P3** F + R; **P4** F + R with b fitted within the season.
+- **Day 3.** Start = live. **D1** = RRFS in the AIFS seat, smoothing 1 / 3 / 5 / 7 cells and share chosen per season from Stage IV only, other months; **D2** = one slope on N, the 5x5 mean of RRFS 6-h rain / FFG (capped at 1), as above; **D3** = D2 on top of D1.
+- **Pass, at the start's cell counts, vs PP v5.3, 7-day blocks:** (a) mean MRGL+ / SLGT+ CSI above the start with P(better) >= 97.5% (Days 1-2, four arms each) or >= 96.7% (Day 3, three arms); (b) SLGT+ not lower; (c) SLGT+ no more than .003 lower in the warm or the cool part;
+  (d) Brier vs Flash Flood Warnings alone, P(worse) < 50%. If several pass, the fewest numbers fitted wins, then the largest gain.
+- **"Helps the cool season"** is claimed only if cool-part SLGT+ is higher with P(better) >= 90% on its own.
+- **A pass is a candidate only:** the final outlook comes next, and the 12/22-12/24 storm is the first independent look. These days have now been used by 212, 213 and 214.
