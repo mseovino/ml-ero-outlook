@@ -12246,3 +12246,17 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - **Rules for each, all needed:** (1) 225 card BETTER, Days 1-3 pooled, all days; (2) warm and cool each: PP and warnings SLGT+ CSI not lower by more than .003; (3) Brier against flash flood reports alone lower; (4) the placebo of the same fit gains less on PP and on warnings.
 - **Then, only after a pass:** tables frozen, maps with the REFS step in, overnight Days 1 and 2, valid 2026-08-14..12-19: PP and warnings SLGT+ CSI not lower, Brier lower.
 - These are the seventh and eighth ideas tried as a last step since 237, so a single narrow pass can be chance; the second check is there for that. One run, no other settings.
+
+## 245 and 246 Result (run 2026-12-23; scripts/s245_added_last.py; output/s245_<arm>.txt) - both FAIL; nothing changes
+| Days 1-3, all days | PP SLGT+ | Warnings SLGT+ | Brier UFVS + reports | Brier reports alone | Card |
+|---|---|---|---|---|---|
+| 245 CSU, fit u (1,137 maps) | .318 -> .309 | .179 -> .172 | -0.06% | +1.07% | NOT BETTER |
+| 245 CSU, fit i | .318 -> .318 | .179 -> .179 | -0.09% | +0.02% | NOT BETTER |
+| Placebo, CSU of 14 days earlier, u / i | -.007 / .000 | -.002 / .000 | +0.01% / +0.01% | +0.39% / +0.10% | NOT BETTER |
+| 246 recent flooding, fit u (1,063 maps) | .319 -> .314 | .180 -> .178 | -0.08% | +0.70% | NOT BETTER |
+| 246 recent flooding, fit i | .319 -> .319 | .180 -> .182 | +0.04% | +0.04% | NOT BETTER |
+| Placebo, same days a year earlier, u / i | +.001 / +.003 | +.001 / +.001 | -0.02% / -0.05% | +0.10% / +0.36% | NOT BETTER / TRADE-OFF |
+
+- **CSU** carries information our map lacks: fitted to UFVS + reports its weight is +.4 to +.6 at every lead and in both seasons, against about 0 for the placebo. But it is information about rain above guidance, not about impacts; fitted to impacts almost nothing is left. The warm season alone is BETTER on the card with fit i, by .001 on PP: not a pass by the rules and too small to matter. Files post at about 05:13Z (Day 1) to 06:12Z (Day 5), in time for the nightly.
+- **Recent flooding:** the same days one year earlier do as well or better, so it is where and when floods are usual, not the last days.
+- Since 237, 239-246 tried rain so far, resizing, a local index, storm motion and instability, burn scars, CSU and recent flooding as corrections on the finished map. None passed.

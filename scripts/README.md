@@ -418,6 +418,7 @@ Groups:
 | `s242_mpd` | 242 | WPC mesoscale discussions by what our outlook missed, caught and overdid; ideas only, never an input. `pull`, `join`, `count`, `pick`, `texts`. |
 | `s243_storm_motion` | 243 | Storm motion, CAPE, rain timing as a last step under .40: fails. `steps R\|A\|X u\|i`, `score <arm>` (needs the 238 maps and data/processed/ingr_inputs). |
 | `s244_burn_scars` | 244 | Recent large fires in the West as a last step: fails. `pull`, `grid`, `gate`, `steps B\|O u\|i`, `score <arm>` (needs the 238 maps). |
+| `s245_added_last` | 245-246 | The CSU flood model and recent flooding nearby as last steps: both fail. `steps C\|CP\|F\|FP u\|i`, `score <arm>` (needs the 238 maps and csu_mlp.npz). |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
