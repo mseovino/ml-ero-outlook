@@ -1,5 +1,6 @@
 """Section 207: 12Z HRRR f25-48 added to the ~17Z Day 2 update, Jun-Sep (VALIDATION.md 207).
-    V2A_TAG=2run python -m scripts.s207_update_hrrr"""
+    V2A_TAG=2run python -m scripts.s207_update_hrrr
+Section 208: S207_COOL=1 runs the same test on Oct-May days."""
 import os
 
 os.environ.setdefault("V2A_TAG", "2run")
@@ -21,6 +22,8 @@ from scripts.s178_refit_below_mdt import chain, regime
 from scripts.s200_score import IX, IY, L, S, boot, cols, fitb, truth, vd
 from scripts.s201_score import equal_area, sk
 
+COOL = os.environ.get("S207_COOL") == "1"
+MONTHS = (10, 11, 12, 1, 2, 3, 4, 5) if COOL else (6, 7, 8, 9)
 A, (U, UR, W), out = np.load(S / "stepa_pred.npz"), truth(), []
 z = np.load(C.PROCESSED / "early_detect_preds_u20_T1.npz")
 m = (z["day"] == 2) & np.isfinite(z["p_v20"])
@@ -28,7 +31,7 @@ pv, vv, iy, ix = z["p_v20"][m], z["valid"][m], z["iy"][m], z["ix"][m]
 B, F = {}, {}
 for v in np.unique(vv):
     q = C.PROCESSED / "v20_inputs_2run" / f"{vd(int(v), -1)}.npz"
-    if v // 100 % 100 in (6, 7, 8, 9) and f"H_p_{v}" in A.files and int(v) in U and int(v) in W and q.exists():
+    if v // 100 % 100 in MONTHS and f"H_p_{v}" in A.files and int(v) in U and int(v) in W and q.exists():
         i, g = vv == v, np.zeros(L.shape, np.float32)
         g[iy[i], ix[i]] = pv[i]
         B[int(v)] = g
@@ -72,12 +75,13 @@ o = np.array([dt.datetime.strptime(str(v), "%Y%m%d").toordinal() // 7 for v in V
 b = np.unique(o, return_inverse=True)[1]
 Y = csi(np.stack([N[b == j].sum(0) for j in range(b.max() + 1)])[np.random.default_rng(0).integers(0, b.max() + 1, (4000, b.max() + 1))].sum(1))
 P2, T, yr = (Y[:, 1] > Y[:, 0]).mean(0), N.sum(0), vs // 10000
-for nm, k in (("all", yr > 0), ("2025", yr == 2025), ("2026", yr == 2026)):
+PARTS = {"Oct-Dec": vs // 100 % 100 >= 10, "Jan-May": vs // 100 % 100 <= 5} if COOL else {"2025": yr == 2025, "2026": yr == 2026}
+for nm, k in (("all", yr > 0), *PARTS.items()):
     c = N[k].sum(0)
     out.append(f"final {nm} ({k.sum()} days): " + " | ".join(f"{n} {csi(c)[0, j]:.3f} -> {csi(c)[1, j]:.3f}, drawn {c[0, j, 1]:.0f} -> {c[1, j, 1]:.0f} (observed {c[0, j, 2]:.0f})" for j, n in enumerate(("MRGL+", "SLGT+", "MDT+"))) + f" | false MDT+ {c[0, 2, 3]:.0f} -> {c[1, 2, 3]:.0f}")
 c = csi(T)
 R = {"a": c[1, 1] > c[0, 1] and P2[1] >= .9, "b": c[1, 0] >= c[0, 0] - .002 and c[1, 2] >= c[0, 2] - .010, "c": T[1, 2, 3] <= 1.1 * T[0, 2, 3],
-     "d": all(np.diff(csi(N[yr == Q].sum(0))[:, 1])[0] >= 0 for Q in (2025, 2026)), "e": pw < .5}
+     "d": all(np.diff(csi(N[k].sum(0))[:, 1])[0] >= 0 for k in PARTS.values()), "e": pw < .5}
 out.append(f"P(better) MRGL+ {P2[0]:.0%}, SLGT+ {P2[1]:.0%}, MDT+ {P2[2]:.0%}; { {k: bool(x) for k, x in R.items()} } -> {'PASS' if all(R.values()) else 'FAIL'}")
 print("\n".join(out))
-(C.OUTPUT / "s207.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+(C.OUTPUT / ("s208.txt" if COOL else "s207.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")

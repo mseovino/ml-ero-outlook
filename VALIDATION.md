@@ -11476,3 +11476,15 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Forward split:** weights and mapping fitted on 2025 only and scored on 2026: SLGT+ CSI higher.
 - **Stability:** the SLGT+ gain stays above 0 with any single week removed; no region (s114 list) loses more than .010 where at least 300 Slight cells are drawn.
 - The candidate stands only if all of these hold.
+
+### 207b Result (run 2026-12-23; output/s207b.txt) - ALL HOLD; the 207 candidate stands
+- **Timing:** T1 Day 2 for valid v comes from init v-1; the HRRR run is 12Z on v-1, hours 25-48 = 12Z v to 12Z v+1. Correct, and in by ~14Z.
+- **Controls:** the same refit without HRRR gives .331 -> .331, with HRRR from 7 days earlier .334 -> .334. The gain comes from HRRR.
+- **Forward split** (fitted on 2025, scored on 2026, 122 days): SLGT+ .364 -> .379. **Any week removed:** gain +.013 to +.015.
+- **Regions, SLGT+:** Midwest .343 -> .367, Northeast .436 -> .455, Southeast .277 -> .299, Plains .305 -> .313, interior West .305 -> .305. None worse.
+- **Before it goes live (June 2027):** code in the ~17Z update with a fallback to today's update when HRRR is late, parity run, a check on the first June 2027 days, the forecaster's OK.
+
+## 208 The same step in the Day 2 update, Oct-May (pre-registered 2026-12-23, before any 208 score)
+- **Why:** 200b found no cool-season gain for HRRR, but there the new probabilities also drew less area. 207 keeps the area fixed, so the question is only whether HRRR ranks the cells better.
+- **Setup:** exactly 207, fitted and scored on Oct-May days (valid 2025-10..2026-05 and 2026-10-01..04), leave one month out. One arm.
+- **Rules:** (a), (b), (c), (e) of 207; (d) SLGT+ CSI not lower in Oct-Dec and in Jan-May taken alone. A pass is then checked on the live updates of fall 2026, which are not in this sample, before anything is proposed.
