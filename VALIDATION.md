@@ -12223,3 +12223,17 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
   Both fits pass: the lower UFVS + reports Brier.
 - **Then, only after a pass:** tables frozen, maps with the REFS step in, overnight Days 1 and 2, valid 2026-08-14..12-19: PP and warnings SLGT+ CSI not lower, Brier lower.
 - One run. No other fire size, age or signal.
+
+## 244 Result (run 2026-12-23; scripts/s244_burn_scars.py; output/s244_<arm>.txt) - FAIL, both fits; nothing changes
+- 5,653 perimeters of 1,000 acres or more (WFIGS 2020-2026, history mostly 2013-2019); 562 cell-days with a flash flood report on a cell at least 1% burned (gate: 30). 55 broken outlines were rebuilt; their areas agree with the listed acres (largest difference +24%, most within 3%).
+
+| Days 1-3, 1,161 maps | National PP / warnings SLGT+ | West only PP / warnings SLGT+ | West Brier: reports alone / warnings or reports |
+|---|---|---|---|
+| Live | .318 / .179 | .308 / .153 | |
+| Bu, fit to UFVS + reports | .318 / .178 | .306 / .152 | +0.81% / +0.15% |
+| Bi, fit to impacts | .317 / .179 | .303 / .155 | +0.18% / -0.16% |
+| Healed scars, Ou | .318 / .179 | .306 / .154 | +0.40% / +0.16% |
+| Healed scars, Oi | .318 / .179 | .308 / .154 | +0.23% / +0.02% |
+
+- The effect exists: fitted to impacts in the warm season, fresh scars get +.22 to +.25 per unit against +.06 to +.11 for healed ones. It is too local to help a 0.5-degree outlook: raising the burned cells means lowering others that verify on PP just as often, and flood reports alone do not support it.
+- Reading: burn scars stay with the forecaster. A display-only outline of recent large fires on the map would be possible if the forecaster wants it.
