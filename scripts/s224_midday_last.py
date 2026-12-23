@@ -23,7 +23,7 @@ R, A, W = np.load(C.PROCESSED / "s217" / "fields.npz"), np.load(C.PROCESSED / "s
 P, out = S.pp(sorted({int(k.split("_")[1]) for k in R.files})), []
 model = json.loads(IO.MODEL.read_text())
 model["rules"].pop("guard_R", None)
-dry, SV = Dryness(), sev_grids()
+dry, SV, GS = Dryness(), sev_grids(), {}
 for d in (2, 3):
     V = [v for v in sorted(int(k.split("_")[1]) for k in R.files if k.startswith(f"F{d}_")) if v in P and v in W and v <= 20261219]
     warm, G = [v for v in V if v <= 20260930], {}
@@ -39,6 +39,7 @@ for d in (2, 3):
         if v >= 20261014 and k in A.files:
             G[v] = A[k]
     out.append(f"Day {d}: {len(warm)} warm days, {len(G) - len(warm)} cool days")
+    GS[d] = G
     score(G, R, P, W, d, out)
 print("\n".join(out))
 (C.OUTPUT / "s224.txt").write_text("\n".join(out) + "\n", encoding="utf-8")

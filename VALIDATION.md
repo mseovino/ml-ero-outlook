@@ -11818,3 +11818,16 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Setup:** 222's method and code unchanged (b 2.3, floor .002, mapped onto the same season's other months), F from the 12Z REFS as in 217. Finished midday outlook: Aug-Sep from the archived backtest update through today's chain; Nov 2 - Dec 19 the maps the cloud really issued (the chain changed a little during those weeks).
 - **Arms:** Z2 (below MDT only) decides, for each day on its own; Z1 (all cells) is reported. RRFS rain (217 M1 / M3) acts on model inputs and cannot be applied last, so it is not in this test.
 - **Rules:** 213 (a)-(e) as in 222. The days were used by 217 for the raw version, so a pass is a **candidate**, to be confirmed with 222 on days from valid 12-20 on. One run, no variants.
+
+## 224 Result (run 2026-12-23; scripts/s224_midday_last.py; output/s224.txt) - Day 2 PASSES in both seasons, Day 3 passes on the summer days only
+| Finished midday outlook, arm Z2 | SLGT+ CSI vs PP | warm | cool | SLGT+ vs warnings |
+|---|---|---|---|---|
+| Day 2 (47 warm + 37 cool days) | .322 -> .341 (P 100%) | .324 -> .344 (100%) | .300 -> .318 (94%) | .180 -> .195 |
+| Day 3 (46 + 37) | .303 -> .308 (P 94%) | .306 -> .312 (99%) | .266 -> .267 (54%) | .166 -> .177 (cool .149 -> .139) |
+- MRGL+ up slightly on both days, Slight size unchanged. Z1 also raises Day 2 MDT+ .160 -> .192 with false MDT cells 398 -> 257; reported only.
+- 222 was re-run after its scoring code was moved into a shared function: identical output.
+### 224b, 224c Checks (exploratory, after the result; output/s224b.txt, s224c.txt)
+- **Wrong-day control:** each day given the REFS of n days later in its season, every n. Day 2 vs PP: the real gain (warm +.020, cool +.018) is above all 46 / 36 shifts; the highest cool shift is +.017, so 37 cool days are thin. Day 2 cool vs warnings: +.003, 19% of the shifts do as well.
+  Day 3 warm beats all 45 shifts; Day 3 cool does not (17% as good vs PP, all better vs warnings).
+- **On top of the 223 Southeast factors:** Day 2 .322 -> .342, cool .300 -> .329 (100%). The factors alone change nothing in the midday update on these 37 cool days (Day 2 .300 -> .300, Day 3 .266 -> .267); their gain in 223 is the overnight run's.
+- **Reading:** Day 2 is a candidate for the whole year, Day 3 for the warm season only. The days were used by 217 for the raw version, so confirmation is on days from valid 12-20, with the 12/22-12/24 storm first, nothing re-fitted.

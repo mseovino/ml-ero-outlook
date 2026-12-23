@@ -389,6 +389,12 @@ Groups:
 | `s209_night_hrrr` | 209 | 00Z HRRR f37-48 for the overnight Day 2: download and Step A (scored by `s207_update_hrrr`). |
 | `s210_se_slights` | 210 | Wider Southeast cool-season Slights (193b factors) on the corrected truths and by event (fails this season). |
 | `s211_storm_score` | 211 | The 12/22-12/24/2026 storm: live, B3 and wider Southeast Slights. Plan fixed before the truth; run after `pp_live 6`. |
+| `s212_seats` - `s219_cool` | 212-219 | RRFS / REFS in the first guess: rain, observed rain, FFG odds, midday runs, convective days, the finished outlook (213, 216 fail). |
+| `s220_flash_pull` / `s220_misses` | 220 | What cool-season misses have in common (rain rate, not ground state or reporting). |
+| `s221_pull` / `s221_day1` | 221 | 12Z REFS in the Day 1 update: passes on the raw first guess. |
+| `s222_last` | 222 | REFS step applied last to the finished overnight Days 1-2 (Day 2 lead, Day 1 fails). Shared `score`. |
+| `s223_small_slights` / `s223b_events` | 223 | Slight small-area minimum in the East (fails) and the Southeast factors on Days 1-3 (pass, offered). |
+| `s224_midday_last` / `s224b_checks` / `s224c_shifts` | 224 | REFS last in the finished midday Days 2-3 (Day 2 passes both seasons, Day 3 warm only), with wrong-day controls. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
 | `audit_bss` |  | Verification audit, part 2b: which BSS definition reproduces the BSS WPC prints on its ERO verification images? Erickson et al. |

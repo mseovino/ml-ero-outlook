@@ -18,6 +18,11 @@ record (it shows correct execution and publication, not better forecasts that da
 | 4 | Section 81 continues prospectively; rules, sample and endpoint frozen (>= 60 final-UFVS days or 2027-03-01, whichever is later); no early promotion or extension; not altered by T1+Q or by the consequence work | Should FFG-based categories ever be promoted? |
 | 5 | Collect cases only: CAPE-conditional calibration of low-rate cells (independent Plains / upper-Midwest cases, replicate on post-10/04 data before pre-registering; section 84), ensemble threshold-exceedance inputs, Moderate-footprint analysis (peripheral area vs real risk WPC does not outline) | Future improvements, none live now |
 
+**Update 2026-12-23 (day; RRFS / REFS and the final steps, VALIDATION 212-224; nothing live changed):**
+- **Waiting for the forecaster:** Southeast Slight factors, Days 1-3, Oct-May (223: Slight CSI vs PP .274 -> .292 this fall; second look after 210, limits listed there).
+- **REFS in the ~17Z Day 2 update, applied after the final steps (224):** Slight CSI .322 -> .341, better in both seasons. Candidate; confirm on days from valid 12-20 (storm first), then the forecaster's OK. Day 3: warm season only.
+- REFS in the overnight Day 2, applied last (222): a lead; same new days. Day 1 fails. REFS or RRFS put in before the final steps fails (213, 216).
+
 **Update 2026-12-23 (overnight model tests, VALIDATION 200c-205, 198h; nothing live changed):**
 - Failed: NBM rain probabilities as an input (201, 205, 205b), keeping small MDTs the previous run had (202), averaging seeds (203), the 198 refit B3 on 11/14-12/19 (198h: not worse, not clearly better; stays off).
 - Summer RRFS / HRRR step (200c-200f): raw probabilities pass on Days 2 and 3, the final outlook does not (RRFS Slights .328 -> .323 on 48 days). Closed on these days; score again on June 2027 RRFS days.
@@ -436,7 +441,7 @@ stay on the laptop.
 - RRFS capture (2026-12-05, forecaster OK): scripts/rrfs_capture.py, 00Z run-total APCP f012/036/060/084 from
   s3://noaa-rrfs-ops-pds -> data/processed/rrfs/rrfs_<init>.npz (Days 1-3 cell mean / max). Nightly in the HREF/REFS
   step; cloud release "rrfs". Backfill 2026-08-13 onward done locally. Version caveat: pre-go-live runs may differ.
-  The 2023-24 RRFS retro bucket (noaa-rrfs-pds/retro_output_final) is an older configuration - not for training.
+  The 2023-24 RRFS retro bucket (noaa-rrfs-pds/retro_output_final) is the final RRFS version 1 package (checked 2026-12-23), 2023-24 cases only; no public REFS before 2026-08-13.
 - 12/06 TN case, Day 1 (written 2026-12-06 morning, before verification): the first guess still has a solid MDT with
   some 55%. The forecaster, watching flash flood warnings and early reports, expects the footprint of a high-end SLGT
   (~25%), with MDT-level impacts only locally if at all. When PP v5 for valid 12/06 posts, score the Day 5/4/3/2/1
