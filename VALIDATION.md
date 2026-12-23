@@ -11801,3 +11801,20 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Stated openly:** the fall days were used by 210 for the W factors (not for S). 210's extra rule, added cells flooding at least half as often as those already drawn, is reported but no longer decides: a wider edge always floods less than the core, and the forecaster's standard for a Slight is
   accuracy and the 15% meaning.
 - **A pass** goes to the forecaster with before / after maps, 12/22 as a separate case. Nothing goes live without their OK.
+
+## 223 Result (run 2026-12-23; scripts/s223_small_slights.py, s223b_events.py; output/s223_choose.txt, s223_fall.txt, s223b.txt) - the smaller minimum FAILS; the wider Southeast Slight PASSES
+- **Choice on last winter:** S_n 10 (East SLGT+ CSI .2161 -> .2198). The fall maps were rebuilt from the finished map alone (the cap leaves .149); on last season that finds 178 of the 194 restored cells and no wrong ones.
+- **S (minimum 10 alone), this fall:** only 30 cells change; SLGT+ CSI .2738 -> .2750, P 84%, no gain on flood truth. FAIL. The small-area minimum is not what costs the cool-season Slights; 15 stays.
+- **SW (with the Southeast factors), this fall, 191 maps, Days 1-3:** SLGT+ CSI vs PP .2738 -> .2928 (P 100%), vs UFVS with reports .2236 -> .2293 (P(worse) 1%), vs warnings .1703 -> .1755 (5%); MRGL+ and MDT+ unchanged; Day 1 / 2 / 3 .276 -> .282, .307 -> .320, .236 -> .276. PASS on all rules.
+- **The factors alone (W) give nearly all of it:** .2738 -> .2924. The simpler W is therefore the version to offer.
+- **W by event, Southeast (223b, exploratory):** last season 10 better / 0 worse vs PP and 17 / 0 vs UFVS with reports; this fall 5 / 1 and 6 / 2. The gain stays without its best event (+.024 of +.031; +.040 of +.065). Slight size / observed .55 -> .96 last season, .47 -> .71 this fall.
+- **Limits:** this is a second look. 210 scored the same factors on these fall days with Days 4-5 included and stricter rules, and failed; here Days 1-3 only, all land cells, 7-day blocks, and the half-as-often rule dropped. That rule would still fail: added cells flood 21% / 28% of the time (last season / this fall), those drawn now 41% / 46%.
+  Day 1 against warnings this fall is slightly lower in the Southeast (.256 -> .240). 12-12 to 12-15 got worse.
+- **12/22 (prelim, not used in any choice), Slight CSI vs prelim PP and warned or reported cells inside, live -> W:** Day 1 .000 -> .212 (0 -> 7 of 12), Day 2 .186 -> .267 (6 -> 9), Day 3 .000 -> .222 (0 -> 7).
+- **Status:** offered to the forecaster (Days 1-3, Southeast, Oct-May). Not live.
+
+## 224 REFS applied last in the ~17Z Days 2-3 update, finished outlook (pre-registered 2026-12-23, before any 224 number)
+- **Why:** 217 passed on the raw midday first guess; 216 / 222 showed that the REFS step only survives when applied after the final steps.
+- **Setup:** 222's method and code unchanged (b 2.3, floor .002, mapped onto the same season's other months), F from the 12Z REFS as in 217. Finished midday outlook: Aug-Sep from the archived backtest update through today's chain; Nov 2 - Dec 19 the maps the cloud really issued (the chain changed a little during those weeks).
+- **Arms:** Z2 (below MDT only) decides, for each day on its own; Z1 (all cells) is reported. RRFS rain (217 M1 / M3) acts on model inputs and cannot be applied last, so it is not in this test.
+- **Rules:** 213 (a)-(e) as in 222. The days were used by 217 for the raw version, so a pass is a **candidate**, to be confirmed with 222 on days from valid 12-20 on. One run, no variants.
