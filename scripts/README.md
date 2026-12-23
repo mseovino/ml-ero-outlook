@@ -411,6 +411,7 @@ Groups:
 | `s235_score` | 235, 236 | `fix`: gaps filled from RRFS (adopted); `rare`: 10-yr rain odds for Moderates (fail). |
 | `live_refs` | 237 | **Live REFS / RRFS step**: downloads, fallbacks, safety check, saved signal; called by `live_impact_overlay.write`. `try <init> [16z|u20]` prints a signal without writing. |
 | `s237_live_check` | 237 | Checks of the hookup on copies: `parity`, `fail 1-3`, `storm`. |
+| `s238_no_aigefs` | 238 | Does the model need the AIGEFS? Refit without it, and the same model with it missing: `prep`, `fit`, `maps`, `score`, `night`. |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
