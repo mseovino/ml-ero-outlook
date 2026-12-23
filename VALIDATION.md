@@ -11409,3 +11409,12 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Setup:** RRFS Day 3 rain through the same Step A, and the Day 2 Step B weights of 200c (HRRR months other than the day's own) applied unchanged to the live raw Day 3 with Day 3 FFG. No refit is possible: HRRR stops at 48 h.
   Valid 08-15..09-30.
 - **Rule (Day 3 joins the June candidate):** equal area vs PP v5.3 as in 200c with P(better) >= 80%, SLGT+ not lower, warnings P(worse) < 50%.
+
+### 200d Result (run 2026-12-23; output/s200c.txt) - PASS; Day 3 joins the June 2027 candidate, nothing live
+- RRFS f61-84, 47 days (08-15..09-30), Day 2 weights unchanged: MRGL+ .324 -> .335, SLGT+ .239 -> .254, .40 level .062 -> .071, P(better) 98%; UFVS with reports .1332 -> .1434; warnings .0630 -> .0755, P(worse) 3%.
+- Same limits as 200c: raw first guess only, one late summer.
+
+## 200e The summer step through the impact calibration and rules (pre-registered 2026-12-23, before any 200e score)
+- **Setup:** the 200c / 200d probabilities and the live raw ones, each through the live small-area rule, impact calibration (live model file, not refitted), and today's area rules (s178 chain). Final categories compared as drawn.
+- **Rule (the candidate goes to the forecaster in spring as an outlook change, not only a probability change):** SLGT+ CSI vs PP v5.3 higher with P(better) >= 90% (HRRR Day 2) and >= 80% (RRFS Days 2-3 pooled); MRGL+ no more
+  than .002 lower; false MDT+ cells <= 1.1 x live in each. If only the false-MDT rule fails, a matched Moderate line (as 204b) is the registered next step.
