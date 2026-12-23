@@ -11451,3 +11451,11 @@ East is unaffected, and going live needs the forecaster's OK.
 ### 206 Result (run 2026-12-23; output/s206.txt) - FAIL; no hatch for size-rule cuts
 - 988 cut areas (4,276 cells): MDT+ 10.8% against 7.5% for other Slight cells (1.45 x, P(higher) 100%), but only 17% of the areas have a MDT+ cell in or within 60 km (25% needed). SLGT+ 53% against 47%.
 - Cells that stop just short of Moderate (calibrated .30-.40) verify MDT+ at 12.2%, so a cut area is no more special than an ordinary high-end Slight. With 202: the 15-cell rule stays, and nothing is added to the map.
+
+## 207 12Z HRRR in the ~17Z Day 2 update, Jun-Sep (pre-registered 2026-12-23, before any 207 score)
+- **Why:** the update (stack_u20t1: 12Z GEFS + 06Z AI) has no HRRR on Day 2, although 12Z HRRR f25-48 covers all of Day 2 and is in by ~14Z. In 200c-200f this HRRR step helped the overnight Day 2; RRFS was the part that failed.
+- **Setup:** base = out-of-fold T1 Day 2 probabilities (section 86). Step B of section 200 on [T1, HRRR Step A, its 5x5 maximum, peaks / FFG], UFVS labels, leave one month out, Jun-Sep days. The result is mapped to T1's own
+  distribution (quantiles from the other months), so no area is added and today's impact calibration applies unchanged. Then the live chain, as in 200e, for both.
+- **Rules, final outlook vs PP v5.3:** (a) SLGT+ CSI higher, P(better) >= 90% (7-day blocks); (b) MRGL+ and MDT+ CSI no more than .002 / .010 lower; (c) false MDT+ <= 1.1 x; (d) SLGT+ CSI not lower in 2025 and in 2026 taken alone;
+  (e) raw equal area: warnings P(worse) < 50%.
+- **Limits known now:** these HRRR days were already looked at in 200b-200f, so a pass makes it a June 2027 candidate that is checked on June 2027 days, not a deployment. One arm only.
