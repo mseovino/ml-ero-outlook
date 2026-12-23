@@ -11765,3 +11765,19 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Goal check:** cool-season warned cells outside our Slight with REFS odds >= 10%: 26% with the 00Z run, 31% with the 12Z run. The 12 h shorter lead catches a few more, not most.
 - **Timing:** f24 of the 12Z REFS was posted 14:38-14:51Z on ten sampled days (11-16..12-22); the update takes about 12 min.
 - **Next:** finished-outlook test after the 216 verdict (same final steps). Nothing live.
+
+## 216 Result (run 2026-12-23; output/s216x.txt, s216y.txt) - FAIL on both leads and for both sets
+| Final outlook vs PP v5.3 | MRGL+ | SLGT+ | SLGT+ warm / cool | MDT+ | False MDT cells | SLGT+ vs warnings | P(better) SLGT+ | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| X Day 1 (112 days) | .410 -> .414 | .345 -> .346 | .369 -> .372 / .276 -> .268 | .173 -> .189 | 256 -> 238 | .200 -> .209 | 58% | FAIL (a), (d) |
+| X Day 2 (111 days) | .390 -> .400 | .326 -> .324 | .332 -> .335 / .307 -> .289 | .152 -> .161 | 437 -> 461 | .182 -> .187 | 35% | FAIL (a), (d) |
+| Y Day 2 | .390 -> .400 | .326 -> .327 | .332 -> .334 / .307 -> .301 | .152 -> .141 | 437 -> 528 | .182 -> .189 | 61% | FAIL (a), (b), (c), (d) |
+- Better on MRGL+, on Day 1 MDT+ and against warnings (P 96-100%), but the raw SLGT+ gain (.014-.018) is lost in the final steps, and cool-season Slights get worse. The final steps also draw too few cool Slights to begin with (Day 1 1541 cells against 2041 observed) and fewer still with REFS (1451).
+- **Not deployable as built.** Closed as registered: no other version of the step BEFORE the final steps on these days.
+
+## 222 The REFS step applied LAST, to the finished Days 1-2 outlook (registered 2026-12-23 after seeing 216, before any 222 number: a lead, not a confirmation)
+- **Why:** in 216 the final steps removed the gain. On 12/22 they also took a raw Slight that held 11 of 12 warned cells down to no Slight.
+- **Method:** finished live probability (floor .002) -> logit + 2.3 x (F - mean of F at that level and season, other months), F as 215 P1, 00Z REFS; then mapped onto the finished live distribution of the same season's other months, so the number of cells at each level stays about the same.
+- **Arms:** Z1 all cells. Z2 leaves MDT and HIGH as they are and re-ranks only below them (MDT is an impact call). Z2 is preferred unless Z1's SLGT+ CSI is more than .003 higher.
+- **Rules:** 213 (a)-(e), same days. **These days have been used by 212, 213, 215, 216 and 219, so a pass here changes nothing live.** It only earns a test on days not yet scored: from 12/20 on, the 12/22-12/24 storm first.
+- One run, no variants.
