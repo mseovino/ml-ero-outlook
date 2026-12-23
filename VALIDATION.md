@@ -11781,3 +11781,11 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Arms:** Z1 all cells. Z2 leaves MDT and HIGH as they are and re-ranks only below them (MDT is an impact call). Z2 is preferred unless Z1's SLGT+ CSI is more than .003 higher.
 - **Rules:** 213 (a)-(e), same days. **These days have been used by 212, 213, 215, 216 and 219, so a pass here changes nothing live.** It only earns a test on days not yet scored: from 12/20 on, the 12/22-12/24 storm first.
 - One run, no variants.
+
+## 222 Result (run 2026-12-23; scripts/s222_last.py; output/s222.txt) - Day 2 meets the rules (lead only), Day 1 FAILS
+- **Day 2 (109 days), step applied last:** SLGT+ .324 -> .329 (P 95%), warm .332 -> .336 (93%), cool .301 -> .310 (81%); MRGL+ .390 -> .394; SLGT+ against warnings .182 -> .192 (P 100%); Slight cells 7207 -> 7143. Z1 (all cells) also MDT+ .152 -> .191 with false MDT cells 437 -> 283 (P 96%);
+  Z2 leaves MDT unchanged. SLGT+ is identical, so Z2 is the preferred arm as registered. Z1's MDT gain is noted for the independent days, not claimed.
+- **Day 1 (111 days):** SLGT+ .345 -> .340 (P 13%; warm .369 -> .363, cool .276 -> .274). FAIL, although MRGL+ and the warnings score improve. Closed on these days.
+- **Reading:** the order matters on Day 2: before the final steps cool SLGT+ fell .307 -> .289, after them it rises .301 -> .310 (109 / 111 days). These days have been used five times before, so this is not evidence enough to go live.
+- **Next, fixed now:** Z2 (Z1 alongside), Day 2, b = 2.3, on days from valid 12-20 on, nothing re-fitted. First look with the 12/22-12/24 storm, decision when at least 30 new days are in. Research-only scoring, no change to the site.
+- For the day updates (217, 221): the finished-outlook test must put the REFS step last; on Day 1 expect no Slight gain until new days show one.
