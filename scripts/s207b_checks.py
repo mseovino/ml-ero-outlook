@@ -61,4 +61,4 @@ for j, r in enumerate(REG):
 ok["regions"] = not bad
 out.append(f"{ {k: bool(v) for k, v in ok.items()} } -> {'ALL HOLD' if all(ok.values()) else 'NOT CONFIRMED'}")
 print("\n".join(out))
-(C.OUTPUT / "s207b.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+(C.OUTPUT / ("s209b_checks.txt" if H.NIGHT else "s207b.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")

@@ -1,7 +1,7 @@
 """Section 207: 12Z HRRR f25-48 added to the ~17Z Day 2 update, Jun-Sep (VALIDATION.md 207).
     V2A_TAG=2run python -m scripts.s207_update_hrrr
 Section 208: S207_COOL=1 runs the same test on Oct-May days.
-Section 209: S207_ARM=night uses the overnight Day 2 and 00Z HRRR f37-48."""
+Section 209: S207_ARM=night uses the overnight Day 2 and 00Z HRRR f37-48; 209b: also S207_LINE=1 (matched Moderate line)."""
 import os
 
 os.environ.setdefault("V2A_TAG", "2run")
@@ -68,17 +68,31 @@ model["rules"].pop("guard_R", None)
 dry, AI, SV = Dryness(), aifs_grids([(v, 2) for v in V]), sev_grids()
 
 
-def final(x, v):
+def calib(x, v):
     g = np.zeros(L.shape, np.float32)
     g[IY, IX] = x
     g, si = small_rule(g), init_of(v, 2)
     f = OUT / f"{si}.npz"
     d30 = np.load(f)["d30"] if f.exists() else dry.grids(dt.datetime.strptime(str(si), "%Y%m%d"))["d30"]
-    return np.where(L, cat_of(np.nan_to_num(chain(IO.calibrate(g, 2, v, d30, model), g, AI.get((v, 2)), SV.get((v, 2)), 2, model, regime(si, 2, L)))), 0)
+    return IO.calibrate(g, 2, v, d30, model), g, regime(si, 2, L)
+
+
+def final(x, v, mod=None):
+    c, g, rg = calib(x, v)
+    return np.where(L, cat_of(np.nan_to_num(chain(c, g, AI.get((v, 2)), SV.get((v, 2)), 2, mod or model, rg))), 0)
+
+
+MC = json.loads(json.dumps(model))   # the candidate's rules
+if os.environ.get("S207_LINE") == "1":
+    t0 = IO.day_rules(model, 2)[0]
+    a, c = (np.sort(np.concatenate([np.nan_to_num(calib(x[i], v)[0][L]) for i, v in enumerate(V)]))[::-1] for x in (p, q))
+    n0 = int((a >= t0).sum())
+    MC["rules"].setdefault("mdt_t", {})["2"] = t1 = round(float((c[n0 - 1] + c[n0]) / 2), 4)
+    out.append(f"Moderate line {t0} -> {t1} (calibrated cells at or above it: {n0})")
 
 
 csi = lambda c: c[..., 0] / np.maximum(c[..., 1] + c[..., 2] - c[..., 0], 1)
-N = np.array([[[((k >= c) & (P[v] >= c) & L).sum(), ((k >= c) & L).sum(), ((P[v] >= c) & L).sum(), ((k >= c) & (P[v] < 2) & L).sum()] for c in (1, 2, 3)] for i, v in enumerate(V) for k in (final(p[i], v), final(q[i], v))], float).reshape(len(V), 2, 3, 4)
+N = np.array([[[((k >= c) & (P[v] >= c) & L).sum(), ((k >= c) & L).sum(), ((P[v] >= c) & L).sum(), ((k >= c) & (P[v] < 2) & L).sum()] for c in (1, 2, 3)] for i, v in enumerate(V) for k in (final(p[i], v), final(q[i], v, MC))], float).reshape(len(V), 2, 3, 4)
 o = np.array([dt.datetime.strptime(str(v), "%Y%m%d").toordinal() // 7 for v in V])
 b = np.unique(o, return_inverse=True)[1]
 Y = csi(np.stack([N[b == j].sum(0) for j in range(b.max() + 1)])[np.random.default_rng(0).integers(0, b.max() + 1, (4000, b.max() + 1))].sum(1))
@@ -92,4 +106,4 @@ R = {"a": c[1, 1] > c[0, 1] and P2[1] >= .9, "b": c[1, 0] >= c[0, 0] - .002 and 
      "d": all(np.diff(csi(N[k].sum(0))[:, 1])[0] >= 0 for k in PARTS.values()), "e": pw < .5}
 out.append(f"P(better) MRGL+ {P2[0]:.0%}, SLGT+ {P2[1]:.0%}, MDT+ {P2[2]:.0%}; { {k: bool(x) for k, x in R.items()} } -> {'PASS' if all(R.values()) else 'FAIL'}")
 print("\n".join(out))
-(C.OUTPUT / ("s209.txt" if NIGHT else "s208.txt" if COOL else "s207.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")
+(C.OUTPUT / (("s209b.txt" if os.environ.get("S207_LINE") == "1" else "s209.txt") if NIGHT else "s208.txt" if COOL else "s207.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")

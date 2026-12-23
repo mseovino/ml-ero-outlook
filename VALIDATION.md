@@ -11497,3 +11497,12 @@ East is unaffected, and going live needs the forecaster's OK.
   instead of 48.
 - **Data:** 1-h rain f37-48 from the public HRRR archive, reduced to the 0.5-deg grid (scripts/s209_night_hrrr.py). Rain features over these 12 hours go through the Step A model of section 200 unchanged; Step B corrects the scale.
 - **Setup and rules:** as 207, with the live raw overnight Day 2 as the base. One arm. A pass needs the 207b checks before it becomes a June 2027 candidate. Same days as 200b-207, so no deployment follows from a pass.
+
+### 209 Result (run 2026-12-23; output/s209.txt) - FAIL on (c) only, by a little (false Moderates 1.12 x, limit 1.10)
+- 212 days, final outlook vs PP v5.3: SLGT+ .330 -> .337 (P(better) 99%; 2025 .259 -> .266, 2026 .363 -> .371), MRGL+ .425 -> .431 (100%), MDT+ .149 -> .154 (76%); MDT+ cells 3,049 -> 3,485, false 675 -> 758 (22% of the cells in
+  both). Raw equal area: SLGT+ .275 -> .289; UFVS with reports .1485 -> .1540; warnings .0751 -> .0871, P(worse) 0%.
+- **Reading:** about half the Slight gain of the midday version, as expected from half the day. At the same lead RRFS had no Slight gain on 48 days, so lead alone does not explain 200f.
+
+### 209b The same with the Moderate line matched (registered 2026-12-23, after 209; a second look, so it needs more to pass)
+- **Change:** the Day 2 Moderate line for the candidate is moved so that the number of calibrated cells at or above it equals the live count on the same Jun-Sep days (as 204b and 200f; no flood data used).
+- **Rules:** all five of 207, **and** all of 207b (controls, forward split, any week out, regions). No further variant.
