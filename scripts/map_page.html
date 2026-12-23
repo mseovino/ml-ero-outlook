@@ -276,7 +276,7 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid 
     <p>Shading shows the first guess. Marginal and Slight are the chance of flash flooding within about 25 miles of a point. Moderate and High also need a strong signal for impacts. Colored outlines are WPC's outlook, shown for comparison. The model never uses WPC's outlooks.</p>
     <dl><dt>Marginal, 5%</dt><dd>Isolated flash flooding possible.</dd><dt>Slight, 15%</dt><dd>Scattered flash flooding possible. The 25% shade marks the upper half of Slight.</dd><dt>Moderate, 40%</dt><dd>Numerous flash floods likely. The 55% shade marks the upper part of Moderate.</dd><dt>High, 70%</dt><dd>Widespread flash flooding expected.</dd></dl>
     <h3>When it updates</h3>
-    <dl><dt>About 05Z</dt><dd>An early look, marked &ldquo;early.&rdquo; The official run replaces it.</dd><dt>About 07&ndash;08Z</dt><dd>The overnight run: the First guess layer, Days 1&ndash;5.</dd><dt>About 04, 09:30, 16 and 21:30Z</dt><dd>Each new REFS run, for the REFS layers only.</dd><dt>About 16Z</dt><dd>Midday update for Day 1, using the 12Z HRRR.</dd><dt>About 17Z</dt><dd>Midday update for Days 2&ndash;3, using the 12Z GEFS.</dd></dl>
+    <dl><dt>About 05Z</dt><dd>An early look, marked &ldquo;early.&rdquo; The official run replaces it.</dd><dt>About 07&ndash;08Z</dt><dd>The overnight run: the First guess layer, Days 1&ndash;5.</dd><dt>About 03, 08:30, 15 and 20:15Z</dt><dd>Day 1 of each new REFS run, for the REFS layers only. Day 2 follows about 40 minutes later.</dd><dt>About 16Z</dt><dd>Midday update for Day 1, using the 12Z HRRR.</dd><dt>About 17Z</dt><dd>Midday update for Days 2&ndash;3, using the 12Z GEFS.</dd></dl>
     <h3>Layers</h3>
     <dl id="glossary"></dl>
     <h3>REFS</h3>
@@ -1004,7 +1004,7 @@ async function refreshRefs(first) {
   if (S.tab === "map") draw();
   if (n && n !== (old.days[v] || [])[0]) toast(`New REFS run: ${cycName(n)}`);
 }
-setInterval(() => { if (!document.hidden) refreshRefs(); }, 3e5);
+setInterval(() => { if (!document.hidden) refreshRefs(); }, 12e4);
 
 // ---------- side by side: small maps drawn from the same data ----------
 const CW = 640, CH = 400;

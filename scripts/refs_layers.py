@@ -9,9 +9,11 @@ plus the 18Z and 00Z cycles during the day ("rest of the day"):
 The chances are REFS's own neighborhood probabilities, averaged to a 0.1-degree grid (contours) and sampled every 0.2 degrees (readout). The
 window with the highest chance counts at each point. For the time slider, refsw_<day>_<cycle>_<h>.json holds every single <h>-hour window (1, 3,
 6 or 12; the page loads them on demand; kept WIN days). -10 means NO DATA there (often a gap in the flash flood guidance), not zero.
-Source: s3://noaa-rrfs-ops-pds (complete about 3.7 h after the cycle, hours 1-60).
+Source: s3://noaa-rrfs-ops-pds. Hours are posted as they finish, so each valid day is built as soon as its own last hour is there: Day 1 about 2.1
+to 2.9 h after the cycle, Day 2 about 40 minutes later (posting times of 2026-12-02 to 12-23), well before hour 60 (3.2-3.7 h).
     python -m scripts.refs_layers build <outdir> [<YYYYMMDDHH> ...]     build the files of these cycles (default: newest posted)
-    python -m scripts.refs_layers publish <git url> [branch]            build what the published site lacks, add it, drop old days"""
+    python -m scripts.refs_layers publish <git url> [branch]            build what the published site lacks, add it, drop old days
+    python -m scripts.refs_layers watch <git url> [branch]              the same, then wait for the rest of the newest cycle"""
 import base64
 import datetime as dt
 import json
@@ -299,9 +301,11 @@ def names(t, v):
     return [f"refsw_{v:%Y%m%d}_{t:%Y%m%d%H}_{h}.json" for h in (1, 3, 6, 12)]
 
 
-def posted(t):
+def posted(t, v):
+    """Is the last hour that valid day v needs there? (A missing earlier hour shows up in fields().)"""
+    f = int((dt.datetime.combine(v, dt.time(12)) - t).total_seconds() // 3600) + 24
     try:
-        return all(requests.head(AWS.format(t=t, p=p, f=LAST), timeout=30).status_code == 200 for p in ("ffri", "prob", "lpmm"))
+        return all(requests.head(AWS.format(t=t, p=p, f=f), timeout=30).status_code == 200 for p in ("lpmm", "ffri", "prob"))
     except requests.RequestException:
         return False
 
@@ -325,8 +329,7 @@ def wanted(have, now=None, back=36):
     for k in range(back // 6 + 1):
         c = t - dt.timedelta(hours=6 * k)
         todo = [v for v in days_of(c) if name(c, v) not in have and kept(name(c, v), now.date())]
-        if todo and posted(c):
-            out += [(c, v) for v in todo]
+        out += [(c, v) for v in todo if posted(c, v)]
     return out
 
 
@@ -376,33 +379,59 @@ def build(jobs, out, budget=1500.0):
         return [n for x in ex.map(_one, jobs, [out] * len(jobs), [stop] * len(jobs)) for n in x]
 
 
-def publish(url, branch="gh-pages", jobs=None):
-    """Add the missing files to the published site. Works on the newest commit without downloading the site, and starts over when another job
-    published in between (a full site build carries these files along, see nightly.yml)."""
+def _site(url, branch, d):
+    """Git access to the published site from the empty folder d, without downloading it: (git, fetch); fetch() = (newest commit, REFS files on it)."""
     def git(*a, cwd, text=None):
         r = subprocess.run(["git", *a], cwd=cwd, input=None if text is None else text.encode(), capture_output=True)   # bytes: Windows would add \r
         if r.returncode:
             raise RuntimeError(f"git {a[0]}: {r.stderr.decode(errors='replace').strip().replace(url, '<site>')[:300]}")
         return r.stdout.decode().strip()
 
-    def fetch(d):
+    def fetch():
         git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", branch, cwd=d)
         head = git("rev-parse", "FETCH_HEAD", cwd=d)
         ls = git("ls-tree", "--name-only", head, "map/", cwd=d).split()
         return head, {x[4:] for x in ls if FILE.fullmatch(x[4:])}
+    git("init", "-q", cwd=d)
+    git("remote", "add", "origin", url, cwd=d)
+    git("config", "user.name", "ml-ero bot", cwd=d)
+    git("config", "user.email", "actions@users.noreply.github.com", cwd=d)
+    return git, fetch
+
+
+def watch(url, branch="gh-pages", minutes=110):
+    """Publish what is there, then stay for the rest of the newest cycle (posted 1.9 to 5 hours after its time) and publish each valid day the
+    moment its last hour is up."""
+    stop = time.time() + 60 * minutes
+    publish(url, branch)
+    with tempfile.TemporaryDirectory() as d:
+        have = _site(url, branch, d)[1]()[1]
+    while time.time() < stop:
+        now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+        c = now.replace(hour=now.hour // 6 * 6, minute=0, second=0, microsecond=0)
+        left = [(c, v) for v in days_of(c) if name(c, v) not in have]
+        if not left or not dt.timedelta(hours=1.9) <= now - c <= dt.timedelta(hours=5):
+            break
+        ready = [j for j in left if posted(*j)]
+        if ready:
+            have |= set(publish(url, branch, ready))
+        time.sleep(20)
+    print("REFS layers: done watching")
+
+
+def publish(url, branch="gh-pages", jobs=None):
+    """Add the missing files to the published site. Works on the newest commit without downloading the site, and starts over when another job
+    published in between (a full site build carries these files along, see nightly.yml)."""
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as new:
-        git("init", "-q", cwd=d)
-        git("remote", "add", "origin", url, cwd=d)
-        git("config", "user.name", "ml-ero bot", cwd=d)
-        git("config", "user.email", "actions@users.noreply.github.com", cwd=d)
-        head, have = fetch(d)
+        git, fetch = _site(url, branch, d)
+        head, have = fetch()
         done = build(wanted(have) if jobs is None else [j for j in jobs if name(*j) not in have], new)
         if not done:
             print("REFS layers: nothing new")
             return []
         today, sha = dt.datetime.now(dt.timezone.utc).date(), {n: git("hash-object", "-w", str(Path(new) / n), cwd=d) for n in done}
         for k in range(6):
-            head, have = fetch(d)
+            head, have = fetch()
             keep = {n for n in have | set(done) if kept(n, today)}
             idx = Path(new) / "refs.json"
             idx.write_text(index(keep), encoding="utf-8")
@@ -417,7 +446,7 @@ def publish(url, branch="gh-pages", jobs=None):
                 print("push refused:", r.stderr.strip().replace(url, "<site>")[:400], flush=True)
             else:
                 time.sleep(75 if k < 5 and url.startswith("https") else 0)   # a site build that started before this push may have replaced it
-                if set(done) & keep <= fetch(d)[1]:
+                if set(done) & keep <= fetch()[1]:
                     print(f"REFS layers: {len(done)} files published, {len(keep)} on the site")
                     return done
             print("trying again on the newest version of the site", flush=True)
@@ -433,5 +462,7 @@ if __name__ == "__main__":
         (Path(sys.argv[2]) / "refs.json").write_text(index(p.name for p in Path(sys.argv[2]).glob("refs*_*.json")), encoding="utf-8")
     elif sys.argv[1] == "publish":
         publish(sys.argv[2], *sys.argv[3:4])
+    elif sys.argv[1] == "watch":
+        watch(sys.argv[2], *sys.argv[3:4])
     else:
         raise SystemExit(__doc__)

@@ -18,8 +18,8 @@ glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlook
   - **Midday update** and **Change from the last run**.
   - **REFS**: a viewer for the newest run of NOAA's high-resolution ensemble, whatever run the outlook used. One table of
     chances, amounts down and hours across: rain over flash flood guidance (1, 3, 6 h), 0.5 to 8 inches (1, 3, 6, 12, 24 h)
-    and 2 to 100-year rain (6, 24 h), plus the mean rain. Every run (00, 06, 12, 18Z) appears about 4 hours after its cycle
-    and covers Days 1–2; earlier runs stay one click away (all runs for 3 days, 00Z and 12Z for 7). The map shows the highest
+    and 2 to 100-year rain (6, 24 h), plus the mean rain. Every run (00, 06, 12, 18Z) appears about 2 to 3 hours after its cycle
+    for Day 1 and about 40 minutes later for Day 2; earlier runs stay one click away (all runs for 3 days, 00Z and 12Z for 7). The map shows the highest
     window of the day at each spot; a **time slider** (with play, or **,** and **.**) steps through the single windows, and the
     point details chart them for the chosen spot.
   - **Guidance and other layers**: rain and instability fields, the coverage-scale first guess (v2.0), and the

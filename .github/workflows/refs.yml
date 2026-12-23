@@ -1,16 +1,15 @@
-# REFS layers of the interactive map (scripts/refs_layers.py): every REFS run (00, 06, 12, 18Z) as soon as it is posted, about 3.7 h after the
-# cycle. Display only and separate from nightly.yml: it reads no model state and can neither delay nor change a forecast run.
-# GitHub's own schedule can be late, so it looks several times per cycle; a look with nothing new ends in seconds. For an exact start,
-# cron-job.org can call workflow_dispatch at 03:45, 09:18, 15:43 and 21:19Z (as it does for nightly.yml). By hand: push to refs-now/<anything>.
+# REFS layers of the interactive map (scripts/refs_layers.py): every REFS run (00, 06, 12, 18Z) as it is posted. Display only and separate from
+# nightly.yml: it reads no model state and can neither delay nor change a forecast run.
+# One start per cycle is enough: the job stays and publishes each valid day the moment its last forecast hour is up.
+# Exact starts: one cron-job.org entry, workflow_dispatch with body {"ref":"master"} (no inputs), crontab "2 2,8,14,20 * * *" UTC.
+# GitHub's own schedule below is the fallback (it can be late); with nothing left to wait for, a run ends at once. By hand: push to refs-now/<anything>.
 name: refs
 
 on:
   schedule:
-    - cron: "46,56 3 * * *"
-    - cron: "11,31,51 4,10,16,22 * * *"
-    - cron: "19,29,49 9 * * *"
-    - cron: "44,54 15 * * *"
-    - cron: "20,30,50 21 * * *"
+    - cron: "27,47 2,8,14,20 * * *"
+    - cron: "7,27,47 3,9,15,21 * * *"
+    - cron: "17 4,10,16,22 * * *"
   push:
     branches: ["refs-now/**"]
   workflow_dispatch:
@@ -26,7 +25,7 @@ jobs:
   refs:
     if: vars.SITE_REPO != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150
     env:
       PYTHONUNBUFFERED: "1"
       PYTHONFAULTHANDLER: "1"
@@ -42,7 +41,7 @@ jobs:
         env:
           SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
           SITE_REPO: ${{ vars.SITE_REPO }}
-        run: python -m scripts.refs_layers publish "https://x-access-token:${SITE_TOKEN}@github.com/${SITE_REPO}.git" gh-pages
+        run: python -m scripts.refs_layers watch "https://x-access-token:${SITE_TOKEN}@github.com/${SITE_REPO}.git" gh-pages
       - name: Delete the trigger branch
         if: always() && startsWith(github.ref_name, 'refs-now/')
         run: git push origin --delete "${GITHUB_REF_NAME}"
