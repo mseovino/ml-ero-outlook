@@ -11708,3 +11708,17 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Pass, each lead, judged on the COOL part (from 10-14), vs PP v5.3, counts matched in the cool part, 7-day blocks:** (a) mean MRGL+ / SLGT+ CSI above LIVE with P(better) >= 97.5% (four arms); (b) cool SLGT+ not below 215 P1; (c) all days: SLGT+ no more than .003 below P1; (d) cool Brier vs
   warnings alone against live, P(worse) < 50%. If several pass, the largest cool gain.
 - **Limits stated now:** 62-63 cool days in about ten weeks, already used by 212-218, and the idea came from looking at them (218). A pass is a lead to confirm on new days, not proof.
+
+### 219 Result (run 2026-12-23; output/s219.txt) - PASS for G4 (rain rate) on Day 1 and G3 (square root of the FFG odds) on Day 2; the lower return periods fail
+
+| Cool part, live -> arm, vs PP v5.3 | Day 1 MRGL+ | Day 1 SLGT+ | P(better) | Day 2 MRGL+ | Day 2 SLGT+ | P(better) |
+|---|---|---|---|---|---|---|
+| P1 (215, reference) | .341 -> .352 | .278 -> .285 | 100% | .334 -> .340 | .277 -> .282 | 96% |
+| G1, 2-yr ARI | .350 | .271 | 56%, fail | .342 | .278 | 83%, fail |
+| G2, ladder | .351 | .273 | 62%, fail | .343 | .277 | 83%, fail |
+| G3, square root of P(> FFG) | .355 | .282 | 98%, fail (b, c) | .345 | **.286** | 99.7%, **PASS** |
+| G4, hourly rate / 1-h FFG | .349 | **.286** | 99.6%, **PASS** | .340 | .282 | 97%, fail |
+- P1, G3 and G4 end up within .004 of each other: different REFS / RRFS signals give the same .005-.009 in cool-season SLGT+ CSI (summer .017-.023). Counts are matched within the cool part here, so P1 reads .285 instead of the .290 of 215.
+
+## 219b Do the FFG odds and the rain rate add up? (pre-registered 2026-12-23 after 219, before its score)
+- **One arm, G5:** square root of P(> FFG) and the G4 rate together, two numbers, otherwise as 219. **Pass:** 219 (a) and (d), and cool SLGT+ and MRGL+ both above every single arm of that lead. If it fails, no further signal is tried on these days.
