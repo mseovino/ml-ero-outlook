@@ -12125,3 +12125,15 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - **Q passes for a lead group (Days 1-3, Days 4-5) if:** (a) it meets the 238 rules for "as good as T" in BOTH seasons (M met them in neither group); (b) against M in both seasons: Brier not higher, warnings SLGT+ CSI not lower by more than .003, false Moderates not more.
 - **What follows a pass:** seeds 1 and 2 are not needed for a mapping; a second look on this fall's real nights without the AIGEFS is, before it is offered. It would only act on nights when neither the current run nor a stand-in is there. A fail = nothing changes, and the note on the site that such a night runs large stays the remedy.
 - One arm, one run.
+
+## 240 Result (run 2026-12-23; scripts/s240_missing_size.py; output/s240_13.txt, s240_45.txt) - FAIL in both lead groups: nothing changes on nights without the AIGEFS
+| | Slight area | False Moderates | PP SLGT+ CSI | Warnings SLGT+ CSI | Brier |
+|---|---|---|---|---|---|
+| Days 1-3: T on time | 93,347 | 2,271 | .318 | .179 | .019967 |
+| M missing (live) | 107,886 | 3,319 | .319 | .173 | .019948 |
+| Q mapped to the usual size | 95,977 | 2,721 | .315 | .176 | .020004 |
+| Days 4-5: T / M / Q | 41,618 / 55,401 / 42,873 | 39 / 129 / 86 | .204 / .218 / .202 | .131 / .131 / .128 | .02237 / .02236 / .02242 |
+- **Rules not met:** Days 1-3 warm: PP Slight and Marginal, warnings, false Moderates, Brier against M; cool: PP Slight, warnings, false Moderates, Brier against M. Days 4-5: false Moderates and Brier against M in both seasons, more in the warm one.
+- The 225 card for M -> Q says NOT BETTER in every group and season; storms against PP 46 better / 87 worse (Days 1-3), 25 / 99 (Days 4-5).
+- **Reading:** the size comes back, but the larger Slights of such a night are not a mistake by these scores, and cutting them costs more than it saves. Only the Moderates gain (false 3,319 -> 2,721), and still stay above a normal night (2,271).
+- With 238 this closes the question: neither a refit nor a resize beats the live model on a night without the AIGEFS. Read its Moderates with more caution on such a night; the Slights can stand.
