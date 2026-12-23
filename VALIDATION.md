@@ -11585,3 +11585,31 @@ East is unaffected, and going live needs the forecaster's OK.
 - **BR, the AIFS seat with REFS (Days 1-2):** as B, with the REFS mean in place of RRFS. **AR, the HRRR seat with REFS (Day 1):** as A, with the REFS LPMM as the third run. **ABR (Day 1):** both.
 - **Rule change for the larger number of arms:** Day 1 arms need P(better) >= 97.5% (six arms), Day 2 arms >= 95% (two), Day 3 >= 90% (one). All else as registered. If more than one passes, the largest gain in mean CSI is taken.
 - **Known in advance:** the REFS probabilities were used on Aug-Nov days in 120; the REFS rain amounts and these seats were not. REFS contains two HRRR members, so AR adds less new information than its size suggests.
+
+### 212 Result (run 2026-12-23; output/s212.txt, s212b.txt, s212c.txt) - PASS for A (Day 1) and for B and BR (Day 2); Day 3 fails; nothing live
+- **Older RRFS runs behave like the operational ones for rain** (RRFS / HRRR 24-h mean: Jul 2023 1.03, Aug-Sep 2026 1.09; winter 2024 .93, Nov-Dec 2026 .90; same pattern in the peaks and in the correlation), so the retrospective is usable.
+- **Rain shares, from Stage IV only:** RRFS .3 / .2 / .2 on Days 1-3 with 3x3 smoothing; REFS mean .4 / .3 on Days 1-2, no smoothing. Every left-out month picks the same (Day 3: .1 once). Log-rain error Day 1: AIFS .0862, with RRFS .0830, with REFS .0813;
+  Day 2: .0932, .0915, .0905.
+
+| Raw first guess at live's area, vs PP v5.3, valid 08-14..12-19 | MRGL+ | SLGT+ | SLGT+ warm / cool | .40 level | P(better) | UFVS with reports | Warnings | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| A, RRFS in the HRRR seat, Day 1 | .365 -> .368 | .296 -> .301 | .306 -> .310 / .277 -> .278 | .148 -> .149 | 100% | .2277 -> .2319 | .071 -> .090 | **PASS** |
+| B / AB, Day 1 | .367 / .370 | .297 / .300 | | .149 / .147 | 88% / 97% | .2322 / .2348 | .082 / .085 | fail (97.5% needed) |
+| AR / BR / ABR (REFS), Day 1 | .365 / .366 / .367 | .300 / .297 / .299 | | .152 / .152 / .155 | 94% / 71% / 96% | .2292 / .2336 / .2356 | .093 / .079 / .090 | fail |
+| B, RRFS in the AIFS seat, Day 2 | .345 -> .350 | .273 -> .279 | .270 -> .277 / .279 -> .279 | .159 -> .170 | 100% | .1973 -> .1996 | .041 -> .061 | **PASS** |
+| **BR, REFS mean in the AIFS seat, Day 2** | .345 -> .350 | .273 -> **.280** | .270 -> .278 / .279 -> .281 | .159 -> .170 | 100% | .1973 -> .2008 | .041 -> .063 | **PASS, taken** |
+| B, Day 3 | .326 -> .328 | .248 -> .250 | .233 -> .236 / .272 -> .270 | .121 -> .126 | 93% | .1748 -> .1747 | .030 -> .046 | fail on (d), P(worse) 53% |
+- **Retrospective check of A, 89 days: passes.** Skill vs UFVS with reports, HRRR pair -> with RRFS: all .1539 -> .1638, Jul 2023 .1453 -> .1598, winter .1710 -> .1797, May .1504 -> .1554. Warnings .1096 -> .1258. PP SLGT+ .270 -> .285 (winter .331 -> .331).
+  The control (one more HRRR run) gains less on UFVS (.1559), similar elsewhere: part of the gain is simply a third run.
+- **Null test:** no input change gives identical CSI. The registered "must return the live value" is not met exactly (2% of cells, up to .10, inside flat steps of the calibration map); adding the change to the live value instead gives the same gains.
+- **Limits:** gains are small; same days as the choice of arm; few Moderates.
+
+## 213 The 212 winners in the final outlook, Days 1-2 (pre-registered 2026-12-23, before any 213 score)
+- **Candidate:** Day 1 = A (RRFS 00Z as the third run), Day 2 = BR (REFS mean, share .3). The change is added to the live raw value; then a fixed curve per lead maps the candidate's values onto the live distribution (fitted without the scored
+  month, no flood data), so the calibration and area rules see the probabilities they were made for. Days 3-5 unchanged.
+- **Days:** warm, valid 08-14..09-30, today's rules through the backtest chain (as 207). Cool, valid 10-14..12-19, the live code itself replayed with only the first guess swapped (locally to the 11/09 run, then on the cloud runner), against the same replay
+  of live.
+- **Rules, each lead on its own, vs PP v5.3 as drawn:** (a) SLGT+ CSI higher, P(better) >= 90% (7-day blocks); (b) MRGL+ no more than .002 lower, MDT+ no more than .010 lower; (c) false MDT+ cells (PP below Slight) <= 1.1 x live; (d) SLGT+ no more than
+  .003 lower in the warm or the cool part; (e) SLGT+ CSI vs Flash Flood Warnings alone, P(worse) < 50%.
+- **If a lead passes:** shown to the forecaster as a candidate, with before / after for recent days. No variant is tried if it fails. The first independent look is the 12/22-12/24 storm.
+- **Limits stated now:** the same days as 212, so this tests whether the gain survives the final steps, not whether it is real.
