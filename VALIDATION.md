@@ -11396,3 +11396,16 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Setup:** section 200 Step B exactly, fitted and scored on Jun-Sep days, leave one month out (HRRR stand-in); RRFS days 08-14..09-30 use weights from HRRR months other than the day's own. Compared with the live raw Day 2.
 - **Rule (keep it as the June 2027 candidate):** equal area vs PP v5.3, mean MRGL+ / SLGT+ CSI higher with P(better) >= 90% for HRRR and >= 80% for RRFS, SLGT+ not lower in either, warnings P(worse) < 50% in both.
   Fail = the idea is dropped as designed, not carried to June.
+
+### 200c Result (run 2026-12-23; output/s200c.txt) - PASS; kept as the June 2027 Day 2 candidate, nothing live
+| Day 2, Jun-Sep, equal area vs PP v5.3 | Days | MRGL+ | SLGT+ | .40 level | P(better) | Warnings skill, P(worse) |
+|---|---|---|---|---|---|---|
+| HRRR stand-in (f25-48) | 212 | .376 -> .386 | .275 -> .294 | .100 -> .117 | 100% | .0751 -> .0777, 24% |
+| RRFS (f37-60) | 48 | .351 -> .361 | .273 -> .286 | .101 -> .115 | 100% | .0732 -> .0888, 0% |
+- Unlike the NBM step (201), this gain is there on UFVS with reports, PP v5.3 and warnings. **Limits:** raw first guess, before the maps, gates and impact step; the RRFS days (Aug-Sep 2026) were already looked at in 200b; HRRR
+  f25-48 is 12 h fresher than RRFS f37-60. **Still needed before June:** the final outlooks (s200_chain, `final`) with the summer nudger of 204b, a live RRFS feed with a fallback to today's model, and the forecaster's OK.
+
+## 200d Same step on Day 3 with RRFS f61-84 (pre-registered 2026-12-23, before any 200d score)
+- **Setup:** RRFS Day 3 rain through the same Step A, and the Day 2 Step B weights of 200c (HRRR months other than the day's own) applied unchanged to the live raw Day 3 with Day 3 FFG. No refit is possible: HRRR stops at 48 h.
+  Valid 08-15..09-30.
+- **Rule (Day 3 joins the June candidate):** equal area vs PP v5.3 as in 200c with P(better) >= 80%, SLGT+ not lower, warnings P(worse) < 50%.
