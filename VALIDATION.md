@@ -11722,3 +11722,7 @@ East is unaffected, and going live needs the forecaster's OK.
 
 ## 219b Do the FFG odds and the rain rate add up? (pre-registered 2026-12-23 after 219, before its score)
 - **One arm, G5:** square root of P(> FFG) and the G4 rate together, two numbers, otherwise as 219. **Pass:** 219 (a) and (d), and cool SLGT+ and MRGL+ both above every single arm of that lead. If it fails, no further signal is tried on these days.
+
+### 219b Result (run 2026-12-23; output/s219.txt) - FAIL: the two signals do not add up in the cool season; no further signal on these days
+- G5, cool: Day 1 SLGT+ .278 -> .284 (G4 alone .286), Day 2 .277 -> .284 (G3 alone .286); MRGL+ .356 / .344. All days it is as good as or better than P1 (Day 2 SLGT+ .272 -> .295, P1 .290), which is a warm-season gain (.270 -> .298).
+- **Reading:** five REFS / RRFS signals level off at about +.005-.009 cool-season SLGT+ CSI on the raw first guess. Telling them apart needs more cool-season days, not more signals.
