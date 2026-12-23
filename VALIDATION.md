@@ -11744,3 +11744,15 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Rules (as 217), against U, PP v5.3:** (a) mean of MRGL+ and SLGT+ CSI higher with P(better) >= 96.7%; (b) SLGT+ CSI not lower; (c) SLGT+ no more than .003 lower in the warm or the cool part; (d) skill against warnings P(worse) < 50%. Several pass: highest SLGT+ CSI, within .002 the simplest (E1, E3, E2).
 - **Goal check, reported with no rule:** cool-season SLGT+ change and its P(better); gain over the overnight reference; share of warned cells outside our Slight with 12Z REFS odds >= 10% (220 found 20% with the 00Z run).
 - **After a pass:** finished-outlook test (rules 213) before any proposal. The update now runs at 14:30Z, before the 12Z REFS is in, so the run time would have to move; posting times are measured here.
+
+## 220 Result (run 2026-12-23; scripts/s220_misses.py; output/s220_info.txt, s220_misses.txt, s220_refs.txt) - rain rate, not ground or reporting
+- **Days:** 192 cool, 91 warm. A first pass had 143 cool days (days without CPC soil moisture were dropped); they were put back with soil left blank. Same reading both times; both outputs kept (`*_143d.txt`).
+- **Part A, cool-season Day 1 SLGT+ CSI with one group of observed information added (live .283):** rain rate against FFG **.331** (MRGL+ .351 -> .403); streamflow .291; daily rain .289; snow share .284; ground wetness .282; place .272; everything .351. P(better) 100% for rate.
+  Control (first guess alone through the same model): .280.
+- **Part B, cool season, warned or reported cells:** in our Marginal only (417), observed rain within one cell was at or above FFG for 66% and at 50-100% for another 28%; outside every risk area (303) 49% and 32%, with 17% showing none of the physical signals.
+  So most misses have a rain-rate cause. Mostly frozen precipitation: 0-2%.
+- **Reverse:** rain at 100-150% of FFG was warned or reported 42% of the time in the cool season (warm 50%), 150%+ 58% (warm 61%). Population matters in the warm season (low to high third 33 / 51 / 66%), hardly in the cool season.
+- **This corrects the reading of 214** (which had only daily totals): the cool-season ceiling is well above live, and the missing information is the kind REFS forecasts.
+- **Caveats:** the truth is built partly from warnings, and forecasters issue those from the same radar rain, so .331 is flattering; it is observed rain, not a forecast. Ground state adding nothing may be because FFG already carries it.
+- **What the 00Z REFS showed (fall 2026, warned cells outside our Slight):** FFG odds of 10%+ in 20% of them on Day 1 (Day 2 27%), under 2% in 52% (48%); warm season 45% and 27%. Placement and lead time limit it, hence 221 (12Z run).
+- **Lead for later, warm season:** place (population, urban share, relief, past PP rate) alone gives SLGT+ .240 -> .291 and is known in advance. 91 days of one summer, and it may be learning where warnings are issued; the June nudger (204) covers some of it. Compare with the nudger, not with the plain first guess, before reading more into it.
