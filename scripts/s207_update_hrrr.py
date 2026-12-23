@@ -1,6 +1,7 @@
 """Section 207: 12Z HRRR f25-48 added to the ~17Z Day 2 update, Jun-Sep (VALIDATION.md 207).
     V2A_TAG=2run python -m scripts.s207_update_hrrr
-Section 208: S207_COOL=1 runs the same test on Oct-May days."""
+Section 208: S207_COOL=1 runs the same test on Oct-May days.
+Section 209: S207_ARM=night uses the overnight Day 2 and 00Z HRRR f37-48."""
 import os
 
 os.environ.setdefault("V2A_TAG", "2run")
@@ -24,7 +25,8 @@ from scripts.s201_score import equal_area, sk
 
 COOL = os.environ.get("S207_COOL") == "1"
 MONTHS = (10, 11, 12, 1, 2, 3, 4, 5) if COOL else (6, 7, 8, 9)
-A, (U, UR, W), out = np.load(S / "stepa_pred.npz"), truth(), []
+NIGHT = os.environ.get("S207_ARM") == "night"
+A, (U, UR, W), out = np.load(C.PROCESSED / "s209" / "pred.npz" if NIGHT else S / "stepa_pred.npz"), truth(), []
 z = np.load(C.PROCESSED / "early_detect_preds_u20_T1.npz")
 m = (z["day"] == 2) & np.isfinite(z["p_v20"])
 pv, vv, iy, ix = z["p_v20"][m], z["valid"][m], z["iy"][m], z["ix"][m]
@@ -37,6 +39,12 @@ for v in np.unique(vv):
         B[int(v)] = g
         with np.load(q) as f:
             F[int(v)] = {k: f[f"2_{k}"] for k in ("ffg1", "ffg3")}
+if NIGHT:   # the live raw overnight Day 2 on the same days
+    from scripts.s201_score import base
+    b0 = base(2)
+    B = {v: np.zeros(L.shape, np.float32) for v in B if v in b0}
+    for v, g in B.items():
+        g[IY, IX] = b0[v]
 P = {int(k): np.where(x > 4, 0, x) for k, x in pp_backtest(sorted(B)).items()}
 V = [v for v in sorted(B) if v in P]
 X = np.stack([cols(B[v], F[v], *(A[f"H_{k}_{v}"] for k in ("p", "pk1", "pk3"))) for v in V])
@@ -84,4 +92,4 @@ R = {"a": c[1, 1] > c[0, 1] and P2[1] >= .9, "b": c[1, 0] >= c[0, 0] - .002 and 
      "d": all(np.diff(csi(N[k].sum(0))[:, 1])[0] >= 0 for k in PARTS.values()), "e": pw < .5}
 out.append(f"P(better) MRGL+ {P2[0]:.0%}, SLGT+ {P2[1]:.0%}, MDT+ {P2[2]:.0%}; { {k: bool(x) for k, x in R.items()} } -> {'PASS' if all(R.values()) else 'FAIL'}")
 print("\n".join(out))
-(C.OUTPUT / ("s208.txt" if COOL else "s207.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")
+(C.OUTPUT / ("s209.txt" if NIGHT else "s208.txt" if COOL else "s207.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")

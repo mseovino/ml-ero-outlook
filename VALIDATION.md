@@ -11488,3 +11488,12 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Why:** 200b found no cool-season gain for HRRR, but there the new probabilities also drew less area. 207 keeps the area fixed, so the question is only whether HRRR ranks the cells better.
 - **Setup:** exactly 207, fitted and scored on Oct-May days (valid 2025-10..2026-05 and 2026-10-01..04), leave one month out. One arm.
 - **Rules:** (a), (b), (c), (e) of 207; (d) SLGT+ CSI not lower in Oct-Dec and in Jan-May taken alone. A pass is then checked on the live updates of fall 2026, which are not in this sample, before anything is proposed.
+
+### 208 Result (run 2026-12-23; output/s208.txt) - FAIL; the HRRR step in the update is for Jun-Sep only
+- 178 days: SLGT+ .289 -> .291 (P(better) 63%), MRGL+ .390 -> .395, MDT+ .122 -> .112, false MDT+ 50 -> 67. Oct-Dec SLGT+ .342 -> .349, Jan-May .267 -> .266. Raw equal area is no better (SLGT+ .278 -> .275). Not looked at on fall 2026.
+
+## 209 00Z HRRR f37-48 in the overnight Day 2, Jun-Sep (pre-registered 2026-12-23, before the data were pulled)
+- **Why:** 00Z HRRR reaches the first half of Day 2 (12Z-00Z, when most summer convection starts) and is in by ~02Z, before the overnight run. It also tests whether the RRFS fail in 200f was the longer lead: the lead is the same, on 212 days
+  instead of 48.
+- **Data:** 1-h rain f37-48 from the public HRRR archive, reduced to the 0.5-deg grid (scripts/s209_night_hrrr.py). Rain features over these 12 hours go through the Step A model of section 200 unchanged; Step B corrects the scale.
+- **Setup and rules:** as 207, with the live raw overnight Day 2 as the base. One arm. A pass needs the 207b checks before it becomes a June 2027 candidate. Same days as 200b-207, so no deployment follows from a pass.
