@@ -11986,3 +11986,19 @@ Brier change from live (Slight CSI vs PP at the live cell count), held-out month
 - **Arm C** (midday Day 2 only, sent here by 232): ridge on REFS odds and RRFS ratio, the same mapping.
 - **Rule:** replaces the fixed step on a run only if BETTER on the card, and higher on PP and warnings SLGT+ CSI and lower UFVS Brier than the fixed step on the same days. Adopted for all runs or per run; a win on one run only is a lead for new days, not a change.
 - **Year of HRRR days (information):** the 232b curve on ~400 days, to see whether a signal part keeps growing past 100 days.
+
+## 233 Result (run 2026-12-23; output/s233_<run>.txt, output/s232b_hrrr_1.txt) - smarter use of the same signals does not beat the fixed step
+| Slight CSI vs PP (UFVS Brier) | Overnight Day 1 | Overnight Day 2 | Midday Day 2 |
+|---|---|---|---|
+| Live | .334 | .324 | .322 |
+| Fixed step | **.345** (-1.6%) | **.342** (-1.2%) | .350 (-1.6%) |
+| T trees part | .332 (-2.3%) NOT BETTER | .333 (-1.7%) NOT BETTER | .344 (-2.8%) |
+| C ridge | - | - | .353 (-2.1%); cool .300 -> .302, NOT BETTER |
+- **T fails everywhere:** more UFVS skill, worse size and placement against PP on every run. C on midday Day 2 ties the fixed step on warnings (.194) and has no cool-season gain: not adopted.
+- **Year of HRRR days (435 days, Day 1):** the part from the signal is -.38 / -.66 / -.75 / -.78 points when trained on 40 / 100 / 200 / all days. Past 100 days a signal of this kind adds little more.
+- **Reading of 232-233:** for this kind of use (a correction on top of the finished map) the number of days is no longer what holds the score back. New days are needed to confirm the step and to settle the cool season, not to learn it better. Not tested here: REFS or RRFS as inputs of the main model, which needs a hindcast of several seasons.
+
+## 234 The two waiting changes together: wider Southeast Slights and the REFS step (pre-registered 2026-12-23, before any 234 number)
+- **Question:** 223 (Southeast factors, Oct-May, Days 1-3) and 227 / 228 were tested apart. Do they double up?
+- **Maps, cool-season REFS / RRFS days to 12-19, overnight Days 1-3:** live; wider Southeast alone (W); step alone (R); both (W first, as part of the final steps, then the step with the widened map's own distribution). Leave one month out as before.
+- **Card:** both against live, and both against R alone. **Rule:** together only if both-against-R is BETTER, or a trade-off with no loss on warnings or PP, on the three days pooled; otherwise recommend one of them. Moderates untouched.
