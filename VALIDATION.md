@@ -12057,3 +12057,10 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - **Hold it back only if** a check in 1-3 fails and cannot be fixed, or in (4) Slight CSI is lower than live against both the warnings and the preliminary PP. (Known beforehand from 230 (b), with the frozen code: .125 -> .181 and .096 -> .108 on these days; the new part is the live hookup.)
 - **After go-live:** scored once, at the end of January 2027, against the saved old map. It comes off if it is worse on both PP and warnings; otherwise it stays.
 - **Moderates:** the forecaster expects REFS / RRFS should eventually adjust or add them, with more data or testing. Re-score arm Z1 from the saved signals at the end of March 2027.
+
+## 237 Result (2026-12-23; output/s237_storm.txt) - all checks settled: live from the 2026-12-24 00Z run
+- **(1) Same data:** live downloads equal the test data exactly for all REFS and RRFS signals on four days (12-12, 12-17, 12-19, 10-16), including one with missing guidance.
+- **(2) Failure paths:** 15 of 15 pass on copies. First try 14 of 15: a rerun from the saved signal differed by 2e-10 in one cell because the signal was saved rounded; now saved at full precision and identical.
+- **(3) Cloud dry run on copies** (runs of 12-22 and 12-23, both kinds of update): 1-8 s per run; the map before the step equals the archive exactly in 12 of 13 maps, and a broken table file leaves the map as it was. The exception (Days 2-3 update of 12-22, Day 3, two cells) is the same with the REFS step absent: the update's AIFS totals are not kept for the next day, so a later rerun skips the rainfall floor rule. Not caused by the step; it only affects reruns.
+- **(4) Storm so far** (valid 12-20 to 12-22, 15 maps, preliminary): Slight CSI vs warnings .114 -> .160, UFVS or warned .053 -> .063, preliminary PP .084 -> .092; Slight cells 84 -> 51 with 17 instead of 16 of 72 warned cells inside. Small sample; not a reason to hold.
+- **What it changes first (dry run, all grid cells at or above 5 / 15 / 40%):** 12-23 overnight Day 2 337 / 156 / 46 -> 337 / 124 / 46; 12-22 overnight Day 2 579 / 230 / 28 -> 584 / 250 / 28.

@@ -114,6 +114,13 @@ practically perfect ERO (section 128).
 - **Pacific Northwest, Days 4-5** (since the 2026-12-22 00Z run, Oct-May, `VALIDATION.md` 191, 194; `scripts/west_cool.py`): the impact-scale
   values are turned down north of 45N and west of 120W, more on dry ground (x .35) than on wet ground (x .85), because Slight areas there ran too hot.
   In the backtest 72 of 83 SLGT hits are kept. The values before this step are kept as `pre_wc` in `day{d}_impactov.npz`. Rollback: `ENABLED = False`.
+- **REFS step, Days 1-3** (from the 2026-12-24 00Z run, `VALIDATION.md` 227-237; `scripts/live_refs.py`, `scripts/refs_last.py`): the very last step.
+  Marginal and Slight cells are re-ranked by the REFS chance of rain above flash flood guidance (cells where REFS shows more than is usual at that
+  level go up, less go down; the number of cells drawn stays about the same over a season). **Moderate and High are never changed or added.** Overnight Days 1-2 use the
+  00Z REFS (gaps filled from the RRFS), overnight Day 3 the 00Z RRFS, the Day 1 update the 12Z REFS if posted (else 00Z), the Days 2-3 update the
+  12Z REFS. RRFS is the stand-in when REFS is missing; with neither the map stays as it was. The map without the step is kept as `pre_refs` and shown
+  as its own comparison layer; the signal is kept in `refs_signal.npz`. To be scored once at the end of January 2027. Rollback: create `models/REFS_LAST_OFF`, then `run_health write`
+  and re-upload the static bundle.
 - **Days 4-5** (`VALIDATION.md` 133): MRGL / SLGT are the useful categories. An MDT at Days 4-5 is rare (Day 4 3%,
   Day 5 1% of days) and has marked a real significant event nearby every time in the backtest (SLGT or worse; MDT+
   8 of 12 at Day 4), but its placement is loose: read it as "significant event likely in this region" (the map adds this note
@@ -200,7 +207,7 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 | GEFSv12 reforecast 2002–2019 | AWS `noaa-gefs-retrospective` |
 | AI ensembles (AIFS ENS, AIGEFS), AIFS Single | ECMWF open data, NOAA AWS |
 | HRRR (18Z + 00Z, hourly) | AWS `noaa-hrrr-bdp-pds` |
-| RRFS / REFS (capture only) | AWS `noaa-rrfs-ops-pds` |
+| RRFS / REFS (last step of the impact-scale map, Days 1-3; also captured) | AWS `noaa-rrfs-ops-pds` |
 | Flash flood guidance | WPC 5-km FFG mosaic |
 | 100-yr rainfall | NOAA Atlas 14 |
 | Observed rainfall | Stage IV; MRMS for early looks |

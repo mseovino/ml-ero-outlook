@@ -294,6 +294,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | V' | calib | Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT |
 | East cool | Oct-May, not Pacific / WEST other (`scripts/east_cool.py`) | last step, since 2026-12-22 (VALIDATION 187): Day 3 MDT needs a calibrated .40 (no remap boost), else .39; Days 4-5 areas >= .25 mostly in the Northeast are shown at .24; cells that lose MDT are hatched as higher-end potential; since the same run (189): MDT on Days 3-5 also needs GEFS CAPE >= 150 or soil moisture >= the 80th percentile (Northeast: CAPE only), and Day 3 rain >= 3 in on wet ground outside the Northeast keeps it |
 | Pacific Northwest cool | Oct-May, Days 4-5, lat >= 45N and lon <= 120W (`scripts/west_cool.py`) | last step, since 2026-12-22 (VALIDATION 191a): the calibrated value and the first guess are multiplied by .35 on dry ground and .85 on wet ground (GEFS soil moisture >= the 70th percentile) and the area rules run again; values only go down |
+| REFS step | Days 1-3, from the 2026-12-24 00Z run (`scripts/live_refs.py`, `scripts/refs_last.py`, `refs_last.npz`) | the very last step (VALIDATION 227-237): logit p + 2.3 x (REFS odds of rain above guidance, smoothed 2 cells, minus their mean at the same outlook level), mapped back onto the seasonal distribution of the live map; only cells below .40, capped at .399, so MDT / HIGH never change. RRFS fills guidance gaps and is the fallback; `pre_refs` keeps the values before it; off switch `models/REFS_LAST_OFF`. Slight CSI vs PP v5.3 on months its tables never saw: overnight Day 1 .334 -> .352, Day 2 .324 -> .342 (Aug-Dec 2026 only, about 120 days) |
 | OP166 | theta_M .54 / .66 / .68, theta_H .35 / .31 / .84 (Days 1 / 2 / 3) | OFF since the same night (`models/OP166_OFF`, rolled back 2026-12-13). When on: last step, Days 1-3: cells >= .40 keep MDT only where P(PP MDT nearby) from value + lead + region x season reaches theta_M (else .39); HIGH where P(PP HIGH nearby) also reaches theta_H (VALIDATION 166, 173; `models/op166.json`) |
 
 **Scoring (VALIDATION 125, 128, 131):** category CSI against PP-IS v5, a forecaster-reviewed practically perfect ERO. Backtest Jul 2025 - Oct 2026, Day 1 / 2 / 3: SLGT+ .334 / .299 / .252, MDT+ .165 / .122 / .071 (`output/s125_scorecard_v5.txt`). WPC's issued EROs are scored the same way for context only: PP v5 is built from the same impact data the model trains on. The rules were chosen on this same sample, so the prospective rolling scorecard is the real test.
@@ -309,7 +310,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 
 - The first guess is a coverage forecast: expect it a category hot in impact terms; use the shadow layer for issued-ERO-like categories.
 - Enhanced (WPC, from 2027-04-05) is not issued yet: `ero/categories.py` holds a switchable Enhanced band (off; no numeric definition published). When on, it is an outline within SLGT and changes no other category.
-- GEFS is coarse; Day 1 placement comes mostly from the time-lagged HRRR terms. RRFS / REFS are captured but not yet inputs.
+- GEFS is coarse; Day 1 placement comes mostly from the time-lagged HRRR terms. RRFS / REFS are not inputs of the trained models (archive only since August 2026); they enter as the last step on Marginal and Slight (section 6).
 - Training spans July 2025 onward for the stack (AI ensembles start then), so rare MDT/HIGH regimes, burn scars and West-coast atmospheric rivers have few examples.
 - Truth is report- and warning-practice-dependent (offices differ; the shadow's office factor models this).
 - Model B's HIGH skill is Day 1 only; Days 2-3 HIGH are switched off.
@@ -321,6 +322,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 |---|---|
 | `models/ero_lgbm.txt` | 99cd0dd942d6 |
 | `models/ero_v3_final.txt` | 9dee66502bc6 |
+| `models/refs_last.npz` | 7d088eb92745 |
 | `models/stack_v20_hfa_u_2run.json` | 26e3f5e6cdb5 |
 | `models/stack_v20_hfa_ens_2run.json` | 231b5869487b |
 | `models/lowrate_cal_hfa_u.json` | ec6c881c3f4c |

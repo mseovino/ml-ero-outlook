@@ -163,7 +163,7 @@ def step(init, sh, valid, kind=None, out=None, budget=BUDGET):
         try:
             s = (_saved(out, run) if out is not None else None) or signal(run, init, end)
             if s is None:
-                rec[str(d)] = {"applied": False, "reason": "no REFS or RRFS posted in time"}
+                rec[str(d)] = {"applied": False, "reason": "no usable REFS or RRFS (not posted in time, or no guidance file)"}
                 continue
             sig, src, fill, label = s
             old = np.asarray(sh[d], np.float32)
