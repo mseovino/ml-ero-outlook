@@ -11316,3 +11316,20 @@ East is unaffected, and going live needs the forecaster's OK.
 - **Rules, each lead on its own:** (a) fit days: mean MRGL+ / SLGT+ CSI above K with P(better) >= 95%, and above N0; SLGT+ alone not lower; .40 level not more than .01 lower; (b) vs warnings alone, Brier, P(worse than K) < 50%;
   (c) Days 1-3: on the test days the mean MRGL+ / SLGT+ CSI above K with P(better) >= 80% and SLGT+ not lower.
 - **Limits stated now:** chosen after seeing 201 on the same days, so the test days are no longer blind for the NBM in general. A passing lead still needs the area rules, a replay and the forecaster's approval.
+
+### 204 Result (run 2026-12-23; output/s204.txt) - NEW and NEW6 FAIL on (e) only
+| Jun-Sep, Days 1 / 2 / 3 | SLGT+ CSI | MDT+ CSI | SLGT+ vs warnings | MDT+ cells drawn | False MDT+ | Sum of CSI |
+|---|---|---|---|---|---|---|
+| B (no nudger) | .351 / .314 / .267 | .171 / .149 / .136 | .202 / .179 / .158 | 9,136 | 1,841 | 1.388 |
+| OLD (switches on in June) | .361 / .332 / .297 | .191 / .164 / .148 | .210 / .187 / .169 | 12,293 | 2,505 | 1.493 |
+| NEW (corrected labels) | .361 / .335 / .303 | .187 / .164 / .145 | .210 / .189 / .173 | 13,877 | 3,169 | 1.496 |
+| NEW6 (cap 600 trees) | .362 / .335 / .303 | .190 / .173 / .147 | .212 / .192 / .174 | 14,722 | 3,413 | 1.509 |
+- The corrected labels contain about 4% more impact cells (real flash reports UFVS missed), so every probability rises a little and more cells cross the Moderate line.
+
+### 204b Moderate line matched to OLD's count (pre-registered 2026-12-23, after the 204 result, before any 204b score)
+- As in 198b (B3): per lead, the calibrated value that maps to .40 is moved so NEW / NEW6 have as many calibrated cells at the line as OLD (Jun-Sep out-of-sample days; no flood data used). Nothing else changes.
+- **Rules:** 204 (a)-(e) unchanged, and the same choice rule between NEW and NEW6.
+
+### 205 note before any score (2026-12-23)
+- Data loading only: the test days' dryness is now read from the cached grids or computed in memory. The first version called the live refresh from several processes at once and damaged the local
+  data/processed/st4_cell_daily.npz; it was rebuilt from the daily files (8,672 days, all compared; 24 days differ from the earlier copy by later Stage IV revisions). The cloud copy used by the nightly was never touched.

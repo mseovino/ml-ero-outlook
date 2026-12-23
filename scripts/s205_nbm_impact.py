@@ -20,14 +20,18 @@ PAR = dict(objective="binary", num_leaves=15, learning_rate=.03, min_data_in_lea
 def season(d, B):
     """{valid: live impact calibration (before the area rules)} on the test days."""
     from scripts import impact_overlay as IO
-    from scripts.build_dryness import dryness_for
+    from scripts.build_dryness import OUT, Dryness   # read only: dryness_for would rewrite the shared daily file
     from scripts.early_detect_smallarea import small_rule
-    model, o = json.loads(IO.MODEL.read_text()), {}
+    model, o, dry = json.loads(IO.MODEL.read_text()), {}, Dryness()
+
+    def d30(s):
+        p = OUT / f"{s}.npz"
+        return np.load(p)["d30"] if p.exists() else dry.grids(dt.datetime.strptime(str(s), "%Y%m%d"))["d30"]
     for v in sorted(v for v in B if TEST[0] <= v <= TEST[1]):
         g = np.zeros(L.shape, np.float32)
         g[IY, IX] = B[v]
         try:
-            q = IO.calibrate(small_rule(g) if d <= 3 else g, d, v, dryness_for(dt.datetime.strptime(str(day(v, 1 - d)), "%Y%m%d"))["d30"], model)
+            q = IO.calibrate(small_rule(g) if d <= 3 else g, d, v, d30(day(v, 1 - d)), model)
             o[v] = np.nan_to_num(q)[IY, IX]
         except Exception as e:
             print(f"  no calibration {v}: {str(e)[:80]}", flush=True)

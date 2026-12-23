@@ -1,6 +1,7 @@
 """Section 204: summer impact nudger on corrected labels (VALIDATION.md 204).
     V2A_TAG=2run python -m scripts.s204_nudger_clean fit LEAD    -> data/processed/s204/d<lead>.npz (Jun-Sep folds, all arms)
-    V2A_TAG=2run python -m scripts.s204_nudger_clean score       -> output/s204.txt"""
+    V2A_TAG=2run python -m scripts.s204_nudger_clean score       -> output/s204.txt
+    V2A_TAG=2run python -m scripts.s204_nudger_clean match       -> output/s204b.txt (204b: remap point matched to OLD's Moderate count)"""
 import os
 
 os.environ.setdefault("V2A_TAG", "2run")
@@ -91,7 +92,7 @@ def fit(d):
     np.savez(D / f"d{d}.npz", v=R["v"], d=R["d"], cell=R["cell"], **out)
 
 
-def score():
+def score(match=False):
     from scripts import impact_overlay as IO, s114_scorecard as S
     from scripts.s115_overlay import to_grids
     from scripts.s115g_rules import aifs_grids
@@ -109,6 +110,15 @@ def score():
         m = np.isfinite(z["B_p"])
         r = {c: z[c][m] for c in ("v", "d", "cell")}
         G[d] = {a: to_grids(r, z[f"{a}_p"][m], {k: g for k, g in ML.items() if k[1] == d}) for a in ("B", *ARMS)}
+    MO = {a: json.loads(json.dumps(model)) for a in ("B", *ARMS)}
+    if match:   # no flood data used: same number of calibrated cells at the Moderate line as OLD
+        for d in G:
+            t0, use = IO.day_rules(model, d)[0], lambda a: np.sort(np.concatenate([np.nan_to_num(g[L]) for k, g in G[d][a].items() if k[0] % 10000 // 100 in WARM]))[::-1]
+            n0 = int((use("OLD") >= t0).sum())
+            for a in ("NEW", "NEW6"):
+                x = use(a)
+                MO[a]["rules"].setdefault("mdt_t", {})[str(d)] = round(float((x[n0 - 1] + x[n0]) / 2), 4)
+            log(f"Day {d}: Moderate line {t0} -> " + ", ".join(f"{a} {MO[a]['rules']['mdt_t'][str(d)]}" for a in ("NEW", "NEW6")))
     ks = sorted(k for d in G for k in G[d]["B"] if k[0] % 10000 // 100 in WARM and 20250702 <= k[0] <= 20260930)
     P = pp_backtest({k[0] for k in ks})
     ks = [k for k in ks if k[0] in P and k[0] in W]
@@ -119,7 +129,7 @@ def score():
         pp, R = np.where(P[k[0]] > 4, 0, P[k[0]]), regime(init_of(*k), k[1], L)
         n[k[1]] += 1
         for a in A:
-            f = np.nan_to_num(chain(G[k[1]][a][k], ML[k], AI.get(k), SV.get(k), k[1], model, R))
+            f = np.nan_to_num(chain(G[k[1]][a][k], ML[k], AI.get(k), SV.get(k), k[1], MO[a], R))
             for j, (t, o) in enumerate(((.15, pp >= 2), (.40, pp >= 3), (.15, W[k[0]]))):
                 x = (f >= t) & L
                 A[a][k[1], j] += (x & o).sum(), x.sum(), (o & L).sum(), (x & (pp < 2)).sum()
@@ -136,8 +146,8 @@ def score():
         ok[a] = all(R.values())
         log(f"{a}: false MDT+ {fa['OLD']:.0f} -> {fa[a]:.0f}; rules { {k: bool(v) for k, v in R.items()} } -> {'PASS' if ok[a] else 'FAIL'}")
     log("choice: " + ("NEW6" if ok["NEW6"] and s["NEW6"] >= s["NEW"] + .005 else "NEW" if ok["NEW"] else "none"))
-    (C.OUTPUT / "s204.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (C.OUTPUT / ("s204b.txt" if match else "s204.txt")).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    fit(int(sys.argv[2])) if sys.argv[1] == "fit" else score()
+    fit(int(sys.argv[2])) if sys.argv[1] == "fit" else score(sys.argv[1] == "match")
