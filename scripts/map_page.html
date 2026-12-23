@@ -632,7 +632,8 @@ function specOf(key) {
   if (key === "fg" || key === "pre") return { levels: PROB.levels, colors: PROB.colors, fmt: "pct", pal: "prob" };
   if (key === "wet") return { levels: WETL, colors: PAL.wet, fmt: "x" };
   if (key === "refs") return S.rkey === "qpf" ? { levels: RQ, colors: PAL.rqpf.slice(0, rqTop()), fmt: "in", unit: "in" } : { levels: RP, colors: RCOL, fmt: "pct" };
-  const s = DATA.specs[key]; return { ...s, colors: PAL[s.pal] };
+  const s = DATA.specs[key], b = s.pal === "qpf" && bandsOf(DATA.days[S.day], key);   // rain: the steps above 3 inches only when reached
+  return { ...s, colors: b ? PAL.rqpf.slice(0, Math.max(7, ...b.map(f => f.properties.band + 1))) : PAL[s.pal] };
 }
 const pick = o => o && ((S.sm && o.bands_s) || o.bands);   // raw 0.5-deg cells when exported (2026-12-01)
 function bandsOf(D, key) {

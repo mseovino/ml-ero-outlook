@@ -36,6 +36,7 @@ PAGE = Path(__file__).with_name("map_page.html")
 ASSETS = ("base.json", "bounds.json", "cities.json", "counties.json", "cwa.json")
 PROB_LEVELS = [0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01]
 CAT_LEVELS = EDGES  # ERO category lines (ero/categories.py) (smoothing floors only at these, not at the .25/.55 color bands)
+QPF_LEVELS = [0.1, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 1e9]  # as QPF in refs_layers.py and RQ in map_page.html; readout to 12.7 in
 WET_LEVELS = [1.5, 2.0, 3.0, 5.0, 1e9]  # 30-day rain as a multiple of normal
 L = grid.land_mask()
 
@@ -487,13 +488,13 @@ FIELDS = {
     "fg_u20": dict(label="Days 2-3 update, ~17Z (experimental: 12Z GEFS + 06Z AI; outlines = categories, verified sections 87/87b)",
                    group="Outlook", unit="%", pal="prob", fmt="pct", levels=[0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01], s=0.01, o=0),
     "q_aigefs": dict(label="AIGEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
-                     levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
+                     levels=QPF_LEVELS, s=0.05, o=0),
     "q_aifs": dict(label="AIFS 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
-                   levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
+                   levels=QPF_LEVELS, s=0.05, o=0),
     "q_gefs": dict(label="GEFS mean 24-h QPF", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
-                   levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
+                   levels=QPF_LEVELS, s=0.05, o=0),
     "q_hrrr": dict(label="HRRR 24-h QPF (Day 1)", group="Rainfall guidance", unit="in", pal="qpf", fmt="in",
-                   levels=[0.1, 0.25, 0.5, 1, 1.5, 2, 3, 1e9], s=0.02, o=0),
+                   levels=QPF_LEVELS, s=0.05, o=0),
     "p_refs_ffg": dict(label="REFS max P(rain > FFG), 1 / 3 / 6-h windows (00Z REFS; display only)", group="Rainfall guidance",
                        unit="%", pal="seq", fmt="pct", levels=[0.1, 0.3, 0.5, 0.7, 0.9, 1.01], s=0.01, o=0),
     "p_refs_ari5": dict(label="REFS max P(rain > 5-yr ARI), 1-24-h windows (00Z REFS; display only)", group="Rainfall guidance",
