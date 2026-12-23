@@ -11853,3 +11853,14 @@ East is unaffected, and going live needs the forecaster's OK.
 - The rule is not loosened after the fact: 223 W is a near miss last season and a pass this fall. The 223 gain is not only PP's smoothing: the UFVS probability score improves in both seasons.
 - Neither candidate touches a Moderate, so the Moderate part of the card has not been tested by them.
 - **From here on** every candidate is run through this card, next to any extra rules of its own. Both candidates get the card again with the 12/22-12/24 storm.
+
+## 226 The "added last" step on a year of HRRR days, and its ceiling (pre-registered 2026-12-23, before any 226 number)
+- **Why:** the forecaster asked to keep going until "we only need more REFS data" can be said with evidence. All REFS tests share about 110 days. 200 / 207 put HRRR in before the final steps; the step that works for REFS (after them, 222 / 224) was never tried with HRRR. Valid 2025-07-02..2026-08-12 is unused by any REFS test.
+- **Signal, one per source, no choice made on scores:** r = larger of (peak 1-h rain / 1-h FFG) and (peak 3-h rain / 3-h FFG), capped at 2, averaged over 3x3 cells and over the runs available; then mapped by rank onto the distribution of the REFS P(> FFG) signal (shared days, by season, no flood data).
+  HRRR for Day 1: 18Z + 00Z runs. HRRR for the midday Day 2: 12Z run, f25-48. Observed (ceiling, known only afterwards): MRMS rain / FFG, 99th percentile in the cell, same treatment.
+- **Step:** as 222 arm Z2 (below MDT only, mapped back onto the live distribution, other months). Strength b: fixed 2.3 (arm F), or fitted per season on the other months, vs UFVS with reports (arm S).
+- **Baselines:** Day 1 finished overnight map; Day 2 finished midday map (archived backtest update through today's chain). Season: cool Oct-May, warm Jun-Sep.
+- **Q1, HRRR on 2025-07-02..2026-08-12:** 225 card for each lead, all / warm / cool. BETTER for all days and not NOT BETTER because of PP CSI lower than live in either season = HRRR itself is a candidate for that run.
+- **Q2, ceiling:** the same with observed rain. If the ceiling is large and HRRR / REFS get a small part, better rain guidance (more members, more training) is what is missing. If the ceiling is small, the step or the final outlook is the limit and more REFS data would not help much.
+- **Q3, REFS days (valid 08-14..12-19):** strengths fitted per season on the HRRR days only, frozen, then applied to REFS, HRRR and their mean. Compared with 2.3. These days are heavily used: a lead only.
+- One run. No other signal, window or smoothing.
