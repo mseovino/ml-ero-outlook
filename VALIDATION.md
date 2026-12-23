@@ -12177,3 +12177,13 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 
 - Best arm, 241b A: warnings up (.179 to .184), PP flat (.318 to .319, better in 60% of resamples), UFVS + reports probability worse, PP lower in the cool season (.278 to .267). It moves Slights toward offices that warn often. B, the part the forecaster's question is about (places inside one office), gains nothing on warnings and loses on PP.
 - Reading: which places flood easily is mostly in the model already through the office term, the urban term, flash flood guidance and position. A finer map of past warnings adds no skill.
+
+## 243 Storm motion and instability as a last step on cool-season Slights and Marginals (pre-registered 2026-12-23, before any 243 number and before any count of 242)
+- **Why:** 100 / 101 found that Slights with fast storms or long light rain get about a third fewer warnings than the same Slights elsewhere, after controls. The warm-season impact step (152, on from June 2027) already carries storm motion. In the cool season that step, 150 and 157 were judged as one package and failed on Moderates (Day 1); Slights gained on Days 2-3. A step that cannot touch Moderates has not been tried. (Corrects my remark to the forecaster on 2026-12-23 that storm motion together with ground conditions was untested: 100-102 cover it.)
+- **Fields:** GEFS mean, as section 34: upwind propagation speed (corfidi), cloud-layer wind, largest CAPE, share of the rain in the peak 6 h, low-level jet, PWAT. **Arms:** R = the first two; A = all six. Placebo X = A with the fields of 14 days earlier.
+- **Fit truth:** u = UFVS + reports, i = warnings or flash flood reports. Four candidates: Ru, Ri, Au, Ai.
+- **Step:** as 239 / 241 (cells under .40 only, centred by outlook level and season, strengths from the other months of the season, mapped back onto the live distribution). Data: 238 arm T, Days 1-3, valid 2025-07-02..2026-09-30.
+- **Cool season (Oct-May) decides; warm is reported only.** All needed: (1) 225 card BETTER, Days 1-3 pooled; (2) PP SLGT+ CSI not lower by more than .005 on any single day; (3) the placebo of the same fit is not BETTER and gains less on PP and warnings SLGT+ CSI; (4) for R: the sign of the corfidi strength is the same in every left-out month at each lead.
+  Several pass: the lowest UFVS + reports Brier; within 0.05 points the arm with fewer fields.
+- **Then, only for a passing arm:** tables frozen, on the maps with the REFS step in, overnight Days 1-3 that exist, valid 2026-10-01..11-11 (before the first run of the section 102 log, whose endpoints are not looked at): PP and warnings SLGT+ CSI not lower, Brier lower.
+- One run, no other fields, scaling or period.
