@@ -5,7 +5,7 @@ classified as in section 124.7 (scripts/s124_lsr.classify).
     python -m scripts.pp_live [N]      -> data/processed/pp_live/<valid>.npz for every finished day since ARCHIVE_START
                                          that is not final yet (N: only the last N days)
 A day is "provisional" until the final UFVS posting exists and FINAL_DAYS have passed; then it is frozen (rebuilt only
-when PP_VERSION changes, e.g. v5.2 on 2026-12-09).
+when PP_VERSION changes, e.g. v5.2 on 2026-12-09). A day without a final posting after SETTLED_DAYS is left as built.
 """
 import datetime as dt
 import sys
@@ -23,6 +23,7 @@ from scripts.s124_pp import L, pp_v5
 OUT = C.PROCESSED / "pp_live"
 ARCHIVE_START = dt.date(2026, 10, 14)   # first archived run of the current model: the map's run menu starts here
 FINAL_DAYS = 6    # final UFVS posting is valid + 5 days; reports keep arriving a little longer
+SETTLED_DAYS = 30   # a day still without a final UFVS posting by then is left as built (stays "provisional")
 PP_VERSION = "v5.3"   # stamped in each file; a final day built under another PP version is rebuilt once
 
 
@@ -167,7 +168,9 @@ def main(days=None):
             continue
         if f.exists():
             with np.load(f) as z:
-                if str(z["status"]) == "final" and ("pp_version" in z.files and str(z["pp_version"]) == PP_VERSION):
+                same = "pp_version" in z.files and str(z["pp_version"]) == PP_VERSION
+                settled = (today - v).days > SETTLED_DAYS and "no Stage IV" not in str(z["source"])   # no final posting is coming (10/15/26)
+                if same and (str(z["status"]) == "final" or settled):
                     continue
         need.append(v)
     if not need:

@@ -366,7 +366,7 @@ function readHash() {
   if (/^(qpf|ffg_(any|\d)|(rain|ari)_\d+_[\d.]+)$/.test(h.get("refs") || "")) S.rkey = h.get("refs");
   if (/^\d{10}$/.test(h.get("rc") || "")) S.rc = h.get("rc");
   if (/^\d{1,2}$/.test(h.get("rw") || "")) S.rw = Math.min(24, +h.get("rw"));
-  if (/^\d\dZ$/.test(h.get("cyc") || "")) S.cyc = h.get("cyc");
+  if (/^\d\dZ$/.test(h.get("cyc") || "")) S.cpick = h.get("cyc");
   if (h.get("v")) { const v = h.get("v").split(",").map(Number); if (v.length === 3 && v.every(isFinite)) S.view = v; }
 }
 function writeHash() {
@@ -374,7 +374,7 @@ function writeHash() {
   if (S.tab === "compare" && S.mode === "valid") h.mode = "valid";
   for (const k of FLAGS) h[k] = +S[k];
   if (S.want === "refs") { h.refs = S.rkey; if (S.rc) h.rc = S.rc; if (S.rw) h.rw = S.rw; }
-  if (S.cyc) h.cyc = S.cyc;
+  if (S.cpick) h.cyc = S.cpick;
   h.v = [c.lat.toFixed(2), c.lng.toFixed(2), map.getZoom()].join(",");
   history.replaceState(null, "", "#" + new URLSearchParams(h));
 }
@@ -672,7 +672,7 @@ function draw() {
   for (const [k, v] of Object.entries(D.fields || {})) grids.f[k] = dec(v.grid);
   const cycs = Object.keys(D.wpc || {});
   for (const c of cycs) grids.wpc[c] = dec(D.wpc[c].grid);
-  if (!cycs.includes(S.cyc)) S.cyc = cycs.length ? cycs[cycs.length - 1] : null;
+  S.cyc = cycs.includes(S.cpick) ? S.cpick : cycs[cycs.length - 1] || null;   // the newest, unless one was picked
   S.base = S.want === "none" ? "none" : has(D, S.want) ? S.want : mainKey(D);
   drawList(D); refsBar();
   $("maptitle").innerHTML = `<b>Day ${S.day}${S.base === "none" ? "" : " " + (/^(First|Midday|Change|Peak|Coverage|Precip|Chance|Flood|Impact)/.test(nameOf(S.base)) ? nameOf(S.base).charAt(0).toLowerCase() + nameOf(S.base).slice(1) : nameOf(S.base))}</b><span>${S.base === "refs" && winNow() ? `${span(winNow())} ${fmtD(winStart(D), { weekday: "short", month: "short", day: "numeric" })}` : `${S.base === "refs" && partDay(cycNow(D.valid), D.valid) ? cycName(cycNow(D.valid)) : `12Z ${dLong(D.valid)}`} to 12Z ${dLong(addDays(D.valid, 1))}`}${S.base === "refs" ? `, ${cycName(cycNow(D.valid))} REFS run` : ""}</span>`;
@@ -685,7 +685,7 @@ function draw() {
   $("n-pp").textContent = D.pp ? (D.pp.status === "final" ? "final" : "provisional") : wait;
   $("cyc").innerHTML = cycs.map(c => `<button data-c="${c}" class="${c === S.cyc ? "on" : ""}">${c}</button>`).join("");
   $("cyc").hidden = !(S.wpc && cycs.length > 1);
-  $("cyc").querySelectorAll("button").forEach(b => b.onclick = () => { S.cyc = b.dataset.c; draw(); });
+  $("cyc").querySelectorAll("button").forEach(b => b.onclick = () => { S.cpick = b.dataset.c === cycs[cycs.length - 1] ? "" : b.dataset.c; draw(); });
 
   const add = (features, style, extra) => layers.push(L.geoJSON({ type: "FeatureCollection", features: features || [] }, { renderer: svgR, interactive: false, style, ...extra }));
   if (S.base !== "none") {
