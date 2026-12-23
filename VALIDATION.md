@@ -12014,3 +12014,15 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - **Rule (both against the step alone):** PP .291 -> .310 (P 100%), Brier -0.6%, storms 13/5 and 20/6, but warnings .1769 -> .1768. That is a trade-off WITH a loss of .0001, so the registered rule is not met. In practice a tie: 68 more warned cells inside, 456 more cells drawn.
 - **Reading:** they do not double up. Both together is BETTER than live on each day, which neither change manages alone in the cool season (step alone: Day 2 only; Southeast alone: Days 2 and 3).
 - **Limits:** the same 60-odd cool-season days as before (third look at the Southeast factors on them), one autumn, and part of the PP gain is simply more Slight area (4232 -> 4686 cells). Score live, each alone and both on days from valid 12-20.
+
+## 235 Missing guidance in the 00Z REFS read as zero odds (found and registered 2026-12-23, before any 235 score)
+- **Flaw:** in about one 00Z run in ten (14 of 132 since 8-14, among them 9-03, 9-12, 9-15, 10-14, 12-12 and 12-23) REFS P(> FFG) is coded -10 = no guidance over 55% of the Southeast, 60% of the Northeast and 80% of the Midwest. Sections 215-234 clipped that to 0 = no flood chance. The 12Z runs do not have it. scripts/s235_missing.py. On 12-23 the South showed 0% with 10-yr 24-h rain odds up to 74%.
+- **Affected:** overnight Days 1 and 2 (and Day 1 arms using the 00Z run). Not affected: midday runs, Day 1 update with 12Z REFS, overnight Day 3 (RRFS).
+- **Fix R:** missing cells take the RRFS rain / FFG signal (own FFG file), mapped onto the REFS distribution: the fallback already tested for whole runs in 228 / 230. **Fix N:** missing cells left neutral (signal = the mean at that outlook level). Same frozen step otherwise.
+- **Rule:** R if on the affected days pooled (overnight Days 1 + 2) its SLGT+ CSI is not lower than the unfilled version on PP and warnings; otherwise N. Any fix must keep both runs BETTER on the card. The unfilled version is never used live.
+
+## 236 Rarity of the rain for Moderates (pre-registered 2026-12-23, before any 236 number; forecaster's observation)
+- **Why:** for valid 12-23 the 12Z REFS had 24-h rain odds up to 20% for the 100-yr and 46% for the 10-yr amount in the Deep South (RRFS up to 6.7 in), but P(> FFG) only .37 at most, since guidance there is near 4 in / 6 h. In E PA / NJ it was the reverse: 0% and 28%, but P(> FFG) .73 with guidance near 2.3 in / 6 h. The step sees only the second kind of signal.
+- **Signal:** R24 = REFS P(24-h rain > 10-yr amount), cell max, whole ERO day (one window, no other return period tried), rank-mapped onto the REFS odds distribution, smoothed as the odds.
+- **Runs:** overnight Days 1 and 2 (with the 235 fix), Day 1 update, midday Day 2. **Arms, Moderates included (Z1):** odds alone; R24 alone; mean of both. Slights (Z2) with the mean reported.
+- **Rule for Moderates:** the mean (or R24) replaces the odds only if, pooled over the four runs, MDT+ CSI vs PP is higher and false Moderate cells are not more, and neither season is lower. The 12-23 case itself is outside the sample and is only shown.
