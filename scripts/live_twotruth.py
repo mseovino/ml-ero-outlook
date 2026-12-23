@@ -65,7 +65,7 @@ def _fetch(need):
     sts = dt.datetime.combine(min(need), dt.time(0)) - dt.timedelta(days=1)
     ets = min(now, dt.datetime.combine(max(need), dt.time(12)) + dt.timedelta(days=1))
     r = requests.get(IEM, params=dict(accept="shapefile", sts=f"{sts:%Y-%m-%dT%H:%MZ}", ets=f"{ets:%Y-%m-%dT%H:%MZ}",
-                                      limitps=1, phenomena="FF", significance="W", limit1=1), timeout=600)
+                                      limitps=1, phenomena="FF", significance="W", limit1=1), timeout=(20, 600))
     r.raise_for_status()
     z = zipfile.ZipFile(io.BytesIO(r.content))
     stem = next(n for n in z.namelist() if n.endswith(".shp"))[:-4]

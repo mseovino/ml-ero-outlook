@@ -26,17 +26,18 @@ FINAL_DAYS = 6    # final UFVS posting is valid + 5 days; reports keep arriving 
 PP_VERSION = "v5.3"   # stamped in each file; a final day built under another PP version is rebuilt once
 
 
-def _lsr_rows(d0, d1):
-    """IEM flood / rain LSRs for ERO days d0..d1, one request per ERO day: a long request is silently truncated by the
-    server (48 days returned 51 of 73 reports for 10/21/26)."""
-    rows, d = [], d0
-    while d <= d1:
+def _lsr_rows(days):
+    """IEM flood / rain LSRs for the given ERO days, one request per ERO day: a long request is silently truncated by the
+    server (48 days returned 51 of 73 reports for 10/21/26). Only the days being built: 10/15/26 never got a final UFVS
+    posting, and asking for every day since then took minutes per site rebuild (2026-12-23)."""
+    rows = []
+    for d in days:
         s = dt.datetime.combine(d, dt.time(12))
         e = s + dt.timedelta(days=1)
         for k in range(3):
             try:
                 r = requests.get("https://mesonet.agron.iastate.edu/geojson/lsr.geojson",
-                                 params=dict(sts=f"{s:%Y%m%d%H%M}", ets=f"{e:%Y%m%d%H%M}"), timeout=120)
+                                 params=dict(sts=f"{s:%Y%m%d%H%M}", ets=f"{e:%Y%m%d%H%M}"), timeout=(20, 120))
                 r.raise_for_status()
                 rows += [f["properties"] for f in r.json()["features"] if str(f["properties"].get("typetext", "")).upper() in KEEP]
                 break
@@ -45,7 +46,6 @@ def _lsr_rows(d0, d1):
                 if k == 2:
                     raise RuntimeError(f"IEM LSR fetch failed for {d}")
                 time.sleep(20 * (k + 1))
-        d += dt.timedelta(days=1)
         time.sleep(0.5)
     return rows
 
@@ -70,7 +70,7 @@ def build(valids, now=None):
                 stage4.process_day(v)
             except Exception as ex:
                 print(f"pp_live {v}: Stage IV fetch failed ({ex})", flush=True)
-    df = classify(_lsr_rows(min(valids), max(valids)), min(valids), max(valids))
+    df = classify(_lsr_rows(sorted(valids)), min(valids), max(valids))
     out = {}
     for v in valids:
         key = int(f"{v:%Y%m%d}")

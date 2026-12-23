@@ -902,11 +902,10 @@ def main(n=0):
         try:
             if is_early:
                 LIVE = EARLY
-            rec, cached = export(s), False
-            if not is_early:
-                rec, cached = export_cached(s)
-            if is_early:
+                rec, cached = export(s), False
                 rec["early"] = True
+            else:
+                rec, cached = export_cached(s)
             (OUT / f"{s}.json").write_text(json.dumps(rec, separators=(",", ":")), encoding="utf-8")
             done.append({"init": s, "days": sorted(rec["days"]), "health": run_health(s), **({"early": True} if is_early else {}),
                          **({"imp_hindcast": rec["imp_hindcast"]} if rec.get("imp_hindcast") else {})})

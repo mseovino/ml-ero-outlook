@@ -23,7 +23,7 @@ else:
     d0 = dt.date(2026, 11, 20)
     while d0 <= dt.date(2026, 12, 20):
         d1 = min(d0 + dt.timedelta(days=3), dt.date(2026, 12, 20))
-        rows += _lsr_rows(d0, d1)
+        rows += _lsr_rows([d0 + dt.timedelta(days=k) for k in range((d1 - d0).days + 1)])
         d0 = d1 + dt.timedelta(days=1)
     df = classify(rows, dt.date(2026, 11, 20), dt.date(2026, 12, 20))
     fl = df[df.cause == "flash_rain"]
