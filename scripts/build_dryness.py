@@ -148,7 +148,8 @@ def dryness_for(init):
         return dict(np.load(p))
     build_daily(init.date() if isinstance(init, dt.datetime) else init)
     g = Dryness().grids(init)
-    np.savez_compressed(p, **g)
+    if g["d_missing"][grid.land_mask()].mean() <= .5:   # else the newest Stage IV day is not there yet: a retry looks again
+        np.savez_compressed(p, **g)
     return g
 
 

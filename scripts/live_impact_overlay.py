@@ -32,6 +32,16 @@ def todays(names, what):
     print(f"impact overlay: no {what} for {t}; nothing written (newest on hand: {max(names, default='none')})")
 
 
+def recent_rain(init):
+    """(30-day rain grid, meta record). Without the newest Stage IV day the grid is "normal" over the whole country: the map is
+    made with that, as always, but the run now says so (2026-12-24; the 11/29 run had it)."""
+    from ero import grid
+    from scripts.build_dryness import dryness_for
+    g = dryness_for(dt.datetime.strptime(init, "%Y%m%d"))
+    miss = float(np.mean(g["d_missing"][grid.land_mask()]))
+    return g["d30"], {"wetness": {"error": f"no recent rain on {miss:.0%} of land, taken as normal"}} if miss > .5 else {}
+
+
 def update(kind, init=None):
     """Impact-scale v3.3 for an update run directory (Day 1 16Z or Days 2-3 ~17Z); writes day*_impactov.npz there."""
     init = init or todays({p.name[:8] for p in UPD.iterdir() if p.is_dir() and p.name.endswith(f"_{kind}")} if UPD.is_dir() else set(), f"{kind} update")
@@ -46,15 +56,14 @@ def update(kind, init=None):
         if not mu.exists() or json.loads(mu.read_text()).get("status") != "ok":
             print(f"impact update u20 {init}: the update was not produced; nothing written")
             return
-    from scripts.build_dryness import dryness_for
-    d30 = dryness_for(dt.datetime.strptime(init, "%Y%m%d"))["d30"]
+    d30, wet = recent_rain(init)
     f = C.PROCESSED / UPD_AIFS[kind] / f"{init}.npz"
     aifs, src = {}, None
     if f.exists():
         with np.load(f) as z:
             aifs = {d: z[f"{d}_aifs_tot"] / 25.4 for d in (1, 2, 3) if f"{d}_aifs_tot" in z.files}
         src = f"{UPD_AIFS[kind]}/{init}.npz"
-    return write(init, out, d30, aifs, src, extra={"update": kind}, days=(1,) if kind == "16z" else (2, 3))
+    return write(init, out, d30, aifs, src, extra={"update": kind, **wet}, days=(1,) if kind == "16z" else (2, 3))
 
 
 def backfill():
@@ -70,7 +79,7 @@ def backfill():
 
 
 WEST_AREA_START = "20261224"   # first 00Z run with the section 251 step; a redo of an older archived run stays without it
-STEPS = {"nudger": "summer step", "regime_r": "drier-setup step", "h1": "intensity step", "op166": "upper-end step", "east_cool": "East step",
+STEPS = {"wetness": "recent-rain step", "nudger": "summer step", "regime_r": "drier-setup step", "h1": "intensity step", "op166": "upper-end step", "east_cool": "East step",
          "west_cool": "Pacific Northwest step", "west_area": "West Coast step", "refs_step": "REFS step"}
 
 
@@ -99,9 +108,7 @@ def main():
     if init is None:
         return
     out = LIVE / init
-    d0 = dt.datetime.strptime(init, "%Y%m%d")
-    from scripts.build_dryness import dryness_for
-    d30 = dryness_for(d0)["d30"]
+    d30, wet = recent_rain(init)
     aifs, src = {}, None
     for sub in ("v20_inputs_live_2run", "v20_inputs_live"):
         f = C.PROCESSED / sub / f"{init}.npz"
@@ -110,7 +117,7 @@ def main():
                 aifs = {d: z[f"{d}_aifs_tot"] / 25.4 for d in (1, 2, 3) if f"{d}_aifs_tot" in z.files}
             src = f"{sub}/{init}.npz"
             break
-    report(write(init, out, d30, aifs, src))
+    report(write(init, out, d30, aifs, src, extra=wet))
 
 
 def east_step(init, sh, pre, valid):

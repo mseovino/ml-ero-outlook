@@ -588,6 +588,8 @@ stay on the laptop.
   Lead for a later test: in October-May the AIGEFS makes the Slights too small but nearly halves the false Moderates.
 - 2026-12-24 VALIDATION 261 PASS (not live, waits for the forecaster's OK): in the Days 2-3 update an AIGEFS up to 54 h old still beats keeping the overnight map
   (Slights .309 against .300), with 16% more Moderate boxes at 54 h. The live limit is 24 h (`AG_AGES` in scripts/live_update20.py).
+- 2026-12-24 When the newest Stage IV day is missing, the recent-rain grid is "normal" everywhere, as before, but the run is now flagged ("recent-rain step", on the page and in STATUS) and the grid is
+  not saved, so a retry looks again (`live_impact_overlay.recent_rain`, `build_dryness.dryness_for`). Using the last day there is instead would change the map: not done, ask first.
 - 2026-12-24 A missing MRMS rain file no longer stops the overnight run: `ero/mrms.antecedent` gives missing values, the run is flagged `mrms_rain: missing` and the page says so. Checked on the
   11/26, 11/28 and 11/29 runs (v2 part of the blend only): mean change at most .002, largest in one box .17, Day 1 boxes at 15% 92 -> 79 on 11/26. Nights with the file are unchanged.
 - 2026-12-24 When a run or update fails, the impact step no longer redoes the previous day's map (live_impact_overlay `todays`); an older run only by its date.
