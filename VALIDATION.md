@@ -12606,3 +12606,17 @@ F: the same correction with inputs on 0.25-degree boxes. Correction: logistic wi
 **Reading.** F against K isolates the grid; F against B1 also contains the value of using the rain again.
 **A full retrain is worth proposing if** F beats K in Brier error by at least 0.5% with a chance of being worse below 5% (3-day blocks), in the cool and the warm months, on both truths not worse, and Slight or higher CSI is not lower, on Day 1 or on Days 2-3 (judged separately).
 B1 against B0 is reported for the display only. Nothing goes live from this section.
+
+**Live since 2026-12-24** (251d, forecaster OK; commit db798aad, first run the 16:50Z Days 2-3 update).
+
+### 251e. Continuity: keep a Moderate that the previous run already had (written 2026-12-24 before its score; exploratory, the idea comes from the two cases below)
+**Why.** On the 49 day-and-lead forecasts since October 2025 (10/13/2025 - 5/2026 and this fall) with 3 or more PP Moderate boxes on the West Coast, 251d has boxes in the right place on 27, WPC's overnight outlook on 11; WPC caught more on two: 12/21/2025 Day 1 and 12/25/2025 Day 2.
+In both the map one day earlier had the Moderate and the live map before the step still had it. (Same-data caveat: PP is our own truth and shares inputs with the model; context only.)
+**Rule.** A Moderate box of the live map that 251d takes away stays when the finished map of the previous run for the same valid day (one lead longer) had a Moderate in that box or next to it. Days 1 and 2 only. The size rule and the Los Angeles High come after it, as now.
+**Pass, all of (both periods, all West Coast boxes):** both cases back; false Moderate boxes at most 10% above 251d in each period; skill not lower than 251d in either period; events not fewer; western Oregon / Washington false boxes not above the live map before 251d.
+
+### 251f. Oregon / Washington Slights: does a warm, moist column (high snow level) tell the real ones apart? (written 2026-12-24 before any number)
+**Why.** Drawn Slights since October 2025 by day: 12/9-10/2025 and part of 12/18/2025 and 5/28/2026 had impacts; 12/8, 12/15-16/2025, 2/23, 3/11-13, 3/19/2026 and all four of this fall had none. Rain, moisture transport, recent rain and extent overlap between the two groups. Many of the empty ones verify by UFVS (12/8/2025: 32 of 36 boxes),
+so a cut cannot pass on UFVS. The forecaster wants a Slight there to mean more than guidance being exceeded, so Slights in Oregon / Washington are judged by PP here.
+**Step 1 (long record, W and E Oregon / Washington, Days 1-3, rain of .5 inch or more in the box or next to it, target PP Slight or higher in the box or next to it):** the 251 ingredient model against the same model plus 700- and 850-hPa specific humidity (largest of the day; in a saturated column they follow the snow level).
+Trained on 2007-2019, scored on the winters 2021-22 to 2024-25. Supported if AUC and Brier both improve pooled and AUC improves in at least 3 of 4 winters. **Step 2 only if supported:** a rule for our maps, written down before it is scored.
