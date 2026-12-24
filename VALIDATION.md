@@ -13007,3 +13007,18 @@ the scored month) 143 boxes, 78 right; the false NJ / NYC Moderates of 11/26 go 
   If both pass, B is taken when its threat score is higher in October-December, else C.
 - **Unseen days, valid 12/20 to 12/26, final PP (about 1/1):** right minus wrong Moderate boxes better than A in total, and false Moderates not more. Shown to the forecaster with the maps, storm by storm. Nothing goes live without the forecaster's OK.
 - **Limits:** the midday updates are not tested here with the new base; no strength or smoothing is tuned; one fall.
+
+## 264 Result on the days up to 12/19 (run 2026-12-24; scripts/s264_refs_moderates.py, output/s264.txt): both arms pass, B goes on to the unseen days; nothing is live
+| Days 1-3 | Moderate boxes | right in PP | false (PP below Slight) | warned | threat score |
+|---|---|---|---|---|---|
+| Aug-Sep, A now | 2873 | 680 | 917 | 36% | .148 |
+| Aug-Sep, **B** | 2637 | 777 | 623 | 44% | .183 |
+| Aug-Sep, C lower only | 1699 | 556 | 357 | 44% | .157 |
+| Oct-Dec, A now | 819 | 265 | 271 | 36% | .155 |
+| Oct-Dec, **B** | 844 | 388 | 118 | 45% | **.241** |
+| Oct-Dec, C lower only | 480 | 225 | 88 | 44% | .160 |
+- **Marks:** 1 yes / yes; 2, October-December storm-days better / worse 18 / 9 (B, 29 changed) and 19 / 0 (C, 19 changed); 3 yes / yes. B is taken by the rule (.241 against .160). Better on each of Days 1, 2 and 3 in both seasons.
+- **Weak points, not part of the marks:** in August-September B is worse on more storm-days than it is better (21 / 31); its gain there comes from a few big days (9/28-9/30). C is 22 / 5. In the Southeast in August-September B draws 74 boxes with 3 right (A 21 with 11), in the Northeast .216 -> .196.
+  October-December by area (exploratory): Northeast 77 boxes, none right -> 8; Southeast 65 -> 112 right of about 157; California 82 of 103 -> 134 of 219 right, 5 false; High Plains and Texas weak either way.
+- **West Coast:** the correct California Moderates that the West Coast step removed on 11/18-11/19 come back (11/19: 0 -> 20 boxes over Days 1-3, all right), 12/1 goes from 50 to 72 right of 55 / 97 drawn. New false areas: 10 boxes on Day 3 for 10/21, 2 on Day 2 for 11/13.
+- **Same days as 227b and 231b, so this is not fresh evidence.** Next: valid 12/20-12/26 with final PP, by the rule above. If B passes there it is offered to the forecaster; a cool-season-only version would be a new question and is not decided from these numbers.

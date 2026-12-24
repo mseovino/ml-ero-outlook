@@ -1260,3 +1260,18 @@ Truth: PP v5.4 as shown on the map, all 13 days final. Ours: the impact-scale ma
   (median .20 to .09, max .62 to .46 from Day 2 to Day 1); 4 boxes were still at Slight (max .33) after the impact calibration,
   and the area rules, which drop small areas, removed them. The midday Day 1 update had 6 Slight boxes again (max .39).
 - **California, 11/18-11/19:** Slights good at every lead; the Moderates on Day 3 were too large (13 of 25 and 7 of 27 boxes right).
+
+### The same cases with today's chain (2026-12-24; `python -m scripts.s263_fall_cases table`)
+The table above is a replay with the chain of 12/22, not what the site showed on the day (NJ / NYC, Day 3 for 11/26: 16 Moderate boxes on the site, none in the replay). "Now" adds the West Coast and REFS steps that went live on 12/24. Caveat: both steps were built with days that include these cases.
+
+| All eleven area-days, Days 1-3 | drawn | right | false | missed | threat score |
+|---|---|---|---|---|---|
+| Slight or higher: site / 12/22 / now | 639 / 594 / 606 | 473 / 445 / 459 | 166 / 149 / 147 | 439 / 467 / 453 | .439 / .419 / .433 |
+| Moderate: site / 12/22 / now | 171 / 142 / 82 | 51 / 51 / 31 | 120 / 91 / 51 | 87 / 87 / 107 | .198 / .223 / .164 |
+
+- **NJ / NYC, 11/26:** Day 3 fixed (16 -> 0). Days 1-2 not: 8 and 13 Moderate boxes, none right. The rain was there (GEFS mean 1.2-1.7 in, 1.8 in fell) with no instability (CAPE under 101); the model reads that rain as a Moderate, and REFS did not (odds over guidance about .15).
+- **East-central Florida, 11/18-11/20:** the global models had .1-.3 in on Days 4-5 where up to 6.9-8.8 in fell. No rain forecast to work with, so no step on the finished map can fix that. Days 1-2 have slightly better Slights than before.
+- **SE Arizona, 12/02:** not fixed on Day 1. GEFS cut its rain from .94 in (Day 3) to .42 in (Day 1). The small-area rule that removed the last 4 boxes is right in general: in the interior West, October to May, the Slights it removes verify 21% of the time against 52% for those it keeps. Left as it is.
+- **California, 11/18-11/19:** the false Day 3 Moderates for 11/19 are gone (27 -> 0), but so are the right ones, and the Day 1 Moderate for 11/18 (20 boxes, 10 right) is lost.
+- **NC coast, 11/25:** the REFS step makes the Slights smaller (Day 3 23 -> 10, Day 1 31 -> 25, all right). **Louisiana:** 12/12 Day 1 worse (15 -> 21 false Slights), 12/13 better (Day 2 19 -> 5).
+- **With REFS allowed to change Moderates too (not live, VALIDATION 263-264; tables without the scored month):** 143 Moderate boxes, 78 right, against 82 and 31 now; NJ / NYC 13 -> 4 on Day 2 and 8 -> 0 on Day 1; California 11/19 gets 27 of 31 right.

@@ -28,7 +28,7 @@ record (it shows correct execution and publication, not better forecasts that da
 - **REFS archive capture fixed:** NOMADS stopped answering the cloud runner for REFS after the 11/12 00Z cycle (release `refs`), and the nightly step reported it only in its log. `scripts/href_capture.py` now falls back to the AWS copy (`refs_backfill.backfill`, same keys; 11/30 00Z identical, 2332 arrays) for cycles less than a day old. The laptop archive is refilled through 12/23; the cloud release `refs` keeps its gap (11/12-12/23). The live REFS step never used this archive. Check `href.log` of the 12/24 nightly for "AWS ok".
 
 **Update 2026-12-23 (REFS step LIVE from the 12-24 00Z run, VALIDATION 237; approved by the forecaster):**
-- Marginals and Slights on Days 1-3, all six runs, `scripts/live_refs.py` as the last step of `live_impact_overlay.write`. Moderates untouched (the forecaster expects REFS / RRFS should adjust them eventually, with more data: re-score arm Z1 at the end of March 2027). Southeast factors stay off.
+- Marginals and Slights on Days 1-3, all six runs, `scripts/live_refs.py` as the last step of `live_impact_overlay.write`. Moderates untouched (the forecaster expects REFS / RRFS should adjust them eventually, with more data: re-score arm Z1 at the end of March 2027; moved up on 12/24, see VALIDATION 264). Southeast factors stay off.
 - **To do:** check the first runs (meta_impactov.json `refs_step`, log line "REFS step"); score `prob` against `pre_refs` ONCE at the end of January 2027, off if worse on both PP and warnings; the 12/22-12/24 storm around 12/27 is a look, not the decision.
 - **Rollback:** create `models/REFS_LAST_OFF`, `python -m scripts.run_health write "..."`, pack and upload the static bundle. Code before it: commit bd449bf.
 
@@ -585,6 +585,7 @@ stay on the laptop.
 - 2026-12-24 Laptop data: `data/processed/dryness/20261129.npz` was zero on all land (written 11/29 during the Stage IV gap; the only one of 521). Rebuilt. Fall tests that read it
   took the ground as normal for that run (land mean .21, West .41 in truth), so they did not flatter the 12/01 storm.
 - 2026-12-24 VALIDATION 262 FAIL: an AIGEFS older than 18 h does not replace a missing one in the overnight run (October-May Slights). The 6-18 h stand-ins stay: they behave like the on-time run.
+- 2026-12-24 VALIDATION 263-264: the open fall cases rerun with today's chain (mixed, AUDIT_CASES.md); REFS on Moderates passes on top of today's chain for days up to 12/19 (October-December Moderate threat score .155 -> .241, false boxes 271 -> 118). Not live. **To do about 1/1/2027:** score valid 12/20-12/26 with final PP by the rule in 264, needs the REFS / RRFS / FFG files of inits 12/18-12/26 (12/24 on: `refs_signal.npz` in the run directories), then show the maps to the forecaster.
   Lead for a later test: in October-May the AIGEFS makes the Slights too small but nearly halves the false Moderates.
 - 2026-12-24 VALIDATION 261 PASS, LIVE from the 12/25 update (forecaster OK 2026-12-24): in the Days 2-3 update an AIGEFS up to 54 h old still beats keeping the overnight map
   (Slights .309 against .300), with 16% more Moderate boxes at 54 h. The limit was 24 h (`AG_AGES` in scripts/live_update20.py).
