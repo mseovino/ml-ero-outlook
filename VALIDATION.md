@@ -13063,3 +13063,15 @@ the scored month) 143 boxes, 78 right; the false NJ / NYC Moderates of 11/26 go 
 - **Only change:** tables from the same season without the calendar week of the scored day and the weeks before and after it (storms last days, not weeks). Everything else, arms, days, base, marks, as registered in 264 and 265. Applied to all six runs, so 264 can get worse as well as better.
 - **What it decides:** which arms are scored on the unseen days 12/20-12/26. 264b and 265b replace 264 and 265 for that purpose, whichever way they go. A pass is still no approval: this is a repair made after a look at the data.
 - **Reported again:** the share of Moderate boxes that are in only one of the overnight and the midday map.
+
+## 264b / 265b Result (run 2026-12-24; output/s264b.txt, s265b.txt): overnight PASS again, midday updates FAIL again
+| threat score, Moderate | A now | B | C |
+|---|---|---|---|
+| Overnight Aug-Sep / Oct-Dec | .148 / .155 | .184 / **.237** | .158 / .159 |
+| Midday Aug-Sep / Oct-Dec outside the West Coast | .160 / .082 | .189 / .035 | .177 / .000 |
+- **Overnight:** the same picture as 264 (October-December right boxes 265 -> 378, false 271 -> 119; storm-days 19 better, 10 worse). B stays the arm for the unseen days.
+- **Midday:** marks 1 and 2 missed again. The repair does not help 12/06, because the Day 1 update has Moderates on only 3 cool-season day(s) (12/01, 12/06, 12/14): without that week and its neighbours there is still nothing to learn a Moderate from (highest value 0.40).
+  So for the cool-season updates this fall cannot answer the question. In August-September B has the better threat score but is worse on 38 storm-days and better on 20.
+- **Standing decision:** the updates are not scored on the unseen days and keep their own Moderates. No further repair on these days. If 264 passes on 12/20-12/26, the forecaster decides knowing that overnight Moderates with REFS and midday ones without would differ more
+  (43% of Moderate boxes in only one of the two, 26% now).
+- **Lead for June 2027, exploratory:** in August-September arm C (lower only) helps in both runs: overnight false boxes 917 -> 374, right 680 -> 563, threat score .148 -> .158; midday 1003 -> 461, 761 -> 658, .160 -> .177. The storm-day count favours any arm that only removes boxes, so it is no proof by itself.

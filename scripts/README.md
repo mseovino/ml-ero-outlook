@@ -140,7 +140,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (392)
+## Research record (393)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -525,7 +525,8 @@ Groups:
 | `s261_midday_old_aigefs` | 261: the Days 2-3 midday update with an AIGEFS 6, 30 or 54 h older, against the overnight map. PASS for all. `fields`, `fit 2`, `fit 3`, `score` |
 | `s262_night_old_aigefs` | 262: the overnight run with an AIGEFS one or two days older, against none. FAIL (October-May Slights). `fields`, `prep`, `fit D`, `maps S24` / `maps S48`, `score` |
 | `s263_fall_cases` | Open fall cases rerun with the chain of 12/24. `build`, `table`, `moderates` (REFS step allowed to change Moderates, exploratory) |
-| `s264_refs_moderates` | 264: REFS / RRFS step with Moderates included, on top of the chain of 12/24. PASS on days up to 12/19; the unseen days 12/20-12/26 decide |
+| `s264_refs_moderates` | 264: REFS / RRFS step with Moderates included, on top of the chain of 12/24. PASS on days up to 12/19; the unseen days 12/20-12/26 decide. `midday`: 265, the updates, FAIL. `weeks`: 264b / 265b, tables without weeks instead of a month, same verdicts |
+| `s266_cool_slights` | 266: October-May Slights from the run without the AIGEFS, Moderates from the run with it. `replay`, `pack` (cloud), `collect`, `score` |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
