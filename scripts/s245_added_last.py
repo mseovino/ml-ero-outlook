@@ -65,6 +65,8 @@ def steps(arm, fit):
     for d in range(1, 6):
         X = {v: signal(v, d, arm) for v in sorted(int(k[:-2]) for k in z.files if k.endswith(f"_{d}")) if v in Y}
         V = [v for v in X if X[v] is not None]
+        if not V:
+            continue
         p, y, x = np.stack([z[f"{v}_{d}"][L] for v in V]).astype(float), np.stack([Y[v][L] for v in V]).astype(float), np.stack([X[v] for v in V], 1)
         mo, se = np.array([v // 100 for v in V]), np.array([sea(v) for v in V])
         for m in np.unique(mo):

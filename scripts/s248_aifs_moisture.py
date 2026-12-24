@@ -59,7 +59,7 @@ _S = {}
 
 def signal(v, d, arm):
     f = D / "f" / f"{B.plus(v, 1 - d - (14 if arm == 'X' else 0))}.npz"
-    if not f.exists():
+    if d > 3 or not f.exists():
         return None
     if not _S:
         from ero.dataset import CLIM_PATH

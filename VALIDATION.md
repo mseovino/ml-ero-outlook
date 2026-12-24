@@ -12290,3 +12290,17 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - **Rules, all needed:** (1) 225 card BETTER, Days 1-3 pooled, all days; (2) warm and cool each: PP and warnings SLGT+ CSI not lower by more than .003; (3) Brier against flash flood reports alone lower; (4) the placebo of the same fit gains less on PP and on warnings.
 - **Then, only after a pass:** tables frozen, maps with the REFS step in, overnight Days 1 and 2, valid 2026-08-14..12-19: PP and warnings SLGT+ CSI not lower, Brier lower. Nothing live without the forecaster.
 - Ninth idea as a last step since 237: a single narrow pass can be chance. One run, no other fields, levels or settings.
+
+## 248 Result (run 2026-12-23; scripts/s248_aifs_moisture.py; output/s248_<arm>.txt) - FAIL, both fits; nothing changes
+- 455 AIFS runs plus the 3 of the timing trial, none missing. The first start stopped before any number (the shared step also asked for Days 4-5); it now skips leads without the signal.
+
+| Days 1-3, 1,161 maps | PP SLGT+ | Warnings SLGT+ | Brier UFVS + reports | Brier reports alone |
+|---|---|---|---|---|
+| Live | .318 | .179 | | |
+| Fit u (UFVS + reports) | .283 (cool .278 -> .243) | .165 | -0.27% | +2.12% |
+| Fit i (impacts) | .314 (cool .278 -> .275) | .179 | +0.02% | +0.12% |
+| Placebo, run of 14 days earlier, u / i | .307 / .316 | .174 / .179 | +0.06% / +0.06% | +0.18% / +0.02% |
+
+- Moisture anomaly has a steady weight for UFVS (+.37 to +.49 at every lead and season; placebo near 0) and none for impacts (-.03 to +.04): once the outlook level is known, moist places exceed guidance more often but do not see more impacts. Same split as CSU (245) and storm motion (243).
+- Upslope flow changes sign between seasons, and between u and i, and the placebo gets weights of the same size: mostly location.
+- **Limit of 239-248:** all are corrections on the finished map, mostly linear within an outlook level. A retrained first guess with new inputs is not tested here; 198 and 201 are the nearest attempts and gained on UFVS without gaining on PP.
