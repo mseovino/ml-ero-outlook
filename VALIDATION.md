@@ -12866,3 +12866,20 @@ on 2026-03-11; the scorecard result is also reported without that day.
   4. Gains on PP Slight+ and on warnings larger than the placebo's.
 - One run, no other smoothing, constant or limit. The named places are printed after the scores and decide nothing.
 - **A pass** makes it part of the recipe for the June 2027 refit (fitted on both summers), with the forecaster's OK then. Nothing goes live from this section.
+
+### 259 Result (run 2026-12-24; scripts/s259_summer_places.py; output/s259.txt) - FAIL (marks 1 and 2)
+634 maps, Jun-Sep, Days 1-3, on top of the June 2027 summer version (204b NEW6):
+
+| Judged on | Arm | PP Slight+ | PP Marginal+ | Warnings Slight+ | False Moderate boxes |
+|---|---|---|---|---|---|
+| Both | base | .334 | .436 | .193 | 2,672 |
+| Both | P, own error by place | .332 | .440 | .195 | 2,513 |
+| Both | X, shuffled places | .318 | .429 | .193 | 2,558 |
+| 2026 (learned 2025) | base / P | .366 / .362 | .464 / .468 | .210 / .212 | 2,146 / 1,915 |
+| 2025 (learned 2026) | base / P | .269 / .269 | .393 / .396 | .160 / .162 | 526 / 598 |
+
+- UFVS with reports Brier +0.48% (worse); flood reports alone -0.50% (but shuffled places -1.53%, so that mark says little here).
+- **Reading:** the repeat errors found in the audit were measured on today's summer map. The June version already removes the New Mexico one (Marginals 5,802 boxes against 5,363 in PP in 2026), and against the impact labels it is trained on, the
+  offsets that are left are small (within .25 of zero as an average for every named place except Florida).
+- **Florida peninsula** is the one place with a large offset in both summers (-.55 and -.73): Marginals 1,319 and 1,835 boxes against 724 and 614 in PP. Seen after the fact, so not a result; look at it by itself when the June refit is made.
+- The northern Plains excess (Marginals 1,927 / 1,990 against 797 / 558 in PP) is not an error against the impact labels: PP and the impact labels disagree there. A question about PP's Marginals in the northern Plains, not about the model.

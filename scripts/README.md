@@ -140,7 +140,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (386)
+## Research record (387)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -521,6 +521,7 @@ Groups:
 | `s257b_chain` | 257 step 2: the disagreement terms in the full live chain, scorecard 225 and nine fall runs. `nb`, `cal`, `score` |
 | `s258_checks` | 258 checks after the result: inputs against the truth, a fit for the ranking inside an area, REFS odds on the same storms (shown only) |
 | `s258_stretch` | 258: inside one Days 1-3 Moderate, can right boxes be told from wrong ones (position, model agreement)? No arm passes; Oct-May undecided (4 mixed storms). `inputs` first builds the fall rain inputs |
+| `s259_summer_places` | 259: our own summer error by place, learned on one summer and judged on the other, on top of 204b NEW6. FAIL. `maps 1`, `maps 2`, `maps 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
 | `s88/ffg_scan` | no description |
