@@ -12900,3 +12900,16 @@ on 2026-03-11; the scorecard result is also reported without that day.
   offsets that are left are small (within .25 of zero as an average for every named place except Florida).
 - **Florida peninsula** is the one place with a large offset in both summers (-.55 and -.73): Marginals 1,319 and 1,835 boxes against 724 and 614 in PP. Seen after the fact, so not a result; look at it by itself when the June refit is made.
 - The northern Plains excess (Marginals 1,927 / 1,990 against 797 / 558 in PP) is not an error against the impact labels: PP and the impact labels disagree there. A question about PP's Marginals in the northern Plains, not about the model.
+
+## 260 The Days 2-3 midday update without the AIGEFS (pre-registered 2026-12-24, before any 260 number)
+- **Why:** the update stops when no 06Z AIGEFS or stand-in up to 24 h older is posted; the overnight run goes ahead without it. 12 of the 54 days since 11/1 have no update, most of them for this reason, and on those days the overnight map stays up.
+  The question is whether an update without the AIGEFS is better than none.
+- **Arms, Days 2-3, on the past days of section 86 (2025-07 to 2026-10):** NIGHT = the overnight map of the same day; FULL = the update as it runs today; NOAG = the same fitted update with every AIGEFS input blank, as the live code would fill it
+  (values empty, missing flag 1). FULL and NOAG share the same leave-one-month-out fits, so NOAG is not refitted to do without it. All three then go through the low-rate maps, the live Q table (updates only), the low-instability rule, the small-area
+  rule and the impact chain as in 224.
+- **NOAG may be proposed if all hold** (truths as in 225, PP v5.4):
+  1. All maps against NIGHT: PP Slight+ and Marginal+ threat scores and the Slight+ score against warnings not lower by more than .002; UFVS+reports Brier not worse.
+  2. October-May and June-September separately: PP Slight+ not lower than NIGHT by more than .005.
+  3. Number of Slight+ boxes within 15% of FULL: no jump in size on outage days.
+- **Reported, not judged:** FULL against NIGHT (what the update is worth), NOAG against FULL (what the outage costs), Moderates.
+- **Known limits:** NIGHT has a fresh 00Z AIGEFS here, which it often did not have on real outage days, so the comparison leans against NOAG. The later cool-season steps (East, West Coast by area, REFS) are left out for all three.
