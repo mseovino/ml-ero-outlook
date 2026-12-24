@@ -12913,3 +12913,17 @@ on 2026-03-11; the scorecard result is also reported without that day.
   3. Number of Slight+ boxes within 15% of FULL: no jump in size on outage days.
 - **Reported, not judged:** FULL against NIGHT (what the update is worth), NOAG against FULL (what the outage costs), Moderates.
 - **Known limits:** NIGHT has a fresh 00Z AIGEFS here, which it often did not have on real outage days, so the comparison leans against NOAG. The later cool-season steps (East, West Coast by area, REFS) are left out for all three.
+
+### 260 Result (run 2026-12-24; scripts/s260_midday_no_aigefs.py; output/s260.txt) - FAIL on all three marks; the update keeps stopping without an AIGEFS
+776 maps, Days 2-3, 392 valid days (2025-07-03 to 2026-10-04):
+
+| | PP Slight+ | PP Marginal+ | Warnings Slight+ | Brier against NIGHT | Slight+ boxes | Moderate+ boxes |
+|---|---|---|---|---|---|---|
+| NIGHT, overnight map | .298 | .405 | .168 | | 61,599 | 7,304 |
+| FULL, update as it is | .305 | .412 | .172 | -0.64% | 63,031 | 7,414 |
+| NOAG, update without the AIGEFS | .283 | .408 | .166 | -0.06% | 49,866 | 6,047 |
+
+- **Marks:** (1) Slight+ .015 below NIGHT; (2) Jun-Sep .309 -> .291 (Oct-May .246 -> .251); (3) 21% fewer Slight+ boxes than FULL. In Oct-May it draws twice the Moderates (824 -> 1,615).
+- **What the update is worth:** FULL against the overnight map is BETTER on the scorecard (Slight+ better in 86 storms, worse in 55). Without the AIGEFS that turns into a loss, so on outage days the overnight map is the better one to keep.
+- **Check:** the refitted FULL differs a little from the saved fits of 11/1 (mean .001, correlation .998, single boxes up to .21; cause not traced). NOAG is compared with a FULL from the same fits.
+- **Wait for the 06Z AIGEFS (descriptive):** by the posting times on AWS, in the last 53 days it was there by 16:50Z on 37 days, came between 16:50Z and 18:30Z on none, later on 14 and not at all on 2. The wait until 17:30Z before a stand-in is allowed has only made the update later.
