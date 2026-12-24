@@ -13075,3 +13075,17 @@ the scored month) 143 boxes, 78 right; the false NJ / NYC Moderates of 11/26 go 
 - **Standing decision:** the updates are not scored on the unseen days and keep their own Moderates. No further repair on these days. If 264 passes on 12/20-12/26, the forecaster decides knowing that overnight Moderates with REFS and midday ones without would differ more
   (43% of Moderate boxes in only one of the two, 26% now).
 - **Lead for June 2027, exploratory:** in August-September arm C (lower only) helps in both runs: overnight false boxes 917 -> 374, right 680 -> 563, threat score .148 -> .158; midday 1003 -> 461, 761 -> 658, .160 -> .177. The storm-day count favours any arm that only removes boxes, so it is no proof by itself.
+
+## 267 This fall with perfect rain, next to REFS (2026-12-24, exploratory, no candidate; scripts/s267_perfect_rain.py; the forecaster asked whether perfect rain and FFG are the ceiling)
+Perfect rain = MRMS rain against the FFG in force when it fell, put through the same last step in place of REFS (RRFS on Day 3); tables without the scored weeks. 181 maps, valid 10/14-12/17, final PP.
+
+| Days 1-3, threat score against PP | no REFS | REFS on Slights (live since 12/24) | REFS on Moderates too (264) | perfect rain, same step |
+|---|---|---|---|---|
+| Slight or higher | .278 | .303 | .303 | .334 |
+| Moderate or higher | .161 | .161 | .245 | .261 |
+
+- **Through this step REFS gets 45% of what perfect rain would give on the Slights, and 84% on the Moderates.** The step only re-ranks the outlook at its own size, so it understates what perfect rain could do.
+- **Perfect rain and FFG alone, Day 1, drawn at the size of the PP area:** Slight .351 (smoothed; .241 unsmoothed), Moderate .213; our map now .308. Close to 220 for last season (everything observed .351, live .283).
+- **Why the ceiling is low:** FFG does not say well where it floods. Of 799 warned boxes, 37% had rain over FFG, 43% between half and all of it, 21% less. Rain at 1-1.5 x FFG was warned 36% of the time, above that 52%.
+- **The eleven cases (263):** perfect rain is no better than REFS there (Slight .443 against .459; Moderate .132 against .306). Few boxes, and picked because something went wrong.
+- **Limits:** one fall, a handful of storms for the Moderates; the REFS step was developed on days that include these; the size of the PP area is known only afterwards.
