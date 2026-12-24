@@ -12767,3 +12767,30 @@ make the Slight larger; the blend did. The 12/24 storm is outside the test perio
 A pass only earns the next step: the full live chain and the fixed scorecard (225). Both passing: the larger East Oct-May gain.
 **Reported, not deciding:** verification by size of each gap; the 12/21 run through a passing arm.
 **Limits:** one cool season. Nothing goes live from this section without the forecaster's OK.
+
+## 258 How far our Moderates stretch, Days 1-3 (pre-registered 2026-12-24, before any 258 number)
+- **Why:** the forecaster noticed that one half of the 12/24 Moderate looked right and the other half did not. Earlier tests judged whole areas (162, 172), a bar or cap on every box (181, 183, 184), smoothing (163), or the size rule (202, 206). None asked
+  this: **inside one Moderate area, can the boxes that verify be told from the ones that do not, with something the finished value does not already say?**
+- **Seen beforehand:** the 12/24 case (preliminary: northeast NJ, southeast NY and southern CT holding up with 13 of 15 boxes warned, the Philadelphia part 1 of 12). It is what raised the question and is **not used**. Also known: the Northeast Days 1-2 Moderates since
+  10/2025 (three storms, 70 boxes, none right), 162 (wrong areas are smaller), 172 (HRRR does not separate whole areas on Day 1) and 236 (REFS odds help Moderates pooled). No number on boxes within an area has been looked at.
+- **Maps:** finished maps Days 1-3, valid 2025-07-02 to 2026-09-30 (replayed live chain, `s251/stages.npz`, with the East step on Day 3 from October to May) and the site's own maps valid 2026-10-14 to 12-17. Left out: days with provisional truth (10/15, 12/18 on),
+  and West Coast boxes from October to May, which have their own rule since 251d. Truth: PP v5.4 (`s253.full_truth`).
+- **Area:** touching boxes at .40 or higher (diagonals count), at least 10 boxes. **Right box:** PP Moderate or higher in it or next to it. **Mixed area:** at least 3 right and 3 wrong boxes. **Storm:** consecutive valid days with such an area in the same region
+  (225 regions, by most boxes), all leads together.
+- **Baseline:** the finished value and the raw first guess. **Arms (three, no others):**
+  - **P, position:** distance to the nearest land box outside the area (a coast is not an edge), log of the area's size, distance from the area's rain centre relative to its size.
+  - **A, agreement:** each model's peak rain over flash flood guidance (AIFS 6-h, AIGEFS 6-h, GEFS mean 24-h over the 6-h guidance, HRRR 3-h on Day 1), ranked among the boxes of the area: the mean rank, the lowest rank of any model, and the mean log ratio. Missing models
+    are left out of the mean.
+  - **PA:** both.
+- **Fit:** one logistic fit for Days 1-3, every storm with equal weight, each storm scored by a fit without it and without any day within 3 days of it.
+- **Step 1, is there a signal?** Measure: how often a right box outranks a wrong box of the same area (0.5 = no skill), averaged within a storm, then over storms. An arm passes if all hold:
+  1. at least .05 above the baseline, P(higher) at least 95% when storms are redrawn;
+  2. better in at least 3 storms for every 2 it is worse in;
+  3. above the baseline in June-September and in October-May separately.
+
+  With fewer than 20 storms with a mixed area, or fewer than 8 in a season, the answer is "cannot be decided yet". Two arms within .01: the simpler one.
+- **Step 2, only if an arm passes: the trim.** Boxes with a low chance go to the top of Slight (.39), with the cut set on the other storms to remove 30% of the wrong boxes; an area that would fall below 10 boxes stays as it is. Nothing is ever added. Pass if all hold:
+  Moderate CSI against PP higher than live with P at least 90% by storm; higher than when the same number of boxes per storm is cut by the lowest finished value; at least 25% of the wrong and at most 10% of the right boxes removed; more storms better than worse;
+  no storm loses its last right box; and the Moderate part of the 225 card (the Marginals and Slights cannot change).
+- **Shown only, decides nothing:** each signal alone; the Northeast; REFS odds of rain above guidance inside the areas on the days since August that have them.
+- **If step 1 fails, that is the answer:** no second set of signals on these maps. Nothing goes live from this section.
