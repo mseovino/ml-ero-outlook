@@ -12626,3 +12626,8 @@ Against the live map before 251d it would still be -34% and -43%. Not adopted; t
 
 **251f result: not supported, stopped at step 1.** Unseen winters 2021-22 to 2024-25, Days 1 / 2 / 3: AUC .870 -> .882, .847 -> .855, .862 -> .868 (better in 4, 3 and 3 of 4 winters), Brier error slightly worse on all three (.00902 -> .00905, .01038 -> .01042, .01020 -> .01022).
 A small ranking signal, not enough for a rule. With the inputs we have, the empty Oregon / Washington Slights look like the real ones; no change there. Not tried: river levels and forecast flows (new data).
+
+**252, details fixed before any score (12/24, data pulled: 465 days of HRRR).** Maps: the replayed live chain in `s251/stages.npz` (7/2/2025 - 9/30/2026; cool = October to May, warm = June to September). A quarter-degree centre with an odd index lies on the edge between two big boxes, so B0 is the average score of the four ways to break the tie.
+K uses the half-degree HRRR files of the live system and half-degree averages of AIFS and FFG, all interpolated to the small boxes (the best use of coarse inputs). 24-h rain is divided by the 6-h FFG (the mosaic has no 24-h values). Both corrections also get an intercept and a slope on the B1 log-odds;
+because our maps are on the impact scale, **B1c** (B1 with intercept and slope only) is added as the fair baseline next to B1. The correction is fitted and applied where B1 is 1% or more or any rain input within the surrounding big boxes is 2.5 mm or more (same boxes for K and F); fitted separately for each truth.
+Extra arm, exploratory: F+ = all K and F inputs together.
