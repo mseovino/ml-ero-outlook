@@ -13104,3 +13104,4 @@ Perfect rain = MRMS rain against the FFG in force when it fell, put through the 
 **Part C, only if a lead passes B:** the same converter with REFS (P over FFG, mean rain) on valid 2026-08-14..12-19 against the live REFS step. Those days are heavily used: a lead for new days, not a pass.
 
 One run each; no other features, smoothing or strength. If B fails, the reading of A stands as a diagnosis only.
+**Notes before part B (2026-12-24, no B number seen):** MRMS return-period files end 2025-12-31, so part A has 1,578 days, not 1,800; the folds stay. The saved HRRR Day 2 features have no 6-h rain, so for both leads the HRRR's largest 3-h rain is ranked onto the observed largest 6-h rain. The FFG features come from the 226 ratio, smoothed the same way and ranked onto their observed counterparts. The converter has no return-period rain and no frozen share. One converter per season.
