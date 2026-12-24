@@ -12988,3 +12988,22 @@ The forecaster approved the 54 h limit the same day. First update with it: 2026-
   zero). It makes the cool-season Slights smaller (14,148 against 16,830 boxes) and nearly halves the false Moderates (254 against 473). This agrees with the known too-small cool-season Slights (section 210). Any change for
   Slights only needs its own pre-registered test on other days.
 - **Day 4, reported only:** PP Slight+ T .2347, S24 .2311, M .2563.
+
+## 263 Fall cases rerun with today's chain (2026-12-24, exploratory, no decision; scripts/s263_fall_cases.py; at the forecaster's request)
+Eleven area-days valid 11/18-12/14, Days 1-3, tables in AUDIT_CASES.md. With the chain of 12/24, 82 Moderate boxes, 31 right in PP (142 and 51 with the chain of 12/22). With the REFS step also allowed to change Moderates (arm Z1 of 227, tables without
+the scored month) 143 boxes, 78 right; the false NJ / NYC Moderates of 11/26 go from 13 to 4 (Day 2) and 8 to 0 (Day 1). The cases were picked because they were open or missed, so this is a reason for a test and not a result.
+
+## 264 REFS on Moderates, on top of today's chain (pre-registered 2026-12-24, before any 264 number)
+- **Why now and not at the end of March:** 227b and 231b had Moderates better on every run with tables that never saw the scored month, but on the chain before the West Coast step (251d), which has since taken most Moderates out of California, right ones too (263).
+  The forecaster wants REFS to adjust or add Moderates once there is more testing. The 12/22-26 storm gives days nobody has scored.
+- **Seen before writing this:** 227b, 231b and 236 on the same days with the older base, 258's ranking inside Moderates, and the cases of 263. So the days up to 12/19 can stop the idea but cannot approve it.
+- **Base (A):** the overnight outlook as it is made now: finished map, West Coast step with the Oregon / Washington Slights (251d, 251g) on October-December days, then the live REFS / RRFS step on Marginals and Slights.
+- **Arms:** B = the same step with Moderates included (`refs_last.apply(moderates=True)`), Highs of the base kept. C = lower only: a Moderate of A that B puts below .40 is shown at .39, nothing is added.
+- **Days:** overnight Day 1 (REFS, gaps from RRFS), Day 2 (the same), Day 3 (RRFS), all saved days valid 2026-08-14 to 12-19, PP v5.4. Tables rebuilt from the base before the REFS step, always without the scored month.
+- **An arm goes on to the unseen days if, against A, Days 1-3 pooled:**
+  1. Moderate+ threat score against PP higher in August-September and in October-December, and false Moderates (PP below Slight) not more than 10% up in either;
+  2. storm-days (one valid day, west or east of 105W, with a change in the Moderates): right minus wrong boxes better in at least 3 for every 2 worse, October-December by itself, with at least 8 of them changed;
+  3. share of Moderate boxes with a flash flood warning not lower.
+  If both pass, B is taken when its threat score is higher in October-December, else C.
+- **Unseen days, valid 12/20 to 12/26, final PP (about 1/1):** right minus wrong Moderate boxes better than A in total, and false Moderates not more. Shown to the forecaster with the maps, storm by storm. Nothing goes live without the forecaster's OK.
+- **Limits:** the midday updates are not tested here with the new base; no strength or smoothing is tuned; one fall.
