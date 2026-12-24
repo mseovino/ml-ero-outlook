@@ -13209,3 +13209,15 @@ Valid 2026-08-14..12-17, final PP, live map with REFS -> with the mix (d1 has 86
 - **Arms:** S = the stand-in (region, urban share). P = S + latitude, longitude, population, relief, 2-year rain. G = P + ground (30- and 60-day rain against normal). Control X = P with places shuffled inside each region.
 - **Passes** (arm P or G against S, Days 1-3 pooled, chosen on 2021-09..2024-08 by PP Slight+, scored once on the locked part): (1) PP Slight+ higher in at least 95% of whole-week resamples; (2) neither season lower; (3) warnings Slight+ and flood reports alone Slight+ not lower by more than .003; (4) above control X; (5) PP Moderate+ not lower by more than .005. Days 4-5 shown.
 - **A pass** means: build it as a correction on the live chain and test it there. Nothing goes live from here.
+
+### 271 Result (run 2026-12-24; scripts/s271_longset.py; output/s271_check.txt) - built, but NOT good enough for tests of rules
+1,583 days, Days 1-5. On valid 2025-07-02..12-31, trained only on days before:
+
+| | stand-in | live-chain backtest | PP boxes |
+|---|---|---|---|
+| Slight+ Day 1 / 2 / 3 | .276 / .227 / .180 | .298 / .256 / .209 | 10,684 / 10,495 / 10,302 |
+| Moderate+ Day 1 / 2 / 3 | .136 / .066 / .070 | .186 / .127 / .119 | |
+| Slight areas of the two agree | .401 / .304 / .264 | | |
+- Mark 1 met (89% of the live chain's Slight score, 80% needed), mark 3 just met (rank correlation of the regions .70), **mark 2 not met: the Slight areas agree at .324, .45 needed.** The AI models move our map too much for a GEFS + HRRR map to stand in for it.
+- **As written, it is not used for rules** (Moderates, regions, footprint, small areas). It stays for questions about truth, rain and flooding in general.
+- **272 is still run, decided before any 272 number:** whether the place helps turn forecast rain into flood areas is a question of that kind. Its result holds for a GEFS + HRRR outlook; for our map it can only be a lead.
