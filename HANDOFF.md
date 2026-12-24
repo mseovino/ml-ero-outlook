@@ -582,8 +582,11 @@ stay on the laptop.
   gives way to the fresh run if that has come in (tests/test_update20_inputs.py).
 - 2026-12-24 Archive: the 11/29 run was redone by every job, because the fixes release put its old files back at each start, and since 12/24 its West Coast step failed for
   want of an old input. The restore now keeps runs already corrected (cloud_state unpack-fixes), and the West Coast step starts with the 12/24 run (WEST_AREA_START). No map changes.
+- 2026-12-24 Laptop data: `data/processed/dryness/20261129.npz` was zero on all land (written 11/29 during the Stage IV gap; the only one of 521). Rebuilt. Fall tests that read it
+  took the ground as normal for that run (land mean .21, West .41 in truth), so they did not flatter the 12/01 storm.
 - 2026-12-24 VALIDATION 261 PASS (not live, waits for the forecaster's OK): in the Days 2-3 update an AIGEFS up to 54 h old still beats keeping the overnight map
   (Slights .309 against .300), with 16% more Moderate boxes at 54 h. The live limit is 24 h (`AG_AGES` in scripts/live_update20.py).
+- 2026-12-24 When a run or update fails, the impact step no longer redoes the previous day's map (live_impact_overlay `todays`); an older run only by its date.
 - 2026-12-24 Publishing: a run that cannot be exported now marks the job as failed (map_export exit code), nothing is published when no map was built, and the map no longer
   waits for the older image viewer (cloud_state.site; tests/test_cloud_state.py).
 - 2026-12-24 VALIDATION 260 FAIL (nothing changes): a Days 2-3 update without any AIGEFS is worse than keeping the overnight map (Slights .283 against .298), so it keeps stopping when no run within 24 h is posted. The wait until 17:30Z for the 06Z AIGEFS never paid off in 53 days (dropped, see above).

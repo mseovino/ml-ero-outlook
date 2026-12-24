@@ -1,7 +1,7 @@
 """Live, display only (VALIDATION.md 115c / Phase 2): impact-scale first guess shadow for an init.
 Reads output/live/<init>/day{d}_modelb20.npz (the issued first guess, unchanged) and the init's 30-day dryness,
 writes output/live/<init>/day{d}_impactov.npz (prob, cat) and meta_impactov.json. Never changes any other file.
-    python -m scripts.live_impact_overlay [YYYYMMDD]     (default: newest init in output/live)
+    python -m scripts.live_impact_overlay [YYYYMMDD]     (default: today's run; an older one only by its date)
     python -m scripts.live_impact_overlay update 16z|u20 [YYYYMMDD]   impact-scale v3.3 of the Day 1 16Z update / the
         Days 2-3 ~17Z update: the same chain on output/updates/<init>_16z|_u20/day*_modelb20.npz (display only)
 """
@@ -23,9 +23,20 @@ UPD = C.OUTPUT / "updates"
 UPD_AIFS = {"16z": "v20_inputs_live_2run", "u20": "v20_inputs_live_u20"}   # u20: AIFS replaced by the 06Z run (T1)
 
 
+def todays(names, what):
+    """Today's run (UTC) if it is among `names`, else None: when a run or update failed, the step must leave the last archived one
+    as it was issued (until 2026-12-24 it took the newest one there was and redid it with the current rules)."""
+    t = f"{dt.datetime.now(dt.timezone.utc):%Y%m%d}"
+    if t in names:
+        return t
+    print(f"impact overlay: no {what} for {t}; nothing written (newest on hand: {max(names, default='none')})")
+
+
 def update(kind, init=None):
     """Impact-scale v3.3 for an update run directory (Day 1 16Z or Days 2-3 ~17Z); writes day*_impactov.npz there."""
-    init = init or sorted(p.name[:8] for p in UPD.iterdir() if p.is_dir() and p.name.endswith(f"_{kind}"))[-1]
+    init = init or todays({p.name[:8] for p in UPD.iterdir() if p.is_dir() and p.name.endswith(f"_{kind}")} if UPD.is_dir() else set(), f"{kind} update")
+    if init is None:
+        return
     out = UPD / f"{init}_{kind}"
     if not out.is_dir():
         print(f"impact update {kind} {init}: no update directory; nothing written")
@@ -84,7 +95,9 @@ def main():
         return backfill()
     if sys.argv[1:2] == ["update"]:
         return report(update(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))
-    init = sys.argv[1] if len(sys.argv) > 1 else sorted(p.name for p in LIVE.iterdir() if p.is_dir() and p.name.isdigit())[-1]
+    init = sys.argv[1] if len(sys.argv) > 1 else todays({p.name for p in LIVE.iterdir() if p.is_dir() and p.name.isdigit()}, "run")
+    if init is None:
+        return
     out = LIVE / init
     d0 = dt.datetime.strptime(init, "%Y%m%d")
     from scripts.build_dryness import dryness_for

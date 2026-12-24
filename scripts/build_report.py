@@ -90,7 +90,7 @@ for period, label in (("2026", "2026 (Jan–Oct; holdout, re-scored on corrected
                                                         "WPC (as issued)", "Days ML-cat better",
                                                         "Confidence ML-cat > WPC", "Days"], rows)) + "</figure>")
 
-# ---------- 2. how often each beats WPC ----------
+# ---------- 2. share of days with a better score than WPC (UFVS only; context, not a ranking) ----------
 beat = ""
 if D.get("site"):
     vals = {}
@@ -114,9 +114,9 @@ if D.get("site"):
     mlv = [vals[(f"Day {d}", "ML")] for d in (1, 2, 3)]
     csu_v = [vals[(f"Day {d}", k)] for d in (1, 2, 3) for k in ("CSU_UFVS", "CSU") if vals.get((f"Day {d}", k)) is not None]
     take_csu = takeaway(
-        f"On the same days, the ML beats WPC {pct(min(mlv))}–{pct(max(mlv))} of the time, while both CSU-MLP versions "
-        f"beat WPC only {pct(min(csu_v))}–{pct(max(csu_v))} of the time. The 2022 UFVS retraining did not noticeably change "
-        f"CSU’s record against WPC. Indicative only: WPC’s site may score CSU and its own outlook against different "
+        f"Scored on UFVS observations alone, the ML had the better score on {pct(min(mlv))}–{pct(max(mlv))} of the same days and the two "
+        f"CSU-MLP versions on {pct(min(csu_v))}–{pct(max(csu_v))}. This is context, not a ranking: UFVS does not measure impacts, which "
+        f"is what WPC issues for, and the ML was trained on the same kind of observations. Indicative only: WPC’s site may score CSU and its own outlook against different "
         f"observation sets, and its Day 2–3 scores come from the fresher 21Z issuance.")
     beat = (f'<figure class="card wide"><figcaption><b>Share of days each system scored better than WPC</b>'
             f'<span class="sub">Same sample of {D["site"][0]["n_days"]} random days, 2025–2026. Dashed line = a coin flip.</span>'
@@ -314,10 +314,9 @@ gap25 = [hl[("2025", d)]["bss_ml"] - hl[("2025", d)]["bss_wpc_best"] for d in (1
 iss26 = [h["bss_ml"] - h["bss_wpc_issued"] for h in h26]
 gapc26 = [h["bss_ml_cat"] - h["bss_wpc_best"] for h in h26]
 take_skill = takeaway(
-    f"Drawn as categories like the ERO (the fair comparison), the ML is ahead of WPC’s best-case categories by "
-    f"+{gapc26[0]:.3f}, +{gapc26[1]:.3f} and +{gapc26[2]:.3f} at Days 1–3 in 2026, but wins only "
-    f"{pct(h26[0]['pct_days_mlcat_better'])} of Day 1 days ({pct(h26[0]['p_mlcat_better'])} confidence the overall lead "
-    f"is real): Day 1 is comparable, Days 2–3 modestly better. Its continuous probabilities score higher still, partly "
+    f"Drawn as categories like the ERO (the fair comparison), the ML’s UFVS score differs from WPC’s best-case categories by "
+    f"{gapc26[0]:+.3f}, {gapc26[1]:+.3f} and {gapc26[2]:+.3f} at Days 1–3 in 2026. The ML is trained on this kind of observation and WPC "
+    f"issues for impacts, so this does not show which outlook is better. Its continuous probabilities score higher still, partly "
     f"because the Brier score rewards continuous probabilities over four categories.")
 lead_line = " · ".join(f"Day {d}: {h['bss_ml']:.3f} vs {h['bss_wpc_best']:.3f}" for d, h in zip((1, 2, 3), h26))
 
@@ -385,9 +384,9 @@ code {{ font-family:var(--mono); font-size:.9em; }}
 <main>
 <header>
   <span class="eyebrow">Excessive Rainfall Outlook · verification against WPC UFVS</span>
-  <h1>Does the ML first guess beat the ERO?</h1>
-  <p>Drawn as categories the way the ERO is drawn, the ML first guess is comparable to WPC at Day 1 and modestly better
-  at Days 2–3, with its clearest edge in the West. Its full probabilities score higher, but part of that is the format:
+  <h1>The ML first guess scored on UFVS observations</h1>
+  <p>WPC’s outlook is shown for context only: it is issued for impacts, which UFVS does not measure, and the ML was trained on the
+  same kind of observations it is scored on here. The ML’s full probabilities score higher, but part of that is the format:
   the Brier score favors continuous probabilities over four categories.</p>
 </header>
 
@@ -395,7 +394,7 @@ code {{ font-family:var(--mono); font-size:.9em; }}
   <div class="v"><span class="k">Day 1 · 2026</span><span class="n">{h26[0]['bss_ml_cat']:.3f} <small>vs {h26[0]['bss_wpc_best']:.3f}</small></span><span class="d">Brier skill, ML as categories vs WPC best-case. ML better on {pct(h26[0]['pct_days_mlcat_better'])} of days.</span></div>
   <div class="v"><span class="k">Day 2 · 2026</span><span class="n">{h26[1]['bss_ml_cat']:.3f} <small>vs {h26[1]['bss_wpc_best']:.3f}</small></span><span class="d">ML better on {pct(h26[1]['pct_days_mlcat_better'])} of days.</span></div>
   <div class="v"><span class="k">Day 3 · 2026</span><span class="n">{h26[2]['bss_ml_cat']:.3f} <small>vs {h26[2]['bss_wpc_best']:.3f}</small></span><span class="d">ML better on {pct(h26[2]['pct_days_mlcat_better'])} of days.</span></div>
-  <div class="v"><span class="k">Is the lead real?</span><span class="n">D2–3: mostly <small>D1: toss-up</small></span><span class="d">Block-bootstrap confidence that the categorical ML beats WPC best-case in 2026: {pct(h26[0]['p_mlcat_better'])}, {pct(h26[1]['p_mlcat_better'])}, {pct(h26[2]['p_mlcat_better'])} for Days 1–3.</span></div>
+  <div class="v"><span class="k">How sure is the difference?</span><span class="n">UFVS only <small>not impacts</small></span><span class="d">Block-bootstrap share of samples with the higher UFVS score for the categorical ML in 2026: {pct(h26[0]['p_mlcat_better'])}, {pct(h26[1]['p_mlcat_better'])}, {pct(h26[2]['p_mlcat_better'])} for Days 1–3.</span></div>
 </section>
 
 <h2>Overall skill</h2>
@@ -407,7 +406,7 @@ code {{ font-family:var(--mono); font-size:.9em; }}
 
 <h2>ML, WPC and CSU-MLP</h2>
 <p>CSU-MLP scores come from WPC’s own verification images (read automatically, checked against hand-read values).
-To compare across scorers, each system is measured by how often it beat WPC on the same days.</p>
+To compare across scorers, each system is measured by the share of the same days on which its UFVS score was higher than WPC’s.</p>
 {beat}
 
 <h2>Calibration by category</h2>
