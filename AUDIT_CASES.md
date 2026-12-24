@@ -1257,5 +1257,6 @@ Truth: PP v5.4 as shown on the map, all 13 days final. Ours: the impact-scale ma
 - **NJ / NYC, 11/26:** Marginal in every box, no warnings, and we had up to 13 Moderate boxes on Day 2 and 8 on Day 1. Same area as 12/24, also in the cool season: put the two side by side in the storm review.
 - **East-central Florida, 11/17-11/20:** Moderates in PP on three days running; nothing from us on Days 4-5 and too little on Day 1.
 - **SE Arizona, 12/02:** Slight on Days 5-2, then dropped on Day 1, while PP has Slight or higher in 34 of 35 boxes. Part of the Day 1 loss is in the raw first guess
-  (median .20 to .09, max .62 to .46 from Day 2 to Day 1); the impact steps took the maximum down to .15. Which step did it is not checked yet.
+  (median .20 to .09, max .62 to .46 from Day 2 to Day 1); 4 boxes were still at Slight (max .33) after the impact calibration,
+  and the area rules, which drop small areas, removed them. The midday Day 1 update had 6 Slight boxes again (max .39).
 - **California, 11/18-11/19:** Slights good at every lead; the Moderates on Day 3 were too large (13 of 25 and 7 of 27 boxes right).
