@@ -12830,3 +12830,20 @@ A pass only earns the next step: the full live chain and the fixed scorecard (22
   The comparison on the same storms was added after seeing the .77. Only 4 of the 12 are from October or later, and these are the days the REFS step was built on. It agrees with 236 and is a lead, not a result.
 - **October to May is mostly a different problem:** 29 areas in 15 storms, and in 10 of the 15 no box was right at all. There the question is whether to have the Moderate, not how far it reaches. From June to September 11 of 62 storms had no right box.
 - **Reading:** with what the finished maps are made of, the good half of a Moderate cannot be told from the bad half. No trim, and no second set of signals on these maps.
+
+### 257 Step 2: the full live chain (pre-registered 2026-12-24, after step 1 and before any step 2 number)
+**Arms, Days 4-5 only:** LIVE = the live impact calibration's own terms (first guess, city share, dryness, office factor, region x
+season). GAP = the same plus the four disagreement terms of step 1. Both refitted the same way, leaving out one month at a time, on the
+first guess capped at .69 as in the live run. After that both go through the same live steps: Moderate line, area rules, Pacific
+Northwest cut, East step. No other change, and no second version of GAP.
+
+**Passes if all hold** (truths and scorecard as in 225, PP v5.4):
+1. All Days 4-5 maps, 2025-07 to 2026-09: scorecard verdict BETTER.
+2. October-May maps only: PP Slight+ threat score not lower, Marginal+ not lower by more than .002, UFVS+reports Brier not worse.
+3. The East and the West taken separately: PP Slight+ threat score not lower by more than .005 in either.
+4. Fall 2026 runs not used in any fit (every run after 2026-10-06 with the GEFS-only map, the blend and the ensembles on disk;
+   ECMWF ensemble files for November to be fetched where missing): UFVS+reports Brier not worse, and the mean of the Marginal+ and
+   Slight+ PP threat scores not lower.
+**Known limits before running:** mark 4 has about 20 runs, so it can only catch a clear failure. The step 1 gain in the cool-season East leans
+on 2026-03-11; the scorecard result is also reported without that day.
+**A pass is not a deployment:** it still needs the blend without the GEFS running live, a parity check, and the forecaster's OK.
