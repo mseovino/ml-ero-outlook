@@ -14,6 +14,7 @@ FULL = W.RAIN + W.INGR
 VERS = (FULL, [c for c in FULL if not c.startswith("wet")])
 KEEP = .8
 AR = np.load(W.D / "area.npy").ravel()
+CORE = np.load(C.PROCESSED / "s251" / "area.npy").ravel() > 0 if W.D.name == "s251d" else AR > 0
 MODEL = json.loads(IO.MODEL.read_text())
 
 
@@ -39,7 +40,8 @@ def fit():
     par, M = {}, {}
     for d in (1, 2, 3):
         v, i, a, X, c, y, P = rows(d)
-        tr = v < 20250601
+        core = CORE[i]                                 # 251d: models and bars from the boxes with a state only, used on the coast boxes as well
+        tr = (v < 20250601) & core
         L = {l: np.zeros(len(v)) for l in (1, 2, 3)}
         for l, t in ((3, y), (2, c >= 2), (1, c >= 1)):
             for k in range(1, 8):
@@ -56,7 +58,7 @@ def fit():
             if int(x) in G:
                 r = np.flatnonzero(v == x)
                 cal[r], fin[r] = W.lgt(G[int(x)][0].ravel()[i[r]]), G[int(x)][1].ravel()[i[r]]
-        win = (v >= 20251001) & (v <= 20260531) & np.isfinite(cal)
+        win = (v >= 20251001) & (v <= 20260531) & np.isfinite(cal) & core
         for mm in [0] + sorted({x // 100 for x in G if x <= 20260531}):
             B = np.full((3, 7, 5), np.nan)       # level, area: mean and SD of ours, mean and SD of the long record, bar
             for l in (1, 2, 3):

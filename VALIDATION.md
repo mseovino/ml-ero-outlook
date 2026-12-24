@@ -12568,3 +12568,12 @@ in the replay a small wrong High stays on 11/14/2025 Day 1.
 **Pass, all of, counted on all West Coast boxes with the new areas:** against the live map, false Moderate boxes down at least 30% last winter and lower this fall, events caught not fewer in either period, skill not lower in either period,
 11/18 and 12/1/2026 keep a Moderate on Days 1-3, and no High in the Los Angeles / San Diego area on a day without a PP High there; against the 251 version, false Moderate boxes not higher and events not fewer, both periods together.
 If it fails, the result is reported and nothing is offered on the old numbers.
+
+**251c result (12/24): does not pass, by one criterion.** On all 391 West Coast boxes, live / 251 / 251c. Last winter: false Moderate boxes 438 / 265 / 276, PP boxes caught 367 / 359 / 379 of 630, skill .517 / .575 / .591, events 8 / 8 / 8 of 9.
+Fall: false 53 / 24 / 21, caught 162 / 156 / 156 of 207, skill .757 / .787 / .797, events 2 / 2 / 2 of 3. Every criterion against the live map passes, and the wrong Highs in Los Angeles / San Diego are gone (only 12/24/2025 and 12/1/2026 are left, both PP High).
+The criterion "false boxes not higher than 251" fails: 297 against 289. Two reasons not to wave it through: western Oregon / Washington has more false boxes than the live map (86 against 67 last winter, mostly 12/18/2025 Day 3, which 251 removed),
+and the Day 3 High for 12/1/2026 is lost (largest chance 75%, was 88%). Likely cause: the added boxes include islands and open coast where floods are hardly reported, and they were used in the training of the area models and bars.
+
+### 251d. Coast boxes use the area's model, but do not take part in the training (written 2026-12-24 after seeing 251c, before its own result: a second try, exploratory)
+Models and bars exactly as in 251 (boxes with a state only); the coast boxes get the model and bar of their nearest area. No other change.
+**Pass, all of:** every 251c criterion, and false Moderate boxes in western Oregon / Washington not above the live map in either period. If it fails, 251c and 251d are reported side by side and no third version is made.
