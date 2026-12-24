@@ -12304,3 +12304,23 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 - Moisture anomaly has a steady weight for UFVS (+.37 to +.49 at every lead and season; placebo near 0) and none for impacts (-.03 to +.04): once the outlook level is known, moist places exceed guidance more often but do not see more impacts. Same split as CSU (245) and storm motion (243).
 - Upslope flow changes sign between seasons, and between u and i, and the placebo gets weights of the same size: mostly location.
 - **Limit of 239-248:** all are corrections on the finished map, mostly linear within an outlook level. A retrained first guess with new inputs is not tested here; 198 and 201 are the nearest attempts and gained on UFVS without gaining on PP.
+
+## 249 Northern California cool-season Moderates: only with a sign of serious flooding (pre-registered 2026-12-24, before any 249 number)
+**Why:** the early 12/24 run put a 17-cell Day 3 Moderate (40-54%) over the Bay Area and Sacramento Valley for 12/26 with 1-1.5 in of rain. The impact step counts any flood report with 1 in of rain nearby, so street flooding alone can lift the area to Moderate.
+
+**Already seen (so this is a guide for a forecaster decision, not independent proof):** in the finished-map backtest, cool season, land 36-41.5N west of 120W, Moderate cells on Days 1-5: 33 / 116 / 163 / 34 / 16, share that PP v5.3 also calls Moderate 9 / 16 / 20 / 12 / 31%; Days 1-3 48% had an impact on the section 114 truth. Day 3 list of days, and the 11/13/2026 case (Moderate drawn, no warnings, many street flooding reports). Not seen: any candidate, the soil and CAPE values, and the fall 2026 totals.
+
+**Scope:** land 36.0-41.5N, west of 120W, valid month Oct-May, Days 1-5, final values .40-.69. Values of .70 or more and everything else are untouched. Changed cells show .39 (Slight); Marginal and Slight areas do not change.
+
+**Candidates:**
+- **R:** Moderate only where the calibrated value before the Day 2 / Day 3 stretch (.35 / .30 shown as .40) is .40 or more. The rule already live in the East on Day 3 (185). No effect on Days 1, 4, 5.
+- **G:** Moderate only with GEFS-mean CAPE of 150 J/kg or more, or 0-10 cm soil moisture at the start of the day at or above the cell's Oct-May 80th percentile. The rule already live in the East (189), same numbers, not tuned. Missing inputs: unchanged.
+- **RG:** both.
+- **CAP:** never Moderate. Reference only, cannot be chosen: it removes the ability to draw one.
+
+**Data:** (a) backtest finished maps (238 arm T), valid Oct 2025 to May 2026; (b) check: this fall's rebuilt live runs, valid 10/15 to 12/19 2026, provisional PP. Events: consecutive valid days with a live Moderate in scope. Event score as 185: mean |forecast category - PP category| over the cells live calls Moderate, averaged over the event's grids; each event counts once.
+
+**Supported if all hold on (a):** (1) mean event score improves; (2) at least 2 of 3 events improve; (3) at least 5 events; (4) at least 2 of 3 PP Moderate hits kept; (5) pooled Moderate CSI in scope not lower; **and on (b)** the mean event score is not worse. If more than one passes: the one that keeps more hits; if equal, the better event score.
+**Always listed:** every event; hits lost; cells with a warning lost; what each candidate does to the 12/24 run.
+**Context only, no decision:** what WPC had in the same area on the days PP had a Slight or more there (same-data caveat as always).
+**Decision:** the forecaster's. Nothing goes live from this test alone.
