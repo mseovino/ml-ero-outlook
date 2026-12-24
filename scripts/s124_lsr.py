@@ -111,6 +111,20 @@ def daily_rows(d0=None, d1=None):
     return rows
 
 
+KEEP_SERIOUS = {   # forecaster decisions on single events: {ERO day: (remark pattern, why)}
+    20220805: (r"every road in death valley national park is closed", "hundreds stranded, ~60 cars half buried; no rescue in the reports (2026-12-24)")}
+
+
+def severity(df):
+    """0 / 1 / 2 (serious) for reports with remark, typetext, eroday. PP v5.4 (VALIDATION 250): scripts/lsr_serious.py instead
+    of the bare keyword search S2, which also matched "no injuries", Death Valley and Fire Rescue."""
+    from scripts.lsr_serious import serious
+    s2 = np.array([serious(t) for t in df.remark], bool)
+    for d, (pat, _) in KEEP_SERIOUS.items():
+        s2 |= (df.eroday == d).values & df.remark.str.contains(pat, case=False).values
+    return np.where(s2, 2, np.where(df.remark.str.contains(S1) | df.typetext.eq("DEBRIS FLOW"), 1, 0))
+
+
 def classify(rows=None, d0=None, d1=None):
     """Classify IEM flood / rain LSRs (cause, severity). rows / d0 / d1 default to the monthly archive and D0..D1;
     scripts/pp_live.py passes a live fetch."""
@@ -140,8 +154,7 @@ def classify(rows=None, d0=None, d1=None):
     fl = t.eq("FLOOD").values
     cause[fl] = np.where(df.remark[fl].str.contains(RIVER), "river", "flood_check")
     df["cause"] = cause
-    sev = np.where(df.remark.str.contains(S2), 2, np.where(df.remark.str.contains(S1) | t.eq("DEBRIS FLOW"), 1, 0))
-    df["sev"] = np.where(df.cause.isin(["rain_only", "coastal"]), -1, sev)
+    df["sev"] = np.where(df.cause.isin(["rain_only", "coastal"]), -1, severity(df))
     df = df[(df.eroday >= int(f"{d0:%Y%m%d}")) & (df.eroday <= int(f"{d1:%Y%m%d}"))].reset_index(drop=True)
     from scipy.spatial import cKDTree
     from ero import stage4
@@ -162,6 +175,25 @@ def classify(rows=None, d0=None, d1=None):
     df.loc[fc & (df.st4_mm < 25.4), "cause"] = "flood_lowrain"
     df.loc[fc & df.st4_mm.isna(), "cause"] = "flood_unclear"
     return df
+
+
+def reclassify():
+    """Rewrite only the severity in the saved reports and the s1 / s2 cells (no re-download; causes and rain checks kept)."""
+    df = pd.read_parquet(REPS)
+    old = df.sev.values.copy()
+    df["sev"] = np.where(df.cause.isin(["rain_only", "coastal"]), -1, severity(df))
+    with np.load(CELLS) as z:
+        G = {k: z[k].copy() for k in z.files}
+    di = {int(d): i for i, d in enumerate(G["dates"])}
+    rd = df[df.cause.isin(["flash_rain", "flood_rain"])]
+    for k, m in (("s1", 1), ("s2", 2)):
+        G[k][:] = 0
+        for d, g in rd[rd.sev >= m].groupby("eroday"):
+            G[k][di[int(d)]] = grid.points_within(g.lat.values.astype(float), g.lon.values.astype(float))
+    df.to_parquet(REPS)
+    np.savez_compressed(CELLS, **G)
+    print(f"serious reports {int((old == 2).sum())} -> {int((df.sev == 2).sum())}; dropped {int(((old == 2) & (df.sev != 2)).sum())}, "
+          f"added {int(((old != 2) & (df.sev == 2)).sum())}", flush=True)
 
 
 def build(df=None):
@@ -185,4 +217,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "pull_daily":   # python -m scripts.s124_lsr pull_daily YYYYMMDD YYYYMMDD
         pull_daily(dt.datetime.strptime(sys.argv[2], "%Y%m%d").date(), dt.datetime.strptime(sys.argv[3], "%Y%m%d").date())
     else:
-        {"pull": pull, "build": build}[sys.argv[1]]()
+        {"pull": pull, "build": build, "reclassify": reclassify}[sys.argv[1]]()

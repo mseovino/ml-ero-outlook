@@ -20,6 +20,7 @@ from scripts.s124_lsr import S2
 
 L, LA, LO = Q.L, grid.LAT2D, grid.LON2D
 OUT = C.PROCESSED / "s250"
+V53 = C.PROCESSED / "backup_pp_v53" / "iem_lsr_reports.parquet"   # the reports as classed in PP v5.3
 B1 = np.ones((3, 3))
 CA = L & (LA >= 36) & (LA <= 41.5) & (LO <= -120)
 REG = {"N/C California": CA, "S California": L & (LA < 36) & (LO <= -117), "Pacific NW": L & (LA > 41.5) & (LO <= -117),
@@ -74,7 +75,7 @@ NM = ("now", "A", "B", "C_CA", "C_W")
 
 
 def run():
-    df = pd.read_parquet(C.PROCESSED / "iem_lsr_reports.parquet")
+    df = pd.read_parquet(V53)
     s = df[(df.sev == 2) & df.cause.isin(["flash_rain", "flood_rain"])].copy()
     s["ka"] = [serious(t, False) for t in s.remark]
     s["kb"] = [serious(t, True) for t in s.remark]
@@ -131,7 +132,7 @@ def maps():
     from matplotlib.patches import Patch
     z = np.load(OUT / "pp.npz")
     X = {int(v): g for v, g in zip(z["dates"], z["pp"])}
-    df = pd.read_parquet(C.PROCESSED / "iem_lsr_reports.parquet")
+    df = pd.read_parquet(V53)
     s = df[(df.sev == 2) & df.cause.isin(["flash_rain", "flood_rain"])].copy()
     s["kb"] = [serious(t, True) for t in s.remark]
     e = lambda a: np.append(a - .25, a[-1] + .25)

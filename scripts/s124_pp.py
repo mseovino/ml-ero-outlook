@@ -225,6 +225,9 @@ FLASH_SRC = "iem"   # v5.3 (2026-12-09): warning-level impacts = FFW | rain-driv
 #                     "ufvs" reproduces v5.2.
 
 
+# v5.4 (2026-12-24, VALIDATION 250b): serious reports (s2) come from scripts/lsr_serious.py instead of a bare keyword search.
+
+
 def iem_flash():
     """{ERO day: rain-driven IEM flash-flood LSR cells (within 40 km)} from the 124.7 build."""
     import pandas as pd

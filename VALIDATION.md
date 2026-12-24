@@ -12387,4 +12387,30 @@ B drops 6 more. Every dropped report was read. Moderate-or-higher days / cells (
 - A + B do not remove every weak Moderate: 11/13/2025 and 1/4/2026 rest on one real rescue each.
 - **Correction to 249's reading:** PP does not turn street flooding alone into a Moderate; it needs a serious report. The weak point is which reports count.
 - Our 258 past northern California Moderate cells (249): 52 agree with PP now, 49 under A, 35 under B. So the model looks worse there, not better.
-- Maps: `python -m scripts.s250_pp_serious maps`. **Status: waiting for the forecaster's decision.** If accepted, the same filter goes into `s124_lsr.classify` (history and live) and PP becomes v5.4.
+- Maps: `python -m scripts.s250_pp_serious maps`. **Status: accepted with changes, see 250b.**
+
+### 250b. PP v5.4 (forecaster decision, 2026-12-24)
+
+The forecaster asked for every report to be classed correctly and left the meaning of "serious" to us. **Definition:** flood water, mud or debris put
+people in danger (rescued, evacuated, trapped, displaced, hurt, missing, killed) or got inside homes or businesses. A car crash or falling rocks alone
+do not count (option B). Rule and examples: `scripts/lsr_serious.py`; used by `s124_lsr.classify` for the history and the live PP.
+
+- **Audit both ways.** Every dropped and added report outside Puerto Rico was read, not only counted. Rain-driven serious reports 3,676 -> 3,554: 171 dropped (55 West, 116 East),
+  49 added (11 West, 38 East; people hoisted, pulled out, swept away, displaced or stuck inside a vehicle, and water in "some homes" or "the first floor").
+- **Not done:** counting every other wording of one flooded home or store would add about 500 reports and more Moderates. That is a wider definition, not a correction.
+- **8/5/2022 Death Valley stays a Moderate by hand** (`KEEP_SERIOUS`): hundreds of people stranded and about 60 cars half buried, but no rescue in the reports.
+- **Checks:** on copies, the old rule reproduces the saved v5.3 files exactly; only the severity column changed; the live path gives the same class as the
+  history on six days; the live builder ran on 11/18/2026.
+
+| Moderate or higher, days / cells, 2021-09 to 2026-10 | v5.3 | v5.4 |
+|---|---|---|
+| N / C California | 29 / 371 | 24 / 304 |
+| S California | 43 / 461 | 41 / 457 |
+| Pacific Northwest | 9 / 95 | 9 / 95 |
+| Interior West | 129 / 1923 | 124 / 1853 |
+| East | 313 / 9940 | 312 / 9896 |
+
+HIGH does not change. In the test period (Jul 2025 - Sep 2026) Moderate cells go from 4,394 to 4,331, Slight or higher changes by 21 cells and Marginal by 1, so
+Marginal and Slight results stand. Moderate tests before this date used v5.3 and were not rerun. The model's past northern California
+Moderates (249) agree with PP on 35 of 258 cells instead of 52. The v5.3 files are in `data/processed/backup_pp_v53` (local). `pp_v5ext.npz` was built on an
+older version and is unchanged.
