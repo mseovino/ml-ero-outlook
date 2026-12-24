@@ -12493,3 +12493,31 @@ So the backtest winter is no longer unseen for the ideas below. **The fall of 20
 - **OW:** Oregon / Washington, take-away only: Slight and Marginal cells below the SM bars are removed, none added. Backtest: false cells down at least 30%, CSI not lower by more than .010, no PP Slight day with
   10 or more cells newly missed. Fall: false cells down at least 30%.
 All fits for the fall check use data up to May 2026 only.
+
+
+### 251 correction and second-design results (2026-12-24)
+
+**Correction.** The first scoring of every Moderate rule above re-ran the size rule without its two live exceptions (AIFS 2 inches or more, 115l K2; severity, 115j), so it also removed small
+Moderates that the live map keeps, even in areas with no change. With the exceptions, an unchanged map comes back identical on all 1,179 maps. Step 2 again, Days 1-5: false cells
+409 -> D 193, DU 348; events caught 8 -> 7 / 8 of 9; skill .450 -> .411 / .467. D fails (b) and (c); DU fails (a) (-15%). The earlier "5 of 9" was the error, not the rule.
+
+**Second design, Days 1-5.** Veto V10 / V20: false cells -4% / -16% last winter, -2% this fall: too small. Blend E1 / E2 on last winter: -34% / -55%, all 8 events kept, skill .450 -> .476 / .474; (a), (b), (c), (e) pass
+for both. Fall: (d) FAILS on Days 4-5, where both lose the 12/1 Moderate (too few past Days 4-5 Moderates to set a bar: 87 cells).
+
+**E2 on Days 1-3 only (Days 4-5 stay live). This restriction was chosen after seeing the scores.**
+
+| Days 1-3 | false Moderate cells | PP Moderate cells caught | skill | events |
+|---|---|---|---|---|
+| last winter, live -> E2 | 367 -> 186 | 300 -> 280 of 525 | .511 -> .563 | 8 -> 8 of 9 |
+| fall 2026, live -> E2 | 47 -> 18 | 130 -> 123 of 162 | .754 -> .790 | 2 -> 2 of 3 |
+
+All five criteria hold on Days 1-3; 11/18 and 12/1 keep their Moderate on Days 1, 2 and 3. Lost: the Day 3 Moderate for 11/19 (real).
+Checks (`output/s251_robust.txt`): the same cut with our value alone lowers the skill (.464 / .687), so the long record adds information; share kept 50 to 100%: skill up in both periods; weight .4 to .7: up in both,
+.3: up last winter, slightly lower this fall (.746); long record 2007-2019 only: up in both; 2021-2025 only: up last winter, lower this fall (.705); bars set without any one storm: up in both, 8 events kept.
+
+**Step 4b.** CA passes the fall check at both levels and lead groups (Slight+ .468 -> .529 and .277 -> .422; Marginal+ .508 -> .523 and .425 -> .429) but Los Angeles / San Diego gets larger and worse there
+(Slight+ .652 -> .551, .713 -> .542). OW FAILS on last winter (CSI -.021 at both levels Days 1-3, five big days newly missed), although this fall it removes 74 to 77% of the false area on Days 1-3.
+
+**Third design, Slights and Marginals per area (EL, written before scoring; the fall is no longer unseen for this area of the map).** As E, with the targets PP Slight or higher and PP Marginal or higher in the cell:
+s = half our standardised calibrated value, half the area's own long-record value; per area and lead the bar gives the PP area of the training months; Oregon / Washington take-away only. All five leads.
+Pass: the Step 4 criteria, and in Los Angeles / San Diego the false cells do not go up on either period.
