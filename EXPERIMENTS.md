@@ -389,7 +389,7 @@ Days 1-2 (fail), Day 3 pass. Systematic offset, not noise; fix needs a new pre-r
 
 ## Overnight 2026-10-12: live-model review (VALIDATION.md section 31) and shadows
 
-Prompted by the user ("how do we know there isn't something better?"). Stage B stacks re-fit with only the model
+Prompted by the user, who asked whether a better variant could be missed. Stage B stacks re-fit with only the model
 swapped (scripts/stack_alternatives.py, paired: identical subsample, folds, calibration). v1.2 (Days 1-3 fit LOMO
 .0957): LR C=0.1 .0957, C=10 .0958, **LightGBM .0994 (FINDING; held-back .0995 -> .1049)**; Days 4-5 LightGBM worse
 (fit .0422 -> .0384). v2.0 2-run (fit LOMO .1127): C=0.1 .1136, C=10 .1135 (no finding), **LightGBM .1177 (FINDING;

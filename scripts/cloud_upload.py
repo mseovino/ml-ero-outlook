@@ -1,4 +1,4 @@
-"""Upload a file from the laptop to a private release of this repo using git only (the laptop cannot install the
+"""Upload a file from the laptop to a release of this (public) repo using git only (the laptop cannot install the
 GitHub CLI). Pushes branch upload/<release>-<stamp> = master + the file split into < 100 MB chunks; the workflow
 .github/workflows/upload.yml reassembles it, checks the SHA-256, uploads it and deletes the branch.
 

@@ -1,5 +1,5 @@
 # Nightly ML ERO run, scoring, HREF capture and viewer in the cloud (replaces the laptop's scheduled tasks).
-# State between runs lives in private release assets of this repo (scripts/cloud_state.py):
+# State between runs lives in public release assets of this repo (scripts/cloud_state.py):
 #   release "static": static.tar.gz (models/ + fixed inputs; re-uploaded from the laptop when a model is deployed)
 #   release "state":  state-<UTC stamp>.tar.gz (rolling; the newest is restored, a new one saved after each run)
 #   release "href":   href_<cycle>.npz captures (HREF archive for a future version)
@@ -180,7 +180,7 @@ jobs:
             if ! tail -n 5 logs/update20.log | grep -q "not produced: inputs" || [ $(( $(date -u +%s) + 600 )) -gt "$DEADLINE" ]; then
               echo "FAILED_STEPS=${FAILED_STEPS:-} update20" >> "$GITHUB_ENV"; break
             fi
-            echo "update20: inputs late at $(date -u +%H:%MZ); retrying in 10 min (deadline 17:40Z)" | tee -a logs/update20.log
+            echo "update20: inputs late at $(date -u +%H:%MZ); retrying in 10 min (deadline 18:30Z)" | tee -a logs/update20.log
             sleep 600
           done
           # impact-scale v3.3 of the update (display only); skips itself when the update was not produced

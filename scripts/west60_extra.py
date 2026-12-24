@@ -1,7 +1,7 @@
 """Section 60 promised reports: full-data map fits (CAPE 500 must reproduce the deployed 36c map), WEST Oct-May MDT
 counts / hit rates on the evaluation set, and the 2026-10-28 Days 2-3 live replay."""
 import sys
-sys.path.insert(0, r"C:\Users\matthew.eovino\Documents\ml-ero-outlook")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))))
 import datetime as dt, json
 import numpy as np
 from ero import config as C, grid

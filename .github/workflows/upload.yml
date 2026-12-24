@@ -1,6 +1,6 @@
 # Receives a file pushed from the laptop by scripts/cloud_upload.py (git only; no GitHub CLI needed there):
 # branch upload/<name> = master + RELEASE, NAME, SHA256 and part-NNN chunks (< 100 MB each). Reassembles the file,
-# verifies the checksum, uploads it to the named private release (created if missing), then deletes the branch.
+# verifies the checksum, uploads it to the named release (public, like the repository) (created if missing), then deletes the branch.
 # With a DELETE marker file (cloud_upload.py --delete) it deletes asset NAME from RELEASE instead.
 name: upload
 

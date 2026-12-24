@@ -3,6 +3,9 @@
 Purpose: decide whether the ML ERO is better than WPC's issued ERO **before** it is shared, using rules fixed in
 advance so the result cannot be tuned after the fact.
 
+**Reading older sections:** comparisons with WPC, including the original "beats WPC" test below, use the same data the model was built on and are kept
+as a record only. The project makes no claim to beat the issued outlook (forecaster decision, December 2026).
+
 ## 1. What is frozen before scoring 2026
 
 | Item | Frozen value |
@@ -517,7 +520,7 @@ HIGH eligibility should be defined (see EXPERIMENTS.md).
 
 ## 29. Model B v0.2 — rules written 2026-10-11 after user decision (no quota; 2025 = third look)
 
-User: "if there should be a high risk there should be a high risk. Not because of some high risk quota." Changes from
+Forecaster's requirement: a High is shown when the setup calls for one, never to fill a quota. Changes from
 v0.1: (1) severity probability calibrated with isotonic regression on leave-one-year-out (2021-2024) predictions;
 (2) tau per lead = the smallest calibrated severity probability whose fit-period cells (2021-2024) have a 100-yr-target
 rate >= the rate observed inside WPC's own Day-d HIGH areas over 2021-2024 ("as dangerous as a typical WPC HIGH"),
@@ -602,8 +605,7 @@ cells; (3) **operational years 2021-2024 LOYO reliability within 1.5x in every b
 uses; added because of Gate 0b); (4) stability: >= 0.05 bin obs/fc within 0.5-2.0 in >= 75% of years with >= 100
 cells; (5) tau (section 29 definition) defined. Days 4-5 reported only. 2025 reported (fourth look, not decisive).
 A passing variant becomes "Model B v0.3" for a shadow run only (no live use without the user's OK).
-**30b amendment (2026-10-12, before any c/d/e run; prompted by the user asking "how do we know there isn't something
-better?"):** do NOT stop at the first pass — run all three variants (c, d, e) through the identical evaluation. Among
+**30b amendment (2026-10-12, before any c/d/e run; prompted by the user asking whether a better variant could be missed):** do NOT stop at the first pass — run all three variants (c, d, e) through the identical evaluation. Among
 variants that pass all checks, select by **operational-years (2021-2024) LOYO Brier score averaged over Days 1-3**
 (what live uses); if within 1% of the best, prefer the simpler (c < d < e). If none passes, report all three. The
 selected variant still has had its choice made on 2002-2024; the untouched test is the live shadow run.
@@ -641,7 +643,7 @@ negative-subsample draw). LR C=0.1 and C=10: no finding (|gain| <= .0003). **Lig
 (fit LOMO .0957 -> .0994, +.0037, P(better) 100%, no lead worse; held-back .0995 -> .1049); Days 4-5 no finding
 (fit LOMO .0422 -> .0384, both leads worse; held-back .0424 -> .0446 — mixed).
 
-### 31a. v1.2L shadow (user OK 2026-10-12 ~04Z: "Go ahead with the 1.2 shadow run change")
+### 31a. v1.2L shadow (user OK 2026-10-12 ~04Z)
 v1.2L = v1.2 inputs + LightGBM stack Days 1-3 (section 31 settings), frozen v1.2 logistic for Days 4-5 (the per-lead
 split was chosen after seeing section 31, so it is a selection the shadow must confirm). Frozen by v1.2's procedure
 (scripts/fit_v12l.py: fit-period LOMO -> isotonic; final refit on all rows through 2026-10-06). Runs nightly next to
@@ -655,8 +657,8 @@ mean Brier (and fair categorical BSS) not worse than v1.2's; no 40%+/55%+ bin mo
 mixed -> no finding. **LightGBM stack: FINDING** (fit LOMO .1127 -> .1177, +.0050, P(better) 99%, no lead worse;
 held-back .1219 -> .1227; Day 1 held-back .1600 -> .1572 slightly worse, Days 2-3 better).
 
-### 31b. Shadows built and checked (2026-10-12 ~04-05Z, user OK: "Go ahead with the 1.2 shadow run change ...
-run any shadow run changes for 2.0 as well")
+### 31b. Shadows built and checked (2026-10-12 ~04-05Z, user OK for the 1.2 and
+2.0 shadow changes)
 - **v1.2L** frozen (scripts/fit_v12l.py; models/stack_v12l.json sha256 119728f5...; Days 1-3 fit LOMO .0990, held-back
   .1040). Parity: live script Days 4-5 identical to archived live v1.2 (Oct 11 init, max diff 0); Days 1-3 live vs
   backtest pipeline on a held-back init (Oct 1) max diff 2.8e-8. One Day-4 cell (v1.2's own unchanged logistic path)
@@ -707,7 +709,7 @@ Not adopted, not in shadow (no robust pass); decision on next steps is the user'
 
 ## 32. Model B v0.5 (bagging) + Model B shadow — rules written 2026-10-12 17:20 EDT, before any v0.5 run
 
-User: "whatever you think, go ahead". **Why:** section 30d showed the Day-2 verdict flips with the negative-
+Approved by the user. **Why:** section 30d showed the Day-2 verdict flips with the negative-
 subsample draw (2/6 passes); averaging several fits is the standard remedy for that kind of variance.
 **v0.5 = v0.4 LightGBM (100-km target, same params) bagged:** 5 members, each with its own 10% negative subsample and
 LightGBM seed; prediction = mean of the 5 raw probabilities; LOYO and isotonic exactly as section 30. Inputs c and d
@@ -735,7 +737,7 @@ PASS; c bag B: PASS D1-3; d bag A: D1 PASS, D2 FAIL (tau undefined: top cells ve
 D3 PASS; d bag B: D1 PASS, D2 FAIL, D3 PASS. Across all ten LightGBM 100-km fits tonight (6 single + 4 bagged):
 **Day 3 passes 10/10, Day 1 9/10, Day 2 3/10.** Bagging did not settle Day 2: it sits at the edge of what 5-member
 GEFS can support (and WPC's own Day-2 HIGH sample is only 148 cells). Next lever for Day 2 is hi-res input (v2.1 era).
-**First guess definition (2026-10-12, user: "a first guess field ... look at and put down, then tweak").** The Model
+**First guess definition (2026-10-12, user: a field the forecaster can start from and then adjust).** The Model
 B shadow is the first-guess product: v1.2 categories with the HIGH gate; extended to Days 4-5 (no severity model:
 HIGH capped at MDT); cells whose HIGH is removed are shown at 69% (was .699, which rounded to "70%" in the viewer).
 Days 1-3 categories unchanged by the extension (checked bit-for-bit on Oct 9-12). Viewer reorganized around it.
@@ -747,7 +749,7 @@ dry soils, FFG 6 h ~4 in).
 
 ## 33. Early-detection scorecard — written 2026-10-13 evening, before any of it was computed
 
-User goal: "capturing something earlier than WPC does, AND being confident AND accurate about it" at every level
+User goal: signal an event earlier than the issued outlook, confidently and accurately, at every level
 (MRGL 5%, SLGT 15%, 25%, MDT 40%, HIGH 70%; MDT/HIGH matter most), with severity still deciding how high to go.
 Cell-level Brier does not measure this, so this event-level scorecard is the basis for choosing ONE first guess.
 **Observed events:** practically perfect field = UFVS (masked full) smoothed with a 2.5-cell Gaussian (scripts/
@@ -1486,7 +1488,7 @@ regime-specific study (October tropical-remnant moisture into the Southwest: Oct
 
 ## 53. Season boundary of the v2w cool-season rule — written 2026-10-23 (time in the commit), before any 53 result
 Context: section 52b's diagnostic - outside Oct 2025, the cool-season West "heat" is mostly the v2w rule removing
-ARI-only hits in spring convection. The user delegated the call to a data rule (2026-10-23: "whatever you think").
+ARI-only hits in spring convection. The user delegated the call to a data rule (2026-10-23).
 **Question:** in which months do WEST ARI-only UFVS hits (masked full UFVS, not ST4 > FFG, not in the report layers)
 behave like warm-season ones? **Measure:** corroboration rate = share of ARI-only hit cells with an NWS FFW
 (ffw_truth.npz) in the cell or an 8-neighbour cell on the same ERO day, by calendar month, WEST, all UFVS days
@@ -1530,8 +1532,8 @@ impact BSS).** Reproduction exact (0.00e+00). Impact fair BSS Day 1 / 2 / 3 / po
 from the truth definition (the UFVS FFG layer verifies more easily where sub-cell FFG is low), but impact truth (FFW +
 reports) improves as much. Live change needs the user's OK and new live plumbing (FFG 5th percentile from the 00Z
 mosaic, GEFS previous-day QPF, HRRR 3x3 max) with a parity check; recommended as a shadow first.
-**Section 54 double checks and live change (2026-10-23, user OK: "if you're confident it's better ... double check
-things then just plug it in", no shadow).** output/hfa_checks.txt: seeds 0/1/2 pooled impact fair BSS 0.0810 ->
+**Section 54 double checks and live change (2026-10-23, user OK once double-checked,
+no shadow).** output/hfa_checks.txt: seeds 0/1/2 pooled impact fair BSS 0.0810 ->
 0.0865, 0.0812 -> 0.0865, 0.0806 -> 0.0870 (all P(worse) 0%); 16/16 months better; held-back Jul-Oct 2026 impact
 0.0924 -> 0.0981, v2w and official 0.1230 -> 0.1275; every region group x season better (smallest: PLAINS cool,
 P(worse) 20%); reliability kept (40-70% bin fc 0.507 / v2w 0.480; >= 70% fc 0.781 / 0.750). Inputs all available at
@@ -1590,8 +1592,8 @@ cool-season harm is not a cold-airmass effect a freezing-level weight can remove
 events (October tropical-remnant plumes in the West, cool-season Plains), where ECMWF instability is high but the
 flooding outcome is not. S-cal (F-ens on Jun-Sep valid days, HFA otherwise) is identical to HFA outside Jun-Sep by
 construction; deployment would need the section 54 double checks and the user's OK (dormant until June).
-**Section 55b double checks and dormant deployment (2026-10-23, user OK: "go ahead with the double checks and the
-switch").** output/scal_checks.txt: seeds 0/1/2 pooled impact 0.0865 -> 0.0885 / 0.0881 / 0.0879 (P(worse) 0% / 0% /
+**Section 55b double checks and dormant deployment (2026-10-23, user OK for the double checks and
+the switch).** output/scal_checks.txt: seeds 0/1/2 pooled impact 0.0865 -> 0.0885 / 0.0881 / 0.0879 (P(worse) 0% / 0% /
 2%; seed 2 Day 1 flat); held-back Jul-Oct 2026 impact 0.0981 -> 0.1018, v2w / official 0.1275 -> 0.1315; warm season
 better in every region group, cool season identical by construction; reliability as HFA. Flag: Jun-Sep 2026 better in
 4/4 months (+0.002..+0.004) but Jul-Sep 2025 slightly worse (-0.001..-0.002) - the gain comes from 2026 (possible
@@ -1639,7 +1641,7 @@ were appended after the fitting loop, so coefficients (49) did not match the 53 
 fixed, and hfa.fit now asserts the count) and maps models/lowrate_cal_hfa_u.json. Live test 2026-10-24 00Z (scratch):
 inputs ok, Day 1-3 SLGT+ 78 / 60 / 0 vs HFA 75 / 59 / 0, correlation 0.996-0.999 (little urban signal that day).
 Seasonal (55b) days keep the HFA + ENS stack without urban columns (as tested). Awaiting the user's OK to deploy.
-**Live change 2026-10-24 (user OK: "yes go ahead"): first guess = v2.0 HFA + urban (section 56).** models/V20_STACK ->
+**Live change 2026-10-24 (user OK): first guess = v2.0 HFA + urban (section 56).** models/V20_STACK ->
 stack_v20_hfa_u_2run.json; models/lowrate_cal.json <- lowrate_cal_hfa_u.json (previous kept as lowrate_cal_hfa_pre_u.json);
 data/processed/urban_frac.npz added to the static bundle; if the urban grid is unavailable a day falls back to plain HFA
 (meta hfa_inputs.urban). Final live test with the deployed switch identical to the scratch test. First live run
@@ -1848,7 +1850,7 @@ downstream but not the event scores; (b) the PWAT valid-month "fix" is slightly 
 deployed convention (consistent between training and live, no leak); (c) the 2009 label fix is neutral (within noise
 everywhere, fails CSI) - not worth a base retrain on its own. The cal=window sensitivity and seed checks are only
 required for a pass and were not run. Ablation artifacts kept in data/processed/ablation/ (~21 GB, regenerable).
-**Section 61 deferred (2026-10-28, user: "burn scars are tough ... not too sure about our philosophy"):** nothing
+**Section 61 deferred (2026-10-28, user undecided on how burn scars should be treated):** nothing
 downloaded; the pre-registration stays on file. Reasons recorded: single scars are far below the 0.5-degree cell,
 few burned-cell rain events in the backtest, debris-flow reports would bias the truth toward scars, forecasters know
 the scars; open options: forecaster judgment (current), a display-only perimeter overlay, or the section 61 test.
@@ -1907,7 +1909,7 @@ little about them either way; no rule can be validated on that sample. Recent Da
 (25% at Day 4) are SLGT+ in ours - placement disagreement, cold in the West (W map and G), warm in the SE.
 
 ## 62. Consolidation: one learned recalibration layer in place of the hand-built post-processing rules — written 2026-10-28 (time in the commit), before building
-Motivation (user, 2026-10-28: "we're gonna have too many rules ... how do we differentiate these cases?"): the
+Motivation (user, 2026-10-28: concern about piling up rules, and how to tell such cases apart): the
 post-processing is a hand-built decision tree - Days 1-3: R-east map, 36c WEST Oct-May map, G-conv cap; Days 4-5: W
 map, G cap. Each rule corrects the average of a regime defined by a few variables and cannot use what the model knows
 (2026-10-28 Day 5 SW: v1.2 .35 -> W .26 -> G .14 under a 3-6 sd PW anomaly). Aim: equal skill with fewer rules, and
@@ -2125,7 +2127,7 @@ slightly better); the WEST cool season is worse on the leave-one-month-out set (
 better on the forward split. Deployment would need: the nightly 12Z EPS pull in the cloud run, a fallback to v1.2
 when the EPS file is missing (the eps_missing coefficient rests on one training init), a frozen E2 model and W maps
 refitted on E2, then the run-health manifest + static bundle steps. Awaiting the user's decision.
-**Section 66 deployment (user decision 2026-10-30: "if it's a better model I think we should deploy it"):** E2 frozen by
+**Section 66 deployment (user decision 2026-10-30: deploy the better model):** E2 frozen by
 scripts/freeze_e2.py -> models/stack_e2.json (v1.2 convention: logistic refitted on all rows of the day, isotonic from
 the fit-period LOMO map) and models/d45_fixes.json "w_maps_e2" (4: -0.4214 / 1.0157, 5: -0.3566 / 0.9912; the same map
 code reproduces the deployed v1.2 w_maps exactly) + "e2": {"live": true}. Live: scripts/live_archive.py pulls the
@@ -4613,8 +4615,8 @@ Stage IV), tested by a new pre-registered fit, not by a category rule from this 
 
 ## 94. CPC soil moisture as a v2.0 input (follow-up to 93 Part B) — written 2026-11-05 (time in the commit), before any fit
 **Motivation:** section 93 Part B found dry-soil Moderates verify at O/E .87-.90, strongest in the SE and NE. That is
-a calibration shift, so the right test is an input, not a category rule (forecaster OK 2026-11-05: "go ahead with the
-CPC input test"). Section 40b (Stage IV dryness as an input) improved BSS but missed CSI by .0007. CPC adds a soil
+a calibration shift, so the right test is an input, not a category rule (forecaster OK for the
+CPC input test, 2026-11-05). Section 40b (Stage IV dryness as an input) improved BSS but missed CSI by .0007. CPC adds a soil
 bucket and evaporation.
 **Incumbent:** the deployed v2.0 HFA + U2 (models/stack_v20_hfa_u_2run.json) and its first guess, with the deployed
 maps (ec_instability.deployed) and the live D2b ceiling (doctrine_gate conv cells at min(p, .39)), exactly as
@@ -5692,8 +5694,8 @@ reported.** The script printed "NOT CONCENTRATED" by default; that label is wron
   DOCTRINE acceptance test.
 
 ## 110. Doctrine D2b ceiling extended to the Pacific (low-CAPE atmospheric rivers) — written 2026-11-11 (time in the commit), before any number is computed
-Forecaster (2026-11-11): Pacific low-CAPE AR first guesses of 55-69% where WPC has nothing are "overdone in terms of actual
-flash flooding, impacts". Reports and FFWs in the West may not be representative, so the forecaster does not want to
+Forecaster (2026-11-11): Pacific low-CAPE AR first guesses of 55-69% where WPC has nothing are overdone for the actual
+flash flooding and impacts. Reports and FFWs in the West may not be representative, so the forecaster does not want to
 retarget the model on them (that is why Stage IV / UFVS exist). Section 109 (descriptive, post hoc): in Pacific 40%+
 cells with CAPE < 50 the chain verifies official .79, v2w .58, impact .34 at a mean forecast .59. Decision for this test:
 keep Model A and its truth unchanged; treat it as doctrine. D2b (Slight ceiling for low instability and low rates,
@@ -6196,7 +6198,7 @@ Truth I, Days 1-3 pooled unless stated; WPC BSS .0719:
   rule. That is a new pre-registered section (115b) if the forecaster agrees. Nothing is selected from 115.
 
 ## 115b. Phase 1b: candidate C plus a Slight small-area rule and a lower Marginal line — written 2026-11-25 (time in the commit), before any variant is computed
-The forecaster approved this round on 2026-11-25 ("try it") after 115.3. Input: the section 115 C grids,
+The forecaster approved this round on 2026-11-25 after 115.3. Input: the section 115 C grids,
 leave-one-month-out and unchanged. Two post-processing rules target the two items C failed:
 - P4 (busts): 52% of C's ML-only SLGT+ busts were 10 cells or smaller.
 - P5 (MRGL+ POD): WPC's MRGL area is 64% larger.
@@ -6297,7 +6299,7 @@ forecaster decides.** The reference S15 + M(.03) reproduces 115b.4 (BSS .1195).
 - The honest next test is prospective: Phase 2, a display-only shadow on independent days, with the MDT+ bust count
   as a named watch item. That is the forecaster's call.
 
-**115c.5 Phase 2 deployment, 2026-11-25 (forecaster OK: "let's do the display only shadow").**
+**115c.5 Phase 2 deployment, 2026-11-25 (forecaster OK, display only).**
 - **Model.** `models/impact_overlay.json` (sha256 48b45ca1...): candidate C fitted on all 16 months, plus S(15),
   D(10) and M(.025). Per-cell office factors and region labels are stored in the file, so the cloud needs no
   shapefiles.
@@ -6390,7 +6392,7 @@ section 114 scorer, with P3 as amended in 115c.
     backtest raw chain lacks the live Model B HIGH gate, so that is partly an artifact.
 
 ## 115e. Guard capped at SLGT, plus stronger MDT control — written 2026-11-26 (time in the commit), before any variant is computed
-The forecaster instructed on 2026-11-26: "keep working until you get something that works". Base: the 115 C grids
+The forecaster asked on 2026-11-26 to continue until a version works. Base: the 115 C grids
 (leave-one-month-out), then S(15), then an MDT rule, then M(.025), then guard G'.
 
 **115e.1 Rules:**
@@ -6598,7 +6600,7 @@ sensitivity reversal.**
 - **19 had calibration .20-.38** (Kern, the southern Sierra / Owens Valley, the Mojave): V overrode the calibration
   itself. The Day 3 tau (.133, not robust enough for live Day 3 HIGH) is cleared by the whole event, so V effectively
   re-enabled the raw chain's MDT footprint.
-- The forecaster flagged it ("something about that doesn't look right").
+- The forecaster noticed that it looked wrong.
 
 **Rule V' (replaces V):** where Model B severity >= tau and the calibration-only value is >= .40, final = max(final,
 calibration-only value). V' undoes only the area rules' removal of a calibrated MDT, at the calibrated value. It never
@@ -7205,8 +7207,8 @@ could not change the verdict.**
     .005 vs .018;
   - the within-category REFS signal in 120.0 is real in both seasons, but its level and weights are
     season-dependent;
-  - a usable REFS term needs cool-season REFS training data. That means the RRFS/REFS hindcast the forecaster's
-    lead mentioned, or our own archive through spring 2027.
+  - a usable REFS term needs cool-season REFS training data. That means a possible RRFS/REFS hindcast,
+    or our own archive through spring 2027.
   - Not retried on the same out-of-sample data (it would no longer be independent).
 - **Archive note (correction):** the REFS archive is 2026-08-13 on, 108 00Z cycles plus 12Z. It is not "about 3
   days", as stated in the 11/29 Florida note.
@@ -7529,7 +7531,7 @@ could not change the verdict.**
 - **Decision (rule as written):** no earlier 06Z layer. The 16:50Z run gets a retry window instead. That is an
   operational change, proposed to the forecaster.
 
-## 124.6 Nesting fix (forecaster, 2026-11-30: "why is there MDT touching MRGL")
+## 124.6 Nesting fix (forecaster, 2026-11-30: a Moderate was drawn directly against a Marginal)
 - **Bug:** the severity floors (MDT near a CAT cell, the tag-density MDT) raised cells without the lower categories
   around them.
   - v1: 1,863 category-skipping cells on 105 days (7/4/2025 went MRGL -> MDT with 0 SLGT cells).
@@ -7616,7 +7618,7 @@ could not change the verdict.**
   - The PP MDT zones are mostly backed by evidence: only 7% have neither reports nor tags.
   - Reports show that impacts happened; damage tags and S2 reports carry severity, and neither is complete alone.
 
-## 124.8 PP-IS v3 (forecaster, 2026-11-30: "yes do round 3"; written before rendering)
+## 124.8 PP-IS v3 (approved by the forecaster 2026-11-30; written before rendering)
 - **Impact cells:** I3 = section 114 I, or a rain-driven IEM report (124.7: flash_rain / flood_rain) within 40 km.
 - **Severity evidence:** cells with a CONSIDERABLE or CATASTROPHIC FFW tag, or an S2 rain-driven report within
   40 km, replace "tagged cells" in the tag-density MDT floor. Everything else is v2:
@@ -7669,7 +7671,7 @@ could not change the verdict.**
   - WPC Day 1 inside the v4 HIGH areas: HIGH 4, MDT 4, SLGT 9.
 - **Listing:** output/s124_high_v4.txt.
 
-## 124.11 PP-IS v4 LOCKED as the step 2 target (forecaster, 2026-11-30: "lock it")
+## 124.11 PP-IS v4 LOCKED as the step 2 target (forecaster, 2026-11-30)
 - **Definition:** scripts/s124_pp.pp_v4 at the commit that adds this section.
   - Inputs: section 114 impact truth I (FFW | UFVS LSRFLASH | rain-driven LSRREG), IEM rain-driven reports within
     40 km (data/processed/iem_lsr_cells.npz, 124.7), FFW damage tags (data/processed/ffw_tags.npz, 124.1).

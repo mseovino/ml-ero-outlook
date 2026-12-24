@@ -242,8 +242,8 @@ urban street flooding, consistent with WPC 01Z's "isolated, rate-driven urban" w
 Day 2 .20 Slight; 00Z 11/02 Day 1 .27 Slight (max .40 within ~55 km); FFG-scale Day 1 .14 (max .22). It sits on the
 western edge, outside our KC / SE KS Moderate core. One report: a coverage data point when UFVS is final, not
 evidence for either level by itself.
-Forecaster's impression while the event was still ongoing (night of 11/02-11/03, before any verification): "quite
-underwhelming overall". An observation of impacts in progress, not truth; score coverage (Stage IV / UFVS) and
+Forecaster's impression while the event was still ongoing (night of 11/02-11/03, before any verification): weaker
+than expected overall. An observation of impacts in progress, not truth; score coverage (Stage IV / UFVS) and
 impacts (LSR / FFW / NCEI) separately once final.
 In-event (night 11/02-11/03, forecaster reading preliminary Stage IV; not truth): max ~2.7 in just west of Watertown
 SD; Plains rates ~1-1.5 in/hr on a fast-moving line. Against the 00Z 11/02 FFG (HRAP-matched, median / min within
@@ -269,8 +269,8 @@ WPC Marginal - a miss), SD 7 (ours .11; WPC Marginal). Score on final UFVS per l
 **California Moderate, valid 10/31 - forecaster's notes at forecast time (from the session record, 10/31 01:49-07:43Z):**
 asked whether the Day 2 25% / Moderate in California was mostly snow (the run's precipitation type said rain in the
 ~600-m foothill Moderate cells; only the high Sierra was partly snow); noted Fresno guidance split - 00Z RRFS 0.17 in,
-HRRR 0.12, HREF / REFS 0.2 vs IFS / AIFS 0.67 (the Day 2 model sees no CAM input); then "CA is still too high ... we
-are adding a MRGL now, so a slight is defensible; 25 / MDT, likely not", ranking the Day 1 CA Moderate second among
+HRRR 0.12, HREF / REFS 0.2 vs IFS / AIFS 0.67 (the Day 2 model sees no CAM input); then the forecaster judged California still too
+high: a Slight defensible next to the Marginal being added, 25% / Moderate probably not, ranking the Day 1 CA Moderate second among
 that run's problems. Diagnosis then: cells west of 117W are exempt from the doctrine gate; 6-h QPF ~0.4-0.5 in vs
 6-h FFG ~2.1-2.3 in; the California prior was historically calibrated on v2w (impact rate .29 at >= .40 in the Sierra
 band). **Impact check (2026-11-03):** the local impact-truth cache for valid 10/31 (IEM storm-based FFWs in the 12Z-12Z
@@ -494,7 +494,7 @@ Slight+ area was 2.5-7x WPC's and held 3-14% coverage and 0-5% impacts: the "run
   cell at Day 3, verified), Marginal Days 4-5; WPC Marginal Days 2 and 4-5, none Day 1. Missed by both at Day 1.
 - **Sierra foothills, 10/31:** 4 coverage cells (ARI 4, FFG 1), **0 impacts** (no FFW, no LSR). Our Moderate 6 cells
   hit .17 strict (1.00 within one cell), Slight 7 hit .43; WPC Marginal 18 hit .17. Coverage near our Moderate,
-  consequence nil: the forecaster's "25 / MDT, likely not" holds on impacts.
+  consequence nil: the forecaster's view (25% / Moderate probably not) holds on impacts.
 - **Southern NV, 10/31:** 10 coverage (ARI), 4 impact cells (Las Vegas FFWs). Our Slight 9 cells hit .89 coverage /
   .22 impacts; WPC Marginal throughout. **LA basin:** our 5-cell Slight, nothing observed.
 - **SE FL coast / Palm Bay first period, 11/01:** SE FL 7 coverage / 4 impact cells; FL east coast box 18 / 12. Ours
@@ -692,7 +692,7 @@ scripts/digest_discussions.py, git-ignored). Paraphrased; never a model input.
   hypothesis is the joint condition.
 
 ## Northern / central California AR, valid 12Z 11/13 - 12Z 11/14 (first guess Day 3 55-69%, WPC none) — provisional UFVS, recorded 2026-11-15
-Forecaster's concern (11/11): Day 3 at 55% with HIGH before the gate, while WPC had nothing. "Not a helpful first guess."
+Forecaster's concern (11/11): Day 3 at 55% with HIGH before the gate, while WPC had nothing; not useful as a first guess.
 Scored with scripts/audit_final_1104 boxes on the provisional UFVS posted 11/14 21:03Z (output/case_ca1113/); rescore
 on final.
 - Box 36.5-40.5N 124.5-119.0W, 84 land cells: coverage obs 56 (Stage IV > FFG 31, > ARI 53, reports 15); impact cells
@@ -938,25 +938,22 @@ directly how much our coverage scores depend on rain that no one warns on.
   0.25-0.33 in north of Cape Blanco, with no rain-flood mention; the 12Z HRRR had Curry about 1.2 in at 0.3-0.5 in/hr.
   I suggested trimming to about Cape Mendocino. The forecaster kept Del Norte and northern Humboldt (HRRR about 1 in,
   0.5-0.9 in/hr peaks, possible older burn scars).
-- **South end:** the Marginal was pulled out of the immediate Bay Area and now ends around western Marin. That followed
-  MTR's Slack note: they asked WPC to keep their QPF about where it is, since their QPF was halved overnight while
-  still under a Marginal, and they asked for confidence in the Marginal. MTR had not answered the forecaster's AWIPS
-  collab proposal when the ERD went out. The 12Z HRRR had under 0.1 in south of SF through 12Z, about 0.9 in over the
+- **South end:** the Marginal was pulled out of the immediate Bay Area and now ends around western Marin. The 12Z HRRR had under 0.1 in south of SF through 12Z, about 0.9 in over the
   Marin, SF and Sonoma coast box with 1+ in/hr point rates around 08-10Z, and about 0.3-0.4 in over NE Napa and Lake.
 - **Ours (00Z):** 24-36% (Slight range) from Mendocino to Marin, plus 18% on the SF Peninsula. This is our known hot
   regime: low-CAPE, fast Pacific front.
 - **At final UFVS:** check whether anything verifies south of the Golden Gate or in SW Oregon (tests the trims), and
   check strict and broad impacts within the remaining Marginal.
 
-**Follow-up, 11/25 (next day's issuances, another forecaster).**
+**Follow-up, 11/25 (next day's issuances).**
 - Day 1 (15:42Z 11/25): 25% along the NC coast into far SE VA; Slight for SE FL/Miami.
 - Day 2 (19:49Z 11/25, valid 11/26-11/27): Slight for DE and NJ into NYC.
-- The 11/24 forecaster had considered all three and held: Slight at a normal level for the Carolinas, Marginal for metro
+- On 11/24 all three had been considered and held: Slight at a normal level for the Carolinas, Marginal for metro
   SE FL, and upgrade language only for NYC, pending instability.
 - Ours (~17Z 11/24 update) had flagged all three areas:
   - Day 2: Cape Fear 56%, Onslow/Carteret 42%, Upper Keys/Homestead 56%, Broward/Palm Beach 42%.
   - Day 3: central NJ 59%, NYC 53%.
-- **At final UFVS:** score the 11/24 forecaster version, the 11/25 upgrades and ours for valid 11/25 and 11/26. This
+- **At final UFVS:** score the 11/24 version, the 11/25 upgrades and ours for valid 11/25 and 11/26. This
   tests whether the Day 2-3 lead had enough signal to upgrade a day earlier, or whether the shorter-lead CAM consensus
   and instability information were needed.
 
@@ -970,7 +967,7 @@ directly how much our coverage scores depend on rain that no one warns on.
 | WPC | 25% (LA coast to San Diego) | none | south-central California | central coast to Arizona |
 
 - The shadow and WPC nearly coincide. The raw chain is one category higher.
-- WPC's Day 5 was issued by another WPC forecaster, not by our forecaster. Our forecaster's view: the shadow behaved as intended and is a usable first guess (an impression, not a verification claim).
+- Our forecaster's view: the shadow behaved as intended and is a usable first guess (an impression, not a verification claim).
 
 **Question to answer at verification.** Does this end as a MDT-level event, so that the shadow (and WPC's Day 5) were
 too low and the raw chain's MDT was right? Or does SLGT-level verify, as the shadow and WPC had it?
@@ -1033,7 +1030,7 @@ proposal extended south to San Diego. SLGT covers the SoCal deserts and southern
 reaching southern Nevada. The shadow's pre-rule MDT (laptop recomputation) covered nearly the same LA-OC-San Diego
 coastal strip. The published shadow held at .40 (D20 cap on 19 cells); the raw chain had .69 MDT over all of SoCal.
 
-**12/01 WPC reasoning (Day 4 ERD, Chenard, paraphrased; MDT upgrade).**
+**12/01 WPC reasoning (Day 4 ERD, paraphrased; MDT upgrade).**
 - **Synoptic:** an unusually strong low for the latitude, with near-record low MSLP for the time of year (00Z AIFS,
   ECMWF, GFS); a strong jet; IVT pushing PW to about the 99th percentile.
 - **Consistency:** above average for a 4-day lead.
@@ -1052,7 +1049,7 @@ instability is real (e.g. GEFS CAPE >= 250 J/kg), and/or add a burn-scar factor.
 
 **Check at verification:** were rates convective? Were the impacts in burn-scar or urban areas?
 
-**12/01 Day 3 (WPC 0619Z 11/29, Wegman).**
+**12/01 Day 3 (WPC 0619Z 11/29).**
 - Internal 55% (upper MDT) on the LA coast, inside a 40% band from the LA coast through OC to San Diego.
 - 25% inland over the Mojave / Inland Empire, and SLGT over the SoCal deserts and southern / central AZ.
 - **HIGH was considered.** The forecaster reports it is to be discussed on 11/30.

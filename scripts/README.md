@@ -11,12 +11,14 @@ Groups:
 - **Legacy / one-off**: not run by the pipeline, not imported, not cited in the docs or tied to a VALIDATION section (mostly the early-Oct 2026 v1-v1.3 era). Candidates for retirement.
 
 
-## Live pipeline: entry points (22)
+**Before removing or changing a script:** the groups below were made on an earlier date. These files are filed under research or tools but are also reached from a live entry point (checked 2026-12-24, import by import, upper bound): `ablation57`, `calibrate3`, `live_refs`, `lsr_serious`, `opgefs_ingr_pull`, `recursive_stack`, `refcst_ingr_pull`, `refs_backfill`, `refs_last`, `robustness`, `run_v3`, `s137_highsep`, `s142_highmodel`, `s148_office_factor`, `s157_imp_intensity`, `s158_layer_audit`, `s159_clean_truth`, `s160_ingredients`, `s164_two_tier`, `s178_refit_below_mdt`, `s198_flash_refit`, `s198b_score`, `s200_rrfs_d2`, `s200_score`, `s201_score`, `s205_nbm_impact`, `s206_unseen_fall`, `s212_seats`, `s213_final`, `s215_prob`, `s222_last`, `s223_small_slights`, `s224_midday_last`, `s225_scorecard`, `s226_hrrr_last`, `s227_smooth`, `s228_rest`, `s235_score`, `time_retrain`, `v2_forward`.
+
+## Live pipeline: entry points (25)
 
 | Script | What it does (first docstring line) |
 |---|---|
 | `cloud_state` | Pack / unpack what the nightly pipeline needs between runs (GitHub Actions; see .github/workflows/nightly.yml). |
-| `cloud_upload` | Upload a file from the laptop to a private release of this repo using git only (the laptop cannot install the GitHub CLI). |
+| `cloud_upload` | Upload a file from the laptop to a release of this (public) repo using git only (the laptop cannot install the GitHub CLI). |
 | `elig84` | Section 84 eligibility archive (VALIDATION.md section 84; archive only - never changes a forecast). |
 | `ffg80` | FFG-calibrated probability (VALIDATION.md sections 80-81; forecaster's decision 2026-10-31: display only + shadow). |
 | `href_capture` | Nightly HREF and REFS capture (NOMADS keeps ~2 days; there is no public archive). |
@@ -138,7 +140,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (255)
+## Research record (386)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -498,6 +500,36 @@ Groups:
 | `west_wpc_rates` |  | Is the truth more lenient in the West? WPC's own 08Z categories: observed frequency West vs East (informal). |
 | `when_gefs_wins` |  | On days where GEFS and AIGEFS disagree, are there signs of when GEFS (not the AI) will be right? EXPLORATORY. |
 | `why_v14_d2` |  | Why is v1.4c so high on 00Z 2026-10-08 Day 2? (informal diagnostic) 1) Which fit-period days fill Day 2's top calibration block, and how often did the... |
+| `s212_fill` | Section 212 data: the fall 2026 inputs that live only in the cloud (AIFS Single, FFG and its 5th percentile, 18Z + 00Z HRRR), fetched again from the public archives. python -m scripts.s212_fill inputs |
+| `s212_refs` | Section 212 data: 00Z REFS rain amounts from the operational bucket -> data/processed/refs_qpf/refs_<init>.npz mean6 (8, NY, NX) ensemble-mean 6-h rain ending f18, f24 .. f60 (cell mean); lp_mean / lp |
+| `s212_retro` | Section 212 data: hourly rain from NOAA's public RRFS retrospective (Jul 2023, Jan 8 - Feb 8 2024, May 2024; one run, no ensemble), 00Z f013-f084, reduced as the live RRFS capture (scripts/s200_pull.p |
+| `s212b_retro_check` | Section 212: check of arm A on the public RRFS retrospective |
+| `s212c_null` | Section 212, null test: the live values sent through the invert-and-return step with NO input change must score as live. |
+| `s213_collect` | Sections 213 / 216: put the cloud and laptop replays together -> data/processed/<set>/fall.npz (null / cand impact-scale probabilities, runs 10/14-12/19). python -m scripts.s213_collect s213 status-di |
+| `s213_final` | Section 213: final scores of the replayed fall runs |
+| `s214_ceiling` | Section 214 (diagnostic): observed rain in the AIFS seat, the most a better rain forecast could give at the live weights. |
+| `s214b_refit` | Section 214, check: the same ceiling with the weight of the observed rain refitted (leave one month out), and observed rain alone. |
+| `s214c_smooth` | Section 214, check 2: observed rain smoothed like PP, weights fitted within a season (leave one 7-day block group out) to PP Slight+, dates checked. |
+| `s215_prob` | Section 215: the REFS exceedance probability as a step on the finished map |
+| `s215_pull` | Section 215: 00Z REFS FFG / ARI exceedance fields only (product ffri, f15-60 every 3 h), for days the full archive does not hold; same keys and reduction as scripts.refs_backfill. python -m scripts.s2 |
+| `s215b_control` | Section 215, control: the same one-number step with the REFS FFG probability of another day of the same month (location learning would survive this), and the step without its strongest days. |
+| `s217_aifs` | Section 217: 06Z AIFS Single for the archived midday updates (Nov-Dec), added to data/processed/s217/cloud.npz as the update's own total and 6-h peak. python -m scripts.s217_aifs |
+| `s217_midday` | Section 217: 12Z RRFS and REFS in the ~17Z Days 2-3 update (VALIDATION.md 217, pre-registered). |
+| `s217_pull` | Section 217 data, for the ~17Z Days 2-3 update: 12Z RRFS hourly rain f025-f072 (d2 = f25-48, d3 = f49-72) -> data/processed/rrfs_12z/rrfs_<init>.npz, and the 12Z REFS FFG / ARI exceedance fields for d |
+| `s218_convective` | Section 218 (exploratory, forecaster's question): is the REFS FFG gain in cool-season convection as large as in summer? Areas split by HRRR most-unstable CAPE on the valid day (00Z run of that day, la |
+| `s257_d45_disagree` | 257 step 1: do Days 4-5 verify less often where the blend sits far above one of its parts? `base`, `fit 4`, `fit 5`, `score` |
+| `s257b_chain` | 257 step 2: the disagreement terms in the full live chain, scorecard 225 and nine fall runs. `nb`, `cal`, `score` |
+| `s258_checks` | 258 checks after the result: inputs against the truth, a fit for the ranking inside an area, REFS odds on the same storms (shown only) |
+| `s258_stretch` | 258: inside one Days 1-3 Moderate, can right boxes be told from wrong ones (position, model agreement)? No arm passes; Oct-May undecided (4 mixed storms). `inputs` first builds the fall rain inputs |
+| `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
+| `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
+| `s88/ffg_scan` | no description |
+| `s88/grib_summary` | no description |
+| `s88/objects` | Section 88 step 2a A2 / A3: exceedance objects and event clusters from the exceedance windows (exc{d} in data/processed/s88/expo/expo_<D>.npz). |
+| `s88/records` | Section 88: severity-blind placement of NCEI Flash Flood records on the exposure grid (step 2 / 2a / 2b rules). |
+| `s88/stage_a` | Section 88 Stage A, part 2: the frozen test (VALIDATION.md section 88 step 3, frozen a8e6e60). |
+| `s88/stage_a_expo` | Section 88 Stage A, part 1 (severity-blind): per-record exposure from the raw hourly Stage IV and FFG (rules: step 2 / 2a / 2b / 3, frozen). |
+| `s88/timing` | Section 88 step 2b BEGIN-timing diagnostic (severity-blind): for each placed NCEI record and d = 1, 3, 6 h, the window end of the footprint's maximum R_d over [BEGIN - 24 h, END + 6 h] (all valid wind |
 
 ## Data builders and tools (27)
 
@@ -563,4 +595,4 @@ Groups:
 - `ero/wpc.py`: WPC's issued Excessive Rainfall Outlooks (from the IEM archive), rasterized to our grid as a baseline.
 
 ## Regenerating
-This file is generated by `python -m scripts.script_index` (import graph from the workflow entry points + mentions in the top-level `*.md` files). Re-run it after adding or retiring scripts.
+The first version of this file was generated by `python -m scripts.script_index`; rows since then are partly written by hand, so do not regenerate it without merging them. Original note: generated by `python -m scripts.script_index` (import graph from the workflow entry points + mentions in the top-level `*.md` files). Re-run it after adding or retiring scripts.

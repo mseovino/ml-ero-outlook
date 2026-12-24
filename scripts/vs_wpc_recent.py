@@ -1,6 +1,6 @@
 """First guess (00Z, modelb20) vs WPC 08Z issuance of the same date, Days 3-5: recent pairs and area statistics."""
 import sys
-sys.path.insert(0, r"C:\Users\matthew.eovino\Documents\ml-ero-outlook")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))))
 import datetime as dt
 import numpy as np
 import pandas as pd

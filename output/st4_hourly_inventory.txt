@@ -1,5 +1,5 @@
 Hourly Stage IV inventory for VALIDATION.md section 88 (2026-11-02)
-manifest C:\Users\matthew.eovino\Documents\ml-ero-outlook\data\raw\stage4_01h\manifest.csv: 18078 expected, 18074 ok, 4 not ok (4.13 GB)
+manifest data\raw\stage4_01h\manifest.csv: 18078 expected, 18074 ok, 4 not ok (4.13 GB)
   2026-11-02T21Z: missing (404)
   2026-11-02T22Z: missing (404)
   2026-11-02T23Z: missing (404)

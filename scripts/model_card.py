@@ -124,7 +124,7 @@ def main():
     stack_name = (M / "V20_STACK").read_text().strip()
     S = js(stack_name)
     E = js("stack_e2.json")
-    LR = js("lowrate_cal_hfa_u.json")
+    LR = js("lowrate_cal.json")
     DG = js("doctrine_gate.json")
     MBc = js("modelb_shadow.json")
     MB = js(MBc["model"])
@@ -242,11 +242,11 @@ def main():
     # ------------------------------------------------------------ 4
     w("## 4. Post-processing (Days 1-3) and Model B")
     w()
-    w(f"**Low-rate regional maps** (`lowrate_cal_hfa_u.json`, section {LR['section']}): a 2-parameter logit "
+    w(f"**Low-rate regional maps** (`lowrate_cal.json`, section {LR['section']}): a 2-parameter logit "
       f"map `logit p' = a + b logit p` per region and lead day, applied **lower only** (never raises) and only "
       f"in the low-rate regime (Day 1: HRRR probability < .10, HRRR peak 1-h < 0.5 x FFG and peak 3-h < 0.35 x FFG; "
       f"Days 2-3: AI peak 6-h under half of FFG and CAPE < 500 J/kg) on cells >= 5%. Applied in "
-      f"{', '.join(LR['groups'])}, plus a cool-season (Oct-May) West map. Truth `{LR['truth']}`.")
+      f"{', '.join(LR['groups'])}, plus a cool-season (Oct-May) West map. The regional maps are off for June-September valid dates (144). Truth `{LR['truth']}`.")
     w()
     table(["Map", "a", "b"], [(k, f(v[0]), f"{v[1]:.3f}") for k, v in LR["maps"].items()
                               if k.split("_", 1)[1] in LR["groups"]] +
@@ -401,18 +401,19 @@ def main():
     w("- Training spans July 2025 onward for the stack (AI ensembles start then), so rare MDT/HIGH regimes, "
       "burn scars and West-coast atmospheric rivers have few examples.")
     w("- Truth is report- and warning-practice-dependent (offices differ; the shadow's office factor models this).")
-    w("- Model B's HIGH skill is Day 1 only; Days 2-3 HIGH are switched off.")
+    w("- Model B's HIGH skill is Day 1 only; Days 2-3 HIGH are switched off in the first guess. The finished map can still show High on Days 1-3 "
+      "(impact calibration, Los Angeles / San Diego rule).")
     w("- Experimental: no operational support, may change after any pre-registered test.")
     w()
 
     # ------------------------------------------------------------ 9
     w("## 9. Files the live run loads")
     w()
-    files = ["ero_lgbm.txt", "ero_v3_final.txt", stack_name, SEAS["stack"], "refs_last.npz", "lowrate_cal_hfa_u.json",
+    files = ["ero_lgbm.txt", "ero_v3_final.txt", stack_name, SEAS["stack"], "refs_last.npz", "lowrate_cal.json",
              "doctrine_gate.json", MBc["model"]] + [MB["days"][d]["lgbm_file"] for d in ("1", "2", "3")] + \
             ["stack_e2.json", "d45_fixes.json", "impact_overlay.json", "impact_nudger/nudger.json"]
     table(["File", "SHA-256 (first 12)"], [(f"`models/{x}`", sha(x)) for x in files])
-    w("`models/` is not in the git repository (it ships in the private `static` release); hashes let you confirm "
+    w("Most of `models/` is not in the git repository (it ships in the public `static` release); hashes let you confirm "
       "which version a run used (`meta_*.json` in each run records them too).")
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {OUT} ({len(lines)} lines)")

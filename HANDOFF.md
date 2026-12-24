@@ -1,4 +1,4 @@
-# Handoff: state of the ML ERO project (first written 2026-10-07; current state updated 2026-11-02)
+# Handoff: state of the ML ERO project (first written 2026-10-07; current state updated 2026-12-24)
 
 For a new Claude Code session: read "Direction" and "Current state" below first, then DOCTRINE.md (decisions and
 their status), VALIDATION.md (pre-registered tests and outcomes), AUDIT_CASES.md (live cases) and README.md. Dated
@@ -10,6 +10,7 @@ Stabilize the deployed system, accumulate independent verification, and investig
 likelihood and flood consequence. **Not a broad model-tuning phase.** No deployment change follows from the 11/02
 record (it shows correct execution and publication, not better forecasts that day).
 **Update 2026-12-13 (forecaster):** after VALIDATION 157 / 157b / 157c failed and the 158 layer audit (4 of 9 layers earn), the impact-scale upper end (MDT / HIGH) will be rebuilt before 2027-06-01 per UPPER_END_REBUILD.md. The coverage first guess (MRGL / SLGT) is the core and is not touched. No more rule / calibration tweaks to the current upper end; the live map is unchanged until the rebuild passes.
+**Superseded in part (2026-12-14 to 12-24, forecaster's decisions):** the rebuild phases 2-3 failed (161), and 175, 176, 178, 187 / 189, 191a, 237, 251d and 251g went live since. The table under "Current state" is the live configuration.
 | Priority | Work | Decision it informs |
 |---|---|---|
 | 1 | Each nightly: manifest passes, workflow completes, run health reported; degraded inputs reported as DEGRADED, never treated as equivalent | Is the deployed pipeline healthy? |
@@ -64,8 +65,8 @@ record (it shows correct execution and publication, not better forecasts that da
   each deletion here.
   - 2026-11-10 (user OK): deleted the section 104 train / valid tables under `data/processed/s104/` (17.3 GB, all
     regenerable with `scripts/s104_base.py`); kept models, predictions, label sets, scales. Free 127 -> 143 GB.
-- Online: only the PRIVATE repo https://github.com/mseovino/ml-ero-outlook (code/docs; models and rolling state as
-  private release assets for the cloud run; Actions logs) and the PUBLIC map site
+- Online: the PUBLIC repo https://github.com/mseovino/ml-ero-outlook (code/docs; models and rolling state as
+  public release assets for the cloud run; Actions logs: anyone can read all of it) and the PUBLIC map site
   https://mseovino.github.io/ml-ero-site/map/ (rendered products only, marked experimental, not an official NWS/WPC
   product). Never publish internal NWS/WPC graphics or chat screenshots the forecaster shares; NWS text (MPDs, ERDs,
   AFDs) is paraphrased, never redistributed, and never a model input.
@@ -80,7 +81,21 @@ record (it shows correct execution and publication, not better forecasts that da
   table) separately from statistical records in VALIDATION.md, and name the truth in every verdict. Keep likelihood
   (probability) and consequence (impacts) separate.
 
-## Current state (2026-11-02) - held configuration
+## Current state (2026-12-24): what is live on the finished map, in order
+| Step | Leads, months | Section, switch |
+|---|---|---|
+| Coverage first guess, capped at .69 without the High gate | Days 1-5 | 56 / 66; details below |
+| Impact calibration, Moderate line (Day 2 .35, Day 3 .30, else .40), area rules | Days 1-5 | 115, 128; `models/impact_overlay.json` |
+| Marginal line per lead; drier-setup Marginal line; intensity calibration | Days 1-5; 1-3; 1-3 | 175, 176, 178 |
+| East cool-season Moderate limits | Days 3-5, Oct-May | 187, 189; `scripts/east_cool.py` |
+| Pacific Northwest cut | Days 4-5, Oct-May | 191a; `scripts/west_cool.py` |
+| West Coast Moderates by area, LA / San Diego High | Days 1-3, Oct-May | 251d; `scripts/west_area.py` |
+| Oregon / Washington Slights | Days 1-3, Oct-May | 251g; `OW_SLIGHTS` in `scripts/west_area.py` |
+| REFS step (Marginals and Slights only) | Days 1-3 | 237; `scripts/live_refs.py` |
+| Off: 166 upper-end step, 55b summer switch, the rest-of-West raise (194), Southeast Slights (210), refit 198 B3 | | |
+| On from 2027-06-01: summer impact nudger | Days 1-3, Jun-Sep | 155 (refit 204b NEW6 due before then) |
+
+### Configuration as held on 2026-11-02 (the coverage first guess is still this)
 | Product | Status |
 |---|---|
 | 00Z first guess, Days 1-3 | v2.0 HFA + urban system (below), held |
@@ -96,14 +111,14 @@ record (it shows correct execution and publication, not better forecasts that da
   (low-instability cells limited to Slight, min(p, 0.39); section 71; `models/doctrine_gate.json`) -> Model B HIGH
   gate -> small-area rule (`scripts/live_modelb.py`). Day 3 HIGH off since 2026-10-22.
 - Days 4-5: E2 base (section 66; the previous day's 12Z EPS, falls back to v1.2), 0.14 low-instability cap.
-- Dormant: the section 55b summer switch (`models/V20_SEASONAL.json`) activates 2027-06-01; before then recheck 2025
-  vs 2026 and refit HFA + urban + ENS (ticket in "Cloud nightly pipeline").
+- OFF since 2026-12-09: the section 55b summer switch (`models/V20_SEASONAL.json`, no months set). It does not activate on
+  2027-06-01.
 - Display only on the map: FFG-calibrated probability (sections 79-81, decision support), impact layer, limited
   calibration support flag (section 72).
 - Display only: **impact-scale first guess shadow v3** (VALIDATION 115c/115e/115g, Phase 2; paused 11/26 00Z for the Carolina miss, v3 re-enabled 11/26 01Z): 
   `scripts/live_impact_overlay.py` -> day{d}_impactov.npz, map layer fg_imp; model models/impact_overlay.json.
   **v3.3 since 2026-11-29 (115l K2):** a MDT group the D20 rule removes is kept when AIFS Single >= 2 in in it (Days 1-3).
-  **High-end record (VALIDATION 116):** the backtest is clearly ahead of WPC on lead; Oct-Nov 2026 is behind at SLGT
+  **High-end record (VALIDATION 116):** the backtest signals earlier than the issued outlook (same-data caveat, context only); Oct-Nov 2026 is behind at SLGT
   (Southwest AR).
   - Tried and failed: shadow inputs (relative QPF, recent rain) and long-lead floors (116.5).
   - First-guess relative QPF Q1 passed the section 56 rules but failed the seed check (117.2; the seed spread of the
@@ -113,7 +128,7 @@ record (it shows correct execution and publication, not better forecasts that da
     is consistently better. Recheck after Phase 2 adds about 60 days.
   - Section 120 (REFS): the archive covers 2026-08-13 on (108 00Z cycles), and local gaps are backfilled from AWS.
     REFS separates impacts within shadow categories in both seasons. But an adjustment fitted on Aug-Sep fails
-    Oct-Nov (120.2). Wait for cool-season REFS (the RRFS/REFS hindcast the forecaster's lead mentioned, or our own
+    Oct-Nov (120.2). Wait for cool-season REFS (a possible RRFS/REFS hindcast, or our own
     archive).
   - Phase 2 scores the corrected 11/26-11/29 shadows (forecaster, 2026-11-29).
   - Days 4-5 G-cap exemption: VALIDATION 118.
@@ -139,7 +154,7 @@ record (it shows correct execution and publication, not better forecasts that da
 - Category outlines on the map layer "Days 2-3 update" (purple, dashed = Marginal), drawn only for runs with Q.
   Approved by the forecaster 2026-11-02 after section 87b (P1-P3) passed.
 - **Retry window (2026-11-30, forecaster OK):** if an input is late (`not produced: inputs`), the step rechecks every
-  10 min until 17:40Z (day shift issues Days 2-3 by about 17-18:30Z); any other error stops at once. The earlier
+  10 min until 18:30Z (17:40Z before 2026-12-09; day shift issues Days 2-3 by about 17-18:30Z); any other error stops at once. The earlier
   06Z-GEFS layer (T0+Q, section 123) failed its test and was not adopted.
 - **The 2026-11-02 16:50Z run is the first verified live T1+Q category-outline publication.** It was rechecked from
   its archive by `scripts/u20_record.py` on a runner (VALIDATION.md section 87b live record;
@@ -313,10 +328,10 @@ days).
 
 ## Cloud nightly pipeline (2026-10-19)
 The deployed nightly run, scoring, HREF capture and viewer now run in GitHub Actions (`.github/workflows/nightly.yml`,
-triggered only by cron-job.org workflow_dispatch: 07:05Z nightly + 07:45Z retry + 14:30Z update16 + 16:50Z update20 + 22:30Z viewer;
+triggered only by cron-job.org workflow_dispatch: 04:50Z early + 07:05Z nightly + 07:45Z retry + 08:50Z viewer + 14:30Z update16 + 16:50Z update20 + 22:30Z viewer;
 GitHub's own schedule removed 2026-10-22 - its runs fired hours late), so the laptop need not be on. Development, refits, reruns and model versions
 stay on the laptop.
-- State between runs: private releases `static` (models/ + 6 fixed inputs; re-upload after any deployment:
+- State between runs: public releases `static` (models/ + 6 fixed inputs; re-upload after any deployment:
   `python -m scripts.cloud_state pack-static X.tar.gz` then `python -m scripts.cloud_upload static X.tar.gz`),
   `state` (rolling, newest 14 kept), `href` (HREF captures). The laptop cannot install gh (org policy), so uploads go
   through git: `scripts/cloud_upload.py` pushes upload/* branches, `.github/workflows/upload.yml` attaches them.
@@ -328,7 +343,7 @@ stay on the laptop.
 - Linux-only fix: pyproj must load before eccodes (ero/__init__.py), else segfault / double free.
 - Verified: from-scratch local run reproduced all 135 arrays of 2026-10-18; the cloud run matched the laptop on all
   75 grids (sum 1e-3, max 1e-5) and on all 290 .npz of the last 5 inits.
-- Pending: public site (needs repo `ml-ero-site` + secret SITE_TOKEN + variable SITE_REPO, user steps); a few nights
+- Done: the public site is live. Was pending: a few nights
   of laptop/cloud side-by-side, then retire the four "ML ERO ..." scheduled tasks on the laptop.
 - 2026-10-19: the first scheduled night fired no runs (07:05Z/07:40Z; no failure, no run); run by hand at 12:30Z
   (late). Added 08:35Z and 10:15Z retries. Oct 19 cloud vs laptop: 299/302 .npz identical; v1.0 day1-3 differ by
@@ -353,14 +368,14 @@ stay on the laptop.
 - DEPLOY PROCEDURE (since 2026-10-24): after ANY change in models/ or a static data file: `python -m scripts.run_health write
   "<what was approved>"`, then pack-static + cloud_upload static. The cloud blocks the archive if the bundle differs from
   models/MANIFEST.json (missing / changed / unexpected files); the site then shows STALE. Run health per run in meta.json.
-- TICKET (before 2027-06-01): the dormant section 55b summer stack (models/V20_SEASONAL.json) is HFA + ECMWF ENS
+- TICKET (moot since 2026-12-09, the switch is off): the dormant section 55b summer stack (models/V20_SEASONAL.json) is HFA + ECMWF ENS
   WITHOUT urban columns - refit and retest HFA + urban + ENS, or summer days silently lose the urban gain.
 - 2026-10-24: LIVE first guess = v2.0 HFA + urban (section 56): models/V20_STACK -> stack_v20_hfa_u_2run.json, maps
   lowrate_cal.json (refit; pre-urban kept as lowrate_cal_hfa_pre_u.json), urban grid data/processed/urban_frac.npz in the
   static bundle. Note: a few models/ files are tracked in git (lowrate_cal.json etc.) and the cloud checkout restores them
   before the static bundle is unpacked - keep tracked copies in sync or untracked (ENABLE_V20D bit us on 2026-10-24).
-- 2026-10-23: shadows retired (models/retired/); section 55b seasonal switch models/V20_SEASONAL.json is DORMANT until
-  2027-06-01 (Jun-Sep valid days: HFA + ECMWF ENS instability). TODO before June 2027: recheck the 2025-vs-2026 split
+- 2026-10-23: shadows retired (models/retired/); section 55b seasonal switch models/V20_SEASONAL.json was dormant until
+  2027-06-01 and is OFF since 2026-12-09 (Jun-Sep valid days: HFA + ECMWF ENS instability). TODO before June 2027: recheck the 2025-vs-2026 split
   (2025 Jul-Sep slightly worse, 2026 better) and whether a weather-based key can replace the calendar.
 - 2026-10-22: REFS backfilled from the AWS operational bucket (s3://noaa-rrfs-ops-pds, refs from 2026-08-12 18Z;
   scripts/refs_backfill.py, identical to the NOMADS capture for 2026-10-20 00Z) - local data/processed/refs only.
@@ -543,7 +558,7 @@ stay on the laptop.
 - 2026-12-21 VALIDATION 181 FAIL (research only): MDT ceiling for low CAPE and low rain/FFG fails in all four strata (East/West x cool/warm). Backtest East cool MDT is rare (bias .28); live East Days 1-3 MDT this season is about 8x more frequent and 17% verified vs provisional PP. Next: attribute live East MDT cells to chain steps (needs its own pre-registration).
 - 2026-12-21 VALIDATION 182 (descriptive): all live East MDT this season comes from the calibration step, none from rules; the Days 2-3 MDT remap makes 34% / 58% of Days 2-3 MDT, and the live calibration top end runs higher than the OOF backtest at the same coverage. Next: live fit vs OOF on the same inputs, then a pre-registered remap / top-end fix.
 - 2026-12-21 VALIDATION 183 FAIL (severity rule / remap off) and 184 FAIL (higher East cool MDT bar). Live East MDT this season has bias about 1 vs provisional PP (Days 1-3 474 vs 494 cells); CORRECTED by 185: that bias came from pooling one event (12/06); East cool MDT is too large and overconfident. Score 12/21 Days 3-4 when PP is final.
-- 2026-12-21 VALIDATION 185: East cool-season Day 3 without the MDT remap (R) is better in 11 of 12 events, worse in none, keeps 8 of 10 hits with 80 instead of 214 MDT cells; awaiting forecaster decision, nothing live changed. Days 4-5: one past event (12/06), verified, so no statistical case for a cap.
+- 2026-12-21 VALIDATION 185: East cool-season Day 3 without the MDT remap (R) is better in 11 of 12 events, worse in none, keeps 8 of 10 hits with 80 instead of 214 MDT cells; deployed as part of 187. Days 4-5: one past event (12/06), verified, so no statistical case for a cap.
 - 2026-12-21 VALIDATION 186: seasonal office history and CAPE do not improve East cool ranking (no candidate supported). Exploratory by region: NE cool-season MDT is 0 of 123 cells (3 events); SE Days 4-5 verified. Option awaiting the forecaster: NE Oct-May MDT -> SLGT with higher-end potential + SE / MDWST Day 3 without the remap (hits 151 -> 149, cells 610 -> 417). WITHDRAWN the same day for the NE part: 2007-2025 PP reconstructions have real NE cool-season MDT events (12/18/2023, 1/9/2024). 185 R still stands.
 - 2026-12-23 Nights without the AIGEFS (VALIDATION 240): shrinking the outlook back to its usual size lowers the Slight scores; nothing changed. On such a night trust the Slights, be more careful with the Moderates (false ones up by almost half). Scratch tables data/processed/s238/X1-5.npy deleted (2.4 GB; `s238_no_aigefs prep` rebuilds them).
 - 2026-12-23 How easily each place floods for the same rain (VALIDATION 241, 241b): an index from 16 years of warnings and Stage IV rain adds no skill as a last step; nothing changed. Index values by place in the 241 result.
@@ -561,7 +576,9 @@ stay on the laptop.
 - 2026-12-21 DEPLOYED (VALIDATION 189 / 189b / 189c, forecaster OK; live from the 12/22 00Z run): MDT in the East cool season on Days 3-5 needs GEFS CAPE >= 150 or wet ground (NE: CAPE only); 3 in+ on wet ground keeps a Day 3 MDT outside the NE. Code plus scripts/east_soil_q80.npz (kept out of models/, so no manifest or bundle change). Rollback GATE = False. The 12/21 00Z run was redone with 187 + 189 at the forecaster's request (shadow_hindcast.RESTEP, labelled CORRECTED on the map); as issued: *_asissued in the archive and output/asissued_20261221 on the laptop. Its 17Z update was left as issued. For scoring 12/23-12/24 use the as-issued values (pre_ec). Next: the city / office boosts behind the wide 25% area.
 - 2026-12-24 VALIDATION 251d (DEPLOYED 2026-12-24 with the forecaster's OK, first run 16:50Z Days 2-3 update): scripts/west_area.py redraws West Coast Moderates by area on Days 1-3 (251d, with the 44 coast and border boxes that first had no area; all West Coast boxes: false Moderates -45% last winter, -60% this fall, same events caught) and shows a Los Angeles / San Diego High when the long-record chance is 80%. Rollback: ENABLED = False in scripts/west_area.py; values before the step are kept as pre_wa. Oregon / Washington soil rule on Days 1-3 failed; California Slights / Marginals by area is a trade-off. Note: s137_mclim.npz *_rmax24 is NaN for western Oregon / Washington, so the long-history tests 142, 160, 161, 164 and 168 contain no cells there; 251 uses its own table. Research folders data/processed/s251, s251c, s251d (set S251_DIR).
 - 2026-12-24 VALIDATION 251e / 251f (NOT ADOPTED): keeping a Moderate the previous run had brings back 12/21/2025 Day 1 and 12/25/2025 Day 2 but adds 19% / 43% false boxes; humidity aloft as a snow-level stand-in does not separate the empty Oregon / Washington Slights.
-- 2026-12-24 VALIDATION 251g (DEPLOYED 2026-12-24 with the forecaster's OK, first run after 16:55Z): Oregon / Washington Slights on Days 1-3 below a bar (our value averaged with the long-record chance of a PP Slight) become Marginals: false boxes -27% last winter, -56% this fall, no storm lost, 7% of the right boxes gone (the limit set beforehand was 5%; accepted by the forecaster). `ow_slights` in scripts/west_area.py, values ow_* in west_area.npz (`s251g_river fit_live`), parity `s251g_parity winter | fall` exact. Rollback: OW_SLIGHTS = False. River levels (USGS, data/processed/s251g, regenerable) add nothing.
+- 2026-12-24 VALIDATION 251g (DEPLOYED 2026-12-24 with the forecaster's OK, first run 2026-12-25 04:50Z; the 12/24 16:50Z update ran without it): Oregon / Washington Slights on Days 1-3 below a bar (our value averaged with the long-record chance of a PP Slight) become Marginals: false boxes -27% last winter, -56% this fall, no storm lost, 7% of the right boxes gone (the limit set beforehand was 5%; accepted by the forecaster). `ow_slights` in scripts/west_area.py, values ow_* in west_area.npz (`s251g_river fit_live`), parity `s251g_parity winter | fall` exact. Rollback: OW_SLIGHTS = False. River levels (USGS, data/processed/s251g, regenerable) add nothing.
+- 2026-12-24 VALIDATION 258 (nothing live): how far Days 1-3 Moderates stretch. Position in the area and model agreement do not tell the good half from the bad half (gain +.024 at best, .05 needed). Oct-May cannot be decided yet (4 mixed storms, 8 needed); in 10 of 15 Oct-May storms no Moderate box was right at all. Lead only: REFS odds rank boxes inside a Moderate at .77 against .59 for the finished value (12 storms, the days the REFS step was built on); for the end-of-March look at REFS and Moderates.
+- 2026-12-24 VALIDATION 257 (step 1 passes, step 2 = full live chain, nothing live): on Days 4-5 a box verifies less often the further the blend sits above the GEFS-only model or above the blend without the GEFS. The 69% cap did not cause the oversized 12/24 Day 4 Slight.
 - 2026-12-24 VALIDATION 253 / 254 (NOT LIVE): Northeast cool season. A Moderate limit for Days 1-3 would erase 12/18/2023 and 1/9/2024: dropped. Redrawing Marginals and Slights from the long record finds more of the missed storms but draws the overdone ones larger: failed. `data/processed/s251*/truth.npz` is blank outside the West Coast on many days of 2021-10 to 2025-06: use `s253_ne_moderates.full_truth()`.
 - 2026-12-24 VALIDATION 255 / 256 (NOT LIVE): Northeast. Dry ground adds nothing on top of the forecast. Moving the Marginals with the long-record trees fails on Days 1-3 and just fails on Days 4-5 (CSI .192 -> .228): parked, score the same rule again on new storms (`scripts/s256_ne_marginals.py`), 12/24/2026 first. Inputs in data/processed/s254 (regenerable).
 - 2026-12-24 VALIDATION 252 (FAILED, closed): quarter-degree boxes instead of half-degree gain 0.05-0.2% on UFVS and nothing on flash flood reports and warnings; no retrain on a finer grid. `scripts/s252_quarter.py`; data in data/processed/s252 (HRRR re-pull 0.8 GB, regenerable).
@@ -569,18 +586,18 @@ stay on the laptop.
 - 2026-12-21 DEPLOYED (VALIDATION 191a, forecaster OK; live from the 12/22 00Z run): scripts/west_cool.py, last step of the impact layer, Pacific Northwest box, Oct-May, Days 4-5, down only. Code plus scripts/pnw_soil_q70.npz (not in models/, so no manifest or bundle change). pre_wc saved in day*_impactov.npz, record under west_cool in meta_impactov.json. Rollback ENABLED = False. The rest-of-West raise (194) is in the same file with REST = False, awaiting a decision. Also: 10 s connection limit for the Stage IV download (the server was down on 12/21).
 - 2026-12-22 VALIDATION 200 / 200b (nothing live): RRFS as a real Day 2 input, with the rain-to-flooding step learned on five years of HRRR f25-48. FAILS Oct-Dec (skill .2605 -> .2603); strong Aug-Sep (.1593 -> .1718, P(worse) 0%) and HRRR Jun-Sep agrees. Next: a Jun-Sep Day 2 candidate, own pre-registration, decided before 2027-06-01.
 - 2026-12-22 VALIDATION 199 / 199b (parked, nothing live): B3 only in the interior West, Oct-May. FAILS narrowly (no gain vs warnings alone; MDT+ share right 39% -> 36%), but better in the backtest (.190 -> .210), the replay (.206 -> .246) and the unseen 12/01-12/02 event (.383 -> .410). Rerun on the next interior West event before asking again.
-- 2026-12-21 VALIDATION 198 / 198b (HELD 2026-12-22: OK given subject to a storm check; B3 drops the 12/21 Day 2 Louisiana Slight, so not deployed. Score 12/22-12/24 for both, then decide): first guess and impact calibration refit on truths with the real flash flood reports. The plain refits fail on false Moderates; B3 (remap points Day 2 .3635, Day 3 .3277) passes the backtest rules and the season replay (SLGT+ CSI .263 -> .267 backtest, .185 -> .205 this season; gain mostly interior West; MDT+ .110 -> .106). Candidate files: data/processed/s198/cand. Before 2027-06-01 the nudger must be refitted if B3 goes live.
+- 2026-12-21 VALIDATION 198 / 198b (stays OFF: failed on 11/14-12/19, 198h of 2026-12-23; first held 2026-12-22 because B3 drops the 12/21 Day 2 Louisiana Slight, still score 12/22-12/24 for both): first guess and impact calibration refit on truths with the real flash flood reports. The plain refits fail on false Moderates; B3 (remap points Day 2 .3635, Day 3 .3277) passes the backtest rules and the season replay (SLGT+ CSI .263 -> .267 backtest, .185 -> .205 this season; gain mostly interior West; MDT+ .110 -> .106). Candidate files: data/processed/s198/cand. Before 2027-06-01 the nudger must be refitted if B3 goes live.
 - 2026-12-21 VALIDATION 197 (verification layer audit, nothing live): the UFVS LSRFLASH file is a gauge copy, so UFVS v2 / v2w (first-guess stack truth, official score) counts only 69% of cells near real flash flood reports. Warnings, regular reports and rain layers are right. Next: a UFVS truth with the real reports, first for scoring, then as a refit target.
 - 2026-12-21 VALIDATION 196 FAIL: the Days 4-5 raise only in S CA + AZ / NM. AZ / NM added cells 22% / 18% with the real flash flood reports (11-12% on UFVS as served, see 197), S CA gains little this season. Exploratory: northern California south of 42N gains in both seasons on both truths. REST stays False.
 - 2026-12-21 VALIDATION 191-195 (research, nothing live): 191a Pacific Northwest Days 4-5 lower scale PASS (Days 1-3 fail); 192 / 192b rest of the West Days 4-5 is too low, x1.5 inside existing MRGL passes; 193 only the West Days 4-5 Oct-May adopted out of 36 region / season / lead groups, 193b Southeast not adopted; 194 the West raise also passes against UFVS and event by event, the 191a cut is only borderline on UFVS last season; 195 blending with the previous run does not help.
-- 2026-12-21 VALIDATION 190: Pacific Northwest Days 4-5 Slight needs wet ground (soil >= 70th percentile). 190 failed one criterion narrowly, 190b replicated on 2021-2025. On our maps it keeps all 83 backtest hits but removes only about a quarter of this season's false cells. NOT live; offered. Next candidate: v1.2 instead of E2, or soil as a stack input, for the West cool season at Days 4-5 (pre-register first). 190d = two-month review (10/14-12/19).
+- 2026-12-21 VALIDATION 190: Pacific Northwest Days 4-5 Slight needs wet ground (soil >= 70th percentile). 190 failed one criterion narrowly, 190b replicated on 2021-2025. On our maps it keeps all 83 backtest hits but removes only about a quarter of this season's false cells. NOT live; 191a was deployed instead. Next candidate then: v1.2 instead of E2, or soil as a stack input, for the West cool season at Days 4-5 (pre-register first). 190d = two-month review (10/14-12/19).
 - 2026-12-21 VALIDATION 188: Days 4-5 with less GEFS weight (NB / MIX / LOW) not supported. But where E2 is > 1 logit above the no-GEFS model it runs far too high in the East (cool .24 forecast vs .05 observed): candidate for a gap-triggered rule.
 - 2026-12-18 VALIDATION 179 FAIL (no change): West Days 4-5 scale (179b) and West MDT-needs-ratio (179c) both lower CSI. Backtest West MRGL+ bias ~1.0 at all leads; live 10/14-12/18 Days 4-5 wide (1.31/1.41) and Day 1 narrow (.78) vs provisional PP. 176+178 cost Pacific cool MRGL+ CSI ~.01 (descriptive); re-check 2027-03-31.
 - 2026-12-16 DEPLOYED 178 H1 (intensity calibration below MDT remap point, Days 1-3; models/impact_overlay.json days_c1 + rules.H1_days). Each run saves prob_c0 (plain-calibration counterfactual) in day*_impactov.npz; meta h1 logs fallback. Compare prob vs prob_c0 vs PP at the 2027-03-31 re-check. Rollback: drop H1_days + static upload.
-- 2026-12-16 VALIDATION 178 PASS (H1 = 157 C1 intensity calibration below MDT remap point, C0 at/above; MDT+ identical): score +.0058 (SLGT+ Day 3 +.017). Trims East-R MRGL/SLGT further (bias .90/.56) at slight East-R CSI cost. Not deployed: needs C1 all-month fit + live intensity inputs in calibrate().
+- 2026-12-16 VALIDATION 178 PASS (H1 = 157 C1 intensity calibration below MDT remap point, C0 at/above; MDT+ identical): score +.0058 (SLGT+ Day 3 +.017). Trims East-R MRGL/SLGT further (bias .90/.56) at slight East-R CSI cost. Deployed the same day (entry above).
 - 2026-12-16 VALIDATION 177 FAIL (guard off / capped in regime R: +.0003 score, below .0005 bar). guard_R option left dormant in impact_overlay.rules (unset in config). Maine 16Z SLGT is an update-chain effect, not covered by the 00Z backtest.
 - 2026-12-16 DEPLOYED 176 at x=.040 (forecaster: MRGL/SLGT pick most accurate): impact_overlay.json rules.M_t_R=.04, M_t_R_days [1,2,3]; live_impact_overlay builds regime R from ingr_inputs + v20_inputs_live_2run (fallback = live line; meta regime_r). Parity 10 runs OK. Guard G-prime drives much of the remaining NE MRGL and the 12/16 Maine 16Z SLGT -> section 177.
-- 2026-12-16 VALIDATION 176 PASS: regime-R (CAPE<250, peak 6h <.5 FFG) MRGL line Days 1-3. Pre-declared pick x=.050 (no MRGL promotion in R); .040 best CSI and keeps East-R MRGL ~PP-sized (.050 -> .85x). Not deployed; awaiting forecaster choice. Live wiring would need CAPE + ratio grids in the impact layer.
+- 2026-12-16 VALIDATION 176 PASS: regime-R (CAPE<250, peak 6h <.5 FFG) MRGL line Days 1-3. Pre-declared pick x=.050 (no MRGL promotion in R); .040 best CSI and keeps East-R MRGL ~PP-sized (.050 -> .85x). Deployed at .040 the same day (entry above).
 - 2026-12-14 DEPLOYED VALIDATION 175: per-lead MRGL line (models/impact_overlay.json rules.M_t_day = D1 .025, D2 .030, D3 .035, D4 .035, D5 .040). Parity on 10 runs: Day 1 identical, only intended MRGL cells drop (Days 4-5 lose 34-40% of MRGL cells on Oct-Nov runs). Rollback: remove M_t_day + run_health write + static upload.
 - 2026-12-14 VALIDATION 175 result: PASS. Per-lead MRGL lines D1 .025 / D2 .030 / D3 .035 / D4 .035 / D5 .040 bring MRGL bias to ~1.24 at every lead (was up to 1.76 at Day 5) at equal or better CSI; MRGL POD down at Days 3-5. Awaiting forecaster OK to deploy.
 - 2026-12-14 VALIDATION 175 pre-registered: lead-dependent MRGL line (Day 1 .025 kept; Days 2-5 t chosen to match Day 1 MRGL bias vs PP; CSI non-inferiority).
@@ -589,7 +606,7 @@ stay on the laptop.
 - 2026-12-14 VALIDATION 174b (descriptive): this fall East low-CAPE MRGL/SLGT run larger than WPC and verify less often (MRGL 1.77/.39 vs 1.60/.43; SLGT 1.00/.48 vs .74/.58); the model is unchanged vs last fall, WPC tightened. Re-check 2027-03-31; possible calibration refit with CAPE + QPF/FFG.
 - 2026-12-14 VALIDATION 174 result: MIXED. Impact-layer MRGL is ~1.35x PP everywhere (R and O alike); SLGT not oversized in R (.88). In R the layer is smaller and verifies more often than WPC (WPC MRGL bias 1.68, verif .40). East cool-season R verifies poorly for both. No calibration refit triggered; 12/14 Mid-Atlantic logged as a case.
 - 2026-12-14 VALIDATION 174 pre-registered: are impact-layer MRGL / SLGT areas too large in regime R (CAPE < 250, peak 6-h < .5 x FFG; section 72 definition)? Prompted by 12/14 Mid-Atlantic Day 2.
-- 2026-12-13 ROLLED BACK 166 the same night (models/OP166_OFF, manifest + static re-uploaded 01:42Z 12/14): it removed the 12/06 TN MDT at Days 2-1 and 81 of the 132 backtest MDT days where live caught a PP MDT WPC missed. Forecaster priority: MDTs better than WPC beat fewer false alarms. Next if frequency is revisited: a milder cut (~2x WPC) shown as a curve of WPC-missed hits kept vs false MDT days.
+- 2026-12-13 ROLLED BACK 166 the same night (models/OP166_OFF, manifest + static re-uploaded 01:42Z 12/14): it removed the 12/06 TN MDT at Days 2-1 and 81 of the 132 backtest days with a correct MDT that the issued outlook did not have. Forecaster priority: keeping those correct MDTs matters more than fewer false alarms. Next if frequency is revisited: a milder cut (~2x WPC) shown as a curve of WPC-missed hits kept vs false MDT days.
 - 2026-12-13 DEPLOYED (VALIDATION 173, on judgment per the forecaster rule after 172): 166 MDT / HIGH operating point as the last step of the impact layer, Days 1-3 (scripts/op166.py, models/op166.json, live_impact_overlay; pre166 kept in impactov npz; rollback models/OP166_OFF + run_health write + static upload). Enhanced groundwork merged (ENH_LOW None). Expected: MDT days ~1.35x WPC, HIGH rare; SoCal-type HIGH not kept.
 - 2026-12-13 VALIDATION 172 result: FAIL. HRRR peak rate / FFG exceedance do not separate verified from wrong live Day 1 MDT+ areas beyond live value and size (AUC gain -.05). Upper end at the input limit; per the forecaster rule, ship 166 operating point and Enhanced.
 - 2026-12-13 VALIDATION 172 pre-registered: do HRRR rate / FFG-exceedance features separate verified from wrong live Day 1 MDT+ areas beyond the live value? Forecaster decision rule: if not, ship the 166 operating point and Enhanced.

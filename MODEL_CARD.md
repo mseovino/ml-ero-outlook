@@ -1,6 +1,6 @@
 # Model card: ML Excessive Rainfall Outlook first guess
 
-*Generated 2026-12-23 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
+*Generated 2026-12-24 by `scripts/model_card.py` from the model files the live pipeline loads. Narrative is hand-written; every table number is read from `models/`. Re-run after any refit.*
 
 Experimental and unofficial. **No layer uses WPC's issued outlooks as an input**; WPC EROs are used only as the comparison in verification. (One place WPC enters indirectly: Model B's HIGH threshold was set to the 100-yr rain rate observed inside WPC HIGH areas 2021-2024; see section 4.)
 
@@ -153,7 +153,7 @@ The section 55b Jun-Sep stack switch (`stack_v20_hfa_ens_2run.json`) is off: OFF
 
 ## 4. Post-processing (Days 1-3) and Model B
 
-**Low-rate regional maps** (`lowrate_cal_hfa_u.json`, section 56 (refit on HFA + urban): 36b R-east): a 2-parameter logit map `logit p' = a + b logit p` per region and lead day, applied **lower only** (never raises) and only in the low-rate regime (Day 1: HRRR probability < .10, HRRR peak 1-h < 0.5 x FFG and peak 3-h < 0.35 x FFG; Days 2-3: AI peak 6-h under half of FFG and CAPE < 500 J/kg) on cells >= 5%. Applied in NE, SE, MDWST, plus a cool-season (Oct-May) West map. Truth `ufvs_v2_masked`.
+**Low-rate regional maps** (`lowrate_cal.json`, section 56 (refit on HFA + urban): 36b R-east): a 2-parameter logit map `logit p' = a + b logit p` per region and lead day, applied **lower only** (never raises) and only in the low-rate regime (Day 1: HRRR probability < .10, HRRR peak 1-h < 0.5 x FFG and peak 3-h < 0.35 x FFG; Days 2-3: AI peak 6-h under half of FFG and CAPE < 500 J/kg) on cells >= 5%. Applied in NE, SE, MDWST, plus a cool-season (Oct-May) West map. The regional maps are off for June-September valid dates (144). Truth `ufvs_v2_masked`.
 
 | Map | a | b |
 |---|---|---|
@@ -314,7 +314,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 - GEFS is coarse; Day 1 placement comes mostly from the time-lagged HRRR terms. RRFS / REFS are not inputs of the trained models (archive only since August 2026); they enter as the last step on Marginal and Slight (section 6).
 - Training spans July 2025 onward for the stack (AI ensembles start then), so rare MDT/HIGH regimes, burn scars and West-coast atmospheric rivers have few examples.
 - Truth is report- and warning-practice-dependent (offices differ; the shadow's office factor models this).
-- Model B's HIGH skill is Day 1 only; Days 2-3 HIGH are switched off.
+- Model B's HIGH skill is Day 1 only; Days 2-3 HIGH are switched off in the first guess. The finished map can still show High on Days 1-3 (impact calibration, Los Angeles / San Diego rule).
 - Experimental: no operational support, may change after any pre-registered test.
 
 ## 9. Files the live run loads
@@ -326,7 +326,7 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | `models/stack_v20_hfa_u_2run.json` | 26e3f5e6cdb5 |
 | `models/stack_v20_hfa_ens_2run.json` | 231b5869487b |
 | `models/refs_last.npz` | 7d088eb92745 |
-| `models/lowrate_cal_hfa_u.json` | ec6c881c3f4c |
+| `models/lowrate_cal.json` | 96397072f7cc |
 | `models/doctrine_gate.json` | bec766fc9642 |
 | `models/modelb_v04d_r100_lgbm.json` | c3e8c410ea8e |
 | `models/modelb_v04d_r100_lgbm_day1.txt` | 3f41ad2d382d |
@@ -337,4 +337,4 @@ Reading it: the first-guess logit weight near 1 means the ranking is kept and th
 | `models/impact_overlay.json` | 02ff19691b42 |
 | `models/impact_nudger/nudger.json` | 216af8d89278 |
 
-`models/` is not in the git repository (it ships in the private `static` release); hashes let you confirm which version a run used (`meta_*.json` in each run records them too).
+Most of `models/` is not in the git repository (it ships in the public `static` release); hashes let you confirm which version a run used (`meta_*.json` in each run records them too).

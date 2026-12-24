@@ -1,5 +1,5 @@
 import sys, os
-sys.path.insert(0, r"C:\Users\matthew.eovino\Documents\ml-ero-outlook")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))))
 os.environ.setdefault("V2A_TAG", "2run")
 if __name__ == "__main__":
     import numpy as np

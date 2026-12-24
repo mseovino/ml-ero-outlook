@@ -1,6 +1,6 @@
 """Section 58 promised descriptive replay: 2026-10-28 Days 4-5 (and Days 1-3 G-conv) with the PW-anomaly exemption."""
 import sys
-sys.path.insert(0, r"C:\Users\matthew.eovino\Documents\ml-ero-outlook")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))))
 import datetime as dt, json
 import numpy as np
 from ero import config as C, grid

@@ -4,7 +4,7 @@ A machine-learning **first-guess Excessive Rainfall Outlook (ERO)** for CONUS, D
 something to look at, put down and adjust, that flags significant events **earlier than the issued outlook** without
 glaring over-forecasts. Experimental and unofficial; it never uses WPC's outlooks or NWS flood watches as an input; WPC's outlooks are only the comparison.
 
-*Current as of 2026-12-23.* For day-to-day state, read `HANDOFF.md`.
+*Current as of 2026-12-24.* For day-to-day state, read `HANDOFF.md`.
 
 ## Start here
 
@@ -97,7 +97,7 @@ practically perfect ERO (section 128).
   - **Days 2-3 MDT** (since 2026-12-02, `VALIDATION.md` 127 re-run in 139): a calibrated value of .35 (Day 2) / .30
     (Day 3) maps to MDT (.40 at Day 1); the MDT small-area minimum is 15 cells at Day 2 and 20 at Days 1 and 3. Scored
     against PP v5, this roughly doubles the MDT area toward v5's (more of v5's MDT caught, more MDT that does not verify).
-- **MDT / HIGH operating point: OFF** (deployed and rolled back 2026-12-13, `models/OP166_OFF`: it removed MDTs that beat WPC, e.g. 12/06/26 Tennessee at Days 2-1). Kept dormant for reference (Days 1-3; `VALIDATION.md` 166, 172, 173; `scripts/op166.py`,
+- **MDT / HIGH operating point: OFF** (deployed and rolled back 2026-12-13, `models/OP166_OFF`: it removed correct MDTs, e.g. 12/06/26 Tennessee at Days 2-1). Kept dormant for reference (Days 1-3; `VALIDATION.md` 166, 172, 173; `scripts/op166.py`,
   `models/op166.json`). Applied last, to cells at MDT or above. Each cell's chance of a practically perfect MDT (and
   HIGH) nearby comes from its value, the lead day and region x season. A cell keeps MDT only above a per-day threshold
   set so MDT days run at about 1.35 x WPC's MDT-day frequency in the 2025-07 .. 2026-09 backtest (Day 1 20%, Day 2 8%,
@@ -105,7 +105,7 @@ practically perfect ERO (section 128).
   else becomes .39 (SLGT). Backtest: MDT days 278 -> about 130 with the same share verified (.67 vs .68; WPC .70);
   HIGH days 114 -> about 13. It removes most cool-season Southeast MDTs and would not have kept the 12/01/26 SoCal HIGH
   (MDT kept). The inputs cannot tell right from wrong MDT areas (sections 165-172), so this is a frequency choice: as
-  conservative as WPC, a little more frequent. Days 4-5 unchanged. Rollback: create `models/OP166_OFF`, then
+  conservative as WPC, a little more frequent. Days 4-5 unchanged. It is off because `models/OP166_OFF` exists; after changing that file, run
   `run_health write` and re-upload the static bundle. The value before this step is kept as `pre166` in
   `day{d}_impactov.npz`.
 - **East cool-season MDT limits** (since the 2026-12-22 00Z run, Oct-May, `VALIDATION.md` 185, 187; `scripts/east_cool.py`): Day 3 MDT
@@ -176,7 +176,7 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 |---|---|
 | `MODEL_CARD.md` | How every layer was trained: data, inputs, weights, thresholds (generated from the live model files by `scripts/model_card.py`) |
 | `HANDOFF.md` | Current state, rules, gotchas, deployment procedure, deletions log |
-| `VALIDATION.md` | Every pre-registered test and its result, sections 1–237 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end, layer audit, rebuild, two-tier upper end and input checks (IVT, soil, CREST, HRRR): 157–172; MRGL lines: 175–178; West lead and MDT checks: 179; learning curve: 180; low-instability MDT ceiling (failed): 181; live East MDT source and ceilings (all failed): 182–184; East and Pacific Northwest cool-season rules: 185–194; corrected truth and refits: 195–199; RRFS / HRRR / NBM inputs: 200–207; REFS and RRFS as a last step, fixed scorecard, go-live: 212–237) |
+| `VALIDATION.md` | Every pre-registered test and its result, sections 1–258 (impact-scale work: 114–115l; high-end work: 116–122; Days 2–3 update timing: 123; practically perfect ERO: 124, 128; scorecards and MDT sizing: 125–127, 130; learned category layer (failed): 129; scoring policy: 131; impact-scale upper end, layer audit, rebuild, two-tier upper end and input checks (IVT, soil, CREST, HRRR): 157–172; MRGL lines: 175–178; West lead and MDT checks: 179; learning curve: 180; low-instability MDT ceiling (failed): 181; live East MDT source and ceilings (all failed): 182–184; East and Pacific Northwest cool-season rules: 185–194; corrected truth and refits: 195–199; RRFS / HRRR / NBM inputs: 200–207; REFS and RRFS as a last step, fixed scorecard, go-live: 212–237) |
 | `AUDIT_CASES.md` | Live case log: forecasts vs WPC vs what happened, including forecaster reasoning |
 | `DESIGN_TARGET.md` | What the target should be, including the ERO definition from WPC training |
 | `UPPER_END_REBUILD.md` | Design (2026-12-13) for rebuilding the impact-scale MDT / HIGH end after VALIDATION 157-158: coverage stays, severity model on the long record, small category map on PP-IS |
@@ -202,7 +202,7 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 - **Impact-scale update layer** (2026-12-09, display only): both updates also run the impact-scale v3.3 chain
   (`live_impact_overlay update 16z|u20`), shown on the map as "Impact-scale update" (Day 1 from the 16Z update, Days
   2-3 from the ~17Z update). The 00Z first guess, archive and scoring are unchanged.
-- **State between runs:** private releases (`static` = models and fixed inputs, `state`, `fixes`).
+- **State between runs:** public releases (`static` = models and fixed inputs, `state`, `fixes`).
 - **Results:** mirrored to the `results` branch; run reports on `status`.
 - **Laptop:** development, refits and backtests; deploys go through git only (see `HANDOFF.md`, cloud pipeline).
 - **REFS layers:** their own small job (`.github/workflows/refs.yml`, `scripts/refs_layers.py`), four times a day; display only,
@@ -235,4 +235,4 @@ Case-by-case notes are in `AUDIT_CASES.md`.
   - `scripts/live_modelb.py`
   - `scripts/live_impact_overlay.py` + `scripts/impact_overlay.py` (shadow)
   - `scripts/map_export.py` + `scripts/map_page.html` (map)
-- `data/`, `models/` and `output/` are local or cloud state, not in the repository.
+- `data/`, `models/` and `output/` are local or cloud state; only a few small model files and text outputs are in the repository.
