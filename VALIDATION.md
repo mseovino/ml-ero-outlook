@@ -12620,3 +12620,9 @@ In both the map one day earlier had the Moderate and the live map before the ste
 so a cut cannot pass on UFVS. The forecaster wants a Slight there to mean more than guidance being exceeded, so Slights in Oregon / Washington are judged by PP here.
 **Step 1 (long record, W and E Oregon / Washington, Days 1-3, rain of .5 inch or more in the box or next to it, target PP Slight or higher in the box or next to it):** the 251 ingredient model against the same model plus 700- and 850-hPa specific humidity (largest of the day; in a saturated column they follow the snow level).
 Trained on 2007-2019, scored on the winters 2021-22 to 2024-25. Supported if AUC and Brier both improve pooled and AUC improves in at least 3 of 4 winters. **Step 2 only if supported:** a rule for our maps, written down before it is scored.
+
+**251e result: FAILS (false boxes).** Both cases come back and the skill is unchanged (.574 -> .577 last winter, .794 -> .795 this fall; events the same, right map-days 21 -> 23), but false boxes rise from 242 to 287 (+19%) and from 21 to 30 (+43%); the limit was +10%.
+Against the live map before 251d it would still be -34% and -43%. Not adopted; the trade (two storm days back for about a fifth more false boxes) is the forecaster's to make. `scripts/s251e_continuity.py`, `output/s251e.txt`.
+
+**251f result: not supported, stopped at step 1.** Unseen winters 2021-22 to 2024-25, Days 1 / 2 / 3: AUC .870 -> .882, .847 -> .855, .862 -> .868 (better in 4, 3 and 3 of 4 winters), Brier error slightly worse on all three (.00902 -> .00905, .01038 -> .01042, .01020 -> .01022).
+A small ranking signal, not enough for a rule. With the inputs we have, the empty Oregon / Washington Slights look like the real ones; no change there. Not tried: river levels and forecast flows (new data).
