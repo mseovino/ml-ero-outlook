@@ -248,6 +248,9 @@ def q_lowrate(orig):
     return f
 
 
+AG_AGES = (6, 12, 18, 24)   # hours an AIGEFS may be older than the 06Z run, newest first (VALIDATION 261: up to 54 h still beats no update)
+
+
 def fetch(init):
     from ero import aiens, aifs_single, gefs, gefs3
     i12, i06 = init.replace(hour=12), init.replace(hour=6)
@@ -260,7 +263,7 @@ def fetch(init):
     for name, fn in (("gefs_12z", lambda: gefs.download_cycle(i12, fhrs=FH)),
                      ("gefs_12z_extras", lambda: gefs.download_extras(i12, xfhrs=XFH)),
                      ("gefs3_12z", lambda: gefs3.download_operational_cycle(i12, fhrs=FH)),
-                     ("aigefs_06z", lambda: _lagged(lambda lag: aiens.download_aigefs(i06, fhrs=FH, lag=lag), (6, 12, 18, 24), aiens.path("aigefs", i06), i06)),
+                     ("aigefs_06z", lambda: _lagged(lambda lag: aiens.download_aigefs(i06, fhrs=FH, lag=lag), AG_AGES, aiens.path("aigefs", i06), i06)),
                      ("aifsens_ep_06z", lambda: _lagged(lambda lag: aiens.download_ep("aifsens_ep", i06, lag=lag), lags(12), aiens.path("aifsens_ep", i06), i06)),
                      ("aifs_single_06z", lambda: _lagged(lambda lag: aifs_single.download(i06, lag=lag), lags(6, 12), aifs_single.OUT / f"aifs_{i06:%Y%m%d%H}.npz", i06))):
         try:

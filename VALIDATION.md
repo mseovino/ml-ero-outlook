@@ -12939,6 +12939,22 @@ on 2026-03-11; the scorecard result is also reported without that day.
 - **Reported, not judged:** each age against FULL, Moderates, Day 2 and Day 3 separately.
 - **Known limits:** NIGHT has a fresh 00Z AIGEFS here, which it mostly lacks on real outage days, so the comparison leans against the stand-ins. The later cool-season steps are left out for all arms, as in 260.
 
+### 261 Result (run 2026-12-24; scripts/s261_midday_old_aigefs.py; output/s261.txt) - PASS for every age tested, up to 54 h
+754 maps, Days 2-3, 384 valid days (2025-07-03 to 2026-10-04):
+
+| | PP Slight+ | PP Marginal+ | Warnings Slight+ | Brier against NIGHT | Slight+ boxes | Moderate+ boxes | False Moderates |
+|---|---|---|---|---|---|---|---|
+| NIGHT, overnight map | .300 | .408 | .169 | | 60,514 | 7,218 | 1,562 |
+| FULL, 06Z AIGEFS | .308 | .415 | .172 | -0.66% | 62,438 | 7,310 | 1,621 |
+| S6, 6 h older | .309 | .416 | .172 | -0.64% | 62,214 | 7,505 | 1,648 |
+| S30, 30 h older | .308 | .415 | .170 | -0.73% | 63,886 | 8,131 | 1,913 |
+| S54, 54 h older | .309 | .415 | .170 | -0.79% | 65,458 | 8,482 | 2,015 |
+
+- **Marks:** all three pass for S6, S30 and S54, in both seasons (Oct-May Slight+ .251 for NIGHT; .252 / .256 / .263). What the update gains over the overnight map comes from its other inputs (12Z GEFS, 06Z AIFS), so the age of the AIGEFS hardly matters, while leaving it out does (260).
+- **Cost:** Moderates grow with age (+3% / +11% / +16% boxes against FULL) and so do the false ones (1,621 -> 1,648 / 1,913 / 2,015). On the 225 card S6 is BETTER than NIGHT; S30 and S54 miss it on that one line only.
+- **Follows:** the 24 h limit in the update can go up to 54 h, so that it no longer stops on days like 12/18 and 12/19. This changes what is shown on those days, so it waits for the forecaster's OK.
+- **Limits:** the 00Z runs stand in for every age (live also uses 06Z, 12Z and 18Z runs); NIGHT has a fresh AIGEFS, which leans against the stand-ins.
+
 ## 262 An older AIGEFS in the overnight run, or none? (pre-registered 2026-12-24, before any 262 number and before the 261 scores)
 - **Why:** since 11/9 most overnight runs have used an AIGEFS 6-18 h older than the run, and some had none, because the bucket is late. 238 measured what a night without it costs (Slight area +16%, Moderate area +17%, false Moderates +46%) but did not test the older runs (238b); section 39 (summer, raw first guess only) had an older run doing worse than none. Tonight (12/25 00Z) the newest one posted may be 36 h older, beyond the 18 h limit.
 - **Arms, Days 1-3, out of sample as in 238 (its fits, seed 0, its finished chain):** T = AIGEFS on time; M = missing; S24 and S48 = the AIGEFS fields from the 00Z run one and two days before, at the same valid hours. Nothing is refitted. S24 stands for the 6-18 h runs used now and is the harder case. Only nights with all four.

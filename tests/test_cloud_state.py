@@ -84,6 +84,71 @@ class Redo(unittest.TestCase):
         self.assertEqual(self.redone({"wetness_corrected": True, "west_area": {"applied": False, "reason": "before the start date"}}), 0)
 
 
+class Site(unittest.TestCase):
+    """What gets published when part of the page build failed."""
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.view, self.out = Path(t.name) / "output" / "viewer", Path(t.name) / "site"
+        (self.view / "map").mkdir(parents=True)
+        p = mock.patch.object(CS.C, "OUTPUT", Path(t.name) / "output")
+        p.start()
+        self.addCleanup(p.stop)
+
+    def build(self, runs=2, page=True, classic=True):
+        if runs is not None:
+            (self.view / "map" / "inits.json").write_text(json.dumps({"runs": list(range(runs))}))
+        if page:
+            (self.view / "map" / "index.html").write_text("map")
+        if classic:
+            (self.view / "classic.html").write_text("old viewer")
+
+    def test_whole(self):
+        self.build()
+        CS.site(self.out)
+        self.assertEqual(sorted(p.relative_to(self.out).as_posix() for p in self.out.rglob("*") if p.is_file()),
+                         [".nojekyll", "classic.html", "index.html", "map/index.html", "map/inits.json"])
+
+    def test_old_viewer_failed(self):
+        self.build(classic=False)
+        CS.site(self.out)
+        self.assertTrue((self.out / "map" / "index.html").is_file())
+        self.assertFalse((self.out / "classic.html").exists())
+
+    def test_no_map_nothing_published(self):
+        for k in ({"runs": None}, {"runs": 0}, {"page": False}):
+            for early in (False, True):
+                with self.subTest(k, early=early):
+                    for f in (self.view / "map").iterdir():
+                        f.unlink()
+                    self.build(**k)
+                    self.assertRaises(SystemExit, CS.site, self.out, early)
+                    self.assertFalse(self.out.exists())
+
+
+class Export(unittest.TestCase):
+    def test_one_bad_run(self):
+        """The other runs are written, and the exit code says that something failed."""
+        from scripts import map_export as ME
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            for s in ("20261222", "20261223", "20261224"):
+                (t / "live" / s).mkdir(parents=True)
+                (t / "live" / s / "day1_modelb20.npz").write_text("")
+
+            def export(s):
+                if s == "20261223":
+                    raise ValueError("test: a damaged run")
+                return {"days": {"1": {}}}, False
+            with mock.patch.object(ME, "LIVE", t / "live"), mock.patch.object(ME, "EARLY", t / "none"), mock.patch.object(ME, "OUT", t / "map"), \
+                    mock.patch.object(ME, "export_cached", export), mock.patch.object(ME, "run_health", lambda s: None), mock.patch.object(ME.traceback, "print_exc"):
+                with self.assertRaises(SystemExit) as e:
+                    ME.main()
+            self.assertIn("20261223", str(e.exception))
+            self.assertEqual([r["init"] for r in json.loads((t / "map" / "inits.json").read_text())["runs"]], ["20261224", "20261222"])
+            self.assertTrue((t / "map" / "index.html").is_file())
+
+
 class _Eager:
     """An npz read at once, so that Windows can remove the temporary folder."""
     def __init__(self, z):

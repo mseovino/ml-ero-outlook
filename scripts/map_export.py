@@ -905,7 +905,7 @@ def main(n=0):
     early = sorted((p.name for p in EARLY.iterdir() if p.is_dir() and len(p.name) == 8 and p.name.isdigit()
                     and (p / "day1_modelb20.npz").exists() and p.name not in runs and (not runs or p.name > runs[0])),
                    reverse=True)[:1] if EARLY.is_dir() else []
-    done = []
+    done, bad = [], []
     for s in early + runs:
         is_early = s in early
         base = LIVE
@@ -922,6 +922,7 @@ def main(n=0):
             print(f"map: {s} ({(OUT / f'{s}.json').stat().st_size / 1e3:.0f} kB{', frozen copy' if cached else ''})", flush=True)
         except Exception:
             traceback.print_exc()
+            bad.append(s)
         finally:
             LIVE = base
     keep = {f"{d['init']}.json" for d in done}
@@ -933,6 +934,8 @@ def main(n=0):
     for a in ASSETS:  # static overlays (scripts/map_assets_build.py)
         shutil.copy2(PAGE.with_name("map_assets") / a, OUT / a)
     print(f"map: {len(done)} runs -> {OUT}")
+    if bad:   # the others are written; the exit code puts "map" on the status report's list of failed steps
+        raise SystemExit(f"map: {len(bad)} run(s) not exported: {', '.join(bad)}")
 
 
 if __name__ == "__main__":

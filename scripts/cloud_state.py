@@ -101,13 +101,20 @@ def site(outdir, map_only=False):
     """Copy the viewer page and every image it references into outdir (public site).
     map_only (the early run, which builds no viewer): outdir already holds the published site; only map/ is replaced."""
     view = C.OUTPUT / "viewer"
+    try:
+        n = len(json.loads((view / "map" / "inits.json").read_text(encoding="utf-8"))["runs"])
+    except (OSError, ValueError, KeyError):
+        n = 0
+    if not n or not (view / "map" / "index.html").is_file():
+        raise SystemExit("site: no map was built; nothing published, the site stays as it is")
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     if map_only:
         _site_map(view / "map", out)
         print(f"site: map only -> {out} (viewer page kept from the published site)")
         return
-    html = (view / "classic.html").read_text(encoding="utf-8")   # the older image viewer; the site itself is map/
+    f = view / "classic.html"   # the older image viewer; the site itself is map/, and goes out without it if it failed
+    html = f.read_text(encoding="utf-8") if f.is_file() else ""
     refs = sorted(set(re.findall(r'"(\d{8}/[^"]+\.png)"', html)) | set(re.findall(r'(?:src|href)="([\w./-]+\.png)"', html)))
     n = 0
     for r in refs:
@@ -115,7 +122,8 @@ def site(outdir, map_only=False):
             (out / r).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(view / r, out / r)
             n += 1
-    (out / "classic.html").write_text(html, encoding="utf-8")
+    if html:
+        (out / "classic.html").write_text(html, encoding="utf-8")
     (out / "index.html").write_text(FRONT, encoding="utf-8")
     _site_map(view / "map", out)
     (out / ".nojekyll").write_text("")
