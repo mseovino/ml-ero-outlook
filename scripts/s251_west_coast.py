@@ -5,6 +5,7 @@
 """
 import datetime as dt
 import functools
+import os
 import sys
 
 import numpy as np
@@ -180,7 +181,11 @@ TR.update({n: (lambda x: np.log1p(np.maximum(x, 0))) for n in ("p50_6", "rmax6",
 TR["pct_mean"] = lambda x: -np.log(np.maximum(1 - x, .003))
 TR["ivt"] = TR["ivt_nb3"] = lambda x: np.maximum(x, 0) / 250
 ALL = RAIN + INGR
-SETS = {"G0": (RAIN, False), "G1": (RAIN, True), "G2": (RAIN + INGR, False), "G3": (RAIN + INGR, True)}
+if os.environ.get("S251_NOWET"):       # the long-record model without the recent-rain inputs
+    INGR_USED = [n for n in INGR if not n.startswith("wet")]
+else:
+    INGR_USED = INGR
+SETS = {"G0": (RAIN, False), "G1": (RAIN, True), "G2": (RAIN + INGR_USED, False), "G3": (RAIN + INGR_USED, True)}
 
 
 def design(X, a, cols, areas):
@@ -802,9 +807,94 @@ def robust():
     for n, dr in (("without 11/13-15/2025", (20251113, 20251114, 20251115)), ("without 12/8-18/2025", tuple(range(20251208, 20251219))), ("without 12/21-26/2025", tuple(range(20251221, 20251227))), ("without 1/3-5/2026", (20260103, 20260104, 20260105)), ("without 2/15-17/2026", (20260215, 20260216, 20260217))):
         line(n, run("full", drop=dr))
     M = run("full")
-    np.savez_compressed(D / "e2.npz", **{f"{v}_{d}": x.astype(np.float32) for (v, d), x in M.items()})
-    (C.OUTPUT / "s251_robust.txt").write_text("\n".join(lines_) + "\n", encoding="utf-8")
+    np.savez_compressed(D / ("e2_nowet.npz" if os.environ.get("S251_NOWET") else "e2.npz"), **{f"{v}_{d}": x.astype(np.float32) for (v, d), x in M.items()})
+    (C.OUTPUT / ("s251_robust_nowet.txt" if os.environ.get("S251_NOWET") else "s251_robust.txt")).write_text("\n".join(lines_) + "\n", encoding="utf-8")
+
+def el():
+    """Third design: Slight and Marginal per area."""
+    from scripts.s200_score import truth
+    out = []
+    say = lambda s="": (print(s, flush=True), out.append(s))
+    B, (F, PF), t = _bases(), _falls(), np.load(D / "truth.npz")
+    P = {**{int(v): c for v, c in zip(t["dates"], t["cat"]) if v < 20261014}, **PF}
+    a, maps, M = np.load(D / "area.npy").ravel(), {**B, **F}, {}
+    for d in range(1, 6):
+        v, i, ar, X = loadx(d)
+        u = np.unique(v)
+        ok = np.array([int(x) in P for x in u])[np.searchsorted(u, v)]
+        v, i, ar, X = v[ok], i[ok], ar[ok], X[ok]
+        c = np.array([P[int(x)].flat[j] for x, j in zip(v, i)])
+        tr, cal, La = v < 20250601, np.full(len(v), np.nan), {}
+        Z = design(X, ar, SETS["G2"][0], False)
+        for l in (1, 2):
+            La[l] = np.zeros(len(v))
+            for k in range(1, 8):
+                m = ar == k
+                La[l][m] = Logit().fit(Z[m & tr], c[m & tr] >= l).lin(Z[m])
+        for x in np.unique(v[v >= 20251001]):
+            if (int(x), d) in maps:
+                r = np.flatnonzero(v == x)
+                cal[r] = lgt(maps[int(x), d][1].ravel()[i[r]])
+        win, mon, par = (v >= 20251001) & (v <= 20260531) & np.isfinite(cal), v // 100, {}
+        for (x, dd), g in maps.items():
+            if dd != d:
+                continue
+            mm, f0 = (x // 100 if x <= 20260531 else 0), g[2].ravel()
+            q, r = f0.copy(), np.flatnonzero(v == x)
+            for k in range(1, 8):
+                z = r[ar[r] == k]
+                if not len(z):
+                    continue
+                hit = {}
+                for l in (1, 2):
+                    if (mm, k, l) not in par:
+                        b = win & (ar == k) & (mon != mm)
+                        st = [(np.mean(w[b]), np.std(w[b]) + 1e-6) for w in (cal, La[l])]
+                        f = lambda j, st=st, l=l: ((cal[j] - st[0][0]) / st[0][1] + (La[l][j] - st[1][0]) / st[1][1]) / 2
+                        n = int((c[b] >= l).sum())
+                        par[mm, k, l] = (f, np.sort(f(np.flatnonzero(b)))[::-1][min(n, b.sum()) - 1] if n else np.inf)
+                    f, bar = par[mm, k, l]
+                    hit[l] = f(z) >= bar
+                cc = i[z]
+                p = q[cc]
+                mod = p >= .40 - 1e-6
+                sl = mod | hit[2]
+                mg = sl | hit[1]
+                w = np.where(sl, np.where(mod, p, np.clip(p, .15, .39) if k < 6 else p), np.minimum(p, .149))
+                w = np.where(mg, np.maximum(w, .05) if k < 6 else w, np.minimum(w, .049))
+                q[cc] = w
+            M[x, d] = q
+    U = truth()[0]
+    csi = lambda q: q[..., 0] / np.maximum(q[..., 1] + q[..., 2] - q[..., 0], 1)
+    for lab, lo, hi in (("Backtest Oct 2025 - May 2026", 20251001, 20260531), ("FALL 2026 (10/14 - 12/19)", 20261014, 20261219)):
+        for grp in ((1, 2, 3), (4, 5)):
+            ks = sorted(k for k in M if lo <= k[0] <= hi and k[1] in grp)
+            days = np.unique([k[0] for k in ks])
+            say(f"\n{lab}, Days {grp[0]}-{grp[-1]}: {len(ks)} maps, {len(days)} days")
+            for gn, gm in [("WEST COAST", a > 0), ("CALIFORNIA", (a >= 1) & (a <= 5)), ("OREGON / WASHINGTON", a >= 6)] + [("   " + AREAS[k], a == k) for k in range(1, 8)]:
+                for l, th, nm in ((2, .15, "Slight+"), (1, .05, "Marginal+")):
+                    T, lost = np.zeros((len(days), 2, 3)), set()
+                    for k in ks:
+                        j, p = np.searchsorted(days, k[0]), (P[k[0]].ravel() >= l) & gm
+                        f0, f1 = ((x >= th - 1e-6) & gm for x in (maps[k][2].ravel(), M[k]))
+                        T[j] += [[(f & p).sum(), f.sum(), p.sum()] for f in (f0, f1)]
+                        if p.sum() >= 10 and (f0 & p).any() and not (f1 & p).any():
+                            lost.add(k)
+                    q, b = T.sum(0), T[np.random.default_rng(0).integers(0, len(days), (3000, len(days)))].sum(1)
+                    lo_, hi_ = np.percentile(csi(b)[:, 1] - csi(b)[:, 0], [2.5, 97.5])
+                    fa = q[:, 1] - q[:, 0]
+                    say(f"  {gn:30s} {nm:9s} drawn {q[0, 1]:.0f} -> {q[1, 1]:.0f} (PP {q[0, 2]:.0f}) | false {fa[0]:.0f} -> {fa[1]:.0f} ({fa[1] / max(fa[0], 1) - 1:+.0%}) | CSI {csi(q)[0]:.3f} -> {csi(q)[1]:.3f} ({lo_:+.3f} to {hi_:+.3f})" + (f" | big days newly missed {len(lost)}" if lost else ""))
+            e = np.zeros((3, 2))
+            for k in ks:
+                if k[0] in U:
+                    y = np.asarray(U[k[0]]).ravel() > 0
+                    for h, gm in enumerate((a > 0, (a >= 1) & (a <= 5), a >= 6)):
+                        e[h] += [((x[gm] - y[gm]) ** 2).sum() for x in (maps[k][2].ravel(), M[k])]
+            if e.any():
+                say("  UFVS Brier error: West Coast %+.1f%%, California %+.1f%%, Oregon / Washington %+.1f%%" % tuple(100 * (e[:, 1] / e[:, 0] - 1)))
+    np.savez_compressed(D / ("el_nowet.npz" if os.environ.get("S251_NOWET") else "el.npz"), **{f"{v}_{d}": x.astype(np.float32) for (v, d), x in M.items()})
+    (C.OUTPUT / ("s251_el_nowet.txt" if os.environ.get("S251_NOWET") else "s251_el.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
-    f = {"area": area, "table": table, "truth": truth_build, "long": long, "maps": maps2, "levels": levels, "fallpull": fallpull, "falltable": falltable, "mod2": moderates2, "split4b": split4b, "robust": robust}[sys.argv[1]]
+    f = {"area": area, "table": table, "truth": truth_build, "long": long, "maps": maps2, "levels": levels, "fallpull": fallpull, "falltable": falltable, "mod2": moderates2, "split4b": split4b, "robust": robust, "el": el}[sys.argv[1]]
     f(*sys.argv[2:])

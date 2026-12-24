@@ -12521,3 +12521,40 @@ Checks (`output/s251_robust.txt`): the same cut with our value alone lowers the 
 **Third design, Slights and Marginals per area (EL, written before scoring; the fall is no longer unseen for this area of the map).** As E, with the targets PP Slight or higher and PP Marginal or higher in the cell:
 s = half our standardised calibrated value, half the area's own long-record value; per area and lead the bar gives the PP area of the training months; Oregon / Washington take-away only. All five leads.
 Pass: the Step 4 criteria, and in Los Angeles / San Diego the false cells do not go up on either period.
+
+
+**EL result: FAIL as one coast-wide rule** (Oregon / Washington lower last winter: Slight+ .171 -> .127, Marginal+ .241 -> .213 on Days 1-3), better everywhere else: West Coast Days 1-3 Slight+ .407 -> .454 last winter and
+.447 -> .522 this fall, Marginal+ .461 -> .498 and .406 -> .478. California Days 1-3 meets every criterion that applies to it (Slight+ +.047, range -.000 to +.094; Marginal+ +.041, +.015 to +.064; Los Angeles / San Diego false
+cells down in both periods, although its CSI is lower last winter). Days 4-5: false Slight cells in Los Angeles go up in both periods: FAIL.
+**191b again (soil rule .35 / 1, Days 1-3, Oregon / Washington box):** Slight+ .170 -> .168, Marginal+ .279 -> .295, false Marginal cells -24% last winter, -31% this fall (no PP impact at all in the box this fall).
+**Sensitivity found:** E2 without the recent-rain inputs loses 11/18 in the Bay Area on Days 2-3 (fall skill .754 -> .668). The average of the long-record models with and without them is stable: share kept 60 to 100%,
+skill .560 to .573 last winter (live .511) and .779 to .807 this fall (live .754), 8 of 8 and 2 of 2 events.
+
+**Final candidate W (fixed here before its combined maps were scored; the parts were chosen with both periods seen, so the combined score confirms the build, it is not independent evidence).** Valid October to May, Days 1-3 only:
+(1) Oregon / Washington box: 191 soil rule, .35 dry / 1 wet. (2) Moderates in all seven areas: E with the average of the two long-record models, share kept 80%. (3) Slights and Marginals in California: EL with the same average;
+a cell taken out of a Moderate stays at least Slight. Days 4-5 and June to September unchanged. Scored with the section 225 card on the whole country and by event.
+
+
+**Result for W: only the Moderate part holds.** Built as `scripts/s251_package.py` (order corrected before the numbers below: Moderates first, then the soil rule on Slights and Marginals only; in the first build the soil rule ran first and removed the
+December 9-11 Moderates in western Oregon / Washington). Days 1-3, whole-country scorecard (225) on last winter:
+- **M, Moderates by area: kept.** Last winter Moderate cells 685 -> 504, false 367 -> 204 (-44%), PP cells caught 300 -> 285 of 525, skill .511 -> .569, events 8 of 9 both, map-days 24 -> 21. This fall 159 -> 113, false 47 -> 20 (-57%),
+  caught 130 -> 123 of 162, skill .754 -> .785, events 2 of 3 both, map-days 7 -> 6. Whole country Moderate CSI .108 -> .118. Slight and Marginal outlines are unchanged, so UFVS, PP Slight and warning scores are neutral.
+  Lost event days: 12/21/2025 Day 1, 12/25/2025 Day 2, 11/19/2026 Day 3; in 12/9-11/2025 Day 3 is lost and 12/10 Day 2 gained.
+- **S, soil rule on Oregon / Washington Slights and Marginals: FAIL** (UFVS + reports Brier +.07%, worse in 100% of resamples; storms 0 better, 5 worse). By UFVS + reports the Oregon / Washington boxes of this fall were calibrated: Marginal 7% (590 cells),
+  Slight 18% (40 cells). PP shows no impact there. The Marginals are right by definition and empty by impacts; no change.
+- **C, California Slights and Marginals by area: TRADE-OFF** (UFVS -.21%, PP Slight+ .278 -> .287 at 99%, but warnings .138 -> .134, worse at 99%, and Los Angeles CSI lower last winter). Not proposed.
+
+**What separates 12/1/2026 from 12/26/2026 (exploratory).** Long-record chance of a PP Moderate, each season left out of its own fit, Los Angeles / San Diego, Day 3 (430 cool-season days 2007-2026 with rain in the forecast): 70% or more on 11 days, all 11
+Moderate or High; 80% or more on 5 days, 3 High (1/9/2023, 12/24/2025, 12/1/2026) and 2 Moderate. Day 2 at 80%: 8 days, 4 High, 4 Moderate. Day 1 at 80%: 9 days, 3 High, 5 Moderate, 1 Slight. 12/1/2026 had 88% on Day 3; the Bay Area Moderate of
+12/26/2026 has 6%. No such signal exists in the Bay Area (80% never reached on Day 3; at 60% 2 of 3 Moderate, no High). The uncapped first guess is no substitute: .70 or more somewhere on the West Coast on 24 Day 3 maps last winter, 1 with a PP High.
+
+**H, Los Angeles / San Diego High (exploratory: area and idea chosen after the look above, the 80% line before the cell counts).** A Moderate box there with a chance of 80% or more is a High; a High box without it is a Moderate. Fit to May 2025, so both events
+are outside it. Since October 2025 it fires on two days, 12/24/2025 and 12/1/2026, on all three leads, both PP High. High boxes in the area, Days 1-3: live 20 (PP High 1, High within a box 2, Moderate or High 12); with H 43 (15, 28, 41). Two events only.
+
+**Live step** `scripts/west_area.py` (switch `ENABLED`, off): parts M and H on, S and C off. Inputs: the run's 5-member GEFS file, control-member fields (2 s direct fetch), recent rain (optional). Parity with the scored maps: 65 runs, 576 maps, difference 0
+(`scripts/s251_parity.py`). Missing or empty inputs -> unchanged. A piece of a Moderate left outside the areas is dropped when the live size rule would drop it. On the 12/24 00Z run: the Day 3 Moderate for 12/26 (Bay 10, rest of N California 6 cells)
+becomes a Slight, Slight outline unchanged; Days 1-2 unchanged.
+
+**Limits.** Share kept (80%), Days 1-3 and the averaging were chosen with both periods seen; the bars come from one winter. Days 4-5 have no fix: the same rule loses 12/1/2026 there.
+
+**249 again on PP v5.4** (last winter, 258 N California Moderate cells: PP Moderate 14%, Slight 76%, less 10%): every candidate still fails (event score live 1.23; R .75, G 1.13, RG .70, CAP 0). Superseded by M.
