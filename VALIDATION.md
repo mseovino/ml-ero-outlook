@@ -12794,3 +12794,39 @@ A pass only earns the next step: the full live chain and the fixed scorecard (22
   no storm loses its last right box; and the Moderate part of the 225 card (the Marginals and Slights cannot change).
 - **Shown only, decides nothing:** each signal alone; the Northeast; REFS odds of rain above guidance inside the areas on the days since August that have them.
 - **If step 1 fails, that is the answer:** no second set of signals on these maps. Nothing goes live from this section.
+
+### 257 Result (run 2026-12-24; scripts/s257_d45_disagree.py; output/s257.txt) - GAP passes step 1, CUT fails
+385 valid days (2025-07-05 to 2026-10-04). Brier skill vs the impact truth (P(better than LIVE), seeds 0-2):
+
+| Stratum | LIVE | GAP | CUT |
+|---|---|---|---|
+| All | .0709 | .0752 (100%) | .0713 (100%) |
+| East cool | .0557 | .0574 (89%) | .0564 (100%) |
+| East warm | .0670 | .0703 (100%) | .0675 (100%) |
+| West cool | .1095 | .1171 (86-88%) | .1099 (60-63%) |
+| West warm | .0617 | .0700 (100%) | .0615 (3-4%, fails mark 3) |
+
+- **Areas against PP v5.4, East (threat score, LIVE to GAP):** Oct-May Marginal .270 to .278, Slight .074 to .098; Jun-Sep Marginal
+  .324 to .329, Slight .152 to .164.
+- **All four slopes are negative in every left-out month, both days:** the further E2 sits above one of its parts, the less often it verifies.
+- **Weak point:** half of the East cool gain (8.57 to 4.43) comes from one valid day, 2026-03-11. It stays positive without it.
+- Scored on a plain recalibration, not on the live chain (city share, dryness, office factors, area rules, East and West steps).
+  Step 2 is that chain and the fixed scorecard. Nothing is live.
+
+### 258 Result (run 2026-12-24; scripts/s258_stretch.py, s258_checks.py; output/s258.txt, s258b.txt) - no arm passes, and October to May cannot be decided yet; no map was drawn, nothing changes
+- **Data:** 287 Moderate areas of 10 boxes or more, 77 storms, 42% of the boxes right. 141 areas in 47 storms are mixed. Only **4 of those storms are from October to May** (8 needed), so for today's kind of storm the rule says "cannot be decided yet".
+- **Step 1**, how often a right box outranks a wrong box in the same area (0.5 = no skill), mean over the 47 storms:
+
+| Arm | Score | Gain over baseline (95% range) | P(higher), 95% needed | Storms better / worse, 3 for 2 needed | June-Sept / Oct-May | Marks |
+|---|---|---|---|---|---|---|
+| Baseline (finished value, raw first guess) | .556 | | | | | |
+| P, position | .571 | +.014 (-.028 to +.056) | 74% | 25 / 21 | +.014 / +.017 | fail, fail, ok |
+| A, agreement of the models | .557 | +.000 (-.011 to +.012) | 52% | 21 / 23 | +.001 / -.005 | fail, fail, fail |
+| PA, both | .580 | +.024 (-.019 to +.066) | 86% | 30 / 17 | +.022 / +.036 | fail, ok, ok |
+
+- **Alone:** raw first guess .62, finished value .59, distance to the edge .55, mean model rank .56, AIFS .50, GEFS .52, HRRR .55, AIGEFS .58. Inside a Moderate the global models' rain says next to nothing about which half verifies, and our own values say little.
+- **Checks added after the result:** the rain inputs line up with the truth on the whole map (.87-.90). A fit made only for the ranking inside an area lifts the baseline to .619, and all three arms are then below it (-.020 to -.024), so the failure does not come from the way the fit was made.
+- **REFS (shown only, decides nothing):** its odds of rain above guidance score **.77** on the 12 storms that have them (Days 1-2, since August), against .64 for the raw first guess and .59 for the finished value on the same storms; higher than the finished value in 10 of 12 and than HRRR in 10 of 10.
+  The comparison on the same storms was added after seeing the .77. Only 4 of the 12 are from October or later, and these are the days the REFS step was built on. It agrees with 236 and is a lead, not a result.
+- **October to May is mostly a different problem:** 29 areas in 15 storms, and in 10 of the 15 no box was right at all. There the question is whether to have the Moderate, not how far it reaches. From June to September 11 of 62 storms had no right box.
+- **Reading:** with what the finished maps are made of, the good half of a Moderate cannot be told from the bad half. No trim, and no second set of signals on these maps.
