@@ -12966,6 +12966,9 @@ on 2026-03-11; the scorecard result is also reported without that day.
 - **Reported, not judged:** Day 4 with S24 (Day 5 and S48 on Day 4 lie beyond the saved hours), each arm against T, each lead day.
 - **Known limits:** seed 0 only; the later cool-season steps and the REFS step are left out for all arms, as in 238.
 
+### 261 Deployed (2026-12-24)
+The forecaster approved the 54 h limit the same day. First update with it: 2026-12-25 16:50Z.
+
 ### 262 Result (2026-12-24): FAIL, the overnight limit stays at 18 h
 1,140 maps on Days 1-3, valid 2025-07-02 to 2026-09-30, truth PP v5.4. "False" = Moderate boxes where PP is below Slight.
 

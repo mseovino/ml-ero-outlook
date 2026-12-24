@@ -248,7 +248,7 @@ def q_lowrate(orig):
     return f
 
 
-AG_AGES = (6, 12, 18, 24)   # hours an AIGEFS may be older than the 06Z run, newest first (VALIDATION 261: up to 54 h still beats no update)
+AG_AGES = tuple(range(6, 55, 6))   # hours an AIGEFS may be older than the 06Z run, newest first: up to 54 h (VALIDATION 261; forecaster OK 2026-12-24)
 
 
 def fetch(init):

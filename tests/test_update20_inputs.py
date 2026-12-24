@@ -66,8 +66,15 @@ class Standins(unittest.TestCase):
         self.assertTrue(st["aigefs_06z"].startswith("lagged 18 h"), st)
         self.assertEqual(a.asked, [0, 6, 12, 18])      # newest first
 
-    def test_nothing_within_a_day_still_stops(self):
-        self.assertTrue(self.fetch((18, 25), *self.feeds(ag=()))["aigefs_06z"].startswith("FAILED"))
+    def test_aigefs_up_to_54_h(self):
+        a, e, s = self.feeds(ag=(42, 54))
+        self.assertTrue(self.fetch((16, 51), a, e, s)["aigefs_06z"].startswith("lagged 42 h"))
+        self.assertEqual(a.asked, [0, 6, 12, 18, 24, 30, 36, 42])
+        self.assertEqual(U._standin(a.path, I06), 42)
+
+    def test_nothing_within_54_h_still_stops(self):
+        for ag in ((), (60, 72)):
+            self.assertTrue(self.fetch((18, 25), *self.feeds(ag=ag))["aigefs_06z"].startswith("FAILED"))
 
     def test_ecmwf_feeds_still_wait(self):
         for clock, want in (((16, 51), "FAILED"), ((17, 29), "FAILED"), ((17, 31), "lagged 12 h")):
