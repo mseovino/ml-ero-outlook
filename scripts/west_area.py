@@ -5,6 +5,8 @@
   2. Oregon / Washington box: the 191 soil rule at .35 on dry ground, 1 on wet ground, on Slights and Marginals only.
   3. California Slights and Marginals: the same with the PP Slight and Marginal areas; a cell taken out of a Moderate stays at least Slight.
   4. Los Angeles / San Diego: a Moderate box where the long-record chance alone reaches 80% is shown as High (.70); a High there without it becomes a Moderate (.69).
+  5. Oregon / Washington Slights (251g): a Slight whose value (ours averaged with the long-record chance of a PP Slight) is below the bar becomes a Marginal (.149);
+     the bar keeps 80% of last winter's Slight cells. Nothing is added; Moderates and Marginals stay. Fit: scripts/s251g_river.py fit_live.
 Missing inputs -> that day unchanged. Values before the step are kept as pre_wa. Rollback: ENABLED = False. Fit: scripts/s251_package.py fit."""
 import datetime as dt
 from pathlib import Path
@@ -16,6 +18,7 @@ from scripts.impact_overlay import COOL, _small, day_rules, keep_corroborated, m
 
 ENABLED = True       # on since 2026-12-24, forecaster OK (VALIDATION 251d)
 MODERATES, LA_HIGH, SOIL, CALIFORNIA = True, True, False, False      # the parts, once ENABLED; SOIL and CALIFORNIA failed or were a trade-off (251)
+OW_SLIGHTS = True    # on since 2026-12-24, forecaster OK (VALIDATION 251g); False takes away only this part
 HIGH_LINE = .80      # long-record chance of a PP Moderate in the Los Angeles / San Diego area that turns a Moderate box into a High
 K_DRY = .35
 FIT = Path(__file__).with_name("west_area.npz")
@@ -170,6 +173,26 @@ def long_record(day, X, ok, F):
     return L
 
 
+def ow_slights(g, cal, day, X, ok, F):
+    """Step 5: (map, cells changed). Oregon / Washington Slights below the bar become Marginals."""
+    area = F["area"].ravel()
+    ar = area[area > 0]
+    Z = np.column_stack([TR.get(n, lambda x: x)(X[:, j].astype(float)) for j, n in enumerate(NAMES)])
+    own = [c for k in range(1, 8) for c in ((ar == k).astype(float), (ar == k) * Z[:, 1])]
+    L = np.zeros(len(ar))
+    for h, cols in enumerate((np.arange(len(NAMES)), np.array([j for j, n in enumerate(NAMES) if not n.startswith("wet")]))):
+        z, p = np.column_stack([Z[:, cols], *own]), F[f"ow_{day}_{h}"]
+        c = z.shape[1]
+        L += (np.nan_to_num((z - p[:c]) / p[c:2 * c]) @ p[2 * c:3 * c] + p[-1]) / 2
+    a, b, m, q, bar = F[f"ow_bar_{day}"]
+    x = np.asarray(g, float).copy()
+    v = x.ravel()[area > 0]
+    s = ((lgt(np.nan_to_num(np.asarray(cal, float))).ravel()[area > 0] - a) / b + (L - m) / q) / 2
+    cut = (ar >= 6) & ok & (v >= .15 - E6) & (v < .40 - E6) & (s < bar)
+    x.flat[np.flatnonzero(area > 0)[cut]] = .149
+    return x, int(cut.sum())
+
+
 def load_inputs(init):
     """GEFS member rain (made by the nightly run), control-member fields (kept file or a direct fetch of about 60 small pieces), recent rain (optional)."""
     from ero import config as C
@@ -195,7 +218,7 @@ def load_inputs(init):
 def step(init, sh, cal, raw, valid, model, aifs=None, inputs=None, parts=None):
     """(final grids, grids before the step, meta record). Any failure -> that day unchanged."""
     sh, before, rec = dict(sh), {}, {}
-    mod, soil, cal_s, high = parts or (MODERATES, SOIL, CALIFORNIA, LA_HIGH)
+    mod, soil, cal_s, high, ow = (*parts, False)[:5] if parts else (MODERATES, SOIL, CALIFORNIA, LA_HIGH, OW_SLIGHTS)
     days = [d for d in sorted(sh) if (applies(d, valid[d]) if parts is None else d in (1, 2, 3) and valid[d] // 100 % 100 in COOL)]
     if not days:
         return sh, before, rec
@@ -222,6 +245,8 @@ def step(init, sh, cal, raw, valid, model, aifs=None, inputs=None, parts=None):
                 g = california(g, was, S, area, L[0].reshape(g.shape))
             if high:
                 g = la_high(g, L[2], area)
+            if ow:
+                g, r["ow_slights_cut"] = ow_slights(g, cal[d], d, X, ok, F)
             r["high_added"] = int(((g >= .70 - E6) & (np.nan_to_num(np.asarray(g0, float)) < .70 - E6)).sum())
             new = np.where(np.isfinite(np.asarray(g0, float)), g, g0).astype(np.asarray(g0).dtype)
             r.update(mdt_after=n(new, .40), slgt_after=n(new, .15), mrgl_after=n(new, .05),

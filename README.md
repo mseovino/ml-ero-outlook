@@ -120,7 +120,8 @@ practically perfect ERO (section 128).
 - **West Coast Moderates by area, Days 1-3** (Oct-May, `VALIDATION.md` 251; `scripts/west_area.py`): the coast is split into seven areas (Los Angeles / San Diego,
   Bay Area, rest of Northern California, Central, deserts, west and east Oregon / Washington). In each, our value is averaged with what the same kind of forecast led to there
   since 2007, and a Moderate has to pass that area's bar. In the replay of last winter false Moderate cells fall by 45% with the same events caught (this fall 60%). In Los Angeles / San Diego a High is
-  shown when the long record alone gives 80% or more. Slights and Marginals are unchanged. Values before the step: `pre_wa`. Rollback: `ENABLED = False`.
+  shown when the long record alone gives 80% or more. In Oregon / Washington the weakest Slights become Marginals
+  (251g: false Slight cells down 27% last winter and 56% this fall, 7% of the right ones lost). Other Slights and all Marginals are unchanged. Values before the step: `pre_wa`. Rollback: `ENABLED = False`.
 - **REFS step, Days 1-3** (from the 2026-12-24 00Z run, `VALIDATION.md` 227-237; `scripts/live_refs.py`, `scripts/refs_last.py`): the very last step.
   Marginal and Slight cells are re-ranked by the REFS chance of rain above flash flood guidance (cells where REFS shows more than is usual at that
   level go up, less go down; the number of cells drawn stays about the same over a season). **Moderate and High are never changed or added.** Overnight Days 1-2 use the

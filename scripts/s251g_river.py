@@ -171,7 +171,12 @@ def test(d):
     (C.OUTPUT / f"s251g_{d}.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
-def rule():
+def fit_live():
+    """Arm N of the rule: weights and bars into scripts/west_area.npz, the scored maps into data/processed/s251g/maps_N.npz (for s251g_parity)."""
+    rule(save=True)
+
+
+def rule(save=False):
     import warnings
     warnings.simplefilter("ignore", RuntimeWarning)
     from scipy import ndimage as ndi
@@ -183,7 +188,7 @@ def rule():
     say = lambda s="": (print(s, flush=True), out.append(s))
     z, UR = np.load(W.D / "package.npz"), truth()[1]
     maps = {**W._bases(), **W._falls()[0]}
-    T, CUT = {}, {}
+    T, CUT, PAR = {}, {}, {}
     for d in (1, 2, 3):
         v, i, a, X, c, _, P = K.rows(d)
         wet = X[:, 1] >= .5
@@ -210,11 +215,16 @@ def rule():
                 Z = W.design(X, a, cols, True)
                 if arm == "R":
                     Z = np.column_stack([Z, E])
-                L += W.Logit().fit(Z[tr], y[tr]).lin(Z) / 2
+                f = W.Logit().fit(Z[tr], y[tr])
+                L += f.lin(Z) / 2
+                if arm == "N":
+                    PAR[f"ow_{d}_{K.VERS.index(cols)}"] = np.concatenate([f.m, f.s, f.f.coef_[0], f.f.intercept_])
             b = win & wet
             s = ((cal - cal[b].mean()) / cal[b].std() + (L - L[b].mean()) / L[b].std()) / 2
             for keep in (.8, .7, .9):
                 bar = np.quantile(s[win & sl], 1 - keep)
+                if keep == .8 and arm == "N":
+                    PAR[f"ow_bar_{d}"] = np.array([cal[b].mean(), cal[b].std(), L[b].mean(), L[b].std(), bar])
                 if keep == .8:
                     CUT[arm, d] = v[sl & (s < bar)], i[sl & (s < bar)]
                 for lab, w in (("last winter", win), ("this fall", v >= 20261014)):
@@ -245,6 +255,14 @@ def rule():
         for d in (1, 2, 3):
             for x, j in zip(*CUT[arm, d]):
                 B[int(x), d].flat[j] = .149
+        if save and arm == "N":
+            from scripts import west_area as WA
+            with np.load(WA.FIT) as q:
+                old = {k: q[k] for k in q.files if not k.startswith("ow_")}
+            np.savez_compressed(WA.FIT, **old, **PAR)
+            np.savez_compressed(D / "maps_N.npz", **{f"N_{x}_{d}": g.astype(np.float64) for (x, d), g in B.items()})
+            print("saved", sorted(PAR), len(B), "maps", flush=True)
+            return
         for lab, lo, hi in (("last winter", 20251001, 20260531), ("this fall", 20261014, 20261219)):
             f, o2 = (lambda m: {k: g for k, g in m.items() if lo <= k[0] <= hi and k[0] in PP and k[0] in UR}), []
             card(f"{arm} against the live map, {lab}, whole country, Days 1-3", f(A), f(B), PP, UR, FW, o2)
@@ -254,4 +272,4 @@ def rule():
 
 
 if __name__ == "__main__":
-    {"pull": pull, "test": lambda d: test(int(d)), "rule": rule}[sys.argv[1]](*sys.argv[2:])
+    {"pull": pull, "test": lambda d: test(int(d)), "rule": rule, "fit_live": fit_live}[sys.argv[1]](*sys.argv[2:])

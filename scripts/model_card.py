@@ -31,7 +31,8 @@ WEST_COOL = ("last step, since 2026-12-22 (VALIDATION 191a): the calibrated valu
              "ground (GEFS soil moisture >= the 70th percentile) and the area rules run again; values only go down")
 WEST_AREA = ("after the Pacific Northwest step (VALIDATION 251): in each of seven areas the calibrated value is averaged with a logistic model of PP Moderates "
              "2007-2025 (GEFS rain, moisture transport, instability, rarity, recent rain); a Moderate needs the area's bar (80% of last winter's number of "
-             "Moderate cells) and at least a Slight. Los Angeles / San Diego: High only where that model alone gives 80% or more")
+             "Moderate cells) and at least a Slight. Los Angeles / San Diego: High only where that model alone gives 80% or more. Oregon / Washington Slights (251g): "
+             "below a bar on our value averaged with the long-record chance of a PP Slight a Slight is shown as a Marginal (keeps 80% of last winter's Slight cells)")
 
 
 def w(s=""):
