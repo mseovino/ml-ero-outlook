@@ -12741,3 +12741,29 @@ Choice between A and T by Brier error for Slight on 2007-2019, leaving seasons o
 | 12/24 Day 1 | 195 / 161 / 140 / 74 | 165 / 100 / 63 / 30 |
 - **Why Day 4 was so large:** the GEFS-only model gave a median of 35% over the region; with the AI and ECMWF ensembles 81%, and 100% in 56 boxes. 126 boxes sit at the display cap of 69%, so the impact step sees one flat value (it returns about 43%) and has no gradient left to shrink the Slight. No other Northeast map on Days 4-5 since 10/2025 had more than 3 boxes at 55% or more. The one comparable map in the East (valid 12/06/2026) verified at Slight or higher in 99% of the boxes at 68% or more, so the high values are not wrong as such; two storms cannot support a rule.
 - The East step removes the Moderate and the 25% area on Days 4-5 but does not touch the size of the Slight.
+
+## 257 Days 4-5: trust the blend less where the models disagree (pre-registered 2026-12-24, before any candidate number)
+**Question:** at the same Days 4-5 value, does a box verify less often when the blend (E2) sits far above one of its parts, and
+does using that give better Marginal and Slight areas?
+
+**Seen beforehand (so not evidence):** the 188 diagnostic (East boxes where E2 is more than 1 logit above the blend without the
+GEFS verified far less than forecast), and the run of 12/21/2026 for 12/24: Northeast Slight boxes on Day 4 were 160 on the live
+chain, 184 without the 69% cap, 123 from the GEFS-only model. This corrects the note in the 12/24 replay: the cap did not
+make the Slight larger; the blend did. The 12/24 storm is outside the test period and is not used.
+
+**Rows:** the 188 rows (Days 4-5, valid 2025-07-05 to 2026-10-04), leave-one-month-out throughout.
+**Arms**, each with the same recalibration to the impact truth as in 188 (logistic on its terms + region x season, then isotonic):
+- **LIVE** E2 alone.
+- **GAP** E2 plus max(0, E2 - NB) and max(0, E2 - GEFS-only), in logits, separate slopes for East and West. NB = blend without the GEFS.
+- **CUT** E2 held to at most NB + 1 logit, East only (the follow-up named in 188).
+
+**Passes if all hold:**
+1. East Oct-May Brier skill higher than LIVE with P(better) >= 80% at seeds 0-2 (7-day blocks).
+2. Skill over all regions and months not lower.
+3. None of East warm / West cool / West warm has P(better) < 10%.
+4. Areas at .05 and .15 against PP v5.4 (threat score, East, Oct-May and Jun-Sep): the mean of the four not lower, and neither
+   Slight score lower by more than .005.
+5. The East Oct-May skill gain stays positive when the single most helpful valid day is left out.
+A pass only earns the next step: the full live chain and the fixed scorecard (225). Both passing: the larger East Oct-May gain.
+**Reported, not deciding:** verification by size of each gap; the 12/21 run through a passing arm.
+**Limits:** one cool season. Nothing goes live from this section without the forecaster's OK.
