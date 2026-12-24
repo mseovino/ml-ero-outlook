@@ -12927,3 +12927,14 @@ on 2026-03-11; the scorecard result is also reported without that day.
 - **What the update is worth:** FULL against the overnight map is BETTER on the scorecard (Slight+ better in 86 storms, worse in 55). Without the AIGEFS that turns into a loss, so on outage days the overnight map is the better one to keep.
 - **Check:** the refitted FULL differs a little from the saved fits of 11/1 (mean .001, correlation .998, single boxes up to .21; cause not traced). NOAG is compared with a FULL from the same fits.
 - **Wait for the 06Z AIGEFS (descriptive):** by the posting times on AWS, in the last 53 days it was there by 16:50Z on 37 days, came between 16:50Z and 18:30Z on none, later on 14 and not at all on 2. The wait until 17:30Z before a stand-in is allowed has only made the update later. Dropped the same day for the AIGEFS (forecaster OK).
+
+## 261 How old may the AIGEFS in the Days 2-3 midday update be? (pre-registered 2026-12-24, before any 261 number)
+- **Why:** the update takes an AIGEFS up to 24 h older than the 06Z run and stops when there is none (260: without any it is worse than no update). Runs often come 12-48 h late, so on some days an older one is all there is. Whether a stand-in of any age beats the overnight map was never tested.
+- **Arms, Days 2-3, same past days, same month-out fits and same chain as 260:** NIGHT, FULL (06Z run), and the update with the AIGEFS fields taken from the 00Z run of the same day (S6), of the day before (S30) and of two days before (S54), at the same valid hours. Nothing is refitted.
+- **An age may be proposed as the limit if it and every younger one tested meet all of these** (truths as in 225, PP v5.4):
+  1. All maps against NIGHT: PP Slight+ threat score not lower; PP Marginal+ and the Slight+ score against warnings not lower by more than .002; UFVS+reports Brier not worse.
+  2. October-May and June-September separately: PP Slight+ not lower than NIGHT by more than .005.
+  3. Slight+ boxes within 15% of FULL.
+- If S6 fails, the stand-in used today is itself in doubt, and that goes to the forecaster.
+- **Reported, not judged:** each age against FULL, Moderates, Day 2 and Day 3 separately.
+- **Known limits:** NIGHT has a fresh 00Z AIGEFS here, which it mostly lacks on real outage days, so the comparison leans against the stand-ins. The later cool-season steps are left out for all arms, as in 260.
