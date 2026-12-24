@@ -12850,6 +12850,23 @@ Northwest cut, East step. No other change, and no second version of GAP.
 on 2026-03-11; the scorecard result is also reported without that day.
 **A pass is not a deployment:** it still needs the blend without the GEFS running live, a parity check, and the forecaster's OK.
 
+### 257 Step 2 result (run 2026-12-24; scripts/s257b_chain.py; output/s257b.txt) - FAIL on mark 4 as written; nothing live
+| Maps | PP Slight+ | PP Marginal+ | Warnings Slight+ | UFVS+reports Brier | Storms better / worse (PP) |
+|---|---|---|---|---|---|
+| All (733) | .192 -> .197 (98%) | .357 -> .361 | .125 -> .126 | -0.13% | 61 / 49 |
+| Oct-May (322) | .118 -> .127 (90%) | .308 -> .315 | .084 -> .082 | -0.21% | 20 / 9 |
+| Jun-Sep (411) | .206 -> .209 (97%) | .367 -> .371 | .131 -> .132 | -0.11% | 41 / 40 |
+| East | .193 -> .195 (81%) | .356 -> .359 | .131 -> .130 | -0.13% | 40 / 45 |
+| West | .191 -> .203 (100%) | .360 -> .368 | .110 -> .116 | -0.15% | 21 / 4 |
+| Fall 2026, unseen (18 maps, 9 runs) | .000 -> .000 | .089 -> .089 | .000 -> .000 | **+0.11%** (P(worse) 76%) | 0 / 0 |
+
+- Marks 1 (scorecard BETTER), 2 and 3 hold. **Mark 4 fails:** the Brier score on the unseen fall runs is .11% worse, and the mark says not worse. Threat scores there do not change.
+- **What mark 4 had to work with:** 9 runs, 11/2-11/13 valid days, no Slight drawn or verified well, and most of the change comes from one map (valid 11/13, Day 5). The ECMWF ensemble files for later November runs
+  could not be fetched (the laptop's download limit stops below 150 GB free). It says little either way, but the rule was set first and it stands.
+- **The gain is mostly in the West.** In the East, the reason for the test, Slights gain .002 and more storms get worse than better (40 / 45). Without 2026-03-11 Oct-May stays .116 -> .125.
+- **Cost:** Days 4-5 Moderates nearly disappear in October-May: warned boxes inside 67 -> 6, false boxes 23 -> 0.
+- **What could change this:** the same GAP, unchanged, on enough unseen runs with real storms (the December runs are only in the cloud archive), pre-registered as its own test. No second version.
+
 ## 259 Summer: the same places run too hot or too cold both years (pre-registered 2026-12-24, before any 259 score)
 - **Why:** the 12/24 audit of the current chain found that, place by place, the summer 2025 error of our Marginals and Slights predicts the summer 2026 error (2.5-degree blocks, Days 1-3; own recount: correlation .57 / .61 against
   PP Marginal / Slight, .51 / .66 against warnings, .71 / .78 against UFVS with reports; shuffled blocks stay below .17). Too hot both years: Arizona west of 110W, the northern Plains, the Florida peninsula. Too cold: New Mexico,

@@ -112,7 +112,26 @@ def _site_map(mp, out):
                 shutil.copy2(f, out / "map" / f.name)
 
 
+def prune(names, newest=14):
+    """State snapshots that may be deleted: all but the newest 14 and the first one of every week (Monday to Sunday, UTC).
+    Until 2026-12-24 only the newest 14 were kept, about a day and a half of the only complete archive."""
+    out, weeks = [], set()
+    old = sorted(n for n in names if n.startswith("state-"))[:-newest]
+    for n in old:
+        try:
+            wk = dt.datetime.strptime(n[6:14], "%Y%m%d").isocalendar()[:2]
+        except ValueError:
+            continue   # not a name this rule knows: leave it alone
+        if wk in weeks:
+            out.append(n)
+        weeks.add(wk)
+    return out
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["prune-list"]:   # names on stdin, names to delete on stdout
+        print("\n".join(prune(sys.stdin.read().split())))
+        raise SystemExit
     cmd, arg = sys.argv[1], sys.argv[2]
     if cmd == "pack-static":
         pack(arg, _files(STATIC_FILES, STATIC_DIRS))

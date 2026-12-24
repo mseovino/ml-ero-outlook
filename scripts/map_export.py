@@ -740,6 +740,9 @@ def export(s):
                             fld["lines"] = lines(np.where(L, zu["prob"].astype(float), 0.0))
                     if fld is not None:
                         dd["fields"]["fg_u20"] = fld
+                    late = [f"{k}: {v[:12].strip()}" for k, v in mu.get("lagged_inputs", {}).items()]   # e.g. "aigefs_06z: lagged 18 h"
+                    if late:
+                        dd["upd_late"] = late
             except Exception:
                 traceback.print_exc()
         if day <= 3:  # impact-scale v3.3 of the Day 1 16Z / Days 2-3 ~17Z update (live_impact_overlay update; display only)
@@ -835,7 +838,13 @@ def run_health(s):
     if not h:
         return None
     bad = [f"{k}: {v}" for k, v in h.get("components", {}).items() if v != "ok" and not str(v).startswith("skipped")]
-    return {"status": h.get("status"), "notes": [str(w)[:160] for w in (bad + h.get("warnings", []))[:4]]}
+    try:   # steps of the impact chain that failed and were skipped (2026-12-24 audit)
+        from scripts.live_impact_overlay import step_errors
+        imp = [f"impact {e}" for e in step_errors(json.loads((LIVE / s / "meta_impactov.json").read_text()))]
+    except FileNotFoundError:
+        imp = ["impact chain: not made"]
+    return {"status": "DEGRADED" if imp and h.get("status") == "COMPLETE" else h.get("status"),
+            "notes": [str(w)[:160] for w in (imp + bad + h.get("warnings", []))[:4]]}
 
 
 EARLY = C.OUTPUT / "early"  # early preliminary run (workflow mode early; display only, never archived or scored)

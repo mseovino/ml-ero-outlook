@@ -299,7 +299,7 @@ def run(init):
         raise SystemExit(f"{s}: the 00Z run's archive / inputs are missing; the nightly run must come first")
     out = UPD / f"{s}_u20"
     if out.exists():
-        shutil.rmtree(out)
+        shutil.rmtree(out)   # a finished update was moved aside by safe_run
     out.mkdir(parents=True)
     meta = {"created_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "init": f"{init:%Y-%m-%d} 00Z",
             "update": "Days 2-3 update T1+Q (12Z GEFS, 06Z AIGEFS / AIFS ENS / AIFS Single, 00Z FFG); experimental, categories on the afternoon layer (sections 87/87b)",
@@ -352,6 +352,37 @@ def run(init):
     print(f"Days 2-3 update written to {out}: {meta['max_prob']}", flush=True)
 
 
+def _finished(p):
+    try:
+        return json.loads((p / "meta_update.json").read_text()).get("status") == "ok"
+    except Exception:
+        return False
+
+
+def safe_run(init):
+    """run(), keeping a finished update of the same day until the new one is finished too (2026-12-24 audit)."""
+    out = UPD / f"{init:%Y%m%d}_u20"
+    keep = out.with_name(out.name + ".keep")   # not a name any other step looks for
+
+    def restore():
+        if out.exists():
+            shutil.rmtree(out)
+        keep.rename(out)
+    if keep.exists():   # an earlier attempt was killed half way
+        shutil.rmtree(keep) if _finished(out) else restore()
+    if _finished(out):
+        out.rename(keep)
+    try:
+        run(init)
+    except BaseException:
+        if keep.exists():
+            restore()
+            print(f"{init:%Y%m%d}: new update failed; the earlier one is kept", flush=True)
+        raise
+    if keep.exists():
+        shutil.rmtree(keep)
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["fit"]:
         fit()
@@ -359,4 +390,4 @@ if __name__ == "__main__":
         fit_q()
     else:
         d = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.datetime.now(dt.timezone.utc).date()
-        run(dt.datetime.combine(d, dt.time(0)))
+        safe_run(dt.datetime.combine(d, dt.time(0)))

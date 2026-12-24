@@ -592,6 +592,8 @@ function plainNote(n) {
   if ((m = /^aigefs: lagged (\d+) h/.exec(n))) return `The AIGEFS ensemble was late, so this run used the one from ${m[1]} hours earlier.`;
   if ((m = /^aifsens_ep: lagged (\d+) h/.exec(n))) return `The AIFS ensemble was late, so this run used the one from ${m[1]} hours earlier.`;
   if ((m = /^aigefs: (\d+) of (\d+) members/.exec(n))) return `Only ${m[1]} of ${m[2]} AIGEFS members had arrived.`;
+  if (/^impact chain/.test(n)) return "The impact steps did not run. The map shown is the coverage scale, which runs higher.";
+  if ((m = /^impact ([^:]+) step:/.exec(n))) return `The ${m[1]} adjustment could not run, so this map is without it.`;
   if (/^aigefs: FAILED/.test(n)) return "The AIGEFS ensemble was missing from this run.";
   if ((m = /^Day (\d): r_ag_pk6 on (\d+)% of land/.exec(n))) return `Day ${m[1]}: AIGEFS rain compared with flood guidance covered only ${m[2]}% of land.`;
   return n;
@@ -604,6 +606,7 @@ function status() {
   const li = [];
   if (newest < want) { say("Latest run is missing", "bad"); li.push(`The ${runName(want)} run is not here yet. The newest one is ${runName(newest)}.`); }
   else if (cur.early) { say("Early run", "warn"); li.push("This is the early look. The official run replaces it near 07Z. Some ensembles may not be in yet."); }
+  else if (h && (h.notes || []).some(n => /^impact/.test(n))) say("A map step did not run", "warn");
   else if (h && h.status && h.status !== "COMPLETE") say((h.notes || []).some(n => /FAILED/.test(n)) ? "An input was missing" : "Some inputs were late", "warn");
   else say(cur.init === newest ? "Up to date" : "Past run", "");
   if (h && h.status !== "COMPLETE") li.push(...(h.notes || []).map(plainNote));
@@ -741,6 +744,7 @@ function notes(D) {
   if (S.base === "fg_imp" && D.hiend) n.push(["Higher-end potential, hatched", HIEND]);
   if (D.refs && D.refs[S.base]) n.push(["REFS adjustment", /^not applied/.test(D.refs[S.base]) ? `REFS guidance was not used here: ${D.refs[S.base].replace(/^not applied \(?|\)$/g, "")}.`
     : `Marginal and Slight areas are adjusted by the chance of rain above flash flood guidance (${D.refs[S.base]}). Moderate and High are not changed.`]);
+  if (D.upd_late && /^fg_(imp_upd|u20)/.test(S.base)) n.push(["Older inputs", D.upd_late.map(x => { const m = /^(\w+)_06z: lagged (\d+) h/.exec(x); return m ? `The 06Z ${({ aigefs: "AIGEFS", aifsens_ep: "AIFS ensemble", aifs_single: "AIFS" })[m[1]] || m[1]} was not in, so this update used the run from ${m[2]} hours earlier.` : x; }).join(" ")]);
   if (S.base === "refs") {
     const F = refsNow(), g = F && F.gap[S.rkey];
     n.push(["REFS chances", S.rkey === "qpf" ? "The probability-matched mean of the ensemble, with the 6-hour totals added up." : "The ensemble's own neighborhood chances. Whole day shows the highest window at each spot, so neighboring spots can peak at different times. The slider steps through the day."]);

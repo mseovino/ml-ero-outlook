@@ -60,9 +60,9 @@ def main():
     start = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.date(2023, 1, 18)
     end = dt.date.fromisoformat(sys.argv[2]) if len(sys.argv) > 2 else dt.date.today() - dt.timedelta(days=1)
     days = [start + dt.timedelta(days=k) for k in range((end - start).days + 1)]
-    t0, bad = time.time(), []
+    t0, bad, tried = time.time(), [], 0
     for k, d in enumerate(days, 1):
-        init = dt.datetime(d.year, d.month, d.day)
+        init, tried = dt.datetime(d.year, d.month, d.day), k
         try:
             s = pull(init)
         except Exception as e:
@@ -72,7 +72,7 @@ def main():
                 traceback.print_exc()
                 break
         print(f"[{k}/{len(days)}] {d} {s} ({time.time() - t0:.0f}s)", flush=True)
-    print(f"done: {len(days) - len(bad)} ok/have, {len(bad)} failed: {[str(b) for b in bad[:40]]}", flush=True)
+    print(f"done: {tried - len(bad)} ok/have, {len(bad)} failed: {[str(b) for b in bad[:40]]}, {len(days) - tried} not tried", flush=True)
 
 
 if __name__ == "__main__":

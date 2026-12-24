@@ -90,7 +90,7 @@ jobs:
           PY
           rm -rf /tmp/early_out && cp -r output /tmp/early_out
           ERO_EARLY=1 ERO_OUTPUT_DIR=/tmp/early_out python -m scripts.live_archive --init "$D" 2>&1 | tee -a logs/early.log             || echo "FAILED_STEPS=${FAILED_STEPS:-} early" >> "$GITHUB_ENV"
-          ERO_OUTPUT_DIR=/tmp/early_out python -m scripts.live_impact_overlay "$S" 2>&1 | tee -a logs/early.log || true
+          ERO_OUTPUT_DIR=/tmp/early_out python -m scripts.live_impact_overlay "$S" 2>&1 | tee -a logs/early.log || echo "FAILED_STEPS=${FAILED_STEPS:-} early-impact" >> "$GITHUB_ENV"
           if [ -d "/tmp/early_out/live/$S" ]; then
             rm -rf output/early && mkdir -p output/early && cp -r "/tmp/early_out/live/$S" "output/early/$S"
             echo "early run ready at $(date -u +%H:%MZ)" | tee -a logs/early.log
@@ -101,8 +101,12 @@ jobs:
         run: |
           set -o pipefail
           case "$GITHUB_REF_NAME" in run/nightly-*) INIT="${GITHUB_REF_NAME#run/nightly-}";; esac
-          python -m scripts.live_archive ${INIT:+--init "$INIT"} 2>&1 | tee logs/archive.log \
-            || echo "FAILED_STEPS=${FAILED_STEPS:-} archive" >> "$GITHUB_ENV"
+          if ! python -m scripts.live_archive ${INIT:+--init "$INIT"} 2>&1 | tee logs/archive.log; then
+            echo "FAILED_STEPS=${FAILED_STEPS:-} archive" >> "$GITHUB_ENV"
+          elif D="${INIT:-$(date -u +%Y-%m-%d)}"; [ ! -d "output/live/${D//-/}" ]; then   # a late GEFS makes the step pick yesterday's run and exit normally
+            echo "no run for $D: the 00Z GEFS was not complete" | tee -a logs/archive.log
+            echo "FAILED_STEPS=${FAILED_STEPS:-} archive-not-today" >> "$GITHUB_ENV"
+          fi
 
       - name: FFG-calibrated probability and shadow first guess (display only; VALIDATION.md sections 80-81)
         if: env.MODE == 'nightly'
@@ -114,7 +118,8 @@ jobs:
         if: env.MODE == 'nightly'
         run: |
           set -o pipefail
-          case "$GITHUB_REF_NAME" in run/nightly-*) INIT="${GITHUB_REF_NAME#run/nightly-}"; INIT="${INIT//-/}";; esac
+          case "$GITHUB_REF_NAME" in run/nightly-*) INIT="${GITHUB_REF_NAME#run/nightly-}";; esac
+          INIT="${INIT:-}"; INIT="${INIT//-/}"   # the workflow input is YYYY-MM-DD
           python -m scripts.live_impact_overlay ${INIT:-} 2>&1 | tee logs/impactov.log || echo "FAILED_STEPS=${FAILED_STEPS:-} impactov" >> "$GITHUB_ENV"
 
       - name: Impact-scale shadow hindcast / corrected reruns for archived runs (display only; scripts/shadow_hindcast.py)
@@ -217,6 +222,7 @@ jobs:
           python -m scripts.map_export 0 2>&1 | tee logs/map.log || echo "FAILED_STEPS=${FAILED_STEPS:-} map" >> "$GITHUB_ENV"
 
       - name: Save state and new HREF captures
+        id: save
         if: always() && env.MODE != 'early'
         run: |
           set -euo pipefail
@@ -226,9 +232,9 @@ jobs:
           stamp=$(date -u +%Y%m%dT%H%MZ)
           python -m scripts.cloud_state pack-state "/tmp/state-$stamp.tar.gz"
           gh release upload state "/tmp/state-$stamp.tar.gz"
-          # keep the newest 14 state snapshots
-          gh release view state --json assets -q '[.assets[].name | select(startswith("state-"))] | sort | .[:-14][]' \
-            | while read -r old; do gh release delete-asset state "$old" -y; done
+          # keep the newest 14 state snapshots and the first one of every week (scripts/cloud_state.py prune)
+          gh release view state --json assets -q '.assets[].name' | python -m scripts.cloud_state prune-list \
+            | while read -r old; do if [ -n "$old" ]; then gh release delete-asset state "$old" -y; fi; done
           for m in href refs rrfs; do
             new=$(find data/processed/$m -name "${m}_*.npz" -newer /tmp/run_start 2>/dev/null || true)
             if [ -n "$new" ]; then
@@ -238,6 +244,7 @@ jobs:
           done
 
       - name: Push recent results to the results branch (laptop mirror via git; scripts/pull_cloud_results.py)
+        id: results
         if: always() && env.MODE != 'early'
         run: |
           set -euo pipefail
@@ -254,6 +261,7 @@ jobs:
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" results
 
       - name: Publish public site
+        id: site
         if: always() && vars.SITE_REPO != ''
         env:
           SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
@@ -295,6 +303,11 @@ jobs:
         if: always()
         run: |
           set +e
+          # steps that stop on an error do not write FAILED_STEPS themselves (2026-12-24 audit)
+          for o in "save-state ${{ steps.save.outcome }}" "results-push ${{ steps.results.outcome }}" "site-publish ${{ steps.site.outcome }}"; do
+            case "$o" in *" failure") FAILED_STEPS="${FAILED_STEPS:-} ${o% *}";; esac
+          done
+          if [ "${{ job.status }}" = "failure" ] && [ -z "${FAILED_STEPS:-}" ]; then FAILED_STEPS=" setup-or-restore"; fi
           d=/tmp/status; rm -rf $d; mkdir -p $d/logs
           cp logs/*.log $d/logs/ 2>/dev/null
           # keep a history across runs (2026-12-02): every run's one-line outcome, and the logs of the last 15 runs

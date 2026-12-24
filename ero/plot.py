@@ -4,6 +4,9 @@ from functools import lru_cache
 import matplotlib
 
 matplotlib.use("Agg")
+from pathlib import Path
+
+import cartopy
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import matplotlib.pyplot as plt
@@ -19,6 +22,9 @@ NAMES = ["Marginal (5%+)", "Slight (15%+)", "Moderate (40%+)", "High (70%+)"]
 INTERNAL_LEVELS = [0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 1.01]
 INTERNAL_COLORS = ["#3fcf3f", "#f2ec3a", "#f0a650", "#f04a43", "#a8403c", "#e64be0"]
 INTERNAL_NAMES = ["5%", "15%", "25%", "40%", "55%", "70%"]
+# coastline, borders and states (Natural Earth 1:50m, public domain) ship with the repository: the nightly run used to download
+# them every time, and a server outage would have stopped it (2026-12-24 audit)
+cartopy.config["pre_existing_data_dir"] = Path(__file__).with_name("natural_earth")
 ZOOM = 5  # 0.5 deg -> 0.1 deg for drawing
 PC = ccrs.PlateCarree()
 

@@ -518,7 +518,7 @@ Groups:
 | `s217_pull` | Section 217 data, for the ~17Z Days 2-3 update: 12Z RRFS hourly rain f025-f072 (d2 = f25-48, d3 = f49-72) -> data/processed/rrfs_12z/rrfs_<init>.npz, and the 12Z REFS FFG / ARI exceedance fields for d |
 | `s218_convective` | Section 218 (exploratory, forecaster's question): is the REFS FFG gain in cool-season convection as large as in summer? Areas split by HRRR most-unstable CAPE on the valid day (00Z run of that day, la |
 | `s257_d45_disagree` | 257 step 1: do Days 4-5 verify less often where the blend sits far above one of its parts? `base`, `fit 4`, `fit 5`, `score` |
-| `s257b_chain` | 257 step 2: the disagreement terms in the full live chain, scorecard 225 and nine fall runs. `nb`, `cal`, `score` |
+| `s257b_chain` | 257 step 2: the disagreement terms in the full live chain, scorecard 225 and nine fall runs. `nb`, `cal`, `score`. FAIL on mark 4 (unseen fall runs) |
 | `s258_checks` | 258 checks after the result: inputs against the truth, a fit for the ranking inside an area, REFS odds on the same storms (shown only) |
 | `s258_stretch` | 258: inside one Days 1-3 Moderate, can right boxes be told from wrong ones (position, model agreement)? No arm passes; Oct-May undecided (4 mixed storms). `inputs` first builds the fall rain inputs |
 | `s259_summer_places` | 259: our own summer error by place, learned on one summer and judged on the other, on top of 204b NEW6. FAIL. `maps 1`, `maps 2`, `maps 3`, `score` |

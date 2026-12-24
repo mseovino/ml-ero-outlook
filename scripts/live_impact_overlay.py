@@ -43,7 +43,7 @@ def update(kind, init=None):
         with np.load(f) as z:
             aifs = {d: z[f"{d}_aifs_tot"] / 25.4 for d in (1, 2, 3) if f"{d}_aifs_tot" in z.files}
         src = f"{UPD_AIFS[kind]}/{init}.npz"
-    write(init, out, d30, aifs, src, extra={"update": kind}, days=(1,) if kind == "16z" else (2, 3))
+    return write(init, out, d30, aifs, src, extra={"update": kind}, days=(1,) if kind == "16z" else (2, 3))
 
 
 def backfill():
@@ -58,11 +58,31 @@ def backfill():
                 print(f"impact update backfill {p.name}: {str(e)[:150]}")
 
 
+STEPS = {"nudger": "summer step", "regime_r": "drier-setup step", "h1": "intensity step", "op166": "upper-end step", "east_cool": "East step",
+         "west_cool": "Pacific Northwest step", "west_area": "West Coast step", "refs_step": "REFS step"}
+
+
+def step_errors(meta):
+    """Steps that failed and were skipped in one meta_impactov.json (the map is written without them): ["West Coast step: why", ...]"""
+    out = []
+    for k, name in STEPS.items():
+        m = meta.get(k)
+        if isinstance(m, dict):
+            out += [f"{name}: {m[e]}" for e in ("error", "gate_error") if m.get(e)]
+    return out
+
+
+def report(errs):
+    """The map is already written; a skipped step must still show up in the workflow's failed steps."""
+    if errs:
+        raise SystemExit("impact overlay: map written WITHOUT " + "; ".join(errs))
+
+
 def main():
     if sys.argv[1:2] == ["backfill"]:
         return backfill()
     if sys.argv[1:2] == ["update"]:
-        return update(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+        return report(update(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))
     init = sys.argv[1] if len(sys.argv) > 1 else sorted(p.name for p in LIVE.iterdir() if p.is_dir() and p.name.isdigit())[-1]
     out = LIVE / init
     d0 = dt.datetime.strptime(init, "%Y%m%d")
@@ -76,7 +96,7 @@ def main():
                 aifs = {d: z[f"{d}_aifs_tot"] / 25.4 for d in (1, 2, 3) if f"{d}_aifs_tot" in z.files}
             src = f"{sub}/{init}.npz"
             break
-    write(init, out, d30, aifs, src)
+    report(write(init, out, d30, aifs, src))
 
 
 def east_step(init, sh, pre, valid):
@@ -221,6 +241,7 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     print(f"impact overlay {init}: " + "; ".join(f"day{d} max {v['max']:.2f} MRGL/SLGT/MDT/HIGH {v['cells']}" for d, v in meta["days"].items()))
     print(f"West area step {init}: " + (json.dumps(wa) if wa else "off or out of season"))
     print(f"REFS step {init}: " + ("; ".join(f"day{d} {v.get('source') or v.get('reason')} {v.get('cells_before', '')} -> {v.get('cells_after', '')}" if isinstance(v, dict) else f"{d}: {v}" for d, v in rf.items()) or "nothing"))
+    return step_errors(meta)
 
 
 if __name__ == "__main__":
