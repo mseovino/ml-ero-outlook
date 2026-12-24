@@ -432,6 +432,8 @@ Groups:
 | `s251g_parity` | 251g | Live Oregon / Washington Slight step against the scored maps, `winter` and `fall` (exact). |
 | `s253_ne_moderates` | 253 | One CAPE / rain rule for Northeast cool-season Moderates on Days 1-3: dropped. `full_truth()` = PP for the whole country (the 251 truth file is blank outside the West Coast on many days). |
 | `s254_ne_footprint` | 254 | Northeast Marginal / Slight footprint from the long record, Days 1-5: failed, not live. |
+| `s255_ne_dry_ground` | 255 | Northeast: does dry ground change the rain needed (`<lead>` fits, no argument scores): no. |
+| `s256_ne_marginals` | 256 | Northeast Marginals moved, not resized, with the trees of 255. |
 | `s252_quarter` | 252 | Test of quarter-degree boxes (`pull`, `build`, `fit`, `score`): failed, no finer grid. Research only. |
 | `lsr_serious` | 250b | **What counts as a serious flood report in PP v5.4**, with examples (run it to test them). Used by `s124_lsr` (`reclassify` rewrites the saved severity). |
 | `s225_brief` | 225 | One line per scorecard entry. |
