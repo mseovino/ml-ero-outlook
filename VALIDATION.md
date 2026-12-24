@@ -13265,3 +13265,17 @@ On the 395 / 385 / 381 backtest days, each month drawn by a copy trained on the 
 - **Test, once:** models retrained on the whole learning set, applied to the live-chain backtest, valid 2025-07-02..2026-09-30. Controls: N = same model without place and ground; X = places shuffled inside each region.
 - **Passes for the Slights:** (1) PP Slight+ higher in at least 95% of whole-week resamples; (2) neither season lower, and 2026 alone higher; (3) warnings and flood reports alone, Slight+, not lower by more than .003; (4) above N and X; (5) the 225 scorecard says better or no worse. **For the Marginals:** the same with Marginal+ in marks 1, 2 and 4, and the number of flood-warned boxes inside a Marginal not lower.
 - **Disclosed:** 272 has seen 2025-07..12 on the stand-in, and the backtest days have served many tests; 2026 alone is the cleanest part. A pass goes to the forecaster with maps; it is not switched on by itself.
+
+### 274 Result (run 2026-12-24; scripts/s274_places.py; output/s274_pick.txt, s274.txt, s274_cards.txt, s274_why.txt) - FAIL on mark 5 for both lines; nothing changes
+Chosen on the copy's days: arm G, w .5 (.285 -> .291). On our own map, valid 2025-07-02..2026-09-30, 1,161 maps, same number of boxes:
+
+| Days 1-3 | ours | corrected | N, no place | X, shuffled |
+|---|---|---|---|---|
+| PP Slight+ | .318 | .340 (100%) | .337 | .336 |
+| PP Marginal+ | .420 | .458 (100%) | .452 | .451 |
+| warnings Slight+ | .179 | .183 (100%) | .179 | .179 |
+| flood reports alone Slight+ | .111 | .112 (94%) | .111 | .112 |
+- Marks 1-4 are met on paper. **The 225 scorecard says TRADE-OFF** in every part: the UFVS + reports Brier score is .8% worse (100% of resamples), and by UFVS + reports 57 storms are better and 115 worse. Mark 5 asked for better or no worse: FAIL.
+- **Where the gain comes from (exploratory, after the result):** smoothing our map over one box alone gives .330 of the .340; the model without any place gives .337. The place itself adds .003 (P 85%), and 18% of the Slight boxes it adds flood. The rest is a map drawn more like PP, which is itself smooth, not better knowledge of floods.
+- **Why 272 looked so good:** the stand-in had only region and urban share. Our map already carries most of what the place tells (regional calibration, small-area rules, position inside the base model). A gain found on the stand-in does not carry over, which is what 271's missed mark warned of.
+- **Closed:** learned places for Slights and Marginals on our map with forecast rain. The February check of 270's Marginals stays as registered, but smoothing alone also raises PP Marginal+ (.420 -> .429), so it must beat the smoothed map as well.
