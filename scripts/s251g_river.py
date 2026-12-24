@@ -82,5 +82,159 @@ def pull():
     print("== done", flush=True)
 
 
+def load():
+    """lat, lon, log flow [gauge, day] over all states, and the first day's ordinal."""
+    la, lo, Q = [], [], []
+    d0, n = dt.date(2007, 1, 1).toordinal(), (dt.date(2026, 12, 31) - dt.date(2007, 1, 1)).days + 1
+    for st in ST:
+        s = sites(st)
+        q = np.full((len(s["site"]), n), np.nan, np.float32)
+        for y in range(2007, 2027):
+            with np.load(D / f"flow_{st}_{y}.npz") as z:
+                k = int(z["day0"]) - d0
+                q[:, k:k + z["q"].shape[1]] = z["q"]
+        la.append(s["lat"]), lo.append(s["lon"]), Q.append(q)
+    Q = np.log(np.maximum(np.concatenate(Q), .1))
+    return np.concatenate(la), np.concatenate(lo), Q, d0
+
+
+def boxes(cells, days):
+    """{(day ordinal, cell): (mean percentile, share above the 90th percentile, mean one-day change)}; gauges with 5+ of the 13 years 2007-2019."""
+    from ero import grid
+    la, lo, Q, d0 = load()
+    base = dt.date(2019, 12, 31).toordinal() - d0 + 1
+    doy = np.array([dt.date.fromordinal(d0 + k).timetuple().tm_yday for k in range(Q.shape[1])])
+    good = np.isfinite(Q[:, :base]).sum(1) >= 5 * 365
+    la, lo, Q = la[good], lo[good], Q[good]
+    P = np.full((len(la), len(days)), np.nan, np.float32)
+    for k, x in enumerate(days):
+        j = x - d0
+        w = np.abs((doy[:base] - doy[j] + 182) % 365 - 182) <= 15
+        c = Q[:, :base][:, w]
+        n = np.isfinite(c).sum(1)
+        P[:, k] = np.where(np.isfinite(Q[:, j]) & (n >= 100), ((c < Q[:, [j]]).sum(1) + .5 * (c == Q[:, [j]]).sum(1)) / np.maximum(n, 1), np.nan)
+    ch = np.stack([Q[:, x - d0] - Q[:, x - d0 - 1] for x in days], 1)
+    g, b = grid.to_xyz(la, lo), grid.to_xyz(grid.LAT2D.ravel()[cells], grid.LON2D.ravel()[cells])
+    near = np.linalg.norm(g[None] - b[:, None], axis=2) <= 2 * np.sin(75 / grid.R_EARTH_KM / 2)
+    out = np.full((len(cells), len(days), 3), np.nan, np.float32)
+    for c in range(len(cells)):
+        m = near[c]
+        if m.any():
+            p, h = P[m], ch[m]
+            ok = np.isfinite(p).sum(0) >= 2
+            with np.errstate(invalid="ignore"):
+                out[c, :, 0] = np.where(ok, np.nanmean(p, 0), np.nan)
+                out[c, :, 1] = np.where(ok, np.nanmean(np.where(np.isfinite(p), p >= .9, np.nan), 0), np.nan)
+                out[c, :, 2] = np.where(ok, np.nanmean(h, 0), np.nan)
+    print(f"{len(la)} gauges used; boxes with gauges {int(np.isfinite(out[:, :, 0]).any(1).sum())} of {len(cells)}", flush=True)
+    return out
+
+
+def test(d):
+    import warnings
+    warnings.simplefilter("ignore", RuntimeWarning)
+    from scipy import ndimage as ndi
+    from sklearn.metrics import roc_auc_score as auc
+
+    import scripts.s251_package as K
+    import scripts.s251_west_coast as W
+    out = []
+    say = lambda s: (print(s, flush=True), out.append(s))
+    v, i, a, X, c, y, P = K.rows(d)
+    m = (X[:, 1] >= .5) & (a > 0)
+    v, i, a, X = v[m], i[m], a[m], X[m]
+    n2 = {int(x): ndi.maximum_filter(P[int(x)] >= 2, 3).ravel() for x in np.unique(v)}
+    y = np.array([n2[int(x)][j] for x, j in zip(v, i)])
+    o = np.array([dt.date(x // 10000, x // 100 % 100, x % 100).toordinal() for x in v]) - d          # last full day before the 00Z run
+    cells, ci = np.unique(i, return_inverse=True)
+    days, di = np.unique(o, return_inverse=True)
+    E = boxes(cells, days)[ci, di]
+    np.savez_compressed(D / f"rows_{d}.npz", v=v, i=i, a=a, y=y, E=E)
+    ses = np.where(v // 100 % 100 >= 10, v // 10000, v // 10000 - 1)
+    sg = lambda x: 1 / (1 + np.exp(-x))
+    for lab, g in (("Oregon / Washington", a >= 6), ("California (information)", a <= 5)):
+        Z, tr, te = W.design(X[g], a[g], K.FULL, True), v[g] < 20200101, (v[g] >= 20210901) & (v[g] < 20250601)
+        yy, s = y[g], ses[g]
+        p = {}
+        for n, z in (("without rivers", Z), ("with rivers", np.column_stack([Z, E[g]]))):
+            f = W.Logit().fit(z[tr], yy[tr])
+            p[n] = f.lin(z)
+            if n == "with rivers":
+                w = f.f.coef_[0]
+                say(f"Day {d} {lab}: weights mean percentile {w[-3]:+.2f}, share above 90th {w[-2]:+.2f}, one-day change {w[-1]:+.2f}")
+        say(f"  train {tr.sum()} (real {int(yy[tr].sum())}), test {te.sum()} (real {int(yy[te].sum())}), no gauge {np.isnan(E[g][:, 0]).mean():.2f}")
+        for n in p:
+            say(f"  {n:15s} AUC {auc(yy[te], p[n][te]):.3f} Brier {np.mean((sg(p[n][te]) - yy[te]) ** 2):.5f} by winter " + " ".join(f"{k}: {auc(yy[s == k], p[n][s == k]):.3f}" for k in np.unique(s[te]) if 0 < yy[s == k].sum() < (s == k).sum()))
+        e = E[g][te, 0]
+        q = [(l, (e >= l) & (e < h)) for l, h in ((0, .25), (.25, .5), (.5, .75), (.75, .9), (.9, 1.01))]
+        say("  share real by mean percentile (0 / 25 / 50 / 75 / 90+), test winters: " + " ".join(f"{100 * yy[te][k].mean():.1f}% of {k.sum()}" for _, k in q if k.any()))
+    (C.OUTPUT / f"s251g_{d}.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def rule():
+    import warnings
+    warnings.simplefilter("ignore", RuntimeWarning)
+    from scipy import ndimage as ndi
+
+    import scripts.s251_package as K
+    import scripts.s251_west_coast as W
+    from scripts.s200_score import truth
+    out = []
+    say = lambda s="": (print(s, flush=True), out.append(s))
+    z, UR = np.load(W.D / "package.npz"), truth()[1]
+    maps = {**W._bases(), **W._falls()[0]}
+    T = {}
+    for d in (1, 2, 3):
+        v, i, a, X, c, _, P = K.rows(d)
+        wet = X[:, 1] >= .5
+        m = (a >= 6) & (wet | (v >= 20251001))
+        v, i, a, X, wet = v[m], i[m], a[m], X[m], wet[m]
+        n2 = {int(x): ndi.maximum_filter(P[int(x)] >= 2, 3).ravel() for x in np.unique(v)}
+        y = np.array([n2[int(x)][j] for x, j in zip(v, i)])
+        o = np.array([dt.date(x // 10000, x // 100 % 100, x % 100).toordinal() for x in v]) - d
+        cells, ci = np.unique(i, return_inverse=True)
+        days, di = np.unique(o, return_inverse=True)
+        E = boxes(cells, days)[ci, di]
+        tr = (v < 20250601) & wet
+        cal, fin = np.full(len(v), np.nan), np.full(len(v), np.nan)
+        for x in np.unique(v[v >= 20251001]):
+            if (int(x), d) in maps and f"MH_{x}_{d}" in z.files:
+                r = np.flatnonzero(v == x)
+                cal[r], fin[r] = W.lgt(maps[int(x), d][1].ravel()[i[r]]), z[f"MH_{x}_{d}"].ravel()[i[r]]
+        win = (v >= 20251001) & (v <= 20260531) & np.isfinite(cal)
+        sl = (fin >= .15 - 1e-6) & (fin < .40 - 1e-6)
+        u = np.array([bool(UR[int(x)].flat[j]) if int(x) in UR else False for x, j in zip(v, i)])
+        for arm in ("N", "R"):
+            L = np.zeros(len(v))
+            for cols in K.VERS:
+                Z = W.design(X, a, cols, True)
+                if arm == "R":
+                    Z = np.column_stack([Z, E])
+                L += W.Logit().fit(Z[tr], y[tr]).lin(Z) / 2
+            b = win & wet
+            s = ((cal - cal[b].mean()) / cal[b].std() + (L - L[b].mean()) / L[b].std()) / 2
+            for keep in (.8, .7, .9):
+                bar = np.quantile(s[win & sl], 1 - keep)
+                for lab, w in (("last winter", win), ("this fall", v >= 20261014)):
+                    for x in np.unique(v[w & sl]):
+                        k = w & sl & (v == x)
+                        g = k & (s >= bar)
+                        q = T.setdefault((arm, keep, lab), {})
+                        q[int(x), d] = [int(k.sum()), int((k & y).sum()), int((k & u).sum()), int(g.sum()), int((g & y).sum()), int((g & u).sum())]
+    for lab in ("last winter", "this fall"):
+        for keep in (.8, .7, .9):
+            for arm in ("N", "R"):
+                q = np.array(list(T[arm, keep, lab].values()))
+                t = q.sum(0)
+                lost = [f"{x}D{d}" for (x, d), r in sorted(T[arm, keep, lab].items()) if r[1] >= 5 and r[4] == 0]
+                say(f"{lab}, keep {keep:.0%}, {arm}: Slight boxes {t[0]} -> {t[3]} | false {t[0] - t[1]} -> {t[3] - t[4]} ({100 * ((t[3] - t[4]) / max(t[0] - t[1], 1) - 1):+.0f}%) | right {t[1]} -> {t[4]} ({100 * (t[4] / max(t[1], 1) - 1):+.0f}%) | verified by UFVS + reports {t[2]} -> {t[5]} | storm days lost: {lost or 'none'}")
+    say("\nday lead: Slight boxes / right, now -> N -> R (keep 80%)")
+    for lab in ("last winter", "this fall"):
+        for k in sorted(T["N", .8, lab]):
+            n, r = T["N", .8, lab][k], T["R", .8, lab][k]
+            say(f"  {k[0]} D{k[1]}: {n[0]}/{n[1]} -> {n[3]}/{n[4]} -> {r[3]}/{r[4]}")
+    (C.OUTPUT / "s251g_rule.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    {"pull": pull, "test": lambda d: test(int(d))}[sys.argv[1]](*sys.argv[2:])
+    {"pull": pull, "test": lambda d: test(int(d)), "rule": rule}[sys.argv[1]](*sys.argv[2:])
