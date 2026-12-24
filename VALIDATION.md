@@ -12363,3 +12363,8 @@ the share of likely false matches by region (about 2-3% in the East, 8 of 44 in 
 
 **How it is decided.** By the forecaster on the cases, as for every PP change; not by which option makes our model score better. Reported:
 Moderate days and cells by region, every day that changes, and whether real events (homes flooded, evacuations) are lost.
+
+**Amendment (same night, after a first run and reading every dropped report):** the first filter dropped two real rescues because an animal
+was rescued too (1/24/2024 near Conroe TX, 9/9/2026 in West Virginia), and it missed names: reports from Death Valley counted as deaths and
+"Fire Rescue" agency names counted as rescues. Option A now also drops place and agency names, drops animals only when no people are
+mentioned, and keeps a report when homes or buildings are described as flooded, damaged or evacuated. B and C are unchanged.

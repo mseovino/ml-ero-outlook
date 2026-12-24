@@ -1,5 +1,5 @@
 """Section 250: what counts as a "serious" flood report in PP v5.3 (draft options, look-only; the locked PP is not changed).
-Option A: drop false keyword matches (negated words, livestock, "dead end" ...), nationwide.
+Option A: drop false keyword matches (negated words, place and agency names, livestock, "dead end" ...), nationwide.
 Option B: A, and drop reports that are only a traffic collision or a rock slide, nationwide.
 Option C: B, and a western Moderate that rests on one lone serious report (no other serious report, warning or flash flood
           report within 2 cells) becomes a Slight.  C_CA = northern / central California only, C_W = all of the West.
@@ -25,10 +25,15 @@ CA = L & (LA >= 36) & (LA <= 41.5) & (LO <= -120)
 REG = {"N/C California": CA, "S California": L & (LA < 36) & (LO <= -117), "Pacific NW": L & (LA > 41.5) & (LO <= -117),
        "Interior West": L & (LO > -117) & (LO <= -104), "East": L & (LO > -104)}
 WORD = r"(injur\w*|fatal\w*|deaths?|rescu\w*|evacuat\w*|trapped|missing)"
-FALSE = re.compile(rf"\b(no|non|not|without|zero|unknown)\b[\s-]*(\w+[\s,/-]+){{0,3}}?{WORD}|\bdead[\s-]?end|\bdead (tree|batter)\w*|"
-                   rf"\b(cattle|cows?|livestock|horses?)\b (\w+ ){{0,2}}{WORD}|missing (sign|pavement|asphalt|manhole|section|guard)|"
-                   r"body of water", re.I)
-HOMES = re.compile(r"\b(homes?|houses?|residen\w*|apartments?|business\w*|buildings?|structures?)\b", re.I)
+FALSE = re.compile(rf"\b(no|non|not|without|zero|unknown)\b[\s-]*(\w+[\s,/-]+){{0,3}}?{WORD}|\bdead[\s-]?end|\bdead (tree|batter|shrub)\w*|"
+                   r"missing (sign|pavement|asphalt|manhole|section|guard)|body of water|body shop|"
+                   r"death valley|deatherage|\bdead (river|creek|creak|run|colt|man'?s?)\b|"               # place names
+                   r"\bfire\s*(and|&|/|-)?\s*rescue\b", re.I)                                            # agency names
+STOCK = re.compile(rf"\b(cattle|cows?|livestock|horses?|goats?)\b (\w+ ){{0,2}}{WORD}", re.I)              # animals only
+PEOPLE = re.compile(r"\b(people|persons?|adults?|child\w*|campers?|residents?|drivers?|occupants?|motorists?|man|men|woman|women)\b", re.I)
+HW = r"(homes?|houses?|residences?|apartments?|business\w*|buildings?|structures?|trailers?)"
+FW = r"(flood\w*|water|damag\w*|affect\w*|inundat\w*|evacuat\w*)"
+HOMES = re.compile(rf"\b{HW}\b.{{0,40}}\b{FW}|\b{FW}\b.{{0,40}}\b{HW}\b|escape (the )?flood", re.I)
 CRASH = re.compile(r"collision|collided|crash|hydroplan|spun out|rock ?slides?|rocks on", re.I)
 WATER = re.compile(r"rescu|evacuat|trapped|swept|drown|submerged|homes? flooded", re.I)
 
@@ -36,6 +41,7 @@ WATER = re.compile(r"rescu|evacuat|trapped|swept|drown|submerged|homes? flooded"
 def serious(remark, crash):
     """Still serious after the option's filter. A false match stays serious when homes or buildings were affected."""
     t = FALSE.sub(" ", remark)
+    t = t if PEOPLE.search(t) else STOCK.sub(" ", t)
     if S2.search(t) is None:
         return bool(HOMES.search(remark))
     return not (crash and CRASH.search(t) and not WATER.search(t))
