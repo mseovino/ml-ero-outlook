@@ -253,16 +253,16 @@ def fetch(init):
     i12, i06 = init.replace(hour=12), init.replace(hour=6)
     st = {}
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
-    # a late 06Z AI run is the usual case on "outage" days (12/08: posted after 17:32Z): keep retrying for the fresh run
-    # and allow the lagged stand-in only from 17:30Z (or for an on-demand past date)
+    # AIGEFS: the stand-in at once (forecaster 2026-12-24: in 53 days a late 06Z run never came between 16:50Z and 18:30Z).
+    # The two ECMWF AI feeds still wait for the fresh run until 17:30Z (or an on-demand past date)
     late = now >= init.replace(hour=17, minute=30)
     lags = (lambda *l: l) if late else (lambda *l: ())
     for name, fn in (("gefs_12z", lambda: gefs.download_cycle(i12, fhrs=FH)),
                      ("gefs_12z_extras", lambda: gefs.download_extras(i12, xfhrs=XFH)),
                      ("gefs3_12z", lambda: gefs3.download_operational_cycle(i12, fhrs=FH)),
-                     ("aigefs_06z", lambda: _lagged(lambda lag: aiens.download_aigefs(i06, fhrs=FH, lag=lag), lags(6, 12, 18, 24))),
-                     ("aifsens_ep_06z", lambda: _lagged(lambda lag: aiens.download_ep("aifsens_ep", i06, lag=lag), lags(12))),
-                     ("aifs_single_06z", lambda: _lagged(lambda lag: aifs_single.download(i06, lag=lag), lags(6, 12)))):
+                     ("aigefs_06z", lambda: _lagged(lambda lag: aiens.download_aigefs(i06, fhrs=FH, lag=lag), (6, 12, 18, 24), aiens.path("aigefs", i06), i06)),
+                     ("aifsens_ep_06z", lambda: _lagged(lambda lag: aiens.download_ep("aifsens_ep", i06, lag=lag), lags(12), aiens.path("aifsens_ep", i06), i06)),
+                     ("aifs_single_06z", lambda: _lagged(lambda lag: aifs_single.download(i06, lag=lag), lags(6, 12), aifs_single.OUT / f"aifs_{i06:%Y%m%d%H}.npz", i06))):
         try:
             note = fn()
             st[name] = note if isinstance(note, str) else "ok"   # downloads return paths; only _lagged returns a str note
@@ -271,13 +271,31 @@ def fetch(init):
     return st
 
 
-def _lagged(get, lags):
+def _standin(path, init):
+    """Hours by which a saved AI file is older than `init` (0 = the run itself, or no file)."""
+    if not path.exists():
+        return 0
+    with np.load(path) as z:
+        run = str(z["lagged_from"]) if "lagged_from" in z.files else ""
+    return int((init - dt.datetime.strptime(run, "%Y%m%d%H")).total_seconds() // 3600) if run else 0
+
+
+def _lagged(get, lags, path, init):
     """06Z AI run, else the most recent earlier run shifted in time (the nightly's AI fallback, 2026-10-21; added to the
-    update 2026-12-09: 9 of 39 updates since 11/01 were lost to a missing 06Z AIGEFS). None = fresh, else a note."""
+    update 2026-12-09: 9 of 39 updates since 11/01 were lost to a missing 06Z AIGEFS). None = fresh, else a note.
+    A stand-in saved by an earlier try is set aside: the fresh run wins if it is there now, else the stand-in stays and is
+    still reported as one (the downloads return any file already saved)."""
+    old, keep = _standin(path, init), path.with_name(path.name + ".standin")
+    if old:
+        path.replace(keep)
     try:
         get(0)
+        keep.unlink(missing_ok=True)
         return None
     except Exception as e0:
+        if old:
+            keep.replace(path)
+            return f"lagged {old} h ({str(e0)[:80]})"
         for lag in lags:
             try:
                 get(lag)

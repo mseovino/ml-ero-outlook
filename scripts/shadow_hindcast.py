@@ -101,7 +101,7 @@ def run():
             print(f"restep {s}: {restep(s, reason)}", flush=True)
         except Exception as e:
             print(f"restep {s}: FAILED {str(e)[:150]}", flush=True)
-    from scripts.live_impact_overlay import write
+    from scripts.live_impact_overlay import step_errors, write
     if not INPUTS.exists():
         print(f"shadow hindcast: {INPUTS} missing; nothing to do")
         return
@@ -130,8 +130,9 @@ def run():
                                           "the first guess as issued; " + ("valid days inside the calibration sample "
                                           "(in-sample)" if insample else "after the calibration sample")})
             n += 1
-        elif s in CORRECT and not meta.get("wetness_corrected"):
-            # re-applied after every unpack of the fixes release (which restores the older 11/29 files)
+        elif s in CORRECT and (not meta.get("wetness_corrected") or step_errors(meta)):
+            # once per run: cloud_state unpack-fixes keeps the corrected files (until 2026-12-24 the fixes release put the older
+            # 11/29 files back at every start, so that run was redone by every job)
             for f in list(p.glob("day*_impactov.npz")) + [mf]:
                 keep = f.with_name(f.stem + "_asissued" + f.suffix)
                 if not keep.exists():

@@ -58,6 +58,7 @@ def backfill():
                 print(f"impact update backfill {p.name}: {str(e)[:150]}")
 
 
+WEST_AREA_START = "20261224"   # first 00Z run with the section 251 step; a redo of an older archived run stays without it
 STEPS = {"nudger": "summer step", "regime_r": "drier-setup step", "h1": "intensity step", "op166": "upper-end step", "east_cool": "East step",
          "west_cool": "Pacific Northwest step", "west_area": "West Coast step", "refs_step": "REFS step"}
 
@@ -203,7 +204,10 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     pre_wa, wa = {}, {}
     try:   # section 251: West Coast Moderates by area and the Los Angeles High, Days 1-3 (scripts/west_area.py); any failure -> unchanged
         from scripts import west_area
-        sh, pre_wa, wa = west_area.step(init, sh, {d: det[d][1] for d in sh}, probs, valid, json.loads(MODEL.read_text()), aifs)
+        if init < WEST_AREA_START:
+            wa = {"applied": False, "reason": "before the start date"}
+        else:
+            sh, pre_wa, wa = west_area.step(init, sh, {d: det[d][1] for d in sh}, probs, valid, json.loads(MODEL.read_text()), aifs)
     except Exception as e:
         wa = {"error": str(e)[:150]}
     pre_rf, rf = {}, {}

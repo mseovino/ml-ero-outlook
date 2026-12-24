@@ -8,9 +8,11 @@ Inventory from a traced run plus a from-scratch rerun of 2026-10-18 that reprodu
     python -m scripts.cloud_state pack-static OUT.tar.gz
     python -m scripts.cloud_state pack-state OUT.tar.gz
     python -m scripts.cloud_state unpack IN.tar.gz
+    python -m scripts.cloud_state unpack-fixes IN.tar.gz   # laptop reruns; keeps runs corrected in the cloud since then
     python -m scripts.cloud_state site OUTDIR        # the map, the older image viewer and its images, for the public site
 """
 import datetime as dt
+import json
 import re
 import shutil
 import sys
@@ -65,11 +67,28 @@ def pack(out, files):
     print(f"packed {len(files)} files, {Path(out).stat().st_size / 1e6:.1f} MB -> {out}")
 
 
-def unpack(src):
+def unpack(src, root=ROOT, skip=lambda name: False):
     with tarfile.open(src) as t:
-        t.extractall(ROOT, filter="data")  # "data" filter refuses absolute paths, .. and links outside ROOT
-        n = len(t.getmembers())
-    print(f"unpacked {n} files from {src}")
+        m = [x for x in t.getmembers() if not skip(x.name)]
+        t.extractall(root, members=m, filter="data")  # "data" filter refuses absolute paths, .. and links outside ROOT
+        left = len(t.getmembers()) - len(m)
+    print(f"unpacked {len(m)} files from {src}" + (f"; {left} kept as saved" if left else ""))
+
+
+def corrected_already(root=ROOT):
+    """Test for the fixes release: True for the impact files of an archived run whose saved copy already has the correction
+    of scripts/shadow_hindcast.py (the release holds the files from before it)."""
+    done = set()
+    for f in (root / "output" / "live").glob("*/meta_impactov.json"):
+        try:
+            if json.loads(f.read_text(encoding="utf-8")).get("wetness_corrected"):
+                done.add(f.parent.name)
+        except (OSError, ValueError):
+            pass
+    def skip(name):
+        p = name.replace("\\", "/").removeprefix("./").split("/")
+        return len(p) == 4 and p[:2] == ["output", "live"] and p[2] in done and "impactov" in p[3]
+    return skip
 
 
 # the site's front page: straight to the interactive map (2026-12-23; before, the image viewer was the front page)
@@ -139,6 +158,8 @@ if __name__ == "__main__":
         pack(arg, _files(STATE_FILES, STATE_DIRS, RECENT_DIRS))
     elif cmd == "unpack":
         unpack(arg)
+    elif cmd == "unpack-fixes":   # after the state: files of runs corrected since then stay
+        unpack(arg, skip=corrected_already())
     elif cmd == "site":
         site(arg)
     elif cmd == "site-map":
