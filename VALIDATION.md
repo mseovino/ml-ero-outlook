@@ -12965,3 +12965,23 @@ on 2026-03-11; the scorecard result is also reported without that day.
 - **If S24 fails,** the older runs used on most nights now are in doubt, and that goes to the forecaster.
 - **Reported, not judged:** Day 4 with S24 (Day 5 and S48 on Day 4 lie beyond the saved hours), each arm against T, each lead day.
 - **Known limits:** seed 0 only; the later cool-season steps and the REFS step are left out for all arms, as in 238.
+
+### 262 Result (2026-12-24): FAIL, the overnight limit stays at 18 h
+1,140 maps on Days 1-3, valid 2025-07-02 to 2026-09-30, truth PP v5.4. "False" = Moderate boxes where PP is below Slight.
+
+| arm | PP Slight+ | PP Marginal+ | warnings, Slight+ | Slight+ boxes | Moderate+ boxes | false Moderates | PP Slight+ Oct-May | PP Slight+ Jun-Sep |
+|---|---|---|---|---|---|---|---|---|
+| T, on time | .3188 | .4210 | .1792 | 92,122 | 11,175 | 2,210 | .2803 | .3267 |
+| S24 | .3195 | .4206 | .1776 | 95,651 | 11,829 | 2,455 | .2848 | .3267 |
+| S48 | .3194 | .4206 | .1760 | 98,086 | 12,587 | 2,703 | .2901 | .3256 |
+| M, missing | .3193 | .4162 | .1737 | 106,551 | 13,109 | 3,257 | .2938 | .3246 |
+
+- **Marks:** S24 meets 1 and 3 and misses 2 (October-May PP Slight+ .2848 against .2938 without AIGEFS, .0090 lower, limit .005). S48 meets all three, but an older run counts only if every younger one passes. So neither may
+  replace "missing", and `download_aigefs_fallback` keeps its 18 h limit.
+- **What this says about the 6-18 h runs used on most nights:** over the year they do what an on-time AIGEFS does (Slights level with a night without it, better Marginals and agreement with warnings, 25% fewer false
+  Moderates). The miss is not a matter of age: in October-May the on-time run is further below "missing" than S24 is. There is no reason here to stop using them.
+- **T against section 238:** the refit differs by up to .26 in single boxes, the known effect of the stepwise calibration under another thread count.
+- **Exploratory, found afterwards:** in October-May the AIGEFS itself lowers PP Slight+ (on time minus missing -.0135, 90% range -.0239 to -.0027, whole weeks resampled, 35 weeks); in June-September it does not (+.0021, range across
+  zero). It makes the cool-season Slights smaller (14,148 against 16,830 boxes) and nearly halves the false Moderates (254 against 473). This agrees with the known too-small cool-season Slights (section 210). Any change for
+  Slights only needs its own pre-registered test on other days.
+- **Day 4, reported only:** PP Slight+ T .2347, S24 .2311, M .2563.
