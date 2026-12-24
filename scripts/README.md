@@ -140,7 +140,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (399)
+## Research record (401)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -533,6 +533,8 @@ Groups:
 | `s271_longset` | 271 / 272: older test set valid 2021-09..2025-12 from the GEFS out-of-sample base and the HRRR (`gather`, `hrrr`, `fit`, `check`), and whether the place helps with forecast rain (`places`); too far from our map for tests of rules |
 | `s273_copy` | 273: a copy that imitates our finished map for valid 2024-04..2025-06 (`gather`, `fit`, `check`); PASS, usable for tests of rules, Moderates only just |
 | `s274_places` | 274: place correction for the Slights and Marginals of our map (`choose`, `pick`, `final`, `score`); FAIL, the gain is mostly smoothing |
+| `s275_east_check` | 275: the live East Day 3 Moderate rule (187 / 189) on winter 2024-25 with the 273 copy; NOT SUPPORTED outside the Northeast |
+| `s276_two_winters` | 276 (descriptive): the same rule on both winters and a middle option (B); waits for the forecaster |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |

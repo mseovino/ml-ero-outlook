@@ -13288,3 +13288,30 @@ Chosen on the copy's days: arm G, w .5 (.285 -> .291). On our own map, valid 202
 - **Scoring of 185, unchanged:** events are runs of consecutive valid days with a Moderate under N; event score = mean |forecast category - PP category| over N's Moderate boxes, per grid, then per event.
 - **Rule supported (L against N) if** (1) the mean event score is better; (2) at least 2 of 3 events are better; (3) at least 5 events; and (4) PP Moderate+ threat score of the East, all days, not lower by more than .010. The Northeast alone is listed separately.
 - **What follows:** if 1-4 hold, the rule stands with better evidence. If not, the events go to the forecaster with a recommendation; nothing live changes by itself. The copy's Day 3 Moderates agree with ours at only .33, so a miss is a reason to look closer, not proof.
+
+### 275 Result (run 2026-12-24; scripts/s275_east_check.py; output/s275.txt) - NOT SUPPORTED as a whole: right for the Northeast, costly elsewhere
+297 cool-season days, 27 events, on the copy:
+
+| Day 3 Moderates | no rule: boxes (right) | as live: boxes (right) | threat | mean event score | events better / same / worse |
+|---|---|---|---|---|---|
+| East | 1,947 (863, 44%) | 788 (437, 55%) | .253 -> **.163** | 1.27 -> .80 | 21 / 1 / 5 |
+| Northeast | 29 (3) | 0 | .020 -> .000 | 1.54 -> 1.14 | 3 / 1 / 1 |
+| Rest of the East | 1,918 (860, 45%) | 788 (437) | .264 -> .171 | 1.17 -> .73 | 19 / 0 / 5 |
+- Marks 1-3 met, **mark 4 not** (threat lower by .090, .010 allowed).
+- Outside the Northeast the rule takes away 1,130 boxes, 423 of them right (37%). In 185, on 2025-26 and this fall, it took away 134 boxes with 2 right. The two winters disagree completely; April 2-6, 2025 alone holds 171 of the right boxes lost.
+- The event score of 185 favours any cut where fewer than half of the boxes are right, however many events lose their Moderate; that is how it could look good on 21 of 27 events here while the threat score falls by a third.
+- Nearly all of the loss is 187 (R: 402 right); 189 with 189b and 189c gives a few back (437).
+
+## 276 Why the two winters disagree, and a middle option for the East Day 3 rule (descriptive, 2026-12-24; not a pre-registered test; scripts/s276_two_winters.py; output/s276.txt)
+Day 3 Moderate boxes (right), East **without the Northeast**, October-May. N = no East rule, K = 189 gate only (instability or wet ground), B = as live, but the boxes 187 lowers come back where the ground is wet **and** CAPE is 150 or more, L = as live:
+
+| | PP Moderate boxes | N | K | B | L (live) |
+|---|---|---|---|---|---|
+| Apr-May 2024 and winter 2024-25, copy | 2,204 | 1,918 (860) .264 | 1,869 (852) .265 | 1,229 (629) .224 | 787 (438) .172 |
+| winter 2025-26, our own map | 189 | 148 (20) .063 | 140 (20) .065 | 66 (19) .081 | 48 (14) .063 |
+| winter 2025-26, copy | 189 | 116 (3) | 115 (3) | 45 (0) | 45 (0) |
+| this fall, our own map, runs with saved GEFS fields (4 days) | | 39 (1) | 37 (1) | 28 (1) | 14 (1) |
+- **The season, not the copy:** on the same winter the copy does no better than our map. 2025-26 had 189 Moderate boxes of serious flooding in the East outside the Northeast, the winter before 2,204. The rule was decided on the quiet one.
+- **B in numbers:** in the active winter it gives back 442 boxes, 191 right (43%); on our own maps of the last season and a half 32 boxes, 5 right (16%). Without April 2-6, 2025 the threat score of both winters is .133 for B and .101 as live.
+- **B was picked after seeing these numbers**, and 189 had looked at the same idea and left it out for lack of cases (+85 boxes, 13 right, one event).
+- **For the forecaster to decide:** B outside the Northeast is the recommendation; the Northeast part of the rule stands on every sample (29 boxes, 3 right, 2024-25). Nothing live changes without a yes.
