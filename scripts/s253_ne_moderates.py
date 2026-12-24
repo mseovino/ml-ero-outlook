@@ -36,12 +36,22 @@ def table(lab, r, cape, near, incell, day):
     return S
 
 
-def main():
+def full_truth():
+    """PP by day for the whole country. The 251 truth file is blank between 2021-10 and 2025-06 on days without anything on the West Coast: those days come from
+    pp_v5ext (on the days both have, Slight or higher outside the West Coast differs by 0.3%)."""
     from scripts import s251_west_coast as W
+    t, (_, PF), o = np.load(W.D / "truth.npz"), W._falls(), np.load(C.PROCESSED / "pp_v5ext.npz")
+    P = {**{int(v): c for v, c in zip(t["dates"], t["cat"]) if v < 20261014}, **PF}
+    for v, c in zip(o["dates"].astype(int).tolist(), o["cat"]):
+        if v < 20250702 and not (v in P and P[v].any()):
+            P[v] = np.where(c > 4, 0, c).astype(np.uint8)
+    return P
+
+
+def main():
     m = json.loads((C.ROOT / "models" / "impact_overlay.json").read_text())
     ne = (np.array(m["cell_region"], object).reshape(53, 119).astype(str) == "NE") & grid.land_mask()
-    t, (_, PF) = np.load(W.D / "truth.npz"), W._falls()
-    P = {**{int(v): c for v, c in zip(t["dates"], t["cat"]) if v < 20261014}, **PF}
+    P = full_truth()
     say(f"Northeast land boxes {ne.sum()}; PP days {min(P)} - {max(P)}")
     cool = lambda v: v // 100 % 100 not in (6, 7, 8, 9)
 
