@@ -1,6 +1,8 @@
 """Section 264: REFS / RRFS step with Moderates included, on top of the chain of 2026-12-24 (pre-registered in VALIDATION.md). Reads saved files only.
     S251_DIR=s251d V2A_TAG=2run python -m scripts.s264_refs_moderates          -> output/s264.txt, data/processed/s264/maps.npz
-    S251_DIR=s251d V2A_TAG=2run python -m scripts.s264_refs_moderates midday   -> section 265: the midday updates, output/s265.txt, data/processed/s264/maps_midday.npz"""
+    S251_DIR=s251d V2A_TAG=2run python -m scripts.s264_refs_moderates midday   -> section 265: the midday updates, output/s265.txt, data/processed/s264/maps_midday.npz
+    ... [midday] weeks   -> sections 264b / 265b: tables without the scored week and its neighbours instead of the scored month; output/s264b.txt, s265b.txt"""
+import datetime as dt
 import os
 import sys
 
@@ -12,7 +14,8 @@ from ero import config as C, grid
 from scripts import refs_last as R
 
 L, lo, D, E6 = R.L, grid.LON2D, C.PROCESSED / "s264", 1e-6
-MID = "midday" in sys.argv
+MID, WEEKS = "midday" in sys.argv, "weeks" in sys.argv
+TAG = "_w" if WEEKS else ""
 RUN = {1: "u1", 2: "m2", 3: "m3"} if MID else {1: "d1", 2: "o2", 3: "o3"}
 
 
@@ -30,11 +33,11 @@ def arms(d):
     V, F, X = [int(v) for v in z["V"]], z["F"].astype(float), z["R"].astype(float) if "R" in z.files else None
     new = [not MID and f"N_{v}_{d}" in N.files and v >= 20261001 for v in V]
     p = np.stack([np.nan_to_num(N[f"N_{v}_{d}"])[L].astype(float) if n else x for v, n, x in zip(V, new, z["P"].astype(float))])
-    mo = np.array([v // 100 for v in V])
+    mo = np.array([dt.datetime.strptime(str(v), "%Y%m%d").toordinal() // 7 if WEEKS else v // 100 for v in V])
     for m in np.unique(mo):
-        k = mo != m
+        k = np.abs(mo - m) > 1 if WEEKS else mo != m
         T = {f"{run}_{n}": x for n, x in R.tables(p[k], F[k], [v for v, t in zip(V, k) if t], None if X is None else X[k]).items()}
-        for i in np.flatnonzero(~k):
+        for i in np.flatnonzero(mo == m):
             kw = dict(signal=full(X[i]), source="rrfs") if d == 3 and not MID else dict(signal=full(F[i]), source="refs")
             g = full(p[i])
             a, b = (np.nan_to_num(R.apply(run, g, valid=V[i], moderates=q, model=T, **kw)).astype(float) for q in (False, True))
@@ -59,7 +62,7 @@ def main():
         for v in {v for v, _ in M if v >= 20261001}:
             P[v], W[v] = np.where(wc, 0, P[v]), np.where(wc, 0, W[v])
         M = {(v, d): tuple(np.where(wc & (v >= 20261001), 0, x) for x in g) for (v, d), g in M.items()}
-    np.savez_compressed(D / ("maps_midday.npz" if MID else "maps.npz"), **{f"{a}_{v}_{d}": x.astype(np.float32) for (v, d), g in M.items() for a, x in zip("0ABC", g)})
+    np.savez_compressed(D / (f"maps_midday{TAG}.npz" if MID else f"maps{TAG}.npz"), **{f"{a}_{v}_{d}": x.astype(np.float32) for (v, d), g in M.items() for a, x in zip("0ABC", g)})
     sel = {"all": lambda v: True, "Aug-Sep": lambda v: v < 20261001, "Oct-Dec": lambda v: v >= 20261001}
     S = {}
     for s, f in sel.items():
@@ -73,7 +76,7 @@ def main():
                 S[s, d, a] = n
                 out.append(f"{s:8s} Day {d} {a}: Moderate boxes {n[0]:5.0f}, right {n[1]:4.0f}, false (PP below Slight) {n[3]:4.0f}, warned {n[4] / max(n[0], 1):.0%}, threat score {n[1] / max(n[0] + n[2] - n[1], 1):.3f}")
     if MID:
-        z = np.load(D / "maps.npz")
+        z = np.load(D / f"maps{TAG}.npz")
         wc = np.load(C.PROCESSED / "s251d" / "area.npy") > 0
         for j, a in ((1, "A"), (2, "B"), (3, "C")):
             n = np.zeros(3, int)
@@ -106,7 +109,7 @@ def main():
     for nm, j in (("B", 2), ("C", 3)):
         for h, s in (("all", "all"), ("Oct-Dec", "Oct-Dec")):
             card(f"scorecard 225, A -> {nm}, {h}", {k: g[1] for k, g in M.items() if sel[s](k[0])}, {k: g[j] for k, g in M.items() if sel[s](k[0])}, P, UR, W, out)
-    (C.OUTPUT / ("s265.txt" if MID else "s264.txt")).write_text("\n".join(map(str, out)) + "\n", encoding="utf-8")
+    (C.OUTPUT / (("s265" if MID else "s264") + ("b.txt" if WEEKS else ".txt"))).write_text("\n".join(map(str, out)) + "\n", encoding="utf-8")
     print("\n".join(map(str, out)))
 
 

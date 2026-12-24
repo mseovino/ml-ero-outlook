@@ -13053,3 +13053,13 @@ the scored month) 143 boxes, 78 right; the false NJ / NYC Moderates of 11/26 go 
   4. PP Marginal+ not lower by more than .002, and no single lead day with PP Slight+ lower by more than .005.
 - **Shown to the forecaster whatever the marks say:** how much larger the Slights get, by region, and the Northeast by itself (the forecaster finds the cool-season footprint there too large).
 - **Cost if it passes:** the overnight chain runs twice from October to May. Nothing goes live without the forecaster's OK.
+
+## 265 Correction (2026-12-24): the tables made December Moderates impossible in the Day 1 update
+- The result above says the 12Z REFS removed the right Moderates of 12/06. **That is wrong.** REFS odds over guidance were .73 (median) and up to .99 in the 37 right boxes. The arm maps its scores back onto the outlook values of the other months, and for December those were October and November,
+  where the Day 1 update has no Moderate at all: the highest value the tables could give was .40. The midday Day 2 and Day 3 tables rest on 13-24 days and have the same weakness in part. Leaving out a whole month is too much when the season has only two or three.
+- Live tables hold all days up to 12/19, December included, so this cannot happen on the unseen days.
+
+## 265b / 264b The same tests with the tables leaving out weeks instead of a month (registered 2026-12-24, after the 264 and 265 results and the finding above, before any number from it)
+- **Only change:** tables from the same season without the calendar week of the scored day and the weeks before and after it (storms last days, not weeks). Everything else, arms, days, base, marks, as registered in 264 and 265. Applied to all six runs, so 264 can get worse as well as better.
+- **What it decides:** which arms are scored on the unseen days 12/20-12/26. 264b and 265b replace 264 and 265 for that purpose, whichever way they go. A pass is still no approval: this is a repair made after a look at the data.
+- **Reported again:** the share of Moderate boxes that are in only one of the overnight and the midday map.
