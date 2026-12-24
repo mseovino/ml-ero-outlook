@@ -1,5 +1,5 @@
 """Section 277: the live West Coast Moderate rule (251d) on the 273 copy, winter 2024-25, ingredient model refitted without it (VALIDATION.md 277, plan first).
-    S251_DIR=s251d V2A_TAG=2run python -m scripts.s277_west_check"""
+    S251_DIR=s251d V2A_TAG=2run python -m scripts.s277_west_check [live]"""
 import os
 
 os.environ.setdefault("V2A_TAG", "2run")
@@ -22,7 +22,7 @@ def unmap(q, t):
     return np.where((q >= .40) & (q < .70), t + (q - .40) * (.70 - t) / .30, c)
 
 
-def main():
+def main(live=False):
     from scripts.s253_ne_moderates import full_truth
     model, P = json.loads(IO.MODEL.read_text()), full_truth()
     F = dict(np.load(WA.FIT))
@@ -53,7 +53,7 @@ def main():
             n += len(r) > 0
             G = np.full((3, L.size), np.nan)
             G[2, i[r]] = La[r]
-            cal = unmap(f, IO.day_rules(model, d)[0])
+            cal = f if live else unmap(f, IO.day_rules(model, d)[0])                       # live: after the Days 2-3 stretch, as the site's code passes it (278)
             new = WA.moderates(f, WA.scores(f, cal, G, F[f"bars_{d}_0"], area), area, d, model, S.aifs_in(x, d))
             M[x, d] = (np.nan_to_num(f) >= .40 - E, np.nan_to_num(new) >= .40 - E)
         out.append(f"Day {d}: {n} days with ingredients, trained on {len(np.unique(v[tr]))} days")
@@ -85,8 +85,9 @@ def main():
     mk = [2 * B[1] - B[0] >= 2 * A[1] - A[0], B[2] >= A[2] - .010, lost <= 1]
     out.append(f"marks {[bool(x) for x in mk]} => {'STANDS' if all(mk) else 'DOES NOT STAND'}")
     print("\n".join(out))
-    (C.OUTPUT / "s277.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    (C.OUTPUT / ("s277_live.txt" if live else "s277.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main("live" in sys.argv)

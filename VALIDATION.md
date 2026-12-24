@@ -13321,3 +13321,22 @@ Day 3 Moderate boxes (right), East **without the Northeast**, October-May. N = n
 - **Map:** the 273 copy, Days 1-3, valid October 2024 - May 2025, West Coast areas of 251. **Ingredient model refitted without that winter** (days before 2024-10-01), same design; lines, means and spreads as live (`west_area.npz`). The calibrated value is the copy with the Days 2-3 remap taken back. Only the Moderate step (`west_area.moderates`), not the Los Angeles High or the Slights.
 - **Already seen:** the copy has 46 / 72 / 151 Moderate boxes in the whole West on Days 1 / 2 / 3 that winter, 18 / 21 / 35 of them right, and PP has 7 events there. A small sample: it can warn, not prove.
 - **Rule stands if** (Days 1-3 pooled) (1) right minus wrong Moderate boxes is not lower with the rule; (2) the PP Moderate+ threat score is not lower by more than .010; (3) at most one event that had a right Moderate box loses all of them. California and Oregon / Washington are listed apart. A miss goes to the forecaster with the events; nothing live changes by itself.
+
+### 277 Result (run 2026-12-24; scripts/s277_west_check.py; output/s277.txt, s277_live.txt) - the rule DOES NOT STAND on this winter, narrowly and on few cases
+Winter 2024-25, copy, West Coast, Days 1-3, 285 PP Moderate boxes, Moderate boxes (right) and threat score: no rule 248 (67) .144; rule as planned 288 (67) **.132**; rule exactly as live (see 278) 347 (74) .133.
+- Marks 1 and 2 missed (threat lower by .012, .010 allowed), mark 3 met (one event lost: 2/4/2025, 20 right boxes). Only three storms had a right Moderate box at all: 11/20-22/2024, 2/4/2025 and 2/13/2025.
+- By day as planned: Day 1 .108 -> .122, Day 2 .145 -> .174, Day 3 .162 -> .114. The rule moved Moderates around and drew more of them; it did not help on this winter.
+- All three periods together, as live: no rule 1,267 (416), rule 1,111 (414), threat .211 -> .228. The gain of 251d is real in the total but smaller than its first two periods showed.
+
+## 278 The West Coast rules get the calibrated map after the Days 2-3 Moderate stretch; their lines were fitted before it (found 2026-12-24 while building 277; scripts/s278_stretch_mismatch.py; output/s278.txt, s278_slights.txt)
+- **What:** on Days 2 and 3 the chain stretches the calibrated value (.35 / .30 -> .40) before the area rules. The lines, means and spreads of 251d and 251g come from winter 2025-26 maps saved before the stretch. The live code and all maps of this fall use the value after it. The parity checks used the same two kinds of maps, so they could not see it. Day 1 has no stretch.
+- **Effect on Moderates, Days 1-3, boxes (right) and threat:**
+
+| | no rule | as fitted | as live |
+|---|---|---|---|
+| winter 2025-26 | 822 (242) .200 | 537 (213) .223 | 619 (236) **.233** |
+| this fall | 197 (107) .360 | 113 (84) .356 | 145 (104) **.419** |
+| winter 2024-25, copy | 248 (67) .144 | 288 (67) .132 | 347 (74) .133 |
+- **Correction of the 251d record:** its last-winter numbers describe the rule as fitted. As live, wrong Moderate boxes last winter go down 34% (580 -> 383), not 44% (box by box; the 251d table counts a box next to a PP Moderate as right and says 45%), and nearly all right ones stay (236 of 242). The fall numbers were scored as live and stand.
+- **Oregon / Washington Slights (251g), last winter:** false boxes 240 -> 183 as live (-24%), not 176 (-27%); right ones 109 instead of 108.
+- **Decision: the live rules stay as they are.** As live they score better than as fitted on both periods of our own maps. If the lines are ever fitted again, use the value after the stretch.
