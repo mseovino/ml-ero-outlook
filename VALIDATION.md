@@ -12577,3 +12577,32 @@ and the Day 3 High for 12/1/2026 is lost (largest chance 75%, was 88%). Likely c
 ### 251d. Coast boxes use the area's model, but do not take part in the training (written 2026-12-24 after seeing 251c, before its own result: a second try, exploratory)
 Models and bars exactly as in 251 (boxes with a state only); the coast boxes get the model and bar of their nearest area. No other change.
 **Pass, all of:** every 251c criterion, and false Moderate boxes in western Oregon / Washington not above the live map in either period. If it fails, 251c and 251d are reported side by side and no third version is made.
+
+**251d result (12/24): PASSES every criterion** (all 391 West Coast boxes, Days 1-3; a second try after 251c, so weaker evidence than a first pass).
+
+| | false Moderate boxes, live -> 251d | PP Moderate boxes caught | skill | events |
+|---|---|---|---|---|
+| last winter | 438 -> 242 (-45%) | 367 -> 350 of 630 | .517 -> .574 | 8 -> 8 of 9 |
+| fall 2026 | 53 -> 21 (-60%) | 162 -> 156 of 207 | .757 -> .794 | 2 -> 2 of 3 |
+
+Against 251: false boxes 263 against 289, same events. Western Oregon / Washington false boxes 67 -> 51 and 10 -> 2. Whole country Moderate CSI last winter .108 -> .117; Slight and Marginal outlines unchanged.
+Highs in Los Angeles / San Diego: live 24 boxes on 10 maps, 9 of the 10 maps without a PP High; 251d 64 boxes, only on 12/24/2025 and 12/1/2026, on all three leads; 61 of 64 are PP Moderate or High, 45 within a box of a PP High, so the High is drawn wider than PP's.
+In the long record the 80% signal came on 11 days since 2007 (any of Days 1-3): 4 High, 6 Moderate, 1 Slight. The line was chosen after looking at 12/1/2026.
+Lost event days: 12/9 and 12/10/2025 Day 3 (western Oregon / Washington, nearly all right on the live map), 12/21/2025 Day 1, 12/25/2025 Day 2, 11/19/2026 Day 3; gained 12/10/2025 Day 2.
+Live step with the new `west_area.npz` (area map with the coast boxes): 65 runs, 576 maps, difference 0. On the 12/24 00Z run the Day 3 Moderate for 12/26 (20 boxes: Bay 13, rest of N California 6, central 1) becomes a Slight; Days 1-2 unchanged. Still switched off.
+
+**What verifies in Oregon / Washington (descriptive, 12/24; `UFVS` rain layers, regular reports, gauges, and NWS flood reports within 40 km).** Verified boxes with rain only, no report or gauge: 84% (Oct 2024 - May 2025), 73% (Oct 2025 - May 2026),
+100% (all 62 boxes, 10/14 - 12/19/2026). With any flood report: 16%, 18%, 0%. Last winter's verified Slight boxes: 32% with a flood report.
+
+## 252. Quarter-degree boxes: would a finer grid help the outlook? (pre-registered 2026-12-24 at the forecaster's request, before any score)
+
+**Question.** Our boxes are 0.5 degree; HRRR, RRFS and REFS are 3 km, the FFG mosaic 5 km, UFVS about 10 km, AIFS 0.25 degree. Is it worth retraining on finer boxes?
+**Seen before writing this:** on 60 random days the area verified on our boxes is 1.035 times the area on 0.1-degree boxes, 81% of the fine verified area is inside our verified boxes and 78% of our verified boxes are verified at fine scale (edges only).
+Section 75: box size does not change the area of WPC's Moderates (1.00-1.01). Section 132: terrain and low FFG inside the box added nothing at the calibration step.
+**Data.** Finished maps of the live chain, Days 1-3, October 2025 to May 2026, and the summer months where archived; HRRR hourly rain of the 18Z, 00Z and 06Z runs pulled again on 0.25-degree boxes (mean and maximum); AIFS on its own 0.25-degree grid;
+5-km FFG. **Truth:** UFVS or a flash flood report within 40 km of the centre of each 0.25-degree box; second truth: flash flood reports and warnings only.
+**Arms, all scored on 0.25-degree boxes.** B0: the map as it is (each small box takes the value of its big box). B1: the same map interpolated in log-odds. K (control): B1 plus a rain / FFG correction with inputs averaged on 0.5-degree boxes.
+F: the same correction with inputs on 0.25-degree boxes. Correction: logistic with B1 as offset, inputs = log of peak 1-, 3-, 6-h and 24-h rain over FFG and the same for the surrounding boxes, HRRR on Day 1, AIFS on Days 1-3; fitted leaving one month out, same penalty for K and F.
+**Reading.** F against K isolates the grid; F against B1 also contains the value of using the rain again.
+**A full retrain is worth proposing if** F beats K in Brier error by at least 0.5% with a chance of being worse below 5% (3-day blocks), in the cool and the warm months, on both truths not worse, and Slight or higher CSI is not lower, on Day 1 or on Days 2-3 (judged separately).
+B1 against B0 is reported for the display only. Nothing goes live from this section.

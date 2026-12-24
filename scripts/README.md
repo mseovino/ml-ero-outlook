@@ -24,7 +24,7 @@ Groups:
 | `live_fixes` | Corrected reruns of archived live runs, for display only (the archive itself is never modified, and live scoring keeps using what was issued). |
 | `east_cool` | Live, last step of the impact layer: East Oct-May MDT limits on Days 3-5 and the "higher-end potential" mask (VALIDATION.md 187, 189). |
 | `west_cool` | Live, after `east_cool`: Pacific Northwest Oct-May Days 4-5 turned down by soil wetness (VALIDATION 191a); the raise for the rest of the West (194) is in the file but off. Input `pnw_soil_q70.npz`. |
-| `west_area` | OFF, waiting for the forecaster (VALIDATION 251): West Coast Moderates by area, Days 1-3, Oct-May, and the Los Angeles / San Diego High. Input `west_area.npz` (made by `s251_package fit`). |
+| `west_area` | OFF, waiting for the forecaster (VALIDATION 251): West Coast Moderates by area, Days 1-3, Oct-May, and the Los Angeles / San Diego High. Input `west_area.npz` (made by `s251_package fit` with S251_DIR=s251d). |
 | `live_impact_overlay` | Live, display only (VALIDATION.md 115c / Phase 2): impact-scale first guess shadow for an init. |
 | `live_update` | INFORMAL Day 1 16Z update (2026-10-21, user request; not validated, display only). |
 | `live_update20` | Days 2-3 daytime update, experimental (VALIDATION.md section 86 T1 + sections 87/87b Q; forecaster's OK 2026-11-01 for the probability layer, 2026-11-... |
@@ -426,7 +426,8 @@ Groups:
 | `s250_pp_serious` | 250 | Draft options for serious reports in PP v5.3 (reads the v5.3 backup). `run` (seconds), `maps`. |
 | `s251_west_coast` | 251 | West Coast by area: long record 2007-2026, Moderate / Slight / Marginal designs. `area`, `table`, `truth`, `long`, `maps`, `levels`, `mod2`, `split4b`, `robust`, `el`. |
 | `s251_package` | 251 | The final candidate and its parts: `fit` (writes `west_area.npz`), `score`. |
-| `s251_parity` | 251 | Live step against the scored fall maps (exact). |
+| `s251_parity` | 251 | Live step against the scored fall maps (exact). Run with S251_DIR=s251d. |
+| `s252_quarter` | 252 | Test of quarter-degree boxes: `pull` downloads HRRR rain on 0.25-degree boxes. Research only. |
 | `lsr_serious` | 250b | **What counts as a serious flood report in PP v5.4**, with examples (run it to test them). Used by `s124_lsr` (`reclassify` rewrites the saved severity). |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
