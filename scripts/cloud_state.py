@@ -33,7 +33,7 @@ STATE_DIRS = ["output/live", "output/modelb_shadow", "output/impact_shadow", "da
               "data/processed/stage4/quarantine"]  # quarantined Stage IV files (rare, kept for diagnosis)
 RECENT_DIRS = {"data/processed/ptype": 21, "data/processed/href": 3, "data/processed/refs": 3, "data/processed/rrfs": 4,  # only files dated within N days
                # the 00Z run's per-run inputs, so a later same-day update (scripts/live_update.py) can reuse them
-               **{d: 2 for d in ("data/gefs", "data/ai", "data/processed/sev5_inputs", "data/processed/ingr_inputs",
+               **{d: 2 for d in ("data/gefs", "data/ai", "data/processed/sev5_inputs", "data/processed/gefs_refcst_ingr", "data/processed/ingr_inputs",
                                  "data/processed/d45_inputs", "data/processed/v14_live", "data/processed/ffg",
                                  "data/processed/aifs_single", "data/processed/mrms",
                                  "data/processed/dryness",

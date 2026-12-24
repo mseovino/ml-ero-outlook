@@ -29,6 +29,9 @@ EAST_COOL = ("last step, since 2026-12-22 (VALIDATION 187): Day 3 MDT needs a ca
 
 WEST_COOL = ("last step, since 2026-12-22 (VALIDATION 191a): the calibrated value and the first guess are multiplied by .35 on dry ground and .85 on wet "
              "ground (GEFS soil moisture >= the 70th percentile) and the area rules run again; values only go down")
+WEST_AREA = ("after the Pacific Northwest step (VALIDATION 251): in each of seven areas the calibrated value is averaged with a logistic model of PP Moderates "
+             "2007-2025 (GEFS rain, moisture transport, instability, rarity, recent rain); a Moderate needs the area's bar (80% of last winter's number of "
+             "Moderate cells) and at least a Slight. Los Angeles / San Diego: High only where that model alone gives 80% or more")
 
 
 def w(s=""):
@@ -358,6 +361,7 @@ def main():
         ("V'", r["V"], "Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT"),
         ("East cool", "Oct-May, not Pacific / WEST other (`scripts/east_cool.py`)", EAST_COOL),
         ("Pacific Northwest cool", "Oct-May, Days 4-5, lat >= 45N and lon <= 120W (`scripts/west_cool.py`)", WEST_COOL),
+        ("West Coast by area", "Oct-May, Days 1-3, California, Oregon, Washington (`scripts/west_area.py`, `west_area.npz`)", WEST_AREA),
         ("REFS step",
          "Days 1-3, from the 2026-12-24 00Z run (`scripts/live_refs.py`, `scripts/refs_last.py`, `refs_last.npz`)",
          "the very last step (VALIDATION 227-237): logit p + 2.3 x (REFS odds of rain above guidance, smoothed 2 cells, minus their mean at the same outlook level), mapped back onto the seasonal distribution of the live map; only cells below .40, capped at .399, so MDT / HIGH never change. RRFS fills guidance gaps and is the fallback; `pre_refs` keeps the values before it; off switch `models/REFS_LAST_OFF`. Slight CSI vs PP v5.3 on months its tables never saw: overnight Day 1 .334 -> .352, Day 2 .324 -> .342 (Aug-Dec 2026 only, about 120 days)"),

@@ -117,6 +117,10 @@ practically perfect ERO (section 128).
 - **Pacific Northwest, Days 4-5** (since the 2026-12-22 00Z run, Oct-May, `VALIDATION.md` 191, 194; `scripts/west_cool.py`): the impact-scale
   values are turned down north of 45N and west of 120W, more on dry ground (x .35) than on wet ground (x .85), because Slight areas there ran too hot.
   In the backtest 72 of 83 SLGT hits are kept. The values before this step are kept as `pre_wc` in `day{d}_impactov.npz`. Rollback: `ENABLED = False`.
+- **West Coast Moderates by area, Days 1-3** (Oct-May, `VALIDATION.md` 251; `scripts/west_area.py`): the coast is split into seven areas (Los Angeles / San Diego,
+  Bay Area, rest of Northern California, Central, deserts, west and east Oregon / Washington). In each, our value is averaged with what the same kind of forecast led to there
+  since 2007, and a Moderate has to pass that area's bar. In the backtest false Moderate cells fall by 44% with the same events caught. In Los Angeles / San Diego a High is
+  shown when the long record alone gives 80% or more. Slights and Marginals are unchanged. Values before the step: `pre_wa`. Rollback: `ENABLED = False`.
 - **REFS step, Days 1-3** (from the 2026-12-24 00Z run, `VALIDATION.md` 227-237; `scripts/live_refs.py`, `scripts/refs_last.py`): the very last step.
   Marginal and Slight cells are re-ranked by the REFS chance of rain above flash flood guidance (cells where REFS shows more than is usual at that
   level go up, less go down; the number of cells drawn stays about the same over a season). **Moderate and High are never changed or added.** Overnight Days 1-2 use the

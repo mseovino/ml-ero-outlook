@@ -14,7 +14,7 @@ from scipy import ndimage as ndi
 
 from scripts.impact_overlay import COOL, _small, day_rules, keep_corroborated, mdt_remap, rules
 
-ENABLED = False      # offered 2026-12-24, not approved yet
+ENABLED = True
 MODERATES, LA_HIGH, SOIL, CALIFORNIA = True, True, False, False      # the parts, once ENABLED; SOIL and CALIFORNIA failed or were a trade-off (251)
 HIGH_LINE = .80      # long-record chance of a PP Moderate in the Los Angeles / San Diego area that turns a Moderate box into a High
 K_DRY = .35
