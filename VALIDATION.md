@@ -13022,3 +13022,11 @@ the scored month) 143 boxes, 78 right; the false NJ / NYC Moderates of 11/26 go 
   October-December by area (exploratory): Northeast 77 boxes, none right -> 8; Southeast 65 -> 112 right of about 157; California 82 of 103 -> 134 of 219 right, 5 false; High Plains and Texas weak either way.
 - **West Coast:** the correct California Moderates that the West Coast step removed on 11/18-11/19 come back (11/19: 0 -> 20 boxes over Days 1-3, all right), 12/1 goes from 50 to 72 right of 55 / 97 drawn. New false areas: 10 boxes on Day 3 for 10/21, 2 on Day 2 for 11/13.
 - **Same days as 227b and 231b, so this is not fresh evidence.** Next: valid 12/20-12/26 with final PP, by the rule above. If B passes there it is offered to the forecaster; a cool-season-only version would be a new question and is not decided from these numbers.
+
+## 265 REFS on Moderates in the midday updates (pre-registered 2026-12-24, before any 265 number)
+- **Why:** 264 covers the overnight run only, and the forecaster weights the overnight run and the day updates equally. A step that changes Moderates overnight and not at midday would also make them jump between the two.
+- **Seen before writing this:** 227b had these runs too, on the older base (Moderate+ threat score up on every run), and all of 264. So this can stop the idea for the updates, not approve it.
+- **Runs:** Day 1 update (12Z REFS, `u1`), midday Day 2 (`m2`), midday Day 3 (`m3`), all saved days valid 2026-08-14 to 12-19, PP v5.4, tables always without the scored month. Arms A, B, C as in 264.
+- **Base:** the finished midday maps before the West Coast step, which was never replayed for the updates. So the seven West Coast areas are left out of the score on October-December days; what happens there is not tested here.
+- **Rule:** the three marks of 264, on the three runs pooled. B or C goes on to the unseen days (12/20-12/26) for the updates only if it passes, and only the arm that also holds overnight is offered.
+- **Reported, not judged:** each run by itself; how many Moderate boxes differ between the overnight and the midday map of the same valid day, for A and for B.
