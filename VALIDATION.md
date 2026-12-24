@@ -12345,3 +12345,21 @@ Backtest, Oct 2025 to May 2026: 26 maps with a Moderate in scope, 9 events.
 - Case for the storm log: valid 12/26 northern California. Score it when PP is final.
 
 **Context (WPC archive through 10/11/2026, 17-19 days per lead with PP Slight or more on at least 5 cells here):** on Day 3 WPC's highest level in the area was nothing on 11% of the days, Marginal on 56% and Slight or more on 33%; Day 1: 5 / 32 / 63%. The PP is built partly from the same kinds of data the model is trained on, so this is context, not a comparison of skill.
+
+## 250. What counts as a "serious" report in PP v5.3 (draft options, 2026-12-24)
+
+**Why.** Western Moderates in PP v5.3 need a serious report (or a CATASTROPHIC tag) within one cell. Serious reports are found by
+keyword (`s124_lsr.S2`). While looking at northern California (249) the reports behind its PP Moderates included "no injuries", injured
+cattle and a dead-end street. The forecaster asked whether a fix belongs to California only or to the whole West.
+
+**Seen before writing this:** the text of the serious reports behind the northern California and Pacific Northwest cool-season Moderates, and
+the share of likely false matches by region (about 2-3% in the East, 8 of 44 in northern / central California). No recomputed PP map.
+
+**Options** (`scripts/s250_pp_serious.py`; look-only, the locked PP is not touched):
+- **A**, nationwide: drop false matches (negated words, livestock, "dead end", "dead trees", "body of water"), unless homes or buildings are mentioned.
+- **B**, nationwide: A, and drop reports that are only a traffic collision or a rock slide (no rescue, evacuation or people trapped by water).
+- **C_CA / C_W**: B, and a Moderate resting on one lone serious report (no second one, warning, flash flood report or tag within 2 cells)
+  becomes a Slight, in northern / central California only or in all of the West.
+
+**How it is decided.** By the forecaster on the cases, as for every PP change; not by which option makes our model score better. Reported:
+Moderate days and cells by region, every day that changes, and whether real events (homes flooded, evacuations) are lost.
