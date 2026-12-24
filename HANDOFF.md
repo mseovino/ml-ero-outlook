@@ -586,6 +586,8 @@ stay on the laptop.
   took the ground as normal for that run (land mean .21, West .41 in truth), so they did not flatter the 12/01 storm.
 - 2026-12-24 VALIDATION 261 PASS (not live, waits for the forecaster's OK): in the Days 2-3 update an AIGEFS up to 54 h old still beats keeping the overnight map
   (Slights .309 against .300), with 16% more Moderate boxes at 54 h. The live limit is 24 h (`AG_AGES` in scripts/live_update20.py).
+- 2026-12-24 A missing MRMS rain file no longer stops the overnight run: `ero/mrms.antecedent` gives missing values, the run is flagged `mrms_rain: missing` and the page says so. Checked on the
+  11/26, 11/28 and 11/29 runs (v2 part of the blend only): mean change at most .002, largest in one box .17, Day 1 boxes at 15% 92 -> 79 on 11/26. Nights with the file are unchanged.
 - 2026-12-24 When a run or update fails, the impact step no longer redoes the previous day's map (live_impact_overlay `todays`); an older run only by its date.
 - 2026-12-24 Publishing: a run that cannot be exported now marks the job as failed (map_export exit code), nothing is published when no map was built, and the map no longer
   waits for the older image viewer (cloud_state.site; tests/test_cloud_state.py).

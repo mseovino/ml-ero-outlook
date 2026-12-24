@@ -159,6 +159,21 @@ def load_antecedent(d):
         return {k: z[k] for k in z.files}
 
 
+def antecedent(d):
+    """Live: (observed rain before the forecast, None), or (missing values, reason) when the files cannot be had. The trees take
+    missing values; until 2026-12-24 one missing file stopped the whole overnight run."""
+    from . import grid
+
+    try:
+        err = process_antecedent(d)[1]
+    except Exception as e:
+        err = str(e)[:150]
+    a = load_antecedent(d)
+    if a is not None:
+        return a, None
+    return {f"{n}_{s}": np.full((grid.NY, grid.NX), np.nan, np.float32) for n in ANTE for s in ("mean", "max")}, err or "no file"
+
+
 # Per-region thresholds (scripts/calibrate_to_ufvs.py): label coverage matched to WPC's UFVS per region on 522
 # overlapping days (Jun 2024-Dec 2025). Earlier version (calibrate_regions.py) matched WPC MRGL/SLGT hit rates
 # rates in every region as CONUS-wide at MIN_PIXELS (post-2/11/2022 days, Flood+Flash Flood reports).

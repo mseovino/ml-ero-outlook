@@ -91,9 +91,8 @@ def main():
         print(f"{name} failed: {e}", flush=True)
     gefs.download_cycle(init)
     gefs.download_extras(init)
-    mrms.process_antecedent(init.date())
+    ante, no_rain = mrms.antecedent(init.date())
     c = gefs.load_cycle(init, ext=False)  # v1.0 was fit without the Days 4-5 merge; keeps reruns identical
-    ante = mrms.load_antecedent(init.date())
     bst, feats = model.load()
     clim = dataset.load_clim()
     # v3 half of the blend: control member + 5-member QPF, Stage IV antecedent rain
@@ -110,7 +109,7 @@ def main():
     ante3 = features3.antecedent_stage4(init.date())
     e31 = c["mem_apcp"].astype(np.float32)
     # v1.1 (experimental): AI ensembles available before 08Z. Failures never block the v1.0 archive.
-    ai_status = {}
+    ai_status = {} if no_rain is None else {"mrms_rain": f"missing: {no_rain}"}
     # 2026-10-21: a missing or late run falls back to the previous run, shifted (aiens.*_fallback)
     for name, fn in (("aifsens_ep", lambda: aiens.download_ep_fallback("aifsens_ep", init)),
                      ("aigefs", lambda: aiens.download_aigefs_fallback(init))):

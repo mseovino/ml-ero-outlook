@@ -592,6 +592,7 @@ function plainNote(n) {
   if ((m = /^aigefs: lagged (\d+) h/.exec(n))) return `The AIGEFS ensemble was late, so this run used the one from ${m[1]} hours earlier.`;
   if ((m = /^aifsens_ep: lagged (\d+) h/.exec(n))) return `The AIFS ensemble was late, so this run used the one from ${m[1]} hours earlier.`;
   if ((m = /^aigefs: (\d+) of (\d+) members/.exec(n))) return `Only ${m[1]} of ${m[2]} AIGEFS members had arrived.`;
+  if (/^mrms_rain: missing/.test(n)) return "The radar rain of the past three days was missing, so this run was made without it.";
   if (/^impact chain/.test(n)) return "The impact steps did not run. The map shown is the coverage scale, which runs higher.";
   if ((m = /^impact ([^:]+) step:/.exec(n))) return `The ${m[1]} adjustment could not run, so this map is without it.`;
   if (/^aigefs: FAILED/.test(n)) return "The AIGEFS ensemble was missing from this run.";

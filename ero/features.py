@@ -244,6 +244,8 @@ def day_features(c, day, valid_date, clim, ante=None):
         for k, val in ante.items():
             F[f"ante_{k}"] = val
         F["ante_q72_mean_max5"] = ndi.maximum_filter(np.nan_to_num(ante["q72_mean"]), size=5, mode="nearest")
+        if not np.isfinite(ante["q72_mean"]).any():   # no radar rain at all: missing, not dry
+            F["ante_q72_mean_max5"] = np.full_like(F["ante_q72_mean_max5"], np.nan)
 
     doy = valid_date.timetuple().tm_yday
     F["doy_sin"] = np.full_like(q24, np.sin(2 * np.pi * doy / 365.25))

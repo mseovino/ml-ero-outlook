@@ -33,7 +33,7 @@ def run(init, out):
     gefs.download_ext(init)
     gefs3.download_operational_cycle(init)
     gefs3.download_operational_cycle(init, fhrs=gefs3.EXT_FHRS, path=gefs3.ext_path(init))
-    mrms.process_antecedent(init.date())
+    ante2, _ = mrms.antecedent(init.date())   # a missing file is reported by the archive step
     for k in (2, 3, 4):
         stage4.process_day(init.date() - dt.timedelta(days=k))
     c = gefs.load_cycle(init, ext=True)
@@ -48,7 +48,6 @@ def run(init, out):
         clim3 = {"mean": z["mean"], "std": z["std"]}
     b2, f2 = lgb.Booster(model_file=str(V2_MODEL)), json.loads(V2_FEATS.read_text())
     b3, f3 = lgb.Booster(model_file=str(V3_MODEL)), json.loads(V3_FEATS.read_text())
-    ante2 = mrms.load_antecedent(init.date())
     ante3 = features3.antecedent_stage4(init.date())
     meta = dict(created_utc=dt.datetime.now(dt.timezone.utc).isoformat(), init=f"{init:%Y-%m-%d %HZ}",
                 models={p.name: sha(p) for p in (V2_MODEL, V3_MODEL, V2_CLIM, V3_CLIM)},
