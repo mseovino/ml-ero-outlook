@@ -12414,3 +12414,38 @@ HIGH does not change. In the test period (Jul 2025 - Sep 2026) Moderate cells go
 Marginal and Slight results stand. Moderate tests before this date used v5.3 and were not rerun. The model's past northern California
 Moderates (249) agree with PP on 35 of 258 cells instead of 52. The v5.3 files are in `data/processed/backup_pp_v53` (local). `pp_v5ext.npz` was built on an
 older version and is unchanged.
+
+
+## 251. West Coast cool-season Moderates by area (pre-registered 2026-12-24, before any score of the candidates)
+
+**Why.** The forecaster finds the model too hot on the West Coast in the cool season, wants real events kept (valid 12/1/2026 in Southern California is the
+model case), and suggested that California floods differently by area.
+
+**Seen before writing this (so it is not evidence for the rule):** (1) our past maps: share of Moderate cells that PP v5.4 also calls Moderate, Days 1-3, by area;
+(2) this fall's site maps: Oregon / Washington had no PP impact at all since 10/14 while the outlook drew Slights and four small Moderates; (3) observed rain vs PP by
+area, 2021-2026; (4) GEFS reforecast rain vs PP by area, both 2008-2019 and 2021-2026, Day 2: at the same forecast rain the PP Moderate rate differs by a factor of
+5 to 15 between Los Angeles / San Diego and northern California outside the Bay Area; (5) single-ingredient ranking on 2008-2019. No candidate map was scored.
+
+**Data gap found:** `s137_mclim.npz` has no maximum-rain climate in western Oregon and Washington, so sections 142, 160, 161, 164 and 168 contain no cells there.
+The table here does not use that field.
+
+**Areas (0.5-degree cells):** LA / San Diego / Santa Barbara (12), Bay Area (11), rest of northern California (76), central coast and San Joaquin (25), deserts with
+Death Valley (44), western Oregon / Washington (99), eastern Oregon / Washington (82). Valid October to May, Days 1-5.
+**Truth:** PP v5.4; 2007-2019 the v5-hist recipe with the v5.4 serious-report rule. Target: PP Moderate or higher in the cell or a neighbour.
+
+**Step 1, long record.** Penalised logistic models per lead, trained on 2007-2019, tested once on 2021-10 to 2025-05:
+rain only (G0), rain + area (G1), rain + ingredients (G2: moisture transport, instability, rarity, extent, 30-day wetness), all of them with area (G3).
+Area is supported if G1 beats G0 and G3 beats G2 in AUC and Brier at Days 1-3 pooled, with a day-block bootstrap 95% range above zero, and in at least 3 of 4 winters.
+
+**Step 2, our maps (backtest valid 2025-10 to 2026-05, check on the rebuilt fall 2026 runs).** P = logistic(a + b logit(calibrated value) + k G3), fitted
+leave-one-month-out. Moderate where P is at or above one common bar, chosen on the training months so that Moderate cells are 1.3 times the PP Moderate cells.
+Candidates: **D** only takes Moderates away; **DU** also adds them where the outlook has at least a Slight. Then the live size rules.
+Slight and Marginal areas do not change.
+
+**Pass, all of:** (a) false Moderate cells (PP below Moderate in the cell and its neighbours) down at least 30%; (b) of the PP Moderate events on the West Coast that the live
+map touches with a Moderate, at least 80% are still touched, and every event with 10 or more PP Moderate cells; (c) Moderate CSI with one-cell tolerance not lower;
+(d) on the fall check, (a) holds in direction and 12/1/2026 and 11/18/2026 keep a Moderate on every lead that has one now; (e) no single month provides more than half of the gain in (a).
+If both pass, the one with more events caught; if equal, D.
+
+**Step 3, High on Days 2-3 (West Coast only, look-only):** how often the uncapped value reaches .70 on Days 2-5 and what followed. No live rule from this alone.
+Nothing goes live without the forecaster's OK.
