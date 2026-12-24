@@ -12558,3 +12558,13 @@ becomes a Slight, Slight outline unchanged; Days 1-2 unchanged.
 **Limits.** Share kept (80%), Days 1-3 and the averaging were chosen with both periods seen; the bars come from one winter. Days 4-5 have no fix: the same rule loses 12/1/2026 there.
 
 **249 again on PP v5.4** (last winter, 258 N California Moderate cells: PP Moderate 14%, Slight 76%, less 10%): every candidate still fails (event score live 1.23; R .75, G 1.13, RG .70, CAP 0). Superseded by M.
+
+### 251c. Coast boxes that had no area (found and written 2026-12-24, before any rebuilt map or score)
+
+**Gap.** The seven areas came from a state lookup at the centre of each box. 44 land boxes drawn on the map have their centre offshore or across a border and got no area, among them Santa Monica, Malibu,
+Long Beach and the San Mateo coast. The step never touches them and the 251 tables do not count them. Last winter, Days 1-3, the live maps had 142 Moderate boxes on West Coast boxes without an area (66 right);
+in the replay a small wrong High stays on 11/14/2025 Day 1.
+**Change.** Each such box takes the area of the nearest covered box within 1.2 degrees. Everything is rebuilt the same way in a separate folder (data/processed/s251c). No setting changes: share kept 80%, Days 1-3, High line 80%, same inputs and training days.
+**Pass, all of, counted on all West Coast boxes with the new areas:** against the live map, false Moderate boxes down at least 30% last winter and lower this fall, events caught not fewer in either period, skill not lower in either period,
+11/18 and 12/1/2026 keep a Moderate on Days 1-3, and no High in the Los Angeles / San Diego area on a day without a PP High there; against the 251 version, false Moderate boxes not higher and events not fewer, both periods together.
+If it fails, the result is reported and nothing is offered on the old numbers.

@@ -91,7 +91,7 @@ def fit():
         clim = {f"clim_{d}": z[f"{d}_g5_mean24_in"].reshape(len(z["centres"]), len(QL), -1)[:, :, near].astype(np.float32) for d in (1, 2, 3)}
         clim.update(centres=z["centres"], ql=np.asarray(QL))
     e, n = _terrain()[:2]
-    np.savez_compressed(C.ROOT / "scripts" / "west_area.npz", area=AR.reshape(53, 119), near=near, dzde=e.ravel()[w], dzdn=n.ravel()[w], **clim, **keep)
+    np.savez_compressed((C.ROOT / "scripts" if W.D.name == "s251" else W.D) / "west_area.npz", area=AR.reshape(53, 119), near=near, dzde=e.ravel()[w], dzdn=n.ravel()[w], **clim, **keep)
     np.savez_compressed(W.D / "package.npz", **{f"{n}_{x}_{d}": g for (n, x, d), g in M.items()})
     print("saved", len(M) // 5, "maps x 5")
 
@@ -134,7 +134,7 @@ def score():
         card(f"{n}: last winter, whole country, Days 1-3", *({k: x for k, x in M[q].items() if k[0] <= 20260531} for q in ("live", n)), P, UR, FW, o2)
         for s in o2:
             say(s)
-    (C.OUTPUT / "s251_package.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    (C.OUTPUT / f"{W.D.name}_package.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

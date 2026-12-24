@@ -13,7 +13,7 @@ from scipy import ndimage as ndi
 
 from ero import config as C, grid
 
-D = C.PROCESSED / "s251"
+D = C.PROCESSED / os.environ.get("S251_DIR", "s251")      # s251c = with the coast boxes (251c)
 D.mkdir(exist_ok=True)
 L, LA, LO = grid.land_mask(), grid.LAT2D, grid.LON2D
 AREAS = ["", "LA / San Diego", "Bay Area", "Rest of N California", "Central coast / San Joaquin", "Deserts / Death Valley", "W Oregon / Washington", "E Oregon / Washington"]
@@ -33,6 +33,12 @@ def area():
     ow = np.isin(st, ["OR", "WA"]) & L
     for k, m in ((1, so), (2, bay), (3, ca & ~des & ~so & ~bay & ~cen), (4, cen), (5, des), (6, ow & (LO <= -120.5)), (7, ow & (LO > -120.5))):
         a[m] = k
+    # 251c: land boxes whose centre is offshore or across the border have no state (Santa Monica, Long Beach, Half Moon Bay ...): nearest area within 1.2 degrees
+    i, j = np.nonzero(a)
+    for y, x in zip(*np.nonzero(L & (z["idx"] < 0) & (LO <= -114.5) & (a == 0))):
+        r = np.hypot(LA[i, j] - LA[y, x], (LO[i, j] - LO[y, x]) * np.cos(np.radians(LA[y, x])))
+        if r.min() <= 1.2:
+            a[y, x] = a[i[r.argmin()], j[r.argmin()]]
     np.save(D / "area.npy", a)
     print({AREAS[k]: int((a == k).sum()) for k in range(1, 8)})
 
