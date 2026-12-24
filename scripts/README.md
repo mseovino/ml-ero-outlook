@@ -428,7 +428,7 @@ Groups:
 | `s251_package` | 251 | The final candidate and its parts: `fit` (writes `west_area.npz`), `score`. |
 | `s251_parity` | 251 | Live step against the scored fall maps (exact). Run with S251_DIR=s251d. |
 | `s251e_continuity` | 251e | Keep a West Coast Moderate the previous run had: not adopted. |
-| `s252_quarter` | 252 | Test of quarter-degree boxes: `pull` downloads HRRR rain on 0.25-degree boxes. Research only. |
+| `s252_quarter` | 252 | Test of quarter-degree boxes (`pull`, `build`, `fit`, `score`): failed, no finer grid. Research only. |
 | `lsr_serious` | 250b | **What counts as a serious flood report in PP v5.4**, with examples (run it to test them). Used by `s124_lsr` (`reclassify` rewrites the saved severity). |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |

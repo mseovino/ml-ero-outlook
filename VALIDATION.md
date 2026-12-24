@@ -12631,3 +12631,18 @@ A small ranking signal, not enough for a rule. With the inputs we have, the empt
 K uses the half-degree HRRR files of the live system and half-degree averages of AIFS and FFG, all interpolated to the small boxes (the best use of coarse inputs). 24-h rain is divided by the 6-h FFG (the mosaic has no 24-h values). Both corrections also get an intercept and a slope on the B1 log-odds;
 because our maps are on the impact scale, **B1c** (B1 with intercept and slope only) is added as the fair baseline next to B1. The correction is fitted and applied where B1 is 1% or more or any rain input within the surrounding big boxes is 2.5 mm or more (same boxes for K and F); fitted separately for each truth.
 Extra arm, exploratory: F+ = all K and F inputs together.
+
+**252 result (12/24): FAILS. A retrain on quarter-degree boxes is not worth proposing** (`scripts/s252_quarter.py`, `output/s252_quarter.txt`; 395 / 385 / 381 days for Days 1 / 2 / 3).
+Gain of F over K in Brier error (95% range, 3-day blocks); the bar was 0.5% overall and in both seasons, and not worse on the second truth:
+
+| | UFVS + reports: all | cool | warm | flash flood reports + warnings: all | cool | warm |
+|---|---|---|---|---|---|---|
+| Day 1 | +0.19% (.09 to .30) | +0.59% | +0.07% | +0.04% (-.03 to .12) | 0.00% | +0.05% |
+| Day 2 | +0.10% (.06 to .15) | +0.35% | +0.03% | -0.04% (-.08 to .01) | -0.02% | -0.04% |
+| Day 3 | +0.05% (.01 to .10) | +0.16% | +0.02% | -0.02% (-.05 to .02) | -0.05% | -0.01% |
+
+Slight or higher CSI on UFVS: Day 1 .231 -> .232, Day 2 .203 -> .204, Day 3 .186 -> .186. Only Day 1 in the cool season reaches 0.5%, on UFVS alone; with reports and warnings there is nothing. All inputs together (F+, exploratory): +0.33% / +0.12% / +0.04% on UFVS, +0.16% / +0.01% / -0.02% on reports and warnings.
+Likely reason: an event counts within 40 km of a point, which is wider than either box, and the extra detail in the model rain is mostly placement error.
+Using the rain over FFG again at all (K against B1c) gains 2.9% / 1.9% / 1.8% on UFVS but 0.42% / 0.02% / 0.06% on reports and warnings: it finds more guidance exceedance, not more flooding, as in 201 / 205. Not a candidate.
+Display (B1 against B0): interpolating the map to small boxes scores +1.4 to +1.6% on reports and warnings and +0.1 to +0.2% on UFVS (-0.2 to -0.3% in the cool season). Part of it comes from how B0 breaks ties, so it says only that smoothed edges do no harm.
+**Limits.** This tests finer inputs in a correction of our maps, not a model trained from scratch on small boxes; PP exists only on half-degree boxes, so Moderates were not judged. REFS / RRFS detail was not part of it.
