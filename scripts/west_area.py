@@ -69,7 +69,7 @@ def la_high(g, L3, area):
     """Los Angeles / San Diego: a Moderate box with a long-record chance of HIGH_LINE or more is High; a High box without it is a Moderate (.69)."""
     c = 1 / (1 + np.exp(-np.nan_to_num(L3.reshape(g.shape), nan=-20.)))
     x = np.where((area == 1) & (g >= .70 - E6), .69, g)
-    return np.where((area == 1) & (g >= .40 - E6) & (c >= HIGH_LINE), np.maximum(g, .70), x)
+    return np.where((area == 1) & (g >= .40 - E6) & (c >= HIGH_LINE), np.maximum(g, .701), x)      # .701: exactly .70 is below the High line once stored as float32
 
 
 def soil_step(g, cut):
