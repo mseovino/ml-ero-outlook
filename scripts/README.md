@@ -421,6 +421,7 @@ Groups:
 | `s245_added_last` | 245-246 | The CSU flood model and recent flooding nearby as last steps: both fail. `steps C\|CP\|F\|FP u\|i`, `score <arm>` (needs the 238 maps and csu_mlp.npz). |
 | `s247_cool_nudger` | 247 | The impact nudger in the cool season, under .40 only: fails. `fit LEAD` (about 40 min each), `score`. |
 | `s248_aifs_moisture` | 248 | AIFS precipitable water, 850 hPa moisture transport and upslope flow as a last step: fails. `pull` (about 12 min), `steps A\|X u\|i`, `score <arm>`. |
+| `s249_ca_moderates` | 249 | Northern California cool-season Moderates kept only with a sign of serious flooding: not supported. `pull` (GEFS CAPE / soil, 10 s), `score`. |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |

@@ -12324,3 +12324,24 @@ Cool season (10-14 to 12-19), overnight Days 1-3 pooled, 189 maps:
 **Always listed:** every event; hits lost; cells with a warning lost; what each candidate does to the 12/24 run.
 **Context only, no decision:** what WPC had in the same area on the days PP had a Slight or more there (same-data caveat as always).
 **Decision:** the forecaster's. Nothing goes live from this test alone.
+
+## 249 Result (run 2026-12-24; scripts/s249_ca_moderates.py; output/s249.txt) - NOT SUPPORTED, nothing live changed
+**Correction to the registration:** the "already seen" counts used .395 as the Moderate line and so included cells the small-area rule had set to .399 (shown as Slight). With the true line there are 24 / 91 / 130 / 13 / 0 Moderate cells on Days 1-5 and PP v5.3 agrees on 8 / 20 / 25 / 0 / - %. The test itself used the true line.
+
+Backtest, Oct 2025 to May 2026: 26 maps with a Moderate in scope, 9 events.
+
+| Candidate | Event score (lower is better) | Events better / same / worse | Moderate cells | PP Moderate hits | CSI | Fall 2026 check: event score, hits kept |
+|---|---|---|---|---|---|---|
+| live | 1.20 | - | 258 | 52 (20%) | .101 | 0.58, 37 of 73 cells |
+| R (no stretch) | 0.74 | 9 / 0 / 0 | 121 | 25 (21%) | .062 | 0.41, 81% |
+| G (instability or wet ground) | 1.11 | 3 / 5 / 1 | 209 | 43 (21%) | .091 | 0.80, 19% |
+| RG | 0.69 | 9 / 0 / 0 | 96 | 21 (22%) | .055 | 0.59, 19% |
+| CAP (reference) | 0.45 | 9 / 0 / 0 | 0 | 0 | .000 | 0.52, 0% |
+
+- **R** fails rules 4 and 5: it keeps 48% of the hits (two thirds needed) and CSI drops. **G** fails rules 2 and 5 and the fall check. **RG** fails rules 4 and 5 and the fall check.
+- The cells each rule removes verify as often as the ones it keeps (20% vs 21-22%): neither the size of the probability, nor GEFS instability, nor wet ground tells serious flooding from street flooding here. Removing Moderates always looks better on the event score, which is why the hits rule was there.
+- The fall check is one event (valid 11/18-19): 73 Moderate cells, 51% agreed with PP. Live Moderates in this area are not always wrong.
+- Days 2-3 only: the shown percentages from .15 to .70 are stretched. The 12/24 run's Day 3 40-54% is a calibrated 30-49%. The candidates would leave 7 (R), 13 (G) and 7 (RG) of its 17 Moderate cells.
+- Case for the storm log: valid 12/26 northern California. Score it when PP is final.
+
+**Context (WPC archive through 10/11/2026, 17-19 days per lead with PP Slight or more on at least 5 cells here):** on Day 3 WPC's highest level in the area was nothing on 11% of the days, Marginal on 56% and Slight or more on 33%; Day 1: 5 / 32 / 63%. The PP is built partly from the same kinds of data the model is trained on, so this is context, not a comparison of skill.
