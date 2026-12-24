@@ -193,30 +193,44 @@ def reports():
     return iem_flash()
 
 
-def convert(season):
+def convert(season, target="impact"):
     """Part B converter: chance of a warning or flood report from observed rain, ground, place and month; days up to 2025-06-30."""
     T, F = table(), reports()
     k = np.array([warm(v) == (season == "warm") and v <= 20250630 for v in T["v"]])
     V, wet = T["v"][k], T["q24_2"][k] > np.log1p(.5)
     y = (T["w"][k] > 0) | np.stack([F[v][L] if v in F else np.zeros(L.sum(), bool) for v in V.tolist()]).astype(bool)
+    if target == "pp":                                                                    # after 269: trained on the PP Slight area itself
+        y = T["pp"][k] >= 2
     i, j = np.where(wet)
     X = np.stack([T[f"place_{c}"][j] if c in PLACE else (V[i] // 100 % 100).astype(np.float32) if c == "month" else T[c][k][wet] for c in CONV], 1)
-    fit(X, y[wet], 5).save_model(str(D / f"conv_{season}.txt"))
+    fit(X, y[wet], 5).save_model(str(D / f"conv{'_pp' if target == 'pp' else ''}_{season}.txt"))
     q = np.linspace(0, 1, 20001)
     np.savez_compressed(D / f"conv_{season}_q.npz", **{c: np.quantile(T[c][k], q).astype(np.float32) for c in CONV[:10]})      # observed distribution of every rain feature
     print(season, len(V), "days", V[0], V[-1], "share of impact boxes", round(float(y.mean()), 5))
 
 
-def chance(V, R):
-    """Converter output (days x land cells) for rain features R {name: days x cells}."""
+def shuffled():
+    """Places shuffled inside each region (seed 0), as arm X of part A."""
+    reg = np.array(json.loads((C.ROOT / "models" / "impact_overlay.json").read_text())["cell_region"], object).reshape(L.shape).astype(str)[L]
+    o, g = np.arange(len(IY)), np.random.default_rng(0)
+    for r in np.unique(reg):
+        i = np.flatnonzero(reg == r)
+        o[i] = g.permutation(i)
+    return o
+
+
+def chance(V, R, sh=None, kind=""):
+    """Converter output (days x land cells) for rain features R {name: days x cells}; sh: order of the places (control)."""
     import lightgbm as lgb
     G, pl, out = ground(V), place(), np.zeros((len(V), len(IY)))
+    if sh is not None:
+        pl = {k: x[sh] for k, x in pl.items()}
     for s in ("warm", "cool"):
         k = np.array([warm(v) == (s == "warm") for v in V])
         if k.any():
             X = np.stack([np.broadcast_to(pl[c], (k.sum(), len(IY))).ravel() if c in PLACE else np.repeat([v // 100 % 100 for v in np.array(V)[k]], len(IY)) if c == "month" else (R[c] if c in R else G[c])[k].ravel()
                           for c in CONV], 1).astype(np.float32)
-            p = lgb.Booster(model_file=str(D / f"conv_{s}.txt")).predict(X, num_threads=4).reshape(k.sum(), -1)
+            p = lgb.Booster(model_file=str(D / f"conv{kind}_{s}.txt")).predict(X, num_threads=4).reshape(k.sum(), -1)
             out[k] = np.where(R["q24_2"][k] > np.log1p(.5), p, 0)
     return out
 
@@ -254,7 +268,7 @@ def hrrr(d, V):
     return o
 
 
-def partb(d):
+def partb(d, mix=False):
     from ero import features3, stage4
     from scripts import s226_hrrr_last as H6
     from scripts.s225_scorecard import card
@@ -281,7 +295,7 @@ def partb(d):
             o[f"e{s}"] = o[f"f{s}"] = np.stack([sm(put(y), s)[IY, IX] for y in sig_])
         return o
     out, days, res = [], sorted(v for v in B if 20250702 <= v <= H6.END), {}
-    for nm in ("HRRR", "OBSERVED"):
+    for nm in (("HRRR",) if mix else ("HRRR", "OBSERVED")):
         K = f"H{d}" if nm == "HRRR" else "O"
         if nm == "HRRR":
             h = hrrr(d, days)
@@ -301,6 +315,9 @@ def partb(d):
                 R[f"e{s}"], R[f"f{s}"] = np.stack([np.sqrt(sm(E[v], s))[IY, IX] for v in V]), np.stack([sm(E[v] > 0, s)[IY, IX] for v in V])
         X, p = signal(K), np.stack([B[v] for v in V])
         arms = {"rain / FFG": np.stack([X[v] for v in V]).astype(float), "learned": as_refs(V, chance(V, R))}
+        if mix:                                                                          # section 269: mean of the two signals, and the same with shuffled places
+            f = arms["rain / FFG"]
+            arms = {"rain / FFG": f, "learned": (f + arms["learned"]) / 2, "control": (f + as_refs(V, chance(V, R, shuffled()))) / 2}
         q = {a: H6.step(p, smooth(F, V, 2), V, B23)[0] for a, F in arms.items()}
         res[nm] = V, p, q
         A = {v: put(x) for v, x in zip(V, p)}
@@ -318,10 +335,130 @@ def partb(d):
             c = {a: h.sum(0)[0] / h.sum(0)[1] for a, h in H.items()}
             b = {a: h[R].sum(1)[:, 0] / h[R].sum(1)[:, 1] for a, h in H.items()}
             se = " | ".join(f"{n} " + " ".join(f"{csi(x[S == k] >= .15, T[S == k]):.3f}" for x in (p, *q.values())) for n, k in (("warm", "w"), ("cool", "c")))
+            if mix:
+                out.append(f"  control (places shuffled) {c['control']:.4f}; M above it P {np.mean(b['learned'] > b['control']):.0%}")
             out.append(f"Day {d} {nm} {t}, {len(V)} days: live {c['live']:.4f}, rain / FFG {c['rain / FFG']:.4f}, learned {c['learned']:.4f}; learned above rain / FFG P {np.mean(b['learned'] > b['rain / FFG']):.0%}, above live P {np.mean(b['learned'] > b['live']):.0%} | live, FFG, learned: {se}")
-    np.savez_compressed(D / f"partb_{d}.npz", **{f"{nm}_{k}": x for nm, (V, p, q) in res.items() for k, x in (("V", np.array(V)), ("live", p), ("ffg", q["rain / FFG"]), ("learned", q["learned"]))})
-    (C.OUTPUT / f"s268_partb_{d}.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    np.savez_compressed(D / f"{'mix' if mix else 'partb'}_{d}.npz", **{f"{nm}_{k}": x for nm, (V, p, q) in res.items() for k, x in (("V", np.array(V)), ("live", p), ("ffg", q["rain / FFG"]), ("learned", q["learned"]))})
+    (C.OUTPUT / (f"s269_{d}.txt" if mix else f"s268_partb_{d}.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")
     print("\n".join(out[out.index("--- learned against rain / FFG in the same step"):]))
+
+
+def mix(d):
+    """Section 269 part 1 ("learned" in the output = M, the mean of both signals)."""
+    partb(d, True)
+
+
+def refs(run):
+    """Section 269 part 2: M with REFS (odds over FFG) and the 00Z RRFS (24-h and largest 3-h rain) against the live REFS step; tables without the scored week and its neighbours. Final PP only."""
+    from scripts import refs_last as R
+    from scripts.s200_rrfs_d2 import rain
+    from scripts.s200_score import truth
+    from scripts.s253_ne_moderates import full_truth
+    P, W, z, q, d = full_truth(), truth()[2], np.load(PR / "s264" / "maps_w.npz"), np.load(R.PART / f"part_{run}.npz"), int(run[1])
+    put, F, H = (lambda x: (lambda g: (g.__setitem__((IY, IX), x), g)[1])(np.zeros(L.shape))), {int(v): f.astype(float) for v, f in zip(q["V"], q["F"])}, {}
+    for v in F:
+        f = PR / "rrfs_hourly" / f"rrfs_{vd(v, 1 - d)}.npz"
+        if f.exists() and v in P and v in W and v != 20261015 and v <= 20261217 and f"0_{v}_{d}" in z.files:
+            with np.load(f) as y:
+                r = rain(y[f"d{d}_mean"], y[f"d{d}_max"])
+            if r is not None:
+                H[v] = np.log1p(r["tot"].astype(float))[IY, IX], np.log1p(r["pk3"].astype(float))[IY, IX]
+    V = sorted(H)
+    F, X = np.stack([F[v] for v in V]), {}
+    for c, i in (("q24", 0), ("q6", 1)):
+        X[c] = np.stack([H[v][i] for v in V])
+        for s in (1, 2):
+            X[f"{c}_{s}"] = np.stack([sm(put(x), s)[IY, IX] for x in X[c]])
+    for s in (1, 2):
+        X[f"e{s}"] = X[f"f{s}"] = np.stack([sm(put(x), s)[IY, IX] for x in F])
+    rk, S = ranked(V, X), np.array([R.season(v) for v in V])
+    sig = {"live step": F}
+    for a, sh in (("M", None), ("control", shuffled())):
+        x, o = chance(V, rk, sh), np.zeros_like(F)
+        for s in "wc":
+            k = S == s
+            r, t = np.sort(x[k].ravel()), np.sort(F[k].ravel())
+            o[k] = np.interp(np.searchsorted(r, x[k]) / len(r), np.linspace(0, 1, len(t)), t)
+        sig[a] = (F + o) / 2
+    p, wk = np.stack([z[f"0_{v}_{d}"][L] for v in V]).astype(float), np.array([day(v).toordinal() // 7 for v in V])
+    M = {"no REFS": p, **{a: np.zeros_like(p) for a in sig}}
+    for w in np.unique(wk):
+        k, own = np.abs(wk - w) > 1, np.flatnonzero(wk == w)
+        for a, x in sig.items():
+            T = {f"{run}_{n}": y for n, y in R.tables(p[k], x[k], [v for v, t in zip(V, k) if t]).items()}
+            for i in own:
+                M[a][i] = np.nan_to_num(R.apply(run, z[f"0_{V[i]}_{d}"].astype(float), put(x[i]), V[i], model=T))[L]
+    ck = np.mean([(np.abs(M["live step"][i] - np.nan_to_num(z[f"A_{v}_{d}"])[L]) < .01).mean() for i, v in enumerate(V)])
+    np.savez_compressed(D / f"refs_{run}.npz", V=np.array(V), **{a.replace(" ", "_"): x.astype(np.float32) for a, x in M.items()})
+    print(run, len(V), "days; live step equals the saved 264 maps in", f"{ck:.1%} of boxes")
+
+
+def refssum():
+    from scripts.s200_score import truth
+    from scripts.s253_ne_moderates import full_truth
+    P, W, out, E = full_truth(), truth()[2], [], 1e-6
+    A = {r: np.load(D / f"refs_{r}.npz") for r in ("d1", "o2", "o3")}
+    A = {r: {k: z[k] for k in z.files} for r, z in A.items()}
+    for nm, rs in (("overnight Days 1-2", ("d1", "o2")), ("Day 1", ("d1",)), ("Day 2", ("o2",)), ("Day 3", ("o3",))):
+        V = np.concatenate([A[r]["V"] for r in rs])
+        M = {a: np.concatenate([A[r][a] for r in rs]) for a in ("no_REFS", "live_step", "M", "control")}
+        wk, wa = np.unique([day(int(v)).toordinal() // 7 for v in V], return_inverse=True)[1], np.array([warm(int(v)) for v in V])
+        R = np.random.default_rng(0).integers(0, wk.max() + 1, (2000, wk.max() + 1))
+        for t, T in (("PP Slight+", np.stack([P[int(v)][L] >= 2 for v in V])), ("warnings", np.stack([W[int(v)][L] > 0 for v in V]))):
+            H = {a: np.stack([np.bincount(wk, c.sum(1), wk.max() + 1) for c in ((x >= .15 - E) & T, (x >= .15 - E) | T)], 1) for a, x in M.items()}
+            b = {a: h[R].sum(1)[:, 0] / h[R].sum(1)[:, 1] for a, h in H.items()}
+            out.append(f"{nm} {t} ({len(V)} maps): " + ", ".join(f"{a.replace('_', ' ')} {h.sum(0)[0] / h.sum(0)[1]:.4f}" for a, h in H.items()) + f"; M above the live step P {np.mean(b['M'] > b['live_step']):.0%}, above control P {np.mean(b['M'] > b['control']):.0%}"
+                       + " | live step, M: " + ", ".join(f"{n} {csi(M['live_step'][k] >= .15 - E, T[k]):.3f} {csi(M['M'][k] >= .15 - E, T[k]):.3f}" for n, k in (("Aug-Sep", wa), ("Oct-Dec", ~wa))))
+    print("\n".join(out))
+    (C.OUTPUT / "s269_refs.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def gap(d):
+    """Exploratory: where the distance to the ceiling comes from, on the HRRR days that also have observed rain. Drawn at the size of the PP area; the mix with our map is fitted on the other months."""
+    from sklearn.linear_model import LogisticRegression
+    from ero import features3, stage4
+    from scripts import s226_hrrr_last as H6
+    d = int(d)
+    B, P, UR, W, RF, signal = H6.load(d)
+    sg, put = np.load(H6.D / "sig.npz"), lambda x: (lambda g: (g.__setitem__((IY, IX), x), g)[1])(np.zeros(L.shape))
+    V = [v for v in sorted(B) if 20250702 <= v <= H6.END and f"H{d}_{v}" in sg.files]
+    h = hrrr(d, V)
+    V = [v for v in V if v in h]
+    X = {"q24": np.stack([np.log1p(np.nan_to_num(h[v][0]))[L] for v in V]), "q6": np.stack([np.log1p(np.nan_to_num(h[v][1]))[L] for v in V])}
+    r = np.stack([sg[f"H{d}_{v}"] for v in V]).astype(float)
+    for s in (1, 2):
+        X[f"e{s}"] = X[f"f{s}"] = np.stack([sm(put(x), s)[L] for x in r])
+        for c in ("q24", "q6"):
+            X[f"{c}_{s}"] = np.stack([sm(put(x), s)[L] for x in X[c]])
+    F = dict(zip(V, chance(V, ranked(V, X), kind="_pp")))                                             # rank on all days, score on the days with both
+    O = {}
+    for v in V:
+        f, x = PR / "s220" / f"ffg_{v}.npz", stage4.load_day(day(v))
+        if f.exists() and x is not None:
+            with np.load(f) as z:
+                if int(z["n"]) >= 6:
+                    e = np.nan_to_num(z["f100"]).astype(float)
+                    a, b = np.log1p(np.nan_to_num(features3._to_grid(x[0])[0])), np.log1p(np.nan_to_num(features3._to_grid(x[1])[1]))
+                    O[v] = {"q24": a[L], "q6": b[L], **{f"{n}_{s}": sm(g, s)[L] for n, g in (("q24", a), ("q6", b)) for s in (1, 2)}, **{f"e{s}": np.sqrt(sm(e, s))[L] for s in (1, 2)}, **{f"f{s}": sm(e > 0, s)[L] for s in (1, 2)}}
+    V = [v for v in V if v in O]
+    o, f, p = chance(V, {c: np.stack([O[v][c] for v in V]) for c in O[V[0]]}, kind="_pp"), np.stack([F[v] for v in V]), np.stack([B[v] for v in V])
+    y, mo, se, lg = np.stack([P[v][L] >= 2 for v in V]), np.array([v // 100 for v in V]), np.array([warm(v) for v in V]), lambda q: np.log(np.clip(q, .001, .99) / (1 - np.clip(q, .001, .99)))
+    cut, out = lambda x, t: x >= np.partition(x.ravel(), -t.sum())[-t.sum()], []
+
+    def mix_(x):
+        r = np.zeros_like(p)
+        for m in np.unique(mo):
+            tr, te = (mo != m) & (se == se[mo == m][0]), mo == m
+            Z = np.stack([lg(p), lg(x)], -1)
+            w = (p[tr] > .01) | (x[tr] > .01)
+            r[te] = LogisticRegression(C=1.).fit(Z[tr][w], y[tr][w]).decision_function(Z[te].reshape(-1, 2)).reshape(-1, p.shape[1])
+        return r + 1e-9 * p
+    np.savez_compressed(D / f"gap_{d}.npz", V=np.array(V), p=p, f=f, o=o, y=y)
+    A = {"our map": p, "forecast rain (HRRR) alone, learned": f, "our map + forecast rain": mix_(f), "perfect rain alone, learned": o, "our map + perfect rain": mix_(o)}
+    for n, k in (("warm", se), ("cool", ~se)):
+        out.append(f"Day {d} {n}, {k.sum()} days: " + ", ".join(f"{a} {csi(cut(x[k], y[k]), y[k]):.3f}" for a, x in A.items()))
+    print("\n".join(out))
+    (C.OUTPUT / f"s268_gap_{d}.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 def witnesses():

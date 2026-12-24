@@ -13143,3 +13143,27 @@ One run each; no other features, smoothing or strength. If B fails, the reading 
 - **Part 1, HRRR, valid 2025-07-02..2026-08-12, Day 1 and midday Day 2. Passes** for a lead if: (1) scorecard 225 BETTER than live, all days; (2) PP Slight+ above the FFG step in at least 95% of 2,000 whole-week resamples; (3) warnings Slight+ not lower than the FFG step; (4) neither season lower than live on PP Slight+; (5) PP Slight+ above control X.
 - **Part 2, only if Day 1 or Day 2 passes:** M with REFS, overnight Days 1 and 2 (Day 3 shown), against the live REFS step, valid 2026-08-14..12-19, tables without the scored week and its neighbours. FFG signal = the REFS odds; 24-h and largest 3-h rain = 00Z RRFS; converter unchanged. Used days: this gives a lead, whatever it shows.
 - **Then the real test, set now:** the first days nobody has looked at, valid 2026-12-20..2027-01-31, overnight Days 1-2 pooled, M against the live step: PP Slight+ higher and warnings Slight+ not lower. After that the forecaster decides. Nothing goes live before.
+
+### 269 Result (run 2026-12-24; output/s269_1.txt, s269_2.txt, s269_refs.txt) - midday Day 2 PASSES, Day 1 misses the scorecard; with REFS the gain is in August-September only
+- **Part 1, HRRR days** (live / FFG step / M / control): Day 1 PP Slight+ .339 / .344 / .353 / .347, warnings .194 / .191 / .195 / .192, scorecard TRADE-OFF (UFVS storm-days 64 better, 89 worse): mark 1 not met. Midday Day 2 .320 / .333 / .338 / .334, warnings .175 / .178 / .181 / .179, scorecard BETTER: all five marks met. M is above the control in 100% of the resamples on both leads: knowing the place is what helps.
+- **Part 2, REFS days with final PP** (live REFS step / M): overnight Days 1-2 .350 / .357 (P 100%), warnings .198 / .200; Aug-Sep .360 / .370, **Oct-Dec .322 / .319**. Day 3 .304 / .306 (P 79%).
+- **Reading:** a small gain on top of REFS in the warm season, nothing in the cool season. The test on unseen days (valid 12/20-1/31) stands as set; expect little from it in January.
+
+### 268, looked at afterwards: how far forecast rain gets (exploratory; output/s268_gap_1.txt, s268_gap_2.txt)
+The converter trained on the PP Slight area itself instead of single warned boxes (days to 2025-06-30). Threat score against PP, every map at the size of the PP area, valid 2025-07..2026-08 days with observed rain; the mix with our map is fitted on the other months.
+
+| | our map | HRRR rain, converted | our map + HRRR | perfect rain, converted | our map + perfect rain |
+|---|---|---|---|---|---|
+| Day 1 warm / cool | .291 / .291 | .305 / .287 | **.329 / .328** | .477 / .423 | .475 / .430 |
+| Midday Day 2 warm / cool | .257 / .292 | .242 / .258 | **.285 / .316** | .479 / .432 | .476 / .449 |
+- Check of the .50 in part A: trained only on days to 2025-06-30 it stays .507 (warm) and .423 (cool); place and month without any rain give .117 / .142. A first version of this table used the part B converter, which gives the chance of single boxes and is far too patchy to draw an area with (.30 with perfect rain); that also held back 268 B and 269.
+- **Reading:** about three quarters of the distance between our map and the truth limit is the rain forecast; the rest is turning rain into flood areas, and that part can be had now.
+
+## 270 The converter trained on PP areas, mixed with our map (plan written 2026-12-24 after the table above, before any 270 number)
+- **Question:** does the mix above hold on days it has never seen, on top of the live REFS step?
+- **Frozen on days up to valid 2026-08-12:** the converter (observed rain, days to 2025-06-30), the mapping of HRRR rain onto observed rain, and two weights per season and lead: score = a x log-odds of our map + b x log-odds of the converted rain, fitted to PP Slight-or-higher on the HRRR days (Day 1: 18Z + 00Z HRRR, 347 days; midday Day 2: 12Z HRRR, 337 days).
+- **Step:** last, on the finished map with the live REFS step in it. Moderates and Highs are not touched. The score is mapped by rank onto the outlook's own distribution (tables without the scored week and its neighbours), so the areas keep their size.
+- **Test, once, valid 2026-08-14..12-17 (final PP, without 10/15):** **d1** overnight Day 1 with the HRRR; **m2** midday Day 2 with the 12Z HRRR; **o2** overnight Day 2, where there is no HRRR: REFS odds and 00Z RRFS rain through the same converter with the Day 2 weights (their mapping onto observed rain has to come from these days, without the truth). o3 (RRFS, Day 2 weights) is shown only. These days were used in REFS tests, never for this converter.
+- **Passes** for a run if, against the live map with REFS: (1) PP Slight+ higher in at least 95% of 2,000 whole-week resamples; (2) neither Aug-Sep nor Oct-Dec lower on PP Slight+; (3) warnings Slight+ not lower by more than .003; (4) flood reports alone, Slight+, not lower by more than .003, so that it does not only learn where warnings are written; (5) scorecard 225 BETTER. If only (5) is missed with a TRADE-OFF, it is shown to the forecaster as a trade-off, not as a pass.
+- **Control:** the same with places shuffled inside each region (weights refitted). Shown, no mark.
+- One run. **A pass** goes on to the unseen days valid 12/20-1/31 next to M, then to the forecaster. Nothing goes live from this section.
