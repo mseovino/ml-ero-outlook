@@ -12449,3 +12449,13 @@ If both pass, the one with more events caught; if equal, D.
 
 **Step 3, High on Days 2-3 (West Coast only, look-only):** how often the uncapped value reaches .70 on Days 2-5 and what followed. No live rule from this alone.
 Nothing goes live without the forecaster's OK.
+
+**Step 4, Slights and Marginals (added 2026-12-24 at the forecaster's request, all of the West Coast; before any candidate score).**
+Seen before: last winter's finished maps by area, drawn / real cells and hit rates. Slight or higher, Days 1-3: LA / San Diego 1.34 times the real area, Bay Area .72, rest of northern
+California .85, central .60, deserts .77, western Oregon / Washington 1.15; Days 4-5: .59, .33, .24, .31, .25, 1.57. Marginal or higher in western Oregon / Washington: 1.23 and 2.70.
+So the backtest does not show California Slights as too large outside LA / San Diego; the test decides, not the impression.
+- Same method as steps 1-2 with the targets PP Slight or higher and PP Marginal or higher in the cell, one model per level and lead group (Days 1-3, Days 4-5).
+- **SM:** the level is drawn where its P is at or above a bar that makes the drawn area equal to the PP area over the whole West Coast on the training months. Nesting is kept
+  (a Moderate is inside a Slight, a Slight inside a Marginal). It can add or remove cells.
+- **Pass, per level and lead group:** leave-one-month-out CSI up by at least .010 with a day-block 95% range above zero; not lower in California alone and in Oregon / Washington alone (by more than .005);
+  the UFVS Brier skill of the resulting probabilities on the West Coast not lower; same direction on the fall 2026 check. Judged separately from the Moderate rule.
