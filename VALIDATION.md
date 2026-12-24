@@ -12459,3 +12459,37 @@ So the backtest does not show California Slights as too large outside LA / San D
   (a Moderate is inside a Slight, a Slight inside a Marginal). It can add or remove cells.
 - **Pass, per level and lead group:** leave-one-month-out CSI up by at least .010 with a day-block 95% range above zero; not lower in California alone and in Oregon / Washington alone (by more than .005);
   the UFVS Brier skill of the resulting probabilities on the West Coast not lower; same direction on the fall 2026 check. Judged separately from the Moderate rule.
+
+### 251 results so far, and second design (written 2026-12-24 before the second design was scored)
+
+**Step 1: PASS.** Unseen winters 2021-22 to 2024-25, Days 1-3: area added to rain AUC +.048 (+.026 to +.086), to rain and ingredients +.028 (+.016 to +.045); Brier better; 4 of 4 winters.
+**Step 2: FAIL, both rules.** Backtest Days 1-5, live / D / DU: false Moderate cells 410 / 159 / 317, events caught 8 / 5 / 5 of 9, skill .450 / .369 / .444. Lost: 12/9-11/2025 (Oregon /
+Washington), 12/21/2025 and 1/3-4/2026 (northern California). One bar for the whole coast favours Los Angeles.
+**Step 4: FAIL for the whole coast** (Oregon / Washington lower), although the coast-wide and California scores rise. Baseline includes the Days 4-5 Pacific Northwest cut live since 12/22;
+the Days 4-5 Oregon / Washington ratios quoted in the Step 4 text (1.57, 2.70) were without it (with it 1.22 and 1.93).
+
+| CSI, live -> SM | California | Oregon / Washington | West Coast (95% of the change) |
+|---|---|---|---|
+| Slight+, Days 1-3 | .447 -> .491 | .171 -> .149 | .407 -> .448 (+.005 to +.077) |
+| Marginal+, Days 1-3 | .535 -> .582 | .241 -> .235 | .464 -> .514 (+.019 to +.080) |
+| Slight+, Days 4-5 | .215 -> .328 | .145 -> .125 | .201 -> .294 (+.033 to +.144) |
+| Marginal+, Days 4-5 | .411 -> .441 | .210 -> .143 | .350 -> .372 (-.016 to +.059) |
+
+In California SM draws MORE, not less: last winter's California Slights and Marginals were too small.
+
+**Seen since:** the live maps this fall by area (Slight+ Days 1-3 California 694 cells drawn, 903 PP, 73% right; Oregon / Washington 71 drawn, 0 PP); within-area ranking last winter
+(our value plus the area's own long-record model beats our value in all six areas that can be scored) and the day list for Oregon / Washington, northern California and the Bay Area.
+So the backtest winter is no longer unseen for the ideas below. **The fall of 2026 (valid 10/14 - 12/19) has not been scored for any candidate and decides.**
+
+**Moderates, second design.** L = the long-record model fitted separately in each area (rain and ingredients, 2007-2019 and 2021 to May 2025).
+- **V10 / V20 (veto):** on a day and lead, an area keeps its Moderates only if the largest L in the area reaches the level that 90% / 80% of the area's real PP Moderate days
+  had in the long record (left-out-season values). No tuning on our maps.
+- **E1 / E2 (blend):** s = mean of the standardised calibrated value and standardised L, per area; Moderate where s is above the area's own bar that gives 100% / 70% of the live number of
+  Moderate cells on the training months; new Moderates only inside a Slight.
+- Pass: criteria (a)-(e) above, unchanged. A rule that meets (b)-(e) with false cells down 15 to 30% is reported as a small safe gain, not as a pass.
+
+**Slights and Marginals, split (step 4b).**
+- **CA:** SM inside California only. Fall: CSI not lower at either level in either lead group, and the drawn area at most 1.25 times PP.
+- **OW:** Oregon / Washington, take-away only: Slight and Marginal cells below the SM bars are removed, none added. Backtest: false cells down at least 30%, CSI not lower by more than .010, no PP Slight day with
+  10 or more cells newly missed. Fall: false cells down at least 30%.
+All fits for the fall check use data up to May 2026 only.

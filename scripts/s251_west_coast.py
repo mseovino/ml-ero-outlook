@@ -49,8 +49,8 @@ def _wet():
     return d0, np.cumsum(full, 0, dtype=np.float64), np.cumsum(ok)
 
 
-def _year(y):
-    """Rows of one cool season (Oct y to May y+1)."""
+def _year(y, span=None, extra=None):
+    """Rows of one cool season (Oct y to May y+1), or of span = (first, last) valid date; extra = folder with more rain files."""
     from scripts.s137_highsep import pct
     from scripts.s142_highmodel import SEV5, SEV5Q
     from scripts.s160_ingredients import ingredients
@@ -59,13 +59,15 @@ def _year(y):
     idx = np.flatnonzero(a.ravel() > 0)
     d0, cum, okc = _wet()
     out = {d: [] for d in range(1, 6)}
-    day, end = dt.date(y, 10, 1), dt.date(y + 1, 5, 31)
+    day, end = span or (dt.date(y, 10, 1), dt.date(y + 1, 5, 31))
     while day <= end:
         v = int(f"{day:%Y%m%d}")
         for d in range(1, 6):
             ini = day - dt.timedelta(d - 1)
             s = int(f"{ini:%Y%m%d}")
             f = (SEV5Q if s < 20200101 else SEV5) / f"{s}.npz"
+            if extra is not None and not f.exists():
+                f = extra / f"{s}.npz"
             if not f.exists():
                 continue
             with np.load(f) as z:
@@ -103,6 +105,44 @@ def table():
         print(d, o[f"{d}_X"].shape, "seasons", sorted({int(v) // 10000 for v in o[f"{d}_v"]}), "nan share", np.isnan(o[f"{d}_X"]).mean(0).round(2).tolist(), flush=True)
     np.savez_compressed(D / "table.npz", **o)
 
+
+def _pull(d):
+    """5-member GEFS rain features of one run, as scripts/build_sev5_inputs.py, in data/processed/s251/sev5."""
+    from concurrent.futures import ThreadPoolExecutor
+    from ero import gefs
+    from scripts import build_sev_inputs as B
+    f = D / "sev5" / f"{d:%Y%m%d}.npz"
+    if f.exists():
+        return f"{d} exists"
+    if B._A is None or not len(B._A):
+        B._init()
+    t0, fh = dt.datetime(d.year, d.month, d.day), list(range(18, 133, 6))
+    J = [(m, h) for m in gefs.MEMBERS[:5] for h in fh]
+    with ThreadPoolExecutor(20) as ex:
+        a = list(ex.map(lambda j: gefs.fetch_fields(t0, j[0], j[1], gefs.MEMBER_FIELDS)["apcp"], J))
+    a = np.stack(a).reshape(5, len(fh), *L.shape)
+    o = {}
+    for k in range(1, 6):
+        F = B.ens_stats(B.window(a, fh, k), "g5")
+        for n in ("g5_rmax24", "g5_rmax6"):
+            F[n + "_n5"] = np.where(np.isnan(F[n]), np.nan, ndi.maximum_filter(np.nan_to_num(F[n], nan=-1), 5, mode="nearest"))
+        o.update({f"{k}_{n}": np.asarray(x, np.float32) for n, x in F.items()})
+    np.savez_compressed(f, **o)
+    return f"{d} ok"
+
+
+def fallpull(a, b):
+    (D / "sev5").mkdir(exist_ok=True)
+    d, e = (dt.datetime.strptime(x, "%Y%m%d").date() for x in (a, b))
+    while d <= e:
+        print(_pull(d), flush=True)
+        d += dt.timedelta(1)
+
+
+def falltable():
+    o = _year(2026, (dt.date(2026, 10, 1), dt.date(2026, 12, 19)), D / "sev5")
+    np.savez_compressed(D / "table_fall.npz", **{f"{d}_{n}": o[d][j] for d in o for j, n in enumerate(("v", "i", "X"))})
+    print({d: (len(o[d][0]), len(np.unique(o[d][0])), int(o[d][0].max())) for d in o})
 
 def truth_build(part):
     """PP v5.4 on every scored day -> truth.npz. part = the 2021-10 to 2025-07 days built by the v5-ext recipe."""
@@ -218,6 +258,234 @@ def long():
     (C.OUTPUT / "s251_long.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+def near(m):
+    return ndi.maximum_filter(m, 3)
+
+
+def small(x, d, model):
+    """The live size rule for Moderates (values .40 to .69) on a full map."""
+    from scripts import impact_overlay as IO
+    r = model["rules"]
+    return np.nan_to_num(IO._small(x, .40, .70, .399, IO.day_rules(model, d)[1], r["buf_km"]))
+
+
+def lines(X, a, v, train, y):
+    """Log-odds of the long-record model (G3) trained on the rows in train."""
+    Z = design(X, a, *SETS["G3"])
+    return Logit().fit(Z[train], y[train]).lin(Z)
+
+
+def rows2(S, days):
+    """Stack rows for our maps: valid, day, cell, area, logit(calibrated), G3, final value, PP MDT+ near, PP MDT+ in the cell."""
+    out = []
+    lg = lambda p: np.log(np.clip(p, .01, .99) / (1 - np.clip(p, .01, .99)))
+    for d in days:
+        v, i, a, X, y, yc, _ = load(d)
+        g = lines(X, a, v, (v < 20250601), y)
+        for x in np.unique(v[v >= 20251001]):
+            k = f"{x}_{d}"
+            if f"cal_{k}" not in S:
+                continue
+            m = np.flatnonzero(v == x)
+            c, f = S[f"cal_{k}"].ravel()[i[m]], S[f"fin_{k}"].ravel()[i[m]]
+            out.append(np.column_stack([np.full(len(m), x), np.full(len(m), d), i[m], a[m], lg(c), g[m], f, y[m], yc[m]]))
+    return np.concatenate(out)
+
+
+def stackfit(R, tr):
+    Z = np.column_stack([R[:, 4], R[:, 5]] + [(R[:, 1] == d).astype(float) for d in np.unique(R[:, 1])[1:]])
+    f = Logit(1.).fit(Z[tr], R[tr, 7] > 0)
+    s = f.lin(Z)
+    n = 1.3 * R[tr, 8].sum()                      # Moderate cells wanted on the training months
+    q = np.sort(s[tr & (R[:, 6] >= .15 - 1e-6)])[::-1]
+    return s, q[min(int(round(n)), len(q) - 1)], f
+
+
+def apply(fin, R, s, bar, d, model, how):
+    """New map: West Coast Moderates only where s >= bar (D: take away, DU: also add on Slights), then the size rule."""
+    x, a = fin.copy().ravel(), np.load(D / "area.npy").ravel()
+    P = np.full(x.size, -99.)
+    P[R[:, 2].astype(int)] = s
+    w, mod = a > 0, (x >= .40 - 1e-6) & (x < .70)
+    x[w & mod & (P < bar)] = .399
+    if how == "DU":
+        x[w & (x >= .15 - 1e-6) & (x < .40 - 1e-6) & (P >= bar)] = .40
+    return small(x.reshape(fin.shape), d, model)
+
+
+def events(P, days):
+    a = np.load(D / "area.npy") > 0
+    act = [v for v in days if ((P[v] >= 3) & a).any()]
+    o = [dt.datetime.strptime(str(v), "%Y%m%d").toordinal() for v in act]
+    return [list(g) for g in np.split(np.array(act), np.flatnonzero(np.diff(o) > 1) + 1)]
+
+
+def compare(M, P, say, label):
+    """Moderates on the West Coast: false cells, hits, tolerance CSI, events caught, by candidate. M = {name: {(v, d): map}}."""
+    a = np.load(D / "area.npy")
+    w = a > 0
+    ks = sorted(k for k in M["live"] if k[0] in P)
+    EV = events(P, sorted({k[0] for k in ks}))
+    say(f"\n{label}: {len(ks)} maps, {len(EV)} PP Moderate events on the West Coast")
+    res = {}
+    for n in M:
+        T, mo, hit, area_ = np.zeros(4), {}, {}, np.zeros((8, 2))
+        for k in ks:
+            f, p = (M[n][k] >= .40 - 1e-6) & w, (P[k[0]] >= 3) & w
+            fa = f & ~near(P[k[0]] >= 3)
+            T += [f.sum(), fa.sum(), p.sum(), (p & near(f)).sum()]
+            mo[k[0] // 100] = mo.get(k[0] // 100, 0) + fa.sum()
+            for q in range(1, 8):
+                area_[q] += [(f & (a == q)).sum(), (fa & (a == q)).sum()]
+            if (f & near(p)).any():
+                hit.setdefault(k[0], set()).add(k[1])
+        ev = [sorted({(v, d) for v in e for d in hit.get(v, ())}) for e in EV]
+        csi = (T[0] - T[1] + T[3]) / max(T[0] + T[2], 1)          # tolerance CSI (symmetric form)
+        res[n] = dict(T=T, mo=mo, ev=[bool(x) for x in ev], evd=ev, csi=csi)
+        say(f"  {n:5s} Moderate cells {T[0]:.0f}, false {T[1]:.0f} ({T[1] / max(T[0], 1):.0%}) | PP cells {T[2]:.0f}, caught {T[3]:.0f} ({T[3] / max(T[2], 1):.0%}) | skill {csi:.3f} | events caught {sum(map(bool, ev))} of {len(EV)}, map-days {sum(map(len, ev))} | "
+            + " ".join(f"{AREAS[q].split()[0]}{q} {area_[q][0]:.0f}/{area_[q][1]:.0f}" for q in range(1, 8) if area_[q][0]))
+    return EV, res
+
+
+def maps2():
+    import json
+    from scripts import impact_overlay as IO
+    out = []
+    say = lambda s="": (print(s, flush=True), out.append(s))
+    model = json.loads(IO.MODEL.read_text())
+    S0 = np.load(D / "stages.npz")
+    S = {k: S0[k] for k in S0.files if int(k.split("_")[1]) >= 20251001 and int(k.split("_")[1]) // 100 % 100 in COOL}
+    t = np.load(D / "truth.npz")
+    P = {int(v): c for v, c in zip(t["dates"], t["cat"])}
+    M = {n: {} for n in ("live", "D", "DU")}
+    for grp in ((1, 2, 3), (4, 5)):
+        R = rows2(S, grp)
+        mon, s, bar = R[:, 0] // 100, np.zeros(len(R)), np.zeros(len(R))
+        for m in np.unique(mon):
+            te = mon == m
+            q, b, f = stackfit(R, ~te)
+            s[te], bar[te] = q[te], b
+        full = stackfit(R, np.ones(len(R), bool))
+        say(f"Days {grp}: rows {len(R)}, PP MDT+ cells {R[:, 8].sum():.0f}; weights (standardised) our value {full[2].f.coef_[0][0]:+.2f}, long record {full[2].f.coef_[0][1]:+.2f}; "
+            f"AUC ours alone {auc(R[:, 4], R[:, 7] > 0):.3f}, long record alone {auc(R[:, 5], R[:, 7] > 0):.3f}, both, unseen months {auc(s, R[:, 7] > 0):.3f}")
+        for v, d in sorted({(int(r[0]), int(r[1])) for r in R[:, :2]}):
+            k = (R[:, 0] == v) & (R[:, 1] == d)
+            fin = S[f"fin_{v}_{d}"].astype(float)
+            M["live"][v, d] = fin
+            for h in ("D", "DU"):
+                M[h][v, d] = apply(fin, R[k], s[k], bar[k][0], d, model, h)
+        np.savez(D / f"fit_{grp[0]}.npz", m=full[2].m, s=full[2].s, coef=full[2].f.coef_[0], b=full[2].f.intercept_[0], bar=full[1])
+    for lab, g in (("Days 1-5", (1, 2, 3, 4, 5)), ("Days 1-3", (1, 2, 3)), ("Days 4-5", (4, 5))):
+        EV, r = compare({n: {k: x for k, x in m.items() if k[1] in g} for n, m in M.items()}, P, say, f"Backtest Oct 2025 - May 2026, {lab}")
+        if lab == "Days 1-5":
+            for j, e in enumerate(EV):
+                a = np.load(D / "area.npy")
+                big = max(int(((P[v] >= 3) & (a > 0)).sum()) for v in e)
+                say(f"     event {e[0]}-{e[-1]} (largest day {big} cells): " + " | ".join(f"{n} {' '.join(f'{str(v)[4:]}D{d}' for v, d in r[n]['evd'][j]) or 'none'}" for n in M))
+            say("     false cells by month: " + " | ".join(f"{n} {dict(r[n]['mo'])}" for n in M))
+    (C.OUTPUT / "s251_maps.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+def baseline():
+    """{(valid, day): (first guess, calibrated, final)} Oct 2025 - May 2026 with the Days 4-5 Pacific Northwest cut that is live since 2026-12-22."""
+    import json
+    from scripts import impact_overlay as IO, west_cool as WC
+    from scripts.s191_pnw_scale import soils
+    S, model = np.load(D / "stages.npz"), json.loads(IO.MODEL.read_text())
+    with np.load(WC.SOIL_Q70) as z:
+        q70, box = z["q70"].astype(float), z["box"]
+    _, _, soil = soils()
+    out, miss = {}, 0
+    for k in S.files:
+        n, v, d = k.split("_")
+        v, d = int(v), int(d)
+        if n != "fin" or v < 20251001 or v // 100 % 100 not in COOL:
+            continue
+        raw, cal, fin = (S[f"{m}_{v}_{d}"].astype(float) for m in ("raw", "cal", "fin"))
+        if d >= 4:
+            if (v, d) in soil:
+                fin = np.nan_to_num(WC.pnw(fin, cal, raw, soil[v, d], q70, box, d, model))
+            else:
+                miss += 1
+        out[v, d] = (raw, cal, fin)
+    print(f"{len(out)} maps, {miss} Days 4-5 maps without soil (unchanged)")
+    return out
+
+
+def levels():
+    from scripts.s200_score import truth
+    out = []
+    say = lambda s="": (print(s, flush=True), out.append(s))
+    B, t, a = baseline(), np.load(D / "truth.npz"), np.load(D / "area.npy").ravel()
+    P = {int(v): c.ravel() for v, c in zip(t["dates"], t["cat"])}
+    U = truth()[0]
+    lg = lambda p: np.log(np.clip(p, .005, .99) / (1 - np.clip(p, .005, .99)))
+    GR = {"California": (a >= 1) & (a <= 5), "Oregon / Washington": a >= 6, "West Coast": a > 0}
+    for grp in ((1, 2, 3), (4, 5)):
+        R = []
+        for d in grp:
+            v, i, ar, X, _, _, _ = load(d)
+            y = {l: np.array([P[int(x)][j] >= l for x, j in zip(v, i)]) for l in (1, 2)}
+            g = {l: lines(X, ar, v, v < 20250601, y[l]) for l in (1, 2)}
+            for x in np.unique(v[v >= 20251001]):
+                if (int(x), d) in B:
+                    m = np.flatnonzero(v == x)
+                    raw, cal, fin = (q.ravel()[i[m]] for q in B[int(x), d])
+                    R.append(np.column_stack([np.full(len(m), x), np.full(len(m), d), i[m], lg(cal), g[1][m], g[2][m], fin, y[1][m], y[2][m]]))
+        R = np.concatenate(R)
+        ks = sorted({(int(r[0]), int(r[1])) for r in R[:, :2]})
+        rows = {k: np.flatnonzero((R[:, 0] == k[0]) & (R[:, 1] == k[1])) for k in ks}
+        mon = R[:, 0] // 100
+        s, bar = {}, {}
+        for l in (1, 2):
+            s[l], bar[l] = np.zeros(len(R)), np.zeros(len(R))
+            Z = np.column_stack([R[:, 3], R[:, 3 + l]] + [(R[:, 1] == d).astype(float) for d in grp[1:]])
+            yl = R[:, 6 + l] > 0
+            for m in np.unique(mon):
+                te = mon == m
+                f = Logit(1.).fit(Z[~te], yl[~te])
+                q = f.lin(Z)
+                s[l][te] = q[te]
+                bar[l][te] = np.sort(q[~te])[::-1][min(int(yl[~te].sum()), (~te).sum() - 1)]
+        M = {}
+        for k in ks:
+            r, x = rows[k], B[k][2].ravel().copy()
+            c = R[r, 2].astype(int)
+            mod = x[c] >= .40 - 1e-6
+            sl = mod | (s[2][r] >= bar[2][r])
+            mg = sl | (s[1][r] >= bar[1][r])
+            z = x[c]
+            z = np.where(sl, np.where(mod, z, np.clip(z, .15, .39)), np.minimum(z, .149))
+            z = np.where(mg, np.maximum(z, .05), np.minimum(z, .049))
+            x[c] = z
+            M[k] = x
+        days = np.unique([k[0] for k in ks])
+        say(f"\nDays {grp[0]}-{grp[-1]}: {len(ks)} maps, {len(days)} days")
+        for l, th, nm in ((2, .15, "Slight or higher"), (1, .05, "Marginal or higher")):
+            for gn, gm in GR.items():
+                T = np.zeros((len(days), 2, 3))
+                for k in ks:
+                    j, p = np.searchsorted(days, k[0]), (P[k[0]] >= l) & gm
+                    for h, f in enumerate((B[k][2].ravel(), M[k])):
+                        f = (f >= th - 1e-6) & gm
+                        T[j, h] += [(f & p).sum(), f.sum(), p.sum()]
+                csi = lambda q: q[..., 0] / np.maximum(q[..., 1] + q[..., 2] - q[..., 0], 1)
+                b = T[np.random.default_rng(0).integers(0, len(days), (4000, len(days)))].sum(1)
+                lo, hi = np.percentile(csi(b)[:, 1] - csi(b)[:, 0], [2.5, 97.5])
+                q = T.sum(0)
+                say(f"   {nm:18s} {gn:20s} drawn {q[0, 1]:.0f} -> {q[1, 1]:.0f} (PP {q[0, 2]:.0f}) | right {q[0, 0] / max(q[0, 1], 1):.0%} -> {q[1, 0] / max(q[1, 1], 1):.0%} | caught {q[0, 0] / max(q[0, 2], 1):.0%} -> {q[1, 0] / max(q[1, 2], 1):.0%}"
+                    f" | CSI {csi(q)[0]:.3f} -> {csi(q)[1]:.3f} ({lo:+.3f} to {hi:+.3f})")
+        for gn, gm in GR.items():
+            e = np.zeros(2)
+            n = 0
+            for k in ks:
+                if k[0] in U:
+                    u = np.asarray(U[k[0]]).ravel()[gm] > 0
+                    e += [((B[k][2].ravel()[gm] - u) ** 2).sum(), ((M[k][gm] - u) ** 2).sum()]
+                    n += 1
+            say(f"   UFVS Brier error, {gn}: {(e[1] / max(e[0], 1e-9) - 1):+.1%} ({n} maps)")
+        np.savez_compressed(D / f"levels_{grp[0]}.npz", **{f"{v}_{d}": x.astype(np.float32) for (v, d), x in M.items()})
+    (C.OUTPUT / "s251_levels.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
 if __name__ == "__main__":
-    f = {"area": area, "table": table, "truth": truth_build, "long": long}[sys.argv[1]]
+    f = {"area": area, "table": table, "truth": truth_build, "long": long, "maps": maps2, "levels": levels, "fallpull": fallpull, "falltable": falltable}[sys.argv[1]]
     f(*sys.argv[2:])
