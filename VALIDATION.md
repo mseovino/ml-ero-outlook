@@ -12849,3 +12849,20 @@ Northwest cut, East step. No other change, and no second version of GAP.
 **Known limits before running:** mark 4 has about 20 runs, so it can only catch a clear failure. The step 1 gain in the cool-season East leans
 on 2026-03-11; the scorecard result is also reported without that day.
 **A pass is not a deployment:** it still needs the blend without the GEFS running live, a parity check, and the forecaster's OK.
+
+## 259 Summer: the same places run too hot or too cold both years (pre-registered 2026-12-24, before any 259 score)
+- **Why:** the 12/24 audit of the current chain found that, place by place, the summer 2025 error of our Marginals and Slights predicts the summer 2026 error (2.5-degree blocks, Days 1-3; own recount: correlation .57 / .61 against
+  PP Marginal / Slight, .51 / .66 against warnings, .71 / .78 against UFVS with reports; shuffled blocks stay below .17). Too hot both years: Arizona west of 110W, the northern Plains, the Florida peninsula. Too cold: New Mexico,
+  Kentucky / West Virginia.
+- **How this differs from 241:** 241 used 16 years of warnings per inch of rain, not our own error, as a last step on the finished map. 193 moved the Slight line for whole regions. Here the correction is our own error, box by box, inside the impact step.
+- **Base:** the summer version due in June 2027 (204b NEW6, Days 1-3, out-of-sample values already on disk), not today's summer map.
+- **Arm P:** offset b = log((O + 10) / (E + 10)), limited to +/- 1, added to the log-odds. O = boxes with a flash flood impact (the clean labels of 204), E = the sum of the forecast chances, both from **one summer only**, Days 1-3 pooled
+  (mean over the leads), smoothed over land (sigma 1.5 boxes, scaled to the effective neighbourhood of 28 boxes). Applied to the **other** summer. Then the same area rules; per lead the Moderate line keeps NEW6's number of boxes.
+- **Placebo X:** P's offsets with the 2.5-degree blocks shuffled inside each region (seed 0).
+- **Passes if all hold** (Days 1-3, valid 7/2-9/30/2025 and 6/1-9/30/2026, PP v5.4):
+  1. scorecard 225, both directions pooled: BETTER.
+  2. In each direction separately: PP Slight+ and Marginal+ threat scores higher, and the Slight+ threat score against warnings not lower.
+  3. Brier score against flash flood reports alone (no warnings) lower, pooled: the offset must not only learn where warnings are written.
+  4. Gains on PP Slight+ and on warnings larger than the placebo's.
+- One run, no other smoothing, constant or limit. The named places are printed after the scores and decide nothing.
+- **A pass** makes it part of the recipe for the June 2027 refit (fitted on both summers), with the forecaster's OK then. Nothing goes live from this section.
