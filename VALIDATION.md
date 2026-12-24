@@ -13167,3 +13167,21 @@ The converter trained on the PP Slight area itself instead of single warned boxe
 - **Passes** for a run if, against the live map with REFS: (1) PP Slight+ higher in at least 95% of 2,000 whole-week resamples; (2) neither Aug-Sep nor Oct-Dec lower on PP Slight+; (3) warnings Slight+ not lower by more than .003; (4) flood reports alone, Slight+, not lower by more than .003, so that it does not only learn where warnings are written; (5) scorecard 225 BETTER. If only (5) is missed with a TRADE-OFF, it is shown to the forecaster as a trade-off, not as a pass.
 - **Control:** the same with places shuffled inside each region (weights refitted). Shown, no mark.
 - One run. **A pass** goes on to the unseen days valid 12/20-1/31 next to M, then to the forecaster. Nothing goes live from this section.
+
+### 270 Result (run 2026-12-24; scripts/s270_mix.py; output/s270.txt, s270_cards.txt) - FAIL for every run; the Marginals are a lead
+Valid 2026-08-14..12-17, final PP, live map with REFS -> with the mix (d1 has 86 of 109 days: no saved HRRR for the others):
+
+| | PP Slight+ | Aug-Sep | Oct-Dec | Warnings Slight+ | PP Marginal+ | Scorecard |
+|---|---|---|---|---|---|---|
+| d1 | .367 -> .372 (P 57%) | .372 -> .383 | .342 -> .317 | .215 -> .208 | .424 -> .437 | NOT BETTER |
+| m2 | .338 -> .353 (P 75%) | .354 -> .377 | .192 -> .148 | .191 -> .188 | .380 -> .400 | NOT BETTER |
+| o2 | .345 -> .356 (P 89%) | .348 -> .366 | .337 -> .328 | .189 -> .191 | .398 -> .424 | NOT BETTER |
+| o3 (shown) | .305 -> .305 (P 47%) | .319 -> .324 | .261 -> .249 | .174 -> .173 | .377 -> .395 | NOT BETTER |
+- Marks 1 and 2 are missed by all, mark 5 too. **The cool-season gain in the table before 270 did not hold on days it had not seen**, so the sentence there that the rest "can be had now" is withdrawn. Part of that gain was measured before the REFS step, which already takes some of it.
+- **Lead:** PP Marginal+ is higher in all four runs (P 100% each) with the same number of boxes (d1 24,037 -> 24,041 against 20,228 in PP), Aug-Sep and Oct-Dec both. It was no mark here and the UFVS Brier is worse (+.4 to +2.2%), so it needs its own days.
+- **Set now for unseen days, valid 2026-12-20..2027-01-31, overnight Days 1-2 pooled:** Marginals from the mix, Slights and Moderates from the live map; weights and tables as in 270. Goes to the forecaster if PP Marginal+ is higher in at least 90% of whole-week resamples and warnings Marginal+ is not lower.
+
+### 268-270 together: what the ceiling is and what would raise the score
+- Slights on Day 1: our map about .29-.32; with the rain known and learned places .42-.50; two honest ways of verifying agree with each other at .49. So the score can rise by about half before the truth itself is the limit.
+- About three quarters of that distance is the rain forecast. FFG by itself (267) understated the ceiling, because it does not know which places flood.
+- Learned places help where the rain is known, and with forecast rain a little in summer (269). They do not replace a better rain forecast in the cool season (269, 270).

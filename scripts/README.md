@@ -140,7 +140,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (394)
+## Research record (396)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -528,6 +528,8 @@ Groups:
 | `s264_refs_moderates` | 264: REFS / RRFS step with Moderates included, on top of the chain of 12/24. PASS on days up to 12/19; the unseen days 12/20-12/26 decide. `midday`: 265, the updates, FAIL. `weeks`: 264b / 265b, tables without weeks instead of a month, same verdicts |
 | `s266_cool_slights` | 266: October-May Slights from the run without the AIGEFS, Moderates from the run with it. `replay`, `pack` (cloud), `collect`, `score` |
 | `s267_perfect_rain` | 267, exploratory: this fall with perfect rain and current FFG in place of REFS, through the same step; `alone`: maps from rain and FFG alone |
+| `s268_ceiling` | 268 / 269: what raises the ceiling when the rain is known (`build`, `info`, `infosum`, `witnesses`, `near`, `placeparts`), learned flood chance in the last step (`convert`, `partb`, `mix`, `refs`, `refssum`), how far forecast rain gets (`gap`) |
+| `s270_mix` | 270: converted rain mixed with the live map, frozen before 8/13/2026, tested on Aug-Dec 2026; FAIL, Marginals a lead |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
