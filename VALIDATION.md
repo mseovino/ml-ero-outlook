@@ -13185,3 +13185,14 @@ Valid 2026-08-14..12-17, final PP, live map with REFS -> with the mix (d1 has 86
 - Slights on Day 1: our map about .29-.32; with the rain known and learned places .42-.50; two honest ways of verifying agree with each other at .49. So the score can rise by about half before the truth itself is the limit.
 - About three quarters of that distance is the rain forecast. FFG by itself (267) understated the ceiling, because it does not know which places flood.
 - Learned places help where the rain is known, and with forecast rain a little in summer (269). They do not replace a better rain forecast in the cool season (269, 270).
+
+## 266 Result (run 2026-12-24; scripts/s266_cool_slights.py; output/s266.txt) - FAIL for both lead groups; nothing changes
+63 runs of 10/14-12/17 rebuilt with and without the AIGEFS, 303 maps with final PP; the arm with it reproduces the 12/23 replay (190 maps, largest difference .008).
+
+| | PP Slight+, with -> X | Boxes (right) | Storm-days better / worse | Warnings Slight+ | Marks 1-4 |
+|---|---|---|---|---|---|
+| Days 1-3, 184 maps | .295 -> .306 (higher in 99% of resamples) | 4,056 (2,278) -> 4,400 (2,427) | 13 / 16 | .181 -> .179 | yes, **no**, yes, yes |
+| Days 4-5, 119 maps | .201 -> .185 (higher in 0%) | 1,758 (956) -> 1,600 (866) | 12 / 17 | .150 -> .138 | no, no, no, no |
+- **Days 1-3:** the total gain comes from a few storms; on more storm-days it is worse. By region (boxes, threat score): Southeast 892 -> 1,001, .278 -> .295; West 1,923 -> 2,081, .344 -> .359; Midwest 372 -> 398, .361 -> .342; **Northeast 177 -> 218 with 2 more right boxes, .081 -> .078**, the footprint the forecaster already finds too large.
+- **Days 4-5:** the AIGEFS helps the Slights there this fall, the opposite of what 262 suggested for Days 1-3.
+- The idea is closed: the AIGEFS stays in for Slights and Moderates alike.

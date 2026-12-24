@@ -526,7 +526,7 @@ Groups:
 | `s262_night_old_aigefs` | 262: the overnight run with an AIGEFS one or two days older, against none. FAIL (October-May Slights). `fields`, `prep`, `fit D`, `maps S24` / `maps S48`, `score` |
 | `s263_fall_cases` | Open fall cases rerun with the chain of 12/24. `build`, `table`, `moderates` (REFS step allowed to change Moderates, exploratory) |
 | `s264_refs_moderates` | 264: REFS / RRFS step with Moderates included, on top of the chain of 12/24. PASS on days up to 12/19; the unseen days 12/20-12/26 decide. `midday`: 265, the updates, FAIL. `weeks`: 264b / 265b, tables without weeks instead of a month, same verdicts |
-| `s266_cool_slights` | 266: October-May Slights from the run without the AIGEFS, Moderates from the run with it. `replay`, `pack` (cloud), `collect`, `score` |
+| `s266_cool_slights` | 266: October-May Slights from the run without the AIGEFS, Moderates from the run with it. `replay`, `pack` (cloud), `collect`, `score`; FAIL |
 | `s267_perfect_rain` | 267, exploratory: this fall with perfect rain and current FFG in place of REFS, through the same step; `alone`: maps from rain and FFG alone |
 | `s268_ceiling` | 268 / 269: what raises the ceiling when the rain is known (`build`, `info`, `infosum`, `witnesses`, `near`, `placeparts`), learned flood chance in the last step (`convert`, `partb`, `mix`, `refs`, `refssum`), how far forecast rain gets (`gap`) |
 | `s270_mix` | 270: converted rain mixed with the live map, frozen before 8/13/2026, tested on Aug-Dec 2026; FAIL, Marginals a lead |
