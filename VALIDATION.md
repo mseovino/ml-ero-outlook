@@ -13105,3 +13105,41 @@ Perfect rain = MRMS rain against the FFG in force when it fell, put through the 
 
 One run each; no other features, smoothing or strength. If B fails, the reading of A stands as a diagnosis only.
 **Notes before part B (2026-12-24, no B number seen):** MRMS return-period files end 2025-12-31, so part A has 1,578 days, not 1,800; the folds stay. The saved HRRR Day 2 features have no 6-h rain, so for both leads the HRRR's largest 3-h rain is ranked onto the observed largest 6-h rain. The FFG features come from the 226 ratio, smoothed the same way and ranked onto their observed counterparts. The converter has no return-period rain and no frozen share. One converter per season.
+
+### 268 Result (run 2026-12-24; scripts/s268_ceiling.py; output/s268_*.txt) - A: the place is what is missing; B: FAIL on the scorecard, all other marks met
+**Part A, rain known, threat score against PP, years not used in training (519 warm and 1,059 cool days):**
+
+| Known | Slight+ warm | Slight+ cool | Moderate+ warm | Moderate+ cool | Warnings warm / cool |
+|---|---|---|---|---|---|
+| R0 rain over FFG, smoothed | .273 | .342 | .196 | .288 | .160 / .223 |
+| R1 the same through the model | .312 | .351 | .190 | .245 | .166 / .214 |
+| R2 + 5-year rain, 24-h and 6-h rain | .346 | .402 | .217 | .248 | .186 / .239 |
+| G = R2 + ground and snow | .360 | .419 | .228 | .262 | .198 / .250 |
+| **P = R2 + place** | **.450** | **.472** | **.274** | .257 | .228 / .249 |
+| S = R2 + month | .339 | .399 | .209 | .231 | .184 / .233 |
+| ALL | .458 | .473 | .275 | .293 | .236 / .253 |
+| X = ALL, places shuffled inside the region | .393 | .434 | .254 | .273 | .206 / .245 |
+
+- P over R2: better in 100% of the resamples for Slights in both seasons, and in every year. Position alone gives .449 / .469, population, urban share, relief and 2-year rain without position .398 / .437 (looked at afterwards). It is not only where warnings are written: against flood reports alone R2 .119 -> .156 warm, .168 -> .180 cool with position.
+- **Same days as our Day 1 map (looked at afterwards):** warm, 94 days: our map .308, ALL .501. Cool, 89 days: our map .318, ALL .425. **This corrects 267, which put the ceiling at .35: that was the ceiling of rain and FFG alone.**
+- **Truth check:** drawn at the same size, warnings alone and flood reports alone agree with each other at .485 (warm) and .496 (cool). ALL is at that level: about .5 is as far as a Slight can score with this truth.
+- **Distance check (267 maps, fall):** 52% of our Slight boxes are right and 61% are within one box; PP boxes covered 42% and 61%. Most misses are not near misses.
+
+**Part B, learned flood chance in place of rain / FFG, same last step, valid 2025-07-02..2026-08-12:**
+
+| | PP Slight+: live / FFG / learned | warm | cool | Warnings Slight+ | Scorecard, learned |
+|---|---|---|---|---|---|
+| Day 1 HRRR, 347 days | .339 / .344 / **.358** | .355 / .363 / .378 | .283 / .283 / .293 | .194 / .191 / .198 | TRADE-OFF |
+| Midday Day 2 HRRR, 337 days | .320 / .333 / **.341** | .331 / .345 / .354 | .281 / .290 / .295 | .175 / .178 / .183 | TRADE-OFF |
+| Day 1 perfect rain, 234 days | .293 / .341 / .361 | .295 / .351 / .377 | .289 / .319 / .325 | .165 / .193 / .204 | BETTER |
+| Day 2 perfect rain, 227 days | .270 / .325 / .340 | .261 / .319 / .342 | .291 / .339 / .337 | .146 / .180 / .189 | BETTER |
+- **Mark 1 not met on either lead, so B FAILS and part C is not run.** Marks 2 (above FFG in 100% of the resamples on both leads), 3 and 4 are met.
+- What the scorecard holds against it: storm-days judged by UFVS with reports (58 better / 90 worse on Day 1, 71 / 73 on Day 2) and on Day 1 the UFVS Brier (+.02%). UFVS counts rain over FFG as a flood by itself, so a signal that departs from FFG pays there. That is an explanation after the fact; the scorecard is not changed for it.
+- Even with perfect rain the last step reaches only .34-.36 where drawing from scratch reaches .43-.50: the step moves the map only a little by design.
+
+## 269 The learned flood chance and rain / FFG together (plan written 2026-12-24 after 268, before any 269 number)
+- **Why:** 268 B gained on PP and warnings and lost on UFVS, FFG alone the other way round. The mean of the two signals is the plain way to serve both. **This is a second look at the same HRRR days**, so mark 2 is stricter and a pass is only a candidate.
+- **Signal M** = mean of the two 268 signals (each on the REFS distribution). Same step, nothing else changed. **Control X:** M with the converter's places shuffled inside each region (seed 0) at forecast time: if X does as well, the place is not what helps.
+- **Part 1, HRRR, valid 2025-07-02..2026-08-12, Day 1 and midday Day 2. Passes** for a lead if: (1) scorecard 225 BETTER than live, all days; (2) PP Slight+ above the FFG step in at least 95% of 2,000 whole-week resamples; (3) warnings Slight+ not lower than the FFG step; (4) neither season lower than live on PP Slight+; (5) PP Slight+ above control X.
+- **Part 2, only if Day 1 or Day 2 passes:** M with REFS, overnight Days 1 and 2 (Day 3 shown), against the live REFS step, valid 2026-08-14..12-19, tables without the scored week and its neighbours. FFG signal = the REFS odds; 24-h and largest 3-h rain = 00Z RRFS; converter unchanged. Used days: this gives a lead, whatever it shows.
+- **Then the real test, set now:** the first days nobody has looked at, valid 2026-12-20..2027-01-31, overnight Days 1-2 pooled, M against the live step: PP Slight+ higher and warnings Slight+ not lower. After that the forecaster decides. Nothing goes live before.
