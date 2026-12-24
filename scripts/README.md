@@ -422,6 +422,7 @@ Groups:
 | `s247_cool_nudger` | 247 | The impact nudger in the cool season, under .40 only: fails. `fit LEAD` (about 40 min each), `score`. |
 | `s248_aifs_moisture` | 248 | AIFS precipitable water, 850 hPa moisture transport and upslope flow as a last step: fails. `pull` (about 12 min), `steps A\|X u\|i`, `score <arm>`. |
 | `s249_ca_moderates` | 249 | Northern California cool-season Moderates kept only with a sign of serious flooding: not supported. `pull` (GEFS CAPE / soil, 10 s), `score`. |
+| `s250_pp_serious` | 250 | What counts as a serious report in PP v5.3: drops false keyword matches (draft, locked PP unchanged). `run` (seconds), `maps`. |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |

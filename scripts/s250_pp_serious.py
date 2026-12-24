@@ -4,7 +4,7 @@ Option B: A, and drop reports that are only a traffic collision or a rock slide,
 Option C: B, and a western Moderate that rests on one lone serious report (no other serious report, warning or flash flood
           report within 2 cells) becomes a Slight.  C_CA = northern / central California only, C_W = all of the West.
     python -m scripts.s250_pp_serious run     -> data/processed/s250/pp.npz + output/s250.txt
-    python -m scripts.s250_pp_serious maps    -> output/s250_maps.png
+    python -m scripts.s250_pp_serious maps    -> output/s250_maps_ca.png, output/s250_maps_else.png
 """
 import re
 import sys
@@ -115,5 +115,51 @@ def run():
     print("\n".join(o))
 
 
+COL = ["#ffffff", "#8fd694", "#ffe066", "#f07f7f", "#e58af0"]
+SETS = {"ca": ([20221227, 20230104, 20231220, 20241120, 20241121, 20251221, 20251225, 20260104], (-125, -117, 35, 42.5), "northern California"),
+        "else": ([20220805, 20220910, 20220913, 20250603], (-121, -111, 32.5, 39.5), "Death Valley area")}
+
+
+def maps():
+    import cartopy.crs as ccrs
+    import cartopy.feature as cf
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import ListedColormap
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    z = np.load(OUT / "pp.npz")
+    X = {int(v): g for v, g in zip(z["dates"], z["pp"])}
+    df = pd.read_parquet(C.PROCESSED / "iem_lsr_reports.parquet")
+    s = df[(df.sev == 2) & df.cause.isin(["flash_rain", "flood_rain"])].copy()
+    s["kb"] = [serious(t, True) for t in s.remark]
+    e = lambda a: np.append(a - .25, a[-1] + .25)
+    for name, (days, ext, title) in SETS.items():
+        nr = 2 * (len(days) // 4)
+        fig, ax = plt.subplots(nr, 4, figsize=(12.5, 3.35 * nr + 0.9), subplot_kw=dict(projection=ccrs.PlateCarree()), dpi=120)
+        for i, v in enumerate(days):
+            r = s[(s.eroday == v)]
+            for k, (o, lab) in enumerate(((0, "now"), (2, "after"))):
+                a = ax[2 * (i // 4) + k, i % 4]
+                a.set_extent(ext)
+                g = np.where(L, X[v][o], 0)
+                a.pcolormesh(e(LO[0]), LA[:, 0][0] + .25 - .5 * np.arange(LA.shape[0] + 1), g, cmap=ListedColormap(COL), vmin=-.5, vmax=4.5)
+                a.add_feature(cf.STATES.with_scale("50m"), lw=.6, edgecolor="#555")
+                a.add_feature(cf.COASTLINE.with_scale("50m"), lw=.8)
+                q, d = r[r.kb], r[~r.kb]
+                a.plot(q.lon, q.lat, "o", ms=6, mfc="black", mec="white", mew=1)
+                a.plot(d.lon, d.lat, "X", ms=8, mfc="white", mec="black", mew=1)
+                a.set_title(f"{str(v)[4:6]}/{str(v)[6:]}/{str(v)[:4]}  {lab}", fontsize=10, loc="left", fontweight="bold" if k else "normal")
+        h = [Patch(fc=c, ec="#777", label=n) for c, n in zip(COL[1:], ("Marginal", "Slight", "Moderate", "High"))]
+        h += [Line2D([], [], ls="", marker="o", ms=7, mfc="black", mec="white", label="serious report, kept"),
+              Line2D([], [], ls="", marker="X", ms=8, mfc="white", mec="black", label="report no longer counted as serious")]
+        fig.legend(handles=h, loc="lower center", ncol=6, frameon=False, fontsize=10)
+        fig.suptitle(f"Practically perfect outlook, {title}: now, and after the draft fix (A + B)", fontsize=13, x=.02, ha="left")
+        fig.subplots_adjust(left=.01, right=.99, top=1 - .75 / (3.35 * nr + .9), bottom=.45 / (3.35 * nr + .9), wspace=.03, hspace=.13)
+        fig.savefig(C.OUTPUT / f"s250_maps_{name}.png")
+        plt.close(fig)
+
+
 if __name__ == "__main__":
-    {"run": run}[sys.argv[1]]()
+    {"run": run, "maps": maps}[sys.argv[1]]()

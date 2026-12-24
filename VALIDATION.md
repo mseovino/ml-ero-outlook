@@ -12368,3 +12368,23 @@ Moderate days and cells by region, every day that changes, and whether real even
 was rescued too (1/24/2024 near Conroe TX, 9/9/2026 in West Virginia), and it missed names: reports from Death Valley counted as deaths and
 "Fire Rescue" agency names counted as rescues. Option A now also drops place and agency names, drops animals only when no people are
 mentioned, and keeps a report when homes or buildings are described as flooded, damaged or evacuated. B and C are unchanged.
+
+**Result (2021-09 to 2026-10, days recomputed on v5.3; the locked PP is unchanged).** 115 of 3,676 serious reports are false matches (44 West, 71 East);
+B drops 6 more. Every dropped report was read. Moderate-or-higher days / cells (HIGH cells do not change in any region):
+
+| region | now | A | B | C_CA | C_W |
+|---|---|---|---|---|---|
+| N / C California | 29 / 371 | 27 / 338 | 24 / 304 | 21 / 241 | 21 / 241 |
+| S California | 43 / 461 | 40 / 452 | 39 / 443 | 39 / 443 | 39 / 443 |
+| Pacific Northwest | 9 / 95 | 9 / 95 | 9 / 95 | 9 / 95 | 8 / 79 |
+| Interior West | 129 / 1923 | 121 / 1825 | 121 / 1825 | 121 / 1825 | 121 / 1820 |
+| East (recomputed days only) | 94 / 3028 | 92 / 2973 | 92 / 2973 | 92 / 2973 | 92 / 2973 |
+
+- **A and B are not regional.** False matches occur everywhere; they matter most in California because one report is often the only thing holding a Moderate there.
+- **C is not recommended, in California or the West.** The lone reports it ignores include 7-10 water rescues (11/21/2024), a flooded mobile home
+  park with evacuations (1/15/2023) and an evacuated RV park in the Pacific Northwest (12/9/2025).
+- **Known cost of A:** 8/5/2022, the large Death Valley flood, loses its Moderate. Its reports describe all park roads closed and a broken water system, but no rescue.
+- A + B do not remove every weak Moderate: 11/13/2025 and 1/4/2026 rest on one real rescue each.
+- **Correction to 249's reading:** PP does not turn street flooding alone into a Moderate; it needs a serious report. The weak point is which reports count.
+- Our 258 past northern California Moderate cells (249): 52 agree with PP now, 49 under A, 35 under B. So the model looks worse there, not better.
+- Maps: `python -m scripts.s250_pp_serious maps`. **Status: waiting for the forecaster's decision.** If accepted, the same filter goes into `s124_lsr.classify` (history and live) and PP becomes v5.4.
