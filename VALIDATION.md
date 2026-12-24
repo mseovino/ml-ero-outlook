@@ -13030,3 +13030,26 @@ the scored month) 143 boxes, 78 right; the false NJ / NYC Moderates of 11/26 go 
 - **Base:** the finished midday maps before the West Coast step, which was never replayed for the updates. So the seven West Coast areas are left out of the score on October-December days; what happens there is not tested here.
 - **Rule:** the three marks of 264, on the three runs pooled. B or C goes on to the unseen days (12/20-12/26) for the updates only if it passes, and only the arm that also holds overnight is offered.
 - **Reported, not judged:** each run by itself; how many Moderate boxes differ between the overnight and the midday map of the same valid day, for A and for B.
+
+## 265 Result (run 2026-12-24; output/s265.txt): FAIL, the midday updates keep their own Moderates
+| Three midday runs | Moderate boxes | right in PP | false | warned | threat score |
+|---|---|---|---|---|---|
+| Aug-Sep, A now / B / C | 3169 / 2982 / 1996 | 761 / 850 / 648 | 1003 / 767 / 441 | 38 / 43 / 45% | .160 / .189 / .175 |
+| Oct-Dec outside the West Coast, A / B / C | 184 / 117 / 59 | 37 / 14 / 0 | 71 / 37 / 24 | 31 / 30 / 20% | .082 / .034 / .000 |
+- **Marks:** 1 no / no (October-December lower), 2 no / no (B 6 storm-days better, 6 worse; C only 5 changed), 3 yes / yes.
+- **It hangs on one storm:** valid 12/06, Day 1 update, 60 Moderate boxes with 37 right, and the 12Z REFS removes all of them (0 of 37). Without that day B is ahead in October-December, but the rule has no exceptions, and 129 maps are few.
+- **On the same days and leads the overnight run is not much stronger outside the West Coast:** right boxes 38 -> 44 of 258 -> 149 drawn. The large October-December gain in 264 rests on California, 11/01, 12/06 (Day 3) and the busts of 10/29 and 11/26.
+- **What this means for 264:** B overnight with A at midday would raise the share of Moderate boxes that are in only one of the two runs from 26% to 43%. This is to be shown with the 264 result; a pass there no longer speaks for itself.
+
+## 266 Cool-season Slights without the AIGEFS, Moderates with it (pre-registered 2026-12-24, before any 266 number)
+- **Why:** 262 found afterwards that in October-May the on-time AIGEFS lowers the PP Slight+ threat score (.2938 without, .2803 with; 90% range of the difference -.0239 to -.0027) while it nearly halves the false Moderates (473 without, 254 with). Our cool-season Slights are known to be too small (210). Its maps end on 9/30/2026, so this fall has not been looked at for this question.
+- **Arms, from the same rebuilt run and code:** A = AIGEFS on time (the fall replays). M = the same run with every AIGEFS input blank, as live handles a missing one. **X = A, except that a box where M is at Slight or higher and A below Slight is shown as a Slight, and a box where only A has the Slight goes to Marginal.** Moderates and Highs are those of A, the Marginals of A stay. X is the only candidate; M is reported.
+- **Runs:** 00Z inits 10/14-12/17/2026, all that can be rebuilt; valid days with final PP v5.4 only (not 10/15, not 12/18 on).
+- **Days 1-3:** scored after the live REFS / RRFS step (tables without the scored month); Oregon / Washington left out, since their Slights now come from 251g. **Days 4-5:** scored as they are, whole country, with a verdict of their own.
+- **X passes for a lead group if, against A:**
+  1. PP Slight+ threat score at least .005 higher, and higher in at least 80% of 2,000 resamples of whole weeks (ten weeks cannot show more for an effect of this size; 262 is the other half of the evidence);
+  2. storm-days with a changed Slight area, east and west of 105W counted apart: at least 3 better for every 2 worse (right minus wrong boxes against PP Slight+);
+  3. Slight+ threat score against warnings not lower by more than .003, UFVS+reports Brier at most .1% higher;
+  4. PP Marginal+ not lower by more than .002, and no single lead day with PP Slight+ lower by more than .005.
+- **Shown to the forecaster whatever the marks say:** how much larger the Slights get, by region, and the Northeast by itself (the forecaster finds the cool-season footprint there too large).
+- **Cost if it passes:** the overnight chain runs twice from October to May. Nothing goes live without the forecaster's OK.
