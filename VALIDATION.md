@@ -12662,3 +12662,15 @@ Day 3 .862 -> .874, .01020 -> .00993 (4 of 4). The weight sits on the one-day ch
 s = average of our calibrated log-odds and the long-record value for PP Slight (trained on 2007 - May 2025, average of the versions with and without recent rain), both standardised on last winter's wet boxes. One bar per lead: keeps 80% of last winter's Slight boxes, the share used in 251 (no truth used). Nothing is added; Moderates and Marginals stay.
 Arms: N without rivers, R with the three river inputs. **R passes if, by PP (box or next to it):** false Slight boxes at least 20% down last winter and at least 40% down this fall; right boxes down by at most 5% last winter; no day and lead with 5 or more right boxes loses all of them;
 and R removes more false boxes than N in total without losing more right ones (otherwise the rivers are not what helps). UFVS is reported, not judged. Keep shares of 70 and 90% are shown for information only.
+
+**251g step 2 result (12/24): both arms FAIL one mark, narrowly; rivers dropped** (`scripts/s251g_river.py`, `output/s251g_rule.txt`). Slight boxes in Oregon / Washington on the 251d maps, Days 1-3, keep 80%:
+
+| | false, last winter | right, last winter (limit -5%) | false, this fall (none right) | verified by UFVS + reports, last winter |
+|---|---|---|---|---|
+| now | 240 | 116 | 62 | 198 of 356 (56%) |
+| N, without rivers | 176 (-27%) | 108 (-7%) | 27 (-56%) | 174 of 284 (61%) |
+| R, with rivers | 175 (-27%) | 109 (-6%) | 24 (-61%) | 175 of 284 (62%) |
+
+No storm loses its Slights: 12/8, 12/9, 12/10, 12/15 and 12/18/2025 keep them on every lead that had more than one box, and the right boxes lost are edges (12/9-10 and 12/18). The rivers remove four more false boxes than the same rule without them: not worth a new live feed.
+Fixed scorecard (225), whole country: TRADE-OFF in both periods for both arms. UFVS + reports Brier 0.00 / -0.01%; PP Slight CSI .278 -> .279 and .287 -> .288; warnings and Moderates unchanged; storms better / worse by PP 3/1 and 3/0, by UFVS + reports 3/4 and 2/4.
+A third of the removed boxes verify by UFVS, more than a Slight needs by probability, so this only makes sense if a Slight there should mean impacts. Not live. N is offered to the forecaster as a choice, with the missed mark stated; no further shares or inputs are tried on these two seasons.

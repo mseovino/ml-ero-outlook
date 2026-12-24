@@ -183,7 +183,7 @@ def rule():
     say = lambda s="": (print(s, flush=True), out.append(s))
     z, UR = np.load(W.D / "package.npz"), truth()[1]
     maps = {**W._bases(), **W._falls()[0]}
-    T = {}
+    T, CUT = {}, {}
     for d in (1, 2, 3):
         v, i, a, X, c, _, P = K.rows(d)
         wet = X[:, 1] >= .5
@@ -215,6 +215,8 @@ def rule():
             s = ((cal - cal[b].mean()) / cal[b].std() + (L - L[b].mean()) / L[b].std()) / 2
             for keep in (.8, .7, .9):
                 bar = np.quantile(s[win & sl], 1 - keep)
+                if keep == .8:
+                    CUT[arm, d] = v[sl & (s < bar)], i[sl & (s < bar)]
                 for lab, w in (("last winter", win), ("this fall", v >= 20261014)):
                     for x in np.unique(v[w & sl]):
                         k = w & sl & (v == x)
@@ -233,6 +235,21 @@ def rule():
         for k in sorted(T["N", .8, lab]):
             n, r = T["N", .8, lab][k], T["R", .8, lab][k]
             say(f"  {k[0]} D{k[1]}: {n[0]}/{n[1]} -> {n[3]}/{n[4]} -> {r[3]}/{r[4]}")
+    from scripts.s225_scorecard import card          # the fixed scorecard, whole country
+    U, UR, FW = truth()
+    t, (_, PF) = np.load(W.D / "truth.npz"), W._falls()
+    PP = {**{int(x): g for x, g in zip(t["dates"], t["cat"]) if x < 20261014}, **PF}
+    A = {tuple(map(int, k.split("_")[1:])): z[k].astype(float) for k in z.files if k.startswith("MH_")}
+    for arm in ("N", "R"):
+        B = {k: g.copy() for k, g in A.items()}
+        for d in (1, 2, 3):
+            for x, j in zip(*CUT[arm, d]):
+                B[int(x), d].flat[j] = .149
+        for lab, lo, hi in (("last winter", 20251001, 20260531), ("this fall", 20261014, 20261219)):
+            f, o2 = (lambda m: {k: g for k, g in m.items() if lo <= k[0] <= hi and k[0] in PP and k[0] in UR}), []
+            card(f"{arm} against the live map, {lab}, whole country, Days 1-3", f(A), f(B), PP, UR, FW, o2)
+            for q in o2:
+                say(q)
     (C.OUTPUT / "s251g_rule.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
