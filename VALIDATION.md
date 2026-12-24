@@ -12938,3 +12938,14 @@ on 2026-03-11; the scorecard result is also reported without that day.
 - If S6 fails, the stand-in used today is itself in doubt, and that goes to the forecaster.
 - **Reported, not judged:** each age against FULL, Moderates, Day 2 and Day 3 separately.
 - **Known limits:** NIGHT has a fresh 00Z AIGEFS here, which it mostly lacks on real outage days, so the comparison leans against the stand-ins. The later cool-season steps are left out for all arms, as in 260.
+
+## 262 An older AIGEFS in the overnight run, or none? (pre-registered 2026-12-24, before any 262 number and before the 261 scores)
+- **Why:** since 11/9 most overnight runs have used an AIGEFS 6-18 h older than the run, and some had none, because the bucket is late. 238 measured what a night without it costs (Slight area +16%, Moderate area +17%, false Moderates +46%) but did not test the older runs (238b); section 39 (summer, raw first guess only) had an older run doing worse than none. Tonight (12/25 00Z) the newest one posted may be 36 h older, beyond the 18 h limit.
+- **Arms, Days 1-3, out of sample as in 238 (its fits, seed 0, its finished chain):** T = AIGEFS on time; M = missing; S24 and S48 = the AIGEFS fields from the 00Z run one and two days before, at the same valid hours. Nothing is refitted. S24 stands for the 6-18 h runs used now and is the harder case. Only nights with all four.
+- **An older run may replace "missing", up to the oldest age that passes together with every younger one tested, if against M** (truths as in 225, PP v5.4):
+  1. All maps: PP Slight+ and Marginal+ threat scores not lower by more than .002; Slight+ against warnings not lower; UFVS+reports Brier at most .1% higher; fewer false Moderates (PP below Slight).
+  2. October-May and June-September separately: PP Slight+ not lower by more than .005; false Moderates at most 1.10 x.
+  3. Slight+ and Moderate+ areas closer to T than M's are.
+- **If S24 fails,** the older runs used on most nights now are in doubt, and that goes to the forecaster.
+- **Reported, not judged:** Day 4 with S24 (Day 5 and S48 on Day 4 lie beyond the saved hours), each arm against T, each lead day.
+- **Known limits:** seed 0 only; the later cool-season steps and the REFS step are left out for all arms, as in 238.
