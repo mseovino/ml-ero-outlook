@@ -1227,3 +1227,35 @@ barrier island south of Cape Canaveral by mid-morning 11/19, with record floodin
   cannot lower Day 2's effective FFG.
 - **Questions for verification:** PP over south / central Florida on 12/15 (was SLGT needed?), and whether any impacts
   fell in the urban southeast coast.
+
+## Open November and December cases scored on final observations (2026-12-24)
+Truth: PP v5.4 as shown on the map, all 13 days final. Ours: the impact-scale map in the fall table (`data/processed/s205/fall.npz`, made 12/23, before the REFS and West Coast steps went live). Boxes are half-degree land boxes.
+"S 48 (43)" = 48 boxes at Slight or higher, 43 of them Slight or higher in PP; "M" the same for Moderate. D5 to D1 = lead day. WPC's issuances were not scored here.
+
+| Valid, area | boxes | PP Marginal / Slight / Moderate | UFVS / warned boxes | ours |
+|---|---|---|---|---|
+| 11/17 E-central and SE FL | 57 | 12 / 11 / 0 | 4 / 4 | D2 S 1 (1), nothing on the other days |
+| 11/18 California | 257 | 49 / 67 / 16 | 68 / 11 | D5 S 11 (11); D4 S 49 (45); D3 S 48 (43), M 25 (13); D2 S 55 (53), M 26 (14); D1 S 57 (56), M 20 (10) |
+| 11/18 E-central and SE FL | 57 | 14 / 24 / 5 | 15 / 9 | D5 none; D4 S 1 (1); D3 S 9 (9); D2 S 3 (3); D1 S 16 (13), M 3 (2) |
+| 11/19 E-central and SE FL | 57 | 20 / 27 / 5 | 11 / 9 | D5-D3 none; D2 S 14 (14); D1 S 15 (15), no Moderate |
+| 11/19 S and central CA | 145 | 38 / 49 / 14 | 37 / 12 | D5 S 35 (33); D4 S 16 (15); D3 S 39 (29), M 27 (7); D2 S 51 (41); D1 S 33 (26), no Moderate |
+| 11/20 E-central and SE FL | 57 | 36 / 12 / 3 | 9 / 4 | D5-D4 none; D3 S 8 (7), M 1 (1); D2 S 12 (8), M 4 (1); D1 S 13 (11), M 7 (3) |
+| 11/21 SE coast | 73 | 0 / 0 / 0 | 0 / 0 | D1 S 2 (0) |
+| 11/24 FL Keys and tip | 6 | 0 / 0 / 0 | 0 / 0 | Marginal |
+| 11/24 Curry; Del Norte - Humboldt; Mendocino - Marin; south of the Golden Gate | 12; 14; 20; 7 | 0; 0; 8 Marginal; 3 Marginal | 0; 3; 8; 0 UFVS, none warned | D5 S 1 (0) in Del Norte - Humboldt, else Marginal or less |
+| 11/25 NC coast and SE VA | 46 | 8 / 38 / 0 | 28 / 15 | D5-D4 none; D3 S 23 (23); D2 S 15 (15); D1 S 31 (31) |
+| 11/25 SE FL | 13 | 8 / 5 / 0 | 4 / 0 | D3 S 3 (3); D2 S 4 (4); D1 S 7 (5), M 4 (0) |
+| 11/26 DE - NJ - NYC | 28 | 28 / 0 / 0 | 14 / 0 | D4 S 15 (0); D3 S 21 (0); D2 S 19 (0), M 13 (0); D1 S 18 (0), M 8 (0) |
+| 12/02 SE Arizona | 35 | 1 / 31 / 3 | 1 / 1 | D5 S 8 (8); D4 S 13 (13); D3 S 12 (12); D2 S 9 (9); D1 none (max .15) |
+| 12/12 Louisiana | 90 | 0 / 0 / 0 | 7 / 0 | D2 S 2 (0); D1 S 15 (0) |
+| 12/13 Louisiana | 90 | 0 / 0 / 0 | 5 / 0 | D3 S 1 (0); D2 S 19 (0); D1 S 2 (0) |
+| 12/14 S and central FL | 36 | 14 / 10 / 0 | 3 / 2 | D5 S 10 (8); D4 S 15 (10); D3 S 14 (10), M 5 (0); D2 S 13 (10), M 2 (0); D1 S 7 (7), M 1 (0) |
+| 12/15 S and central FL | 36 | 0 / 0 / 0 | 2 / 0 | Marginal |
+
+- **Questions answered:** the Keys on 11/24 verified on nothing, not even UFVS, so they are no example of coverage without warnings. Nothing verified in Curry County (the trim held); south of the Golden Gate PP has Marginal in 3 of
+  7 boxes without UFVS. The SE coast Slight for 11/21 did not verify. 12/12 and 12/13 in Louisiana are below Marginal in PP: our Slights busted, and stayed a day longer. 12/15 in Florida needed no Slight.
+- **NJ / NYC, 11/26:** Marginal in every box, no warnings, and we had up to 13 Moderate boxes on Day 2 and 8 on Day 1. Same area as 12/24, also in the cool season: put the two side by side in the storm review.
+- **East-central Florida, 11/17-11/20:** Moderates in PP on three days running; nothing from us on Days 4-5 and too little on Day 1.
+- **SE Arizona, 12/02:** Slight on Days 5-2, then dropped on Day 1, while PP has Slight or higher in 34 of 35 boxes. Part of the Day 1 loss is in the raw first guess
+  (median .20 to .09, max .62 to .46 from Day 2 to Day 1); the impact steps took the maximum down to .15. Which step did it is not checked yet.
+- **California, 11/18-11/19:** Slights good at every lead; the Moderates on Day 3 were too large (13 of 25 and 7 of 27 boxes right).
