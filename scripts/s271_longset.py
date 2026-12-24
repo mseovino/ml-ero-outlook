@@ -98,7 +98,7 @@ def columns(d, arm, V):
         for m in PL:
             T[m] = np.broadcast_to(p[m][o], (n, L.sum()))
     if arm == "G":
-        g = ground([int(v) for v in V])
+        g = ground([int(v) for v in V], d + 1)                                             # only rain known when the forecast is made
         T["n30"], T["n60"] = g["n30"], g["n60"]
     return T, b
 

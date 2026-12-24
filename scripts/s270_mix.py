@@ -7,7 +7,7 @@ import numpy as np
 
 from scripts import refs_last as R
 from scripts import s226_hrrr_last as H6
-from scripts.s268_ceiling import D, IX, IY, L, PR, C, chance, csi, day, hrrr, reports, shuffled, sm, vd, warm
+from scripts.s268_ceiling import D, IX, IY, L, PR, C, LAG, chance, csi, day, hrrr, reports, shuffled, sm, vd, warm
 
 Q = np.linspace(0, 1, 20001)
 put = lambda x: (lambda g: (g.__setitem__((IY, IX), x), g)[1])(np.zeros(L.shape))
@@ -100,7 +100,7 @@ def test(run):
     wk, M = np.array([day(v).toordinal() // 7 for v in V]), {"none": np.stack([np.nan_to_num(z[f"0_{v}_{d}"])[L] for v in V]), "live": A}
     lo = A < .40 - 1e-6
     for a, sh in (("mix", None), ("control", shuffled())):
-        x, s, o = chance(V, G, sh, "_pp"), np.zeros_like(A), A.copy()
+        x, s, o = chance(V, G, sh, "_pp", LAG.get(run, 2)), np.zeros_like(A), A.copy()
         for n, t in SEAS.items():
             c = wt[f"{a}_{n}"]
             s[w == t] = c[0] * lg(np.clip(A[w == t], .002, .995)) + c[1] * lg(x[w == t]) + 1e-6 * A[w == t]

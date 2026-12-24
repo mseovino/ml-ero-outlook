@@ -62,8 +62,9 @@ def one(v):
     return v, {c: g[IY, IX].astype(np.float32) for c, g in o.items()}
 
 
-def ground(V):
-    """Rain before the day: last 3 days up to the day before (g3) or two days before (h3); 30 / 60 days up to two days before, and against normal (2002-2021)."""
+def ground(V, lag=2):
+    """Rain before the day: last 3 days up to the day before (g3) or two days before (h3); 30 / 60 days up to `lag` days before, and against normal (2002-2021).
+    What a forecast can know: lag = lead day + 1 (the default 2 is right for Day 1 only)."""
     z = np.load(PR / "st4_cell_daily.npz")
     d0 = day(int(z["dates"][0])).toordinal()
     t = np.array([day(int(v)).toordinal() - d0 for v in z["dates"]])
@@ -72,9 +73,9 @@ def ground(V):
     c = np.concatenate([np.zeros((1, Q.shape[1])), np.cumsum(Q, 0, dtype=float)])
     past = lambda i, n, lag: c[np.minimum(i - lag + 1, len(Q))] - c[np.maximum(np.minimum(i - lag + 1, len(Q)) - n, 0)]      # n days ending `lag` days before
     i = np.array([day(v).toordinal() - d0 for v in V])
-    o = {"g3": past(i, 3, 1), "h3": past(i, 3, 2)}
+    o = {"g3": past(i, 3, 1), "h3": past(i, 3, lag)}
     for n in (30, 60):
-        x = past(i, n, 2)
+        x = past(i, n, lag)
         j = np.arange(90, day(20210831).toordinal() - d0)
         doy = np.array([dt.date.fromordinal(int(k) + d0).timetuple().tm_yday for k in j])
         R, u = past(j, n, 2), np.array([day(v).timetuple().tm_yday for v in V])
@@ -219,10 +220,13 @@ def shuffled():
     return o
 
 
-def chance(V, R, sh=None, kind=""):
+LAG = {"o2": 3, "o3": 4, "m3": 3}                                                             # last rain day a run can know, days before the valid day; 2 for the others
+
+
+def chance(V, R, sh=None, kind="", lag=2):
     """Converter output (days x land cells) for rain features R {name: days x cells}; sh: order of the places (control)."""
     import lightgbm as lgb
-    G, pl, out = ground(V), place(), np.zeros((len(V), len(IY)))
+    G, pl, out = ground(V, lag), place(), np.zeros((len(V), len(IY)))
     if sh is not None:
         pl = {k: x[sh] for k, x in pl.items()}
     for s in ("warm", "cool"):
@@ -374,7 +378,7 @@ def refs(run):
     rk, S = ranked(V, X), np.array([R.season(v) for v in V])
     sig = {"live step": F}
     for a, sh in (("M", None), ("control", shuffled())):
-        x, o = chance(V, rk, sh), np.zeros_like(F)
+        x, o = chance(V, rk, sh, lag=LAG.get(run, 2)), np.zeros_like(F)
         for s in "wc":
             k = S == s
             r, t = np.sort(x[k].ravel()), np.sort(F[k].ravel())

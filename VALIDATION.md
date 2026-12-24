@@ -13228,3 +13228,40 @@ Valid 2026-08-14..12-17, final PP, live map with REFS -> with the mix (d1 has 86
 - **Good enough if**, on the backtest days (valid 2025-07-02..2026-09-30), each calendar month drawn by a copy trained on the other months, Days 1-3 pooled: (1) its PP Slight+ threat score is 80-120% of the real map's; (2) the Slight areas agree at .45 or more; (3) the five regions rank alike (.7 or more). The same three marks as 271. **For Moderate rules also:** (4) the Moderate areas agree at .35 or more.
 - **What a pass allows:** tests of rules that work on the finished map (areas, regions, footprint, places) on about 455 more days with one more cool season (2024-10..2025-05). A candidate that wins there still has to win on the live-chain backtest.
 - **Known weakness:** whether the copy is as faithful in 2024-25 as in 2025-26 cannot be checked; the base prediction of 2026 comes from the final base model, the older ones from its out-of-sample run.
+
+### 272 Result (run 2026-12-24; output/s272.txt) - FAIL on mark 5; the Slights are a strong lead
+**Correction first:** as first run, arm G's 30- and 60-day rain ended two days before the valid day on every lead, so Days 2-5 saw 1-4 days of rain a forecast cannot know. Fixed (`ground(V, lead + 1)`) and rerun; the table is the rerun. The first run gave the same verdict (Slight+ .3016 instead of .3025; `output/s272_leak.txt`).
+
+Chosen on 2021-09..2024-08: G. Locked part, 2024-09..2025-12, S = no place, P = place, G = place and ground, X = places shuffled:
+
+| Days 1-3 | S | P | G | X |
+|---|---|---|---|---|
+| PP Slight+ | .274 | .293 | **.303** (100%) | .276 |
+| - June-September / October-May | .211 / .364 | .235 / .372 | .253 / .372 | .215 / .364 |
+| warnings Slight+ | .155 | .162 | .164 (99%) | .155 |
+| flood reports alone Slight+ | .098 | .102 | .102 (93%) | .098 |
+| PP Moderate+ | **.199** | .183 | **.185** (26%) | .196 |
+- Marks 1-4 met, mark 5 not (Moderate+ lower by .014, .005 allowed): **FAIL as written.** The Moderate loss is all in October-May (.242 -> .210).
+- Days 4-5: Slight+ .170 -> .190, June-September .107 -> .140, October-May unchanged.
+- **Lead:** knowing the place helps the Slights in summer with forecast rain, by every truth, and shuffled places give nothing. It should not touch Moderates.
+- **The same rain cut-off in 268-270:** the converter there also read rain up to two days before the valid day in the overnight Day 2 and Day 3 runs. Rerun with the right cut-off: 269 overnight Days 1-2 M .3570 (was .3569), Day 3 .3059 (.3061); 270 o2 Slight+ .3569 (.3558), o3 .3032 (.3047), Marginal+ .4239 / .3952 (.4237 / .3951). No verdict changes. Day 1 and the midday Day 2 were right. The February scores use the fixed code.
+
+### 273 Result (run 2026-12-24; scripts/s273_copy.py; output/s273_check.txt) - PASS, all four marks
+On the 395 / 385 / 381 backtest days, each month drawn by a copy trained on the others:
+
+| | Day 1 | Day 2 | Day 3 | Days 1-3 | needed |
+|---|---|---|---|---|---|
+| PP Slight+, copy / our map | .331 / .348 | .307 / .325 | .272 / .282 | .304 / .318 = 95% | 80-120% |
+| Slight areas agree | .607 | .561 | .524 | .565 | .45 |
+| Moderate areas agree | .385 | .340 | .329 | .352 | .35 |
+| Regions | | | | same order (1.00) | .7 |
+- Usable for tests of rules on 450 more days (valid 2024-04-02..2025-06-30). **For Moderates only just**, below the mark on Days 2 and 3 alone, and on the old days the copy draws more Day 3 Moderate boxes than our map does (15.4 a day against 11.1): Moderate results from it need care.
+
+## 274 A place correction for the Slights and Marginals of our own map (plan written 2026-12-24, before any 274 number)
+- **Why:** the lead of 272, now on our map instead of the stand-in. Moderates are never touched.
+- **Learning set, all before 2025-07:** the stand-in S (valid 2021-09..2025-06) and the copy of our map (2024-04..2025-06). The stand-in's scores are mapped by rank, per lead and season, onto the outlook values of our map, so both speak our map's language.
+- **Correction:** per lead (Days 1-3) and per line (PP Slight+, PP Marginal+) one tree model from our map's probability (box, and smoothed over 1 and 2.5 boxes), region, month, urban share; arm P adds latitude, longitude, population, relief and 2-year rain; arm G adds the 30- and 60-day rain against normal, cut off at what the forecast can know. Its order of the boxes is mixed with our map's at weight w. Per lead and season **the number of Slight+ and of Marginal+ boxes stays that of our map**; Moderate boxes stay as they are.
+- **Chosen before the test:** arm (P, G) and w (.5, 1) by PP Slight+ on the copy's days with models trained only on the stand-in to 2024-03-31. The same choice is used for the Marginals.
+- **Test, once:** models retrained on the whole learning set, applied to the live-chain backtest, valid 2025-07-02..2026-09-30. Controls: N = same model without place and ground; X = places shuffled inside each region.
+- **Passes for the Slights:** (1) PP Slight+ higher in at least 95% of whole-week resamples; (2) neither season lower, and 2026 alone higher; (3) warnings and flood reports alone, Slight+, not lower by more than .003; (4) above N and X; (5) the 225 scorecard says better or no worse. **For the Marginals:** the same with Marginal+ in marks 1, 2 and 4, and the number of flood-warned boxes inside a Marginal not lower.
+- **Disclosed:** 272 has seen 2025-07..12 on the stand-in, and the backtest days have served many tests; 2026 alone is the cleanest part. A pass goes to the forecaster with maps; it is not switched on by itself.
