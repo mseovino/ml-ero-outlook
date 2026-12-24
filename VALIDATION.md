@@ -12701,3 +12701,13 @@ the impact: 3/16, 11/26 and 12/14/2026 had 38-70 Slight boxes on the largest lea
 **Truth:** PP v5.4 (`full_truth`). This fall is partly provisional. The storm valid 12/24 is not used; it is scored separately once final.
 **Pass (Days 1-3 and Days 4-5 separately):** (1) Slight or higher CSI up by at least .010 in both periods, or up in one and not lower in the other when that one has fewer than 5 PP Slight days; Marginal or higher CSI not lower in either; (2) size error per storm day (mean absolute log2 of drawn + 10 over PP + 10, days with 20 or more Slight boxes drawn or real) smaller in both;
 (3) 3/16, 11/26 and 12/14 draw fewer Slight boxes in total, 3/31 and 5/24 do not lose right ones; (4) fixed scorecard, whole country: UFVS and warnings not worse. The five storm days were seen before writing this, so a pass still needs new storms. Nothing goes live without the forecaster's OK.
+
+**254 result (12/24): FAIL for E and R, nothing changes.** (output/s254.txt; Northeast, live against E against R)
+| | Slight+ drawn / PP | Slight+ CSI | Marginal+ drawn / PP | Marginal+ CSI |
+|---|---|---|---|---|
+| Winter, Days 1-3 | 230, 562, 1349 / 585 | .104, .181, .127 | 2813, 1830, 4749 / 2131 | .215, .189, .196 |
+| Winter, Days 4-5 | 88, 224, 749 / 288 | .000, .036, .049 | 1580, 1071, 2595 / 1230 | .137, .113, .130 |
+| Fall, Days 1-3 | 308, 459, 621 / 233 | .100, .102, .078 | 1833, 1074, 1279 / 1441 | .296, .289, .273 |
+| Fall, Days 4-5 | 98, 204, 332 / 150 | .051, .054, .066 | 1449, 844, 874 / 938 | .266, .284, .219 |
+(1) E gains on last winter's Slights only; its Marginals are lower on three of four rows. (2) Slight size error is larger this fall for both. (3) The three overdone storms do not shrink (E, Days 5-1: 3/16 188 -> 286 Slight boxes, 11/26 215 -> 230, 12/14 91 -> 245). E does find more of 3/31 (24 -> 87 right boxes, Days 1-4). (4) Scorecard NOT BETTER in all eight runs.
+Reading: rain, moisture transport, instability, rarity and recent rain all call the three overdone storms real, so more weight on them cannot fix the footprint. Marginals drawn 1.3 times the PP area are about where CSI is best; cutting them to the PP area loses more right boxes than it saves.
