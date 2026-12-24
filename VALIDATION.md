@@ -12730,3 +12730,14 @@ Choice between A and T by Brier error for Slight on 2007-2019, leaving seasons o
 - **Days 4-5:** closer. Winter .137 -> .197, fall .267 -> .285, both .192 -> .228 (98% of draws). Misses two marks: fall UFVS Brier +.01% (P(worse) 79%), and 11/12 and 11/22/2026 lose all their right Marginals on Day 5. In the fall it also draws 40% fewer boxes than live (850 against 1414).
 - Parked. Score the Days 4-5 version again on new Northeast storms (rule unchanged), starting with 12/24/2026 when PP is final; no more variants on these storm days.
 **Today's storm against similar ones** (description; 25 past Northeast days closest in GEFS mean rain, same lead; PP Slight boxes, middle half): Day 5 0-89 (we drew 63), Day 4 7-111 (160), Day 3 17-111 (132), Day 2 32-99 (99), Day 1 18-88 (100). Moderate of 10 or more boxes on 24-36% of them. Today's rain is higher than their average on Days 1-3.
+
+**The storm valid 12/24/2026 through the current chain (12/24 17:15Z, description only, not verified).** Archived runs; East step added to the 12/20 run, REFS step to 12/23, RRFS step to 12/22 (with the flash flood guidance of 12/23, the file of that night is not on hand). Northeast, 244 boxes, Marginal / Slight / 25% / Moderate or higher:
+| Run | Raw first guess | Current chain |
+|---|---|---|
+| 12/20 Day 5 | 235 / 61 / 47 / 38 | 153 / 63 / 0 / 0 |
+| 12/21 Day 4 | 237 / 166 / 163 / 157 | 201 / 160 / 0 / 0 |
+| 12/22 Day 3 | 220 / 192 / 166 / 115 | 195 / 122 / 100 / 0 |
+| 12/23 Day 2 | 199 / 171 / 122 / 80 | 174 / 79 / 47 / 46 |
+| 12/24 Day 1 | 195 / 161 / 140 / 74 | 165 / 100 / 63 / 30 |
+- **Why Day 4 was so large:** the GEFS-only model gave a median of 35% over the region; with the AI and ECMWF ensembles 81%, and 100% in 56 boxes. 126 boxes sit at the display cap of 69%, so the impact step sees one flat value (it returns about 43%) and has no gradient left to shrink the Slight. No other Northeast map on Days 4-5 since 10/2025 had more than 3 boxes at 55% or more. The one comparable map in the East (valid 12/06/2026) verified at Slight or higher in 99% of the boxes at 68% or more, so the high values are not wrong as such; two storms cannot support a rule.
+- The East step removes the Moderate and the 25% area on Days 4-5 but does not touch the size of the Slight.
