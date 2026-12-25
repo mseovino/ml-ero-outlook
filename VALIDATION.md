@@ -13875,3 +13875,27 @@ The forecaster's view: heavy rain yesterday should make any rain today worse, bu
 - **Table 2, our map:** the same share divided by the mean chance on our map (all boxes). Only comparisons within a row of today's rain count, because our chance speaks for the neighborhood and the truth for the box.
 - **Reading, fixed now:** in a row of today's rain, take that ratio for 1 in or more yesterday over the one for less than .25 in yesterday (weeks drawn 2000 times). Under .75 with the 95% bound under 1: too much weight on yesterday. Over 1.33 with the 5% bound over 1: too little. Else: about right, or not enough boxes (fewer than 20 verified boxes in either).
 - Only if a row reads "too much" is a correction tried, as 296b with its own plan. No live change from 296.
+
+### 296 Result (run 2026-12-25; scripts/s296_yesterday.py; output/s296.txt) - the opposite of what was suspected: with real rain coming, yesterday's rain gets too LITTLE weight in the East, October-April
+Share of all land boxes with a flash flood warning or report (mean chance on our map), East, October-April:
+
+| Today's rain (wettest model, in or next to the box) | Yesterday < .25 in | 1-2 in | 2-3 in | 3 in or more | 1 in or more against < .25 in, relative to our map (90% range) |
+|---|---|---|---|---|---|
+| < .30 in | 0.0% (0.0%) | 0.1% (0.2%) | 0.2% (0.6%) | 0.5% (0.9%) | 1.04 (0.33-2.32) |
+| .30-.60 in | 0.2% (0.3%) | 0.4% (1.1%) | 2.0% (1.9%) | 0 of 48 (1.8%) | too few |
+| .60-1 in | 0.8% (1.2%) | 3.6% (3.6%) | 11.5% (5.8%) | 17.1% (4.7%), 6 of 35 | **1.87 (1.23-2.69), too little** |
+| 1-2 in | 2.9% (3.9%) | 9.8% (8.3%) | 18.8% (9.5%) | 19.7% (9.3%) | **1.82 (1.41-2.30), too little** |
+| 2 in or more | 15.3% (13.5%) | 39.5% (22.9%) | 46.1% (26.7%) | 62.2% (29.2%) | **1.56 (1.10-1.91), too little** |
+
+- The forecaster's view holds: without rain today, even 3 in yesterday does next to nothing (5 of 934 boxes); with rain today it multiplies the risk, by more than our map says.
+- Other groups: East May-September about right in every row. West May-September too little at 1 in or more today (1.39, 1.43). West October-April about right, but too much at 2 in or more (0.62).
+- **Our own maps alone (looked at after the reading, exploratory):** for .60 in or more today 1.82 (0.89-3.12), stand-ins 2021-24 1.78 (1.27-2.36), 2024-25 copy 1.51 (1.10-1.80). Same direction in all three; our own by itself is not conclusive.
+- The plan foresaw a correction only for "too much". The note in 295b that the first-stage model gives yesterday's rain too much weight is true only without rain today.
+
+## 296b More weight on yesterday's rain where real rain is coming (plan written 2026-12-25 after 296, before any 296b number)
+- **Where:** Day 1, East of 95W, October-April, boxes where the wettest model has .60 in or more in or next to the box. Boxes at .40 or more stay as they are and nothing is raised to .40 (cap .399): Moderates are not part of this test.
+- **Arm Y:** logit p + b x w, w = 0 up to .25 in yesterday, 1 from 2 in on, straight in between. b from a logistic fit on warnings / flash flood reports with our own logit fixed and one level per row of today's rain, on the other seasons (July-June) only.
+- **Arm Z:** the same, minus b x the mean w of that row of today's rain in the other seasons, so wet ground goes up and dry ground goes down.
+- **Arm U (control):** no use of yesterday: every one of these boxes raised by the same amount, chosen so that Marginal boxes in total equal those of arm Y.
+- **Marks:** (1) card 225 on all days: BETTER (PP v5.5 as the practically perfect truth); (2) card 225 on our own maps alone (from 2025-07): PP Slight+ higher, PP Marginal+ not lower by more than .002, warnings P(worse) under 50%; (3) Slight+ and Marginal+ CSI on all days above those of arm U.
+- Y first; Z is taken if only Z passes, or if both pass and Z is higher on PP Marginal+ and Slight+. Nothing goes live without the forecaster's OK.
