@@ -141,7 +141,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (416)
+## Research record (417)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -551,6 +551,7 @@ Groups:
 | `s291_edge_rates` | 291b: how often trimmed, kept and undrawn boxes verify, flood and are warned |
 | `s292_pp_audit` | 292: PP v5.4 rebuilt from raw evidence (also the truth for 2021-10..2025-06 and 10/1-13/2026) and what its areas rest on |
 | `s292b_pp_cases` | 292b: Moderates by serious report, options for the West, areal flood warnings, case maps |
+| `s293_pp_v55` | 293: draft PP v5.5 (lone rescues, widespread warned days, Pacific Northwest areal warnings), before and after |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |

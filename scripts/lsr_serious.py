@@ -88,6 +88,24 @@ def serious(remark, homes=False):
     return why(remark, homes) != ""
 
 
+MANY = r"(multiple|several|numerous|many|various|dozens?( of)?|hundreds?( of)?|over \d+|at least [2-9]|[2-9]|[1-9]\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)"
+SEVERAL = [re.compile(p, X) for p in (
+    rf"\b{MANY} (\w+[ -]){{0,3}}?(rescues|evacuations|homes|houses|residences|businesses|buildings|structures|apartments|mobile homes)\b",
+    r"\brescues\b|\bevacuations\b",
+    r"\b(flooded|inundated|entered|entering|into|inside|water in|flooding in|flooding of) (\w+ ){0,2}?(homes|houses|residences|businesses)\b",
+    r"\b(homes|houses|residences|businesses) (\w+ ){0,2}?(flooded|inundated|evacuated|damaged)\b",
+    r"\b(residents|campers|campground|neighbou?rhood|community|town|village|subdivision|park)\b[^.]{0,40}\b(evacuated|evacuating)\b|\bevacuat\w+ (of |for )?(\w+ ){0,2}?(residents|campers|campground|neighbou?rhood|community|town|village|subdivision)\b",
+    r"\*\*\* ([3-9]|[1-9]\d+) (fatal|inj)",
+    r"\b([1-9]\d+|dozens( of)?) (\w+ ){0,2}?(people|persons|individuals|residents|campers|hikers|children|adults)\b[^.]{0,30}\b(rescued|evacuated|trapped|cut off)\b",
+)]
+
+
+def several(remark):
+    """A serious report that describes more than one rescue or home, an evacuation, ten or more people rescued, or three or more killed or hurt (draft PP v5.5, VALIDATION 293)."""
+    t = clean(re.sub(r"\s+", " ", remark or ""))
+    return serious(remark) and any(r.search(t) for r in SEVERAL)
+
+
 YES = ("MULTIPLE PEOPLE HAVE BEEN HOISTED.", "AT LEAST ONE DOZEN HOMES FLOODED IN HOLLY LOOP SUBDIVISION.",
        "eleven adults, one infant, five dogs and a horse were all rescued. No injuries reported.", "Multiple houses flooded. No water rescues reported.",
        "Water rescue in progress", "Media report of a person swept off a bridge by flood waters.", "Party stuck inside their vehicle.",
@@ -102,6 +120,11 @@ NO = ("NO INJURIES", "Traffic collision with no injuries", "Cattle injured. Catt
       "NUMEROUS ROADWAYS WERE REPORTED AS FLOODED IN HOMEWOOD.", "Flooding in residential areas.", "Honeysuckle Avenue flooded and residents are unable to get out.", "WATER NEARING BASE OF HOUSE, FIRE AND RESCUE SENT TO INVESTIGATE.",
       "Report of flooded basement on 5th", "Report from mPING: Homes or buildings filled with water.")
 
+MORE_THAN_ONE = ("Numerous homes flooded with water flowing down mainstreet.", "Multiple water rescues along the Rio Ruidoso.", "At least 6 homes flooded in Cornville.",
+                 "Residents of Cherokee Mobile home village are being evacuated.", "*** 5 FATAL *** Sheriff reports 5 deceased in wash", "Around 50 individuals were air evacuated from the Phantom Ranch area")
+ONE = ("6 contractors rescued due to high water running over Forest Road 129.", "One individual rescued on Alamo Wash.", "A FEW PEOPLE WERE EVACUATED FROM A HOME THAT FLOODED",
+       "SWIFT WATER RESCUE OF 2 VEHICLES STUCK IN WASH", "Flooding inside a home in Viewpoint neighborhood.", "Swift water rescue for 5 individuals trapped in car at milepost 5")
+
 if __name__ == "__main__":
-    bad = [("should be serious", t) for t in YES if not serious(t)] + [("should not be", t, why(t)) for t in NO if serious(t)]
-    print("examples:", len(YES) + len(NO), "wrong:", len(bad), *bad, sep="\n  ")
+    bad = [("should be serious", t) for t in YES if not serious(t)] + [("should not be", t, why(t)) for t in NO if serious(t)] + [("should be several", t) for t in MORE_THAN_ONE if not several(t)] + [("should be one", t) for t in ONE if several(t)]
+    print("examples:", len(YES) + len(NO) + len(MORE_THAN_ONE) + len(ONE), "wrong:", len(bad), *bad, sep="\n  ")

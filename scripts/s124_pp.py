@@ -164,7 +164,7 @@ WEST_FULL = True   # v5.2 (VALIDATION 151): West HIGH density on unweighted impa
 HIGH_SEV = 0.15   # v5.1 (VALIDATION 149); None reproduces the locked v5 (128)
 
 
-def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default", west_full="default"):
+def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default", west_full="default", firm=None, areal=None):
     """PP-IS v5 (forecaster review 2026-12-01; VALIDATION 128). Inputs on majority-of-duration timing (truth_v5, tags_v5).
     v4 plus: (1) CONSIDERABLE weighted by con_weight(); (2) West of 104W warning-only impact cells count half;
     (3) West: MDT only within 1 cell of a serious report or CATASTROPHIC tag, and always there when PP-I >= .15;
@@ -175,10 +175,18 @@ def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default
     v5.2 (forecaster decisions 2026-12-09, VALIDATION 151): MRGL halo gauss(I, 3.0) >= .05 (was sigma 4.0); West HIGH
     density uses unweighted impacts (warning-only cells at full weight, HIGH check only; MRGL-MDT keep the half weight).
     MRGL_HALO = (4.0, .05), WEST_FULL = False, HIGH_SEV = None reproduce v5.
+    v5.5 (draft, VALIDATION 293; on only when `firm` is given = boxes of serious reports that stand by themselves: another one at a
+    different spot 1.5-40 km away, or several rescues / homes / an evacuation in one report): in the West any other serious report
+    anchors a MDT only with p >= .25 in or next to its box; a MDT also where 60% of the boxes around are warned or have a flash flood report
+    (gauss of Istrict, unweighted). areal = Pacific Northwest boxes under a rain-caused areal flood warning: counted like a warning, but
+    not for that last rule.
     Istrict = FFW | UFVS Z[2]; I adds rain-confirmed LSRREG reports."""
     wcon = con_weight() if wcon is None else wcon
     hs = HIGH_SEV if high_sev == "default" else high_sev
     wf = WEST_FULL if west_full == "default" else west_full
+    own = Istrict & L
+    if areal is not None:
+        I, Istrict = I | areal, Istrict | areal
     Iall = (I | rep) & L
     sev = np.maximum((con & L) * wcon, ((s2 | cat) & L).astype(float))
     wI = np.where(west & Istrict & ~rep, 0.5, 1.0) * Iall
@@ -205,7 +213,12 @@ def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default
         if (lab == j).sum() < 3:
             h[lab == j] = False
     c = np.minimum(c, 3)
-    anchor = ndi.binary_dilation((s2 | cat) & L, np.ones((3, 3)))
+    solid = s2 if firm is None else s2 & (firm | (ndi.maximum_filter(np.where(L, p, 0), 3) >= 0.25))   # v5.5: a lone serious report needs something else
+    anchor = ndi.binary_dilation((solid | cat) & L, np.ones((3, 3)))
+    if firm is not None:   # v5.5: very widespread
+        wide = west & L & (gauss(own.astype(float), 2.5) >= 0.60)
+        anchor |= wide
+        c = np.where(wide, np.maximum(c, 3), c)
     c = np.where(west & (c == 3) & ~anchor, 2, c)
     c = np.where(west & anchor & L & (p >= 0.15), np.maximum(c, 3), c)
     ev = ndi.binary_dilation(sev >= 0.5, np.ones((3, 3)), iterations=2)
