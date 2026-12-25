@@ -13652,3 +13652,16 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
   (the factor of the same calendar day one season earlier; the first season takes the last stand-in one), so that only what the last weeks say counts.
 - **Information:** how well the size error of the last 30 days predicts that of the next 30, area by area, after taking out each area's average.
 - **A pass** goes through the 225 scorecard, then to the forecaster. One run; no other windows, constants or powers.
+
+### 290 Result (run 2026-12-24; scripts/s290_self_size.py; output/s290.txt) - FAIL, 0 of 4: the last weeks say little about the next ones
+- Size error of the last 30 days against the next 30, within areas: correlation .13 for Marginals and for Slights (highest .25 and .31, lowest -.12 and -.01).
+- Marginals get worse on both sets (Days 1-2 .396 -> .378 and .428 -> .407), Slights hardly move (Days 1-2 .286 -> .289 and .334 -> .334; Day 3 .250 -> .252 and .280 -> .285). The placebo does as well or better on the stand-ins. Closed.
+- **Found on the way, and it limits 283 and 289 too:** a third of our Marginal boxes (33% on both sets) sit at exactly .05, because the area rules lift every box from the Marginal line (.025-.04) up to .05. For Marginals a size factor below 1
+  therefore drops all of them at once (-30% boxes), and one of 1.2 adds nothing. "No smaller Marginal size scores better" in 283 and 289 means: not without all of these boxes. Sizes in between were not tested. The Slight tests are not affected.
+
+## 291 Trimming the lifted Marginals a share at a time (plan written 2026-12-24, before any 291 score by area)
+- **Seen already:** 33-34% of the lifted boxes verify, of the other Marginals 48-52%. With threat scores near .39 and .42 a box is worth drawing above about 28-30%, so dropping all of them loses. Whether the worst part of them is below that in some area is open.
+- **Change:** a lifted box stays only if our map smoothed over one box (the one of 283) is at least s. The outer edge, far from higher values, goes first. s = the value that keeps 100, 75, 50, 25 or 0% of the lifted boxes of that area, season and lead group on the stand-ins.
+- **Where:** the seven areas of 283 and the thirteen places of 289, Days 1-2 and Day 3: 28 + 26 = 54 tests. Share chosen on the stand-ins, each season with the choice of the others.
+- **Marks:** 1-4 of 283. Nothing else. A summer pass must also hold on the June 2027 version maps of 289. By chance about .1 of 54 pass.
+- **A pass** goes through the 225 scorecard, then to the forecaster. One run; no other order, no other shares.
