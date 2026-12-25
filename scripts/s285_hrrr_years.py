@@ -1,6 +1,6 @@
 """Section 285: the 12Z HRRR f25-48 step on Day 2 (207 summer, 208 winter) on earlier years.
     V2A_TAG=2run python -m scripts.s285_hrrr_years stepa 0|1|2     (three parts, side by side)
-    V2A_TAG=2run python -m scripts.s285_hrrr_years score"""
+    V2A_TAG=2run python -m scripts.s285_hrrr_years score [1]     (1 = 285b: added to the Day 1 first guess, 12 hours newer than the HRRR)"""
 import os
 import sys
 
@@ -58,9 +58,9 @@ def byrank(q, p):
     return o.reshape(p.shape)
 
 
-def score():
+def score(lead=2):
     from scripts.s200_score import day
-    (P, U, W), B, ar, out = truths(), base(2), areas(), []
+    (P, U, W), B, ar, out = truths(), base(lead), areas(), []
     pos = np.full(L.shape, -1)
     pos[L] = np.arange(L.sum())
     assert (pos[IY, IX] == np.arange(L.sum())).all()
@@ -139,8 +139,8 @@ def score():
              sum(f[0][1] > f[0][0] for f in fd) >= (2 if sea == "SUMMERS" else 3) and r[1] > r[0]]
         out.append(f"   marks {[bool(x) for x in m]} -> {'PASS' if all(m) else 'FAIL'}")
     print("\n".join(out))
-    (C.OUTPUT / "s285.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    (C.OUTPUT / ("s285.txt" if lead == 2 else "s285b.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    stepa(sys.argv[2]) if sys.argv[1] == "stepa" else score()
+    stepa(sys.argv[2]) if sys.argv[1] == "stepa" else score(int(sys.argv[2]) if len(sys.argv) > 2 else 2)

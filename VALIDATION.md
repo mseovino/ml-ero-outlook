@@ -13528,3 +13528,22 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - **Marks, winters:** the same, with 3 of 4 winters in (1) and (7).
 - **What follows:** summers pass = the June 2027 candidate stands on five summers instead of two; it still needs the first June days and the forecaster's OK. Summers fail = it is shown to the forecaster as doubtful. Winters pass = one check on the
   midday updates of fall 2026, which 208 left untouched. Winters fail = closed for good on HRRR.
+
+### 285 Result (run 2026-12-24; scripts/s285_hrrr_years.py; output/s285.txt) - summers PASS all seven marks; winters FAIL one of seven
+| Day 2, raw, same number of boxes | PP Slight+ | PP Marginal+ | .40 level | Warnings (skill) |
+|---|---|---|---|---|
+| Summer 2022 / 2023 / 2024 | .200 -> .228 / .196 -> .214 / .190 -> .224 | .343 -> .365 / .318 -> .344 / .334 -> .353 | up in all 3 | up in all 3 |
+| **Three summers** | **.195 -> .222**, P(better) 100% | .332 -> .354 | .134 -> .154 | .065 -> .083 |
+| Winter 21-22 / 22-23 / 23-24 / 24-25 | .237 -> .270 / .245 -> .330 / .287 -> .324 / .308 -> .347 | up in all 4 | up in all 4 | up in all 4 |
+| **Four winters** | **.273 -> .321**, P(better) 100% | .334 -> .371 | .195 -> .225 | .047 -> .086 |
+- **Summers:** gain +.027, against +.038 for the same arm on 2025-26. A week-old HRRR loses (-.056). No area with 300 or more boxes loses. Finished stand-in maps .251 -> .262 (up in 2022 and 2024, flat in 2023: .242 -> .241). The June 2027
+  candidate now stands on five summers.
+- **Winters:** fail on mark 6 only: Pacific Northwest box .096 -> .066, on 316 boxes in four winters (limit 300). Everything else passes, stand-in maps .310 -> .332 (4 of 4). The verdict stays FAIL as written. It does disagree with 208, whose
+  single winter gave nothing (.278 -> .275 raw), and with this arm on that same winter (+.012 only).
+- **Not settled:** how much is HRRR and how much is that it is 12 hours newer than this base. In 207 and 208 the base had 12Z GEFS and the gain was +.015 and -.003; here, on the same 2025-26 days, +.038 and +.012. So about .015-.02 of these
+  gains is probably newer data.
+
+### 285b Is it the HRRR or the newer data? (written 2026-12-24 after 285, before any number from it; a diagnosis, changes no verdict)
+- **Test:** the same step added to the Day **1** first guess of the same valid day (00Z GEFS, 12 hours **newer** than the HRRR; it has no HRRR in it). Steps A as in 285; Step B refitted on 2025-26 with this base. The real midday update lies between
+  the two: its GEFS has the same age as the HRRR.
+- **Reading, fixed now:** if PP Slight+ is still higher in 3 of 3 summers (3 of 4 winters) and pooled P(better) >= 95%, the HRRR adds something of its own and not only freshness. If not, the gain of 285 for that season counts as unproven.
