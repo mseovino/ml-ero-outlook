@@ -439,6 +439,7 @@ Groups:
 | `s256_ne_marginals` | 256 | Northeast Marginals moved, not resized, with the trees of 255. |
 | `s252_quarter` | 252 | Test of quarter-degree boxes (`pull`, `build`, `fit`, `score`): failed, no finer grid. Research only. |
 | `lsr_serious` | 250b | **What counts as a serious flood report in PP v5.4**, with examples (run it to test them). Used by `s124_lsr` (`reclassify` rewrites the saved severity). |
+| `pp_west` | 293 | **Evidence for the western rules of PP v5.5**: serious reports that stand by themselves, areal flood warnings in the Pacific Northwest. Used by `pp_live` and `s293_pp_v55`; `archive` / `evidence` serve the scoring scripts |
 | `s225_brief` | 225 | One line per scorecard entry. |
 | `ai_vs_gefs_disagreement` |  | When GEFS and the AI ensembles disagree, which verifies better? Per (init, lead): disagreement = 1 - spatial correlation between GEFS P(>1 in) and AIG... |
 | `ante_rate_support` |  | How much fit-period support is there for high 'observed 72-h rain x AIGEFS P(peak 6-h > 1 in)' at Day 2, and how often did it verify -- overall and wh... |
@@ -551,7 +552,7 @@ Groups:
 | `s291_edge_rates` | 291b: how often trimmed, kept and undrawn boxes verify, flood and are warned |
 | `s292_pp_audit` | 292: PP v5.4 rebuilt from raw evidence (also the truth for 2021-10..2025-06 and 10/1-13/2026) and what its areas rest on |
 | `s292b_pp_cases` | 292b: Moderates by serious report, options for the West, areal flood warnings, case maps |
-| `s293_pp_v55` | 293: draft PP v5.5 (lone rescues, widespread warned days, Pacific Northwest areal warnings), before and after |
+| `s293_pp_v55` | 293: PP v5.5 (lone rescues, widespread warned days, Pacific Northwest areal warnings) on the archive, before and after; `fall` and `truth` write the truth files |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |

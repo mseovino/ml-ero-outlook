@@ -175,7 +175,7 @@ def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default
     v5.2 (forecaster decisions 2026-12-09, VALIDATION 151): MRGL halo gauss(I, 3.0) >= .05 (was sigma 4.0); West HIGH
     density uses unweighted impacts (warning-only cells at full weight, HIGH check only; MRGL-MDT keep the half weight).
     MRGL_HALO = (4.0, .05), WEST_FULL = False, HIGH_SEV = None reproduce v5.
-    v5.5 (draft, VALIDATION 293; on only when `firm` is given = boxes of serious reports that stand by themselves: another one at a
+    v5.5 (forecaster decisions 2026-12-24, VALIDATION 293; on only when `firm` is given = boxes of serious reports that stand by themselves: another one at a
     different spot 1.5-40 km away, or several rescues / homes / an evacuation in one report): in the West any other serious report
     anchors a MDT only with p >= .25 in or next to its box; a MDT also where 60% of the boxes around are warned or have a flash flood report
     (gauss of Istrict, unweighted). areal = Pacific Northwest boxes under a rain-caused areal flood warning: counted like a warning, but
@@ -239,6 +239,7 @@ FLASH_SRC = "iem"   # v5.3 (2026-12-09): warning-level impacts = FFW | rain-driv
 
 
 # v5.4 (2026-12-24, VALIDATION 250b): serious reports (s2) come from scripts/lsr_serious.py instead of a bare keyword search.
+# v5.5 (2026-12-24, VALIDATION 293): western rules in pp_v5, evidence from scripts/pp_west.py. PP_TRUTH=v54 gives v5.4 in the scoring scripts.
 
 
 def iem_flash():
@@ -266,6 +267,10 @@ def pp_backtest(vs, flash_src=None):
     if PPV == "v5" and src == "iem":
         FL_, F = iem_flash(), np.load(C.PROCESSED / "ffw_truth.npz")
         fi, LO = {int(v): i for i, v in enumerate(F["dates"])}, timing_lost()
+    W5 = {}
+    if PPV == "v5" and src == "iem" and flash_src is None:   # v5.5 (2026-12-24, VALIDATION 293): evidence for the western rules; PP_TRUTH=v54 gives v5.4
+        from scripts.pp_west import evidence
+        W5 = evidence()
     for v in vs:
         if v in TG and v in di:
             con, cat = TG[v]
@@ -275,7 +280,7 @@ def pp_backtest(vs, flash_src=None):
             if PPV == "v5" and src == "iem":
                 ffw = (F["obs"][fi[v]].astype(bool) & ~LO.get(v, z0)) if v in fi else z0
                 I, Is = v53_inputs(v, I, Is, ffw, FL_)
-            out[v] = (pp_v5(I, Is, con, cat, rep, s2) if PPV == "v5" else pp_v4(I, con, cat, rep, s2))[1]
+            out[v] = (pp_v5(I, Is, con, cat, rep, s2, **W5.get(int(v), {})) if PPV == "v5" else pp_v4(I, con, cat, rep, s2))[1]
     return out
 
 

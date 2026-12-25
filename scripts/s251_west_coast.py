@@ -522,6 +522,8 @@ def fallbase():
     from scripts.s191_pnw_scale import soils
     G, z, model = np.load(D / "live_fall.npy", allow_pickle=True).item(), np.load(C.PROCESSED / "s205" / "fall.npz"), json.loads(IO.MODEL.read_text())
     P = {int(k[3:]): np.where(z[k] > 4, 0, z[k]) for k in z.files if k.startswith("PP_")}
+    from scripts.pp_west import archive
+    P.update({v: c for v, c in archive().items() if v in P})   # PP v5.5 (section 293)
     with np.load(WC.SOIL_Q70) as q:
         q70, box = q["q70"].astype(float), q["box"]
     soil, out, miss = soils()[2], {}, 0

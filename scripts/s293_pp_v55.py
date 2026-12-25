@@ -1,76 +1,18 @@
-"""Section 293: draft PP v5.5 (VALIDATION.md 293), beside v5.4. Nothing live.
-    V2A_TAG=2run python -m scripts.s293_pp_v55 build | report | maps    -> data/processed/s293/{days,fa}.npz, output/s293.txt, output/s293_<name>.png"""
+"""Section 293: PP v5.5 (VALIDATION.md 293; live since 2026-12-24 through scripts/pp_live.py) beside v5.4 on the archive, valid 2021-09 to 2026-10-13.
+    V2A_TAG=2run python -m scripts.s293_pp_v55 build | report | maps | fall <folder> | truth    -> data/processed/s293/{days,fa}.npz, output/s293.txt, output/s293_<name>.png"""
 import os
 import sys
 
 os.environ.setdefault("V2A_TAG", "2run")
-import datetime as dt
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
-from scipy.spatial import cKDTree
 
 from ero import config as C, grid
-from scripts import s124_pp as Q
+from scripts import pp_west, s124_pp as Q
 
 L, D = Q.L, C.PROCESSED / "s293"
-PNW = (grid.LAT2D >= 41.5) & (grid.LON2D <= -117) & L
 KEYS = ("ffw", "flash", "rep", "con", "cat", "s2")
-
-
-def pair_points(lat, lon):
-    """True for each serious report with another one at a different spot 1.5 to 40 km away."""
-    if len(lat) < 2:
-        return np.zeros(len(lat), bool)
-    x = grid.to_xyz(np.asarray(lat, float), np.asarray(lon, float)) * 6371.0
-    d = np.sqrt(((x[:, None] - x[None]) ** 2).sum(-1))
-    return ((d >= 1.5) & (d <= 40)).any(1)
-
-
-def areal(d0=20210901, d1=20261029):
-    """{ERO day: Pacific Northwest boxes under a rain-caused areal flood warning}, before the rain check."""
-    from shapely import STRtree, box
-    from shapely.geometry import shape
-    from shapely.validation import make_valid
-    from scripts.build_ffw_truth import records
-    t, idx, out = (lambda s: dt.datetime.strptime(s, "%Y%m%d%H%M")), np.flatnonzero(PNW.ravel()), {}
-    tree = STRtree([box(lo - .25, la - .25, lo + .25, la + .25) for la, lo in zip(grid.LAT2D.ravel()[idx], grid.LON2D.ravel()[idx])])
-    for r, s in records(C.RAW / "fa_iem", "FA"):
-        if r["HV_CAUSE"] not in ("ER", "RS") or not str(d0) <= r["POLY_BEG"][:8] <= str(d1):
-            continue
-        b, e = t(r["POLY_BEG"]), t(r["POLY_END"])
-        d, ov = (b - dt.timedelta(hours=12)).date(), {}
-        while dt.datetime.combine(d, dt.time(12)) < e:
-            w = dt.datetime.combine(d, dt.time(12))
-            ov[int(f"{d:%Y%m%d}")] = (min(e, w + dt.timedelta(days=1)) - max(b, w)).total_seconds() / 3600
-            d += dt.timedelta(days=1)
-        if not ov:
-            continue
-        hit = idx[tree.query(make_valid(shape(s.__geo_interface__)), predicate="intersects")]
-        for k, h in ov.items():
-            if len(hit) and h > 0 and (h >= 12 or h == max(ov.values())):
-                out.setdefault(k, np.zeros(L.shape, bool)).ravel()[hit] = True
-    return out
-
-
-def wet(days):
-    """{ERO day: Pacific Northwest boxes with 1 inch or more of Stage IV within 25 km of the centre}."""
-    from ero import stage4
-    geo = np.load(stage4.GEO_PATH)
-    lon = np.where(geo["lon"] > 180, geo["lon"] - 360, geo["lon"]).ravel()
-    tree = cKDTree(grid.to_xyz(geo["lat"].ravel(), lon))
-    iy, ix = np.nonzero(PNW)
-    nb, out = tree.query_ball_point(grid.to_xyz(grid.LAT2D[iy, ix], grid.LON2D[iy, ix]), 25 / 6371.0), {}
-    for v in days:
-        f = C.PROCESSED / "stage4" / f"st4_{v}.npz"
-        g = np.zeros(L.shape, bool)
-        if f.exists():
-            q = np.load(f)["q24"].astype(np.float32).ravel()
-            g[iy, ix] = [len(j) > 0 and np.nanmax(np.append(q[j], -1)) >= 25.4 for j in nb]
-        else:
-            print("no Stage IV", v)
-        out[v] = g
-    return out
 
 
 def _pp(a):
@@ -81,22 +23,20 @@ def _pp(a):
 
 
 def build():
-    from scripts.lsr_serious import several
+    from scripts.build_ffw_truth import records
     from scripts.s292b_pp_cases import serious
     D.mkdir(exist_ok=True)
     z = np.load(C.PROCESSED / "s292" / "days.npz")
     V, X, by = z["v"], np.array([z[k].astype(bool) for k in KEYS]).swapaxes(0, 1), serious()
-    FA = areal()
-    W = wet(sorted(int(v) for v in V if int(v) in FA))
-    fa = np.array([FA[int(v)] & W[int(v)] if int(v) in FA else np.zeros(L.shape, bool) for v in V])
+    FA = pp_west.areal((x for x in records(C.RAW / "fa_iem", "FA") if x[0]["POLY_BEG"] >= "20210801"), 20210901, 20261029)
+    W = {v: pp_west.wet(v) for v in FA}
+    fa = np.array([FA[int(v)] & W[int(v)] if W.get(int(v)) is not None else np.zeros(L.shape, bool) for v in V])
     raw = np.array([FA.get(int(v), np.zeros(L.shape, bool)) for v in V])
     pair = np.zeros_like(fa)
     for i, v in enumerate(V):
         g = by.get(int(v))
         if g is not None:
-            k = pair_points(g.lat.values, g.lon.values) | g.remark.map(several).values
-            if k.any():
-                pair[i] = grid.points_within(g.lat.values[k].astype(float), g.lon.values[k].astype(float)) & L
+            pair[i] = pp_west.firm(g.lat.values, g.lon.values, g.remark)
     Q.con_weight()
     with ProcessPoolExecutor(4) as ex:
         R = {(a, v): c for a, v, c in ex.map(_pp, [(int(v), X[i], pair[i], fa[i], a) for a in ("C", "ABC") for i, v in enumerate(V)], chunksize=80)}
@@ -188,5 +128,29 @@ def maps():
     fig.savefig(C.OUTPUT / "s293_before_after.png")
 
 
+def fall(folder):
+    """data/processed/s293/fall.npz: the days from 2026-10-14 on, from files written by pp_live.build (v5.5)."""
+    from pathlib import Path
+    R = {int(f.stem): np.load(f) for f in sorted(Path(folder).glob("2*.npz"))}
+    assert all(str(z["pp_version"]) == "v5.5" for z in R.values())
+    np.savez_compressed(D / "fall.npz", v=np.array(sorted(R)), cat=np.stack([R[v]["cat"] for v in sorted(R)]))
+    print("fall:", len(R), "days", min(R), max(R))
+
+
+def truth():
+    """Put v5.5 into the truth files of section 251 (s251, s251c, s251d). The v5.4 files are in data/processed/backup_pp_v54."""
+    new = pp_west.archive()
+    v = np.load(C.PROCESSED / "backup_pp_v54" / "truth_s251d.npz")["dates"]
+    new.update({int(k): np.where(c > 4, 0, c).astype(np.uint8) for k, c in Q.pp_backtest([int(k) for k in v if 20250702 <= k <= 20260930]).items()})
+    for d in ("s251", "s251c", "s251d"):
+        z = np.load(C.PROCESSED / "backup_pp_v54" / f"truth_{d}.npz")
+        c, k = z["cat"].copy(), [i for i, v in enumerate(z["dates"]) if int(v) in new]
+        for i in k:
+            c[i] = new[int(z["dates"][i])]
+        np.savez_compressed(C.PROCESSED / d / "truth.npz", dates=z["dates"], cat=c)
+        ch = (c != z["cat"]).reshape(len(c), *L.shape)
+        print(d, len(k), "of", len(c), "days from v5.5; changed boxes west", int((ch & Q.WEST).sum()), "east", int((ch & ~Q.WEST).sum()))
+
+
 if __name__ == "__main__":
-    {"build": build, "report": report, "maps": maps}[sys.argv[1]]()
+    {"build": build, "report": report, "maps": maps, "fall": fall, "truth": truth}[sys.argv[1]](*sys.argv[2:])

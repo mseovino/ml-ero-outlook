@@ -13751,3 +13751,19 @@ What changes, five years: nothing east of 104W. Western Moderate days 167 -> 153
 Pacific Northwest October-May Slight days 4.9 -> 6.4 a year (2/28/2022, 11/15/2021 and 12/28/2024 now have one). 12/4/2023 stays blank: its warnings ran mostly on the next ERO day, where PP already had a Moderate.
 The live Oregon / Washington Slight rule against the draft, last winter: false boxes 212 -> 154 (-27%, as before), right boxes 144 -> 130 (-10%; -7% against v5.4).
 `pp_v5` without the new inputs gives v5.4 unchanged (208 days checked, 0 boxes differ), so nothing live moves until the forecaster says so.
+
+**293a. PP v5.5 adopted (forecaster OK on the before and after maps, 12/24).** `scripts/pp_west.py` holds the evidence for the western rules, `scripts/pp_live.py` uses it (one more IEM request, areal flood warnings), and the scoring scripts read v5.5 (`PP_TRUTH=v54` gives v5.4; old files in `data/processed/backup_pp_v54`).
+- **Live builder against the archive**, stored IEM files in place of the web: 7/11/2026 and 12/18/2025 identical; 7/17/2025 differs in 12 boxes, all in the East, 9/29/2026 in 4 in the West, from the flood report layer (the live builder and the archive read different ones, as before), not from the new rules. 2022 days could not be tried (no `UFVS` files here).
+- **Not tested from the laptop:** IEM stopped answering it during the test (many requests in a short time). The live builder now saves in parts of 15 days, newest first, so a failed request does not cost the whole rebuild.
+- **July 2025 - September 2026** keeps its own report layer in `pp_backtest`; the new rules change 581 boxes there, all in the West.
+
+**The live western rules scored again on v5.5** (October 2025 - May 2026; this fall still on v5.4 here until the live maps are rebuilt; `output/s251d_package.txt`, `output/s251g_rule.txt`, `output/s293_191.txt`):
+
+| rule | on v5.4 | on v5.5 | |
+|---|---|---|---|
+| 251d West Coast Moderates | false 438 -> 242, caught 367 -> 350 of 630, skill .517 -> .574, events 8 -> 8 of 9 | false 435 -> 240, caught 376 -> 358 of 624, skill .528 -> .585, events 8 -> 8 of 8 | holds |
+| 191a Pacific Northwest Days 4-5 | same factors chosen, passes | gain +.031, same factors chosen, passes, no storm lost | holds |
+| 251g Oregon / Washington Slights, rule as live | false 240 -> 176 (-27%), right 116 -> 108 (-7%) | false 212 -> 154 (-27%), right 144 -> 130 (-10%) | weaker |
+
+251g had missed its limit for right boxes (5%) on v5.4 already and misses it by more now. Of the 72 boxes it cut last winter 58 are false and 14 right. The fixed scorecard for last winter goes from TRADE-OFF to NOT BETTER (rule fitted again: right boxes 144 -> 131). It stays live until the forecaster decides.
+The event 251d no longer has to catch is 10/13/2025 (one report of water in buildings, no longer a Moderate). The long-record models behind 251 were not trained again.

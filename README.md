@@ -168,7 +168,9 @@ Case-by-case notes are in `AUDIT_CASES.md`.
   reached by impact density alone also needs nearby severity evidence (serious reports or damage tags), else MDT.
   v5.3 (section 156): flash-flood reports come from IEM (rain-driven) instead of the UFVS LSRFLASH layer, which WPC
   serves as a copy of the USGS gauge layer. v5.4 (section 250b): which flood reports count as serious (people in
-  danger, or water inside homes or businesses) is checked wording by wording, not by bare keywords.
+  danger, or water inside homes or businesses) is checked wording by wording, not by bare keywords. v5.5 (section 293), west of 104W only: a lone rescue
+  needs something else near it for a MDT, very widespread warnings make one, and rain-caused areal flood warnings
+  count in the Pacific Northwest.
   v5.2 (section 151): tighter MRGL halo (about 9% less MRGL area, slightly more impacts inside); in the West the
   HIGH density check counts warning-only cells fully (MRGL-MDT keep the half weight).
 - **Scoring policy** (section 131): closeness to PP v5 is the headline; WPC is scored the same way for context only.

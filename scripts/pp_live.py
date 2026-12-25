@@ -5,7 +5,7 @@ classified as in section 124.7 (scripts/s124_lsr.classify).
     python -m scripts.pp_live [N]      -> data/processed/pp_live/<valid>.npz for every finished day since ARCHIVE_START
                                          that is not final yet (N: only the last N days)
 A day is "provisional" until the final UFVS posting exists and FINAL_DAYS have passed; then it is frozen (rebuilt only
-when PP_VERSION changes, e.g. v5.4 on 2026-12-24: serious reports, scripts/lsr_serious.py). A day without a final posting after SETTLED_DAYS is left as built.
+when PP_VERSION changes, e.g. v5.5 on 2026-12-24: the western rules of VALIDATION 293, scripts/pp_west.py). A day without a final posting after SETTLED_DAYS is left as built.
 """
 import datetime as dt
 import sys
@@ -15,7 +15,7 @@ import numpy as np
 import requests
 
 from ero import config as C, grid, provisional, ufvs
-from scripts import s115l_truth as T
+from scripts import pp_west, s115l_truth as T
 from scripts.live_twotruth import _fetch
 from scripts.s124_lsr import KEEP, classify
 from scripts.s124_pp import L, pp_v5
@@ -24,7 +24,8 @@ OUT = C.PROCESSED / "pp_live"
 ARCHIVE_START = dt.date(2026, 10, 14)   # first archived run of the current model: the map's run menu starts here
 FINAL_DAYS = 6    # final UFVS posting is valid + 5 days; reports keep arriving a little longer
 SETTLED_DAYS = 30   # a day still without a final UFVS posting by then is left as built (stays "provisional")
-PP_VERSION = "v5.4"   # stamped in each file; a final day built under another PP version is rebuilt once
+PP_VERSION = "v5.5"   # stamped in each file; a final day built under another PP version is rebuilt once
+CHUNK = 15             # days built per IEM round
 
 
 def _lsr_rows(days):
@@ -72,6 +73,7 @@ def build(valids, now=None):
             except Exception as ex:
                 print(f"pp_live {v}: Stage IV fetch failed ({ex})", flush=True)
     df = classify(_lsr_rows(sorted(valids)), min(valids), max(valids))
+    fa = pp_west.fetch(valids)   # v5.5: rain-caused areal flood warnings in the Pacific Northwest
     out = {}
     for v in valids:
         key = int(f"{v:%Y%m%d}")
@@ -90,11 +92,13 @@ def build(valids, now=None):
         s2p = sub[sub.sev >= 2]
         s2 = grid.points_within(s2p.lat.values.astype(float), s2p.lon.values.astype(float)) if len(s2p) else np.zeros_like(L)
         con, cat = tags[v]
-        _, c = pp_v5(I & L, strict, con & L, cat & L, rep & L, s2 & L)
+        areal = fa.get(key, np.zeros_like(L))
+        _, c = pp_v5(I & L, strict, con & L, cat & L, rep & L, s2 & L, firm=pp_west.firm(s2p.lat.values, s2p.lon.values, s2p.remark), areal=areal)
+        strict, I = strict | areal, I | areal   # shown as warning impacts
         st4 = (C.PROCESSED / "stage4" / f"st4_{v:%Y%m%d}.npz").exists()   # rain check for LSRREG and FLOOD reports
         final = src == "final" and st4 and now > dt.datetime.combine(v + dt.timedelta(days=FINAL_DAYS), dt.time(12))
         out[v] = dict(cat=c.astype(np.uint8), imp=strict.astype(np.uint8), rep=((I | rep) & L & ~strict).astype(np.uint8),
-                      con=(con & ~cat & L).astype(np.uint8), catg=(cat & L).astype(np.uint8),
+                      areal=areal.astype(np.uint8), con=(con & ~cat & L).astype(np.uint8), catg=(cat & L).astype(np.uint8),
                       s2_lat=s2p.lat.values.astype(np.float32), s2_lon=s2p.lon.values.astype(np.float32),
                       status="final" if final else "provisional", source=src, pp_version=PP_VERSION)
     return out
@@ -176,14 +180,15 @@ def main(days=None):
     if not need:
         print("pp_live: nothing to build", flush=True)
         return
-    for v, d in build(need).items():
-        np.savez_compressed(OUT / f"{v:%Y%m%d}.npz", **d)
-        try:
-            log_d45(v, d["cat"], d["status"])
-        except Exception as ex:
-            print(f"pp_live {v}: Days 4-5 MDT log failed ({ex})", flush=True)
-        n = np.bincount(d["cat"][L], minlength=5)
-        print(f"pp_live {v}: {d['status']} ({d['source']}); MRGL/SLGT/MDT/HIGH cells {n[1]}/{n[2]}/{n[3]}/{n[4]}", flush=True)
+    for k in range(len(need), 0, -CHUNK):   # newest first and saved in parts: IEM can stop answering during a long rebuild (2026-12-25); the rest waits for the next run
+        for v, d in build(need[max(0, k - CHUNK):k]).items():
+            np.savez_compressed(OUT / f"{v:%Y%m%d}.npz", **d)
+            try:
+                log_d45(v, d["cat"], d["status"])
+            except Exception as ex:
+                print(f"pp_live {v}: Days 4-5 MDT log failed ({ex})", flush=True)
+            n = np.bincount(d["cat"][L], minlength=5)
+            print(f"pp_live {v}: {d['status']} ({d['source']}); MRGL/SLGT/MDT/HIGH cells {n[1]}/{n[2]}/{n[3]}/{n[4]}", flush=True)
 
 
 if __name__ == "__main__":

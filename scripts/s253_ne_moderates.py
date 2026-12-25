@@ -52,6 +52,8 @@ def full_truth():
         for v, c in zip(z["v"].tolist(), z["pp"]):
             if v < 20250702 or v > 20260930:
                 P[v] = c
+    from scripts.pp_west import archive                  # 2026-12-24 (section 293): PP v5.5, west of 104W only; PP_TRUTH=v54 gives v5.4
+    P.update(archive())
     return P
 
 
