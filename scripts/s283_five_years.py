@@ -337,7 +337,7 @@ def load(T, ld):
         lr = q["s"]
         for v, g, r in [*((v, c, 0) for v, c, w in zip(z["v"].tolist(), z["copy"], z["real"]) if not w), *((v, g, 1) for v, g in own(d).items())]:
             if v in P and v in U and v in W and v in at:
-                for k, x in zip(o, (g, lr[at[v]].astype(np.float32), sm(put(g), 1)[L].astype(np.float32), P[v], U[v], W[v], v, int(r), d)):
+                for k, x in zip(o, (g, lr[:, at[v]].astype(np.float32), sm(put(g), 1)[L].astype(np.float32), P[v], U[v], W[v], v, int(r), d)):
                     o[k].append(x)
     return {k: np.array(x) for k, x in o.items()}
 
@@ -365,15 +365,15 @@ def judge(sel, y, u, w, st, se, wk, mod, name):
     return m, f"{name} | stand-ins {f(0)}; seasons better {sum(up)}/{len(up)} | ours {f(1)}", r
 
 
-def score():
+def _score(ln):
     T, A, out, best = truths(), areas(), [], []
-    for ln, ld in LEADS.items():
+    for ld in (LEADS[ln],):
         Q = load(T, ld)
         cool = ~np.array([warm(int(v)) for v in Q["v"]])
         out.append(f"== {ln}: stand-in days {(Q['set'] == 0).sum()} ({Q['v'].min()}..), our own {(Q['set'] == 1).sum()}")
         for sea, days in (("Oct-May", cool), ("Jun-Sep", ~cool)):
             for a, an in enumerate(AREAS):
-                g, lr, s1, p, u, w = (Q[k][days][:, A == a] for k in ("m", "lr", "sm", "p", "u", "w"))
+                g, l3, s1, p, u, w = (Q[k][days][..., A == a] for k in ("m", "lr", "sm", "p", "u", "w"))
                 v, st = Q["v"][days], Q["set"][days]
                 se, wk = season(v), np.array([day(int(x)).toordinal() // 7 for x in v])
                 for li, (t, nx, lo, c) in LINES.items():
@@ -402,7 +402,7 @@ def score():
                     o, x0 = {}, lgt(g)
                     k = can & (st == n0)[:, None]
                     par = {}
-                    for n, h in (("L", np.maximum(lr, -9)), ("S", lgt(s1))):
+                    for n, h in (("L", np.maximum(l3[:, c - 1], -9)), ("S", lgt(s1))):
                         par[n] = [float(x0[k].mean()), float(x0[k].std()), float(h[k].mean()), float(h[k].std())]
                         x = (x0 - par[n][0]) / par[n][1] / 2 + (h - par[n][2]) / par[n][3] / 2
                         o[n] = hi.copy()
@@ -425,10 +425,116 @@ def score():
                     out.append(f"{'info' if info else 'PASS' if all(m) else 'no'} {''.join('Yn'[not q] for q in m)} {txt} | smoothing alone {ctl[0]['pp'][1]:.3f} / {ctl[1]['pp'][1]:.3f}")
                     if all(m) and not info:
                         best.append(dict(test="L", lead=ln, sea=sea, area=a, line=li, par=par["L"]))
+    return out, best
+
+
+def score():
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(3) as ex:
+        R = list(ex.map(_score, LEADS))
+    out, best = [x for o, _ in R for x in o], [x for _, b in R for x in b]
     (D / "passed.json").write_text(json.dumps(best))
     (C.OUTPUT / "s283.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
     print("\n".join(x for x in out if x.startswith(("PASS", "=="))))
     print(len([x for x in out if x[:2] in ("PA", "no") and "too few" not in x]), "tests,", len(best), "pass")
+
+
+def wider(g, d, v, A, f):
+    """Slights in some areas made wider: values from .05 to below .40 times f[area name, lead], kept within .05 and .39 (Marginal area and Moderates as they are)."""
+    if warm(int(v)):
+        return g
+    x = g.copy()
+    for (an, ld), k in f.items():
+        if ld == d:
+            m = (A == AREAS.index(an)) & (g >= .05 - E) & (g < .40 - E)
+            x[m] = np.clip(g[m] * k, .05, .39)
+    return x
+
+
+def card(name="registered"):
+    """The passing groups together on our own maps: fixed scorecard, and the Northeast storm by storm."""
+    from scripts import s225_scorecard as Z
+    from scripts.s200_score import truth
+    from scripts.s253_ne_moderates import full_truth
+    P, A, out = full_truth(), areas(), []
+    _, UR, W = truth()
+    F = {"registered": {("NE", d): 2.5 for d in (1, 2, 3)}}[name]
+    O = {(v, d): g for d in (1, 2, 3) for v, g in own(d).items() if not warm(v) and v in P}
+    N = {k: wider(g, k[1], k[0], A, F) for k, g in O.items()}
+    for lab, f in (("both periods", lambda v: True), ("to 5/2026", lambda v: v < 20261001), ("this fall", lambda v: v > 20261001)):
+        Z.card(f"{name}, {lab}", {k: put(g) for k, g in O.items() if f(k[0])}, {k: put(g) for k, g in N.items()}, P, UR, W, out)
+    ne = A == 6
+    out.append("Northeast, days with 15 or more Slight boxes in PP or on either map: valid, PP | Day 1, 2, 3 ours -> new (right)")
+    for v in sorted({k[0] for k in O}):
+        y = P[v][L][ne] >= 2
+        c = {d: (O[v, d][ne] >= .15 - E, N[v, d][ne] >= .15 - E) for d in (1, 2, 3) if (v, d) in O}
+        if y.sum() >= 15 or any(b.sum() >= 15 for _, b in c.values()):
+            out.append(f"   {v} {y.sum():3d} | " + "  ".join(f"D{d} {a.sum()} ({(a & y).sum()}) -> {b.sum()} ({(b & y).sum()})" for d, (a, b) in c.items()))
+    print("\n".join(out))
+    (C.OUTPUT / f"s283_card_{name}.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def blend():
+    """Test B (195): our map mixed with the map of the day before for the same valid day, weight .35, same number of boxes."""
+    T, out = truths(), []
+    P, U, W = T
+    M = {d: ({int(v): c for v, c, r in zip(z["v"], z["copy"], z["real"]) if not r}, own(d)) for d in range(1, 5) for z in [np.load(D / f"maps_{d}.npz")]}
+    for d in (1, 2, 3):
+        K = [(v, st, M[d][st][v], M[d + 1][st][v]) for st in (0, 1) for v in sorted(M[d][st]) if v in M[d + 1][st] and v in P and v in U and v in W]
+        for sea, wa in (("Oct-May", False), ("Jun-Sep", True)):
+            Q = [k for k in K if warm(k[0]) == wa]
+            v, st = np.array([k[0] for k in Q]), np.array([k[1] for k in Q])
+            g, h = np.stack([k[2] for k in Q]), np.stack([k[3] for k in Q])
+            p, u, w = (np.stack([t[int(x)] for x in v]) for t in (P, U, W))
+            x = .65 * lgt(g) + .35 * lgt(h)
+            se, wk = season(v), np.array([day(int(q)).toordinal() // 7 for q in v])
+            for li, (t, nx, lo, c) in LINES.items():
+                if c == 3:
+                    continue
+                live, hi, can = g >= t - E, g >= nx - E, g < nx - E
+                new = hi.copy()
+                for q in (0, 1):
+                    z = can & (st == q)[:, None]
+                    new |= z & (x >= np.sort(x[z])[-int((live & ~hi)[st == q].sum())])
+                m, txt, _ = judge((live, new), p >= c, u, w, st, se, wk, False, f"B Day {d} {sea} {li}")
+                out.append(f"{'info' if d == 3 else 'PASS' if all(m) else 'no'} {''.join('Yn'[not q] for q in m)} {txt}")
+    print("\n".join(out))
+    (C.OUTPUT / "s283_blend.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def southeast():
+    """Section 284: the wider Southeast Slights of 223, unchanged, on the stand-ins of four earlier winters (and our own maps for reference)."""
+    from scripts import s225_scorecard as Z
+    (P, U, W), A, out = truths(), areas(), []
+    F, se = {("SE", 1): 1.25, ("SE", 2): 1.25, ("SE", 3): 1.5}, areas() == 5
+    full = lambda T: {k: put(x) for k, x in T.items()}
+    PG, UG, WG = full(P), full(U), full(W)
+    M = {}
+    for d in (1, 2, 3):
+        z = np.load(D / f"maps_{d}.npz")
+        M.update({(int(v), d): c for v, c, r in zip(z["v"], z["copy"], z["real"]) if not r and not warm(int(v))})
+    for lab, O in (("stand-ins, four winters", M), ("our own maps", {(v, d): g for d in (1, 2, 3) for v, g in own(d).items() if not warm(v)})):
+        O = {k: g for k, g in O.items() if k[0] in P and k[0] in U and k[0] in W}
+        N = {k: wider(g, k[1], k[0], A, F) for k, g in O.items()}
+        Z.card(lab, {k: put(g) for k, g in O.items()}, {k: put(g) for k, g in N.items()}, PG, UG, WG, out)
+        t = {}
+        for (v, d), g in O.items():
+            a, b, y, u, w = g[se] >= .15 - E, N[v, d][se] >= .15 - E, P[v][se] >= 2, U[v][se], W[v][se]
+            r = t.setdefault((season(v), "Days 1-2" if d < 3 else "Day 3"), np.zeros(13))
+            r += [(a & y).sum(), a.sum(), y.sum(), (b & y).sum(), b.sum(), (a & u).sum(), (b & ~a).sum(), (b & ~a & u).sum(), (b & ~a & y).sum(), (a & w).sum(), (b & w).sum(), w.sum(), u.sum()]
+        for (s, l), r in sorted(t.items()):
+            out.append(f"   {s}-{s + 1 - 2000} {l}: PP Slight+ {r[0] / max(r[1] + r[2] - r[0], 1):.3f} -> {r[3] / max(r[4] + r[2] - r[3], 1):.3f}, boxes {r[1]:.0f} -> {r[4]:.0f} of {r[2]:.0f}; added {r[6]:.0f}: flood {r[7] / max(r[6], 1):.0%} (drawn before {r[5] / max(r[1], 1):.0%}), PP Slight {r[8] / max(r[6], 1):.0%}; warned boxes inside {r[9]:.0f} -> {r[10]:.0f} of {r[11]:.0f}")
+        vs = sorted({k[0] for k in O})
+        for n, T in (("PP", {v: P[v][se] >= 2 for v in vs}), ("UFVS", {v: U[v][se] for v in vs})):
+            act = [v for v in vs if T[v].sum() or any((N[v, d][se] >= .15 - E).any() for d in (1, 2, 3) if (v, d) in N)]
+            o = np.array([day(v).toordinal() for v in act])
+            up = dn = 0
+            for e in np.split(np.array(act), np.flatnonzero(np.diff(o) > 1) + 1):
+                q = [sum(((X[v, d][se] >= .15 - E) & T[v]).sum() for v in e for d in (1, 2, 3) if (v, d) in X) / max(sum(((X[v, d][se] >= .15 - E) | T[v]).sum() for v in e for d in (1, 2, 3) if (v, d) in X), 1) for X in (O, N)]
+                up, dn = up + (q[1] > q[0] + 1e-9), dn + (q[1] < q[0] - 1e-9)
+            out.append(f"   storms in the Southeast against {n}: better {up}, worse {dn}")
+    print("\n".join(out))
+    (C.OUTPUT / "s284.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
