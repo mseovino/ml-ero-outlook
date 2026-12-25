@@ -13547,3 +13547,20 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - **Test:** the same step added to the Day **1** first guess of the same valid day (00Z GEFS, 12 hours **newer** than the HRRR; it has no HRRR in it). Steps A as in 285; Step B refitted on 2025-26 with this base. The real midday update lies between
   the two: its GEFS has the same age as the HRRR.
 - **Reading, fixed now:** if PP Slight+ is still higher in 3 of 3 summers (3 of 4 winters) and pooled P(better) >= 95%, the HRRR adds something of its own and not only freshness. If not, the gain of 285 for that season counts as unproven.
+
+### 285b Result (run 2026-12-24; output/s285b.txt) - the HRRR adds something of its own in both seasons
+- Added to a first guess 12 hours **newer** than the HRRR, PP Slight+ still rises: summers .215 -> .233 (3 of 3), winters .289 -> .325 (.251 -> .288, .266 -> .319, .304 -> .331, .321 -> .352; 4 of 4), pooled P(better) 100% for both; UFVS and
+  warnings better too. In winter no area loses, the Pacific Northwest box included (.074 -> .076).
+- **What it does not show:** this base is GEFS only. The live update also has the AI models, which already bring part of what a second model brings. On the 2025-26 days the gain over GEFS alone was +.025 / +.038 in summer and +.009 / +.012 in
+  winter, and over the real update only +.015 and -.003 (207, 208). Finished stand-in map on this base, summers: .251 -> .248, no gain.
+- **Reading:** last winter was the poorest of five for the HRRR (+.012 against +.033 to +.085 in the other four), so 208 may have been decided by an odd winter.
+
+## 286 The winter HRRR step on the midday Day 2 updates of this fall (plan written 2026-12-24, before any 286 number)
+- **A deviation, stated openly:** 285 said that a winter fail closes the subject. The fail came from one area with 316 boxes, and 285b answered the main objection. The subject is reopened **once**, on days no HRRR step has touched, with the Pacific
+  Northwest box left as it is. The 285 verdict is not rewritten.
+- **Data:** the raw midday Day 2 first guesses archived from this fall's updates (37 days, valid 11/2-12/18/2026; 12Z GEFS and the AI models in them) and the 12Z HRRR of the same day. Step A as live-ready in 207 (trained to 6/2025). Step B, the
+  three columns of 285, fitted on the midday first guesses of Oct 2025-May 2026.
+- **Marks:** at the same number of boxes, (1) PP Slight+ higher, P(better) >= 90% (whole weeks); (2) Marginal+ not lower by more than .002; (3) UFVS with reports and warnings each P(worse) < 50%; (4) by storm (rain periods split by a dry day) at
+  least two better for each one worse on Slight+.
+- **What follows:** pass = a cool-season candidate for the midday Day 2 update, which then goes through the finished chain and the 225 scorecard before the forecaster is asked. Fail = closed until a new winter is complete. 37 days are few, so a
+  pass is weak evidence by itself and counts together with the four winters of 285.

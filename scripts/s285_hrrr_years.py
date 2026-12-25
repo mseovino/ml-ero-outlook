@@ -142,5 +142,55 @@ def score(lead=2):
     (C.OUTPUT / ("s285.txt" if lead == 2 else "s285b.txt")).write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+def fall():
+    """Section 286: Step B fitted on the midday first guesses of Oct 2025-May 2026, scored once on this fall's midday updates; Pacific Northwest box unchanged."""
+    from scripts.s200_score import day
+    (P, U, W), ar, out = truths(), areas(), []
+    z = np.load(S / "stepa_pred.npz")
+    A = {int(k[4:]): z[k][IY, IX] for k in z.files if k.startswith("H_p_")}
+    z = np.load(C.PROCESSED / "early_detect_preds_u20_T1.npz")
+    m = (z["day"] == 2) & np.isfinite(z["p_v20"])
+    pv, vv, iy, ix = z["p_v20"][m], z["valid"][m], z["iy"][m], z["ix"][m]
+    B = {}
+    for v in np.unique(vv):
+        if v // 100 % 100 in (10, 11, 12, 1, 2, 3, 4, 5) and v < 20260601:
+            g = np.zeros(L.shape, np.float32)
+            g[iy[vv == v], ix[vv == v]] = pv[vv == v]
+            B[int(v)] = g[IY, IX]
+    z = np.load(C.PROCESSED / "s217" / "fields.npz")
+    N = {int(k[3:]): z[k].astype(np.float32) for k in z.files if k.startswith("p2_") and int(k[3:]) > 20261010}
+    st = lambda T, V: np.stack([T[v] for v in V])
+    R = [v for v in sorted(B) if v in A and v in U]
+    X = table(A, B, R)
+    M = fitb(st(X, R).reshape(-1, 3), st(U, R).ravel())
+    V = [v for v in sorted(N) if v in A and v in P and v in U and v in W]
+    X, a = table(A, N, V), st(N, V)
+    q = np.stack([M.predict_proba(X[v])[:, 1] for v in V]).astype(np.float32)
+    n, keep = a.copy(), ar != 0
+    n[:, keep] = byrank(q[:, keep], a[:, keep])
+    cat, u, w = st(P, V), st(U, V).astype(float), st(W, V).astype(float)
+    csi = lambda c: c[..., 0] / np.maximum(c[..., 1] + c[..., 2] - c[..., 0], 1)
+    c = np.stack([np.stack([np.stack([((x >= t) & (cat >= k)).sum(1), (x >= t).sum(1), (cat >= k).sum(1)], 1) for x in (a, n)], 1) for k, t in ((1, .05), (2, .15), (3, .40))], 1).astype(float)
+    r = csi(c.sum(0))
+    blk = np.unique([day(v).toordinal() // 7 for v in V], return_inverse=True)[1]
+    Z = np.stack([c[blk == j].sum(0) for j in range(blk.max() + 1)])
+    Y = csi(Z[np.random.default_rng(0).integers(0, len(Z), (4000, len(Z)))].sum(1))
+    pb = (Y[..., 1] > Y[..., 0]).mean(0)
+    pu, pw = (boot(np.column_stack([((x - y) ** 2).sum(1) for x in (a, n)]), V, blk=7) for y in (u, w))
+    act = [i for i in range(len(V)) if c[i, 1, :, 1].sum() + c[i, 1, 0, 2] > 0]
+    o = np.array([day(V[i]).toordinal() for i in act])
+    G = np.split(np.array(act), np.flatnonzero(np.diff(o) > 1) + 1)
+    e = [csi(c[g].sum(0))[1] for g in G]
+    up, dn = sum(x[1] > x[0] + 1e-9 for x in e), sum(x[1] < x[0] - 1e-9 for x in e)
+    out.append(f"Step B from {len(R)} days {R[0]}..{R[-1]}, weights {np.round(M.coef_[0], 2).tolist()}; scored on {len(V)} days {V[0]}..{V[-1]}, {blk.max() + 1} weeks")
+    out.append("; ".join(f"PP {k} {r[j, 0]:.3f} -> {r[j, 1]:.3f} (P(better) {pb[j]:.0%}), boxes {c.sum(0)[j, 0, 1]:.0f} ({c.sum(0)[j, 0, 0]:.0f}) -> {c.sum(0)[j, 1, 1]:.0f} ({c.sum(0)[j, 1, 0]:.0f}) of {c.sum(0)[j, 0, 2]:.0f}" for j, k in enumerate(("Marginal+", "Slight+", ".40 level"))))
+    out.append(f"UFVS with reports {sk(a, u):.4f} -> {sk(n, u):.4f} P(worse) {pu:.0%}; warnings {sk(a, w):.4f} -> {sk(n, w):.4f} P(worse) {pw:.0%}; storms better {up}, worse {dn}")
+    out += [f"   {V[g[0]]}-{V[g[-1]]}: Slight+ {x[0]:.3f} -> {x[1]:.3f}, drawn {c[g].sum(0)[1, 0, 1]:.0f} -> {c[g].sum(0)[1, 1, 1]:.0f}, right {c[g].sum(0)[1, 0, 0]:.0f} -> {c[g].sum(0)[1, 1, 0]:.0f}, PP {c[g].sum(0)[1, 0, 2]:.0f}" for g, x in zip(G, e)]
+    k = [r[1, 1] > r[1, 0] and pb[1] >= .9, r[0, 1] >= r[0, 0] - .002, pu < .5 and pw < .5, up >= 2 * dn and up > 0]
+    out.append(f"marks {[bool(x) for x in k]} -> {'PASS' if all(k) else 'FAIL'}")
+    print("\n".join(out))
+    (C.OUTPUT / "s286.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    stepa(sys.argv[2]) if sys.argv[1] == "stepa" else score(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
+    stepa(sys.argv[2]) if sys.argv[1] == "stepa" else fall() if sys.argv[1] == "fall" else score(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
