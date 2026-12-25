@@ -534,7 +534,7 @@ Groups:
 | `s273_copy` | 273: a copy that imitates our finished map for valid 2024-04..2025-06 (`gather`, `fit`, `check`); PASS, usable for tests of rules, Moderates only just |
 | `s274_places` | 274: place correction for the Slights and Marginals of our map (`choose`, `pick`, `final`, `score`); FAIL, the gain is mostly smoothing |
 | `s275_east_check` | 275: the live East Day 3 Moderate rule (187 / 189) on winter 2024-25 with the 273 copy; NOT SUPPORTED outside the Northeast |
-| `s276_two_winters` | 276 (descriptive): the same rule on both winters and a middle option (B); waits for the forecaster |
+| `s276_two_winters` | 276 (descriptive): the same rule on both winters and a middle option (B), which 279 then rejected |
 | `s277_west_check` | 277: the live West Coast Moderate rule on winter 2024-25 with the 273 copy (`live` = exactly as the site's code calls it); narrowly DOES NOT STAND, three storms |
 | `s278_stretch_mismatch` | 278: 251d / 251g fitted before the Days 2-3 stretch, used after it; effect on Moderates and (`slights`) Oregon / Washington Slights; live left as is |
 | `s279_east_options` | 279: 15 options for the East Day 3 Moderate rule outside the Northeast on winters 2021-2024 (second copy of our map), the 273 copy and our own maps; `copy`, `fields`, `score`, `rates`; the middle option of 276 fails |
