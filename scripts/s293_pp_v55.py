@@ -135,6 +135,13 @@ def fall(folder):
     assert all(str(z["pp_version"]) == "v5.5" for z in R.values())
     np.savez_compressed(D / "fall.npz", v=np.array(sorted(R)), cat=np.stack([R[v]["cat"] for v in sorted(R)]))
     print("fall:", len(R), "days", min(R), max(R))
+    f = C.PROCESSED / "s205" / "fall.npz"     # its PP was older than v5.4 (12/1 had 38 western Moderate boxes, not 50); first copy: backup_pp_v54/fall_s205.npz
+    with np.load(f) as z:
+        T = {k: z[k] for k in z.files}
+    k = [v for v in R if f"PP_{v}" in T]
+    T.update({f"PP_{v}": R[v]["cat"] for v in k})
+    np.savez_compressed(f, **T)
+    print("fall table:", len(k), "PP days replaced")
 
 
 def truth():

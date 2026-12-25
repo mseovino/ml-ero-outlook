@@ -13757,7 +13757,7 @@ The live Oregon / Washington Slight rule against the draft, last winter: false b
 - **Not tested from the laptop:** IEM stopped answering it during the test (many requests in a short time). The live builder now saves in parts of 15 days, newest first, so a failed request does not cost the whole rebuild.
 - **July 2025 - September 2026** keeps its own report layer in `pp_backtest`; the new rules change 581 boxes there, all in the West.
 
-**The live western rules scored again on v5.5** (October 2025 - May 2026; this fall still on v5.4 here until the live maps are rebuilt; `output/s251d_package.txt`, `output/s251g_rule.txt`, `output/s293_191.txt`):
+**The live western rules scored again on v5.5** (October 2025 - May 2026; this fall in 293b; `output/s251d_package.txt`, `output/s251g_rule.txt`, `output/s293_191.txt`):
 
 | rule | on v5.4 | on v5.5 | |
 |---|---|---|---|
@@ -13767,3 +13767,9 @@ The live Oregon / Washington Slight rule against the draft, last winter: false b
 
 251g had missed its limit for right boxes (5%) on v5.4 already and misses it by more now. Of the 72 boxes it cut last winter 58 are false and 14 right. The fixed scorecard for last winter goes from TRADE-OFF to NOT BETTER (rule fitted again: right boxes 144 -> 131). **Forecaster decision (12/25): it stays on**, knowing the weaker result; score it again at the end of the winter (valid through 3/31/2027) on v5.5, unchanged.
 The event 251d no longer has to catch is 10/13/2025 (one report of water in buildings, no longer a Moderate). The long-record models behind 251 were not trained again.
+
+**293b. This fall on v5.5 (12/25), from the maps the live builder made** (all 71 days since 10/14 rebuilt in the cloud, no failed request in the end; the first use on live data).
+- v5.5 against v5.4 as it was live: 10/23, 10/24 and 12/2 lose their western Moderates (12, 8 and 11 boxes). 10/22, 12/1 and 12/6 have the same counts as before.
+- **A second fault in the truth of this fall's tests:** `data/processed/s205/fall.npz` still had PP from before v5.4. Against the final maps 12/1 had 38 western Moderate boxes instead of 50 (High 12 instead of 17), 10/22 two boxes too many, 12/6 three eastern boxes off. Replaced now (`s293_pp_v55 fall`; the old file is `backup_pp_v54/fall_s205.npz`).
+  Eastern results can hardly change (3 boxes). Of the western tests on this fall only 251d and 251g are scored again here; the others were not.
+- **251d:** false Moderate boxes 49 -> 16, caught 172 -> 164 of 222, skill .764 -> .797, events 2 -> 2 of 3: holds. **251g:** 62 Slight boxes in Oregon / Washington, none right, 28 left with the rule (fitted again).
