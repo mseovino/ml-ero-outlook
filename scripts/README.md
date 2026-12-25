@@ -140,7 +140,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (405)
+## Research record (406)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -539,6 +539,7 @@ Groups:
 | `s278_stretch_mismatch` | 278: 251d / 251g fitted before the Days 2-3 stretch, used after it; effect on Moderates and (`slights`) Oregon / Washington Slights; live left as is |
 | `s279_east_options` | 279: 15 options for the East Day 3 Moderate rule outside the Northeast on winters 2021-2024 (second copy of our map), the 273 copy and our own maps; `copy`, `fields`, `score`, `rates`; the middle option of 276 fails |
 | `s280_learned` | 280: stress test of a learned score for the same boxes; not recommended, live rule stays |
+| `s281_east_long` | 281: the same Moderates placed with a model of 12 older winters (GEFS reforecasts 2007-2019); `table`, `fit`, `score`; P1 meets all marks, waits for the forecaster |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |

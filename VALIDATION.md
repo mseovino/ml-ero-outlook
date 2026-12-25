@@ -13411,3 +13411,20 @@ Day 3, East without the Northeast, October-May, all winters; score = right minus
 - **Goes to the forecaster as better than live only if** (P1 first; P2 only if P1 misses): score (right minus half of the wrong) (1) higher on all winters, in 80% of whole-week resamples; (2) higher on the fresh winters; (3) not lower on our own maps; (4) higher with any one season left out; (5) higher without April 2-6, 2025.
 - **Shown:** the same at the size of option B, AUC of the long record and of our value inside the boxes, by season.
 - **If it misses:** no further search for this rule on these days. What is left is new input (REFS / RRFS on Moderates, 264, scored about 1/1/2027) and new storms.
+
+### 281 Result (run 2026-12-24; scripts/s281_east_long.py; output/s281_fit.txt, s281.txt) - P1 MEETS ALL FIVE MARKS; not live, goes to the forecaster
+Long record: 2,187 days, valid 2007-10..2019-10; ridge logistic used (log loss .08539, trees .08569); AUC .851 on boxes with 1 in or more (rain alone .690).
+Day 3, East without the Northeast, October-May, boxes (right); score = right minus half of the wrong:
+
+| | fresh winters | 273 copy | our own maps | all winters | score | threat | score above live |
+|---|---|---|---|---|---|---|---|
+| live | 433 (19) | 787 (438) | 62 (15) | 1,282 (472, 37%) | 67 | .108 | - |
+| **P1** half our value, half the long record | 458 (43) | 815 (504) | 26 (6) | 1,299 (**553**, 43%) | **180** | .129 | 99% |
+| P2 long record alone | 446 (101) | 822 (499) | 12 (1) | 1,280 (601, 47%) | 262 | .142 | 100% |
+| option B of 276 | 831 (107) | 1,229 (629) | 94 (20) | 2,154 (756, 35%) | 57 | .153 | 43% |
+| P1 at the size of B | 832 (106) | 1,284 (685) | 54 (10) | 2,170 (801, 37%) | 117 | .163 | 66% |
+- **Marks for P1:** 1 yes (180 / 67, 99%), 2 yes (-165 / -188), 3 yes (-4.0 / -8.5), 4 yes with every season left out (without 2024-25: -141 / -174), 5 yes (-57 / -111). P2 also meets all five; by the plan P1 goes first, and P2 leaves 1 right box of 15 on our own maps.
+- **By storm (looked at afterwards):** 78 events, P1 better in 38, worse in 15, same in 25. Of 25 events with 3 or more right boxes to be had, live and P1 each keep 3 or more in 16, B in 21.
+- **Weak points:** on our own maps, a quiet sample, P1 draws fewer boxes and fewer right ones (15 -> 6); it loses 5/26/2026 (live 9 boxes, 6 right) and keeps 5 of 8 right on 4/1/2026. The busts of 10/29/2026 (10 boxes) and 5/6/2026 (7 -> 1) go away. Inside our Moderate boxes the long record ranks better than our value on the older winters (AUC .73 against .36-.56) and worse on our own maps (.51 against .76, 21 right boxes). Most of the evidence is from the two copies, and all days had been looked at in 279 / 280.
+- 12/6, 12/13, 12/14 and 12/19/2026 are left out (no saved GEFS soil and CAPE for the live rule).
+- **Live needs:** the inputs of the West area step (GEFS member rain, control-member fields, recent rain) for the East boxes, one bar, and a check against these maps.
