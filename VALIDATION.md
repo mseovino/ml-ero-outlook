@@ -13850,3 +13850,19 @@ Why: the 12/25/2026 Day 1 update had Marginals and three Slights in New Jersey w
 - Same maps, rain, truth, group (East of 95W, October-April) and four marks as 295, with T = .30, .35, .40, .45, .50 in. Added mark (5): the boxes a higher limit adds over .25 in must themselves have a 95% upper bound under 5%, on all days and on the days before 2025-10.
 - **Added before any number:** the three boxes around Boston have 0.6 in next door (New Hampshire coast), so T also runs .55, .60, .65, .70.
 - The smallest T that passes all five and clears the Northeast of 12/25/2026 outside Maine is used. If none does, the largest T that passes all five.
+
+### 295b Result (run 2026-12-25; output/s295b.txt) - 0.30 in passes all five marks; no limit up to 0.70 in clears the whole Northeast; LIVE from the 12/26/2026 run with the forecaster's OK
+
+| All rain in and next to the box under | Marginal / Slight boxes | With a warning or flash flood report | Boxes added over .25 in, before 2025-10 (95% bound) | Verified boxes lost |
+|---|---|---|---|---|
+| .25 in | 378 | 4 (1.1%), 1 day | - | .09% |
+| **.30 in** | 482 | **5 (1.0%), 2 days** | 1 of 81 (4.0%) | .11% |
+| .35 in | 682 | 10 (1.5%), 5 days | 6 of 245 (5.3%), **fails** | .22% |
+| .40 in | 947 | 25 (2.6%), 11 days | 21 of 456 (7.3%), fails | .55%, fails |
+| .60 in | 3241 | 106 (3.3%), 34 days | 97 of 2293 (5.6%), fails | 2.33%, fails |
+
+- .35 in passes on all days and misses mark 5 on the days not seen before by .3 points. By the rule fixed before, the largest limit that passes everything is used: **.30 in**.
+- **12/25/2026, midday map:** .30 in clears all 15 New Jersey / eastern Pennsylvania boxes and 5 of 11 in southern New England, and all three Slights. 6 Marginals stay (Boston, Rhode Island, southeastern Massachusetts), with .2 to .4 in in the box and up to .6 in next door. Clearing them this way would need more than .60 in, where the rule starts to take away real floods. Maine keeps its boxes.
+- **Live step:** `scripts/dry_day.py`, the last step, overnight Day 1 and the Day 1 update, October-April, east of 95W. Without the GEFS or with HRRR hours missing the map stays as it is. Values before it: `pre_dry`; `pre_refs` gets the same rule, so the REFS score in January still compares REFS alone. A run's count is `dry_day` in `meta_impactov.json`.
+- **Checks:** 9 new unit tests; the live step on 155 of our own October-April maps from the real inputs gives the scored boxes on all 155 (15 maps change, 53 boxes) and changes nothing else; the whole map step run on 12/25 in a scratch folder.
+- **Limits:** mostly stand-in maps; the midday update has no archive and was not tested; the limit was raised after seeing which boxes of 12/25 stayed, though the marks came first. The first-stage model still gives yesterday's rain too much weight; this rule hides the clearest cases, it does not cure it. The first map of the season: 12/26/2026. Rollback: an empty file `models/DRY_DAY_OFF` in the static bundle, or `START` in the future.

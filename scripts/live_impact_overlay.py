@@ -80,7 +80,7 @@ def backfill():
 
 WEST_AREA_START = "20261224"   # first 00Z run with the section 251 step; a redo of an older archived run stays without it
 STEPS = {"wetness": "recent-rain step", "nudger": "summer step", "regime_r": "drier-setup step", "h1": "intensity step", "op166": "upper-end step", "east_cool": "East step", "east_long": "East long-record step",
-         "west_cool": "Pacific Northwest step", "west_area": "West Coast step", "refs_step": "REFS step"}
+         "west_cool": "Pacific Northwest step", "west_area": "West Coast step", "refs_step": "REFS step", "dry_day": "dry-day step"}
 
 
 def step_errors(meta):
@@ -250,10 +250,18 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
         sh, pre_rf, rf = live_refs.step(init, sh, valid, (extra or {}).get("update"), out)
     except Exception as e:
         rf = {"error": str(e)[:150]}
+    pre_dd, dd = {}, {}
+    try:   # section 295: no Day 1 Marginal / Slight in the East (Oct-Apr) where no model has rain (scripts/dry_day.py); any failure -> unchanged
+        from scripts import dry_day
+        sh, pre_dd, wet, dd = dry_day.step(init, sh, valid, (extra or {}).get("update"), out)
+        if wet is not None and 1 in pre_rf:   # the map without the REFS step gets the same rule, so the two differ by REFS alone
+            pre_rf[1] = dry_day.clear(pre_rf[1], wet)[0]
+    except Exception as e:
+        dd = {"error": str(e)[:150]}
     meta = {"init": init, "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(), "days": {},
             "written": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
             "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
-            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, "op166": op, "east_cool": ec, **({"east_long": el} if el else {}), **({"west_cool": wc} if wc else {}), **({"west_area": wa} if wa else {}), "refs_step": rf, "regime_r": rst, "h1": h1, **(extra or {})}
+            "aifs_source": src, "aifs_days": sorted(aifs), "sev_override_days": sorted(sevs), "nudger": nst, "op166": op, "east_cool": ec, **({"east_long": el} if el else {}), **({"west_cool": wc} if wc else {}), **({"west_area": wa} if wa else {}), "refs_step": rf, **({"dry_day": dd} if dd else {}), "regime_r": rst, "h1": h1, **(extra or {})}
     for d, g in sh.items():
         cat = cat_of(np.nan_to_num(g, nan=0.0)).astype(np.uint8)
         extra_ = {"pre166": pre166[d].astype(np.float32)} if d in pre166 else {}   # before the 166 operating point
@@ -269,6 +277,8 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
             extra_["pre_wa"] = pre_wa[d].astype(np.float32)
         if d in pre_rf:   # values before the REFS / RRFS step (the map as it was made until 2026-12-23)
             extra_["pre_refs"] = pre_rf[d].astype(np.float32)
+        if d in pre_dd:   # values before the dry-day step
+            extra_["pre_dry"] = pre_dd[d].astype(np.float32)
         np.savez_compressed(out / f"day{d}_impactov.npz", prob=g.astype(np.float32), cat=cat,
                             pre=det[d][1].astype(np.float32), **extra_)  # pre = before area rules (display only)
         meta["days"][str(d)] = {"max": float(np.nanmax(g)) if np.isfinite(g).any() else None,
@@ -282,6 +292,7 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     print(f"East long-record step {init}: " + (json.dumps(el) if el else "off or out of season"))
     print(f"West area step {init}: " + (json.dumps(wa) if wa else "off or out of season"))
     print(f"REFS step {init}: " + ("; ".join(f"day{d} {v.get('source') or v.get('reason')} {v.get('cells_before', '')} -> {v.get('cells_after', '')}" if isinstance(v, dict) else f"{d}: {v}" for d, v in rf.items()) or "nothing"))
+    print(f"Dry-day step {init}: " + (json.dumps(dd) if dd else "no Day 1 in this run"))
     return step_errors(meta)
 
 

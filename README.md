@@ -127,13 +127,16 @@ practically perfect ERO (section 128).
   shown when the long record alone gives 80% or more. In Oregon / Washington the weakest Slights become Marginals
   (251g: false Slight cells down 24% last winter and 56% this fall, 7% of the right ones lost). Other Slights and all Marginals are unchanged. On Day 3, fewer than 8 Moderate boxes in northern California become Slights (294a, from 12/25/2026).
   Values before the step: `pre_wa`. Rollback: `ENABLED = False`.
-- **REFS step, Days 1-3** (from the 2026-12-24 00Z run, `VALIDATION.md` 227-237; `scripts/live_refs.py`, `scripts/refs_last.py`): the very last step.
+- **REFS step, Days 1-3** (from the 2026-12-24 00Z run, `VALIDATION.md` 227-237; `scripts/live_refs.py`, `scripts/refs_last.py`): the last step but one.
   Marginal and Slight cells are re-ranked by the REFS chance of rain above flash flood guidance (cells where REFS shows more than is usual at that
   level go up, less go down; the number of cells drawn stays about the same over a season). **Moderate and High are never changed or added.** Overnight Days 1-2 use the
   00Z REFS (gaps filled from the RRFS), overnight Day 3 the 00Z RRFS, the Day 1 update the 12Z REFS if posted (else 00Z), the Days 2-3 update the
   12Z REFS. RRFS is the stand-in when REFS is missing; with neither the map stays as it was. The map without the step is kept as `pre_refs` and shown
   as its own comparison layer; the signal is kept in `refs_signal.npz`. To be scored once at the end of January 2027. Rollback: create `models/REFS_LAST_OFF`, then `run_health write`
   and re-upload the static bundle.
+- **Dry-day step, Day 1** (from the 2026-12-26 00Z run, `VALIDATION.md` 295, 295b; `scripts/dry_day.py`): after the REFS step. October-April, east of 95W, a Marginal or Slight box is taken off
+  when the GEFS mean, the HRRR and the AIFS all have less than 0.30 in in the box and its eight neighbors (5 of 482 such boxes had a flash flood warning or report, 2021-2026).
+  The model learned from the rain of the day before and has no check of its own that it will rain. Values before the step: `pre_dry`. Rollback: `START` in the future.
 - **Days 4-5** (`VALIDATION.md` 133): MRGL / SLGT are the useful categories. An MDT at Days 4-5 is rare (Day 4 3%,
   Day 5 1% of days) and has marked a real significant event nearby every time in the backtest (SLGT or worse; MDT+
   8 of 12 at Day 4), but its placement is loose: read it as "significant event likely in this region" (the map adds this note

@@ -1,5 +1,6 @@
 """Section 295: no Day 1 Marginal or Slight where no model has rain in or next to the box (VALIDATION.md 295, plan committed first).
-    V2A_TAG=2run python -m scripts.s295_dry_day gather | score | higher     -> data/processed/s295/rain.npz, output/s295.txt, s295b.txt"""
+    V2A_TAG=2run python -m scripts.s295_dry_day gather | score | higher | replay     -> data/processed/s295/rain.npz, output/s295.txt, s295b.txt
+    replay = the live step (scripts/dry_day.py) on our own past maps from the real inputs, against the scored boxes; writes nothing"""
 import os
 import sys
 
@@ -123,5 +124,29 @@ def higher():
     (C.OUTPUT / "s295b.txt").write_text("\n".join(out), encoding="utf-8")
 
 
+def replay():
+    from scripts import dry_day as DD
+    V, g, on, wet, hit, rep, wk, yr, cool, east, mine = table()
+    S = np.load(PR / "s251d" / "stages.npz")
+    n = days = boxes = same = other = 0
+    for k in S.files:
+        if not (k.startswith("fin_") and k.endswith("_1")):
+            continue
+        v = int(k.split("_")[1])
+        if v // 100 % 100 not in DD.MONTHS or v not in V or not (PR / "v20_inputs_2run" / f"{v}.npz").exists():
+            continue
+        i = int(np.flatnonzero(V == v)[0])
+        m0 = S[k].astype(np.float32)
+        w, _ = DD.rain(f"{v}", v20=PR / "v20_inputs_2run")
+        g1, m = DD.clear(m0, w)
+        a, b = np.nan_to_num(m0), np.nan_to_num(g1)
+        n += 1
+        days += bool(m.any())
+        boxes += int(m.sum())
+        same += int(np.array_equal(m[L], (on[i] & cool[i] & east & (wet[i] < DD.LIMIT))))
+        other += int((a != b)[~m].sum() + (a[m] >= .40).sum() + (grid.LON2D[m] < -95).sum())
+    print(f"own Day 1 maps October-April {n}: changed on {days} days, {boxes} boxes; the same boxes as scored on {same} of {n}; changes outside the rule {other}")
+
+
 if __name__ == "__main__":
-    {"gather": gather, "score": score, "higher": higher}[sys.argv[1]]()
+    {"gather": gather, "score": score, "higher": higher, "replay": replay}[sys.argv[1]]()
