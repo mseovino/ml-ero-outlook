@@ -13357,3 +13357,28 @@ Winter 2024-25, copy, West Coast, Days 1-3, 285 PP Moderate boxes, Moderate boxe
   2. Another option replaces B as the best only if its score is higher on the fresh days, higher on all winters together, not lower on our own maps (2025-26 and this fall), and higher than B in at least 80% of whole-week resamples of all winters.
   3. If B stays the best, it goes live (forecaster's OK, 2026-12-24). If another option wins, it goes back to the forecaster with the numbers.
 - **Already seen:** all numbers of 275 / 276 for N, K, B and L on 2024-25, 2025-26 and this fall; rates by CAPE and soil for 2007-2019 and an exploratory look at 2021-2026 floods against CAPE and soil (189), without our map. **Shown as support only:** PP Moderate+ rates of the ingredient classes in the GEFS reforecast, 2007-2019.
+
+### 279 Result (run 2026-12-24; scripts/s279_east_options.py; output/s279.txt, s279_rates.txt) - B is NOT the best and fails on the fresh winters: it does not go live
+Second copy usable: yes (2024-10..2025-05: gate only .303 > B .274 > live .226, B's boxes right 47%). Day 3, East without the Northeast, October-May. Score = right minus half of the wrong.
+
+| Option | fresh winters 2021-01..2024-04-01 (670 days with PP): boxes (right) | score | all winters: boxes (right) | score | threat | score above live / above B |
+|---|---|---|---|---|---|---|
+| live | 433 (19) | -188 | 1,282 (472) | 67 | .108 | - / 56% |
+| **B** wet and CAPE 150+ | 831 (107) | -255 | 2,154 (756) | 57 | .153 | 43% / - |
+| K wet or CAPE 150+ | 1,298 (151) | -423 | 3,344 (1,024) | -136 | .175 | 9% / 1% |
+| B5 wet and CAPE 500+ | 650 (81) | -204 | 1,869 (705) | 123 | .150 | 73% / 99% |
+| BR B with 1.5 in+ | 580 (65) | -193 | 1,599 (610) | 116 | .135 | 75% / 87% |
+| R2 wet and 2 in+ | 486 (33) | -194 | 1,436 (557) | 118 | .126 | 84% / 81% |
+| BT B and a core | 748 (102) | -221 | 2,004 (737) | 104 | .153 | 62% / 100% |
+| **S** learned score | 640 (87) | -190 | 1,780 (692) | **148** | .149 | **85% / 98%** |
+- **Decision 1:** B's score on the fresh winters is below live (higher in 7% of resamples): of the 398 boxes it gives back 88 are right (22%). Its threat score is higher (.013 -> .060), but so is that of every option.
+- **Decision 2:** B5, BR, R2, BT and S all meet the conditions to replace B. S is the best of them. **Decision 3:** back to the forecaster; nothing live changes.
+- **No option beats live on the fresh winters by this score** (S and live are level). The plain threat score favours all of them there.
+- **The live rule itself does badly on the fresh winters:** the boxes it keeps (value .475 or more) are right 4% of the time, those it lowers 16%. On 2024-25 it is 56% against 38%, on our own maps 24% against 5%. Twelve days of February 2022 to March 2023 make up nearly all of the fresh ones, so this is few events; the value alone does not find the right places there.
+- **Support, 2007-2019 reforecast,** not Northeast, 1.5 in or more: PP Moderate+ on 24% of boxes that are wet with CAPE 150+, 10% wet only, 10% CAPE only, 4% neither.
+
+## 280 Stress test of the learned score S (plan written 2026-12-24 after the 279 result, before any 280 number; exploratory, all days have been seen in 279)
+- **S:** a box that 187 lowers comes back where a logistic regression on our value, CAPE, soil against its 80th percentile, rain and wet x CAPE gives a chance of PP Moderate of 1 in 3 or more. Each cool season is scored by a fit on the other seasons.
+- **SA:** the same regression for every Moderate box of the scope (value .40 to .70), so it can also take away boxes that the live rule keeps. SA takes the place of S if its score is higher on the fresh winters and on all winters, not lower on our own maps, and above S in 80% of resamples.
+- **S (or SA) is recommended to the forecaster only if** its score on all winters stays above live (1) without April 2-6, 2025; (2) with the line at 1 in 4 and at 2 in 5; (3) without any one cool season (each left out of the scoring in turn); (4) when fitted on the fresh winters only and scored on the later ones. Fitted on the later ones only and scored on the fresh ones is shown.
+- Nothing goes live from here without the forecaster's OK.
