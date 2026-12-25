@@ -13642,3 +13642,13 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - **Five miss one mark only:** Dakotas summer Slights k 1.4, Days 1-2 (P 78% on the stand-ins; all else met), Gulf Coast cool-season Slights k 1.7, Days 1-2 (stand-ins .267 -> .305, ours .248 -> .305, floods on the stand-ins .195 -> .180),
   and the Day 3 cool-season Marginals of northern California, southern California and the Florida peninsula. The Gulf Coast one is the wider Southeast Slight of 210 / 223 / 284 again, which is already waiting for the 12/22-24 storm.
 - Closed: sizes by place on these years.
+
+## 290 A map that corrects its own size from how the last weeks verified (plan written 2026-12-24, before any 290 number)
+- **Why:** 287 showed too much area in quiet summers, and 283 / 289 that no fixed size per area helps. If too much (or too little) area lasts for weeks, the last weeks could tell. Not tried before in these notes.
+- **Factor:** per area (the seven of 283), line (Marginal+, Slight+) and day: k = ((PP boxes + 100) / (drawn boxes + 100)) ^ .5, held between .5 and 2, from the maps of Days 1-3 together over the last W days that would have been verified when the
+  run is made (valid at least 5 days before the run). The line becomes t / k, the next category stays. W from {30, 60, 90}, chosen on the stand-ins by PP threat score, each season with the choice of the others. Nothing else is fitted.
+- **Data:** the maps of 283 (stand-ins 2021-09..2025-06, our own 2025-07..2026-12-17). Days 1-2 and Day 3, whole year: 4 tests.
+- **Marks:** 1-4 of 283 (stand-ins P(better) >= 99%; at least 75% of seasons; our own maps better with P >= 80%; flood and warning threat scores not lower by more than .002 on either set). **5:** gain on PP larger than a placebo's on both sets
+  (the factor of the same calendar day one season earlier; the first season takes the last stand-in one), so that only what the last weeks say counts.
+- **Information:** how well the size error of the last 30 days predicts that of the next 30, area by area, after taking out each area's average.
+- **A pass** goes through the 225 scorecard, then to the forecaster. One run; no other windows, constants or powers.
