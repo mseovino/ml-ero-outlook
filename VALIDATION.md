@@ -13564,3 +13564,9 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
   least two better for each one worse on Slight+.
 - **What follows:** pass = a cool-season candidate for the midday Day 2 update, which then goes through the finished chain and the 225 scorecard before the forecaster is asked. Fail = closed until a new winter is complete. 37 days are few, so a
   pass is weak evidence by itself and counts together with the four winters of 285.
+
+### 286 Result (run 2026-12-24; output/s286.txt) - FAIL on storms (4 better, 3 worse); the winter HRRR step stays closed until a new winter is complete
+- 37 midday updates, same number of boxes: PP Slight+ .193 -> .197 (P(better) 99%; 442 -> 450 right of 2,184), Marginal+ .240 -> .246, .40 level .110 -> .119. UFVS with reports .2515 -> .2526, warnings no worse. Marks 1-3 met.
+- **Why so little:** with the AI models already in the update, last winter's fit gives the HRRR almost no weight (.08 and .07, against 1.02 for the first guess). The large winter gains of 285 are gains over GEFS alone.
+- **Together, 285-286:** the summer step (207) is confirmed on three more summers and stays the June 2027 candidate. The winter step is worth another look only with a second complete winter of real midday updates (June 2027).
+- *Note on 285:* winter 2021-22 starts in October, not January: the laptop had those HRRR days too.
