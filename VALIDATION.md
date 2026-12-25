@@ -13443,3 +13443,21 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - **Part B, Day 3, Northeast.** A box that our map has at .40 to .70 before the East rule comes back where the long record **alone** gives a chance of PP Moderate of 1 in 3 or more. Nothing is fitted or set on the winters since 2021. Goes to the forecaster only if the score is above zero, thus above the live rule, on all winters, with any one season left out, and it does not turn negative on our own maps by more than 5 points.
 - **Already seen:** 186 / 275 / 276 for the Northeast (3 of 29 boxes right in 2024-25); that 12/18/2023 and 1/9/2024 were large events there; the fresh days outside the Northeast on Day 3. The 12/24/2026 storm is not in it; it is the first unseen case for part B once PP is final.
 - **If A passes** it is not switched on before 264 (REFS on Moderates, Days 1-2 overnight) is decided, because both move the same boxes; they would be compared on the same unseen days.
+
+### 282 Result (run 2026-12-24; scripts/s282_east_more.py; output/s282.txt) - part A PASSES all six marks but shows nothing on our own maps, not to be switched on now; part B FAILS
+**Part A, Days 1-2, whole East,** Moderate boxes (right):
+
+| | our map | with the long record | score | threat |
+|---|---|---|---|---|
+| fresh winters | 805 (119) | 788 (138) | -224 -> -187 | .034 -> .039 |
+| 273 copy | 2,125 (1,125) | 2,511 (1,488) | 625 -> 977 | .197 -> .260 |
+| **our own maps** | 501 (55) | 261 (20) | -168 -> -101 | **.047 -> .021** |
+| all winters | 3,431 (1,299, 38%) | 3,560 (1,646, 46%) | 233 -> 689 | .125 -> .162 |
+- All marks met (above our map in 100% of resamples; without 2024-25 -289 -> -173; Northeast -32 -> -9). Mark 3 is met only because fewer boxes are drawn: on our own maps the share right goes from 11% to 8%.
+- **Looked at afterwards, our own maps at the same number of boxes:** Day 1 32 -> 36 right, Day 2 23 -> 19, and Day 3 outside the Northeast (281) 15 -> 10, the last one all from 5/26/2026. Together 70 -> 65: no gain.
+- **Season or map?** On the same days of 2025-26 the stand-in shows no gain either (Days 1-3: 3 right before and after). The long record by itself (boxes with 1 in or more) has AUC .71-.90 in 2021-22 to 2024-25 and .52-.79 in 2025-26, when forecast rain alone was at .24-.44, worse than chance: a quiet winter with few Moderates in unusual places. So mostly the season. But our own value also ranks better on the real maps than on the stand-in (AUC .55-.76 against .19-.51 that winter), so **the gains on the copies in 281 and 282 are probably larger than what the live map will get.**
+- **Decision:** part A stays off. It is looked at again after 264 (REFS on Moderates) is decided, on the same unseen days, and only with a gain on our own maps. 281 stays on as the forecaster decided, with `pre_el` kept for the comparison.
+
+**Part B, Day 3, Northeast:** the long record never reaches 1 in 3 on a box our map has at Moderate, so nothing comes back; score 0, FAIL.
+- **Correction of 275 / 276, which called the Northeast part of the live rule right on every sample:** on the fresh winters the boxes it takes away are 38 of 76 right, from two storms: 12/18/2023 (7 boxes, 6 right, PP 122) and 1/9/2024 (36, 30 right, PP 92). The false ones: 12/11/2024 (22), 12/10/2023 (13), 11/11/2022 (8), 12/22/2022 (4). All winters together 105 boxes, 41 right (39%), score +9 without the rule. 189b had named these two storms as its cost; the numbers show the case is open, not settled.
+- **Next:** 12/24/2026 (116 boxes before the rule) is the next large case. Once PP is final, the rule goes back to the forecaster with all of these storms.

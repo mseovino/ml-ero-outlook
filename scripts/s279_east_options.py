@@ -21,17 +21,18 @@ lgt = lambda p: np.log(np.clip(p, .001, .95) / (1 - np.clip(p, .001, .95)))
 OPT = ["L", "B", "K", "W", "U", "U5", "B5", "BR", "R2", "BR2", "M", "T", "A10", "BT", "BoT", "S"]
 
 
-def copy():
-    """A second copy of our Day 3 map from the base prediction and GEFS fields only: fresh days by a copy trained on all later days, later days month by month."""
+def copy(d=3):
+    """A second copy of our Day 3 map (d: another lead, for 282) from the base prediction and GEFS fields only: fresh days by a copy trained on all later days, later days month by month."""
     import lightgbm as lgb
     import pyarrow.parquet as pq
-    z = np.load(PR / "s273" / "copy_3.npz")
+    d, tag = int(d), "" if int(d) == 3 else f"_{d}"
+    z = np.load(PR / "s273" / f"copy_{d}.npz")
     goal = {int(v): np.nan_to_num(c if o else f) for v, c, f, o in zip(z["v"], z["copy"], z["fin"], z["old"]) if v <= 20251231}
     pos = np.full(L.shape, -1)
     pos[L] = np.arange(L.sum())
     G = {}
     for f, cols in ((PR / "oof.parquet", ["prob"]), (PR / "dataset_d15m.parquet", GEFS)):
-        t = pq.read_table(f, columns=["valid", "iy", "ix", *cols], filters=[("day", "==", 3)])
+        t = pq.read_table(f, columns=["valid", "iy", "ix", *cols], filters=[("day", "==", d)])
         v, c = t["valid"].to_numpy(), pos[t["iy"].to_numpy(), t["ix"].to_numpy()]
         if "prob" in cols:
             V = np.array([x for x in np.unique(v).tolist() if x in goal or (x < FRESH and not warm(x))])
@@ -41,7 +42,7 @@ def copy():
             G[m] = np.full((len(V), L.sum()), np.nan, np.float32)
             G[m][i, c[k]] = t[m].to_numpy()[k]
     b, n = G.pop("prob"), len(V)
-    np.savez(D / "fields_old.npz", v=V, cape=G["cape_max"], soil=G["soilw"], rain=G["qpf_mean24"])
+    np.savez(D / f"fields_old{tag}.npz", v=V, cape=G["cape_max"], soil=G["soilw"], rain=G["qpf_mean24"])
     soil = G.pop("soilw")
     s = lambda g, k: np.stack([sm(put(x), k)[L] for x in g]).astype(np.float32)
     reg = np.array(json.loads(IO.MODEL.read_text())["cell_region"], object).reshape(L.shape).astype(str)[L]
@@ -66,7 +67,7 @@ def copy():
         a, r = np.sort(sc[ref].ravel()), np.sort(y[ref].ravel())
         if k.any():
             w[k] = r[np.minimum((np.searchsorted(a, sc[k], "left") + np.searchsorted(a, sc[k], "right")) // 2, len(r) - 1)]
-    np.savez_compressed(D / "copy2.npz", v=V, copy=w.astype(np.float32), have=have)
+    np.savez_compressed(D / f"copy2{tag}.npz", v=V, copy=w.astype(np.float32), have=have)
     print("days", n, "fresh", old.sum(), "without a full base", (~have).sum(), "Moderate boxes a cool day: fresh", (w[old] >= .4 - E).sum() / old.sum(), "later", (w[~old & ~wa] >= .4 - E).sum() / (~old & ~wa).sum(), "goal", (y[~old & ~wa] >= .4 - E).sum() / (~old & ~wa).sum())
 
 
@@ -92,28 +93,28 @@ def _f(v):
     return f(v)
 
 
-def samples():
-    """{set: [(valid day, Day 3 map before the East rule)]}, cool months with PP."""
+def samples(d=3):
+    """{set: [(valid day, map of lead d (3) before the East rule)]}, cool months with PP."""
     from scripts.s200_score import REP
     from scripts.s201_score import day as vday
     from scripts.s206_unseen_fall import F
     from scripts.s253_ne_moderates import full_truth
-    P, z = full_truth(), np.load(PR / "s273" / "copy_3.npz")
+    P, z = full_truth(), np.load(PR / "s273" / f"copy_{d}.npz")
     ok = lambda v: not warm(int(v)) and int(v) in P
     A = {"fresh": [], "copy": [(int(v), put(g)) for v, g, o in zip(z["v"], z["copy"], z["old"]) if o and ok(v)], "ours": [(int(v), put(np.nan_to_num(g))) for v, g, o in zip(z["v"], z["fin"], z["old"]) if not o and ok(v)]}
-    c = np.load(D / "copy2.npz")
+    c = np.load(D / ("copy2.npz" if d == 3 else f"copy2_{d}.npz"))
     A["fresh"] = [(int(v), put(g)) for v, g, h in zip(c["v"], c["copy"], c["have"]) if v < FRESH and h and ok(v)]
     A["copy2"] = [(int(v), put(g)) for v, g, h in zip(c["v"], c["copy"], c["have"]) if 20241001 <= v <= 20250531 and h and ok(v)]
     y, fa = np.load(F), {}
     for q in sorted(REP.iterdir()):
-        f = q / "day3_impactov.npz"
+        f = q / f"day{d}_impactov.npz"
         if f.exists() and "20261001" <= q.name <= "20261221":
             with np.load(f) as x:
                 fa[q.name] = np.nan_to_num(x["pre_ec"] if "pre_ec" in x.files else x["prob"])
     for m in y.files:
-        if m.startswith("LIVE_impactov_") and m.endswith("_3"):
+        if m.startswith("LIVE_impactov_") and m.endswith(f"_{d}"):
             fa.setdefault(m.split("_")[2], np.nan_to_num(y[m]))
-    A["ours"] += [(int(vday(i, 2)), g) for i, g in sorted(fa.items()) if ok(vday(i, 2))]
+    A["ours"] += [(int(vday(i, d - 1)), g) for i, g in sorted(fa.items()) if ok(vday(i, d - 1))]
     return A
 
 
