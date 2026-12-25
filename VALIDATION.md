@@ -13828,3 +13828,19 @@ Why: the 12/25/2026 Day 1 update had Marginals and three Slights in New Jersey w
 - **Groups:** East (east of 95W) and West, October-April and May-September: four groups, each by itself.
 - **Marks for a group and T:** (1) at least 40 boxes on 10 days; (2) the 95% upper bound of the share with a warning or report (weeks drawn 4000 times) under 5%, the Marginal line; (3) under 5% in every year (July-June) with 20 boxes or more; (4) under 0.5% of all warned or reported boxes inside our Marginals and Slights lost.
 - If several T pass in a group, the smallest one that would have cleared the New Jersey boxes is put to the forecaster. Nothing goes live without an OK. The midday Day 1 update has no archive, so for that map the rule rests on the overnight test.
+
+### 295 Result (run 2026-12-25; scripts/s295_dry_day.py; output/s295.txt) - PASS in the East, October-April, at every limit; not for the West; nothing live yet
+1771 Day 1 maps, valid 2021-09-16 to 2026-09-30 (395 our own, the rest stand-ins); GEFS and HRRR on all, AIFS on about half.
+
+| Group | <0.05 in | <0.10 | <0.15 | <0.20 | <0.25 |
+|---|---|---|---|---|---|
+| **East, Oct-Apr** (10.0% of all boxes verify) | 0 of 187 | 0 of 250 | 0 of 280 | 2 of 330 | **4 of 378 (1.1%, up to 3.3%)** |
+| East, May-Sep (8.2%) | 2 of 173 | 12 of 639, mark 3 fails | 41 of 1623 | 108 of 3753, fails | 224 of 7215, fails |
+| West, Oct-Apr (8.0%) | fails | fails | fails | fails | fails, 54 of 670 |
+| West, May-Sep (8.9%) | fails | fails | fails | fails | fails, 3498 of 46083 |
+
+- Counts are Marginal / Slight boxes with a flash flood warning or report in the box. In the East from October to April the four are one day (2/17/2023, Kentucky / West Virginia / Virginia); the days not seen before give the same (4 of 348). None of the 378 was a Slight.
+- East, May-September passes at .05 and .15 but not at .10 on all days (one season: 4 of 82), so it is not steady. In the West a dry forecast is often wrong (a quarter of all verified summer boxes had under .25 in): no rule there.
+- **12/25/2026:** the New Jersey / eastern Pennsylvania part has 15 boxes with 0.15 in at most in the box itself and up to 0.2 in next door. A limit of .10 clears 7 and leaves 2 of the 3 midday Slights, .20 clears 12 and all Slights, .25 clears all 15. By the rule fixed before, .25 is put to the forecaster (October-April, east of 95W, Day 1, overnight run and Day 1 update).
+- **Cause (exploratory):** with nothing changed but the rain of the day before (0 to 3 in), the first-stage chance in New Jersey on two dry January days went from under .01 to .03-.24; a third day reacted less (.00-.06). Wet soil alone did nothing. The second stage adds for city land and for low flash flood guidance even without rain. The live inputs of 12/25 are not on the laptop, so the split for that day is not exact.
+- **Limits:** 378 boxes on 50 days, two thirds of them in two seasons, most on stand-in maps; the midday update itself was not tested.
