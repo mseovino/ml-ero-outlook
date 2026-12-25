@@ -13783,3 +13783,30 @@ The event 251d no longer has to catch is 10/13/2025 (one report of water in buil
 - **C. The parked Days 4-5 raise (194, x1.5, kept in .05-.39: no new Marginal area, no Moderate), California only, scored again on PP v5.5.** Marks: (1) PP Slight+ threat score higher in both seasons, 2.5% bound of whole-week resamples above 0 in both; (2) drawn / PP at most 1.25 after the change in both; (3) in both seasons at least a third of the added boxes are PP Slight+ and at least 15% have the flood label; (4) more days better than worse in both. Northern (Bay, rest of N California, central coast / San Joaquin) and southern (Los Angeles / San Diego, deserts) California are listed apart, no choice between them on this data.
   **Already seen:** 192-196 scored this raise on the same days with PP v5.3 and found northern California better and the pooled Southwest failing; only the truth is new here. A pass is weak evidence and goes to the forecaster, who left it off on 12/21 because northern California rarely has true flash floods.
 - Nothing goes live from this section without the forecaster's OK.
+
+### 294 Result (run 2026-12-25; scripts/s294_west_check.py; output/s294_*.txt) - California is not too hot overall; Oregon / Washington is; nothing goes live
+W = winter 2025-26 and F = this fall to 12/17 (our own maps, today's rules), C = winter 2024-25 copy, S = winters 2021-24 stand-ins. "Near" = in the box or next to it.
+
+**A. Boxes drawn over PP boxes, and share right (near)**
+
+| | W | F | C | S | reading fixed before |
+|---|---|---|---|---|---|
+| California Slight+, Days 1-3 | .81 (79%) | .76 (85%) | .64 (83%) | .77 (83%) | mixed: right size to a bit small |
+| California Moderate+, Days 1-3 | 1.02 (63%) | .66 (90%) | 1.10 (40%) | - | mixed |
+| California Slight+, Days 4-5 | .33 (84%) | .40 (94%) | - | - | too small |
+| California Moderate+, Days 4-5 | .29 (72%) | .37 (100%) | - | - | too small |
+| Oregon / Washington Slight+, Days 1-3 | .74 (42%) | 38 boxes, PP 0 | .32 (22%) | .66 (26%) | too few PP boxes to say by the rule |
+| Oregon / Washington Marginal+, Days 1-3 | .84 (54%) | 709 boxes, PP 6 | 1.11 (15%) | 1.06 (36%) | same |
+| Interior West Slight+, Days 1-3 | .54 (62%) | .74 (67%) | .29 (46%) | .68 (38%) | too small |
+
+- No California area is too hot at Slight on either lead group. Of the map-days with 8 or more California Slight boxes, 56 of 321 on Days 1-3 (17%) and 1 of 26 on Days 4-5 were busts; 51 of 327 PP days (16%) and 29 of 52 were missed.
+- Oregon / Washington has the least reliable outlooks in the West in every set, and this fall nearly all of it was false. 251g and 191a already cut there.
+- **By single day (looked at after the plan, exploratory):** California Moderates grow with lead: drawn / PP on Days 1, 2, 3 is .68, 1.07, 1.32 (W), .62, .69, .68 (F), .55, .89, 1.85 (C). The Day 3 excess is in northern California (Bay Area + rest of N California): 2.02 (W), 1.21 (F), 1.67 (C). Los Angeles / San Diego is .73, .52 and 1.75 (the last on 12 PP boxes).
+
+**B. Storm after storm: no correction.** Slights in California, drawn / PP with 0 against 3 or more wet days before: .90 / .69 (W), .97 / .82 (F), .78 / .54 (C), but .73 / .80 on the stand-ins. The direction is not the same, so the condition fixed before is not met. If anything our own maps get smaller, not hotter, deep into a wet spell.
+
+**C. The Days 4-5 raise fails, stays off.** California: threat .226 -> .299 (W, 2.5% bound +.041) and .329 -> .365 (F, -.069); added boxes right 43% and 31%. Marks 1 and 3 fail. Listed apart, northern and central California misses mark 1 by little (F bound -.004; .187 -> .266 and .218 -> .336; added boxes right 46% and 48%), the south fails marks 1, 2 and 3 (F: drawn / PP 1.63). The Days 4-5 Slights are still too small there: read them as a minimum.
+
+**The missing 12/1 rain (audit list) hardly matters for these storms.** With 4 in more 30-day rain in every box, California Moderates grow from 171 to 193 (Day 1), 241 to 273 (Day 2) and 295 to 326 boxes (Day 3) over all test maps, and Los Angeles Highs do not grow (22-23, 20-22, 19-20). The real gap is one day, and in Los Angeles / San Diego the weight of this rain is close to zero. It leaves the window by itself about 1/1/2027.
+
+**Exploratory, found after the fact: small Day 3 Moderates in northern California.** On 18 days Day 3 had a Moderate there; 8 had a PP Moderate near it, 16 a PP Slight in the region. Fewer than 8 boxes: 7 days, 28 boxes, none right or next to a right one. 8 or more: 11 days, 8 right. A minimum of 8 boxes on Day 3 would turn those 28 into Slights and lose nothing in these three seasons. **Limits:** the cut of 8 was chosen after seeing the days, one kept day had exactly 8 boxes and was right (12/21/2025), and there is no unseen set for Moderates. On Days 2 and 1 small patches are often right (3 of 7, 5 of 7 days), so it must not be used there. For the forecaster to decide; off until then.
