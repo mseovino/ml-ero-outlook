@@ -13840,7 +13840,7 @@ Why: the 12/25/2026 Day 1 update had Marginals and three Slights in New Jersey w
 | West, May-Sep (8.9%) | fails | fails | fails | fails | fails, 3498 of 46083 |
 
 - Counts are Marginal / Slight boxes with a flash flood warning or report in the box. In the East from October to April the four are one day (2/17/2023, Kentucky / West Virginia / Virginia); the days not seen before give the same (4 of 348). None of the 378 was a Slight.
-- East, May-September passes at .05 and .15 but not at .10 on all days (one season: 4 of 82), so it is not steady. In the West a dry forecast is often wrong (a quarter of all verified summer boxes had under .25 in): no rule there.
+- East, May-September passes at .05 and .15 but not at .10 on all days (2026: 3 of 46), so it is not steady. In the West a dry forecast is often wrong (a quarter of all verified summer boxes had under .25 in): no rule there.
 - **12/25/2026:** the New Jersey / eastern Pennsylvania part has 15 boxes with 0.15 in at most in the box itself and up to 0.2 in next door. A limit of .10 clears 7 and leaves 2 of the 3 midday Slights, .20 clears 12 and all Slights, .25 clears all 15. By the rule fixed before, .25 is put to the forecaster (October-April, east of 95W, Day 1, overnight run and Day 1 update).
 - **Cause (exploratory):** with nothing changed but the rain of the day before (0 to 3 in), the first-stage chance in New Jersey on two dry January days went from under .01 to .03-.24; a third day reacted less (.00-.06). Wet soil alone did nothing. The second stage adds for city land and for low flash flood guidance even without rain. The live inputs of 12/25 are not on the laptop, so the split for that day is not exact.
-- **Limits:** 378 boxes on 50 days, two thirds of them in two seasons, most on stand-in maps; the midday update itself was not tested.
+- **Limits:** 378 boxes on 50 days, about 70% of them in two seasons, most on stand-in maps; the midday update itself was not tested.
