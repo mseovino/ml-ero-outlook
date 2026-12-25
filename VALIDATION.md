@@ -13765,5 +13765,5 @@ The live Oregon / Washington Slight rule against the draft, last winter: false b
 | 191a Pacific Northwest Days 4-5 | same factors chosen, passes | gain +.031, same factors chosen, passes, no storm lost | holds |
 | 251g Oregon / Washington Slights, rule as live | false 240 -> 176 (-27%), right 116 -> 108 (-7%) | false 212 -> 154 (-27%), right 144 -> 130 (-10%) | weaker |
 
-251g had missed its limit for right boxes (5%) on v5.4 already and misses it by more now. Of the 72 boxes it cut last winter 58 are false and 14 right. The fixed scorecard for last winter goes from TRADE-OFF to NOT BETTER (rule fitted again: right boxes 144 -> 131). It stays live until the forecaster decides.
+251g had missed its limit for right boxes (5%) on v5.4 already and misses it by more now. Of the 72 boxes it cut last winter 58 are false and 14 right. The fixed scorecard for last winter goes from TRADE-OFF to NOT BETTER (rule fitted again: right boxes 144 -> 131). **Forecaster decision (12/25): it stays on**, knowing the weaker result; score it again at the end of the winter (valid through 3/31/2027) on v5.5, unchanged.
 The event 251d no longer has to catch is 10/13/2025 (one report of water in buildings, no longer a Moderate). The long-record models behind 251 were not trained again.
