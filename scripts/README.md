@@ -141,7 +141,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (411)
+## Research record (414)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -546,6 +546,9 @@ Groups:
 | `s285_hrrr_years` | 285-286: the 12Z HRRR step on Day 2 (207, 208) on summers 2022-2024, winters 2021-2025 and this fall's midday updates; `stepa 0`-`2`, `score`, `score 1` (285b), `fall` (286); summer confirmed, winter not |
 | `s287_nudger_years` | 287-288: a reduced twin of the summer impact adjustment on summers 2022-2024 (holds), and older summers added to the real one (fails); `inputs`, `fit 1`-`3`, `check 1`-`3`, `score`, `old 1`-`3`, `score 288` |
 | `s289_places` | 289: size of Marginals and Slights in thirteen places on more years (0 of 52 pass) |
+| `s290_self_size` | 290: map size corrected from how the last weeks verified (fails) |
+| `s291_marginal_edges` | 291-291b: the outer edge of the lifted Marginals trimmed; `card` = Marginal form of the 225 card |
+| `s291_edge_rates` | 291b: how often trimmed, kept and undrawn boxes verify, flood and are warned |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |

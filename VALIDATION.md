@@ -13689,3 +13689,15 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - **Two cards, our own maps, Days 1-3:** Oct-May (only the Midwest changes; region storms counted there) and Jun-Sep on the **June 2027 version** (`s259/maps`); each also by period for information. In addition each summer group must gain on the June version by itself: PP higher
   with P >= 80%, flood and warning threat scores not lower by more than .002.
 - **What follows:** Oct-May BETTER = to the forecaster now, with maps. Jun-Sep BETTER = part of the June refit, to be decided with it. Groups that fail on the June version are taken out and the card is run once more without them.
+
+### 291b Result (run 2026-12-24; output/s291_card.txt; rates: scripts/s291_edge_rates.py) - TRADE-OFF for the nine together; one group is BETTER by itself
+| Our own maps, Days 1-3 | PP Marginal+ | Flood | Warnings | Brier, UFVS with reports | Storms, PP; UFVS | Boxes (right) of PP |
+|---|---|---|---|---|---|---|
+| Oct-May, Midwest (711 maps) | .416 -> .424 | .176 -> .182 | .075 -> .080 | +.03%, worse | 14/7; 18/10 | 21,688 (10,997) -> 20,056 (10,666) of 15,756 |
+| Jun-Sep, June 2027 version (634 maps) | .436 -> .445 | .155 -> .160 | .105 -> .112 | +.03%, worse | 16/5; 18/4 | 338,713 (187,170) -> 309,154 (180,598) of 277,359 |
+| **Southeast only, Jun-Sep, Days 1-2 (425 maps)** | .400 -> .412 | .113 -> .122 | .081 -> .088 | -.02%, better | 2/1; 2/1 | 46,650 (23,352) -> 41,428 (22,301) of 35,034 |
+- **Four of five checks hold on both cards; the probability check fails** (P(worse) 100%), so neither is BETTER by the rule. No summer group had to be taken out.
+- **Why (information, looked up after the result):** the trimmed boxes verify against PP only 20-28% of the time, but flood by UFVS with reports 8% (Midwest, cool season), 10-11% (West, Plains) and 6% (Midwest, summer) of the time. The definition of a
+  Marginal is 5%. They are Marginals by definition and not by PP. In the Southeast in summer they flood 3.6% of the time (Arizona, Days 1-2: 2.6%), there both truths agree.
+- **What follows:** the **Southeast in summer, Days 1-2** (lifted boxes only where the smoothed map is at least .0405) joins the candidates for the June 2027 refit, with the forecaster's OK then. Arizona Days 1-2 misses the storm check against PP (6/8) and stays out.
+  The rest is a trade-off for the forecaster; the recommendation is to leave it, because Marginals are meant as flood probability. No other shares or bars.
