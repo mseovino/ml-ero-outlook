@@ -13513,3 +13513,18 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 | 4 Two storms better for each one worse | **met**: PP 59 and 17, UFVS 50 and 23 |
 - On our own maps (where the factors were found) the scorecard says BETTER: PP .276 -> .283, warnings .145 -> .146, storms 14 and 1.
 - **Reading:** the gain in PP is real and repeats every winter, but it is small (+.007 for the whole country), and the added boxes flood about half as often as those already drawn. It does not cover the warnings better or worse. It was "off for now" and stays so; it is shown with this table when the 12/22-24 storm is scored, as already planned.
+
+## 285 The 12Z HRRR on Day 2 (207, 208) on earlier years (plan written 2026-12-24, before any 285 number)
+- **Why:** the forecaster asked which old tests deserve a look on more years. 207 (HRRR in the midday Day 2 update, Jun-Sep) is the best June 2027 candidate but rests on two summers; 208 (the same, Oct-May) failed on one winter. HRRR
+  rain features for Day 2 exist for every day from 2022-01 and were only used to train Step A. No download.
+- **Data:** summers 2022, 2023, 2024 (Jun-Sep) and winters 2021-22 (from January), 2022-23, 2023-24, 2024-25 (Oct-May). Step A is retrained for each tested season without that season (summers: without that calendar year; winters: without
+  July-June around it), same settings and number of rounds. Step B is fitted on the 2025-26 days of the same season only, so it never sees the tested years.
+- **Two differences from 207, both known now:** (1) no midday update exists for those years, so the base is the overnight Day 2, which is 12 hours older than the HRRR: part of any gain is newer data, not HRRR. (2) no flash flood guidance for
+  those years, so Step B has no peak / FFG columns. The same reduced arm is therefore also scored on 2025-26 (leave one month out), to compare like with like.
+- **Score:** raw probabilities, number of boxes at each level fixed at the base's, by season; candidate values take the base's distribution by rank within the season (uses no flood data). Whole-week resamples.
+- **Marks, summers:** (1) PP Slight+ threat score higher in 3 of 3 summers, pooled P(better) >= 99%; (2) pooled Marginal+ not lower by more than .002, the .40 level not by more than .010; (3) UFVS label and warnings (Brier skill) each
+  P(worse) < 50%; (4) pooled Slight gain at least half of what the same arm gains on 2025-26; (5) HRRR of 7 days earlier keeps less than 1/3 of the gain; (6) no area (the 7 of 283) loses more than .010 where the base draws 300 or more Slight
+  boxes; (7) on the stand-in finished maps (usable for Slights on Day 2), moved by the same change in log-odds at a fixed number of Slight boxes, PP Slight+ is higher in at least 2 of 3 summers and pooled.
+- **Marks, winters:** the same, with 3 of 4 winters in (1) and (7).
+- **What follows:** summers pass = the June 2027 candidate stands on five summers instead of two; it still needs the first June days and the forecaster's OK. Summers fail = it is shown to the forecaster as doubtful. Winters pass = one check on the
+  midday updates of fall 2026, which 208 left untouched. Winters fail = closed for good on HRRR.
