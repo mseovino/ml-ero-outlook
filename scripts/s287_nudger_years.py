@@ -2,7 +2,8 @@
     V2A_TAG=2run python -m scripts.s287_nudger_years inputs        -> data/processed/s287/{dry,hrrr}.npz
     V2A_TAG=2run python -m scripts.s287_nudger_years fit LEAD       -> data/processed/s287/p{lead}.npz (three leads side by side)
     V2A_TAG=2run python -m scripts.s287_nudger_years check LEAD     -> data/processed/s287/c{lead}.npz (2025-26, leave one month out)
-    V2A_TAG=2run python -m scripts.s287_nudger_years score          -> output/s287.txt"""
+    V2A_TAG=2run python -m scripts.s287_nudger_years score          -> output/s287.txt
+Section 288: `old LEAD` (the twin fitted before July 2025), `score 288` -> output/s288.txt"""
 import os
 import sys
 
@@ -176,6 +177,15 @@ def check(d):
     np.savez(D / f"c{d}.npz", **{k: np.concatenate(x) for k, x in o.items()})
 
 
+def old_summers(d):
+    """Section 288: the twin fitted on valid 2021-09..2025-06, its adjustment (log-odds) on Jun-Sep 2025-26."""
+    Q = Data(d)
+    t = Q.warm & (Q.V >= 20250702)
+    b, a, n = Q.arm(Q.clean, Q.V <= 20250630, t, 600)
+    print(f"Day {d}: trees {n}, {(Q.V <= 20250630).sum()} days for the fit, {t.sum()} test days", flush=True)
+    np.savez(D / f"o{d}.npz", v=Q.V[t], D=(lgt(a) - lgt(b)).astype(np.float32))
+
+
 def score():
     from scripts.s200_score import truth
     from scripts.s253_ne_moderates import full_truth
@@ -238,6 +248,29 @@ def score():
         T = {a: sum(R[a].values()) for a in R}
         g[n] = tot(T["NEW6"]) - tot(T["BC"])
         out += [f"{n}, Jun-Sep 2025-26 ({len(R['BC'])} days), {a}: {show(T[a])}" for a in T]
+    if "288" in sys.argv:
+        out = []
+        for d in (1, 2, 3):
+            z, x = np.load(D / f"o{d}.npz"), real[d]
+            i = np.array([np.flatnonzero(z["v"] == v)[0] if (z["v"] == v).any() else -1 for v in x["v"]])
+            real[d] = x = {k: a[i >= 0] for k, a in x.items()}
+            x["T1"] = sig(lgt(x["BC"]) + z["D"][i[i >= 0]])
+            x["T2"] = sig((lgt(x["NEW6"]) + lgt(x["T1"])) / 2)
+        arms = ("BC", "OLD", "NEW6", "T1", "T2")
+        R, big = run(real, arms)
+        T, yr = {a: sum(R[a].values()) for a in arms}, (2025, 2026)
+        Y = {(a, y): tot(sum(x for v, x in R[a].items() if v // 10000 == y)) for a in arms for y in yr}
+        out.append(f"Jun-Sep 2025-26, {len(R['BC'])} days, as many boxes as PP")
+        out += [f"{a:4s} {show(T[a])}; 2025 {Y[a, 2025]:.3f}, 2026 {Y[a, 2026]:.3f}" for a in arms]
+        out += [f"{a:4s} boxes at its own lines, share of PP: " + " | ".join(f"Day {d} Slight+ {big[a, d, 2]:.2f} Moderate+ {big[a, d, 3]:.2f}" for d in (1, 2, 3)) for a in arms]
+        c = {a: csi(T[a]) for a in arms}
+        for a in ("T1", "T2"):
+            p = pbetter(R, a, "NEW6")
+            m = [tot(T[a]) >= tot(T["NEW6"]) + .01, p >= .95, all(Y[a, y] > Y["NEW6", y] for y in yr), (c[a][:, 0] >= c["NEW6"][:, 0] - .005).all(), (c[a][:, 1] >= c["NEW6"][:, 1] - .01).all(), war(T[a]) >= war(T["NEW6"]) - .005]
+            out.append(f"{a} over NEW6 {tot(T[a]) - tot(T['NEW6']):+.3f}, P(better) {p:.0%}: {[bool(x) for x in m]} -> {'information' if a == 'T1' else 'PASS' if all(m) else 'FAIL'}")
+        print("\n".join(out))
+        (C.OUTPUT / "s288.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+        return
     ok = g["real"] > 0 and g["twin"] >= g["real"] / 2
     out.append(f"gain in the sum: real {g['real']:+.3f}, twin {g['twin']:+.3f} -> twin {'good enough' if ok else 'NOT good enough: what follows is information only'}")
     arms = ("BC", "OLD", "NEW6", "MC", "MORE")
@@ -261,4 +294,4 @@ def score():
 
 
 if __name__ == "__main__":
-    {"inputs": inputs, "score": score}[sys.argv[1]]() if len(sys.argv) < 3 else {"fit": fit, "check": check}[sys.argv[1]](int(sys.argv[2]))
+    {"inputs": inputs, "score": score}[sys.argv[1]]() if len(sys.argv) < 3 or sys.argv[1] == "score" else {"fit": fit, "check": check, "old": old_summers}[sys.argv[1]](int(sys.argv[2]))

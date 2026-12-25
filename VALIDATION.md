@@ -13586,3 +13586,25 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
   higher in at least 2 of 3 summers.
 - **What follows:** 1 and 2 met = the June plan stands (final fit, parity run, the forecaster's OK). 1 not met = the forecaster is told before June that the adjustment may not carry over to other summers, and leaving it off becomes a real option.
   2 not met = the refit question is reopened. 3 met = a way to use older summers in the final fit gets its own plan. Nothing goes live from here.
+
+### 287 Result (run 2026-12-24; scripts/s287_nudger_years.py; output/s287.txt) - the twin is good enough, and all three marks are MET
+- **Twin check, Jun-Sep 2025-26:** gain in the sum +.078 (1.107 -> 1.185), the real one on the same days +.088 (1.360 -> 1.448).
+| Jun-Sep 2022-2024, 366 days, as many boxes as PP | Slight+ Days 1 / 2 / 3 | Moderate+ Days 1 / 2 / 3 | Sum | 2022 / 2023 / 2024 | Warnings |
+|---|---|---|---|---|---|
+| BC, no adjustment | .241 / .218 / .198 | .160 / .119 / .082 | 1.018 | .912 / 1.129 / 1.029 | .441 |
+| OLD, the kind in the repository | .261 / .222 / .202 | .196 / .143 / .123 | 1.147 | .979 / 1.216 / 1.192 | .451 |
+| **NEW6, corrected** | .259 / .222 / .201 | .202 / .144 / .122 | **1.150** | .985 / 1.216 / 1.198 | .452 |
+| MORE, corrected and more summers | .262 / .225 / .206 | .205 / .155 / .126 | **1.180** | 1.021 / 1.226 / 1.232 | .460 |
+1. **It helps in other summers: met.** +.132 over no adjustment, better in 3 of 3, P(better) 100%. Most of it is in the Moderates; Day 2-3 Slights gain little (+.003 to +.004).
+2. **The corrected version is no worse than the old one: met,** +.003, practically a tie, as in 204b.
+3. **More summers would make it better: met,** +.030, P(better) 100%, better in 3 of 3.
+- **For information, the size at the arms' own lines (share of the PP area):** fitted on 2025-26 only, Slights are 1.4-1.6 and Moderates 2.3-3.0 times the PP area in 2022-2024; fitted on more summers .9-1.2 and 1.2-1.5. 2025 and 2026 were active
+  (75 impact boxes a summer day, against 54 in 2022-2024), so what is learned from them alone draws too much in a quieter summer. The lines were set for the full first guess, so the exact ratios do not carry over to the live map.
+
+## 288 Older summers in the real summer adjustment (plan written 2026-12-24 after 287, before any 288 number)
+- **Why:** mark 3 of 287. The real adjustment cannot be fitted on older summers (its inputs do not exist there), but the twin can, and its inputs are live already (the West Coast and East steps read them).
+- **Setup:** the twin of 287 fitted once per lead on valid 2021-09-01..2025-06-30, so it has seen no day of the test. Its adjustment = log-odds after the trees minus log-odds of its own calibration. On Jun-Sep 2025-26 this is put on the **real**
+  calibrated values of 204 (leave one month out): **T1** = BC plus the twin's adjustment (the real trees not used). **T2** = halfway in log-odds between the real NEW6 and T1. No weight is fitted. T2 is the candidate, T1 is for information.
+- **Score:** as 287 (PP v5.4, as many boxes as PP, sum over Slight+, Moderate+ and three leads), 213 days.
+- **T2 replaces NEW6 in the recipe if:** sum at least .01 higher with P(better) >= 95%; higher in 2025 and in 2026; each lead Slight+ at least NEW6 - .005 and Moderate+ at least NEW6 - .01; warnings sum at least NEW6 - .005.
+- **What follows:** a pass changes the recipe for the final fit before June 2027 (still with parity run and the forecaster's OK). A fail leaves NEW6. One round, no other weights.
