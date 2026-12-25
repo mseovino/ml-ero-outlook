@@ -13382,3 +13382,23 @@ Second copy usable: yes (2024-10..2025-05: gate only .303 > B .274 > live .226, 
 - **SA:** the same regression for every Moderate box of the scope (value .40 to .70), so it can also take away boxes that the live rule keeps. SA takes the place of S if its score is higher on the fresh winters and on all winters, not lower on our own maps, and above S in 80% of resamples.
 - **S (or SA) is recommended to the forecaster only if** its score on all winters stays above live (1) without April 2-6, 2025; (2) with the line at 1 in 4 and at 2 in 5; (3) without any one cool season (each left out of the scoring in turn); (4) when fitted on the fresh winters only and scored on the later ones. Fitted on the later ones only and scored on the fresh ones is shown.
 - Nothing goes live from here without the forecaster's OK.
+
+### 280 Result (run 2026-12-24; scripts/s280_learned.py; output/s280.txt) - neither version meets all four marks: nothing is recommended, the live rule stays
+Day 3, East without the Northeast, October-May, all winters; score = right minus half of the wrong:
+
+| | boxes (right) | score | threat | fresh winters | 273 copy | our own maps |
+|---|---|---|---|---|---|---|
+| live | 1,282 (472, 37%) | 67 | .108 | 433 (19) | 787 (438) | 62 (15) |
+| S | 1,780 (692, 39%) | 148 | .149 | 640 (87) | 1,075 (590) | 65 (15) |
+| SA | 922 (415, 45%) | 162 | .103 | 409 (87) | 504 (327) | 9 (1) |
+
+| Mark (score above live) | S | SA |
+|---|---|---|
+| 1 without April 2-6, 2025 | yes, -98 / -111 | yes, -6 / -111 |
+| 2 line at 1 in 4 and 2 in 5 | yes | yes |
+| 3 without any one season | **no: without 2024-25 -176 / -174** | yes |
+| 4 fitted on the fresh winters, scored on the later ones | yes, 323 / 255 | **no, 162 / 255** |
+- SA does not take the place of S (above it in 58% of resamples).
+- **All of the gain of S comes from one active winter;** on the other seasons together it is level with live (2 points). Fitted on the later winters and scored on the fresh ones it is below live (-222 against -188). SA nearly empties our own maps (62 boxes -> 9, right 15 -> 1).
+- **Outcome for the forecaster's question of 276:** the middle option B is not the best one, and none of the 15 options is safely better than live when a wrong Moderate costs half of what a right one gains. If catching more is worth more false ones, B does that: right 472 -> 756, wrong 810 -> 1,398, threat .108 -> .153.
+- **Not to be repeated on these days:** more cutoffs of CAPE, soil, rain or value for this rule. New evidence is new storms; look again when this cool season is over.
