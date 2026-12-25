@@ -13665,3 +13665,27 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - **Where:** the seven areas of 283 and the thirteen places of 289, Days 1-2 and Day 3: 28 + 26 = 54 tests. Share chosen on the stand-ins, each season with the choice of the others.
 - **Marks:** 1-4 of 283. Nothing else. A summer pass must also hold on the June 2027 version maps of 289. By chance about .1 of 54 pass.
 - **A pass** goes through the 225 scorecard, then to the forecaster. One run; no other order, no other shares.
+
+### 291 Result (run 2026-12-24; scripts/s291_marginal_edges.py; output/s291.txt) - 9 of 54 pass all four marks (chance about .1)
+| Passes, lifted boxes kept | PP Marginal+, stand-ins | ours | Boxes, ours (right) |
+|---|---|---|---|
+| Midwest, Oct-May, Days 1-2, 50% | .372 -> .381 | .425 -> .438 | 14,842 (7,595) -> 13,210 (7,264) |
+| West outside the Pacific states, Jun-Sep, Days 1-2, 75% | .450 -> .457 | .454 -> .459 | 51,439 (30,982) -> 47,602 (30,015) |
+| Plains, Jun-Sep, Days 1-2, 50% | .354 -> .366 | .380 -> .396 | 50,398 (24,005) -> 41,253 (22,141) |
+| Midwest, Jun-Sep, Days 1-2, 50% | .400 -> .408 | .478 -> .487 | 54,401 (31,053) -> 47,938 (29,370) |
+| Southeast, Jun-Sep, Days 1-2, 75% | .388 -> .392 | .407 -> .413 | 40,646 (21,883) -> 36,336 (20,858) |
+| Arizona west of 110W, Jun-Sep, Days 1-2, 50% | .594 -> .605 | .589 -> .604 | 14,318 (9,289) -> 13,328 (9,066) |
+| West outside the Pacific states, Jun-Sep, Day 3, 75% | .422 -> .427 | .421 -> .423 | 25,482 (14,522) -> 23,845 (14,087) |
+| Midwest, Jun-Sep, Day 3, 75% | .370 -> .374 | .442 -> .446 | 26,930 (14,577) -> 25,399 (14,192) |
+| Arizona west of 110W, Jun-Sep, Day 3, 25% | .559 -> .573 | .532 -> .546 | 7,909 (4,578) -> 7,114 (4,379) |
+- Flood and warning threat scores rise as well in all nine, on both sets, so this is not only the smoothness of PP (227). The outer quarter of the lifted boxes verifies 16-24% of the time, the inner quarter 36-51%.
+- Cool season in the East: the Southeast and the Northeast do not want it, the Plains (Days 1-2 and Day 3) and the Midwest on Day 3 miss mark 1 only. The Pacific coast also misses mark 1 only on Days 1-2.
+- The gains are small: .002 to .016 in the threat score.
+
+## 291b The nine together (plan written 2026-12-24, before any 291b number)
+- **Rule T:** the nine groups with the bars found on the stand-ins, unchanged; inside Arizona west of 110W its own bar replaces that of the West. A trimmed box gets .04 (live it would keep its own value between .025 and .05). Slights and above stay.
+- **The 225 card judges Slights and cannot judge a change of Marginals.** Its Marginal form, fixed here: (1) UFVS with reports, Brier score below .40: P(worse) < 50%; (2) PP Marginal+ threat score higher with P >= 90%, Slight+ unchanged; (3) warnings,
+  Marginal+ threat score: P(worse) < 50%; (4) Moderates unchanged; (5) region storms, Marginal+: more better than worse against PP and against UFVS with reports. All hold = BETTER.
+- **Two cards, our own maps, Days 1-3:** Oct-May (only the Midwest changes; region storms counted there) and Jun-Sep on the **June 2027 version** (`s259/maps`); each also by period for information. In addition each summer group must gain on the June version by itself: PP higher
+  with P >= 80%, flood and warning threat scores not lower by more than .002.
+- **What follows:** Oct-May BETTER = to the forecaster now, with maps. Jun-Sep BETTER = part of the June refit, to be decided with it. Groups that fail on the June version are taken out and the card is run once more without them.
