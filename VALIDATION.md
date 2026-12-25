@@ -13570,3 +13570,19 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - **Why so little:** with the AI models already in the update, last winter's fit gives the HRRR almost no weight (.08 and .07, against 1.02 for the first guess). The large winter gains of 285 are gains over GEFS alone.
 - **Together, 285-286:** the summer step (207) is confirmed on three more summers and stays the June 2027 candidate. The winter step is worth another look only with a second complete winter of real midday updates (June 2027).
 - *Note on 285:* winter 2021-22 starts in October, not January: the laptop had those HRRR days too.
+
+## 287 The summer impact adjustment on summers it has never seen (plan written 2026-12-24, before any 287 number)
+- **Why:** the summer adjustment (152 / 155, switches on 2027-06-01) and its corrected version NEW6 (204b) were fitted and scored on Jul-Sep 2025 and Jun-Sep 2026 only. The forecaster asked for a check on 2022-2024.
+- **What can and cannot be tested:** the real one reads AI-model, ECMWF and flash flood guidance inputs and sits on the full first guess; none of that exists for 2022-2024. So a **reduced twin** is built the same way for every year: base = the GEFS
+  first guess; inputs = the base, the calibration, office factor, urban share, 30-day rain, season, the 20 GEFS rain and ingredient inputs of 251 (CAPE, moisture, low-level jet, storm motion among them) and, on Day 1, the 00Z HRRR 1-h and 3-h peaks
+  and total. Boxes with less than .25 in forecast in and around them keep the calibrated value (they hold 21-31% of the summer PP Slight boxes). Same trees, three seeds averaged; the minimum leaf is scaled to the smaller table (600).
+- **Arms:** BC = calibration only, corrected labels. OLD = calibration and adjustment on the old labels, 200 trees (the kind now in the repository). NEW6 = corrected labels, up to 600 trees. All three fitted on Jul 2025-Sep 2026, as the real one.
+  MORE = NEW6 fitted on Sep 2021-Sep 2026 without the tested calendar year; labels = Flash Flood Warnings or rain-driven flash flood reports (the report-only boxes of 2025-26 added where they exist).
+- **Score:** Jun-Sep 2022, 2023, 2024, Days 1-3, against PP v5.4. Each arm draws exactly as many Slight+ and Moderate+ boxes as PP had over the three summers, so only placement counts. "Sum" = threat scores of Slight+ and Moderate+ added over the
+  three leads. Whole-week resamples. The areas at the arms' own lines are printed for information.
+- **Is the twin good enough?** On Jun-Sep 2025-26 (leave one month out) its gain in the sum, NEW6 over BC, must be at least half of the real one's on the same days and the same measure. If not, everything below is information only.
+- **Marks:** (1) **does the adjustment help in other summers:** NEW6 over BC, sum higher in 3 of 3 summers, pooled P(better) >= 95%, Slight+ against warnings (sum over leads) not lower by more than .005. (2) **is the corrected version no worse than
+  the old one:** each lead Slight+ at least OLD - .005 and Moderate+ at least OLD - .01, sum at least OLD - .005, warnings sum at least OLD - .005. (3) **would more summers make it better:** MORE over NEW6, sum higher by .01 or more, P(better) >= 95%,
+  higher in at least 2 of 3 summers.
+- **What follows:** 1 and 2 met = the June plan stands (final fit, parity run, the forecaster's OK). 1 not met = the forecaster is told before June that the adjustment may not carry over to other summers, and leaving it off becomes a real option.
+  2 not met = the refit question is reopened. 3 met = a way to use older summers in the final fit gets its own plan. Nothing goes live from here.
