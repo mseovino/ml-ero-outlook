@@ -7,6 +7,7 @@
   4. Los Angeles / San Diego: a Moderate box where the long-record chance alone reaches 80% is shown as High (.70); a High there without it becomes a Moderate (.69).
   5. Oregon / Washington Slights (251g): a Slight whose value (ours averaged with the long-record chance of a PP Slight) is below the bar becomes a Marginal (.149);
      the bar keeps 80% of last winter's Slight cells. Nothing is added; Moderates and Marginals stay. Fit: scripts/s251g_river.py fit_live.
+  6. Northern California (Bay Area + rest of N California), Day 3 only: fewer than NORTH_MIN Moderate boxes in the region become Slights (294); off: NORTH_MIN = 0.
 Missing inputs -> that day unchanged. Values before the step are kept as pre_wa. Rollback: ENABLED = False. Fit: scripts/s251_package.py fit."""
 import datetime as dt
 from pathlib import Path
@@ -19,6 +20,7 @@ from scripts.impact_overlay import COOL, _small, day_rules, keep_corroborated, m
 ENABLED = True       # on since 2026-12-24, forecaster OK (VALIDATION 251d)
 MODERATES, LA_HIGH, SOIL, CALIFORNIA = True, True, False, False      # the parts, once ENABLED; SOIL and CALIFORNIA failed or were a trade-off (251)
 OW_SLIGHTS = True    # on since 2026-12-24, forecaster OK (VALIDATION 251g); False takes away only this part
+NORTH_MIN = 8        # on since 2026-12-25, forecaster OK (VALIDATION 294); Day 3 only, 0 takes away only this part
 HIGH_LINE = .80      # long-record chance of a PP Moderate in the Los Angeles / San Diego area that turns a Moderate box into a High
 K_DRY = .35
 FIT = Path(__file__).with_name("west_area.npz")
@@ -73,6 +75,17 @@ def la_high(g, L3, area):
     c = 1 / (1 + np.exp(-np.nan_to_num(L3.reshape(g.shape), nan=-20.)))
     x = np.where((area == 1) & (g >= .70 - E6), .69, g)
     return np.where((area == 1) & (g >= .40 - E6) & (c >= HIGH_LINE), np.maximum(g, .701), x)      # .701: exactly .70 is below the High line once stored as float32
+
+
+def small_north(g, area, day, least=None):
+    """Step 6: (map, boxes changed). Day 3: fewer than `least` Moderate boxes in the Bay Area + rest of N California together become .399 (Slight); left alone when
+    there is a High in the region."""
+    least = NORTH_MIN if least is None else least
+    v, w = np.nan_to_num(np.asarray(g, float)), (area == 2) | (area == 3)
+    m = w & (v >= .40 - E6)
+    if day != 3 or not 0 < m.sum() < least or (v[w] >= .70 - E6).any():
+        return g, 0
+    return np.where(m, .399, g), int(m.sum())
 
 
 def soil_step(g, cut):
@@ -218,7 +231,7 @@ def load_inputs(init):
 def step(init, sh, cal, raw, valid, model, aifs=None, inputs=None, parts=None):
     """(final grids, grids before the step, meta record). Any failure -> that day unchanged."""
     sh, before, rec = dict(sh), {}, {}
-    mod, soil, cal_s, high, ow = (*parts, False)[:5] if parts else (MODERATES, SOIL, CALIFORNIA, LA_HIGH, OW_SLIGHTS)
+    mod, soil, cal_s, high, ow, north = (*parts, False, False)[:6] if parts else (MODERATES, SOIL, CALIFORNIA, LA_HIGH, OW_SLIGHTS, NORTH_MIN > 0)
     days = [d for d in sorted(sh) if (applies(d, valid[d]) if parts is None else d in (1, 2, 3) and valid[d] // 100 % 100 in COOL)]
     if not days:
         return sh, before, rec
@@ -245,6 +258,8 @@ def step(init, sh, cal, raw, valid, model, aifs=None, inputs=None, parts=None):
                 g = california(g, was, S, area, L[0].reshape(g.shape))
             if high:
                 g = la_high(g, L[2], area)
+            if north:
+                g, r["north_small_cut"] = small_north(g, area, d)
             if ow:
                 g, r["ow_slights_cut"] = ow_slights(g, cal[d], d, X, ok, F)
             r["high_added"] = int(((g >= .70 - E6) & (np.nan_to_num(np.asarray(g0, float)) < .70 - E6)).sum())

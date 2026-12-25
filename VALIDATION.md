@@ -13792,7 +13792,7 @@ W = winter 2025-26 and F = this fall to 12/17 (our own maps, today's rules), C =
 | | W | F | C | S | reading fixed before |
 |---|---|---|---|---|---|
 | California Slight+, Days 1-3 | .81 (79%) | .76 (85%) | .64 (83%) | .77 (83%) | mixed: right size to a bit small |
-| California Moderate+, Days 1-3 | 1.02 (63%) | .66 (90%) | 1.10 (40%) | - | mixed |
+| California Moderate+, Days 1-3 (corrected, 294a) | 1.13 (62%) | .64 (90%) | 1.90 (34%) | - | mixed |
 | California Slight+, Days 4-5 | .33 (84%) | .40 (94%) | - | - | too small |
 | California Moderate+, Days 4-5 | .29 (72%) | .37 (100%) | - | - | too small |
 | Oregon / Washington Slight+, Days 1-3 | .74 (42%) | 38 boxes, PP 0 | .32 (22%) | .66 (26%) | too few PP boxes to say by the rule |
@@ -13810,3 +13810,11 @@ W = winter 2025-26 and F = this fall to 12/17 (our own maps, today's rules), C =
 **The missing 12/1 rain (audit list) hardly matters for these storms.** With 4 in more 30-day rain in every box, California Moderates grow from 171 to 193 (Day 1), 241 to 273 (Day 2) and 295 to 326 boxes (Day 3) over all test maps, and Los Angeles Highs do not grow (22-23, 20-22, 19-20). The real gap is one day, and in Los Angeles / San Diego the weight of this rain is close to zero. It leaves the window by itself about 1/1/2027.
 
 **Exploratory, found after the fact: small Day 3 Moderates in northern California.** On 18 days Day 3 had a Moderate there; 8 had a PP Moderate near it, 16 a PP Slight in the region. Fewer than 8 boxes: 7 days, 28 boxes, none right or next to a right one. 8 or more: 11 days, 8 right. A minimum of 8 boxes on Day 3 would turn those 28 into Slights and lose nothing in these three seasons. **Limits:** the cut of 8 was chosen after seeing the days, one kept day had exactly 8 boxes and was right (12/21/2025), and there is no unseen set for Moderates. On Days 2 and 1 small patches are often right (3 of 7, 5 of 7 days), so it must not be used there. For the forecaster to decide; off until then.
+
+**294a. Correction, and the northern California minimum goes live (2026-12-25, forecaster's OK the same day).**
+- **What was wrong:** the replay check before going live did not match the tables above. (1) Our own maps had been rebuilt with one version of the long-record model; the live code averages two (with and without recent rain). (2) The winter 2024-25 copy had no western Moderate rule at all. Both are now built as live (`maps`, `copy`). Slights, Marginals, Days 4-5 and parts B and C do not change; the Moderate numbers do, and these replace the ones in "By single day" and "small Day 3 Moderates" above.
+- **California Moderates, drawn / PP on Days 1, 2, 3:** .74, 1.17, 1.48 (W), .65, .61, .65 (F), 1.30, 1.88, 2.54 (C). Northern California on Day 3: 2.47 (W), 1.21 (F), 2.44 (C), right or next to a right one 43%, 94%, 23%. So Day 3 Moderates there are hotter than first written. Los Angeles / San Diego on Day 3: .79, .52, .92; right or next to 89%, 100%, 100%.
+- **Small Day 3 Moderates in northern California, as live:** Moderates on 17 days. Fewer than 8 boxes: **5 days** (not 7), 20 boxes, none right or next to a right one (1/3, 2/23, 2/24 and 4/11/2026; 3/12/2025). 8 or more: 12 days, 7 right. The smallest right one has 9 boxes.
+- **Rule:** Day 3, October-May: fewer than 8 Moderate boxes in the Bay Area + rest of N California together become Slights (.399); nothing is done when the region has a High. The REFS step comes after it and treats them as any other Slight.
+- **Checks:** 7 new unit tests; the whole live western step replayed from the real inputs on 713 of our own maps (6 without inputs), with and without the rule: 4 maps change, only those boxes, nothing outside the region. The runs of 12/24 and 12/25/2026 would not have changed.
+- **Limits:** five days, chosen after seeing them. It does not touch the large false areas (12/25/2025, 11/20 and 11/22/2024), which make most of the Day 3 excess. Look at it again when this season's storms are in; rollback: `NORTH_MIN = 0` in `scripts/west_area.py`. The number of boxes changed in a run is `north_small_cut` in `meta_impactov.json`.

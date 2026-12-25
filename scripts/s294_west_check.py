@@ -1,5 +1,5 @@
 """Section 294: is the West too hot, too small or about right on PP v5.5, by area and lead; storm after storm; the parked Days 4-5 raise (VALIDATION.md 294, plan first).
-    python -m scripts.s294_west_check maps | sizes | series | raise | leads | north"""
+    python -m scripts.s294_west_check maps | copy DAY | sizes | series | raise | leads | north | replay PART PARTS"""
 import os
 
 os.environ.setdefault("V2A_TAG", "2run")
@@ -28,31 +28,75 @@ def area():
     return np.where((a == 0) & np.isin(reg, ("Pacific", "WEST other")) & L, 8, np.where(L, a, 0))
 
 
-def maps():
-    """Our own maps with the western rules as live, without the REFS step -> s294/own.npz ('<valid>_<day>')."""
+def inputs(s, rain):
+    """The live inputs of run s from disk (member rain, control-member fields, recent rain), or None."""
+    f5 = next((p for p in (PR / "sev5_inputs" / f"{s}.npz", S.D / "sev5" / f"{s}.npz") if p.exists()), None)
+    fi = PR / "gefs_refcst_ingr" / f"opi_{s}.npz"
+    return None if f5 is None or not fi.exists() else (dict(np.load(f5)), dict(np.load(fi)), WA.recent_rain(s, rain))
+
+
+def short_rain(name):
+    """A short copy of the rain archive (it is read once per run)."""
     D.mkdir(exist_ok=True)
-    model, F = json.loads(IO.MODEL.read_text()), dict(np.load(WA.FIT))
-    ar, o = np.asarray(F["area"]).reshape(L.shape), {}
-    for d in range(1, 6):
-        if d >= 4:
-            for (v, k), (_, _, f) in {**S._bases(), **S._falls()[0]}.items():
-                if k == d and v <= LAST:
-                    o[f"{v}_{d}"] = np.nan_to_num(f)
+    with np.load(PR / "st4_cell_daily.npz") as z:
+        k = z["dates"].astype(int) >= 20250801
+        np.savez(D / name, dates=z["dates"][k], q=z["q"][k])
+    return D / name
+
+
+def maps():
+    """Our own maps with the western Moderate rules exactly as live (west_area.step from the real inputs, without the Oregon / Washington Slight part and without the
+    northern California minimum of 294), before the REFS step -> s294/own.npz ('<valid>_<day>')."""
+    import datetime as dt
+    rain, model, G = short_rain("rain_maps.npz"), json.loads(IO.MODEL.read_text()), {**S._bases(), **S._falls()[0]}
+    o, runs, miss = {}, {}, []
+    for (v, d), (_, cal, f) in G.items():
+        if v > LAST:
             continue
-        t = IO.day_rules(model, d)[0]
-        R, M, _ = S.prepare(d)
-        for (v, _), (_, cal, fin) in M.items():
-            if v > LAST:
-                continue
-            r, g = np.flatnonzero(R["v"] == v), np.nan_to_num(np.asarray(fin, float))
-            if len(r):
-                post = np.nan_to_num(cal) if v >= 20261001 else IO.mdt_remap(np.nan_to_num(cal), t)
-                G = np.full((3, L.size), np.nan)
-                G[2, R["i"][r]] = R["La"][r]
-                g = WA.la_high(WA.moderates(g, WA.scores(g, post, G, F[f"bars_{d}_0"], ar), ar, d, model, S.aifs_in(v, d)), G[2], ar)
-            o[f"{v}_{d}"] = g
-    np.savez_compressed(D / "own.npz", **{k: g.astype(np.float32) for k, g in o.items()})
-    print("saved", len(o), "maps", {d: sum(k.endswith(f"_{d}") for k in o) for d in range(1, 6)})
+        o[f"{v}_{d}"] = np.nan_to_num(f).astype(np.float32)
+        if d <= 3 and not warm(v):
+            runs.setdefault(f"{day(v) - dt.timedelta(d - 1):%Y%m%d}", {})[d] = v
+    for s, val in sorted(runs.items()):
+        inp = inputs(s, rain)
+        if inp is None:
+            miss += [f"{v}_{d}" for d, v in val.items()]
+            continue
+        cal = {d: np.nan_to_num(G[v, d][1]) if v >= 20261001 else IO.mdt_remap(np.nan_to_num(G[v, d][1]), IO.day_rules(model, d)[0]) for d, v in val.items()}
+        sh, _, rec = WA.step(s, {d: o[f"{v}_{d}"] for d, v in val.items()}, cal, None, val, model, {d: S.aifs_in(v, d) for d, v in val.items()}, inp, (True, False, False, True, False, False))
+        for d, v in val.items():
+            assert "error" not in rec[str(d)], rec[str(d)]
+            o[f"{v}_{d}"] = sh[d]
+    rain.unlink()
+    np.savez_compressed(D / "own.npz", **o)
+    print("saved", len(o), "maps", {d: sum(k.endswith(f"_{d}") for k in o) for d in range(1, 6)}, "| without inputs, left as before the rule:", miss)
+
+
+def copy(d):
+    """The winter 2024-25 copy with the western Moderate rule, long record fitted before 10/2024 (mean of the versions with and without recent rain, as live) -> s294/copy_<d>.npz."""
+    from scripts.s268_ceiling import IX, IY
+    d, model, F, t = int(d), json.loads(IO.MODEL.read_text()), dict(np.load(WA.FIT)), np.load(S.D / "truth.npz")
+    ar, P = np.asarray(F["area"]).reshape(L.shape), {int(v): c for v, c in zip(t["dates"], t["cat"])}
+    v, i, a, X = S.loadx(d)
+    ok = np.isin(v, list(P))
+    v, i, a, X = v[ok], i[ok], a[ok], X[ok]
+    nr = {int(x): ndi.maximum_filter(P[int(x)] >= 3, 3).ravel() for x in np.unique(v)}
+    y = np.array([nr[int(x)][j] for x, j in zip(v, i)])
+    tr, te, La = v < 20241001, (v >= 20241001) & (v <= 20250531), np.full(len(v), np.nan)
+    full = S.SETS["G2"][0]
+    for k in range(1, 8):
+        m = a == k
+        q = m if len(np.unique(v[m & tr & y])) >= 8 else ((a >= 6) if k == 7 else (a > 0))
+        if (m & te).any():
+            La[m & te] = sum(S.Logit().fit(S.design(X[q & tr], a[q & tr], c, False), y[q & tr]).lin(S.design(X[m & te], a[m & te], c, False)) for c in (full, [n for n in full if not n.startswith("wet")])) / 2
+    z, o = np.load(PR / "s273" / f"copy_{d}.npz"), {}
+    for x, g in zip(z["v"].tolist(), z["copy"]):
+        if 20241001 <= x <= 20250531:
+            f, r, G = np.zeros(L.shape), np.flatnonzero(v == x), np.full((3, L.size), np.nan)
+            f[IY, IX] = g
+            G[2, i[r]] = La[r]
+            o[str(x)] = WA.la_high(WA.moderates(f, WA.scores(f, f, G, F[f"bars_{d}_0"], ar), ar, d, model, S.aifs_in(x, d)), G[2], ar)[L].astype(np.float32)
+    np.savez_compressed(D / f"copy_{d}.npz", **o)
+    print("copy, Day", d, len(o), "maps")
 
 
 def rows():
@@ -65,12 +109,12 @@ def rows():
         if v in P and not warm(v):
             out.append(("W" if v < 20260601 else "F", v, d, z[k][L], P[v], U.get(v), W.get(v)))
     for d in (1, 2, 3):
-        q = np.load(PR / "s283" / f"maps_{d}.npz")
+        q, cp = np.load(PR / "s283" / f"maps_{d}.npz"), dict(np.load(D / f"copy_{d}.npz"))
         for v, c, real in zip(q["v"].tolist(), q["copy"], q["real"]):
             if not real and v in P and not warm(v):
                 s = "C" if 20241001 <= v <= 20250531 else "S" if v < 20240601 else None
                 if s:
-                    out.append((s, v, d, c, P[v], U.get(v), W.get(v)))
+                    out.append((s, v, d, cp[str(v)] if s == "C" else c, P[v], U.get(v), W.get(v)))
     return out
 
 
@@ -213,5 +257,44 @@ def north(small=8):
     (C.OUTPUT / "s294_north.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+def replay(part, parts):
+    """The whole live western step (west_area.step) on our own past maps from the real inputs, with and without the northern California rule."""
+    import datetime as dt
+    model, G = json.loads(IO.MODEL.read_text()), {**S._bases(), **S._falls()[0]}
+    A, q = np.asarray(np.load(WA.FIT)["area"]).reshape(L.shape), {}
+    for v, d in G:
+        if d <= 3 and v <= LAST and not warm(v):
+            q.setdefault(f"{day(v) - dt.timedelta(d - 1):%Y%m%d}", {})[d] = v
+    D.mkdir(exist_ok=True)
+    rain = D / f"rain_{part}.npz"                                                       # a short copy of the rain archive, read only once per run otherwise
+    with np.load(PR / "st4_cell_daily.npz") as z:
+        k = z["dates"].astype(int) >= 20250801
+        np.savez(rain, dates=z["dates"][k], q=z["q"][k])
+    n = miss = bad = 0
+    for s in sorted(q)[int(part)::int(parts)]:
+        f5 = next((p for p in (PR / "sev5_inputs" / f"{s}.npz", S.D / "sev5" / f"{s}.npz") if p.exists()), None)
+        fi = PR / "gefs_refcst_ingr" / f"opi_{s}.npz"
+        if f5 is None or not fi.exists():
+            miss += len(q[s])
+            continue
+        val, inp = q[s], (dict(np.load(f5)), dict(np.load(fi)), WA.recent_rain(s, rain))
+        cal = {d: np.nan_to_num(G[v, d][1]) if v >= 20261001 else IO.mdt_remap(np.nan_to_num(G[v, d][1]), IO.day_rules(model, d)[0]) for d, v in val.items()}
+        go = lambda north: WA.step(s, {d: np.nan_to_num(G[v, d][2]).astype(np.float32) for d, v in val.items()}, cal, {d: G[v, d][0] for d, v in val.items()}, val, model, {d: S.aifs_in(v, d) for d, v in val.items()}, inp, (True, False, False, True, True, north))
+        (a, _, ra), (b, _, rb) = go(False), go(True)
+        for d, v in val.items():
+            if "error" in ra[str(d)] or "error" in rb[str(d)]:
+                print("ERROR", s, d, ra[str(d)].get("error"), rb[str(d)].get("error"))
+                bad += 1
+                continue
+            c, w, n = a[d] != b[d], (A == 2) | (A == 3), n + 1
+            m = int(((a[d] >= .40 - E) & w).sum())
+            right = (not c.any() or d == 3 and not (c & ~w).any() and c.sum() == m < 8 and (b[d][c] == np.float32(.399)).all() and (a[d][c] >= .40 - E).all()) and (c.any() or not (d == 3 and 0 < m < 8))
+            bad += not right
+            if c.any() or not right:
+                print(f"changed {v} Day {d}: {int(c.sum())} boxes to Slight, {int((c & ~w).sum())} outside the region", "" if right else "WRONG")
+    rain.unlink()
+    print(f"part {part}: {n} maps replayed, {miss} without inputs, {bad} wrong")
+
+
 if __name__ == "__main__":
-    {"maps": maps, "sizes": sizes, "series": series, "raise": lift, "leads": leads, "north": north}[sys.argv[1]]()
+    {"maps": maps, "sizes": sizes, "series": series, "raise": lift, "leads": leads, "north": north, "replay": replay, "copy": copy}[sys.argv[1]](*sys.argv[2:])
