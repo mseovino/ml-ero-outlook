@@ -1,5 +1,5 @@
 """Section 281: East Day 3 Moderates outside the Northeast placed with a long record of GEFS reforecasts, 2007-2019 (VALIDATION.md 281, plan committed first; needs s279).
-    V2A_TAG=2run python -m scripts.s281_east_long table | fit | score"""
+    V2A_TAG=2run python -m scripts.s281_east_long table | fit | score | package (the live fit file) | parity (live code against the test)"""
 import os
 
 os.environ.setdefault("V2A_TAG", "2run")
@@ -110,9 +110,9 @@ def fit():
     (C.OUTPUT / "s281_fit.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
-def score():
+def rows():
+    """The scored days: candidate boxes with our value, the long record, truth and the live masks."""
     import lightgbm as lgb
-    from scripts.s251_west_coast import auc
     P, model, rest, east, edge, q80 = setup()
     n, m = pickle.load(open(D / "model.pkl", "rb"))
     z = np.load(D / "table.npz")
@@ -145,6 +145,13 @@ def score():
     S = {"P1": (a - a.mean()) / a.std() / 2 + (b - b.mean()) / b.std() / 2, "P2": b}
     season, st, wk = (np.array(x) for x in zip(*[(yr(r["v"]), r["s"], day(r["v"]).toordinal() // 7) for r in R]))
     base = np.array([[r["hr"], r["high"], r["pp"]] for r in R], float)
+    return n, m, R, J, y, a, b, lv, bb, S, season, st, wk, base, miss
+
+
+def score():
+    from scripts.s251_west_coast import auc
+    n, m, R, J, y, a, b, lv, bb, S, season, st, wk, base, miss = rows()
+    N = np.bincount(J, minlength=len(R))
 
     def table_(keep):
         return base + np.stack([np.bincount(J, keep & y, len(R)), np.bincount(J, keep, len(R)), np.zeros(len(R))], 1)
@@ -175,6 +182,59 @@ def score():
         out.append(f"{p}: marks {[bool(x) for x in g]} => {'MEETS ALL' if all(g) else 'MISSES'}; without one season (score, live) {one}; without April 2-6, 2025 {sc(p, apr):.1f} against {sc('live', apr):.1f}")
     print("\n".join(out))
     (C.OUTPUT / "s281.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def package():
+    """scripts/east_long.npz: the ridge model of 281, the scales and one bar from all seasons, climate quantiles and terrain slopes for the live step."""
+    from scripts.s137_highsep import MCLIM, QL
+    from scripts.s168_ivt import _terrain
+    n, m, R, J, y, a, b, lv, *_, S, season, st, wk, base, miss = rows()
+    bar = np.sort(S["P1"])[-int(lv.sum())]
+    area = np.zeros(L.size, np.uint8)
+    area[cells()] = 1
+    near, w = ndi.maximum_filter(area.reshape(L.shape) > 0, 9).ravel(), area > 0
+    with np.load(MCLIM) as z:
+        c = {f"clim_{DAY}": z[f"{DAY}_g5_mean24_in"].reshape(len(z["centres"]), len(QL), -1)[:, :, near].astype(np.float32), "centres": z["centres"], "ql": np.asarray(QL)}
+    e, t = _terrain()[:2]
+    f = C.ROOT / "scripts" / "east_long.npz"
+    np.savez_compressed(f, area=area.reshape(L.shape), near=near, dzde=e.ravel()[w], dzdn=t.ravel()[w], mean=m.m, sd=m.s, coef=m.f.coef_[0], intercept=m.f.intercept_[0],
+                        scale=np.array([a.mean(), a.std(), b.mean(), b.std(), bar]), **c)
+    keep = S["P1"] >= bar
+    print("bar", round(float(bar), 4), "boxes", int(keep.sum()), "live", int(lv.sum()), "right", int((keep & y).sum()), "file", round(f.stat().st_size / 1e6, 2), "MB")
+
+
+def parity():
+    """The live step on every scored day with a Moderate box, from the run's own input files, against the test."""
+    from concurrent.futures import ProcessPoolExecutor
+    n, m, R, J, y, a, b, lv, *_, S, season, st, wk, base, miss = rows()
+    keep = S["P1"] >= np.sort(S["P1"])[-int(lv.sum())]
+    A, P = {(q, d): g for q, days in samples().items() for d, g in days}, []
+    for j, r in enumerate(R):
+        if len(r["y"]):
+            P.append((r["v"], A[r["s"], r["v"]], keep[J == j], r["lr"]))
+    with ProcessPoolExecutor(4) as ex:
+        o = [x for x in ex.map(_one, P, chunksize=8)]
+    bad = [x[0] for x in o if x[1]]
+    print("days", len(o), "boxes", sum(x[3] for x in o), "different", sum(x[1] for x in o), "on", bad[:10], "largest difference of the long record", max(x[2] for x in o), "failed", [x[0] for x in o if x[4]])
+
+
+def _one(a):
+    from scripts import east_long as EL, west_area as WA
+    v, g, keep, lr = a
+    s = (day(v) - dt.timedelta(DAY - 1)).strftime("%Y%m%d")
+    try:
+        with np.load(EL.FIT) as z:
+            F = {k: z[k] for k in z.files}
+        f = next(p for p in (PR / "sev5_inputs" / f"{s}.npz", PR / "s251" / "sev5" / f"{s}.npz") if p.exists())
+        with np.load(f) as z:
+            S5 = {k: z[k] for k in z.files if k.startswith("3_g5")}
+        with np.load(PR / "gefs_refcst_ingr" / f"opi_{s}.npz") as z:
+            I = {k: z[k] for k in z.files}
+        x = EL.chance(DAY, v, S5, I, WA.recent_rain(s, PR / "st4_cell_daily.npz"), F)
+        c, k = EL.place(g, x, F)
+        return v, int((k[c] != keep).sum()), float(np.abs(x[c] - np.maximum(lr, -9)).max()), int(c.sum()), ""
+    except Exception as e:
+        return v, 0, 0., 0, str(e)[:200]
 
 
 if __name__ == "__main__":

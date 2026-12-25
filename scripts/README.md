@@ -13,7 +13,7 @@ Groups:
 
 **Before removing or changing a script:** the groups below were made on an earlier date. These files are filed under research or tools but are also reached from a live entry point (checked 2026-12-24, import by import, upper bound): `ablation57`, `calibrate3`, `live_refs`, `lsr_serious`, `opgefs_ingr_pull`, `recursive_stack`, `refcst_ingr_pull`, `refs_backfill`, `refs_last`, `robustness`, `run_v3`, `s137_highsep`, `s142_highmodel`, `s148_office_factor`, `s157_imp_intensity`, `s158_layer_audit`, `s159_clean_truth`, `s160_ingredients`, `s164_two_tier`, `s178_refit_below_mdt`, `s198_flash_refit`, `s198b_score`, `s200_rrfs_d2`, `s200_score`, `s201_score`, `s205_nbm_impact`, `s206_unseen_fall`, `s212_seats`, `s213_final`, `s215_prob`, `s222_last`, `s223_small_slights`, `s224_midday_last`, `s225_scorecard`, `s226_hrrr_last`, `s227_smooth`, `s228_rest`, `s235_score`, `time_retrain`, `v2_forward`.
 
-## Live pipeline: entry points (25)
+## Live pipeline: entry points (26)
 
 | Script | What it does (first docstring line) |
 |---|---|
@@ -25,6 +25,7 @@ Groups:
 | `live_archive` | Prospective archive: run today's Day 1-3 ML ERO from the 00Z GEFS and save it with provenance, before the verifying periods end. |
 | `live_fixes` | Corrected reruns of archived live runs, for display only (the archive itself is never modified, and live scoring keeps using what was issued). |
 | `east_cool` | Live, last step of the impact layer: East Oct-May MDT limits on Days 3-5 and the "higher-end potential" mask (VALIDATION.md 187, 189). |
+| `east_long` | Live, right after `east_cool` (VALIDATION 281): Day 3 Moderates in the East outside the Northeast placed with a long record, Oct-May. Input `east_long.npz` (made by `s281_east_long package`). |
 | `west_cool` | Live, after `east_cool`: Pacific Northwest Oct-May Days 4-5 turned down by soil wetness (VALIDATION 191a); the raise for the rest of the West (194) is in the file but off. Input `pnw_soil_q70.npz`. |
 | `west_area` | Live, after `west_cool` (VALIDATION 251): West Coast Moderates by area, Days 1-3, Oct-May, the Los Angeles / San Diego High, and fewer Oregon / Washington Slights (251g). Input `west_area.npz` (made by `s251_package fit` with S251_DIR=s251d). |
 | `live_impact_overlay` | Live, display only (VALIDATION.md 115c / Phase 2): impact-scale first guess shadow for an init. |
@@ -539,7 +540,7 @@ Groups:
 | `s278_stretch_mismatch` | 278: 251d / 251g fitted before the Days 2-3 stretch, used after it; effect on Moderates and (`slights`) Oregon / Washington Slights; live left as is |
 | `s279_east_options` | 279: 15 options for the East Day 3 Moderate rule outside the Northeast on winters 2021-2024 (second copy of our map), the 273 copy and our own maps; `copy`, `fields`, `score`, `rates`; the middle option of 276 fails |
 | `s280_learned` | 280: stress test of a learned score for the same boxes; not recommended, live rule stays |
-| `s281_east_long` | 281: the same Moderates placed with a model of 12 older winters (GEFS reforecasts 2007-2019); `table`, `fit`, `score`; P1 meets all marks, waits for the forecaster |
+| `s281_east_long` | 281: the same Moderates placed with a model of 12 older winters (GEFS reforecasts 2007-2019); `table`, `fit`, `score`, `package` (writes `east_long.npz`), `parity`; P1 meets all marks, live in `east_long` |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |

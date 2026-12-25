@@ -26,6 +26,10 @@ EAST_COOL = ("last step, since 2026-12-22 (VALIDATION 187): Day 3 MDT needs a ca
              "on Days 3-5 also needs GEFS CAPE >= 150 or soil moisture >= the 80th percentile (Northeast: CAPE only), and Day 3 "
              "rain >= 3 in on wet ground outside the Northeast keeps it")
 
+EAST_LONG = ("since the 2026-12-25 00Z run (VALIDATION 281), in place of the Day 3 rules of the row above: a cell at .40-.70 before the East step stays MDT where the mean of two "
+             "standardised log-odds (our value; a ridge logistic model of PP Moderates 2007-2019 on GEFS rain, rarity, extent, CAPE, moisture, IVT, upslope, recent rain, place and "
+             "month) reaches one bar set to the old rules' number of MDT cells, else .39 and hatched; missing inputs -> the old rules; `pre_el` keeps their map")
+
 
 WEST_COOL = ("last step, since 2026-12-22 (VALIDATION 191a): the calibrated value and the first guess are multiplied by .35 on dry ground and .85 on wet "
              "ground (GEFS soil moisture >= the 70th percentile) and the area rules run again; values only go down")
@@ -361,6 +365,7 @@ def main():
         ("QPF floor", f"first guess >= {r['Q_r']}, AIFS >= {r['Q_in']} in", "at least SLGT"),
         ("V'", r["V"], "Model B severity >= tau and calibrated >= .40 -> keep the calibrated MDT"),
         ("East cool", "Oct-May, not Pacific / WEST other (`scripts/east_cool.py`)", EAST_COOL),
+        ("East long record", "Oct-May, Day 3, not Northeast / Pacific / WEST other (`scripts/east_long.py`, `east_long.npz`)", EAST_LONG),
         ("Pacific Northwest cool", "Oct-May, Days 4-5, lat >= 45N and lon <= 120W (`scripts/west_cool.py`)", WEST_COOL),
         ("West Coast by area", "Oct-May, Days 1-3, California, Oregon, Washington (`scripts/west_area.py`, `west_area.npz`)", WEST_AREA),
         ("REFS step",

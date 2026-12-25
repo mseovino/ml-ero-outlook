@@ -8,6 +8,7 @@ Last step of the live impact layer, valid months Oct-May, all regions except Pac
              day) or 0-10 cm soil moisture at the start of the valid day at or above the cell's Oct-May 80th percentile
              (scripts/east_soil_q80.npz, 2021-2026); else .39. In the Northeast only CAPE counts (189b).
              Day 3 outside the Northeast: >= 3 in of GEFS-mean rain on wet ground keeps, or gives back, an MDT (189c). HIGH is unchanged. Missing inputs -> unchanged.
+Since 281 scripts/east_long.py redraws Day 3 outside the Northeast after this step; there these rules are only the fallback.
 Cells that lose MDT are returned as the "higher-end potential" mask (hatched on the map).
 Rollback: ENABLED = False (all) or GATE = False (section 189 only). Values before this step are kept in day*_impactov.npz as pre_ec."""
 from pathlib import Path
