@@ -13848,4 +13848,5 @@ Why: the 12/25/2026 Day 1 update had Marginals and three Slights in New Jersey w
 ## 295b A higher rain limit for the East, October-April (plan written 2026-12-25, before any number above .25 in on the five years; forecaster asked for no outlook in the Northeast that day besides Maine)
 .25 in leaves 7 southern New England Marginals of 12/25/2026, under leftover showers of up to 0.4 in. Seen before: 231 boxes under .40 in on our own 2025-26 maps, 2 with a warning or report.
 - Same maps, rain, truth, group (East of 95W, October-April) and four marks as 295, with T = .30, .35, .40, .45, .50 in. Added mark (5): the boxes a higher limit adds over .25 in must themselves have a 95% upper bound under 5%, on all days and on the days before 2025-10.
-- The smallest T that passes all five and clears the Northeast of 12/25/2026 outside Maine is used. If none does, .25 in.
+- **Added before any number:** the three boxes around Boston have 0.6 in next door (New Hampshire coast), so T also runs .55, .60, .65, .70.
+- The smallest T that passes all five and clears the Northeast of 12/25/2026 outside Maine is used. If none does, the largest T that passes all five.

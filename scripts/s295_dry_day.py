@@ -1,5 +1,5 @@
 """Section 295: no Day 1 Marginal or Slight where no model has rain in or next to the box (VALIDATION.md 295, plan committed first).
-    V2A_TAG=2run python -m scripts.s295_dry_day gather | score     -> data/processed/s295/rain.npz, output/s295.txt"""
+    V2A_TAG=2run python -m scripts.s295_dry_day gather | score | higher     -> data/processed/s295/rain.npz, output/s295.txt, s295b.txt"""
 import os
 import sys
 
@@ -45,9 +45,8 @@ def gather():
     print("days", len(r), "of", len(V), "| models per day", np.unique([q[2] for q in r], return_counts=True), "| 50 / 90 / 99% of the wettest amount (in)", np.percentile(w, [50, 90, 99]).round(2))
 
 
-def score():
-    out = []
-    say = lambda s="": (print(s), out.append(str(s)))
+def table():
+    """Maps, wettest amount, warnings / flash flood reports, any flood report, weeks and groups on the days with everything."""
     z, m, y = np.load(D / "rain.npz"), np.load(PR / "s283" / "maps_1.npz"), np.load(PR / "s292" / "days.npz")
     at, yt = {int(v): i for i, v in enumerate(m["v"])}, {int(v): i for i, v in enumerate(y["v"])}
     V = [int(v) for v in z["v"] if int(v) in at and int(v) in yt]
@@ -62,7 +61,14 @@ def score():
     mon, yr = V // 100 % 100, V // 10000 - (V // 100 % 100 < 7)
     wk = (np.array([np.datetime64(f"{v // 10000}-{v // 100 % 100:02d}-{v % 100:02d}") for v in V]).astype(int)) // 7
     cool, east = np.isin(mon, (10, 11, 12, 1, 2, 3, 4)), grid.LON2D[L] >= -95
-    say(f"Day 1 maps {len(V)} ({V[0]}-{V[-1]}), our own {int(np.isfinite(own[k][:, 0]).sum())}; Marginal / Slight boxes {int(on.sum())}, with a warning or flash flood report {int((on & hit).sum())}")
+    return V, g, on, wet, hit, rep, wk, yr, cool, east, int(np.isfinite(own[k][:, 0]).sum())
+
+
+def score():
+    out = []
+    say = lambda s="": (print(s), out.append(str(s)))
+    V, g, on, wet, hit, rep, wk, yr, cool, east, mine = table()
+    say(f"Day 1 maps {len(V)} ({V[0]}-{V[-1]}), our own {mine}; Marginal / Slight boxes {int(on.sum())}, with a warning or flash flood report {int((on & hit).sum())}")
     rng = np.random.default_rng(295)
     for name, tm, sp in (("East, October-April", cool, east), ("East, May-September", ~cool, east), ("West, October-April", cool, ~east), ("West, May-September", ~cool, ~east)):
         G = on & tm[:, None] & sp
@@ -88,5 +94,34 @@ def score():
     (C.OUTPUT / "s295.txt").write_text("\n".join(out), encoding="utf-8")
 
 
+def upper(h, n, wk, keep, rng):
+    """95% upper bound of hits / boxes, whole weeks drawn 4000 times."""
+    u = np.unique(wk[keep])
+    nn, hh = np.array([n[wk == w].sum() for w in u]), np.array([h[wk == w].sum() for w in u])
+    i = rng.integers(0, len(u), (4000, len(u)))
+    a, b = hh[i].sum(1), nn[i].sum(1)
+    return float(np.percentile(np.where(b > 0, a / np.maximum(b, 1), 0), 95))
+
+
+def higher():
+    """295b: the East from October to April at .30 to .70 in."""
+    out = []
+    say = lambda s="": (print(s), out.append(str(s)))
+    V, g, on, wet, hit, rep, wk, yr, cool, east, mine = table()
+    G, rng = on & cool[:, None] & east, np.random.default_rng(295)
+    for lab, keep in (("all days", V > 0), ("before 2025-10", V < SEEN)):
+        for t in np.arange(.25, .701, .05).round(2):
+            b = G & (wet < t) & keep[:, None]
+            a = b & (wet >= .25)
+            n, h, na, ha = b.sum(1), (b & hit).sum(1), a.sum(1), (a & hit).sum(1)
+            by = {int(q): (int(n[yr == q].sum()), int(h[yr == q].sum())) for q in np.unique(yr)}
+            lost = h.sum() / (G & hit & keep[:, None]).sum()
+            up, ua = upper(h, n, wk, keep, rng), upper(ha, na, wk, keep, rng) if na.sum() else 0.0
+            marks = [n.sum() >= 40 and (n > 0).sum() >= 10, up < .05, all(c / k < .05 for k, c in by.values() if k >= 20), lost < .005, ua < .05]
+            say(f"{lab:15s} <{t:.2f} in: {n.sum():5d} boxes on {(n > 0).sum():3d} days, {int((b & (g >= .15 - 1e-6)).sum())} Slight | warning / report {h.sum()} ({100 * h.sum() / n.sum():.1f}%, up to {100 * up:.1f}%) on {(h > 0).sum()} days | "
+                f"added over .25: {ha.sum()} of {na.sum()} (up to {100 * ua:.1f}%) | lost {100 * lost:.2f}% | {' '.join(f'{q}:{c}/{k}' for q, (k, c) in by.items() if k)} | {''.join('Y' if q else 'n' for q in marks)}{'  PASS' if all(marks) else ''}")
+    (C.OUTPUT / "s295b.txt").write_text("\n".join(out), encoding="utf-8")
+
+
 if __name__ == "__main__":
-    {"gather": gather, "score": score}[sys.argv[1]]()
+    {"gather": gather, "score": score, "higher": higher}[sys.argv[1]]()
