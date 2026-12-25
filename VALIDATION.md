@@ -13608,3 +13608,15 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - **Score:** as 287 (PP v5.4, as many boxes as PP, sum over Slight+, Moderate+ and three leads), 213 days.
 - **T2 replaces NEW6 in the recipe if:** sum at least .01 higher with P(better) >= 95%; higher in 2025 and in 2026; each lead Slight+ at least NEW6 - .005 and Moderate+ at least NEW6 - .01; warnings sum at least NEW6 - .005.
 - **What follows:** a pass changes the recipe for the final fit before June 2027 (still with parity run and the forecaster's OK). A fail leaves NEW6. One round, no other weights.
+
+### 288 Result (run 2026-12-24; output/s288.txt) - FAIL: the older summers add nothing to the real adjustment; NEW6 stays the recipe
+| Jun-Sep 2025-26, 213 days, as many boxes as PP | Sum | 2025 / 2026 | Warnings |
+|---|---|---|---|
+| BC, no adjustment | 1.360 | 1.083 / 1.482 | .536 |
+| OLD, the kind in the repository | 1.439 | 1.137 / 1.568 | .561 |
+| **NEW6** | **1.448** | 1.162 / 1.570 | .576 |
+| T1, older summers only | 1.369 | 1.056 / 1.503 | .546 |
+| T2, half and half | 1.442 | 1.129 / 1.576 | .570 |
+- T2 over NEW6 -.006, P(better) 34%, better only in 2026. What the older summers teach a GEFS-only map, the full first guess (HRRR, AI models) mostly knows already. One round, no other weights; closed.
+- **287 and 288 together:** the plan for June 2027 does not change: NEW6, final fit on the first guess that is live in spring, Moderate line set as in 204b, parity run, the forecaster's OK.
+- **To watch in June:** size. Fitted on two active summers, the twin drew too much in the quieter ones (287). Compare the Slight and Moderate area with PP after the first month, and tell the forecaster if Moderates run above twice the PP area.
