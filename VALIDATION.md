@@ -13632,3 +13632,13 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - **Test and marks 1-4:** exactly test K of 283 (size factor k chosen on the stand-ins, each season judged with the k of the others; .3 and .4 added to the list), Days 1-2 and Day 3, Marginal+ and Slight+: 52 tests. By chance about .1 pass.
 - **Mark 5, summer places only:** the same k on the finished maps of the June 2027 version (204b NEW6, Jun-Sep 2025-26; `s259/maps`), PP threat score higher with P(better) >= 80%, flood and warning threat scores not lower by more than .002.
 - **A pass** goes through the 225 scorecard together with the other passes, then to the forecaster. Summer passes only join the June refit. Nothing goes live from here.
+
+### 289 Result (run 2026-12-24; scripts/s289_places.py; output/s289.txt) - 0 of 52 pass; no place gets its own size
+- In 17 of 52 the best size is the present one. Missed most often: mark 1 (43 times), then mark 4 (36), 2 (31), 3 (29); the June version (mark 5) in 18 of 20.
+- **"Too hot" is not cured by drawing less.** Florida peninsula in summer: the Marginals cover about twice the PP area on the stand-ins and 2.3 times on ours, yet no smaller size scores better in Days 1-2; the wrong boxes carry the same
+  probabilities as the right ones. The same for the Marginals in the Dakotas (2.8 times on ours), the Midwest, and Arkansas / Missouri / W Kentucky. New Jersey to southern Connecticut has 17 boxes and too few cases to say anything.
+- **"Too small" mostly buys PP area with misses.** New Mexico, southern California and Florida (cool season) Marginals gain on PP on nearly every set, but the added boxes flood and are warned less often (mark 4). The June version already
+  draws New Mexico at the PP size (16,483 boxes against 15,451).
+- **Five miss one mark only:** Dakotas summer Slights k 1.4, Days 1-2 (P 78% on the stand-ins; all else met), Gulf Coast cool-season Slights k 1.7, Days 1-2 (stand-ins .267 -> .305, ours .248 -> .305, floods on the stand-ins .195 -> .180),
+  and the Day 3 cool-season Marginals of northern California, southern California and the Florida peninsula. The Gulf Coast one is the wider Southeast Slight of 210 / 223 / 284 again, which is already waiting for the 12/22-24 storm.
+- Closed: sizes by place on these years.
