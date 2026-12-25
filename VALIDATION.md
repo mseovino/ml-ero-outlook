@@ -13701,3 +13701,36 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
   Marginal is 5%. They are Marginals by definition and not by PP. In the Southeast in summer they flood 3.6% of the time (Arizona, Days 1-2: 2.6%), there both truths agree.
 - **What follows:** the **Southeast in summer, Days 1-2** (lifted boxes only where the smoothed map is at least .0405) joins the candidates for the June 2027 refit, with the forecaster's OK then. Arizona Days 1-2 misses the storm check against PP (6/8) and stays out.
   The rest is a trade-off for the forecaster; the recommendation is to leave it, because Marginals are meant as flood probability. No other shares or bars.
+
+## 292 A look at the practically perfect maps themselves (PP v5.4; plan written 2026-12-24)
+- **Why:** the forecaster asked for a review of PP. 291b gave a reason too: boxes that flood 6-11% of the time by UFVS with reports are often outside the PP Marginal.
+- **Descriptive only.** No candidate, no pass or fail, and no score of any forecast is used to argue for a change. PP changes only on the forecaster's judgment of cases.
+- **Measured, valid 2021-09..2026-10, by area and season:** (1) a rebuild from the raw evidence must give the stored maps; (2) what one report, one warning, one serious report or one tag draws by itself; (3) how often the boxes of each category have an
+  impact, against 5 / 15 / 40 / 70%; (4) impacts outside every PP area; (5) UFVS rain layers (above FFG, above the 5-year amount) outside PP; (6) what the Slights and Moderates rest on: warnings alone, reports, serious reports, tags, and how many;
+  (7) areal flood warnings, which PP does not read; (8) population; (9) the days on which PP and the issued Day 1 ERO differ most at Moderate, as a list of cases to look at (context, not a contest).
+- **Then:** the questions this raises go to the forecaster with cases and maps.
+
+**292a. A fault in the truth used by the tests, found by measurement (1), and what it changed.** `s253_ne_moderates.full_truth()` fed most tests from 253 on. Against a rebuild of PP v5.4 from the raw evidence:
+- 1,048 of the 1,370 days from 2021-10 to 2025-06 had the wider Marginal area of v5 (before 12-09): 10% too many PP Marginal boxes (165,880 against 150,125). Slights the same (11 boxes), Moderates and Highs 126 and 97 boxes apart.
+- 10/1-10/9 and 10/13/2026 were blank, so everything drawn on those days counted as false.
+- 7/2025-9/2026 agrees within 1% (not looked into further). The live rules did not learn from the faulty part: the East Day 3 rule was trained on 2007-2019, the area rules on 7/2025 on.
+- **Fixed:** the rebuild (`data/processed/s292/days.npz`) is used for the affected days; `PP_TRUTH=old` gives the state before.
+- **Scored again:** 253-260, 264-267, 270, 273-277, 279-291; 261 from its saved maps, with the old truth first (same marks as recorded). 262 ends 9/30/2026 and is not touched; 268 and 271 (information only) were not run again.
+  **No verdict changes.** Numbers that move: 281 (live East Day 3 rule), all seasons: old rule 466 right of 1,282 boxes (was 472), new rule 583 of 1,280 (was 601), score 58 -> 234.5 (was 67 -> 261.5), all five marks still met.
+  261 S54: PP Slight .3012 -> .3108, still a pass. 291: still nine groups, but Plains Days 1-2 and Midwest Day 3 in October-May come in, Arizona Days 1-2 and Midwest Day 3 in June-September go out; the reason to leave the edges alone (trimmed boxes flood 6-11%) does not use PP. The Southeast summer trim stays a June candidate (stand-ins .381 -> .387).
+  Older figures in 253-291 are left as written; where they differ from the output files, the files are right.
+
+**292b. What PP looks like** (`scripts/s292_pp_audit.py`, `scripts/s292b_pp_cases.py`; 1,869 days, 9/2021-10/13/2026; `output/s292.txt`, `output/s292b_*.txt`, maps `output/s292_cases.png`). The issued Day 1 outlook is context, not the measure.
+- **Single elements:** one flash flood report, serious or not, draws nothing by itself; one warning touching two boxes draws nothing; two reports 90 km apart draw 26 Marginal boxes; a warning on four boxes with a catastrophic tag draws 16 Moderate boxes anywhere.
+- **The categories mean what they say.** Share of boxes with a warning or report: Marginal 5-10% (Pacific NW summer 14%), Slight 26-41%, Moderate 54-80%, High 72-98%. Outside all areas almost nothing is missed: at most 5% of the boxes with a report; 5-20% of the boxes with only a warning in the West, 1-2% in the East.
+- **Western Moderates rest on single rescues.** 123 of 198 Moderate areas in the West (62%) have a serious report at just one place, against 79 of 362 (22%) in the East. An issued Moderate touched 9 of 122 of these. June-September, West without the coast states: 19.9 PP Moderate days a year, 4.9 issued.
+  Why: in the East a Moderate also needs dense impacts (p >= .25); in the West p >= .15 is enough next to a serious report (v5 rule, set for California).
+- **The other side:** on 18 of 73 summer days with 40 or more warned boxes in the interior West PP has no Moderate, all 18 with 20 or more boxes tagged considerable (8/19 and 9/13/2022 had one issued). Without a rescue report near by there is no way to a Moderate there, however large the event.
+- **Pacific Northwest, October-May:** offices there use areal flood warnings (444 boxes in five years) and hardly any flash flood warnings; PP reads only the second kind. PP is blank on 2/28/2022 (23 boxes warned, Moderate issued) and 12/4/2023 (10 boxes, Moderate issued), and has no Slight on 11/14-15/2021.
+  Counted at half weight, Slight days there go from 4.9 to 7.8 a year. Elsewhere they would add mostly long-duration flooding (Midwest 30 -> 45, Northeast 16 -> 24 in October-May).
+  The live Oregon / Washington Slight rule (251g) does not hang on this: of the 72 boxes it cut last winter 12 had an areal flood warning in or next to them without a PP Slight, 52 had neither.
+- **Northeast:** PP has 3.8 times the Moderate area that was issued (532 against 141 boxes a year), and these areas are well supported (3 or more places or a catastrophic tag in 47 of 79). Part of the model's heat there comes from the truth it is tuned to.
+- **People:** where rain passed guidance or the 5-year amount, a serious report is six times as likely in the most built-up tenth of eastern boxes as in the emptiest half (11.0% against 1.8%), a PP Moderate twice as likely (16.6% against 8.9%). Cities do flood more easily, so this is not all bias.
+- **Options shown to the forecaster, West only (none adopted):** a Moderate from one place only where impacts are dense (p >= .25, as in the East): 48 days change, interior summer 19.7 -> 15.0 days a year; keeps 8/5/2022, 1/10/2023, 11/21/2024. Two places needed: 111 days change, 19.7 -> 8.0, but it loses all three of those. A place is 0.2 degree, so several rescues in one town
+  count as one: the first option also drops Ruidoso on 7/17/2025 (three rescues and an evacuation), which would need several reports in one town to count.
+- **Questions for the forecaster:** (A) should one rescue in the West be enough for a Moderate; (B) should a very widespread warned day without a rescue be one; (C) should areal flood warnings count in the Pacific Northwest. PP stays v5.4 until answered.

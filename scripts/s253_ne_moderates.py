@@ -1,5 +1,6 @@
 """Section 253: Northeast cool-season Moderates, one CAPE / rain rule for Days 1-3 (VALIDATION.md 253). Research only.
     S251_DIR=s251d V2A_TAG=2run python -m scripts.s253_ne_moderates   -> output/s253.txt"""
+import os
 import datetime as dt
 import glob
 import json
@@ -45,6 +46,12 @@ def full_truth():
     for v, c in zip(o["dates"].astype(int).tolist(), o["cat"]):
         if v < 20250702 and not (v in P and P[v].any()):
             P[v] = np.where(c > 4, 0, c).astype(np.uint8)
+    f = C.PROCESSED / "s292" / "days.npz"                # 2026-12-24 (section 292): the lines above gave 1,048 days of 2021-10..2025-06 the wider Marginal halo of v5 and left
+    if os.environ.get("PP_TRUTH") != "old":              # 2026-10-01..09 and 10-13 blank; both come from a v5.4 rebuild now (s292_pp_audit build). PP_TRUTH=old gives the state before.
+        z = np.load(f)
+        for v, c in zip(z["v"].tolist(), z["pp"]):
+            if v < 20250702 or v > 20260930:
+                P[v] = c
     return P
 
 
