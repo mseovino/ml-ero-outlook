@@ -13910,5 +13910,5 @@ Share of all land boxes with a flash flood warning or report (mean chance on our
 | U, control: every such box raised | 3841 | 21% | .330 -> .337 | .377 -> .377 | .178 -> .170 | TRADE-OFF | NOT BETTER |
 
 - Y does not beat the control on PP Slight+ (.335 against .337) and loses a little on warnings, so by the marks it stays off, although its card on our own maps is BETTER. The control adds four times as many Slights (it was matched on Marginals only) and is clearly worse on warnings, so it is not a candidate either.
-- **Why so little comes of a real effect:** boxes with 1 in or more yesterday and .60 in or more today are only about 2% of the eastern boxes with that much rain today, and most of them already have a Slight or the right Marginal.
+- **Why so little comes of a real effect:** boxes with 1 in or more yesterday and .60 in or more today are only 2.6% of the eastern boxes with that much rain today (4290 boxes), and of the 640 of them that did flood 65% already have a Slight or higher and 29% a Marginal.
 - **Not tested:** Moderates. With 2 in or more today and 1 in or more yesterday 39% to 62% of the boxes had a warning or report, our map says 23% to 29%. That is Moderate ground, but the count is small (810 boxes); it belongs with the review of the 12/24/2026 storm, not here.
