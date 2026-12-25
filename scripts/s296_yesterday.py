@@ -121,7 +121,7 @@ def more():
     V, g, N, B, c, (M, T, Y, hit) = candidates()
     out = [f"{len(V)} days October-April; b per season left out: " + ", ".join(f"{s}: {b:.2f}" for s, b in B.items()) + f"; arm U raises every box by {c:.2f}"]
     for a, x in N.items():
-        ch = lambda t: int(((x >= t - 1e-6) & (g < t - 1e-6)).sum()), int(((x < t - 1e-6) & (g >= t - 1e-6)).sum())
+        ch = lambda t: (int(((x >= t - 1e-6) & (g < t - 1e-6)).sum()), int(((x < t - 1e-6) & (g >= t - 1e-6)).sum()))
         out.append(f"arm {a}: Marginal+ boxes added / removed {ch(.05)}, Slight+ {ch(.15)}")
     with ProcessPoolExecutor(4) as ex:
         for r in ex.map(one, [(a, s) for a in ("Y", "Z", "U") for s in ("all days", "our own maps")]):

@@ -13899,3 +13899,16 @@ Share of all land boxes with a flash flood warning or report (mean chance on our
 - **Arm U (control):** no use of yesterday: every one of these boxes raised by the same amount, chosen so that Marginal boxes in total equal those of arm Y.
 - **Marks:** (1) card 225 on all days: BETTER (PP v5.5 as the practically perfect truth); (2) card 225 on our own maps alone (from 2025-07): PP Slight+ higher, PP Marginal+ not lower by more than .002, warnings P(worse) under 50%; (3) Slight+ and Marginal+ CSI on all days above those of arm U.
 - Y first; Z is taken if only Z passes, or if both pass and Z is higher on PP Marginal+ and Slight+. Nothing goes live without the forecaster's OK.
+
+### 296b Result (run 2026-12-25; `s296_yesterday more`; output/s296b.txt) - FAIL: Y misses marks 1 and 3, Z fails; nothing changes
+996 days, October-April (155 of our own maps). b is .84 to 1.16 in the five seasons, so the effect itself is steady.
+
+| Arm | Slight boxes added | of them flooded (UFVS + reports) | PP Slight+ | PP Marginal+ | Warnings, Slight+ | Card, all days | Card, our own maps |
+|---|---|---|---|---|---|---|---|
+| Y, more weight on yesterday | 988 | 26% | .330 -> .335 | .377 -> .378 | .178 -> .177 (P(worse) 84%) | TRADE-OFF | BETTER (.294 -> .301) |
+| Z, the same with dry ground lowered | 880, 794 removed | 26% | .330 -> .332 | .377 -> .366 | .178 -> .179 | NOT BETTER | NOT BETTER |
+| U, control: every such box raised | 3841 | 21% | .330 -> .337 | .377 -> .377 | .178 -> .170 | TRADE-OFF | NOT BETTER |
+
+- Y does not beat the control on PP Slight+ (.335 against .337) and loses a little on warnings, so by the marks it stays off, although its card on our own maps is BETTER. The control adds four times as many Slights (it was matched on Marginals only) and is clearly worse on warnings, so it is not a candidate either.
+- **Why so little comes of a real effect:** boxes with 1 in or more yesterday and .60 in or more today are only about 2% of the eastern boxes with that much rain today, and most of them already have a Slight or the right Marginal.
+- **Not tested:** Moderates. With 2 in or more today and 1 in or more yesterday 39% to 62% of the boxes had a warning or report, our map says 23% to 29%. That is Moderate ground, but the count is small (810 boxes); it belongs with the review of the 12/24/2026 storm, not here.

@@ -142,7 +142,7 @@ Groups:
 | `update87_test` | Section 87: update category step (rules: VALIDATION.md section 87, committed before any result). |
 | `urban_grid` | Section 56: static urban fraction per 0.5-degree cell from the US Census 2020 Urban Areas (cb_2020_us_ua20_500k, data/raw/census/), sampled on a 0.025... |
 
-## Research record (420)
+## Research record (421)
 
 | Script | Section | What it does (first docstring line) |
 |---|---|---|
@@ -556,6 +556,7 @@ Groups:
 | `s293_pp_v55` | 293: PP v5.5 (lone rescues, widespread warned days, Pacific Northwest areal warnings) on the archive, before and after; `fall` and `truth` write the truth files |
 | `s294_west_check` | 294: size and hits of the western outlooks on PP v5.5 by area and lead, storm after storm, the Days 4-5 raise; `leads`, `north` = exploratory; `replay` = the live western step with and without the northern California minimum (294a) |
 | `s295_dry_day` | 295, 295b (`higher`, `replay` of the live step): no Day 1 Marginal or Slight where no model has rain in or next to the box, 2021-2026 by region and season |
+| `s296_yesterday` | 296: flash floods by today's and yesterday's rain against our Day 1 map; `more` = 296b, more weight on yesterday where real rain is coming (fails) |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
