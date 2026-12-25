@@ -13620,3 +13620,15 @@ Day 3, East without the Northeast, October-May, boxes (right); score = right min
 - T2 over NEW6 -.006, P(better) 34%, better only in 2026. What the older summers teach a GEFS-only map, the full first guess (HRRR, AI models) mostly knows already. One round, no other weights; closed.
 - **287 and 288 together:** the plan for June 2027 does not change: NEW6, final fit on the first guess that is live in spring, Moderate line set as in 204b, parity run, the forecaster's OK.
 - **To watch in June:** size. Fitted on two active summers, the twin drew too much in the quieter ones (287). Compare the Slight and Moderate area with PP after the first month, and tell the forecaster if Moderates run above twice the PP area.
+
+*(Checked 2026-12-24, no new test: in 283 smoothing our map raises PP in 48 of 54 groups on both sets for Days 1-3. This is the control of 227 again: PP is smooth itself, and there UFVS with reports, warnings and storms got worse. Smoothing is not a candidate.)*
+
+## 289 Places that looked too hot or too cold, size of Marginals and Slights on more years (plan written 2026-12-24, before any 289 number)
+- **Why:** 283 sized seven large areas; a place inside one can be wrong while the area is right. The places below were noted earlier (audit of 12/24, 259, the forecaster's own remarks), all from the last two years. The stand-in maps give three more
+  summers and four more winters for Marginals and Slights on Days 1-3.
+- **Places, fixed now:** *June-September:* Florida peninsula (Florida south of 30N; noted too hot), Arizona west of 110W (too hot), the Dakotas (too hot against PP), New Mexico (too cold), Kentucky and West Virginia (too cold).
+  *October-May:* Gulf Coast (Louisiana to the Florida Panhandle, south of 32N, east to 84W; Slights too small), Arkansas, Missouri and Kentucky west of 87W (Marginals too large), Iowa to Ohio with Wisconsin, Minnesota and Michigan (Marginals too large),
+  northern California (north of 38N; hard to flood), southern California (south of 35.5N), Arizona and New Mexico, Florida peninsula, New Jersey to southern Connecticut with southeast New York (south of 41.7N, east of 75.6W; too hot).
+- **Test and marks 1-4:** exactly test K of 283 (size factor k chosen on the stand-ins, each season judged with the k of the others; .3 and .4 added to the list), Days 1-2 and Day 3, Marginal+ and Slight+: 52 tests. By chance about .1 pass.
+- **Mark 5, summer places only:** the same k on the finished maps of the June 2027 version (204b NEW6, Jun-Sep 2025-26; `s259/maps`), PP threat score higher with P(better) >= 80%, flood and warning threat scores not lower by more than .002.
+- **A pass** goes through the 225 scorecard together with the other passes, then to the forecaster. Summer passes only join the June refit. Nothing goes live from here.
