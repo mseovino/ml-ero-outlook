@@ -1,0 +1,35 @@
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/score_live.py:71: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  if valid > dt.datetime.utcnow().date() - dt.timedelta(days=FINAL_DAYS):
+UFVS: 0/5 layer-days available for 2026-10-15..2026-10-15
+2026-10-15: REJECTED (Stage IV score nan mm)
+UFVS: 0/5 layer-days available for 2026-10-15..2026-10-15
+2026-10-15: REJECTED (Stage IV score nan mm)
+UFVS: 0/5 layer-days available for 2026-10-15..2026-10-15
+2026-10-15: REJECTED (Stage IV score nan mm)
+UFVS: 0/5 layer-days available for 2026-10-15..2026-10-15
+2026-10-15: REJECTED (Stage IV score nan mm)
+UFVS: 0/5 layer-days available for 2026-10-15..2026-10-15
+2026-10-15: REJECTED (Stage IV score nan mm)
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/score_live.py:31: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  if f.exists() and dt.datetime.utcfromtimestamp(f.stat().st_mtime) < final_after:
+UFVS: 4/5 layer-days available for 2026-12-21..2026-12-21
+UFVS: 4/5 layer-days available for 2026-12-21..2026-12-21
+UFVS: 4/5 layer-days available for 2026-12-21..2026-12-21
+UFVS: 4/5 layer-days available for 2026-12-21..2026-12-21
+UFVS: 4/5 layer-days available for 2026-12-21..2026-12-21
+    init  day      valid  late  rate_full  bs_v10_full  bs_modelb20_full  bs_v12_full  bs_wpc_full  rate_ffg  bs_v10_ffg  bs_modelb20_ffg  bs_v12_ffg  bs_wpc_ffg  bs_v11_full  bs_v20_full  bs_v11_ffg  bs_v20_ffg  bs_wpc16_full  bs_wpc16_ffg
+20261217    5 2026-12-21 False        0.0     0.000005          0.000047     0.000044       0.0004       0.0    0.000005         0.000047    0.000044      0.0004          NaN          NaN         NaN         NaN            NaN           NaN
+20261218    4 2026-12-21 False        0.0     0.000007          0.000052     0.000081       0.0004       0.0    0.000007         0.000052    0.000081      0.0004          NaN          NaN         NaN         NaN            NaN           NaN
+20261219    3 2026-12-21 False        0.0     0.000003          0.000028     0.000108       0.0004       0.0    0.000003         0.000028    0.000108      0.0004     0.000024     0.000089    0.000024    0.000089            NaN           NaN
+20261220    2 2026-12-21 False        0.0     0.000004          0.000020     0.000073       0.0004       0.0    0.000004         0.000020    0.000073      0.0004     0.000012     0.000035    0.000012    0.000035            NaN           NaN
+20261221    1 2026-12-21 False        0.0     0.000007          0.000026     0.000211       0.0004       0.0    0.000007         0.000026    0.000211      0.0004     0.000031     0.000053    0.000031    0.000053         0.0004        0.0004
+
+running mean Brier by day (lower is better):
+     bs_v10_full  bs_wpc_full  bs_wpc16_full  bs_v10_ffg  bs_wpc_ffg  bs_wpc16_ffg  bs_v11_full  bs_v11_ffg  bs_v14_full  bs_v12_full  bs_v14_ffg  bs_v12_ffg  bs_v20_full  bs_v20l_full  bs_v12l_full  bs_v20_ffg  bs_v20l_ffg  bs_v12l_ffg  bs_modelb_full  bs_modelb_ffg  bs_modelb20_full  bs_modelb20_ffg   n
+day                                                                                                                                                                                                                                                                                                               
+1        0.00801      0.00844        0.00834     0.00502     0.00566       0.00561      0.00769     0.00529      0.01093      0.00765     0.00753     0.00545      0.00680       0.00799       0.00829     0.00479      0.00510      0.00470         0.00876        0.00515           0.00684          0.00459  75
+2        0.00835      0.00876            NaN     0.00523     0.00584           NaN      0.00797     0.00541      0.01158      0.00787     0.00783     0.00562      0.00714       0.00921       0.00920     0.00520      0.00582      0.00520         0.00898        0.00531           0.00701          0.00471  74
+3        0.00872      0.00912            NaN     0.00540     0.00599           NaN      0.00817     0.00537      0.01072      0.00777     0.00669     0.00536      0.00713       0.00896       0.00902     0.00508      0.00566      0.00527         0.00784        0.00402           0.00712          0.00466  73
+4        0.00878      0.00908            NaN     0.00527     0.00582           NaN          NaN         NaN      0.00839      0.00767     0.00453     0.00504          NaN           NaN       0.00746         NaN          NaN      0.00328         0.00746        0.00327           0.00778          0.00490  71
+5        0.00850      0.00899            NaN     0.00521     0.00578           NaN          NaN         NaN      0.00850      0.00819     0.00465     0.00538          NaN           NaN       0.00714         NaN          NaN      0.00311         0.00760        0.00325           0.00820          0.00513  70
+viewer: 7 inits -> /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/viewer/classic.html

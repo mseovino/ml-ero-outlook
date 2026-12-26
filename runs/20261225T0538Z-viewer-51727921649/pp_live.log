@@ -1,0 +1,105 @@
+IEM LSR 2026-12-14 attempt 0: HTTPSConnectionPool(host='mesonet.agron.iastate.edu', port=443): Read timed out. (read timeout=20)
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:153: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[ff] = np.where(df.remark[ff].str.contains(NONRAIN), "flash_nonrain", "flash_rain")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:155: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[fl] = np.where(df.remark[fl].str.contains(RIVER), "river", "flood_check")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:125: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  return np.where(s2, 2, np.where(df.remark.str.contains(S1) | df.typetext.eq("DEBRIS FLOW"), 1, 0))
+pp_live 2026-12-09: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-10: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-11: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-12: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-13: final (final); MRGL/SLGT/MDT/HIGH cells 45/0/0/0
+pp_live 2026-12-14: final (final); MRGL/SLGT/MDT/HIGH cells 148/44/0/0
+pp_live 2026-12-15: final (final); MRGL/SLGT/MDT/HIGH cells 44/15/0/0
+pp_live 2026-12-16: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-17: final (final); MRGL/SLGT/MDT/HIGH cells 17/0/0/0
+pp_live 2026-12-18: final (final); MRGL/SLGT/MDT/HIGH cells 5/0/0/0
+pp_live 2026-12-19: provisional (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-20: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-21: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-22: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 45/34/0/0
+pp_live 2026-12-23: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 166/156/44/24
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:153: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[ff] = np.where(df.remark[ff].str.contains(NONRAIN), "flash_nonrain", "flash_rain")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:155: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[fl] = np.where(df.remark[fl].str.contains(RIVER), "river", "flood_check")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:125: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  return np.where(s2, 2, np.where(df.remark.str.contains(S1) | df.typetext.eq("DEBRIS FLOW"), 1, 0))
+pp_live 2026-11-24: final (final); MRGL/SLGT/MDT/HIGH cells 11/0/0/0
+pp_live 2026-11-25: final (final); MRGL/SLGT/MDT/HIGH cells 55/46/0/0
+pp_live 2026-11-26: final (final); MRGL/SLGT/MDT/HIGH cells 108/0/0/0
+pp_live 2026-11-27: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-11-28: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-11-29: final (final); MRGL/SLGT/MDT/HIGH cells 40/14/0/0
+pp_live 2026-11-30: final (final); MRGL/SLGT/MDT/HIGH cells 6/0/0/0
+pp_live 2026-12-01: final (final); MRGL/SLGT/MDT/HIGH cells 107/57/33/17
+pp_live 2026-12-02: final (final); MRGL/SLGT/MDT/HIGH cells 86/48/0/0
+pp_live 2026-12-03: final (final); MRGL/SLGT/MDT/HIGH cells 95/130/0/0
+pp_live 2026-12-04: provisional (final (no Stage IV: LSRREG skipped)); MRGL/SLGT/MDT/HIGH cells 117/0/0/0
+pp_live 2026-12-05: provisional (final); MRGL/SLGT/MDT/HIGH cells 114/52/0/0
+pp_live 2026-12-06: final (final); MRGL/SLGT/MDT/HIGH cells 203/182/62/0
+pp_live 2026-12-07: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-12-08: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:153: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[ff] = np.where(df.remark[ff].str.contains(NONRAIN), "flash_nonrain", "flash_rain")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:155: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[fl] = np.where(df.remark[fl].str.contains(RIVER), "river", "flood_check")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:125: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  return np.where(s2, 2, np.where(df.remark.str.contains(S1) | df.typetext.eq("DEBRIS FLOW"), 1, 0))
+pp_live 2026-11-09: final (final); MRGL/SLGT/MDT/HIGH cells 66/4/0/0
+pp_live 2026-11-10: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-11-11: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-11-12: final (final); MRGL/SLGT/MDT/HIGH cells 42/22/0/0
+pp_live 2026-11-13: final (final); MRGL/SLGT/MDT/HIGH cells 43/41/0/0
+pp_live 2026-11-14: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-11-15: final (final); MRGL/SLGT/MDT/HIGH cells 39/11/0/0
+pp_live 2026-11-16: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-11-17: final (final); MRGL/SLGT/MDT/HIGH cells 23/11/0/0
+pp_live 2026-11-18: final (final); MRGL/SLGT/MDT/HIGH cells 82/92/21/0
+pp_live 2026-11-19: final (final); MRGL/SLGT/MDT/HIGH cells 92/78/19/0
+pp_live 2026-11-20: final (final); MRGL/SLGT/MDT/HIGH cells 40/12/3/0
+pp_live 2026-11-21: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-11-22: final (final); MRGL/SLGT/MDT/HIGH cells 15/6/0/0
+pp_live 2026-11-23: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+IEM FFW attempt 0: HTTPSConnectionPool(host='mesonet.agron.iastate.edu', port=443): Max retries exceeded with url: /cgi-bin/request/gis/watchwarn.py?accept=shapefile&sts=2026-10-24T00%3A00Z&ets=2026-11-09T12%3A00Z&limitps=1&phenomena=FF&significance=W&limit1=1 (Caused by NewConnectionError("HTTPSConnection(host='mesonet.agron.iastate.edu', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+IEM LSR 2026-11-03 attempt 0: HTTPSConnectionPool(host='mesonet.agron.iastate.edu', port=443): Read timed out. (read timeout=20)
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:153: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[ff] = np.where(df.remark[ff].str.contains(NONRAIN), "flash_nonrain", "flash_rain")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:155: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[fl] = np.where(df.remark[fl].str.contains(RIVER), "river", "flood_check")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:125: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  return np.where(s2, 2, np.where(df.remark.str.contains(S1) | df.typetext.eq("DEBRIS FLOW"), 1, 0))
+IEM areal flood warnings attempt 0: HTTPSConnectionPool(host='mesonet.agron.iastate.edu', port=443): Read timed out. (read timeout=20)
+pp_live 2026-10-25: final (final); MRGL/SLGT/MDT/HIGH cells 115/25/0/0
+pp_live 2026-10-26: final (final); MRGL/SLGT/MDT/HIGH cells 47/0/0/0
+pp_live 2026-10-27: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-10-28: final (final); MRGL/SLGT/MDT/HIGH cells 84/16/0/0
+pp_live 2026-10-29: final (final); MRGL/SLGT/MDT/HIGH cells 209/56/0/0
+pp_live 2026-10-30: final (final); MRGL/SLGT/MDT/HIGH cells 187/69/9/0
+pp_live 2026-10-31: final (final); MRGL/SLGT/MDT/HIGH cells 71/29/15/0
+pp_live 2026-11-01: final (final); MRGL/SLGT/MDT/HIGH cells 241/112/74/43
+pp_live 2026-11-02: final (final); MRGL/SLGT/MDT/HIGH cells 41/11/28/0
+pp_live 2026-11-03: final (final); MRGL/SLGT/MDT/HIGH cells 19/0/0/0
+pp_live 2026-11-04: final (final); MRGL/SLGT/MDT/HIGH cells 41/16/9/0
+pp_live 2026-11-05: final (final); MRGL/SLGT/MDT/HIGH cells 29/4/0/0
+pp_live 2026-11-06: final (final); MRGL/SLGT/MDT/HIGH cells 121/20/0/0
+pp_live 2026-11-07: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-11-08: final (final); MRGL/SLGT/MDT/HIGH cells 51/61/1/0
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:153: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[ff] = np.where(df.remark[ff].str.contains(NONRAIN), "flash_nonrain", "flash_rain")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:155: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[fl] = np.where(df.remark[fl].str.contains(RIVER), "river", "flood_check")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:125: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  return np.where(s2, 2, np.where(df.remark.str.contains(S1) | df.typetext.eq("DEBRIS FLOW"), 1, 0))
+pp_live 2026-10-14: final (final); MRGL/SLGT/MDT/HIGH cells 253/179/21/0
+pp_live 2026-10-15: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 98/63/7/0
+pp_live 2026-10-16: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-10-17: final (final); MRGL/SLGT/MDT/HIGH cells 14/11/0/0
+pp_live 2026-10-18: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-10-19: final (final); MRGL/SLGT/MDT/HIGH cells 0/0/0/0
+pp_live 2026-10-20: final (final); MRGL/SLGT/MDT/HIGH cells 6/0/0/0
+pp_live 2026-10-21: final (final); MRGL/SLGT/MDT/HIGH cells 205/66/0/0
+pp_live 2026-10-22: final (final); MRGL/SLGT/MDT/HIGH cells 213/140/66/0
+pp_live 2026-10-23: final (final); MRGL/SLGT/MDT/HIGH cells 131/55/0/0
+pp_live 2026-10-24: final (final); MRGL/SLGT/MDT/HIGH cells 142/58/0/0

@@ -1,0 +1,35 @@
+Days 4-5 written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261225.partial-20261225T065745Z: day4 max 0.29, day5 max 0.58
+v1.2 written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261225.partial-20261225T065745Z: day1 max 0.34, day2 max 0.59, day3 max 0.35, day4 max 0.67, day5 max 1.00
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/build_v14_inputs.py:35: RuntimeWarning: Mean of empty slice
+  f"{prefix}_p6gt2": (peak > 50.8).mean(0), f"{prefix}_conc": np.nanmean(conc, 0),
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/build_sev_inputs.py:48: RuntimeWarning: All-NaN slice encountered
+  f"{prefix}_rmax24": np.nanmax(r24, 0), f"{prefix}_rmax6": np.nanmax(r6, 0),
+v2.0 (2run) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261225.partial-20261225T065745Z: day1 max 0.44, day2 max 0.67, day3 max 0.75
+Model B (v2.0 (Days 4-5: v1.2)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261225.partial-20261225T065745Z: day1 sev max 0.007 HIGH 0 (base 70%+: 0); day2 sev max 0.02 HIGH 0 (base 70%+: 0); day3 sev max 0.004 HIGH 0 (base 70%+: 7); day4 sev max - HIGH 0 (base 70%+: 6); day5 sev max - HIGH 0 (base 70%+: 29)
+Model B (v2.0 HFA + urban + CPC S2E shadow (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261225.partial-20261225T065745Z: day1 sev max 0.007 HIGH 0 (base 70%+: 0); day2 sev max 0.02 HIGH 0 (base 70%+: 0); day3 sev max 0.004 HIGH 0 (base 70%+: 7); day4 sev max - HIGH 0 (base 70%+: 6); day5 sev max - HIGH 0 (base 70%+: 29)
+Model B (v2.0 HFA + urban + CPC S1E shadow (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261225.partial-20261225T065745Z: day1 sev max 0.007 HIGH 0 (base 70%+: 0); day2 sev max 0.02 HIGH 0 (base 70%+: 0); day3 sev max 0.004 HIGH 0 (base 70%+: 11); day4 sev max - HIGH 0 (base 70%+: 6); day5 sev max - HIGH 0 (base 70%+: 29)
+Model B (section 113 shadow: .25 P(impact) + .75 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261225.partial-20261225T065745Z: day1 sev max 0.007 HIGH 0 (base 70%+: 0); day2 sev max 0.02 HIGH 0 (base 70%+: 0); day3 sev max 0.004 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 6); day5 sev max - HIGH 0 (base 70%+: 29)
+Model B (section 113 shadow: .50 P(impact) + .50 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261225.partial-20261225T065745Z: day1 sev max 0.007 HIGH 0 (base 70%+: 0); day2 sev max 0.02 HIGH 0 (base 70%+: 0); day3 sev max 0.004 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 6); day5 sev max - HIGH 0 (base 70%+: 29)
+impact layer written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20261225.partial-20261225T065745Z: max {1: 0.07, 2: 0.22, 3: 0.25}
+run health: DEGRADED {'Days 4-5': 'ok', 'v1.2': 'ok', 'v2.0': 'ok', 'Model B (v2.0 base)': 'ok', 'impact layer': 'ok'} ['aigefs: lagged 6 h (only 0 complete AIGEFS members)']
+archived /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/20261225
+WPC cycles 2026-12-24: [1, 8, 16, 20]
+WPC cycles 2026-12-25: [1]
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live_internal/20261225
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/viewer.py", line 161, in obs_for
+    _OBS[valid] = provisional.truth(valid)
+                  ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 66, in _ufvs
+    rc, ks, note = _from_copies(layer, valid)
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 44, in _from_copies
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.11/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026121112_to_2026121212_vday2_vhr12.geojson
+viewer: 7 inits -> /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/viewer/classic.html

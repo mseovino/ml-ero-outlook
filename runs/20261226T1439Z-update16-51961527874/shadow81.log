@@ -1,0 +1,31 @@
+Shadow review, run 20261226 00Z (live first guess vs FFG-scale shadow; VALIDATION.md section 81). Display only.
+Generated 2026-12-26 14:32Z; WPC comparison uses the 08Z issuance of 20261226 (else 16Z, else 20Z).
+
+Day 1 (WPC: 08Z issuance)
+  cells changing category: 34 (79,681 km^2)
+  WEST   MRGL->none 17; SLGT->MRGL 7; MDT->SLGT 10
+  CONUS  MRGL->none 17; SLGT->MRGL 7; MDT->SLGT 10
+  Moderate+: live 41 cells (98,713 km^2); retained 31 (74,730); demoted 10 (23,983); shadow-only 0
+    WEST   live 41, retained 31, demoted 10
+  live-WPC shared Moderate: 0 cells (0 km^2); retained by shadow 0 (0); lost 0 (0)
+
+Day 2 (WPC: 08Z issuance)
+  cells changing category: 44 (109,157 km^2)
+  NE     MRGL->none 7; SLGT->MRGL 4; MDT->SLGT 9
+  SE     MRGL->none 11; SLGT->MRGL 11
+  MDWST  MRGL->none 2
+  CONUS  MRGL->none 20; SLGT->MRGL 15; MDT->SLGT 9
+  Moderate+: live 14 cells (34,093 km^2); retained 5 (12,189); demoted 9 (21,904); shadow-only 0
+    NE     live 14, retained 5, demoted 9
+  live-WPC shared Moderate: 0 cells (0 km^2); retained by shadow 0 (0); lost 0 (0)
+
+Day 3 (WPC: 08Z issuance)
+  cells changing category: 56 (131,149 km^2)
+  NE     MRGL->none 13; SLGT->MRGL 18; MDT->SLGT 3
+  WEST   MRGL->none 9; SLGT->MRGL 9; MDT->SLGT 4
+  CONUS  MRGL->none 22; SLGT->MRGL 27; MDT->SLGT 7
+  Moderate+: live 64 cells (148,680 km^2); retained 57 (132,008); demoted 7 (16,672); shadow-only 0
+    NE     live 45, retained 42, demoted 3
+    WEST   live 19, retained 15, demoted 4
+  live-WPC shared Moderate: 0 cells (0 km^2); retained by shadow 0 (0); lost 0 (0)
+

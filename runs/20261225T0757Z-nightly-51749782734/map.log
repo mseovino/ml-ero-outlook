@@ -1,0 +1,104 @@
+map: 20261225 (2068 kB)
+map: 20261224 (2946 kB)
+map: 20261223 (3312 kB)
+map: 20261222 (2674 kB)
+map: 20261221 (2426 kB)
+map: 20261220 (2052 kB)
+map: 20261219 (1586 kB)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 711, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 66, in _ufvs
+    rc, ks, note = _from_copies(layer, valid)
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 44, in _from_copies
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.11/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026121812_to_2026121912_vday2_vhr12.geojson
+map: 20261218 (1279 kB)
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/map_export.py", line 711, in export
+    t = provisional.truth(valid)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 119, in truth
+    obs, posted = _ufvs(valid)
+                  ~~~~~^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 66, in _ufvs
+    rc, ks, note = _from_copies(layer, valid)
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/ero/provisional.py", line 44, in _from_copies
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.11/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 504 Server Error: Gateway Time-out for url: https://www.wpc.ncep.noaa.gov/verification/ero_verif/geojsons/daybyday/ALL_ST4gARI_2026121812_to_2026121912_vday2_vhr12.geojson
+map: 20261217 (1235 kB)
+map: 20261216 (1308 kB)
+map: 20261215 (1515 kB)
+map: 20261214 (1750 kB, frozen copy)
+map: 20261213 (2108 kB, frozen copy)
+map: 20261212 (2187 kB, frozen copy)
+map: 20261211 (1811 kB, frozen copy)
+map: 20261210 (1208 kB, frozen copy)
+map: 20261209 (938 kB, frozen copy)
+map: 20261208 (779 kB, frozen copy)
+map: 20261207 (957 kB, frozen copy)
+map: 20261206 (1297 kB, frozen copy)
+map: 20261205 (1318 kB, frozen copy)
+map: 20261204 (1237 kB, frozen copy)
+map: 20261203 (1327 kB, frozen copy)
+map: 20261202 (1218 kB, frozen copy)
+map: 20261201 (1317 kB, frozen copy)
+map: 20261130 (1446 kB, frozen copy)
+map: 20261129 (1308 kB, frozen copy)
+map: 20261128 (1228 kB, frozen copy)
+map: 20261127 (1003 kB, frozen copy)
+map: 20261126 (1237 kB, frozen copy)
+map: 20261125 (1533 kB, frozen copy)
+map: 20261124 (1543 kB, frozen copy)
+map: 20261123 (1265 kB, frozen copy)
+map: 20261122 (1071 kB, frozen copy)
+map: 20261121 (950 kB, frozen copy)
+map: 20261120 (1018 kB, frozen copy)
+map: 20261119 (1122 kB, frozen copy)
+map: 20261118 (1371 kB, frozen copy)
+map: 20261117 (1274 kB, frozen copy)
+map: 20261116 (1275 kB, frozen copy)
+map: 20261115 (1126 kB, frozen copy)
+map: 20261114 (984 kB, frozen copy)
+map: 20261113 (1131 kB, frozen copy)
+map: 20261112 (1026 kB, frozen copy)
+map: 20261111 (1079 kB, frozen copy)
+map: 20261110 (979 kB, frozen copy)
+map: 20261109 (992 kB, frozen copy)
+map: 20261108 (916 kB, frozen copy)
+map: 20261107 (967 kB, frozen copy)
+map: 20261106 (1095 kB, frozen copy)
+map: 20261105 (959 kB, frozen copy)
+map: 20261104 (915 kB, frozen copy)
+map: 20261103 (1150 kB, frozen copy)
+map: 20261102 (1421 kB, frozen copy)
+map: 20261101 (1806 kB, frozen copy)
+map: 20261031 (1637 kB, frozen copy)
+map: 20261030 (1139 kB, frozen copy)
+map: 20261029 (1018 kB, frozen copy)
+map: 20261028 (882 kB, frozen copy)
+map: 20261027 (696 kB, frozen copy)
+map: 20261026 (666 kB, frozen copy)
+map: 20261025 (647 kB, frozen copy)
+map: 20261024 (717 kB, frozen copy)
+map: 20261023 (728 kB, frozen copy)
+map: 20261022 (991 kB, frozen copy)
+map: 20261021 (1043 kB, frozen copy)
+map: 20261020 (868 kB, frozen copy)
+map: 20261019 (765 kB, frozen copy)
+map: 20261018 (711 kB, frozen copy)
+map: 20261017 (594 kB, frozen copy)
+map: 20261016 (571 kB, frozen copy)
+map: 20261015 (693 kB, frozen copy)
+map: 20261014 (755 kB, frozen copy)
+map: 73 runs -> /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/viewer/map

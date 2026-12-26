@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/viewer.py", line 653, in main
+    rel += twotruth(obs_for, wpc_for, data=sc["catch"])
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/live_twotruth.py", line 184, in table
+    ffw = ffw_grids(valids)
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/live_twotruth.py", line 53, in ffw_grids
+    g = _fetch(need)[0]
+        ~~~~~~^^^^^^
+  File "/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/live_twotruth.py", line 69, in _fetch
+    r.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.14.11/x64/lib/python3.14/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 503 Server Error: Service Unavailable for url: https://mesonet.agron.iastate.edu/cgi-bin/request/gis/watchwarn.py?accept=shapefile&sts=2026-12-22T00%3A00Z&ets=2026-12-24T12%3A00Z&limitps=1&phenomena=FF&significance=W&limit1=1
+viewer: 7 inits -> /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/viewer/classic.html

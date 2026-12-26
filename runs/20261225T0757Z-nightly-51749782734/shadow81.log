@@ -1,0 +1,26 @@
+Shadow review, run 20261225 00Z (live first guess vs FFG-scale shadow; VALIDATION.md section 81). Display only.
+Generated 2026-12-25 07:47Z; WPC comparison uses the 08Z issuance of 20261225 (else 16Z, else 20Z).
+
+Day 1 (WPC: not yet issued)
+  cells changing category: 36 (83,918 km^2)
+  NE     MRGL->none 13; SLGT->MRGL 7
+  WEST   MRGL->none 15; SLGT->none 1
+  CONUS  MRGL->none 28; SLGT->none 1; SLGT->MRGL 7
+  Moderate+: live 0 cells (0 km^2); retained 0 (0); demoted 0 (0); shadow-only 0
+
+Day 2 (WPC: not yet issued)
+  cells changing category: 27 (64,534 km^2)
+  WEST   MRGL->none 16; SLGT->MRGL 6; MDT->SLGT 5
+  CONUS  MRGL->none 16; SLGT->MRGL 6; MDT->SLGT 5
+  Moderate+: live 21 cells (50,927 km^2); retained 16 (38,906); demoted 5 (12,021); shadow-only 0
+    WEST   live 21, retained 16, demoted 5
+
+Day 3 (WPC: not yet issued)
+  cells changing category: 48 (115,335 km^2)
+  NE     MRGL->none 18; SLGT->MRGL 17; MDT->SLGT 7
+  SE     MRGL->none 3; SLGT->MRGL 3
+  CONUS  MRGL->none 21; SLGT->MRGL 20; MDT->SLGT 7
+  Moderate+: live 20 cells (47,734 km^2); retained 13 (31,034); demoted 7 (16,699); shadow-only 0
+    NE     live 19, retained 12, demoted 7
+    SE     live 1, retained 1, demoted 0
+
