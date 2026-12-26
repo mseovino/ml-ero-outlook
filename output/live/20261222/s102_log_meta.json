@@ -1,0 +1,40 @@
+{
+ "init": "20261222",
+ "section": "102",
+ "frozen": "ae5862e",
+ "code_commit": "61784b18734d133002975d3d3be2fe0dc19db2f9",
+ "written_utc": "2026-12-22T07:01:23.387113+00:00",
+ "inputs": {
+  "ingredients": "b3bec4551f4b286da7bc68c6e84d61490ac674526a56f8a63bc26a99c14e4879",
+  "v20_inputs": "608313772f3924b7381f001c04b39bfdda63debd796e7dfaadc560b865146466",
+  "day1_modelb20": "4af9f7a15b5119c05dc2a8291cd980220e899777b7efd4a0e4b5497528cd1f0a",
+  "day2_modelb20": "e0eae3f6bb278d8e1001b4f2e20e134f0d2ced601556873b972003fe9addf885",
+  "day3_modelb20": "2bbac214a2624f1814a15bff3793198b4c8c0bff4f13b76a941323d8f5043749"
+ },
+ "leads": {
+  "1": "ok",
+  "1_slight_counts": {
+   "J": 3,
+   "R": 3,
+   "S": 6,
+   "N": 1
+  },
+  "2": "ok",
+  "2_slight_counts": {
+   "J": 121,
+   "R": 113,
+   "S": 4,
+   "N": 21
+  },
+  "3": "ok",
+  "3_slight_counts": {
+   "J": 66,
+   "R": 76,
+   "S": 0,
+   "N": 0
+  }
+ },
+ "cpc": "ok (w.20261220.tif)",
+ "status": "complete",
+ "sha256": "d059d6deb69065480cab9be55b309f28cb7b84e296ad3b2fc05553374e282507"
+}

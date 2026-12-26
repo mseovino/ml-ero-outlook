@@ -1,0 +1,132 @@
+{
+ "init": "20261223",
+ "model_sha256": "02ff19691b4263b25f56f4d3c036920c53423dcf7ebf56fbaa38b5c2783fa219",
+ "days": {
+  "1": {
+   "max": 0.4797814207650274,
+   "cells": [
+    266,
+    122,
+    18,
+    0
+   ]
+  },
+  "2": {
+   "max": 0.6729564553093965,
+   "cells": [
+    181,
+    110,
+    46,
+    0
+   ]
+  },
+  "3": {
+   "max": 0.149,
+   "cells": [
+    34,
+    0,
+    0,
+    0
+   ]
+  },
+  "4": {
+   "max": 0.399,
+   "cells": [
+    49,
+    10,
+    0,
+    0
+   ]
+  },
+  "5": {
+   "max": 0.149,
+   "cells": [
+    74,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "written": "2026-12-23T07:47Z",
+ "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
+ "aifs_source": "v20_inputs_live_2run/20261223.npz",
+ "aifs_days": [
+  1,
+  2,
+  3
+ ],
+ "sev_override_days": [
+  1,
+  2,
+  3
+ ],
+ "nudger": {},
+ "op166": {
+  "applied": false,
+  "reason": "models/op166.json missing or models/OP166_OFF present"
+ },
+ "east_cool": {
+  "3": {
+   "mdt_before": 0,
+   "mdt_after": 0,
+   "hatched": 0
+  },
+  "4": {
+   "mdt_before": 0,
+   "mdt_after": 0,
+   "hatched": 0
+  },
+  "5": {
+   "mdt_before": 0,
+   "mdt_after": 0,
+   "hatched": 0
+  }
+ },
+ "west_cool": {
+  "4": {
+   "slgt_before": [
+    0,
+    10
+   ],
+   "slgt_after": [
+    0,
+    10
+   ]
+  },
+  "5": {
+   "slgt_before": [
+    0,
+    0
+   ],
+   "slgt_after": [
+    0,
+    0
+   ]
+  }
+ },
+ "regime_r": {
+  "days": [
+   1,
+   2,
+   3
+  ],
+  "cells": {
+   "1": 3342,
+   "2": 3585,
+   "3": 3700
+  }
+ },
+ "h1": {
+  "days": [
+   1,
+   2,
+   3
+  ],
+  "inputs_days": [
+   1,
+   2,
+   3
+  ]
+ }
+}

@@ -1,0 +1,385 @@
+{
+ "init": "20261225",
+ "model_sha256": "02ff19691b4263b25f56f4d3c036920c53423dcf7ebf56fbaa38b5c2783fa219",
+ "days": {
+  "1": {
+   "max": 0.12607449293136597,
+   "cells": [
+    33,
+    0,
+    0,
+    0
+   ]
+  },
+  "2": {
+   "max": 0.39899998903274536,
+   "cells": [
+    14,
+    36,
+    0,
+    0
+   ]
+  },
+  "3": {
+   "max": 0.39899998903274536,
+   "cells": [
+    54,
+    45,
+    0,
+    0
+   ]
+  },
+  "4": {
+   "max": 0.399,
+   "cells": [
+    116,
+    16,
+    0,
+    0
+   ]
+  },
+  "5": {
+   "max": 0.399,
+   "cells": [
+    39,
+    58,
+    0,
+    0
+   ]
+  }
+ },
+ "written": "2026-12-25T07:47Z",
+ "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
+ "aifs_source": "v20_inputs_live_2run/20261225.npz",
+ "aifs_days": [
+  1,
+  2,
+  3
+ ],
+ "sev_override_days": [
+  1,
+  2,
+  3
+ ],
+ "nudger": {},
+ "op166": {
+  "applied": false,
+  "reason": "models/op166.json missing or models/OP166_OFF present"
+ },
+ "east_cool": {
+  "3": {
+   "mdt_before": 30,
+   "mdt_after": 0,
+   "hatched": 30,
+   "gate": 15,
+   "given_back": 0
+  },
+  "4": {
+   "mdt_before": 0,
+   "mdt_after": 0,
+   "hatched": 0
+  },
+  "5": {
+   "mdt_before": 0,
+   "mdt_after": 0,
+   "hatched": 0
+  }
+ },
+ "east_long": {
+  "moderates_before": 0
+ },
+ "west_cool": {
+  "4": {
+   "slgt_before": [
+    0,
+    16
+   ],
+   "slgt_after": [
+    0,
+    16
+   ]
+  },
+  "5": {
+   "slgt_before": [
+    0,
+    58
+   ],
+   "slgt_after": [
+    0,
+    58
+   ]
+  }
+ },
+ "west_area": {
+  "recent_rain": true,
+  "1": {
+   "mdt_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "mrgl_before": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ow_slights_cut": 0,
+   "high_added": 0,
+   "mdt_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "mrgl_after": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "chance": [
+    0.0,
+    0.01,
+    0.001,
+    0.0,
+    0.0,
+    0.001,
+    0.0
+   ]
+  },
+  "2": {
+   "mdt_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_before": [
+    0,
+    13,
+    9,
+    1,
+    0,
+    0,
+    0
+   ],
+   "mrgl_before": [
+    0,
+    14,
+    30,
+    3,
+    0,
+    0,
+    0
+   ],
+   "ow_slights_cut": 0,
+   "high_added": 0,
+   "mdt_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_after": [
+    0,
+    13,
+    9,
+    1,
+    0,
+    0,
+    0
+   ],
+   "mrgl_after": [
+    0,
+    14,
+    30,
+    3,
+    0,
+    0,
+    0
+   ],
+   "chance": [
+    0.0,
+    0.067,
+    0.018,
+    0.009,
+    0.002,
+    0.001,
+    0.0
+   ]
+  },
+  "3": {
+   "mdt_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "mrgl_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ow_slights_cut": 0,
+   "high_added": 0,
+   "mdt_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "mrgl_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "chance": [
+    0.0,
+    0.005,
+    0.004,
+    0.0,
+    0.0,
+    0.001,
+    0.0
+   ]
+  }
+ },
+ "refs_step": {
+  "1": {
+   "applied": true,
+   "source": "00Z REFS",
+   "cells_before": [
+    33,
+    0,
+    0
+   ],
+   "cells_after": [
+    33,
+    0,
+    0
+   ]
+  },
+  "2": {
+   "applied": true,
+   "source": "00Z REFS",
+   "cells_before": [
+    47,
+    23,
+    0
+   ],
+   "cells_after": [
+    50,
+    36,
+    0
+   ]
+  },
+  "3": {
+   "applied": true,
+   "source": "00Z RRFS",
+   "cells_before": [
+    100,
+    53,
+    0
+   ],
+   "cells_after": [
+    99,
+    45,
+    0
+   ]
+  }
+ },
+ "regime_r": {
+  "days": [
+   1,
+   2,
+   3
+  ],
+  "cells": {
+   "1": 3700,
+   "2": 3692,
+   "3": 3657
+  }
+ },
+ "h1": {
+  "days": [
+   1,
+   2,
+   3
+  ],
+  "inputs_days": [
+   1,
+   2,
+   3
+  ]
+ }
+}

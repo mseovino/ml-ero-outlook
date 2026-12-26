@@ -1,0 +1,401 @@
+{
+ "init": "20261226",
+ "model_sha256": "02ff19691b4263b25f56f4d3c036920c53423dcf7ebf56fbaa38b5c2783fa219",
+ "days": {
+  "1": {
+   "max": 0.39899998903274536,
+   "cells": [
+    17,
+    47,
+    0,
+    0
+   ]
+  },
+  "2": {
+   "max": 0.48553743958473206,
+   "cells": [
+    60,
+    27,
+    12,
+    0
+   ]
+  },
+  "3": {
+   "max": 0.39899998903274536,
+   "cells": [
+    114,
+    126,
+    0,
+    0
+   ]
+  },
+  "4": {
+   "max": 0.399,
+   "cells": [
+    37,
+    46,
+    0,
+    0
+   ]
+  },
+  "5": {
+   "max": 0.5609756097560976,
+   "cells": [
+    60,
+    61,
+    50,
+    0
+   ]
+  }
+ },
+ "written": "2026-12-26T07:47Z",
+ "note": "display-only shadow (VALIDATION 115c/115e/115g, Phase 2); the issued first guess is unchanged",
+ "aifs_source": "v20_inputs_live_2run/20261226.npz",
+ "aifs_days": [
+  1,
+  2,
+  3
+ ],
+ "sev_override_days": [
+  1,
+  2,
+  3
+ ],
+ "nudger": {},
+ "op166": {
+  "applied": false,
+  "reason": "models/op166.json missing or models/OP166_OFF present"
+ },
+ "east_cool": {
+  "3": {
+   "mdt_before": 76,
+   "mdt_after": 0,
+   "hatched": 76,
+   "gate": 33,
+   "given_back": 0
+  },
+  "4": {
+   "mdt_before": 0,
+   "mdt_after": 0,
+   "hatched": 0
+  },
+  "5": {
+   "mdt_before": 50,
+   "mdt_after": 50,
+   "hatched": 0,
+   "gate": 0,
+   "given_back": 0
+  }
+ },
+ "east_long": {
+  "moderates_before": 0
+ },
+ "west_cool": {
+  "4": {
+   "slgt_before": [
+    0,
+    46
+   ],
+   "slgt_after": [
+    0,
+    46
+   ]
+  },
+  "5": {
+   "slgt_before": [
+    0,
+    111
+   ],
+   "slgt_after": [
+    0,
+    111
+   ]
+  }
+ },
+ "west_area": {
+  "recent_rain": true,
+  "1": {
+   "mdt_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_before": [
+    0,
+    14,
+    27,
+    1,
+    0,
+    0,
+    0
+   ],
+   "mrgl_before": [
+    0,
+    14,
+    43,
+    3,
+    0,
+    0,
+    0
+   ],
+   "north_small_cut": 0,
+   "ow_slights_cut": 0,
+   "high_added": 0,
+   "mdt_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_after": [
+    0,
+    14,
+    27,
+    1,
+    0,
+    0,
+    0
+   ],
+   "mrgl_after": [
+    0,
+    14,
+    43,
+    3,
+    0,
+    0,
+    0
+   ],
+   "chance": [
+    0.0,
+    0.033,
+    0.01,
+    0.009,
+    0.0,
+    0.001,
+    0.0
+   ]
+  },
+  "2": {
+   "mdt_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "mrgl_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "north_small_cut": 0,
+   "ow_slights_cut": 0,
+   "high_added": 0,
+   "mdt_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "mrgl_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "chance": [
+    0.0,
+    0.0,
+    0.002,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "3": {
+   "mdt_before": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_before": [
+    0,
+    10,
+    9,
+    1,
+    0,
+    0,
+    0
+   ],
+   "mrgl_before": [
+    0,
+    14,
+    38,
+    4,
+    0,
+    2,
+    0
+   ],
+   "north_small_cut": 0,
+   "ow_slights_cut": 0,
+   "high_added": 0,
+   "mdt_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "slgt_after": [
+    0,
+    10,
+    9,
+    1,
+    0,
+    0,
+    0
+   ],
+   "mrgl_after": [
+    0,
+    14,
+    38,
+    4,
+    0,
+    2,
+    0
+   ],
+   "chance": [
+    0.029,
+    0.105,
+    0.077,
+    0.059,
+    0.005,
+    0.004,
+    0.0
+   ]
+  }
+ },
+ "refs_step": {
+  "1": {
+   "applied": true,
+   "source": "00Z REFS",
+   "cells_before": [
+    60,
+    42,
+    0
+   ],
+   "cells_after": [
+    64,
+    47,
+    0
+   ]
+  },
+  "2": {
+   "applied": true,
+   "source": "00Z REFS",
+   "cells_before": [
+    98,
+    42,
+    12
+   ],
+   "cells_after": [
+    99,
+    39,
+    12
+   ]
+  },
+  "3": {
+   "applied": true,
+   "source": "00Z RRFS",
+   "cells_before": [
+    238,
+    131,
+    0
+   ],
+   "cells_after": [
+    240,
+    126,
+    0
+   ]
+  }
+ },
+ "dry_day": {
+  "applied": true,
+  "limit_in": 0.3,
+  "models": [
+   "GEFS",
+   "HRRR",
+   "AIFS"
+  ],
+  "marginal_cleared": 0,
+  "slight_cleared": 0
+ },
+ "regime_r": {
+  "days": [
+   1,
+   2,
+   3
+  ],
+  "cells": {
+   "1": 3698,
+   "2": 3672,
+   "3": 3630
+  }
+ },
+ "h1": {
+  "days": [
+   1,
+   2,
+   3
+  ],
+  "inputs_days": [
+   1,
+   2,
+   3
+  ]
+ }
+}

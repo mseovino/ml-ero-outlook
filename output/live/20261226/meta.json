@@ -1,0 +1,66 @@
+{
+ "created_utc": "2026-12-26T06:57:25.971361+00:00",
+ "late_after_08z": false,
+ "init": "2026-12-26 00Z",
+ "git_commit": "8e27851baf0032e8d5de467f004065d34a629a4f",
+ "git_dirty": true,
+ "model_file": "ero_lgbm.txt",
+ "model_sha256": "99cd0dd942d63777dfbdfb6c6be97130063abf1197e39a027f98968916486eb7",
+ "v3_model_file": "ero_v3_final.txt",
+ "v3_model_sha256": "9dee66502bc60a65979200cb932e9aab5630ef6f6d18e8615de915a1a8450f1c",
+ "blend": "0.5 * v2 + 0.5 * v3 (smoothed after blending)",
+ "grids": {
+  "day1": {
+   "valid": "2026-12-26",
+   "sha256": "b1f3f936c3df7d880b5e402256347d2bd6803e0a76d386b7531e8d6cf846f538",
+   "max_prob": 0.5206736326217651
+  },
+  "day2": {
+   "valid": "2026-12-27",
+   "sha256": "065a2719e89e0af9c885baf4e4ff739e2c6d98d05a883dad66afbcc15545bf4c",
+   "max_prob": 0.081038698554039
+  },
+  "day3": {
+   "valid": "2026-12-28",
+   "sha256": "d477f9c12e4f722b611716e1aa67d1d5fcedd06f1f3f3846cbdcd31ce701ae03",
+   "max_prob": 0.41151612997055054
+  }
+ },
+ "v11_stack_sha256": "5a101f429302a54b5ce8f5beca3ad70315dea86a428d879c46782a0c51fa623c",
+ "ai_inputs": {
+  "aifsens_ep": "ok",
+  "aigefs": "FAILED: only 0 complete AIGEFS members",
+  "ifsens_ep12": "ok"
+ },
+ "v11_missing": {
+  "day1": {
+   "aifsens_missing": false,
+   "aigefs_missing": true
+  },
+  "day2": {
+   "aifsens_missing": false,
+   "aigefs_missing": true
+  },
+  "day3": {
+   "aifsens_missing": false,
+   "aigefs_missing": true
+  }
+ },
+ "health": {
+  "status": "DEGRADED",
+  "components": {
+   "Days 4-5": "ok",
+   "v1.2": "ok",
+   "v2.0": "ok",
+   "Model B (v2.0 base)": "ok",
+   "impact layer": "ok"
+  },
+  "warnings": [
+   "aigefs: FAILED: only 0 complete AIGEFS members",
+   "Day 1: r_ag_pk6 on 0% of land cells",
+   "Day 2: r_ag_pk6 on 0% of land cells",
+   "Day 3: r_ag_pk6 on 0% of land cells"
+  ],
+  "manifest_problems": []
+ }
+}

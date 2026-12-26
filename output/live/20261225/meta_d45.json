@@ -1,0 +1,24 @@
+{
+ "created_utc": "2026-12-25T06:57:56.958780+00:00",
+ "init": "2026-12-25 00Z",
+ "models": {
+  "ero_v2_forward_d15.txt": "bda24f3473b52a30a7301e8c18d9175a57589c417d69a15a061c4695894cd7f6",
+  "ero_v3_forward_d15.txt": "c66ca7a928f1437d7e57676aedf7ce8f383c4713d538fcbf3227081875ff9733",
+  "pwat_clim_d15.npz": "755fe7f0c2aba67d269e55e46bd205a2124ed3401cee1e94fdda843b960baf13",
+  "pwat_clim3.npz": "b62ee1dabd89fc9984ea10d0a4830fa03881e8ea652d6c79dcb82e436b6466d4"
+ },
+ "blend": "0.5 * v2_d15 + 0.5 * v3_d15 (smoothed after blending)",
+ "e31": true,
+ "grids": {
+  "day4": {
+   "valid": "2026-12-28",
+   "sha256": "8523746e140b5051fc747d456ac7caf3d4f8f0bc4355d39820040e95867c9a11",
+   "max_prob": 0.29214370250701904
+  },
+  "day5": {
+   "valid": "2026-12-29",
+   "sha256": "01080bcfc678336d80c94421fae8f3464cf7b8fe2465b0199978b7a9a52335af",
+   "max_prob": 0.582973301410675
+  }
+ }
+}

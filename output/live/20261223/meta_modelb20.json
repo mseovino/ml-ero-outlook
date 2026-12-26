@@ -1,0 +1,78 @@
+{
+ "created_utc": "2026-12-23T06:57:31.305073+00:00",
+ "init": "2026-12-23 00Z",
+ "model": "modelb_v04d_r100_lgbm.json",
+ "model_sha256": "c3e8c410ea8e2720482fc51fd9c9411f93b577985824334bdc28849250d727b7",
+ "high_days": [
+  1
+ ],
+ "days": {
+  "1": {
+   "tau": 0.4050632911392405,
+   "high_eligible": true,
+   "max_severity": 0.032,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 0,
+   "modelb_high_cells": 0,
+   "gated_down": 0,
+   "upgraded": 0,
+   "small_areas_removed_cells": 22,
+   "lowrate_map": "R-east: 375 regime cells, max 0.69->0.69",
+   "doctrine_gate": "G-conv D2b: 6 low-instability cells limited to Slight (3 lowered to 0.39)"
+  },
+  "2": {
+   "tau": 0.4,
+   "high_eligible": false,
+   "max_severity": 0.349,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 19,
+   "modelb_high_cells": 0,
+   "gated_down": 19,
+   "upgraded": 0,
+   "small_areas_removed_cells": 0,
+   "lowrate_map": "R-east: 431 regime cells, max 0.77->0.77",
+   "doctrine_gate": "G-conv D2b: 40 low-instability cells limited to Slight (1 lowered to 0.39)"
+  },
+  "3": {
+   "tau": 0.13307984790874525,
+   "high_eligible": false,
+   "max_severity": 0.026,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 0,
+   "modelb_high_cells": 0,
+   "gated_down": 0,
+   "upgraded": 0,
+   "small_areas_removed_cells": 4,
+   "lowrate_map": "R-east: 86 regime cells, max 0.53->0.49",
+   "doctrine_gate": "G-conv D2b: 26 low-instability cells limited to Slight (1 lowered to 0.39)"
+  },
+  "4": {
+   "tau": null,
+   "high_eligible": false,
+   "max_severity": null,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 2,
+   "modelb_high_cells": 0,
+   "gated_down": 2,
+   "upgraded": 0,
+   "small_areas_removed_cells": 0,
+   "lowrate_map": null,
+   "doctrine_gate": "Days 4-5 W: 133 cells mapped; G exemption (118): 0 cells; G: 0 cells capped to 0.14"
+  },
+  "5": {
+   "tau": null,
+   "high_eligible": false,
+   "max_severity": null,
+   "cells_sev_ge_tau": 0,
+   "base_high_cells": 0,
+   "modelb_high_cells": 0,
+   "gated_down": 0,
+   "upgraded": 0,
+   "small_areas_removed_cells": 2,
+   "lowrate_map": null,
+   "doctrine_gate": "Days 4-5 W: 5 cells mapped; G exemption (118): 0 cells; G: 25 cells capped to 0.14"
+  }
+ },
+ "input_warnings": [],
+ "base": "v2.0 (Days 4-5: v1.2)"
+}
