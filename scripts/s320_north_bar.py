@@ -1,5 +1,5 @@
 """Section 320: a higher Moderate bar in northern California (areas 2 and 3 of 251), Days 2-3, October-May (VALIDATION.md 320, plan first).
-    S251_DIR=s251d V2A_TAG=2run python -m scripts.s320_north_bar own | copy DAY | score | trim        -> data/processed/s320, output/s320.txt, output/s320b.txt"""
+    S251_DIR=s251d V2A_TAG=2run python -m scripts.s320_north_bar own | copy DAY | score | trim | build | parity        -> data/processed/s320, output/s320.txt, output/s320b.txt"""
 import sys
 
 import numpy as np
@@ -203,5 +203,40 @@ def trim():
     (C.OUTPUT / "s320b.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+def build():
+    """The place table of 320b (arm B) for the live step -> scripts/north_place.npz."""
+    from scripts.s253_ne_moderates import full_truth
+    P, n, old = full_truth(), np.isin(W4.area(), NORTH) & L, []
+    for v in sorted(P):
+        if v < 20241001 and not W4.warm(v):
+            g = np.zeros(L.shape, int)
+            g[L] = P[v] if P[v].ndim == 1 else P[v][L]
+            if ((g >= 3) & n).sum() >= 4:
+                old.append(g >= 3)
+    f = np.mean(old, 0) * n
+    place = np.where(n, ndi.uniform_filter(f, 3) / np.maximum(ndi.uniform_filter(n.astype(float), 3), 1e-9), 0)
+    np.savez_compressed(C.ROOT / "scripts" / "north_place.npz", place=place, days=len(old))
+    print(len(old), "days,", int(n.sum()), "boxes, highest", round(float(place.max()), 2))
+
+
+def parity():
+    """The live function against arm B of the test, on every map of the test: the same number of boxes, the same place values kept."""
+    from scripts import final_checks as FC
+    n, F, k, cut, bad, parts = np.isin(W4.area(), NORTH), [np.load(D / "own.npz"), np.load(D / "copy_2.npz"), np.load(D / "copy_3.npz")], 0, 0, 0, []
+    for z in F:
+        for q in z.files:
+            g = np.zeros(L.shape, np.float32)
+            g[n] = z[q][0]
+            m, c = g >= .4 - E, FC.north_cut(g)
+            kept = m & ~c
+            want = np.sort(FC.PLACE[m & FC.NORTH])[::-1][:18]
+            k, cut = k + 1, cut + int(c.sum())
+            bad += kept[FC.NORTH].sum() != min(int(m[FC.NORTH].sum()), 18) or not np.allclose(np.sort(FC.PLACE[kept & FC.NORTH])[::-1], want) or (c & ~m).any()
+            if c.any():
+                lab, a = ndi.label(kept, np.ones((3, 3)))
+                parts.append(np.bincount(lab.ravel())[1:].tolist())
+    print(k, "maps,", cut, "boxes cut on", len(parts), "maps, wrong:", int(bad), "| sizes of the areas left:", parts)
+
+
 if __name__ == "__main__":
-    {"own": own, "copy": copy, "score": score, "trim": trim}[sys.argv[1]](*sys.argv[2:])
+    {"own": own, "copy": copy, "score": score, "trim": trim, "build": build, "parity": parity}[sys.argv[1]](*sys.argv[2:])

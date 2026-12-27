@@ -14549,7 +14549,7 @@ The forecaster's question after 318: if the yardstick is off, is the model not a
 - **Marks, on W + F and on C (the 2024-25 copy) separately:** (1) share right (in or next to a PP Moderate) higher than live; (2) right minus wrong higher than live; (3) at most one PP Moderate map-day lost over both; (4) more right than the random choice in both. If more than one passes, the one with the higher right minus wrong over all three sets.
 - The days are the same as in 320 and have been looked at; only K and the places are new and independent. Nothing goes live without the forecaster's yes.
 
-### 320b Result (run 2026-12-27; `s320_north_bar trim`; output/s320b.txt) - passes with the places (B); not live, waiting for the forecaster
+### 320b Result (run 2026-12-27; `s320_north_bar trim`; output/s320b.txt) - passes with the places (B); live from the 2026-12-28 00Z run
 30 older days; K = 18 of the 92 boxes. Place values: San Jose .43, San Francisco .42, Santa Cruz .41, Stockton .39, Sacramento and Santa Rosa .37, Chico .24, Redding .13, Eureka .03.
 | Days 2-3 | boxes, size over PP | right or next to it | right minus wrong | threat | PP Moderate map-days caught |
 |---|---|---|---|---|---|
@@ -14562,3 +14562,5 @@ The forecaster's question after 318: if the yardstick is off, is the model not a
 - **What it does not fix:** the days with a Moderate and none in PP. Over the three seasons ours had one there on 15 days, 8 with a PP Moderate in or next to it, and caught 8 of the 9 PP Moderate days. On two of the seven wrong days (11/20 and 11/22/2024) WPC had a Moderate there too.
 - On the map of the 12/27 run for 12/29 it would take the region from 36 to 18 Moderate boxes: Redding, Chico and Modesto become Slights; the Bay Area, Santa Rosa, Sacramento and Stockton stay.
 - If switched on it has to run after the REFS step, which redraws Moderates; that order is not tested in California beyond this fall.
+- **Live (forecaster's yes the same evening):** `NORTH_CAP = 18` in `scripts/final_checks.py`, after the REFS step, overnight and updates, valid October-May. Three new unit tests. The live function keeps the same boxes as the test on all 954 test maps (133 boxes cut on 10 maps, each area left in one piece). Replay of the last step on the 12/27 run: Day 3 (12/29) 36 -> 18 Moderate boxes in the region, nothing outside it. `north_california_cut` in `meta_impactov.json` gives the number per run; `pre_final` is the map before.
+- **To look at:** 12/28 to 12/31 with final PP. Rollback: `NORTH_CAP = 0`.

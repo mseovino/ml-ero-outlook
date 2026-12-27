@@ -48,7 +48,7 @@ the kinds up evens part of it out (any of the four: 1.66). In a target or a PP r
 316 FAILED: a weighted flood target (by kind, by severity, evened out by office) fixes the level on the West Coast before the PP step, but the finished outlook is no better: the PP step already does it. Do not retrain the base model for this.
 318 (reading): counted on reported or measured flooding only, the California categories of the first guess flood as often as they promise (13 / 36 / 64%). The first chart of the Scores page shows both counts (`seen` in score_record.json).
 319 (reading, waiting for the forecaster): on Days 4-5 in California the impact step shrinks the Slights to a third of PP's. Recommended: the parked raise (x1.5 inside .05-.39) in northern and central California only.
-320b (passed, waiting for the forecaster): Moderates in the Bay Area + rest of N California on Days 2-3 limited to the 18 best boxes by place. Not built into the live step yet.
+320b: **live from the 12/28 04:50Z run** (forecaster's yes): Moderates in the Bay Area + rest of N California on Days 2-3 limited to the 18 best boxes by place. Look at 12/29 and 12/30 with final PP.
 
 **Update 2026-12-27 (303, 304; nothing live changed):** Google WeatherNext 2 (members) and WeatherNext 3 (hourly, 150 sample nights) were tested on past days for the Moderates, Marginals and Slights: all failed. WeatherNext 2 places heavy rain better than the GEFS and AIGEFS but only level with the AIFS-ENS, which our map already has. With the rain known, October-May has much room left, June-September little. Do not compare arms by area threat at different numbers of boxes. Data kept in `data/processed/wn2`, `wn3`.
 
@@ -130,6 +130,7 @@ the kinds up evens part of it out (any of the four: 1.66). In a target or a PP r
 | No Marginal / Slight in the East where no model has 0.30 in of rain | Day 1, Oct-Apr | 295b; `scripts/dry_day.py`, `pre_dry` = the map before it |
 | No High in the Northeast (38.5N and up, 80.5W and east) | Days 1-3, Oct-May | 311; `scripts/final_checks.py`, `pre_final` = the map before it; off: `HIGH_NE = False` |
 | Boxes held at Slight by the low-instability rule stay Slight | Days 1-3, not the West Coast areas | 311b; `scripts/final_checks.py`; off: `HOLD = False` |
+| At most 18 Moderate boxes in the Bay Area + rest of N California, by place | Days 2-3, Oct-May | 320b; `scripts/final_checks.py`, `scripts/north_place.npz`; off: `NORTH_CAP = 0` |
 | Off: 166 upper-end step, 55b summer switch, the rest-of-West raise (194), Southeast Slights (210), refit 198 B3 | | |
 | On from 2027-06-01: summer impact nudger | Days 1-3, Jun-Sep | 155 (refit 204b NEW6 due before then) |
 

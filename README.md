@@ -143,6 +143,7 @@ practically perfect ERO (section 128).
   The model learned from the rain of the day before and has no check of its own that it will rain. Values before the step: `pre_dry`. Rollback: `START` in the future.
 - **No High in the Northeast, Days 1-3** (from the 2026-12-28 00Z run, `VALIDATION.md` 311; `scripts/final_checks.py`): the last step. October-May, a High area that lies mostly in the Northeast is drawn as Moderate. A forecaster's decision, not a tested gain; Highs elsewhere stay.
 - **Held boxes stay Slight, Days 1-3** (from the 2026-12-28 00Z run, `VALIDATION.md` 311b; same file): a box the low-instability rule held at Slight is not made Moderate by a later step. Not in the West Coast areas.
+- **Northern California Moderates, Days 2-3** (from the 2026-12-28 00Z run, `VALIDATION.md` 320b; same file, `scripts/north_place.npz`): October-May, at most 18 Moderate boxes in the Bay Area and the rest of northern California. The boxes where PP has most often been a Moderate since 2007 stay, the others become Slights. It makes the area smaller; it does not remove days on which no Moderate verifies.
 - **Days 4-5** (`VALIDATION.md` 133): MRGL / SLGT are the useful categories. An MDT at Days 4-5 is rare (Day 4 3%,
   Day 5 1% of days) and has marked a real significant event nearby every time in the backtest (SLGT or worse; MDT+
   8 of 12 at Day 4), but its placement is loose: read it as "significant event likely in this region" (the map adds this note

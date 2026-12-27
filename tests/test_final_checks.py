@@ -59,6 +59,38 @@ class FinalChecks(unittest.TestCase):
             np.testing.assert_array_equal(next(iter(n.values())), self.g)
             self.assertEqual(pre, {})
 
+    def test_northern_california_keeps_the_18_best_places(self):
+        g = np.where(F.NORTH, .45, self.g).astype(np.float32)
+        block(g, LAX, .5)
+        n, pre, rec = self.run_it(g)
+        k = F.NORTH & (np.nan_to_num(n[2]) >= .40)
+        self.assertEqual(int(k.sum()), 18)
+        self.assertGreaterEqual(F.PLACE[k].min(), F.PLACE[F.NORTH & ~k].max() - 1e-9)
+        self.assertTrue((n[2][F.NORTH & ~k] == np.float32(.399)).all())
+        np.testing.assert_array_equal(n[2][~F.NORTH], g[~F.NORTH])
+        np.testing.assert_array_equal(pre[2], g)
+        self.assertEqual(rec["2"]["north_california_cut"], int(F.NORTH.sum()) - 18)
+        for town, stays in ((AT(37.8, -122.3), True), (AT(38.6, -121.5), True), (AT(40.6, -122.4), False), (AT(39.7, -121.8), False)):
+            self.assertEqual(bool(k[town]), stays)
+
+    def test_northern_california_only_days_2_3_october_to_may(self):
+        g = np.where(F.NORTH, .45, self.g).astype(np.float32)
+        for kw in (dict(day=1), dict(day=4), dict(valid=SUMMER), dict(init="20261227")):
+            n, pre, _ = self.run_it(g, **kw)
+            np.testing.assert_array_equal(next(iter(n.values())), g)
+            self.assertEqual(pre, {})
+
+    def test_northern_california_small_areas_and_highs_stay(self):
+        i = np.argwhere(F.NORTH)
+        g = self.g.copy()
+        g[tuple(i[:18].T)] = .45
+        np.testing.assert_array_equal(self.run_it(g)[0][2], g)
+        g[tuple(i.T)] = .45
+        g[tuple(i[:20].T)] = .8                            # more Highs than the cap: they all stay, no Moderate does
+        n = self.run_it(g)[0][2]
+        self.assertTrue((n[tuple(i[:20].T)] == np.float32(.8)).all())
+        self.assertTrue((n[tuple(i[20:].T)] == np.float32(.399)).all())
+
     def test_hold(self):
         block(self.g, PHL, .5, 3, 3)
         block(self.g, DHN, .5, 3, 3)
