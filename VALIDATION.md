@@ -14099,3 +14099,19 @@ East only, 3,415 boxes; the West Coast part of the plan was not run (the stored 
 - **Against 301b** (valid 10/1-12/17/2026, Days 1-3): share right and area threat beside it, and the mean of the two signals in the same step. Days used many times: reading only.
 - **Marginals and Slights** with the same step W, scorecard 225: second question, same days, no choice between arms.
 - If W or E passes: older years (2022 to June 2025) are fetched, and the arm is judged once more on them as far as our own copy maps (273, valid 2024-04 to 2025-06) allow, before anything goes to the forecaster. If none passes, the reading of part A says whether more work on the Moderates is worth it.
+
+### 303 part A, first half: the rain known (run 2026-12-27, `output/s303_known.txt`; no candidate)
+Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-12-17, same areas score as 301 / 302. "Half" = half our value, half the converter; the others draw from the converter alone.
+
+| | Areas right | PP areas touched | Area threat | Better than now in |
+|---|---|---|---|---|
+| Oct-May, map now | 41% of 87 | 36 of 123 | .207 | |
+| Oct-May, half, rain known | 55% of 124 | 68 of 123 | .380 | 98% |
+| Oct-May, rain alone, our number of boxes / PP's | 48% / 53% | 36 / 48 | .222 / .291 | 56% / 83% |
+| Jun-Sep, map now | 67% of 256 | 204 of 498 | .350 | |
+| Jun-Sep, half, rain known | 72% of 240 | 208 of 498 | .369 | 87% |
+| Jun-Sep, rain alone, our number of boxes / PP's | 75% / 75% | 212 / 212 | .378 / .378 | 79% / 79% |
+
+- **Summer: by areas we are close to what the day's rain at 0.25 degree can tell.** Knowing it moves the area threat from .350 to .37-.38; the areas sit better (right boxes 2,794 of 10,151 now, 3,936 of 9,174 with the rain known), but hardly more storms are found. The other PP Moderates hang on things this rain does not show (hourly rates, small basins, who was there).
+- **October to May: not at the ceiling.** With the rain known the same map touches almost twice as many PP areas and is right more often. What is missing there is the rain forecast, not another rule on the map.
+- Limits: the converter is one fixed fit on 0.25-degree rain, so this is a floor of the ceiling, not the ceiling; the 123 cool-season PP areas count each storm once per lead, so they are about 41 areas.

@@ -568,6 +568,9 @@ Groups:
 | `s302c_more_storms` | 302 | Round three: the same with four more years of storms, and summers year against year. |
 | `s302d_category_check` | 302 | Round four: PP as a category check on whole areas. No mark met. |
 | `s302e_regions` | 302 | Round five: the West Coast recipe with one bar in every region. Does not carry over. |
+| `s303_wn2_pull` | 303 | Downloads past WeatherNext 2 rain (Google AI ensemble, 32 members, 18Z runs) through dynamical.org. Past data only; nothing live reads it. |
+| `s303_tomorrows` | 303 | The chance of a PP Moderate given the rain of a day (learned 2007 to June 2025), used on every member of WeatherNext 2. |
+| `s303_score` | 303 | Scores of section 303: rain known, rain of the ensembles, and the candidates for the Moderates. |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
