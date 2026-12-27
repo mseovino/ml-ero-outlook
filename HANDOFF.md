@@ -45,6 +45,7 @@ ordinary atmospheric rivers as Moderates. First place to look in the planned wei
 315 (reading): at the same rain, offices differ by a factor of about two in each kind of warning and report, and the jumps sit at office borders. The label (flash flood or flood) is the least stable part; adding
 the kinds up evens part of it out (any of the four: 1.66). In a target or a PP rule, do not weight by label.
 317 (reading, waiting for the forecaster): PP already goes by severity; the label rule for California would remove 13 of 52 Moderate days, ignoring the label everywhere would add 3. PP is unchanged.
+316 FAILED: a weighted flood target (by kind, by severity, evened out by office) fixes the level on the West Coast before the PP step, but the finished outlook is no better: the PP step already does it. Do not retrain the base model for this.
 
 **Update 2026-12-27 (303, 304; nothing live changed):** Google WeatherNext 2 (members) and WeatherNext 3 (hourly, 150 sample nights) were tested on past days for the Moderates, Marginals and Slights: all failed. WeatherNext 2 places heavy rain better than the GEFS and AIGEFS but only level with the AIFS-ENS, which our map already has. With the rain known, October-May has much room left, June-September little. Do not compare arms by area threat at different numbers of boxes. Data kept in `data/processed/wn2`, `wn3`.
 

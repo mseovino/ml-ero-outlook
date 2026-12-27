@@ -14477,4 +14477,23 @@ The rule talked about on 12-27 was: in California, reports labeled "flood" suppo
 - **The label rule would take away real events:** 13 days lose their whole Moderate, among them water rescues from homes and cars, evacuations and a death.
 - **Ignoring the label adds three days** (2021-10-24, 2023-01-04, 2024-11-22) and removes none. WPC had a Moderate or High in California on Day 1 on all three (context, not a criterion).
 - **Timing** (hourly Stage IV, two cool seasons): in the office with the most reports nearly all are labeled "flood", yet the wettest hour of the six before the report has a median of 0.52 in, about two hours earlier. The "flash flood" reports of the office that uses that label most: 0.56 in, also about two hours. What they describe differs more: 11% against 27% go beyond water on a road.
-- **Proposal to the forecaster:** drop the label rule, keep severity as it is, and count flood reports in the rule for very widespread days. To settle first: the rest of the West was not looked at here, and the days after 2026-10-13 are not in it.
+- **The rest of the West** (`s317_ca_label west`, 311 days with a flood report, by ERO verification region): ignoring the label adds one Moderate box outside the California part of the West Coast region and none in Oregon, Washington or the northern Rockies; no High changes, no box goes down, nothing changes east of 104W.
+- **Proposal to the forecaster:** drop the label rule, keep severity as it is, and count flood reports in the rule for very widespread days. Not in it: the days after 2026-10-13.
+
+### 316 Result (run 2026-12-27, about 21:47Z; scripts/s316_target.py, s316b_score.py; output/s316.txt) - FAIL
+Chosen on 2021-09..2024-08: V (by severity, blind to the label). Final part, 2024-09..2025-12, Days 1-3, threat scores of the finished outlook (N = no added forecast, U = today's target):
+| Final part | N | U | K | V | E |
+|---|---|---|---|---|---|
+| West Coast, Oct-May, PP Slight+ | .497 | .499 | .503 | .499 | .495 |
+| nation, Jun-Sep, PP Slight+ | .216 | .213 | .213 | .209 | .209 |
+| nation, Oct-May, PP Slight+ | .370 | .372 | .372 | .371 | .370 |
+| nation, Jun-Sep, PP Moderate+ | .156 | .154 | .151 | .150 | .150 |
+| nation, Oct-May, PP Moderate+ | .254 | .235 | .183 | .215 | .258 |
+| nation, Slight+ against any flood report | .123 | .122 | .122 | .121 | .122 |
+| nation, Moderate+ against serious reports | .047 | .046 | .039 | .042 | .046 |
+- **V misses mark 1** (West Coast better in 45% of the resamples, 90% needed) **and mark 2** (three of the four national scores lower by more than .003: .004, .004, .020) **and mark 3** (serious reports lower by .004). Nothing is retrained.
+- **What the target does change is the level, as 314 said:** in step 1, before the PP step, one national line draws 1.99 times PP's Slight area in Oregon and Washington with today's target and 1.14 times with V; California 1.11 and 0.86. Placement hardly moves: with the West Coast at its own line .435 (U), .405 (K), .441 (V), .436 (E).
+- **Weights by kind of evidence (K) draw about half of PP's Slights in California** (0.54 times) and place them worst: few reports there are labeled flash flood (315).
+- **Why nothing is left at the end:** the PP step already sets the level by place, with or without the new forecast (N is as good as U). So the target is not what holds the West Coast back; the outlook is limited by the forecast rain and by what decides whether that rain does harm.
+- Limits: a small model on GEFS and HRRR, not the live chain; the base prediction learned from today's target stays an input in every arm; the step 1 forecasts used to train step 2 come from models that had seen the test year, alike for all arms; the October-May Moderate scores of the final part rest on few events and scatter (.183 to .258).
+- **Closed:** no weighted target for the base model. The severity weights remain a reasonable way to *verify*, which is a separate question.
