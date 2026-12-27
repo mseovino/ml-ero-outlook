@@ -14206,3 +14206,8 @@ Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-
   - Forms: ridge logistic, small trees, and the mean of both.
 - **Choice on the winters 2007-2019 only** (highest AUC there). **It counts as better only if** on 2021-2026, which play no part in the choice, its AUC is higher than M0 by .03 or more and it is better in 80% of resampled winters. These winters were seen in 306 as a whole, not split this way.
 - **Then the map, once:** same maps, control and marks as 306b, with the chosen model's chance that a storm becomes a Moderate (all storms) and the line .40. 12/24 and 12/28/2026 only shown.
+
+### 307 Part A result (2026-12-27; exploratory script, outcome known, 125 flooding storms on Day 1 areas, valid 2021-10-04..2026-10-10) - a Moderate in the East is a matter of how widespread the flooding is
+- 42 Moderate, 83 Slight. Highest density of impacts (warnings and rain-driven reports, smoothed as in PP): Moderate .64 (10-90% .50-.82), Slight .36 (.24-.48), AUC .97. Evidence of severity .88, boxes with a serious report .83, with a considerable warning .71.
+- 40 of the 42 have 10 or more boxes through density; 74 of the 83 Slights lack density, only 5 had the density and no evidence.
+- **Added to part B because of this, before any number of part B:** arm **D**, the highest density of a storm (0 to 1) as the target instead of yes / no, on all storms, with ridge regression and small trees; impacts for 2007-2019 are those of the older PP. The box model of group W is trained on these impacts.
