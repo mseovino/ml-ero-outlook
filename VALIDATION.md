@@ -14286,3 +14286,10 @@ Since 2021, 152 PP Moderate areas, Day 1 and Day 2 forecasts together:
 ### 309c How far it can go, and a second level (plan committed before its numbers; describes, no pass or fail)
 - **Known rain:** a box model for PP Moderate from the observed 24-h rain (Stage IV: the box, its surroundings, how much of the area had 1, 2 and 3 in) with place, season and the Day 1 inputs, each winter from the others; drawn at the two sizes of 309b on the days with Stage IV. This is what a perfect daily rain forecast could catch.
 - **Two levels:** solid = the 9,100-box map of the 307 storms since 2021; hatched = the next boxes by box chance outside it, as many again. Read: PP Moderate areas caught by solid, by solid or hatched; share of the hatched areas that are right; days with something hatched per winter.
+
+### 309d How many Moderates to draw: between WPC and PP (plan committed before its numbers; the forecaster's choice)
+- **Why:** PP is drawn after the day and can call every Moderate; matching its number in a forecast would mean many wrong ones. WPC draws fewer and misses more. The forecaster wants a number in between.
+- **Count:** East of 95W, October-May, Days 1 and 2, the days since October 2021 that have both PP and the WPC outlook (08Z): Moderate areas of 10 or more boxes, joined as in 309 A, and boxes, per winter, for both.
+- **Target:** halfway between the two numbers of areas, as a share of PP's number. WPC's count sets how many are drawn and nothing else; it is not an input and does not say where.
+- **Arms:** score = box log-odds + w x storm log-odds, w = 1 (307), .5 and 0 (box alone); a box outside a storm gets the log-odds of .05. One line per arm for both days, set on the winters to 2019 so that the areas of 10 or more boxes reach that share of PP's number there.
+- **Read** since 2021 with that line: areas drawn per winter, PP areas caught, areas right, boxes right. The arm is chosen on the winters to 2019 by caught plus right. WPC's own figures only as context; its outlooks and PP partly use the same reports. Nothing goes live from this without the forecaster.
