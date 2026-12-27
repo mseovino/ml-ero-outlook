@@ -14181,3 +14181,18 @@ Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-
 - **Control:** the same number of boxes per sample, taken out from the lowest value of our own map up. The rule has to beat a plain higher line.
 - **Passes if** (1) on our own maps: share of right boxes higher than now and than the control, and 80% of the right boxes kept; (2) on the older maps together: score (right minus half of the wrong) higher than now in 80% of whole-week resamples and higher than the control; (3) PP Moderate areas of 3 or more boxes touched: at least 90% of now, all samples.
 - 12/23, 12/24 (preliminary PP) and 12/28 are only shown. A pass goes to the forecaster; no live change from the test.
+
+### 306b Result (run 2026-12-27; `scripts/s306b_map.py`, `output/s306b.txt`) - FAILS as an on/off rule at 40%; nothing live changes
+| boxes at Moderate (right) | now | rule | control, same number of boxes |
+|---|---|---|---|
+| our own maps | 322 (43, 13%) | 144 (32, 22%) | 144 (18, 12%) |
+| 273 copy 2024-25 | 1,511 (810, 54%) | 1,107 (647, 58%) | 1,107 (616, 56%) |
+| fresh 2021-24 | 624 (85, 14%) | 276 (25, 9%) | 276 (33, 12%) |
+- **Marks:** (1) no: the share right goes up and beats the control, but 74% of the right boxes stay (80% needed). (2) no: better on the older maps in 75% of resamples (80% needed). (3) no: PP areas touched 69 -> 33 over all samples (ours 5 -> 2 of 36).
+- **On our own maps it does what was asked:** 16 map-days had 5 or more Moderate boxes, 13 of them with none right. The rule empties 9 of those 13, keeps the one large right storm (12/6/2026, Days 1 and 2) and loses 11/20/2026 (3 of 7 right).
+- **Beside 301b (looked at afterwards; valid 10/1-12/17/2026, Days 1-2, East):** Moderate areas 6 (3 right) -> 3 (2 right), PP areas touched 3 -> 2 of 5. Too few cases to decide.
+- **12/28/2026 has 48%, the same as 12/6/2026 (47-48%), which verified.** A line at 50% would split 12/24 from 12/28, and would have lost 12/6. So the storm chance does not say that 12/28 busts; it says about even.
+
+**By confidence (looked at afterwards, each winter from the others, all 19 winters):** 40% and up 54% verified, 43% of the verified storms; 60% and up 76% verified (65% since 2020), 27% of them, about 6 storm-days a winter counting Days 1 and 2; 70% and up 85%, 15% of them.
+- **Our own two winters are worse than that:** of the 6 at about 50% and up none had 10 PP boxes, among them 12/14/2026 Day 2 at 88%. 12/24/2026 (72% and 71%, preliminary PP) would be the first right one.
+- **Goes to the forecaster as a display choice, not as a skill gain:** East, October-May, Days 1-2: Moderate drawn only at 60% and up, below that a Slight with the possible Moderate hatched. The 60% was chosen after these tables, so it has no test of its own.
