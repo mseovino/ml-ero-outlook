@@ -1,5 +1,5 @@
 """Section 303: scores of the arms W, E and T against the map now (VALIDATION.md 303, plan committed first). Reads saved files only.
-    V2A_TAG=2run python -m scripts.s303_score base | known | other | rain | trees 0/1 | arms          -> output/s303_<name>.txt"""
+    V2A_TAG=2run python -m scripts.s303_score base | known | other | rain | trees 0/1 | arms | beside | beside          -> output/s303_<name>.txt"""
 import os
 import pickle
 import sys
@@ -342,8 +342,44 @@ def arms():
     report(N, K, say)
 
 
+def beside():
+    """Reading only: the arms beside 301b on valid 10/1-12/17/2026, Days 1-3, and the mean of the REFS and WeatherNext signals in the same step."""
+    from scripts.refs_moderates import _base
+    M, B, X, P = load()
+    N = pickle.load(open(D / "arms.pkl", "rb"))
+    mix = {}
+    for d in (1, 2, 3):
+        V, p, F, Rr = _base(d)
+        k = [i for i, v in enumerate(V) if (v, d) in X and np.isfinite(X[v, d][COLS.index("ffg")]).any()]
+        V, p, F = [V[i] for i in k], p[k], F[k]
+        if d == 3 and Rr is not None:
+            F = RL._rank(Rr[k].ravel(), np.quantile(Rr[k], RL.Q), np.quantile(F, RL.Q)).reshape(F.shape)
+        S = np.nan_to_num(np.stack([X[v, d][COLS.index("ffg")] for v in V])).astype(float)
+        S = .5 * F + .5 * RL._rank(S.ravel(), np.quantile(S, RL.Q), np.quantile(F, RL.Q)).reshape(S.shape)
+        mo = np.array([v // 100 for v in V])
+        for m in np.unique(mo):
+            j = np.flatnonzero((mo != m) & (np.array([RL.season(v) for v in V]) == RL.season(int(m) * 100 + 1)))
+            if len(j) < 15:
+                continue
+            T = {f"x_{n}": x for n, x in RL.tables(p[j], S[j], [V[i] for i in j]).items()}
+            for i in np.flatnonzero(mo == m):
+                v = V[i]
+                if (v, d) in M:
+                    b = np.nan_to_num(RL.apply("x", put(p[i]), put(S[i]), v, moderates=True, model=T))[L]
+                    mix[v, d] = draw(M[v, d], b >= .40 - E6, v)
+    K = sorted(k for k in B if k in mix and k in N["now"] and 20261001 <= k[0] <= LAST and k[0] in P)
+    say = _say("beside")
+    N = {n: N[n] for n in ("now", "size 4 / 15", "W", "E", "T without", "T with") if n in N}
+    N["301b"], N["REFS + WN2"] = {k: put(B[k]) for k in K}, mix
+    C_ = {n: count({k: g[k] for k in K}, P) for n, g in N.items()}
+    for s, k in [("Days 1-3", K)] + [(f"Day {d}", [q for q in K if q[1] == d]) for d in (1, 2, 3)]:
+        say(f"\n{s} ({len(k)} maps, valid 10/1-12/17/2026)")
+        for n, c in C_.items():
+            say(f"  {n:12s} {txt(sum((c[q] for q in k), np.zeros(7)))}" + ("" if s != "Days 1-3" or n == "301b" else f"  | 301b better in {weeks(C_['301b'], c, k):.0%}"))
+
+
 if __name__ == "__main__":
     if sys.argv[1] in ("trees",):
         trees(sys.argv[2])
         sys.exit()
-    {"arms": arms, "base": base, "known": known, "other": other, "rain": rain}[sys.argv[1]]()
+    {"arms": arms, "beside": beside, "base": base, "known": known, "other": other, "rain": rain}[sys.argv[1]]()

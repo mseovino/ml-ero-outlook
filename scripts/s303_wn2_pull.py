@@ -4,6 +4,7 @@ The 18Z run before each 00Z run (posted about 01:30Z), members 0-31, Days 1-5 (2
 Stored: r (member, step, lat, lon) uint8, rain in mm = (r / 12) ** 2; lat 24-50 N and lon 125-66 W every 0.25 degrees; 0 outside the U.S. boxes.
 Data: Google WeatherNext 2 from dynamical.org, (c) 2024-6 Google LLC; forecasts for times in the past are CC BY 4.0. Research only: nothing live reads this."""
 import asyncio
+import random
 import datetime as dt
 import struct
 import sys
@@ -35,13 +36,17 @@ def mask():
     return big[np.clip(i, 0, L.shape[0] - 1)[:, None], np.clip(j, 0, L.shape[1] - 1)[None]]
 
 
+HOLD = [0.0]                                                  # no request before this time
+
+
 async def rows(st, key, k):
     """U.S. rows of the k-th map in one stored file, in mm (the file is Blosc-packed: read its index, then only the blocks needed)."""
     from numcodecs import blosc
     from zarr.abc.store import RangeByteRequest as R
     from zarr.core.buffer import default_buffer_prototype
     P = default_buffer_prototype()
-    for t in range(6):
+    for t in range(8):
+        await asyncio.sleep(max(0, HOLD[0] - time.time()))
         try:
             h = (await st.get(key, P, R(0, 1024))).to_bytes()
             ver, lz, fl, ts, nb, bs, cb = struct.unpack("<BBBBIII", h[:16])
@@ -56,17 +61,21 @@ async def rows(st, key, k):
             f = struct.pack("<BBBBIII", ver, lz, fl, ts, min(nb, (need[-1] + 1) * bs) - need[0] * bs, bs, H + len(body)) + np.array([off[i] - a + H for i in need], "<i4").tobytes() + body
             z, o = np.frombuffer(blosc.Blosc().decode(f), "<f4"), lo // 4 - need[0] * bs // 4
             return z[o:o + (hi - lo) // 4].reshape(Y1 - Y0, 1440)[:, X0:X1] * 1000
-        except Exception:
-            if t == 5:
+        except Exception as e:
+            if t == 7:
                 raise
-            await asyncio.sleep(2 ** t)
+            if "429" in str(e):                               # the archive asks for less: everything stops for a while, then goes on
+                if time.time() > HOLD[0]:
+                    print("asked to slow down, pause", flush=True)
+                HOLD[0] = max(HOLD[0], time.time() + 60 * (t + 1) + 20 * random.random())
+            await asyncio.sleep(2 ** min(t, 5))
 
 
 async def main(a, b, members=32):
     import pandas as pd
     import zarr
     OUT.mkdir(exist_ok=True)
-    M, S, gate = mask(), {}, asyncio.Semaphore(96)
+    M, S, gate = mask(), {}, asyncio.Semaphore(48)
     for kind in ("historical", "operational"):
         st = session(kind)
         g = zarr.open_group(st, mode="r")
@@ -93,8 +102,8 @@ async def main(a, b, members=32):
         return f"{day:%Y%m%d} ok, max {np.nanmax(x[..., M]):.0f} mm, missing {bad}, {p.stat().st_size / 1e6:.1f} MB"
 
     D, t = list(pd.date_range(str(a), str(b)))[::-1], time.time()
-    for k in range(0, len(D), 2):
-        for r in await asyncio.gather(*[night(d) for d in D[k:k + 2]]):
+    for d in D:
+        for r in [await night(d)]:
             if r:
                 print(f"{r} [{(time.time() - t) / 60:.1f} min]", flush=True)
 
