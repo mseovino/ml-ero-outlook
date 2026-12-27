@@ -14293,3 +14293,25 @@ Since 2021, 152 PP Moderate areas, Day 1 and Day 2 forecasts together:
 - **Target:** halfway between the two numbers of areas, as a share of PP's number. WPC's count sets how many are drawn and nothing else; it is not an input and does not say where.
 - **Arms:** score = box log-odds + w x storm log-odds, w = 1 (307), .5 and 0 (box alone); a box outside a storm gets the log-odds of .05. One line per arm for both days, set on the winters to 2019 so that the areas of 10 or more boxes reach that share of PP's number there.
 - **Read** since 2021 with that line: areas drawn per winter, PP areas caught, areas right, boxes right. The arm is chosen on the winters to 2019 by caught plus right. WPC's own figures only as context; its outlooks and PP partly use the same reports. Nothing goes live from this without the forecaster.
+
+### 309c Result (run 2026-12-27; `scripts/s309_levels.py`, `output/s309c.txt`) - with perfect rain about 80% would be caught; a hatched second level catches more but is mostly wrong
+- Since 2021, 9,100 boxes: 307 storms catch 43%, box chance alone 54%, **known 24-h rain 82%** (to 2019 45%, 59%, 75%). Areas right 58%, 38%, 54%. Most of what is missed is missed because the rain forecast is.
+- Two levels, half as many hatched boxes as solid ones: solid or hatched catch 60% against 43%, but the hatched areas away from the solid ones (16 a winter and day) are right 16% of the time.
+- Here a single drawn box counts as caught, as in 309b; 309d is stricter.
+
+### 309d Result (run 2026-12-27; `scripts/s309_between.py`, `output/s309d.txt`)
+A first run (`output/s309d_first.txt`) let patches under 10 boxes catch a Moderate without counting as drawn; corrected, all figures below are from the second run.
+- **Count,** four full winters (2021-22 to 2024-25), each of Days 1 and 2: PP 11.8 areas a winter, WPC 5.9 (Day 1 7.8, Day 2 4.0). Halfway is 8.8, 75% of PP.
+- **Planned read** (line from the winters to 2019, chosen arm: box chance alone): since 2021 11.7 areas a winter and day, so more than the 9.5 wished; 54% right, 46% of the PP areas caught.
+- **Afterwards, the number set on the days with WPC themselves:**
+
+| number of areas | drawn | right | PP areas caught |
+|---|---|---|---|
+| as WPC | 6.0 | 62% | 27% |
+| **halfway** | **8.8** | **59%** | **36%** |
+| as PP | 11.8 | 48% | 41% |
+
+  Context: WPC on these days 5.9, 57% right, 28% caught. WPC sees newer guidance, and its outlooks and PP partly use the same reports; no ranking is meant.
+- **Halfway is a reasonable size, and missing fewer than half is out of reach at any of these sizes** with these inputs.
+- **Our own maps** (388 maps, 10/2025-12/17/2026): 12 areas against 19 of PP, so the number is already near the wished share; 2 of the 12 are right. The forecast of 309 does no better there (2 of 19 caught). On the 250 of them with WPC, mostly last winter, PP has 13 areas, ours 5, WPC 1, and none of the 13 was caught by either. The trouble is the days and places, not the number.
+- **Correction to 307:** the 52% to 59% caught there counts only Moderates inside a drawn storm. Over all PP Moderates it is about 35% (309 A).

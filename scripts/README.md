@@ -578,6 +578,9 @@ Groups:
 | `s306b_map` | 306b | The storm's own chance as a condition for East Oct-May Moderates on Days 1-2, on past maps. |
 | `s307_coverage` | 307 | Forecast of how widespread East cool-season flooding gets (box models since 2007, smoothed as in PP) and the chance that a storm becomes a PP Moderate. |
 | `s308_place` | 308 | East Oct-May Days 1-2 Moderates placed by that forecast, same number of boxes. |
+| `s309_catch` | 309 | Which East cool-season PP Moderates are missed; storms drawn from forecast coverage; the fair comparison at the same number of boxes (`fair`). |
+| `s309_levels` | 309c | What a perfect daily rain forecast could catch, and a second (hatched) level. |
+| `s309_between` | 309d | Moderates drawn as often as halfway between WPC and PP; WPC sets the number only. |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
