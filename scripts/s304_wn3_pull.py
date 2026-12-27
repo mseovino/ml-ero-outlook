@@ -1,8 +1,9 @@
 """Section 304: past hourly rain forecasts of Google WeatherNext 3 (0.1 degree, mean and 90th percentile only) over the U.S. for a sample of our nights (VALIDATION.md 304).
-    python -m scripts.s304_wn3_pull [check]      -> data/processed/wn3/<00Z run date>.npz ; check: one night with every hour, to see what every third hour loses
+    python -m scripts.s304_wn3_pull [files at a time | check]      -> data/processed/wn3/<00Z run date>.npz ; check: one night with every hour, to see what every third hour loses
 The 18Z run before each 00Z run (out about 01Z), Days 1-3, the middle hour of every 3-hour block (8 a day), rain field trained on satellite radar ("experimental").
 Stored: r (statistic mean / p90, day, block, lat, lon) uint16, mm per hour = (r / 100) ** 2; lat 24-50 N and lon 125-66 W every 0.1 degree.
 A file is one global map (24 MB) that can only be read from the south, so about four fifths of each is read. One job only, with pauses when the archive asks for less.
+Speed: no limit is published; it most likely counts requests, and this needs about 100 per night (WeatherNext 2: 1,280; two jobs at 13,600 a minute were fine, four were not), so the laptop's connection is what limits it: 12 files at a time.
 Data: Google WeatherNext 3 from dynamical.org, (c) 2024-6 Google LLC; forecasts for times in the past are CC BY 4.0. Research only: nothing live reads this."""
 import asyncio
 import random
@@ -39,10 +40,10 @@ async def one(st, i, s, h):
     for t in range(8):
         await asyncio.sleep(max(0, HOLD[0] - time.time()))
         try:
-            z, x = zstd.ZstdDecompressor(), b""
-            x = z.decompress((await st.get(key, P, R(0, FIRST))).to_bytes())
+            z = zstd.ZstdDecompressor()
+            x = await asyncio.to_thread(z.decompress, (await st.get(key, P, R(0, FIRST))).to_bytes())
             if len(x) < need:
-                x += z.decompress((await st.get(key, P, R(FIRST, 26_000_000))).to_bytes())
+                x += await asyncio.to_thread(z.decompress, (await st.get(key, P, R(FIRST, 26_000_000))).to_bytes())
             return np.frombuffer(x[:need], "<f4").reshape(Y1, 3600)[Y0:, X0:X1] * 1000
         except Exception as e:
             if t == 7:
@@ -63,29 +64,36 @@ def opened():
     return st, pd.DatetimeIndex(pd.to_datetime(zarr.open_group(st, mode="r")["init_time"][:], unit="s"))
 
 
-async def main():
+def save(p, x, r):
+    bad, tmp = int((~np.isfinite(x)).sum()), p.with_suffix(".part.npz")
+    np.savez_compressed(tmp, r=np.clip(np.round(100 * np.sqrt(np.clip(np.nan_to_num(x), 0, None))), 0, 65535).astype(np.uint16), missing=bad, init=str(r))
+    tmp.replace(p)
+    return bad
+
+
+async def main(files="12"):
     import pandas as pd
     OUT.mkdir(exist_ok=True)
     st, it = opened()
-    gate, t0 = asyncio.Semaphore(6), time.time()
+    gate, two, t0 = asyncio.Semaphore(int(files)), asyncio.Semaphore(2), time.time()
 
     async def get(i, s, h):
         async with gate:
             return await one(st, i, s, h)
-    for n in nights():
+
+    async def night(n):
         p, r = OUT / f"{n:%Y%m%d}.npz", n - pd.Timedelta(hours=6)
         if p.exists():
-            continue
+            return
         if r not in it:
             print(f"{n:%Y%m%d} no run", flush=True)
-            continue
-        i = it.get_loc(r)
-        x = np.stack(await asyncio.gather(*[get(i, s, h) for s in STAT.values() for d in HOURS for h in d])).reshape(2, 3, 8, Y1 - Y0, X1 - X0)
-        bad = int((~np.isfinite(x)).sum())
-        tmp = p.with_suffix(".part.npz")
-        np.savez_compressed(tmp, r=np.clip(np.round(100 * np.sqrt(np.clip(np.nan_to_num(x), 0, None))), 0, 65535).astype(np.uint16), missing=bad, init=str(r))
-        tmp.replace(p)
+            return
+        async with two:                                       # two nights at a time, so that the connection never waits for a night to be written
+            i = it.get_loc(r)
+            x = np.stack(await asyncio.gather(*[get(i, s, h) for s in STAT.values() for d in HOURS for h in d])).reshape(2, 3, 8, Y1 - Y0, X1 - X0)
+            bad = await asyncio.to_thread(save, p, x, r)
         print(f"{n:%Y%m%d} ok, max mean {np.nanmax(x[0]):.0f} p90 {np.nanmax(x[1]):.0f} mm/h, missing {bad}, {p.stat().st_size / 1e6:.1f} MB [{(time.time() - t0) / 60:.1f} min]", flush=True)
+    await asyncio.gather(*[night(n) for n in nights()])
 
 
 async def check(n="2025-07-04"):
@@ -104,4 +112,4 @@ async def check(n="2025-07-04"):
 
 
 if __name__ == "__main__":
-    asyncio.run(check(*sys.argv[2:]) if sys.argv[1:2] == ["check"] else main())
+    asyncio.run(check(*sys.argv[2:]) if sys.argv[1:2] == ["check"] else main(*sys.argv[1:]))
