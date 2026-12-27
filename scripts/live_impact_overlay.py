@@ -261,7 +261,7 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     except Exception as e:
         dd = {"error": str(e)[:150]}
     pre_fc, fc = {}, {}
-    try:   # section 311: no High in the Northeast October-May, Days 1-3 (scripts/final_checks.py); any failure -> unchanged
+    try:   # section 311: no High in the Northeast October-May, held boxes stay Slight, Days 1-3 (scripts/final_checks.py); any failure -> unchanged
         from scripts import final_checks
         raw = {d: probs[d] for d in sh}
         sh, pre_fc, fc = final_checks.step(init, sh, raw, valid)

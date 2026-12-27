@@ -14370,4 +14370,13 @@ A first run (`output/s309d_first.txt`) let patches under 10 boxes catch a Modera
 - **What it gives up:** PP has had 8 High areas mostly in the Northeast in October-May since 2007, the largest on 12/18/2023; the last on 5/13/2025.
 - **Checks before going live:** 69 unit tests, 7 of them new; the whole live step on copies of the 12/27 run, overnight and both updates: 2 Northeast Highs -> 0, only those boxes change, all to .69, a made-up Southeast High stays, nothing changes before the start date, Moderate or higher the same everywhere. The West Coast and dry-day steps could not run on the laptop copy (their inputs are only in the cloud); they are untouched.
 - `pre_final` keeps the values before it; off: `HIGH_NE = False`.
-- **Rule C of 305 is built in the same file and OFF (`HOLD = False`)**: it waits for the forecaster. On the copy it takes 19 of 44 Moderate boxes off Day 2.
+- Rule C of 305 was built in the same file, off at first; see 311b.
+
+
+### 311b Boxes held at Slight stay Slight (rule C of 305; forecaster's yes 2026-12-27; live from the 2026-12-28 00Z run; `HOLD` in `scripts/final_checks.py`)
+- **What:** Days 1-3, all year, overnight and updates: a box the low-instability rule held at .39 that a later step made Moderate becomes a Slight again (.399). October-May a Moderate area this leaves with fewer than 4 boxes goes too.
+- **Narrower than tested:** not in the areas of the West Coast rule (251), which decides there. On 12/24/2025 (Day 3) four such boxes were in inland California and one was right.
+- **The evidence is thin:** of the 45 boxes of 305, 37 are from two days in late September 2026 in and near Colorado and New Mexico; none are in the East in October-May. It is a repair (two steps contradict each other), not a tested gain.
+- **On live runs, looked at before switching on:** 12/23 and 12/24/2026, where our East Moderates were right on preliminary PP: no box changes on any lead. Run of 12/26, Day 2: 12 -> 11. Run of 12/27, Day 2 for 12/28: 54 Moderate boxes, 2 of them High -> 42 and 0; with 301b 41 and 2 -> 24 and 0.
+- **Checks:** 72 unit tests (11 for this file); the live step on copies, overnight and updates: only held boxes fall, nothing is raised, the West Coast areas are untouched, nothing changes before the start date.
+- To do when PP for 12/28 is final (about 1/3/2027): were the 17 boxes it took out right or wrong.

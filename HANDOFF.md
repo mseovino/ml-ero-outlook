@@ -33,8 +33,8 @@ and PP (11.8): 8.8, where 59% are right and 36% caught. Our own maps already dra
 310: the HRRR finds more of them on Day 1 than the GEFS (boxes right 40% against 30%), but our Day 1 map already uses it. Exploratory lead: map and HRRR score
 together, at the wished number, caught 51% with 74% right on 2021-25 copies, nothing on our own maps. Score once on storms from 12/20 on with final PP.
 The 40% rule is no longer advised on top of 301b. Do not quote "80% with known rain" for a fixed number of Moderates: there it is 48%.
-311: **live from the 12/28 04:50Z run**: no High in the Northeast, October-May, Days 1-3 (forecaster's decision). Rule C of 305 is built next to it and OFF
-(`HOLD` in `scripts/final_checks.py`), waiting for a yes.
+311: **live from the 12/28 04:50Z run**: no High in the Northeast, October-May, Days 1-3 (forecaster's decision). 311b: **live from the same run**: boxes the
+low-instability rule held at Slight stay Slight, Days 1-3, all year, not in the West Coast areas (forecaster's yes; thin evidence, a repair). `HOLD` in the same file.
 
 **Update 2026-12-27 (303, 304; nothing live changed):** Google WeatherNext 2 (members) and WeatherNext 3 (hourly, 150 sample nights) were tested on past days for the Moderates, Marginals and Slights: all failed. WeatherNext 2 places heavy rain better than the GEFS and AIGEFS but only level with the AIFS-ENS, which our map already has. With the rain known, October-May has much room left, June-September little. Do not compare arms by area threat at different numbers of boxes. Data kept in `data/processed/wn2`, `wn3`.
 
@@ -115,6 +115,7 @@ The 40% rule is no longer advised on top of 301b. Do not quote "80% with known r
 | REFS step (Marginals and Slights only) | Days 1-3 | 237; `scripts/live_refs.py` |
 | No Marginal / Slight in the East where no model has 0.30 in of rain | Day 1, Oct-Apr | 295b; `scripts/dry_day.py`, `pre_dry` = the map before it |
 | No High in the Northeast (38.5N and up, 80.5W and east) | Days 1-3, Oct-May | 311; `scripts/final_checks.py`, `pre_final` = the map before it; off: `HIGH_NE = False` |
+| Boxes held at Slight by the low-instability rule stay Slight | Days 1-3, not the West Coast areas | 311b; `scripts/final_checks.py`; off: `HOLD = False` |
 | Off: 166 upper-end step, 55b summer switch, the rest-of-West raise (194), Southeast Slights (210), refit 198 B3 | | |
 | On from 2027-06-01: summer impact nudger | Days 1-3, Jun-Sep | 155 (refit 204b NEW6 due before then) |
 

@@ -13,7 +13,9 @@ WINTER, SUMMER = 20261228, 20270715
 
 
 def block(g, at, v, h=2, w=2):
-    g[at[0]:at[0] + h, at[1]:at[1] + w] = v
+    k = np.zeros(g.shape, bool)
+    k[at[0]:at[0] + h, at[1]:at[1] + w] = True
+    g[k & F.L] = v                                     # water stays without a value, as on the live maps
     return g
 
 
@@ -57,21 +59,49 @@ class FinalChecks(unittest.TestCase):
             np.testing.assert_array_equal(next(iter(n.values())), self.g)
             self.assertEqual(pre, {})
 
-    def test_hold_is_off_until_approved(self):
-        self.assertFalse(F.HOLD)
-        block(self.g, PHL, .5)
-        n, *_ = self.run_it(self.g, raw=np.full(F.L.shape, .39))
-        np.testing.assert_array_equal(n[2], self.g)
-
     def test_hold(self):
-        block(self.g, PHL, .5)
-        block(self.g, DHN, .5)
-        raw = block(np.full(F.L.shape, .5), PHL, .39)
-        with mock.patch.object(F, "HOLD", True):
-            n, _, rec = self.run_it(self.g, raw=raw)
-        self.assertAlmostEqual(float(n[2][PHL]), .399, 5)
-        self.assertAlmostEqual(float(n[2][DHN]), .5, 5)
-        self.assertGreater(rec["2"]["held_at_slight"], 0)
+        block(self.g, PHL, .5, 3, 3)
+        block(self.g, DHN, .5, 3, 3)
+        raw = block(np.full(F.L.shape, .5), PHL, .39, 3, 3)
+        n, pre, rec = self.run_it(self.g, raw=raw)
+        k = np.nan_to_num(self.g) >= .40
+        p = k & (raw < .4)
+        self.assertGreater(p.sum(), 0)
+        self.assertTrue((n[2][p] == np.float32(.399)).all())
+        np.testing.assert_array_equal(n[2][~p], self.g[~p])
+        np.testing.assert_array_equal(pre[2], self.g)
+        self.assertEqual(rec["2"]["held_at_slight"], int(p.sum()))
+
+    def test_hold_works_in_summer_but_not_on_the_west_coast(self):
+        raw = np.full(F.L.shape, .39)
+        block(self.g, DHN, .5, 3, 3)
+        block(self.g, LAX, .5, 3, 3)
+        n, *_ = self.run_it(self.g, raw=raw, valid=SUMMER)
+        self.assertAlmostEqual(float(n[2][DHN]), .399, 5)
+        k = F.COAST & (np.nan_to_num(self.g) >= .40)
+        self.assertGreater(k.sum(), 0)
+        np.testing.assert_array_equal(n[2][k], self.g[k])
+
+    def test_hold_clears_what_it_leaves_too_small_and_nothing_else(self):
+        block(self.g, DHN, .5, 3, 3)                       # nine boxes, eight of them held: one is left
+        block(self.g, AT(34, -88), .5, 1, 2)               # two boxes that were small before stay as they were
+        raw = block(np.full(F.L.shape, .5), DHN, .39, 3, 3)
+        raw[DHN] = .5
+        for valid, left in ((WINTER, 0), (SUMMER, 1)):
+            n, *_ = self.run_it(self.g, raw=raw, valid=valid)
+            i, j = DHN
+            self.assertEqual(int((n[2][i:i + 3, j:j + 3] >= .40).sum()), left)
+            self.assertEqual(int((n[2][AT(34, -88)[0], AT(34, -88)[1]:][:2] >= .40).sum()), 2)
+
+    def test_a_held_high_becomes_a_slight(self):
+        block(self.g, PHL, .8, 3, 3)
+        n, *_ = self.run_it(self.g, raw=np.full(F.L.shape, .39))
+        self.assertLess(float(n[2][PHL]), .40)
+
+    def test_hold_switch(self):
+        block(self.g, PHL, .5, 3, 3)
+        with mock.patch.object(F, "HOLD", False):
+            np.testing.assert_array_equal(self.run_it(self.g, raw=np.full(F.L.shape, .39))[0][2], self.g)
 
     def test_switch(self):
         block(self.g, PHL, .8)

@@ -583,7 +583,7 @@ Groups:
 | `s309_between` | 309d | Moderates drawn as often as halfway between WPC and PP; WPC sets the number only. |
 | `s310_hrrr` | 310 | HRRR on Day 1 for the East cool-season Moderates, against the GEFS alone and known rain. |
 | `s310_maps` | 310b | The HRRR score on finished Day 1 maps, at the present and the wished number of Moderates. |
-| `final_checks` | 311 | LIVE, last step: no High in the Northeast, October-May, Days 1-3; also holds rule C of 305, switched off. |
+| `final_checks` | 311 | LIVE, last step: no High in the Northeast, October-May, Days 1-3; boxes held at Slight by the low-instability rule stay Slight (311b). |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
