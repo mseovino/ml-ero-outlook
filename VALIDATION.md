@@ -14446,3 +14446,20 @@ The forecaster's thought after 314: part of the difference may be which kind of 
 - **PP Slight holds up well** (1.26 at borders, 1.18 inside), because it adds the kinds up and smooths. **PP Moderate does not** (1.66 against 1.32; 18-fold among the six California offices, on few cases).
 - Limits: rain estimates are poor in the western mountains; burn scars and steep towns are real and only partly in the terrain and population inputs; areal warnings can last for days.
 - **Use:** (1) in the weighted target, a flash flood report and a rain-caused flood report count the same, as do the two warnings; severity, not the label, should raise the weight. (2) A PP rule that lets California "flood" reports support only a Slight would treat the same flooding differently from one office to the next: to be settled with the forecaster before it is built.
+
+## 316. Which flood target should the model learn, West Coast first (plan written 2026-12-27, before any 316 number; the forecaster asked for it)
+- **Why:** 314: on the West Coast today's target is mostly rain above a 5-year amount without any report. 315: kinds of reports and warnings depend on the office, their label most of all.
+- **Days and forecasts:** the long test set of 271 (valid 2021-09..2025-12, GEFS and HRRR, rebuilt with today's PP in its own folder), Days 1-3. It is not our live map; 271 kept it for questions about truth like this one.
+- **Step 1, the target.** The same small model (inputs of arm S of 271, leads pooled, years left out) learns one of four targets, each 0 to 1 per box and day, within 40 km for points; where several apply the highest counts:
+  - **U, today's:** rain above the (scaled) 5-year amount or a flood report = 1.
+  - **K, by kind of evidence:** weights by kind from forecaster practice, where a flash flood report counts most and a flood report least (values kept local).
+  - **V, by severity, blind to the label:** serious report 1; any rain-caused flood report or either warning (flash flood, areal) .6; rain above both FFG and the 5-year amount .4; above one of them .2.
+  - **E, V evened out:** the average of V and of what V is expected to be at that observed rain and setting, from a model that never saw the office (as in 315; fitted on the training years only).
+- **Step 2, the finished outlook:** the PP step of the test set (models for PP Slight and PP Moderate, years left out) with the step 1 forecast as an added input. N = without any.
+- **Lines:** one national line per category and season that draws as many boxes as PP in the other years. No regional lines: the point is whether the target alone puts the West at the right level. Also shown: the West Coast at its own line (placement only).
+- **Regions:** the seven of ERO verification, West Coast also apart as California and Oregon/Washington.
+- **Choice:** K, V or E by the mean of two threat scores on 2021-09..2024-08 in step 2: PP Slight or higher on the West Coast in October-May, and nationwide. **One final score on 2024-09..2025-12** (this part has been used for other ideas on this set, not for targets).
+- **Passes, against U in step 2 on the final part, all of:** (1) West Coast, October-May, PP Slight or higher: better in at least 90% of whole-week resamples; (2) nationwide PP Slight or higher and PP Moderate or higher not lower by more than .003, in either season; (3) nationwide against any flood report (either label) and against serious reports not lower by more than .003.
+- **Shown without a mark:** step 1 alone, area against PP by region: does the West Coast come down to the right level without a rule of its own?
+- **Expected:** the level in the West should improve in step 1. In step 2 the gain may be small, because the PP step already learns from warnings and reports.
+- **A pass** means: retrain the real base model with that target and test it in the live chain. Nothing goes live from here.
