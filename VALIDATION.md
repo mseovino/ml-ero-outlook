@@ -13921,3 +13921,17 @@ Share of all land boxes with a flash flood warning or report (mean chance on our
   - **Chosen** on the fresh winters 2021-24 and the 273 copy 2024-25 by the score of 279 (right minus half of the wrong, PP v5.5), all of the East, Days 1-2 pooled.
   - **Passes only if** (1) the score is higher than without it on those winters, in 80% of whole-week resamples; (2) higher on our own maps 2025-26; (3) at least 80% of the right boxes stay on the winters of (1) and (4) at least 80% of the right boxes of 12/24/2026 stay, Days 1 and 2 together.
 - Marginals, Slights, Day 3 and later and the West are not touched. The West Day 3 Moderates of tonight have their own rule (251) and are looked at apart.
+
+### 297 Result (run 2026-12-27; scripts/s297_east_rain.py; output/s297.txt) - part R FAILS marks 1 and 3; no rain limit; part H is the forecaster's choice; nothing live changes
+East, October-May, Days 1-2, boxes at .40 or more (right, PP v5.5 Moderate or High); score = right minus half of the wrong:
+
+| | no limit | 1.5 in | 2.0 in | 2.5 in | 3.0 in |
+|---|---|---|---|---|---|
+| winters 2021-25, stand-ins | 2,930 (1,220) 365 | 2,196 (973) 361.5 | 1,429 (715) 358 | 818 (500) 341 | 468 (353) 295.5 |
+| our own maps | 501 (54) -169.5 | 296 (30) -103 | 155 (13) -58 | 70 (8) -23 | 36 (2) -15 |
+- **1.5 in is the best of the four and still below no limit** (higher in 47% of resamples, 80% needed; 79.8% of the right boxes kept, 80% needed). Mark 2 is met, but only because fewer boxes are drawn: the share right on our own maps goes from 11% to 10%. Mark 4 is met on preliminary PP: at most 1 of the 61 right boxes of 12/24 goes.
+- **Rain does not separate good from bad below about 2.5 in:** outside the Northeast 29% to 32% right in every class from 0 to 2.5 in, 40% at 2.5 to 3, 64% at 3 to 4, 81% above.
+- **Tonight's map looks like 12/24, which was right.** Day 2 for 12/24: 46 boxes, highest .67, median GEFS rain 2.75 in, 33 right (preliminary PP). Day 2 for 12/28 (early map of 12/27): 47 boxes, highest .76, median 2.65 in. Any limit on rain or percentage that clears 12/28 would have cleared most of 12/24 too.
+- **The plan's reason was partly wrong:** it said 1.5 to 2 in in the models. That holds near Philadelphia; over the whole area the GEFS mean has 1.4 to 3.9 in.
+- **Part H:** 12 High boxes on our own maps, 0 right as High or as Moderate. It would change 2 boxes of the early map. It also takes away the ability to draw a High in the East in winter on Days 1-2, which the forecaster has asked to keep, so it needs a yes.
+- 12/28/2026 becomes a case for the review of the cool-season Moderate rules, next to 12/24.
