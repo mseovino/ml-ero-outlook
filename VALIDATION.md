@@ -14408,3 +14408,21 @@ A first run (`output/s309d_first.txt`) let patches under 10 boxes catch a Modera
 - **AIFS ensemble (B, C): not adopted.** At halfway better than A over all maps (96-97% of resamples) but not in the half to 3/2026 (21%, 29%).
 - **Added after the result, reading only:** B and C also drew more boxes. At the same number of boxes they are ahead only in June-September 2026 (C in 94-99% of resamples, B in 78-99%); in July-September 2025 (0-30%) and from October to May (1-31%) our own map is ahead.
 - **Reading:** for this winter there is nothing to turn on for Days 4-5: more Moderates there would be wrong more often than right. For June 2027: a lower Moderate line on Days 4-5 (about three times as many, close to three in four right) is a lead, with the forecaster's yes, together with the other June items.
+
+## 314. What counts as flooding, by region, October-May (2026-12-27; a reading, no test, nothing live changed)
+Question from the forecaster, on the new regional charts: from October to May flooding follows a California Marginal 38% of the time, a Slight 67% and a Moderate 91% (WPC's outlook: 46, 74 and 87%). Does that explain why the model runs hot there?
+`scripts/s314_flood_parts.py`, `output/s314.txt`: 553 October-May days 2024-10-01 to 2026-12-19 with separate UFVS layers; WPC's Days 1-3 as the common ruler.
+| WPC category, Days 1-3 | any flooding (UFVS) | rain > 5-year | rain > FFG | report or gauge | PP Slight or higher | PP Moderate or higher |
+|---|---|---|---|---|---|---|
+| California Marginal | 48% | 40% | 23% | 15% | 34% | 3% |
+| California Slight | 79% | 69% | 52% | 40% | 73% | 18% |
+| Oregon and Washington Slight | 40% | 31% | 1% | 15% | 49% | 11% |
+| Southwest Slight | 24% | 20% | 11% | 4% | 42% | 13% |
+| Southern Plains Slight | 28% | 10% | 26% | 2% | 44% | 7% |
+| Southeast Slight | 32% | 13% | 28% | 6% | 43% | 11% |
+| Northeast Slight | 43% | 8% | 36% | 21% | 51% | 13% |
+- **On the West Coast the yardstick is mostly rain above a 5-year amount.** In a California Marginal it accounts for 40 of the 48 points, against 3-14 points in other regions; two thirds of the flooded boxes there have no report and no gauge in flood, in a Slight half.
+- A model trained on UFVS therefore learns that an ordinary atmospheric river is a 50-80% event there, which by the numbers is a Moderate or High, while WPC draws a Marginal or Slight. PP, built on warnings and reports, agrees with WPC's level far more often.
+- What this does not say: the present maps are already pulled down there (impact step, West Coast rule 251). From October to May 94% of our California Moderate boxes were at least a PP Slight, half a PP Moderate.
+- Few cases: WPC had a Slight or higher in California on 43 of these days.
+- **Use:** in the planned test of a weighted flood target, rain above a 5-year amount alone should count less than a report, and the West Coast is the first place to look.
