@@ -248,6 +248,8 @@ def write(init, out, d30, aifs, src, extra=None, days=range(1, 6)):
     try:   # sections 227-237: REFS / RRFS step on Marginal and Slight, Days 1-3 (scripts/live_refs.py); any failure -> unchanged
         from scripts import live_refs
         sh, pre_rf, rf = live_refs.step(init, sh, valid, (extra or {}).get("update"), out)
+        for d in hatch:   # 301b: a box REFS made Moderate again is no longer hatched as "taken out"
+            hatch[d] = hatch[d] & (np.nan_to_num(sh[d]) < 0.40)
     except Exception as e:
         rf = {"error": str(e)[:150]}
     pre_dd, dd = {}, {}
