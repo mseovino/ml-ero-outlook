@@ -14269,3 +14269,20 @@ Same number of boxes for all arms; boxes right, PP areas touched:
 - Drawn: the boxes with the highest score, one line for all days, so many that every arm has the same number: (a) 9,100, the size of 307 since 2021, (b) as many as PP has, on the winters to 2019 and since 2021 apart. Score = log-odds of the storm's chance + log-odds of the box's own chance of a PP Moderate (as 308).
 - Arms: **rain** (GEFS mean, highest first), **box** (box chance alone), **307** storms, **new** storms (coverage .07, two models), also **.14** (smallest storms).
 - Read: PP Moderate areas caught (a drawn box in or next to it), share of boxes right, share of drawn areas right (3 or more boxes, PP Moderate in or next to it). **The new one counts as better only if** since 2021 it catches 5 points more than 307 at both sizes with no lower share of boxes right.
+
+### 309b Result (run 2026-12-27; `output/s309b.txt`) - FAILS: at the same number of boxes the new storms catch no more
+Since 2021, 152 PP Moderate areas, Day 1 and Day 2 forecasts together:
+
+| arm | caught, 9,100 boxes | areas right | caught, 6,539 boxes | areas right |
+|---|---|---|---|---|
+| rain | 54.6% | 21% | 44.1% | 24% |
+| box chance alone | 53.9% | 38% | 49.3% | 45% |
+| 307 storms | 43.4% | 58% | 38.8% | 64% |
+| new storms (.07) | 40.8% | 61% | 36.2% | 65% |
+| storms from .14 | 42.1% | 64% | 38.2% | 68% |
+- The new storms catch more than 307 in only 12% of resampled winters. The gain of the first reading was their size. Winters to 2019 say the same.
+- What is left is a trade: the box chance alone catches about 10 points more at the same number of boxes, but in twice as many areas, and fewer of those are right.
+
+### 309c How far it can go, and a second level (plan committed before its numbers; describes, no pass or fail)
+- **Known rain:** a box model for PP Moderate from the observed 24-h rain (Stage IV: the box, its surroundings, how much of the area had 1, 2 and 3 in) with place, season and the Day 1 inputs, each winter from the others; drawn at the two sizes of 309b on the days with Stage IV. This is what a perfect daily rain forecast could catch.
+- **Two levels:** solid = the 9,100-box map of the 307 storms since 2021; hatched = the next boxes by box chance outside it, as many again. Read: PP Moderate areas caught by solid, by solid or hatched; share of the hatched areas that are right; days with something hatched per winter.
