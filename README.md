@@ -141,6 +141,7 @@ practically perfect ERO (section 128).
 - **Dry-day step, Day 1** (from the 2026-12-26 00Z run, `VALIDATION.md` 295, 295b; `scripts/dry_day.py`): after the REFS step. October-April, east of 95W, a Marginal or Slight box is taken off
   when the GEFS mean, the HRRR and the AIFS all have less than 0.30 in in the box and its eight neighbors (5 of 482 such boxes had a flash flood warning or report, 2021-2026).
   The model learned from the rain of the day before and has no check of its own that it will rain. Values before the step: `pre_dry`. Rollback: `START` in the future.
+- **No High in the Northeast, Days 1-3** (from the 2026-12-28 00Z run, `VALIDATION.md` 311; `scripts/final_checks.py`): the last step. October-May, a High area that lies mostly in the Northeast is drawn as Moderate. A forecaster's decision, not a tested gain; Highs elsewhere stay.
 - **Days 4-5** (`VALIDATION.md` 133): MRGL / SLGT are the useful categories. An MDT at Days 4-5 is rare (Day 4 3%,
   Day 5 1% of days) and has marked a real significant event nearby every time in the backtest (SLGT or worse; MDT+
   8 of 12 at Day 4), but its placement is loose: read it as "significant event likely in this region" (the map adds this note
