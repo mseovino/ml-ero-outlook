@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excessive Rainfall First Guess: past cases</title>
+<script>
+(() => {
+  let t = null; try { t = localStorage.getItem("ero_theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<style>
+:root {
+  --bg: #f4f5f7; --panel: #ffffff; --raise: #f1f3f6; --text: #171a1f; --muted: #57606b; --faint: #6d7681; --line: #dfe3e8;
+  --accent: #2557d6; --accent-soft: #e9effd; --sea: #dde5ec; --land: #f3f3f0; --us: #ffffff; --state: #9aa3ad; --coast: #6d7681;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101317; --panel: #171b20; --raise: #20262d; --text: #e8ebef; --muted: #a7b0bb; --faint: #8d97a3; --line: #2b323a;
+  --accent: #8cadff; --accent-soft: #1f2a44; --sea: #11151a; --land: #1c2127; --us: #2a3139; --state: #68727e; --coast: #8d97a3;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+[hidden] { display: none !important; }
+#app { height: 100dvh; display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; gap: 14px; padding: 9px 16px; flex: none; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { line-height: 1.2; flex: 1; min-width: 0; }
+.brand b { font-size: 15px; } .brand small { display: block; font-size: 11.5px; color: var(--muted); }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 11px; color: var(--muted); }
+.btn:hover { background: var(--raise); color: var(--text); }
+.body { flex: 1; min-height: 0; display: flex; }
+aside { width: 320px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); }
+.filters { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-bottom: 1px solid var(--line); }
+.filters select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 6px 7px; background: var(--panel); }
+.filters .n { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--muted); font-size: 12.5px; }
+.filters .n button { border: 0; background: none; padding: 0; color: var(--accent); }
+#list { flex: 1; overflow: auto; padding: 6px; }
+.case { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 8px; padding: 8px 9px; }
+.case:hover { background: var(--raise); }
+.case.on { background: var(--accent-soft); }
+.case b { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-weight: 600; }
+.case .tag { flex: none; }
+.case span.s { color: var(--muted); font-size: 12.5px; }
+main { flex: 1; min-width: 0; overflow: auto; padding: 14px 18px 26px; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 18px; margin-bottom: 10px; }
+.head > div:first-child { flex: 1; min-width: 280px; }
+h1 { font-size: 21px; line-height: 1.25; margin: 0 0 2px; letter-spacing: -.01em; }
+.meta { color: var(--muted); }
+.what { margin: 8px 0 0; max-width: 78ch; }
+.note { margin: 6px 0 0; color: var(--muted); font-size: 13px; max-width: 78ch; }
+table.run { border-collapse: collapse; font-size: 13px; }
+table.run th { font-weight: 500; color: var(--muted); padding: 3px 7px; text-align: center; }
+table.run th:first-child { text-align: left; padding-left: 0; }
+table.run td { padding: 2px 3px; text-align: center; }
+.tag { display: inline-block; min-width: 46px; text-align: center; border-radius: 5px; padding: 1px 6px; font-size: 11.5px; font-weight: 650; color: #16191d; }
+.tag.no { background: var(--raise); color: var(--muted); font-weight: 500; }
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 10px; }
+.seg { display: flex; gap: 2px; background: var(--raise); border-radius: 9px; padding: 3px; }
+.seg button { border: 0; background: none; border-radius: 7px; padding: 4px 11px; color: var(--muted); white-space: nowrap; }
+.seg button:hover { color: var(--text); }
+.seg button.on { background: var(--panel); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.16); }
+:root[data-theme="dark"] .seg button.on { background: #333c47; }
+.seg button:disabled { opacity: .4; cursor: default; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pan { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.pan header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 5px 11px; }
+.pan header b { font-size: 14px; } .pan header .r { color: var(--muted); font-size: 12.5px; text-align: right; }
+.pan .seg button { padding: 2px 9px; font-size: 13px; }
+.cv { position: relative; } .cv canvas { display: block; width: 100%; height: clamp(230px, calc((100dvh - 405px) / 2), 620px); cursor: crosshair; }
+.cv .miss { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--muted); }
+.cv .val { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; font-size: 12.5px; white-space: nowrap; transform: translate(10px, -130%); }
+.pan footer { padding: 7px 11px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 3px 12px; min-height: 33px; }
+.k { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .k i { width: 12px; height: 12px; display: inline-block; border-radius: 3px; }
+.about { max-width: 78ch; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
+.about summary { cursor: pointer; font-weight: 600; } .about p { margin: 8px 0; }
+#open { display: none; }
+@media (max-width: 900px) {
+  #open { display: inline-block; }
+  aside { position: fixed; inset: 0 auto 0 0; z-index: 5; width: min(340px, 90vw); transform: translateX(-102%); visibility: hidden; transition: transform .18s; }
+  aside.open { transform: none; visibility: visible; box-shadow: 0 0 40px rgba(0,0,0,.35); }
+  .grid { grid-template-columns: 1fr; } main { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { aside { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+<header class="bar">
+  <button class="btn" id="open">Cases</button>
+  <div class="brand"><b>Excessive Rainfall First Guess: past cases</b><small>Experimental. Not an official NWS or WPC product. <span id="ver"></span></small></div>
+  <button class="btn" id="theme">Light or dark</button>
+</header>
+<div class="body">
+<aside id="side">
+  <div class="filters">
+    <select id="f-region" aria-label="Region"></select><select id="f-pp" aria-label="What happened"></select>
+    <select id="f-outcome" aria-label="How the first guess did"></select><select id="f-season" aria-label="Season"></select>
+    <select id="f-regime" aria-label="Setting"></select><select id="f-kind" aria-label="Live or re-run"></select>
+    <select id="f-early" aria-label="Days 4 and 5" style="grid-column:1/-1"></select>
+    <div class="n"><span id="count"></span><button id="clear">Clear filters</button></div>
+  </div>
+  <div id="list"></div>
+</aside>
+<main id="main">
+  <div class="head"><div><h1 id="title"></h1><div class="meta" id="meta"></div><p class="what" id="what"></p><p class="note" id="note"></p></div><div id="runs"></div></div>
+  <div class="ctl">
+    <div class="seg" id="days" aria-label="Forecast day"></div>
+    <div class="seg" id="view" aria-label="Map area"><button data-v="region">Region</button><button data-v="us">Whole country</button></div>
+    <button class="btn" id="prev">Previous case</button><button class="btn" id="next">Next case</button>
+  </div>
+  <div class="grid">
+    <section class="pan"><header><b>First guess</b><span class="r" id="h-ours"></span></header><div class="cv" data-p="ours"><canvas></canvas></div><footer id="k-ours"></footer></section>
+    <section class="pan"><header><div class="seg" id="other" aria-label="Outlook to compare"><button data-o="wpc">WPC</button><button data-o="csu">CSU-MLP</button></div><span class="r" id="h-other"></span></header><div class="cv" data-p="other"><canvas></canvas></div><footer id="k-other"></footer></section>
+    <section class="pan"><header><b>Observed flooding (UFVS)</b><span class="r" id="h-ufvs"></span></header><div class="cv" data-p="ufvs"><canvas></canvas></div><footer id="k-ufvs"></footer></section>
+    <section class="pan"><header><b>Practically perfect</b><span class="r" id="h-pp"></span></header><div class="cv" data-p="pp"><canvas></canvas></div><footer id="k-pp"></footer></section>
+  </div>
+  <details class="about"><summary>About these cases</summary>
+    <p><b>How they were picked.</b> By fixed rules written down before looking at any map. 60 cases are spread over nine regions, the four seasons, all four categories, and days when the first guess was at the right level, too high or too low. Another 12 are days when WPC and the first guess ended at the same category on Day 1 but one was clearly closer on Days 4 and 5: six of each. Five well-known events were added by hand and are marked. The numbers were chosen for balance, so they are not a score.</p>
+    <p><b>Live or re-run.</b> Live cases (since October 14, 2026) show the map as it was on the site. The model changed several times over that period. Re-run cases (July 2025 to September 2026) show what the current version would have drawn from the data available at the time. The model was developed on many of those days, so they look better than a real forecast would have. They also leave out the REFS adjustment that live maps have had since late December 2026.</p>
+    <p><b>Right level, too high, too low.</b> This compares the highest category on Day 1 in the case's region, over at least three grid boxes, with practically perfect (one box is enough for a practically perfect High). It says nothing about placement: look at the maps for that.</p>
+    <p><b>First guess.</b> The chance of a flash flood warning or flood report within about 25 miles of a point. Marginal starts at 5%, Slight at 15%, Moderate at 40% and High at 70%. The extra shades are 25% and 55%.</p>
+    <p><b>WPC.</b> The Excessive Rainfall Outlook issued around 08Z on the day of each forecast. It is shown for context, and the model never uses it. WPC forecasters also weigh impacts and exposure, so this page keeps no score between the two. &ldquo;Closer on Days 4 and 5&rdquo; compares the highest category in the region with practically perfect, which is built from the same kind of warnings and reports the model learned from.</p>
+    <p><b>CSU-MLP.</b> Colorado State University's excessive rainfall probabilities, 00Z run. They are a comparison only. Day 5 starts in late January 2026.</p>
+    <p><b>Observed flooding.</b> WPC's Unified Flood Verification System: rain over flash flood guidance, rain over the 5-year return interval, flood reports and stream gauges. Its flash flood report file is a copy of the gauge file, so those reports are missing here. The practically perfect map does include them.</p>
+    <p><b>Practically perfect.</b> The outlook that would have been ideal in hindsight, by our own rules. It is drawn from flash flood warnings, damage tags and flood reports. A serious report is one with people in danger or water in homes. It is a judgment, not an official verification.</p>
+    <p><b>Setting.</b> Assigned from the date, the region and nearby tropical tracks. It is a way to browse, not an analysis of the event.</p>
+  </details>
+</main>
+</div>
+</div>
+<script>
+"use strict";
+/*DATA*/
+const $ = id => document.getElementById(id), DARK = document.documentElement.dataset.theme === "dark";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const PROB = ["#3fcf3f", "#f2ec3a", "#f0a650", "#f04a43", "#a8403c", "#e64be0"], TAGC = [null, "#8fd18f", "#f2e35e", "#f0776f", "#e97be0"], CATN = ["None", "MRGL", "SLGT", "MDT", "HIGH"];
+const FULL = ["nothing", "Marginal", "Slight", "Moderate", "High"], INK = DARK ? "#f2f2f2" : "#16191d", HALO = DARK ? "#0f1215" : "#ffffff";
+const OBS = DARK ? { ffg: "#2f7f8f", ari: "#c79bff", rep: "#7fb2ff", gauge: "#ffb45c", any: "#5cc4d6" } : { ffg: "#7fc9d6", ari: "#7a3fc4", rep: "#1f5fd0", gauge: "#b85c00", any: "#1f7f92" };
+const OUT = { "right level": "Right level", "too high": "Too high", "too low": "Too low" };
+const S = { id: null, day: 1, view: "region", other: "wpc" };
+const tag = c => c == null ? `<span class="tag no" title="Not on file">n/a</span>` : c ? `<span class="tag" style="background:${TAGC[c]}">${CATN[c]}</span>` : `<span class="tag no">None</span>`;
+const at = s => new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}T12:00:00Z`);
+const fd = (d, o) => d.toLocaleDateString("en-US", { timeZone: "UTC", ...o }), long = s => fd(at(s), { weekday: "long", month: "long", day: "numeric", year: "numeric" }), short = s => fd(at(s), { month: "short", day: "numeric", year: "numeric" });
+const NAMES = { AL: "Alabama", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "D.C.", FL: "Florida", GA: "Georgia", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming" };
+const and = a => a.length < 2 ? a.join("") : a.length === 2 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+const title = c => and(c.states.map(s => NAMES[s] || s)) || c.region;
+async function unzip(b) {
+  const r = new Response(new Blob([Uint8Array.from(atob(b), x => x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip")));
+  return r.json();
+}
+const dec = b => Uint8Array.from(atob(b), x => x.charCodeAt(0));
+const cache = {}, load = id => cache[id] ||= unzip(PART[id]), geo = unzip(GEO);
+
+$("ver").textContent = `${VERSION}.`;
+// ---------- text ----------
+const n_ = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function what(c) {
+  const r = [];
+  if (c.flash) r.push(n_(c.flash, "flash flood report")); if (c.flood) r.push(n_(c.flood, "flood report"));
+  let t = r.length ? `The region had ${and(r)}${c.serious ? `, ${c.serious} of them serious` : ""}.` : "No flood reports came in from the region.";
+  if (c.counties.length && c.flash + c.flood >= 5) t += ` The most came from ${c.counties.join("; ")}.`;
+  if (c.emergency) t += " A flash flood emergency was issued.";
+  const p = c.pp, o = c.ours[0];
+  t += p === o ? ` Practically perfect reached ${FULL[p]}, and so did the first guess on Day 1.` : ` Practically perfect reached ${FULL[p]}; the first guess on Day 1 reached ${FULL[o]}.`;
+  if (p >= 1 && c.flash + c.flood < 3) t += " With so few reports, practically perfect rests mostly on flood warnings here.";
+  const top = c.ours[0], i = c.ours.map((x, k) => [x, k]).filter(x => x[0] === top).pop();
+  if (top >= 2 && i[1]) t += ` It first showed ${FULL[top]} on Day ${i[1] + 1}.`;
+  return t;
+}
+function note(c) {
+  const r = [c.kind === "live" ? "Live: the map as it was on the site that day." : "Re-run: what the current version would have drawn. It was developed on many of these days, so it looks better than a real forecast would have."];
+  if (c.early === "WPC closer") r.push("On Days 4 and 5, WPC was closer to practically perfect than the first guess.");
+  if (c.early === "First guess closer") r.push("On Days 4 and 5, the first guess was closer to practically perfect than WPC.");
+  if (c.how === "hand") r.push("Added by hand as a well-known event.");
+  if (c.status !== "final") r.push("Practically perfect is still provisional.");
+  return r.join(" ");
+}
+
+// ---------- list and filters ----------
+const EARLY = { "WPC closer": "Days 4–5: WPC closer", "First guess closer": "Days 4–5: first guess closer", Similar: "Days 4–5: similar", null: "Days 4–5: not all on file" };
+const FIL = { region: ["All regions", c => c.region], pp: ["All levels", c => CATN[c.pp] === "None" ? "Nothing" : FULL[c.pp]], outcome: ["All outcomes", c => OUT[c.outcome]], season: ["All seasons", c => c.season], regime: ["All settings", c => c.regime], kind: ["Live and re-run", c => c.kind === "live" ? "Live" : "Re-run"], early: ["Days 4–5: any", c => EARLY[c.early]] };
+const ORDER = { pp: ["High", "Moderate", "Slight", "Marginal", "Nothing"], outcome: ["Right level", "Too high", "Too low"], season: ["Winter", "Spring", "Summer", "Fall"] };
+const CASES = [...INDEX].reverse();
+for (const [k, [all, f]] of Object.entries(FIL)) {
+  const v = [...new Set(CASES.map(f))].sort((a, b) => ORDER[k] ? ORDER[k].indexOf(a) - ORDER[k].indexOf(b) : a < b ? -1 : 1);
+  $(`f-${k}`).innerHTML = `<option value="">${all}</option>` + v.map(x => `<option value="${x}">${x === "Nothing" ? "Nothing happened" : x} (${CASES.filter(c => f(c) === x).length})</option>`).join("");
+  $(`f-${k}`).onchange = list;
+}
+$("clear").onclick = () => { for (const k in FIL) $(`f-${k}`).value = ""; list(); };
+const shown = () => CASES.filter(c => Object.entries(FIL).every(([k, [, f]]) => !$(`f-${k}`).value || f(c) === $(`f-${k}`).value));
+function list() {
+  const q = shown();
+  $("count").textContent = `${q.length} of ${CASES.length} cases`; $("clear").hidden = q.length === CASES.length;
+  $("list").innerHTML = q.map(c => `<button class="case${c.id === S.id ? " on" : ""}" data-id="${c.id}"><b><span>${title(c)}</span>${tag(c.pp)}</b><span class="s">${short(c.valid)} &middot; ${OUT[c.outcome]}${c.kind === "live" ? " &middot; Live" : ""}</span></button>`).join("") || `<p class="meta" style="padding:10px">No case fits these filters.</p>`;
+  nav();
+}
+$("list").onclick = e => { const b = e.target.closest(".case"); if (b) { $("side").classList.remove("open"); go(b.dataset.id); } };
+const step = k => { const q = shown(), i = q.findIndex(c => c.id === S.id), c = q[i < 0 ? 0 : i + k]; if (c) go(c.id); };
+function nav() { const q = shown(), i = q.findIndex(c => c.id === S.id); $("prev").disabled = i <= 0; $("next").disabled = i < 0 ? !q.length : i >= q.length - 1; }
+
+// ---------- maps ----------
+const RAD = Math.PI / 180; let CW = 720, CH = 450;   // drawing size = the panel's own size
+const AEA = (() => { const p1 = 29.5 * RAD, p2 = 45.5 * RAD, p0 = 37.5 * RAD, l0 = -96 * RAD, n = (Math.sin(p1) + Math.sin(p2)) / 2, C = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1), r0 = Math.sqrt(C - 2 * n * Math.sin(p0)) / n;
+  return { xy(lon, lat) { const r = Math.sqrt(Math.max(0, C - 2 * n * Math.sin(lat * RAD))) / n, t = n * (lon * RAD - l0); return [r * Math.sin(t), r0 - r * Math.cos(t)]; },
+    ll(x, y) { const r = Math.hypot(x, r0 - y), t = Math.atan2(x, r0 - y); return [(t / n + l0) / RAD, Math.asin(Math.max(-1, Math.min(1, (C - (r * n) ** 2) / (2 * n)))) / RAD]; } }; })();
+const BOX = { us: [-124.9, -66.8, 24.4, 49.5], California: [-125, -113.6, 32, 42.4], "Pacific Northwest": [-125.3, -115.5, 41.4, 49.3], Southwest: [-118, -102.5, 31, 38.6], Rockies: [-117.5, -101.5, 37, 49.3], "Southern Plains": [-106.5, -92, 25.8, 37.8], "Northern Plains": [-105.5, -91, 36, 49.3], Midwest: [-97, -80.5, 36, 48.6], Southeast: [-95, -75, 25, 38.5], Northeast: [-83, -66.8, 37, 47.6] };
+function proj(name) {
+  const [a, b, c, d] = BOX[name], q = []; for (let i = 0; i <= 10; i++) { const x = a + (b - a) * i / 10, y = c + (d - c) * i / 10; q.push(AEA.xy(x, c), AEA.xy(x, d), AEA.xy(a, y), AEA.xy(b, y)); }
+  const xs = q.map(p => p[0]), ys = q.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min((CW - 16) / (x1 - x0), (CH - 16) / (y1 - y0)), ox = (CW - k * (x1 - x0)) / 2, oy = (CH - k * (y1 - y0)) / 2;
+  return { f: (lon, lat) => { const [x, y] = AEA.xy(lon, lat); return [ox + k * (x - x0), oy + k * (y1 - y)]; }, i: (x, y) => AEA.ll((x - ox) / k + x0, y1 - (y - oy) / k), k };
+}
+function pathOf(P, type, co, keep) {
+  const p = new Path2D(), ring = r => { if (keep && !r.some(q => q[0] > -132 && q[0] < -60 && q[1] > 20 && q[1] < 54)) return; let last = null; r.forEach(q => { const n = last ? Math.min(40, Math.ceil(Math.abs(q[0] - last[0]) / 1.5)) || 1 : 1;
+    for (let j = 1; j <= n; j++) { const [x, y] = last ? P.f(last[0] + (q[0] - last[0]) * j / n, last[1] + (q[1] - last[1]) * j / n) : P.f(q[0], q[1]); last ? p.lineTo(x, y) : p.moveTo(x, y); } last = q; }); };
+  if (type === "LineString") ring(co); else if (type === "Polygon" || type === "MultiLineString") co.forEach(ring); else if (type === "MultiPolygon") co.forEach(a => a.forEach(ring));
+  return p;
+}
+const edges = {};
+async function edge(name) {
+  const b = document.querySelector(".cv canvas").getBoundingClientRect(), id = `${name}/${Math.round(b.width)}/${Math.round(b.height)}`;
+  if (edges[id]) return edges[id];
+  const G = await geo; CW = Math.round(b.width) || 720; CH = Math.round(b.height) || 450;
+  const P = proj(name), E = { P, w: CW, h: CH };
+  for (const k of ["land", "us", "lakes", "coast", "states", "countries"]) E[k] = pathOf(P, G[k].type, G[k].coordinates, k !== "land" && k !== "us");
+  E.city = []; const big = name === "us" ? 14 : 13;
+  for (const [n, la, lo, p] of [...G.city].sort((a, b) => b[3] - a[3])) { const [x, y] = P.f(lo, la); if (x < 14 || x > CW - 70 || y < 16 || y > CH - 12 || E.city.some(q => Math.abs(q[1] - x) < 92 && Math.abs(q[2] - y) < 34)) continue; E.city.push([n, x, y]); if (E.city.length >= big) break; }
+  return edges[id] = E;
+}
+function draw(cv, E, o) {
+  CW = E.w; CH = E.h;
+  const r = Math.min(2, devicePixelRatio || 1); cv.width = CW * r; cv.height = CH * r;
+  const c = cv.getContext("2d"); c.scale(r, r); c.lineJoin = "round";
+  c.fillStyle = css("--sea"); c.fillRect(0, 0, CW, CH);
+  for (const [k, v] of [["land", "--land"], ["us", "--us"], ["lakes", "--sea"]]) { c.fillStyle = css(v); c.fill(E[k], "evenodd"); }
+  if (o.fill) { c.globalAlpha = .9; for (const [b, t, g] of o.fill) { c.fillStyle = PROB[o.cat ? [0, 0, 1, 3, 5][b] : b]; c.fill(pathOf(E.P, t, g), "evenodd"); } c.globalAlpha = 1; }
+  if (o.ffg && o.ffg.length) { c.fillStyle = OBS.ffg; const p = new Path2D(); for (const g of o.ffg) p.addPath(pathOf(E.P, "Polygon", g)); c.fill(p); }
+  for (const [k, w, v] of [["states", .9, "--state"], ["coast", .9, "--coast"], ["countries", 1.1, "--coast"]]) { c.strokeStyle = css(v); c.lineWidth = w; c.stroke(E[k]); }
+  for (const [n, x, y] of E.city) { c.font = "11.5px system-ui, sans-serif"; c.lineWidth = 3; c.strokeStyle = HALO; c.fillStyle = INK; c.beginPath(); c.arc(x, y, 1.8, 0, 7); c.stroke(); c.fill(); c.strokeText(n, x + 5, y + 4); c.fillText(n, x + 5, y + 4); }
+  for (const [pts, col, shape, s] of o.pts || []) { c.fillStyle = col; c.strokeStyle = HALO; c.lineWidth = 1;
+    for (const q of pts) { const [x, y] = E.P.f(q[0], q[1]); if (x < 0 || y < 0 || x > CW || y > CH) continue; c.beginPath(); if (shape === "sq") c.rect(x - s, y - s, 2 * s, 2 * s); else if (shape === "tri") { c.moveTo(x, y - s * 1.2); c.lineTo(x + s * 1.1, y + s * .8); c.lineTo(x - s * 1.1, y + s * .8); c.closePath(); } else c.arc(x, y, s, 0, 7); c.fill(); if (shape !== "dot") c.stroke(); } }
+}
+const key = (col, t, sh) => `<span class="k"><i style="background:${col};${sh === "o" ? "border-radius:50%;" : sh === "tri" ? "clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0;" : ""}${sh ? "width:10px;height:10px" : ""}"></i>${t}</span>`;
+const RAMP = ["5%", "15%", "25%", "40%", "55%", "70%"].map((t, i) => key(PROB[i], `${t}${["  MRGL", " SLGT", "", " MDT", "", " HIGH"][i]}`)).join(""), CKEY = [1, 2, 3, 4].map(i => key(PROB[[0, 0, 1, 3, 5][i]], FULL[i])).join("");
+const topOf = c => c == null ? "Not on file" : `${tag(c)} in the region`;
+let tok = 0, NOW = null;
+async function maps() {
+  const t = ++tok, c = INDEX.find(x => x.id === S.id), [d, E] = await Promise.all([load(S.id), edge(S.view === "us" ? "us" : c.region)]);
+  if (t !== tok) return;
+  const M = d.maps, k = S.day, o = S.other, U = d.ufvs, s = d.reports.filter(r => r[3]);
+  const miss = (p, m) => { const b = document.querySelector(`.cv[data-p="${p}"]`); b.querySelector(".miss")?.remove(); if (m) { const x = document.createElement("div"); x.className = "miss"; x.textContent = m; b.append(x); } return b.querySelector("canvas"); };
+  const gap = g => M[g] ? "" : "This map is not on file";
+  draw(miss("ours", gap(`ours${k}`)), E, { fill: M[`ours${k}`] });
+  draw(miss("other", o === "csu" && k === 5 && !M.csu5 ? "CSU-MLP Day 5 is not on file for this date" : gap(`${o}${k}`)), E, { fill: M[`${o}${k}`], cat: o === "wpc" });
+  draw(miss("ufvs"), E, { ffg: U.ffg, pts: U.any ? [[U.any, OBS.any, "o", 2.6]] : [[U.ari, OBS.ari, "dot", S.view === "us" ? .7 : 1.2], [U.rep, OBS.rep, "o", 3.2], [U.gauge, OBS.gauge, "sq", 2.8]] });
+  draw(miss("pp"), E, { fill: M.pp, cat: true, pts: [[s, INK, "o", 3]] });
+  $("h-ours").innerHTML = `Day ${k}, ${topOf(c.ours[k - 1])}`; $("h-other").innerHTML = `Day ${k}, ${topOf(c[o][k - 1])}`;
+  $("h-pp").innerHTML = topOf(c.pp); $("h-ufvs").textContent = U.any ? "Provisional" : "Final";
+  $("k-ours").innerHTML = RAMP; $("k-other").innerHTML = o === "wpc" ? CKEY : RAMP;
+  $("k-ufvs").innerHTML = U.any ? key(OBS.any, "Flooding or rain over guidance, any source", "o") : key(OBS.ffg, "Rain over flash flood guidance") + key(OBS.ari, "Rain over 5-year return interval", "o") + key(OBS.rep, "Flood report", "o") + key(OBS.gauge, "Stream gauge", "sq");
+  $("k-pp").innerHTML = CKEY + (s.length ? key(INK, "Serious report", "o") : "");
+  NOW = { d, E, c };
+}
+function hover(e, cv) {
+  document.querySelectorAll(".val").forEach(x => x.remove());
+  if (!e || !NOW) return;
+  const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, [lo, la] = NOW.E.P.i(fx * NOW.E.w, fy * NOW.E.h), iy = Math.round((50 - la) * 2), ix = Math.round((lo + 125) * 2);
+  if (iy < 0 || ix < 0 || iy > 52 || ix > 118) return;
+  const G = NOW.d.grids, at = k => { if (!G[k]) return null; const v = (G[`_${k}`] ||= dec(G[k]))[iy * 119 + ix]; return v === 255 ? null : v; };
+  const pct = v => v == null ? null : `${v}%`, cat = v => v == null ? null : v ? FULL[v] : "None";
+  for (const [p, t] of [["ours", pct(at(`ours${S.day}`))], ["other", S.other === "wpc" ? cat(at(`wpc${S.day}`)) : pct(at(`csu${S.day}`))], ["pp", cat(at("pp"))]]) {
+    if (t == null) continue; const b = document.querySelector(`.cv[data-p="${p}"]`), x = document.createElement("div"); x.className = "val"; x.textContent = t; x.style.left = `${Math.min(fx * 100, 84)}%`; x.style.top = `${Math.max(fy * 100, 9)}%`; b.append(x);
+  }
+}
+document.querySelectorAll(".cv canvas").forEach(cv => { cv.onpointermove = e => hover(e, cv); cv.onpointerdown = e => hover(e, cv); cv.onpointerleave = () => hover(null); });
+
+// ---------- page ----------
+function page() {
+  const c = INDEX.find(x => x.id === S.id);
+  $("title").textContent = title(c); $("meta").textContent = `${long(c.valid)}, 12Z to 12Z. ${c.region}. ${c.regime}.`; $("what").textContent = what(c); $("note").textContent = note(c);
+  const row = (n, a) => `<tr><th>${n}</th>${[5, 4, 3, 2, 1].map(d => `<td>${tag(a[d - 1])}</td>`).join("")}</tr>`;
+  $("runs").innerHTML = `<table class="run"><tr><th title="A category counts once it covers three grid boxes, about 30 miles each">Highest in the region*</th>${[5, 4, 3, 2, 1].map(d => `<th>Day ${d}</th>`).join("")}</tr>${row("First guess", c.ours)}${row("WPC", c.wpc)}${row("CSU-MLP", c.csu)}<tr><th>Practically perfect</th><td colspan="4"></td><td>${tag(c.pp)}</td></tr></table><div class="note" style="text-align:right;font-size:12px">*Covering at least three grid boxes</div>`;
+  $("days").innerHTML = [5, 4, 3, 2, 1].map(d => `<button data-d="${d}" class="${d === S.day ? "on" : ""}" aria-pressed="${d === S.day}">Day ${d}</button>`).join("");
+  document.querySelectorAll("#view button").forEach(b => { b.classList.toggle("on", b.dataset.v === S.view); b.setAttribute("aria-pressed", b.dataset.v === S.view); });
+  document.querySelectorAll("#other button").forEach(b => { b.classList.toggle("on", b.dataset.o === S.other); b.setAttribute("aria-pressed", b.dataset.o === S.other); });
+  try { history.replaceState(null, "", `#${S.id}/${S.day}/${S.view}/${S.other}`); } catch (e) {}
+  maps();
+}
+function go(id) { S.id = id; list(); page(); $("main").scrollTop = 0; document.querySelector(".case.on")?.scrollIntoView({ block: "nearest" }); }
+let rs; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(maps, 150); });
+$("days").onclick = e => { const b = e.target.closest("button"); if (b) { S.day = +b.dataset.d; page(); } };
+$("view").onclick = e => { const b = e.target.closest("button"); if (b) { S.view = b.dataset.v; page(); } };
+$("other").onclick = e => { const b = e.target.closest("button"); if (b) { S.other = b.dataset.o; page(); } };
+$("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+$("open").onclick = e => { e.stopPropagation(); $("side").classList.add("open"); };
+$("main").addEventListener("click", () => $("side").classList.remove("open"));
+$("theme").onclick = () => { try { localStorage.setItem("ero_theme", DARK ? "light" : "dark"); } catch (e) {} document.documentElement.dataset.theme = DARK ? "light" : "dark"; location.reload(); };
+document.addEventListener("keydown", e => {
+  if (e.target.matches("select, input") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key >= "1" && e.key <= "5") { S.day = +e.key; page(); } else if (e.key === "ArrowDown") { e.preventDefault(); step(1); } else if (e.key === "ArrowUp") { e.preventDefault(); step(-1); } else if (e.key === "Escape") $("side").classList.remove("open");
+});
+const h = location.hash.slice(1).split("/");
+if (+h[1] >= 1 && +h[1] <= 5) S.day = +h[1]; if (h[2] === "us") S.view = "us"; if (h[3] === "csu") S.other = "csu";
+go(INDEX.some(c => c.id === h[0]) ? h[0] : INDEX.some(c => c.id === "20261201") ? "20261201" : CASES[0].id);
+</script>
+</body>
+</html>
