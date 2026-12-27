@@ -13935,3 +13935,10 @@ East, October-May, Days 1-2, boxes at .40 or more (right, PP v5.5 Moderate or Hi
 - **The plan's reason was partly wrong:** it said 1.5 to 2 in in the models. That holds near Philadelphia; over the whole area the GEFS mean has 1.4 to 3.9 in.
 - **Part H:** 12 High boxes on our own maps, 0 right as High or as Moderate. It would change 2 boxes of the early map. It also takes away the ability to draw a High in the East in winter on Days 1-2, which the forecaster has asked to keep, so it needs a yes.
 - 12/28/2026 becomes a case for the review of the cool-season Moderate rules, next to 12/24.
+
+## 298 Two forecaster rules of thumb for hourly rain rates in atmospheric-river setups (plan written 2026-12-27 06:10Z, before any 298 number; a look, not a candidate)
+- **Why:** the Moderate percentage says little about how serious the flooding gets in winter. A training note the forecaster shared has two rules with fixed numbers that need wind, moisture and instability **together**; our long-record models take them one at a time.
+  - **A:** 0.5 in an hour is likely with 850 hPa wind of 70 kt or more, or 50 kt with CAPE 100, or 35 kt with CAPE 500.
+  - **B:** highest hourly rain = PWAT x (0.20 + 0.175 for each 100 J/kg of CAPE), at most PWAT itself. Shown at 0.5 and 1.0 in.
+- **Data:** the boxes of 297 (our winter Moderates, East, Days 1-2, right or wrong by PP v5.5) and the same for the West Coast areas; the GEFS control values of 251 / 282 (largest of two times a day). Nothing is tuned.
+- **Read as useful** only if boxes that meet a rule are right at least 10 points more often than those that do not, on the winters 2021-25 **and** on our own maps. Then a proper test with its own plan follows; nothing goes live from here.
