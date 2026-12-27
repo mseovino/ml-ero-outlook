@@ -164,7 +164,27 @@ WEST_FULL = True   # v5.2 (VALIDATION 151): West HIGH density on unweighted impa
 HIGH_SEV = 0.15   # v5.1 (VALIDATION 149); None reproduces the locked v5 (128)
 
 
-def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default", west_full="default", firm=None, areal=None):
+def high_ok(m, ca, lat, lon):
+    """v5.6 (VALIDATION 299): does the HIGH area m have evidence of its own? A CATASTROPHIC tag in it or in a box next to it, or a serious report located inside it,
+    or serious reports from three places at least 10 km apart in it or in the boxes next to it."""
+    d = ndi.binary_dilation(m, np.ones((3, 3)))
+    if (ca & d).any():
+        return True
+    lat, lon = np.asarray(lat, float), np.asarray(lon, float)
+    if not len(lat):
+        return False
+    iy = np.clip(np.rint((lat - grid.LATS[0]) / (grid.LATS[1] - grid.LATS[0])).astype(int), 0, L.shape[0] - 1)
+    ix = np.clip(np.rint((lon - grid.LONS[0]) / .5).astype(int), 0, L.shape[1] - 1)
+    if m[iy, ix].any():
+        return True
+    x, k = grid.to_xyz(lat, lon) * 6371.0, []
+    for i in np.flatnonzero(d[iy, ix]):
+        if all(np.linalg.norm(x[i] - x[j]) >= 10 for j in k):
+            k.append(i)
+    return len(k) >= 3
+
+
+def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default", west_full="default", firm=None, areal=None, spots=None):
     """PP-IS v5 (forecaster review 2026-12-01; VALIDATION 128). Inputs on majority-of-duration timing (truth_v5, tags_v5).
     v4 plus: (1) CONSIDERABLE weighted by con_weight(); (2) West of 104W warning-only impact cells count half;
     (3) West: MDT only within 1 cell of a serious report or CATASTROPHIC tag, and always there when PP-I >= .15;
@@ -180,6 +200,7 @@ def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default
     anchors a MDT only with p >= .25 in or next to its box; a MDT also where 60% of the boxes around are warned or have a flash flood report
     (gauss of Istrict, unweighted). areal = Pacific Northwest boxes under a rain-caused areal flood warning: counted like a warning, but
     not for that last rule.
+    v5.6 (VALIDATION 299; only when `spots` = (lat, lon) of the serious reports is given): a HIGH cluster stays only if high_ok(); otherwise all of it is a MDT.
     Istrict = FFW | UFVS Z[2]; I adds rain-confirmed LSRREG reports."""
     wcon = con_weight() if wcon is None else wcon
     hs = HIGH_SEV if high_sev == "default" else high_sev
@@ -211,6 +232,9 @@ def pp_v5(I, Istrict, con, cat, rep, s2, west=WEST, wcon=None, high_sev="default
     lab, n = ndi.label(h, np.ones((3, 3)))
     for j in range(1, n + 1):
         if (lab == j).sum() < 3:
+            h[lab == j] = False
+        elif spots is not None and not high_ok(lab == j, ca, *spots):
+            dem |= lab == j   # v5.6: dense considerable warnings alone are a MDT
             h[lab == j] = False
     c = np.minimum(c, 3)
     solid = s2 if firm is None else s2 & (firm | (ndi.maximum_filter(np.where(L, p, 0), 3) >= 0.25))   # v5.5: a lone serious report needs something else
