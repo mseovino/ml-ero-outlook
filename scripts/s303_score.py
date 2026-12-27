@@ -1,5 +1,5 @@
 """Section 303: scores of the arms W, E and T against the map now (VALIDATION.md 303, plan committed first). Reads saved files only.
-    V2A_TAG=2run python -m scripts.s303_score base | known | other | rain | trees 0/1 | arms | beside | beside          -> output/s303_<name>.txt"""
+    V2A_TAG=2run python -m scripts.s303_score base | known | other | rain | trees 0/1 | arms | beside | slights 13/45 | double          -> output/s303_<name>.txt"""
 import os
 import pickle
 import sys
@@ -378,8 +378,33 @@ def beside():
             say(f"  {n:12s} {txt(sum((c[q] for q in k), np.zeros(7)))}" + ("" if s != "Days 1-3" or n == "301b" else f"  | 301b better in {weeks(C_['301b'], c, k):.0%}"))
 
 
+def slights(lead):
+    """Second question of the plan: Marginals and Slights redrawn by the same step W (Moderates as now), scorecard 225, one lead group ("13" or "45")."""
+    from scripts.s200_score import truth as T
+    from scripts.s225_scorecard import card
+    M, _, X, P = load()
+    K = sorted(k for k in X if k in M and k[0] in P and str(k[1]) in ("123" if lead == "13" else "45") and np.isfinite(X[k][COLS.index("ffg")]).any())
+    M = {k: M[k] for k in K}
+    _, w = step(M, {k: np.nan_to_num(X[k][COLS.index("ffg")]) for k in K}, K)
+    _, UR, W = T()
+    out, A = [], {k: put(M[k]) for k in K}
+    for n, f in (("all year", lambda v: True), ("Oct-May", lambda v: not warm(v)), ("Jun-Sep", warm)):
+        card(f"step W, Days {lead[0]}-{lead[1]}, {n}", {k: g for k, g in A.items() if f(k[0])}, w, P, UR, W, out)
+    (C.OUTPUT / f"s303_slights_{lead}.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    print("\n".join(out))
+
+
+def double():
+    """Added after the arms were seen, reading only: our own map with twice the Moderate boxes, next to arm E with twice the boxes (does the new rain help, or just more red?)."""
+    M, _, X, P = load()
+    K = sorted(k for k in X if k in M and k[0] in P and np.isfinite(X[k][COLS.index("ffg")]).any())
+    M = {k: M[k] for k in K}
+    N = {"now": {k: put(M[k]) for k in K}, "own map 2x": pick(M, M, K, 2.), "E 2x": pickle.load(open(D / "arms.pkl", "rb"))["E 2x"]}
+    report({n: count(g, P) for n, g in N.items()}, K, _say("double"), ref=("now", "own map 2x"))
+
+
 if __name__ == "__main__":
     if sys.argv[1] in ("trees",):
         trees(sys.argv[2])
         sys.exit()
-    {"arms": arms, "beside": beside, "base": base, "known": known, "other": other, "rain": rain}[sys.argv[1]]()
+    {"arms": arms, "beside": beside, "slights": slights, "double": double, "base": base, "known": known, "other": other, "rain": rain}[sys.argv[1]](*sys.argv[2:])
