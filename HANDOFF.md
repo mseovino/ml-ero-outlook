@@ -19,6 +19,12 @@ record (it shows correct execution and publication, not better forecasts that da
 | 4 | Section 81 continues prospectively; rules, sample and endpoint frozen (>= 60 final-UFVS days or 2027-03-01, whichever is later); no early promotion or extension; not altered by T1+Q or by the consequence work | Should FFG-based categories ever be promoted? |
 | 5 | Collect cases only: CAPE-conditional calibration of low-rate cells (independent Plains / upper-Midwest cases, replicate on post-10/04 data before pre-registering; section 84), ensemble threshold-exceedance inputs, Moderate-footprint analysis (peripheral area vs real risk WPC does not outline) | Future improvements, none live now |
 
+**Update 2026-12-27, afternoon (305, 306; nothing live changed):** 305: boxes the low-instability rule holds at Slight can come back as Moderate
+through the impact calibration (12 of 54 on the Day 2 map for 12/28); right 2 of 45 times. Repair ready, waits for the forecaster. 306: East cool-season
+storms that verify as Moderate can be told apart by moisture transport, size and wet ground, not only rain (AUC .83 against .69, 19 winters). As an on/off
+rule on the map it fails (306b). Offered: Moderate drawn only at a storm chance of 60% and up in the East, October-May, Days 1-2, below that a hatched
+Slight. Waits for a yes; needs live code and tests on copies.
+
 **Update 2026-12-27 (303, 304; nothing live changed):** Google WeatherNext 2 (members) and WeatherNext 3 (hourly, 150 sample nights) were tested on past days for the Moderates, Marginals and Slights: all failed. WeatherNext 2 places heavy rain better than the GEFS and AIGEFS but only level with the AIFS-ENS, which our map already has. With the rain known, October-May has much room left, June-September little. Do not compare arms by area threat at different numbers of boxes. Data kept in `data/processed/wn2`, `wn3`.
 
 **Update 2026-12-23 (site redesign and REFS viewer; display only, no forecast change):**

@@ -14145,7 +14145,7 @@ Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-
 - **East of 105 W only, reading:** 1 in June-September .341 against .312 (100%), 2 in .198 against .183 (87%); October-May about level with WeatherNext 2 and behind the AIFS-ENS at 2 and 3 in. PP Moderates level with WeatherNext 2 (.041 against .040). So the summer rain is placed a little better in the East, but that does not find more Moderates.
 - January-June 2026 does not stand out, so there is no sign that the version in use had learned those months.
 
-## 305 Boxes our own low-instability rule holds at Slight come back as Moderate on the impact map (plan written 2026-12-27 ~19:15Z, before any count of such boxes on past days; forecaster: today's Day 2 map is unacceptable)
+## 305 Boxes our own low-instability rule holds at Slight come back as Moderate on the impact map (plan committed 2026-12-27 18:50Z, before any count of such boxes on past days; forecaster: today's Day 2 map is unacceptable)
 - **Why:** on the 12/27 run 41 Northeast boxes of Day 2 were lowered to .39 by the low-instability rule (section 71: CAPE under 50 J/kg and less than 1 in in 6 h; Day 1: hourly rate under .5 in), and the impact calibration lifted 12 of them back to .41-.49, Moderate. For 12/24/2026 (Day 2) no box was affected. Seen before this plan: only these two maps and the counts of 297 (East, October-May, Days 1-2 on our own maps: 54 of 501 Moderate boxes right).
 - **Rule C:** a box whose input is lowered to exactly .39 by that rule stays at .399 or less on the impact map, Days 1-3, all seasons (the Pacific coast is outside the low-instability rule already). Applied right after the calibration steps, before REFS. Areas under 4 boxes that are left (October-May) become Slight, as in 301.
 - **Data:** finished maps "now" (303, valid 2025-07-02 to 2026-12-17) with their inputs; 273's copy maps (2024-04 to 2025-06) if their inputs show the rule.
@@ -14160,7 +14160,7 @@ Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-
 - **The Day 2 map for 12/28 (00Z run), Northeast:** 54 Moderate boxes, 2 of them High. With the REFS rule on tonight 41 and 2 (17 of them capped boxes, some raised by REFS); with rule C also after REFS 24 and 2; with part H of 297 (High to Moderate) 24 and 0. REFS had no guidance on 45% of the land in that run, so tonight will differ.
 - For use: rule C has to act after the REFS step as well, otherwise REFS lifts the same boxes again.
 
-## 306 What separates an East cool-season storm that verified as a PP Moderate from one that did not (plan written 2026-12-27 ~19:30Z, before any storm-by-storm number; forecaster asked how to tell 12/24 from 12/28)
+## 306 What separates an East cool-season storm that verified as a PP Moderate from one that did not (plan committed 2026-12-27 18:58Z, before any storm-by-storm number; forecaster asked how to tell 12/24 from 12/28)
 - **Why:** our own maps cover two winters, but PP and the GEFS inputs reach back to 2007: over 300 East cool-season days with 5 or more PP Moderate boxes (counted before this plan). 281 / 282 used them box by box. The question here is about the storm: does the same amount of forecast rain become a Moderate or not?
 - **Storm:** East of 95W, October-May, Days 1 and 2: boxes with GEFS 5-member mean 24-h rain of 1.25 in or more, joined where they touch, 15 boxes or more. Several on one day count separately.
 - **Verified:** 10 or more PP Moderate (or High) boxes inside it or in a box next to it. Shown too: 5 and 20.
@@ -14175,7 +14175,7 @@ Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-
 - **12/24 against 12/28 (Day 2 of each):** GEFS rain the same (2.56 and 2.54 in); IVT 1113 against 585, precipitable water 1.57 against .96 in, size 151 against 95 boxes; wetter ground for 12/28 (8.6 against 5.4 in in 30 days). Chance 79% against 48% with the inputs both runs have, 69% against 23% without the recent rain; rain and size alone 55% against 42%. In the table of the test 12/24 gets 72% (Day 1) and 71% (Day 2).
 - **Against it:** 12/23/2026, a PP High on preliminary data, gets only 16% on Day 1 (67% on Day 2).
 
-## 306b A Moderate only where the storm's own chance is 40% or more (plan written 2026-12-27 ~20:15Z, before the storm chance was put on any map)
+## 306b A Moderate only where the storm's own chance is 40% or more (plan committed 2026-12-27 19:01Z, before the storm chance was put on any map)
 - **Rule:** East of 95W, October-May, Days 1-2. A box our map has at .40 or more stays only if it is in or next to a storm of 306 whose chance is .40 or more (the Moderate line itself, no search); else .399. Nothing is added. Chances for a winter come from a fit on the other winters.
 - **Maps:** as 282: fresh 2021-24, the 273 copy 2024-25, our own maps from valid 2025-10 to 2026-12-17. Truth PP v5.6.
 - **Control:** the same number of boxes per sample, taken out from the lowest value of our own map up. The rule has to beat a plain higher line.
