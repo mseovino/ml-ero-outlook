@@ -20,24 +20,31 @@ _T = {}
 
 def archive():
     """{valid (int): PP v5.5 grid} for the archive days outside 2025-07-02 to 2026-09-30, whose maps come from s124_pp.pp_backtest (same rules, its own report layer).
-    PP_TRUTH=v54 or old: empty, so the scoring scripts fall back to v5.4."""
+    v5.6 (VALIDATION 299): the days of s299/high.npz replace theirs; PP_TRUTH=v55 leaves them out. PP_TRUTH=v54 or old: empty, so the scoring scripts fall back to v5.4."""
     if os.environ.get("PP_TRUTH") in ("v54", "old"):
         return {}
     out = {}
-    for f, k in ((D / "days.npz", "new"), (D / "fall.npz", "cat")):
-        if f.exists():
+    for f, k in ((D / "days.npz", "new"), (D / "fall.npz", "cat"), (C.PROCESSED / "s299" / "high.npz", "cat")):
+        if f.exists() and not (f.stem == "high" and os.environ.get("PP_TRUTH") == "v55"):
             with np.load(f) as z:
                 out.update((v, c) for v, c in zip(z["v"].tolist(), z[k]) if not 20250702 <= v <= 20260930)
     return out
 
 
 def evidence():
-    """{valid (int): dict(firm, areal)} for s124_pp.pp_v5 on the archive days of s293_pp_v55 build; empty with PP_TRUTH=v54 or old."""
+    """{valid (int): dict(firm, areal, spots)} for s124_pp.pp_v5 on the archive days of s293_pp_v55 build; empty with PP_TRUTH=v54 or old, no spots with v55."""
     f = D / "days.npz"
     if os.environ.get("PP_TRUTH") in ("v54", "old") or not f.exists():
         return {}
+    P, new = {}, os.environ.get("PP_TRUTH") != "v55"
+    if new:      # v5.6 (VALIDATION 299): where the serious reports were
+        import pandas as pd
+        r = pd.read_parquet(C.PROCESSED / "iem_lsr_reports.parquet", columns=["eroday", "cause", "sev", "lat", "lon"])
+        r = r[r.cause.isin(["flash_rain", "flood_rain"]) & (r.sev == 2)]
+        P = {int(v): (g.lat.values.astype(float), g.lon.values.astype(float)) for v, g in r.groupby("eroday")}
+    E = (np.zeros(0), np.zeros(0))
     with np.load(f) as z:
-        return {v: dict(firm=a, areal=b) for v, a, b in zip(z["v"].tolist(), z["firm"].astype(bool), z["fa"].astype(bool))}
+        return {v: dict(firm=a, areal=b, spots=P.get(v, E) if new else None) for v, a, b in zip(z["v"].tolist(), z["firm"].astype(bool), z["fa"].astype(bool))}
 
 
 def pair_points(lat, lon):

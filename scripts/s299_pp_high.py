@@ -1,4 +1,4 @@
-"""Section 299: draft PP v5.6 (VALIDATION.md 299): a High needs evidence of its own (s124_pp.high_ok). Not in use until the forecaster has seen the maps.
+"""Section 299: PP v5.6 (VALIDATION.md 299; in use since 2026-12-27): a High needs evidence of its own (s124_pp.high_ok).
     V2A_TAG=2run python -m scripts.s299_pp_high build             -> data/processed/s299/high.npz (the archive days that change), output/s299.txt
     V2A_TAG=2run python -m scripts.s299_pp_high fall SITE_MAP     -> every High since 2026-10-14 from the site's map/<run>.json files (folder SITE_MAP), what keeps it
     V2A_TAG=2run python -m scripts.s299_pp_high maps SITE_MAP     -> output/s299_before_after.png"""

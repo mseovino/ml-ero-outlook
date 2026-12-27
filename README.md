@@ -174,7 +174,8 @@ Case-by-case notes are in `AUDIT_CASES.md`.
   serves as a copy of the USGS gauge layer. v5.4 (section 250b): which flood reports count as serious (people in
   danger, or water inside homes or businesses) is checked wording by wording, not by bare keywords. v5.5 (section 293), west of 104W only: a lone rescue
   needs something else near it for a MDT, very widespread warnings make one, and rain-caused areal flood warnings
-  count in the Pacific Northwest.
+  count in the Pacific Northwest. v5.6 (section 299): a HIGH needs a flash flood emergency in or next to it, a serious report inside it, or serious
+  reports from three places around it; otherwise it is a MDT.
   v5.2 (section 151): tighter MRGL halo (about 9% less MRGL area, slightly more impacts inside); in the West the
   HIGH density check counts warning-only cells fully (MRGL-MDT keep the half weight).
 - **Scoring policy** (section 131): closeness to PP v5 is the headline; WPC is scored the same way for context only.

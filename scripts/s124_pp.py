@@ -264,6 +264,7 @@ FLASH_SRC = "iem"   # v5.3 (2026-12-09): warning-level impacts = FFW | rain-driv
 
 # v5.4 (2026-12-24, VALIDATION 250b): serious reports (s2) come from scripts/lsr_serious.py instead of a bare keyword search.
 # v5.5 (2026-12-24, VALIDATION 293): western rules in pp_v5, evidence from scripts/pp_west.py. PP_TRUTH=v54 gives v5.4 in the scoring scripts.
+# v5.6 (2026-12-27, VALIDATION 299): a HIGH needs an emergency or serious reports of its own (high_ok). PP_TRUTH=v55 gives v5.5.
 
 
 def iem_flash():

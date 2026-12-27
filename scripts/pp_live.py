@@ -5,7 +5,8 @@ classified as in section 124.7 (scripts/s124_lsr.classify).
     python -m scripts.pp_live [N]      -> data/processed/pp_live/<valid>.npz for every finished day since ARCHIVE_START
                                          that is not final yet (N: only the last N days)
 A day is "provisional" until the final UFVS posting exists and FINAL_DAYS have passed; then it is frozen (rebuilt only
-when PP_VERSION changes, e.g. v5.5 on 2026-12-24: the western rules of VALIDATION 293, scripts/pp_west.py). A day without a final posting after SETTLED_DAYS is left as built.
+when PP_VERSION changes, e.g. v5.5 on 2026-12-24: the western rules of VALIDATION 293, scripts/pp_west.py).
+v5.6 (2026-12-27, VALIDATION 299) only touches days with a High: a v5.5 file without one gets the new stamp and is not built again. A day without a final posting after SETTLED_DAYS is left as built.
 """
 import datetime as dt
 import sys
@@ -24,7 +25,7 @@ OUT = C.PROCESSED / "pp_live"
 ARCHIVE_START = dt.date(2026, 10, 14)   # first archived run of the current model: the map's run menu starts here
 FINAL_DAYS = 6    # final UFVS posting is valid + 5 days; reports keep arriving a little longer
 SETTLED_DAYS = 30   # a day still without a final UFVS posting by then is left as built (stays "provisional")
-PP_VERSION = "v5.5"   # stamped in each file; a final day built under another PP version is rebuilt once
+PP_VERSION = "v5.6"   # stamped in each file; a final day built under another PP version is rebuilt once
 CHUNK = 15             # days built per IEM round
 
 
@@ -93,7 +94,8 @@ def build(valids, now=None):
         s2 = grid.points_within(s2p.lat.values.astype(float), s2p.lon.values.astype(float)) if len(s2p) else np.zeros_like(L)
         con, cat = tags[v]
         areal = fa.get(key, np.zeros_like(L))
-        _, c = pp_v5(I & L, strict, con & L, cat & L, rep & L, s2 & L, firm=pp_west.firm(s2p.lat.values, s2p.lon.values, s2p.remark), areal=areal)
+        _, c = pp_v5(I & L, strict, con & L, cat & L, rep & L, s2 & L, firm=pp_west.firm(s2p.lat.values, s2p.lon.values, s2p.remark), areal=areal,
+                     spots=(s2p.lat.values.astype(float), s2p.lon.values.astype(float)))
         strict, I = strict | areal, I | areal   # shown as warning impacts
         st4 = (C.PROCESSED / "stage4" / f"st4_{v:%Y%m%d}.npz").exists()   # rain check for LSRREG and FLOOD reports
         final = src == "final" and st4 and now > dt.datetime.combine(v + dt.timedelta(days=FINAL_DAYS), dt.time(12))
@@ -158,6 +160,18 @@ def keep_s137_inputs():
             print(f"pp_live: 137c inputs for {f.stem} failed ({ex})", flush=True)
 
 
+def restamp(f):
+    """A v5.5 day without a High is the same map in v5.6 (VALIDATION 299): new stamp, no rebuild."""
+    with np.load(f) as z:
+        if "pp_version" not in z.files or str(z["pp_version"]) != "v5.5" or PP_VERSION != "v5.6" or (z["cat"] >= 4).any():
+            return
+        d = {k: z[k] for k in z.files}
+    d["pp_version"] = PP_VERSION
+    tmp = f.with_name(f.stem + ".tmp.npz")
+    np.savez_compressed(tmp, **d)
+    tmp.replace(f)
+
+
 def main(days=None):
     """Every finished day since ARCHIVE_START that is not final yet (days: only the last N days instead)."""
     OUT.mkdir(parents=True, exist_ok=True)
@@ -171,6 +185,7 @@ def main(days=None):
         if not provisional.window_done(v):
             continue
         if f.exists():
+            restamp(f)
             with np.load(f) as z:
                 same = "pp_version" in z.files and str(z["pp_version"]) == PP_VERSION
                 settled = (today - v).days > SETTLED_DAYS and "no Stage IV" not in str(z["source"])   # no final posting is coming (10/15/26)
