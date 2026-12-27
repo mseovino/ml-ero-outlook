@@ -364,7 +364,7 @@ function readHash() {
   if (/^[1-5]$/.test(h.get("day") || "")) S.day = +h.get("day");
   if (/^\w+$/.test(h.get("base") || "")) { S.base = S.want = h.get("base"); if (S.want !== "none") S.last = S.want; }
   for (const k of FLAGS) if (h.has(k)) S[k] = h.get(k) === "1";
-  if (/^(qpf|ffg_(any|\d)|(rain|ari)_\d+_[\d.]+)$/.test(h.get("refs") || "")) S.rkey = h.get("refs");
+  if (/^(mean|qpf|ffg_(any|\d)|(rain|ari)_\d+_[\d.]+)$/.test(h.get("refs") || "")) S.rkey = h.get("refs");
   if (/^\d{10}$/.test(h.get("rc") || "")) S.rc = h.get("rc");
   if (/^\d{1,2}$/.test(h.get("rw") || "")) S.rw = Math.min(24, +h.get("rw"));
   if (/^\d\dZ$/.test(h.get("cyc") || "")) S.cpick = h.get("cyc");
@@ -635,7 +635,7 @@ async function loadRun() {
 function specOf(key) {
   if (key === "fg" || key === "pre") return { levels: PROB.levels, colors: PROB.colors, fmt: "pct", pal: "prob" };
   if (key === "wet") return { levels: WETL, colors: PAL.wet, fmt: "x" };
-  if (key === "refs") return S.rkey === "qpf" ? { levels: RQ, colors: PAL.rqpf.slice(0, rqTop()), fmt: "in", unit: "in" } : { levels: RP, colors: RCOL, fmt: "pct" };
+  if (key === "refs") return isRain(S.rkey) ? { levels: RQ, colors: PAL.rqpf.slice(0, rqTop()), fmt: "in", unit: "in" } : { levels: RP, colors: RCOL, fmt: "pct" };
   const s = DATA.specs[key], b = s.pal === "qpf" && bandsOf(DATA.days[S.day], key);   // rain: the steps above 3 inches only when reached
   return { ...s, colors: b ? PAL.rqpf.slice(0, Math.max(7, ...b.map(f => f.properties.band + 1))) : PAL[s.pal] };
 }
@@ -748,7 +748,7 @@ function notes(D) {
   if (D.upd_late && /^fg_(imp_upd|u20)/.test(S.base)) n.push(["Older inputs", D.upd_late.map(x => { const m = /^(\w+)_06z: lagged (\d+) h/.exec(x); return m ? `The 06Z ${({ aigefs: "AIGEFS", aifsens_ep: "AIFS ensemble", aifs_single: "AIFS" })[m[1]] || m[1]} was not in, so this update used the run from ${m[2]} hours earlier.` : x; }).join(" ")]);
   if (S.base === "refs") {
     const F = refsNow(), g = F && F.gap[S.rkey];
-    n.push(["REFS chances", S.rkey === "qpf" ? "The probability-matched mean of the ensemble, with the 6-hour totals added up." : "The ensemble's own neighborhood chances. Whole day shows the highest window at each spot, so neighboring spots can peak at different times. The slider steps through the day."]);
+    n.push([isRain(S.rkey) ? "REFS rain" : "REFS chances", S.rkey === "mean" ? "The plain average of all members, with the 6-hour totals added up. The heaviest spots are smoothed out where members put them in different places." : S.rkey === "qpf" ? "The probability-matched mean: the average pattern with the members' heavier amounts put back. Each 6-hour block is matched and then added up, so the highest spots run well above the plain mean." : "The ensemble's own neighborhood chances. Whole day shows the highest window at each spot, so neighboring spots can peak at different times. The slider steps through the day."]);
     if (g) n.push(["No data, hatched", `This run has no ${/^ffg/.test(S.rkey) ? "flash flood guidance" : "values"} over ${Math.round(g * 100)}% of the country. That is a gap, not a low chance.`]);
   }
   if (D.capped && D.capped.n) n.push(["Low instability", `${D.capped.n} grid cell${D.capped.n > 1 ? "s were" : " was"} ${D.capped.rule === "d2b" ? "held at Slight in the underlying model" : "capped at 14% in the underlying model"} because instability is low.`, "capped"]);
@@ -882,7 +882,7 @@ function pointNotes(D, k) {
 
 // ---------- REFS: the newest ensemble run, whatever the outlook used ----------
 // Files refs_<valid day>_<cycle>.json from scripts/refs_layers.py (its own job, four times a day); refs.json lists them.
-// S.rkey is the product: ffg_<hours|any>, rain_<hours>_<inches>, ari_<hours>_<years> or qpf. S.rc is a chosen cycle, "" = the newest whole-day one.
+// S.rkey is the product: ffg_<hours|any>, rain_<hours>_<inches>, ari_<hours>_<years> mean (plain mean rain) or qpf (probability-matched mean). S.rc is a chosen cycle, "" = the newest whole-day one.
 const RP = [.05, .10, .20, .30, .50, .70, .90, 1.01], RQ = [.1, .25, .5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 1e9], RH = ["1", "3", "6", "12", "24"];
 const RCOL = DARK ? ["#234766", "#2a628c", "#357fb3", "#559cd0", "#86bce4", "#b9daf2", "#eaf5fd"] : ["#d9e8f5", "#b3d1e9", "#82b5da", "#4d94c7", "#2673b0", "#125194", "#08306b"];
 const RROWS = [["Over FFG", h => `ffg_${h}`], ...["0.5", "1", "2", "3", "5", "8"].map(a => [`${a} in`, h => `rain_${h}_${a}`]), ...["2", "5", "10", "25", "50", "100"].map(y => [`${y}-year`, h => `ari_${h}_${y}`])];
@@ -902,11 +902,12 @@ function refsFile(n) {   // the loaded file, or null while it loads (then the pa
 }
 const refsNow = () => { const v = DATA.days[S.day].valid, c = cycNow(v); return c ? getRefs(v, c) : null; };
 // mean rain colors in use: up to 3 inches always, the higher steps only when this run's 24-hour total reaches them (the same for every time step)
-function rqTop() { const F = refsNow(), e = F && F.f.qpf; return Math.max(7, ...(e ? e.b.map(b => b[0] + 1) : [])); }
+const isRain = k => k === "mean" || k === "qpf";
+function rqTop() { const F = refsNow(), e = F && F.f[S.rkey]; return Math.max(7, ...(e ? e.b.map(b => b[0] + 1) : [])); }
 const hrs = h => `${h}-hour`, inch = a => `${a} ${+a === 1 ? "inch" : "inches"}`;
 function refsName(k) {
   const [a, h, t] = k.split("_");
-  return a === "qpf" ? "REFS mean rain" : a === "ffg" ? `REFS chance of rain over ${h === "any" ? "" : hrs(h) + " "}flash flood guidance`
+  return a === "mean" ? "REFS mean rain" : a === "qpf" ? "REFS probability-matched mean rain" : a === "ffg" ? `REFS chance of rain over ${h === "any" ? "" : hrs(h) + " "}flash flood guidance`
     : a === "ari" ? `REFS chance of ${t}-year rain in ${h} hours` : `REFS chance of ${inch(t)} in ${h === "1" ? "1 hour" : h + " hours"}`;
 }
 NAMES.refs = ["REFS", ""];
@@ -919,7 +920,7 @@ function refsBands() {
   const e = F && F.f[S.rkey]; return e ? e.feats ||= feats(e.b) : [];
 }
 // The time slider. S.rw = end of the chosen window in hours after 12Z, 0 = the whole day (highest window at each spot).
-const durOf = k => k === "qpf" ? 6 : +k.split("_")[1] || 0, clock = h => String((12 + h) % 24).padStart(2, "0"), span = w => `${clock(w - durOf(S.rkey))}–${clock(w)}Z`;
+const durOf = k => isRain(k) ? 6 : +k.split("_")[1] || 0, clock = h => String((12 + h) % 24).padStart(2, "0"), span = w => `${clock(w - durOf(S.rkey))}–${clock(w)}Z`;
 function winsOf(F) { const v = DATA.days[S.day].valid; return F && F.win && F.win[S.rkey] && ((RIDX.windows || {})[v] || []).includes(F.cycle) ? F.win[S.rkey] : []; }
 function winNow() { if (!S.rw || S.base !== "refs") return 0; const ws = winsOf(refsNow()); return ws.length ? ws.reduce((a, b) => Math.abs(b - S.rw) < Math.abs(a - S.rw) ? b : a) : 0; }
 const winFile = F => refsFile(`refsw_${F.valid.replace(/-/g, "")}_${F.cycle}_${durOf(S.rkey)}.json`);
@@ -946,13 +947,13 @@ function refsBar() {
   }
   $("rday").className = w ? "" : "on"; $("rplay").innerHTML = playT ? '<svg width="10" height="11"><path d="M0 0h3.4v11H0zM6.4 0h3.4v11H6.4z" fill="currentColor"/></svg>' : '<svg width="10" height="11"><path d="M0 0l10 5.5L0 11z" fill="currentColor"/></svg>'; $("rplay").setAttribute("aria-label", playT ? "Pause" : "Play");
   $("rt").max = ws.length - 1; $("rt").value = w ? ws.indexOf(w) : 0; $("rt").classList.toggle("off", !w);
-  $("rlab").textContent = !w ? (S.rkey === "qpf" ? "24-hour total" : `Highest ${durOf(S.rkey)}-hour window at each spot`) : !winFile(F) ? "Loading" : `${span(w)} ${fmtD(start, { weekday: "short" })}`;
+  $("rlab").textContent = !w ? (isRain(S.rkey) ? "24-hour total" : `Highest ${durOf(S.rkey)}-hour window at each spot`) : !winFile(F) ? "Loading" : `${span(w)} ${fmtD(start, { weekday: "short" })}`;
 }
 // this spot through the day: one bar per window of the layer on the map
 function refsHours(la, lo) {
   const F = refsNow(), ws = winsOf(F); if (S.base !== "refs" || !ws.length) return "";
   if (!winFile(F)) return '<p class="sub">Loading the time of day</p>';
-  const vs = ws.map(w => winAt(w, la, lo)), q = S.rkey === "qpf", w0 = winNow(), top = q ? Math.max(1, ...vs.map(x => x ? x.v : 0)) : 100;
+  const vs = ws.map(w => winAt(w, la, lo)), q = isRain(S.rkey), w0 = winNow(), top = q ? Math.max(1, ...vs.map(x => x ? x.v : 0)) : 100;
   if (!vs.some(x => x)) return "";
   const b = vs.map((x, i) => `<button data-w="${ws[i]}" class="${ws[i] === w0 ? "on" : ""}" title="${span(ws[i])}: ${x ? refsTxt(S.rkey, x) : "no data"}" aria-label="${span(ws[i])}: ${x ? refsTxt(S.rkey, x) : "no data"}"><i style="height:${x ? Math.max(1, Math.round(44 * x.v / top)) : 0}px"></i></button>`).join("");
   return `<h3>${refsName(S.rkey).replace(/^REFS c/, "C")}, by time</h3><div class="hrs">${b}</div><div class="hrl"><span>${span(ws[0])}</span><span>${span(ws[ws.length - 1])}</span></div>`;
@@ -969,10 +970,10 @@ function refsVal(e, grid, k, lat, lng) {   // {v: percent or inches, w: end of t
   let s = 0, m = 0;
   for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) { const q = g[(i + a) * nx + j + b], w = (a ? y - i : i + 1 - y) * (b ? x - j : j + 1 - x); if (q !== 255) { s += q * w; m += w; } }
   const w = e.w ? (e.wd ||= unrun(e.w, ny * nx))[n] : 0;
-  return { v: k === "qpf" ? s / m * .05 : s / m, w };
+  return { v: isRain(k) ? s / m * .05 : s / m, w };
 }
 const zAt = (v, h) => `${String((12 + h) % 24).padStart(2, "0")}Z`;
-const refsTxt = (k, x) => k === "qpf" ? `${x.v.toFixed(1)}"` : `${Math.round(x.v)}%`;
+const refsTxt = (k, x) => isRain(k) ? `${x.v.toFixed(1)}"` : `${Math.round(x.v)}%`;
 function refsPeak(F, k, x) { const h = +k.split("_")[1]; return x && x.w && h ? `${zAt(F.valid, x.w - h)}–${zAt(F.valid, x.w)}` : ""; }
 // one table for every product: rows = amount, columns = hours; cell(k) gives the value to show
 function refsTable(F, cell) {
@@ -989,7 +990,7 @@ function refsPick(D) {   // the block under "REFS" in the layer list
   const b = k => `<button data-r="${k}" class="${S.rkey === k ? "on" : ""}">`;
   return `<div class="refs"><div class="cyc">${cs.map(x => `<button data-rc="${x}" class="${x === c ? "on" : ""}" title="${partDay(x, D.valid) ? "Covers only the rest of the day" : ""}">${cycName(x)}${partDay(x, D.valid) ? "*" : ""}${used(x) ? " &#9679;" : ""}</button>`).join("")}</div>
     ${cs.some(x => partDay(x, D.valid)) ? "<p>* Covers only the rest of the day.</p>" : ""}${cs.some(used) ? "<p>&#9679; Used by our outlook.</p>" : ""}
-    <div class="cyc">${b("ffg_any")}Over FFG, any window</button>${b("qpf")}Mean rain</button></div>
+    <div class="cyc">${b("ffg_any")}Over FFG, any window</button>${F && !F.f.mean ? "" : `${b("mean")}Mean rain</button>`}${b("qpf")}Probability-matched mean</button></div>
     ${refsTable(F, k => F.f[k].mx)}<p>Highest chance in the country in any window of the day. Select one to map it.</p></div>`;
 }
 function wireRefs(el) {
@@ -1001,9 +1002,9 @@ function refsPoint(D) {   // the block in Point details
   const c = cycNow(D.valid); if (!c) return "";
   const F = refsNow(), [la, lo] = S.pt;
   if (!F) return `<h3>REFS, ${cycName(c)} run</h3><p class="sub">Loading</p>`;
-  const q = refsAt(F, "qpf", la, lo), pk = ["1", "3", "6"].map(h => [h, refsAt(F, `ffg_${h}`, la, lo)]).filter(x => x[1] && x[1].v >= 5).map(([h, x]) => `${h} h ${refsPeak(F, `ffg_${h}`, x)}`);
+  const q = refsAt(F, "mean", la, lo), pm = refsAt(F, "qpf", la, lo), pk = ["1", "3", "6"].map(h => [h, refsAt(F, `ffg_${h}`, la, lo)]).filter(x => x[1] && x[1].v >= 5).map(([h, x]) => `${h} h ${refsPeak(F, `ffg_${h}`, x)}`);
   return `<h3>REFS chances, ${cycName(c)} run${partDay(c, D.valid) ? " (rest of the day)" : ""}</h3>${refsTable(F, k => { const x = refsAt(F, k, la, lo); return x ? x.v : null; })}
-    <div class="sub" style="margin-top:5px">${q ? `Mean rain ${q.v.toFixed(1)}". ` : ""}${pk.length ? `Flash flood guidance is most at risk ${pk.join(", ")}. ` : ""}Each value is the highest window of the day. Select one to map it.</div>${refsHours(la, lo)}`;
+    <div class="sub" style="margin-top:5px">${q ? `Mean rain ${q.v.toFixed(1)}". ` : ""}${pm ? `Probability-matched mean ${pm.v.toFixed(1)}". ` : ""}${pk.length ? `Flash flood guidance is most at risk ${pk.join(", ")}. ` : ""}Each value is the highest window of the day. Select one to map it.</div>${refsHours(la, lo)}`;
 }
 async function refreshRefs(first) {
   let d; try { d = await fetch("refs.json", { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); }); } catch (e) { return; }

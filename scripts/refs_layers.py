@@ -5,7 +5,8 @@ plus the 18Z and 00Z cycles during the day ("rest of the day"):
   ffg_<h>        chance that rain tops flash flood guidance in any <h>-hour window (1, 3, 6; "any" = the highest of the three)
   rain_<h>_<in>  chance of <in> inches or more in any <h>-hour window (1, 3, 6, 12) or over the 24 hours
   ari_<h>_<yr>   chance that rain tops the <yr>-year amount (2 to 100) in any 6-hour window or over the 24 hours
-  qpf            local probability-matched mean rain, the 6-hour totals added up (inches)
+  mean           plain ensemble-mean rain, the 6-hour totals added up (inches); what most other viewers show (forecaster 2026-12-26)
+  qpf            local probability-matched mean rain, the 6-hour totals added up (inches); peaks run above the plain mean
 The chances are REFS's own neighborhood probabilities, averaged to a 0.1-degree grid (contours) and sampled every 0.2 degrees (readout). The
 window with the highest chance counts at each point. For the time slider, refsw_<day>_<cycle>_<h>.json holds every single <h>-hour window (1, 3,
 6 or 12; the page loads them on demand; kept WIN days). -10 means NO DATA there (often a gap in the flash flood guidance), not zero.
@@ -32,6 +33,7 @@ import requests
 
 AWS = "https://noaa-rrfs-ops-pds.s3.amazonaws.com/refs.{t:%Y%m%d}/{t:%H}/ensprod/refs.t{t:%H}z.{p}.f{f:02d}.conus.grib2"
 LAST = 60                                            # last REFS forecast hour
+RAINS = {"mean": "mean", "lpmm": "qpf"}                 # rain amounts: product of the source file -> layer
 MIN_REST = 12                                        # hours left in the day for a "rest of the day" file
 IN = {12.7: "0.5", 25.4: "1", 50.8: "2", 76.2: "3", 127.0: "5", 203.2: "8"}
 RAIN = {1: (12.7, 25.4, 50.8, 76.2), 3: (12.7, 25.4, 50.8, 76.2, 127.0), 6: (12.7, 25.4, 50.8, 76.2, 127.0),   # everything the prob file has
@@ -79,7 +81,7 @@ def _records(ses, t, p, f, lo, hi):
         elif p == "prob":
             key = f"rain_{n}_{IN[th]}" if n in RAIN and th in RAIN[n] else None
         else:
-            key = "qpf" if n == 6 and (hi - z) % 6 == 0 else None
+            key = RAINS[p] if q[3] == "APCP" and n == 6 and (hi - z) % 6 == 0 else None
         if key:
             out.append(((key, z), int(q[1]), int(ln[i + 1][1]) - 1 if i + 1 < len(ln) else None))
     parts, k = [], 0
@@ -130,7 +132,7 @@ def fields(t, valid):
     lo, hi = max(h0, 0), h0 + 24
     ses = requests.Session()
     ses.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=8))
-    jobs = [("ffri", f) for f in range(lo + 1, hi + 1)] + [("prob", f) for f in range(lo + 1, hi + 1)] + [("lpmm", f) for f in range(hi, lo, -6)]
+    jobs = [("ffri", f) for f in range(lo + 1, hi + 1)] + [("prob", f) for f in range(lo + 1, hi + 1)] + [(p, f) for p in RAINS for f in range(hi, lo, -6)]
     X, W, Z, bad = {}, {}, {}, 0
     with ThreadPoolExecutor(8) as ex:
         for rec in ex.map(lambda j: _records(ses, t, j[0], j[1], lo, hi), jobs):
@@ -139,7 +141,7 @@ def fields(t, valid):
                 continue
             for (key, z), b in rec:                       # decoded here, one at a time: eccodes is not used from several threads
                 v = _decode(b)
-                if key == "qpf":
+                if key in RAINS.values():
                     Z.setdefault(key, {})[z - h0] = v / 25.4
                     continue
                 if key.split("_")[1] != "24":
@@ -150,7 +152,8 @@ def fields(t, valid):
                 X[key][up], W[key][up] = v[up] / 100, z - h0
     if bad or not X:
         return None
-    X["qpf"] = np.sum(list(Z["qpf"].values()), 0)
+    for k in RAINS.values():
+        X[k] = np.sum(list(Z[k].values()), 0)
     X["ffg_any"] = np.fmax(np.fmax(X["ffg_1"], X["ffg_3"]), X["ffg_6"])
     return X, {k: w for k, w in W.items() if k.split("_")[1] != "24"}, Z
 
@@ -240,7 +243,7 @@ def pack_windows(Z, t, valid):
     """{hours: file} with every single window: f[key] = [[end hour after 12Z, [[band, rings]...], readout grid], ...]."""
     near, out = _near(), {}
     for k, ws in Z.items():
-        q = k == "qpf"
+        q = k in RAINS.values()
         for z in sorted(ws):
             a = _smooth(np.asarray(ws[z], float))
             out.setdefault("6" if q else k.split("_")[1], {}).setdefault(k, []).append([z, [[i, _delta(g)] for i, g in _bands(a, QPF if q else PROB)], _code(_bytes(a, q, near))])
@@ -253,7 +256,7 @@ def pack(X, W, Z, t, valid):
     land, near = _land(), _near()
     f, gap, nd, seen = {}, {}, [], {}
     for k, a in X.items():
-        q = k == "qpf"
+        q = k in RAINS.values()
         a = _smooth(np.asarray(a, float))
         n = float((~np.isfinite(a))[land].mean())
         shape = None
@@ -306,7 +309,7 @@ def posted(t, v):
     """Is the last hour that valid day v needs there? (A missing earlier hour shows up in fields().)"""
     f = int((dt.datetime.combine(v, dt.time(12)) - t).total_seconds() // 3600) + 24
     try:
-        return all(requests.head(AWS.format(t=t, p=p, f=f), timeout=30).status_code == 200 for p in ("lpmm", "ffri", "prob"))
+        return all(requests.head(AWS.format(t=t, p=p, f=f), timeout=30).status_code == 200 for p in (*RAINS, "ffri", "prob"))
     except requests.RequestException:
         return False
 
