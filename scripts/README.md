@@ -44,6 +44,7 @@ Groups:
 | `shadow81` | Daily shadow review report (VALIDATION.md section 81; display / review only, never changes a forecast). |
 | `shadow_hindcast` | Impact-scale shadow hindcast for archived live runs from before the live shadow (display only). |
 | `viewer` | Older image viewer (`classic.html`: coverage-scale model, observations, severity) and the numbers for the site's Scores page (`map/scores.json`). |
+| `score_record` | Numbers behind the charts on the site's Scores page (`map_assets/score_record.json`): our map and WPC against UFVS and PP, by lead, season and region. Laptop only; run when more days are final, then commit the file. |
 
 ## Live pipeline: libraries (92)
 

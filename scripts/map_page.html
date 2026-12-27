@@ -218,6 +218,33 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid 
   .scoretab th.v { grid-column: 1 / -1; font-weight: 600; font-size: 13px; } .scoretab td, .scoretab th.v { border: 0; padding: 0; } .scoretab td::before { content: attr(data-h); display: block; color: var(--muted); font-size: 11px; }
   .leaflet-control-scale { display: none; } .grid { grid-template-columns: minmax(0, 1fr); } .page { padding: 12px 12px 28px; } dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 8px; }
 }
+/* Scores tab: charts */
+#v-scores { --s1: #2557d6; --s2: #7a828c; --none: #dfe3e8; } :root[data-theme="dark"] #v-scores { --s1: #8cadff; --s2: #9aa3ae; --none: #353d47; }
+.sfil { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; margin: 16px 0 4px; } .sfil label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; } .sfil .seg { display: inline-flex; flex-wrap: wrap; }
+.sfil select { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 6px 8px; }
+.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; align-items: start; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px 12px; min-width: 0; } .card.wide { grid-column: 1 / -1; }
+.card h3 { margin: 0 0 4px; } .card .sub { color: var(--muted); font-size: 13px; margin: 0 0 8px; } .card .take { margin: 0 0 12px; }
+.yard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 12px 0 0; } .yard p { margin: 4px 0 0; }
+.skey { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin: 0 0 10px; } .skey i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--edge); }
+.skey i.d1 { border-radius: 50%; background: var(--s1); box-shadow: none; } .skey i.d2 { border-radius: 50%; background: var(--panel); box-shadow: inset 0 0 0 2.5px var(--s2); }
+.srow { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; margin: 3px 0; } .srow.gap { margin-top: 12px; } .srow .who { color: var(--muted); } .srow b { font-weight: 600; }
+.sbar { display: flex; gap: 2px; height: 22px; } .sbar span { display: flex; align-items: center; justify-content: center; font-size: 12px; color: #16181c; overflow: hidden; min-width: 0; font-variant-numeric: tabular-nums; } .sbar span:first-child { border-radius: 4px 0 0 4px; } .sbar span:last-child { border-radius: 0 4px 4px 0; }
+:root[data-theme="dark"] .sbar .n0 { color: var(--text); } .sbar.few { color: var(--faint); font-size: 12.5px; align-items: center; }
+.card svg { display: block; width: 100%; height: auto; overflow: visible; } .card svg text { fill: var(--muted); font-size: 12px; } .card svg text.v { fill: var(--text); font-weight: 600; } .card svg .ax { stroke: var(--line); stroke-width: 1; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .two h4 { margin: 0 0 2px; font-size: 13px; }
+.nums { margin-top: 10px; font-size: 12.5px; } .nums summary { color: var(--muted); cursor: pointer; } .nums .sc { overflow-x: auto; } .nums table { border-collapse: collapse; margin-top: 6px; } .nums td, .nums th { border-top: 1px solid var(--line); padding: 4px 14px 4px 0; text-align: left; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; } .nums tr:first-child th { border-top: 0; color: var(--muted); }
+.cal { overflow-x: auto; } .cal .mo { display: grid; grid-template-columns: 118px repeat(31, minmax(15px, 1fr)); gap: 2px; margin-bottom: 14px; min-width: 640px; font-size: 12.5px; align-items: center; } .cal .mo b { font-weight: 600; } .cal .mo span { height: 17px; border-radius: 3px; } .cal .mo em { font-style: normal; font-size: 10.5px; color: var(--faint); text-align: center; } .cal .mo span.no { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.sec { font-size: 18px !important; margin: 30px 0 2px !important; } .chead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 10px; } .chead .seg button { font-size: 12.5px; padding: 3px 9px; }
+canvas.cm { display: block; width: 100%; } canvas.pick { cursor: pointer; } .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .four h4 { margin: 0 0 4px; font-size: 13px; }
+.heat { display: grid; grid-template-columns: 150px repeat(5, minmax(0, 1fr)); gap: 3px; font-size: 13px; align-items: center; } .heat .h { color: var(--muted); text-align: center; font-size: 12.5px; } .heat .c { border-radius: 5px; padding: 5px 4px; text-align: center; line-height: 1.2; font-variant-numeric: tabular-nums; } .heat .c b { font-weight: 600; } .heat .c small { display: block; font-size: 11px; opacity: .85; }
+.sramp { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 8px; } .sramp i { height: 10px; width: 180px; max-width: 40%; border-radius: 3px; }
+#sctip { position: fixed; z-index: 1600; pointer-events: none; display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 6px 9px; font-size: 12.5px; max-width: 300px; white-space: pre-line; }
+.more { border: 1px solid var(--line); background: none; border-radius: 8px; padding: 6px 12px; font-size: 12.5px; color: var(--muted); } .more:hover { background: var(--raise); }
+.under { margin-top: 26px; } .under > summary { cursor: pointer; font-weight: 600; font-size: 15.5px; }
+@media (max-width: 900px) { .sgrid, .yard { grid-template-columns: minmax(0, 1fr); } .card { padding: 12px 12px 10px; } .srow { grid-template-columns: 86px minmax(0, 1fr); } .cal .mo { grid-template-columns: 86px repeat(31, 15px); } }
+@media (max-width: 900px) { .four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .heat { grid-template-columns: 92px repeat(5, minmax(0, 1fr)); font-size: 12px; } }
+@media (max-width: 520px) { .two { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -267,8 +294,8 @@ kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid 
   </section>
   <section class="view" id="v-compare"><div class="page"><h2 id="ctitle"></h2><p class="lead" id="clead"></p><div class="grid" id="cgrid"></div></div></section>
   <section class="view" id="v-scores"><div class="page"><h2>Scores</h2>
-    <p class="lead">These track the underlying flood-coverage model that the first guess is built on, not the final map on the Map tab. They update as observations come in, and recent days are preliminary.</p>
-    <div id="scorebox"></div></div></section>
+    <div id="recbox"></div><div id="scorebox"></div></div></section>
+  <div id="sctip" role="status"></div>
   <section class="view" id="v-about"><div class="page text">
     <h2>About this site</h2>
     <p>This is a machine-learning first guess for the Excessive Rainfall Outlook, Days 1&ndash;5. It is a starting point for a forecaster, not a forecast to act on. For the official outlook, see <a href="https://www.wpc.ncep.noaa.gov/qpf/excessive_rainfall_outlook_ero.php">WPC's Excessive Rainfall Outlook</a>.</p>
@@ -1103,6 +1130,7 @@ async function drawCompare() {
 let scoresLoaded = false;
 async function drawScores() {
   if (scoresLoaded) return;
+  const rec = await drawRecord();
   const none = `<div class="box"><p style="margin-top:12px">The scores are not available right now. They are rebuilt after each run.</p></div>`;
   let s; try { s = await getJ("scores.json"); } catch (e) { $("scorebox").innerHTML = none; return; }
   scoresLoaded = true;
@@ -1122,7 +1150,232 @@ async function drawScores() {
         const m = g(d, t, "First guess"), w = g(d, t, "WPC 08Z"); if (!m || !w) return "";
         return `<tr><th class="v">Last ${d} days<div class="m">${t === "cov" ? "Observed flooding" : "Warnings and reports"}${m.radar ? `, ${m.radar} day${m.radar > 1 ? "s" : ""} on the radar estimate` : ""}</div></th><td data-h="Model caught"><b>${pc(m.slgt[0])}</b></td><td data-h="Model correct"><b>${pc(m.slgt[1])}</b></td><td data-h="WPC caught">${pc(w.slgt[0])}</td><td data-h="WPC correct">${pc(w.slgt[1])}</td></tr>`; })).join("") + "</table></div>";
   }
-  $("scorebox").innerHTML = h || none;
+  const lead = `<p class="lead">These two tables track the flood-coverage model that the first guess is built on, not the final map on the Map tab. They update as observations come in, and recent days are preliminary.</p>`;
+  $("scorebox").innerHTML = rec ? `<details class="under"><summary>The last few weeks, and the flood model underneath</summary>${lead}${h || none}</details>` : lead + (h || none);
+}
+
+// the charts: scripts/map_assets/score_record.json (scripts/score_record.py). Boxes by forecast category x PP category x flooded, ours and WPC on the same days
+const SR = { lead: "13", season: "all", area: "all", all: false, R: null, yard: "pp", who: 0 }, LEADS = { 13: [1, 2, 3], 45: [4, 5], 1: [1], 2: [2], 3: [3], 4: [4], 5: [5] };
+const SCN = ["No category", "Marginal", "Slight", "Moderate", "High"], SCC = ["var(--none)", "#3fcf3f", "#f2ec3a", "#f04a43", "#e64be0"], WHO = ["First guess", "WPC"], RNG = [null, [5, 15], [15, 40], [40, 70], [70, 100]];
+const num = n => n.toLocaleString("en-US"), pct = (a, b) => b ? 100 * a / b : null, P0 = v => v == null ? "-" : v > 0 && v < 1 ? "<1%" : `${Math.round(v)}%`;
+const seasons = () => SR.season === "all" ? [0, 1] : [+SR.season], at50 = (x, f, p, u) => x[f * 10 + p * 2 + u];
+function box(ds, area = SR.area) {
+  const o = [0, 1].map(() => new Array(50).fill(0));
+  for (const d of ds) for (const s of seasons()) for (const a of area === "all" ? SR.R.pieces.keys() : SR.PC[area]) {
+    const c = SR.R.counts[`${d}|${s}|${a}`]; if (c) for (let w = 0; w < 2; w++) for (let i = 0; i < 50; i++) o[w][i] += c[w][i];
+  }
+  return o;
+}
+const tot = (x, fs, ps, us = [0, 1]) => { let n = 0; for (const f of fs) for (const p of ps) for (const u of us) n += at50(x, f, p, u); return n; };
+const ALL = [0, 1, 2, 3, 4], FEW = 60, tip = t => ` data-tip="${t.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`;
+const table = (head, rows) => `<details class="nums"><summary>Show the numbers</summary><div class="sc"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div></details>`;
+const dots = `<div class="skey"><span><i class="d1"></i>First guess</span><span><i class="d2"></i>WPC</span></div>`;
+const catkey = (t, one = false) => `<div class="skey"><span>${t}</span>${[0, 1, 2, 3].concat(one ? [] : [4]).map(c => `<span><i style="background:${SCC[c]}"></i>${one && c === 3 ? "Moderate or High" : SCN[c]}</span>`).join("")}</div>`;
+const mark = (w, x, y, t) => `<circle cx="${x}" cy="${y}" r="${w ? 5.2 : 6}" ${w ? 'fill="var(--panel)" stroke="var(--s2)" stroke-width="2.6"' : 'fill="var(--s1)" stroke="var(--panel)" stroke-width="1.5"'}/><circle cx="${x}" cy="${y}" r="13" fill="transparent"${tip(t)}/>`;
+function stack(parts, what, label) {           // parts: boxes by category
+  const n = parts.reduce((a, b) => a + b, 0);
+  if (n < FEW) return `<div class="sbar few">${n ? "Too few to judge" : "None drawn"}</div>`;
+  return `<div class="sbar">${parts.map((v, c) => v ? `<span class="n${c}" style="flex:${v} 0 0;background:${SCC[c]}"${tip(`${what}\n${label(c)}: ${P0(pct(v, n))} (${num(v)} of ${num(n)} cells)`)}>${v / n >= .07 ? P0(pct(v, n)) : ""}</span>` : "").join("")}</div>`;
+}
+const svgW = () => innerWidth < 700 ? 350 : 520, inThe = a => a === "West Coast" ? "on the West Coast" : `in ${/^(California|Oregon)/.test(a) ? "" : "the "}${a}`;
+const leadName = () => ({ 13: "Days 1\u20133", 45: "Days 4\u20135" })[SR.lead] || `Day ${SR.lead}`, place = () => SR.area === "all" ? "" : ` ${inThe(SR.NM[SR.area])}`;
+
+function cFlood() {
+  const X = box(LEADS[SR.lead]), W = svgW(), x0 = 72, x1 = W - 16, x = v => x0 + (x1 - x0) * v / 100, rows = [], say = { ok: [], lo: [], hi: [], both: [] };
+  let g = [0, 20, 40, 60, 80, 100].map(v => `<line class="ax" x1="${x(v)}" x2="${x(v)}" y1="6" y2="170"/><text x="${x(v)}" y="186" text-anchor="middle">${v}%</text>`).join("");
+  [1, 2, 3, 4].forEach((c, i) => {
+    const y = 26 + i * 40, [a, b] = RNG[c];
+    g += `<text x="0" y="${y + 4}" style="fill:var(--text)">${SCN[c]}</text><rect x="${x(a)}" y="${y - 11}" width="${x(b) - x(a)}" height="22" rx="4" fill="${SCC[c]}" fill-opacity=".32"${tip(`${SCN[c]}: should flood ${a}\u2013${b}% of the time`)}/>`;
+    const v = X.map(q => { const n = tot(q, [c], ALL); return { n, p: n >= FEW ? pct(tot(q, [c], ALL, [1]), n) : null }; });
+    [1, 0].forEach(w => { if (v[w].p != null) g += mark(w, x(v[w].p), y + (v[0].p != null && v[1].p != null && Math.abs(v[0].p - v[1].p) < 2.6 ? (w ? 5 : -5) : 0), `${WHO[w]}, ${SCN[c]}\nFlooding followed ${P0(v[w].p)} of the time (${num(v[w].n)} cells)`); });
+    if (v[0].p != null) say[v[0].p < a - .5 ? "lo" : v[0].p > b + .5 ? (v[1].p > b + .5 ? "both" : "hi") : "ok"].push(SCN[c]);
+    rows.push([SCN[c], `${a}\u2013${b}%`, ...v.flatMap(q => [q.n >= FEW ? P0(q.p) : "too few", num(q.n)])]);
+  });
+  const L_ = a => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0], T = [];
+  if (say.ok.length) T.push(`${L_(say.ok)} flood${say.ok.length > 1 ? "" : "s"} about as often as ${say.ok.length > 1 ? "they" : "it"} should`);
+  if (say.lo.length) T.push(`${L_(say.lo)} flood${say.lo.length > 1 ? "" : "s"} less often than promised, so we draw ${say.lo.length > 1 ? "them" : "it"} too easily`);
+  const west = ["0", "7", "8"].includes(SR.area) && SR.season !== "1" ? `<p class="sub">On the West Coast this yardstick runs high from October to May. Most of what it counts is rain above a 5-year amount, often with no report of flooding.</p>` : "";
+  if (say.hi.length) T.push(`${L_(say.hi)} flood${say.hi.length > 1 ? "" : "s"} more often than promised${west ? "" : ", so we could draw more"}`);
+  if (say.both.length) T.push(`${L_(say.both)} flood${say.both.length > 1 ? "" : "s"} more often than promised, and so ${say.both.length > 1 ? "do" : "does"} WPC's`);
+  return `<div class="card"><h3>Did it flood as often as each category says?</h3><p class="sub">Yardstick: observed flooding. The shaded bar is the category's own meaning, the chance of flooding within 25 miles of a point.</p><p class="take">${T.length ? `<b>First guess, ${leadName()}${place()}:</b> ${T.join("; ")}.` : "Too few cases to judge."}</p>${west}${dots}
+    <svg viewBox="0 0 ${W} 192" role="img" aria-label="How often flooding followed each category, first guess and WPC">${g}</svg>${table(["Category", "Should be", "First guess", "Cells", "WPC", "Cells"], rows)}</div>`;
+}
+function cOutcome() {
+  const X = box(LEADS[SR.lead]), rows = [], G = [[1], [2], [3, 4]], N = ["Marginal", "Slight", "Moderate or High"];
+  let h = "";
+  G.forEach((f, i) => X.forEach((q, w) => {
+    const v = ALL.map(p => tot(q, f, [p])), n = v.reduce((a, b) => a + b, 0);
+    h += `<div class="srow${w ? "" : " gap"}"><div>${w ? "" : `<b>${N[i]}</b><br>`}<span class="who">${WHO[w]}</span></div>${stack(v, `Where ${w ? "WPC" : "the first guess"} drew ${N[i]}`, c => `PP had ${c ? SCN[c] : "no category"}`)}</div>`;
+    rows.push([N[i], WHO[w], ...v.map(a => n >= FEW ? P0(pct(a, n)) : "-"), num(n)]);
+  }));
+  const m = tot(X[0], [3, 4], ALL), t = m >= FEW ? `<b>Where the first guess drew a Moderate or High</b>, PP ended up with a Moderate or High ${P0(pct(tot(X[0], [3, 4], [3, 4]), m))} of the time and at least a Slight ${P0(pct(tot(X[0], [3, 4], [2, 3, 4]), m))} of the time.` : "Too few Moderates here to judge.";
+  return `<div class="card"><h3>We drew it. What did it turn out to be?</h3><p class="sub">Yardstick: practically perfect (PP). ${leadName()}${place()}, cell by cell.</p><p class="take">${t}</p>${catkey("PP:")}${h}${table(["Drawn", "By", "PP none", "Marginal", "Slight", "Moderate", "High", "Cells"], rows)}</div>`;
+}
+function cMissed() {
+  const rows = [], one = {};
+  let h = "";
+  [5, 4, 3, 2, 1].forEach(d => box([d]).forEach((q, w) => {
+    const v = [[0], [1], [2], [3, 4]].map(f => tot(q, f, [3, 4])), n = v.reduce((a, b) => a + b, 0);
+    if (!w) one[d] = n >= FEW ? pct(v[2] + v[3], n) : null;
+    h += `<div class="srow${w ? "" : " gap"}"><div>${w ? "" : `<b>Day ${d}</b><br>`}<span class="who">${WHO[w]}</span></div>${stack(v, `Day ${d}, ${WHO[w]}, where PP had a Moderate or High`, c => c === 3 ? "Drew Moderate or High" : c ? `Drew ${SCN[c]}` : "Drew nothing")}</div>`;
+    rows.push([`Day ${d}`, WHO[w], ...v.map(a => n >= FEW ? P0(pct(a, n)) : "-"), num(n)]);
+  }));
+  const t = one[1] != null && one[5] != null ? `<b>By Day 1, ${P0(one[1])}</b> of the places that ended up as a PP Moderate or High were inside our Slight or higher. On Day 5 it was ${P0(one[5])}.` : "Too few serious events here to judge.";
+  return `<div class="card"><h3>It was serious. Had we drawn it?</h3><p class="sub">Yardstick: practically perfect (PP). Only the places where PP had a Moderate or High${place()}, from Day 5 down to Day 1.</p><p class="take">${t}</p>${catkey("Drawn:", true)}${h}${table(["Lead", "By", "Nothing", "Marginal", "Slight", "Moderate or High", "Cells"], rows)}</div>`;
+}
+function cLead() {
+  const D_ = [5, 4, 3, 2, 1], X = Object.fromEntries(D_.map(d => [d, box([d])])), rows = [];
+  const V = [0, 1].map(k => [0, 1].map(w => D_.map(d => { const q = X[d][w], hit = tot(q, [2, 3, 4], ALL, [1]), n = k ? tot(q, [2, 3, 4], ALL) : tot(q, ALL, ALL, [1]); return n >= FEW ? pct(hit, n) : null; })));
+  const top = Math.max(10, Math.ceil(Math.max(...V.flat(2).map(v => v || 0)) / 10) * 10), W = 250, x = i => 34 + i * 48, y = v => 14 + 130 * (1 - v / top);
+  const pic = (k, name) => {
+    let g = [0, top / 2, top].map(v => `<line class="ax" x1="26" x2="240" y1="${y(v)}" y2="${y(v)}"/><text x="20" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("") + D_.map((d, i) => `<text x="${x(i)}" y="164" text-anchor="middle">${i ? d : "Day 5"}</text>`).join("");
+    [1, 0].forEach(w => { const pts = V[k][w].map((v, i) => v == null ? null : [x(i), y(v), v]).filter(Boolean);
+      g += `<polyline points="${pts.map(p => p[0] + "," + p[1]).join(" ")}" fill="none" stroke="var(${w ? "--s2" : "--s1"})" stroke-width="2"/>` + V[k][w].map((v, i) => v == null ? "" : mark(w, x(i), y(v), `${WHO[w]}, Day ${D_[i]}\n${name}: ${P0(v)}`)).join(""); });
+    return `<div><h4>${name}, %</h4><svg viewBox="0 0 ${W} 170" role="img" aria-label="${name} by lead day, first guess and WPC">${g}</svg></div>`;
+  };
+  D_.forEach((d, i) => rows.push([`Day ${d}`, ...[0, 1].flatMap(k => [0, 1].map(w => P0(V[k][w][i])))]));
+  const a = V[0][0], c = V[1][0], t = a[4] != null && c[4] != null ? `<b>On Day 1</b> our Slight or higher held ${P0(a[4])} of the flooding, and ${P0(c[4])} of the area we drew flooded.${a[0] != null ? ` On Day 5 it held ${P0(a[0])}.` : ""}` : "Too few cases to judge.";
+  return `<div class="card"><h3>How much of the flooding was inside a Slight or higher?</h3><p class="sub">Yardstick: observed flooding${place()}. Drawing more raises "caught" and usually lowers "correct", so read the two together.</p><p class="take">${t}</p>${dots}<div class="two">${pic(0, "Caught")}${pic(1, "Correct")}</div>${table(["Lead", "Caught, first guess", "WPC", "Correct, first guess", "WPC"], rows)}</div>`;
+}
+function cSize() {
+  const W = svgW(), x0 = W < 400 ? 122 : 150, x1 = W - 16, lo = Math.log(.125), hi = Math.log(8), x = v => x0 + (x1 - x0) * (Math.log(Math.min(8, Math.max(.125, v))) - lo) / (hi - lo), A = SR.A, H = 30 + A.length * 26, rows = [], big = [], sm = [];
+  let g = `<rect x="${x(.67)}" y="4" width="${x(1.5) - x(.67)}" height="${H - 24}" fill="var(--good)" fill-opacity=".13"/>` + [[.125, "\u215b"], [.25, "\u00bc"], [.5, "\u00bd"], [1, "same"], [2, "2\u00d7"], [4, "4\u00d7"], [8, "8\u00d7"]].map(([v, t]) => `<line class="ax" x1="${x(v)}" x2="${x(v)}" y1="4" y2="${H - 20}"/><text x="${x(v)}" y="${H - 4}" text-anchor="middle">${t}</text>`).join("");
+  A.forEach((n, i) => {
+    const y = 18 + i * 26, v = box(LEADS[SR.lead], i).map(q => { const p = tot(q, ALL, [2, 3, 4]), f = tot(q, [2, 3, 4], ALL); return p >= FEW ? { r: f / p, f, p } : null; });
+    g += `<text x="0" y="${y + 4}" style="fill:var(--text)">${n}</text>`;
+    if (!v[0]) { g += `<text x="${x(1) + 8}" y="${y + 4}">Too few to judge</text>`; rows.push([n, "too few", "too few"]); return; }
+    [1, 0].forEach(w => { g += mark(w, x(v[w].r), y + (Math.abs(x(v[0].r) - x(v[1].r)) < 9 ? (w ? 4 : -4) : 0), `${WHO[w]}, ${n}\nSlight or higher area is ${v[w].r.toFixed(1)} times PP's`); });
+    (v[0].r > 1.5 ? big : v[0].r < .67 ? sm : []).push(inThe(n));
+    rows.push([n, `${v[0].r.toFixed(2)}\u00d7`, `${v[1].r.toFixed(2)}\u00d7`]);
+  });
+  const t = [big.length && `too big ${big.join(", ")}`, sm.length && `too small ${sm.join(", ")}`].filter(Boolean);
+  return `<div class="card"><h3>Are the Slight areas the right size?</h3><p class="sub">Yardstick: practically perfect (PP). Total Slight-or-higher area against PP's, ${leadName()}. The green band runs from two thirds of PP's area to one and a half times it.</p><p class="take"><b>First guess:</b> ${t.length ? t.join("; ") : "about the right size everywhere"}.</p>${dots}
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Slight area compared with PP by part of the country">${g}</svg>${table(["Area", "First guess", "WPC"], rows)}</div>`;
+}
+function cCount() {
+  const D_ = [5, 4, 3, 2, 1], W = svgW(), rows = [], cnt = D_.map(d => { let n = 0, a = 0, b = 0, p = 0; for (const [v, r] of Object.entries(SR.R.days)) { if (r[0][d - 1] === "-" || !seasons().includes(+(v.slice(4, 6) >= "06" && v.slice(4, 6) <= "09"))) continue; n++; a += r[0][d - 1] > 2; b += r[1][d - 1] > 2; p += r[2] > 2; } return [n, a, b, p]; });
+  const top = Math.max(10, Math.ceil(Math.max(...cnt.map(c => 100 * Math.max(c[1], c[2], c[3]) / Math.max(c[0], 1))) / 10) * 10), y = v => 12 + 130 * (1 - v / top), bw = W < 400 ? 17 : 26, X = i => 42 + i * (W - 40) / 5;
+  let g = [0, top / 2, top].map(v => `<line class="ax" x1="36" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}"/><text x="30" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("");
+  cnt.forEach((c, i) => {
+    [[1, "First guess", "var(--s1)"], [2, "WPC", "var(--s2)"], [3, "PP", "var(--text)"]].forEach(([k, n, col], j) => { const v = 100 * c[k] / Math.max(c[0], 1), bx = X(i) + j * bw, h = Math.max(y(0) - y(v), v ? 1.5 : 0);
+      g += `<path d="M${bx} ${y(0)}v${-Math.max(h - 3, 0)}q0 ${-Math.min(3, h)} 3 ${-Math.min(3, h)}h${bw - 8}q3 0 3 ${Math.min(3, h)}v${Math.max(h - 3, 0)}z" fill="${col}"/><text x="${bx + bw / 2 - 1}" y="${y(v) - 5}" text-anchor="middle" style="font-size:11px">${Math.round(v)}</text><rect x="${bx - 1}" y="8" width="${bw}" height="136" fill="transparent"${tip(`Day ${D_[i]}, ${n}\nA Moderate or High somewhere on ${c[k]} of ${c[0]} days`)}/>`; });
+    g += `<text x="${X(i) + 1.5 * bw}" y="162" text-anchor="middle">Day ${D_[i]}</text>`;
+    rows.push([`Day ${D_[i]}`, c[1], c[2], c[3], c[0]]);
+  });
+  const c = cnt[4], bt = c[1] >= Math.min(c[2], c[3]) && c[1] <= Math.max(c[2], c[3]);
+  return `<div class="card"><h3>How often is there a Moderate or High anywhere?</h3><p class="sub">Share of days, whole country. We aim between WPC, who keep these for high-end events, and PP, which knows how the day ended.</p><p class="take"><b>Day 1:</b> ${c[1]} of ${c[0]} days for the first guess, ${c[2]} for WPC, ${c[3]} for PP.${bt ? " That is in between." : ""}</p>
+    <div class="skey"><span><i style="background:var(--s1);box-shadow:none"></i>First guess</span><span><i style="background:var(--s2);box-shadow:none"></i>WPC</span><span><i style="background:var(--text);box-shadow:none"></i>PP</span></div>
+    <svg viewBox="0 0 ${W} 168" role="img" aria-label="Share of days with a Moderate or High by lead day">${g}</svg>${table(["Lead", "First guess", "WPC", "PP", "Days"], rows)}</div>`;
+}
+function cCal() {
+  const d = LEADS[SR.lead][0], M = {}, fmt = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(4) - 1, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  for (const v of Object.keys(SR.R.days)) (M[v.slice(0, 6)] = M[v.slice(0, 6)] || {})[+v.slice(6)] = SR.R.days[v];
+  const ms = Object.keys(M).sort().reverse(), show = SR.all ? ms : ms.slice(0, 3);
+  const row = (m, k) => Array.from({ length: 31 }, (_, i) => { const r = M[m][i + 1], c = r && (k === 2 ? r[2] : r[k][d - 1]), n = ["First guess", "WPC", "PP"][k]; if (i + 1 > new Date(Date.UTC(+m.slice(0, 4), +m.slice(4), 0)).getUTCDate()) return "<i></i>";
+    return !r || c === "-" ? `<span class="no"${tip(`${fmt(m).split(" ")[0]} ${i + 1}: not on file`)}></span>` : `<span style="background:${SCC[+c]}"${tip(`${fmt(m).split(" ")[0]} ${i + 1}, ${k === 2 ? "PP" : `${n}, Day ${d}`}\nHighest category: ${+c ? SCN[+c] : "none"}`)}></span>`; }).join("");
+  return `<div class="card wide"><p class="sub">The highest category anywhere in the country on each day: our Day ${d} map, WPC's Day ${d} outlook, and PP after the fact. Same color in all three rows means the level was right; it does not say the place was.</p>${catkey("")}<div class="cal">${show.map(m => `<div class="mo"><b>${fmt(m)}</b>${Array.from({ length: 31 }, (_, i) => `<em>${i + 1}</em>`).join("")}${["First guess", "WPC", "PP"].map((n, k) => `<div class="who">${n}</div>${row(m, k)}`).join("")}</div>`).join("")}</div>
+    ${ms.length > 3 ? `<button class="more" id="calmore">${SR.all ? "Show the last three months" : `Show all ${ms.length} months`}</button>` : ""}</div>`;
+}
+// by part of the country. Threat score = both / (drawn or happened), at Slight or higher
+const ts = (q, pp) => { const h = pp ? tot(q, [2, 3, 4], [2, 3, 4]) : tot(q, [2, 3, 4], ALL, [1]), n = tot(q, [2, 3, 4], ALL) + (pp ? tot(q, ALL, [2, 3, 4]) : tot(q, ALL, ALL, [1])) - h; return n >= FEW ? h / n : null; };
+const S2 = v => v == null ? "-" : v.toFixed(2).replace(/^0/, ""), YARD = () => SR.yard === "pp" ? "practically perfect (PP), Slight or higher" : "observed flooding";
+const rgb = n => { const c = getComputedStyle($("v-scores")).getPropertyValue(n).trim().replace("#", ""); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
+const mix = t => { const a = rgb("--panel"), b = rgb("--s1"), k = .06 + .94 * Math.max(0, Math.min(1, t)); return a.map((v, i) => Math.round(v + (b[i] - v) * k)); }, scCss = c => `rgb(${c.join(",")})`, ink = c => (.3 * c[0] + .59 * c[1] + .11 * c[2]) > 140 ? "#16181c" : "#ffffff";
+const yseg = `<div class="seg" data-y="1"><button data-v="pp">Against PP</button><button data-v="fl">Against flooding</button></div>`, unb = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const ramp = (a, b) => `<div class="sramp">${a}<i style="background:linear-gradient(90deg, ${scCss(mix(0))}, ${scCss(mix(1))})"></i>${b}</div>`;
+function rMap() {
+  const v = SR.A.map((n, i) => ts(box(LEADS[SR.lead], i)[SR.who], SR.yard === "pp")), k = v.map((x, i) => [x, i]).filter(x => x[0] != null).sort((a, b) => b[0] - a[0]);
+  const t = k.length > 1 ? `<b>${WHO[SR.who]}, ${leadName()}:</b> closest match ${inThe(SR.A[k[0][1]])} (${S2(k[0][0])}), weakest ${inThe(SR.A[k[k.length - 1][1]])} (${S2(k[k.length - 1][0])}).` : "Too few cases to judge.";
+  return `<div class="card"><h3>Where do the Slights match best?</h3><p class="sub">Threat score: of everywhere that was drawn or should have been, the share that was both. 1 would be perfect; for flash flooding most areas fall between .15 and .45. Click an area to see the charts above for it.</p>
+    <div class="chead">${yseg}<div class="seg" data-w="1"><button data-v="0">First guess</button><button data-v="1">WPC</button></div></div><p class="take">${t}</p><canvas class="cm pick" id="rmap" role="img" aria-label="Threat score by part of the country"></canvas>${ramp("0", ".50 or more")}</div>`;
+}
+function rDots() {
+  const W = svgW(), x0 = W < 400 ? 122 : 150, x1 = W - 16, A = SR.A, pp = SR.yard === "pp", V = A.map((n, i) => box(LEADS[SR.lead], i).map(q => ts(q, pp))), top = Math.max(.3, Math.ceil(Math.max(...V.flat().map(v => v || 0)) * 10) / 10), x = v => x0 + (x1 - x0) * v / top, H = 30 + A.length * 26, rows = [];
+  let g = Array.from({ length: Math.round(top * 10) + 1 }, (_, i) => i / 10).map(v => `<line class="ax" x1="${x(v)}" x2="${x(v)}" y1="4" y2="${H - 20}"/><text x="${x(v)}" y="${H - 4}" text-anchor="middle">${v ? S2(v) : 0}</text>`).join("");
+  A.forEach((n, i) => { const y = 18 + i * 26, v = V[i]; g += `<text x="0" y="${y + 4}" style="fill:var(--text)">${n}</text>`; rows.push([n, S2(v[0]), S2(v[1])]);
+    if (v[0] == null && v[1] == null) { g += `<text x="${x0 + 8}" y="${y + 4}">Too few to judge</text>`; return; }
+    if (v[0] != null && v[1] != null) g += `<line x1="${x(v[0])}" x2="${x(v[1])}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="3"/>`;
+    [1, 0].forEach(w => { if (v[w] != null) g += mark(w, x(v[w]), y + (v[0] != null && v[1] != null && Math.abs(x(v[0]) - x(v[1])) < 9 ? (w ? 4 : -4) : 0), `${WHO[w]}, ${n}\nThreat score ${S2(v[w])}`); }); });
+  return `<div class="card"><h3>Slight or higher, area by area</h3><p class="sub">The same threat score for both, ${leadName()}. Yardstick: ${YARD()}. Small gaps are noise.</p><div class="chead">${yseg}</div>${dots}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Threat score by area, first guess and WPC">${g}</svg>${table(["Area", "First guess", "WPC"], rows)}</div>`;
+}
+function rMod() {
+  const rows = [], good = [];
+  let h = "";
+  SR.A.forEach((n, i) => box(LEADS[SR.lead], i).forEach((q, w) => {
+    const v = ALL.map(p => tot(q, [3, 4], [p])), m = v.reduce((a, b) => a + b, 0);
+    if (!w && m >= FEW) good.push([pct(v[3] + v[4], m), inThe(n), pct(v[2] + v[3] + v[4], m)]);
+    h += `<div class="srow${w ? "" : " gap"}" style="${w ? "" : "margin-top:8px"}"><div>${w ? "" : `<b>${n}</b><br>`}<span class="who">${WHO[w]}</span></div>${stack(v, `${n}: where ${w ? "WPC" : "the first guess"} drew a Moderate or High`, c => `PP had ${c ? SCN[c] : "no category"}`)}</div>`;
+    rows.push([n, WHO[w], ...v.map(a => m >= FEW ? P0(pct(a, m)) : "-"), num(m)]);
+  }));
+  good.sort((a, b) => b[0] - a[0]);
+  const b = good[good.length - 1], t = good.length > 1 ? `<b>First guess:</b> Moderates hold up best ${good[0][1]} (${P0(good[0][0])} were a PP Moderate or High) and worst ${b[1]} (${P0(b[0])}, and ${P0(b[2])} were at least a Slight).` : "Too few Moderates to compare areas.";
+  return `<div class="card"><h3>What became of the Moderates, area by area</h3><p class="sub">Yardstick: practically perfect (PP). Everything drawn as Moderate or High, ${leadName()}.</p><p class="take">${t}</p>${catkey("PP:")}${h}${table(["Area", "By", "PP none", "Marginal", "Slight", "Moderate", "High", "Cells"], rows)}</div>`;
+}
+function rHeat() {
+  const D_ = [5, 4, 3, 2, 1], pp = SR.yard === "pp", rows = [];
+  let h = `<div></div>${D_.map(d => `<div class="h">Day ${d}</div>`).join("")}`;
+  SR.A.forEach((n, i) => { const r = [n]; h += `<div>${n}</div>`; D_.forEach(d => { const [a, b] = box([d], i).map(q => ts(q, pp)), c = a == null ? null : mix(a / .5); r.push(S2(a), S2(b));
+    h += a == null ? `<div class="c" style="color:var(--faint)">too few</div>` : `<div class="c" style="background:${scCss(c)};color:${ink(c)}"${tip(`${n}, Day ${d}\nFirst guess ${S2(a)}, WPC ${S2(b)}`)}><b>${S2(a)}</b><small>WPC ${S2(b)}</small></div>`; }); rows.push(r); });
+  return `<div class="card"><h3>How early does it get there?</h3><p class="sub">Threat score at Slight or higher by lead day. Darker is better. Yardstick: ${YARD()}.</p><div class="chead">${yseg}</div><div class="heat">${h}</div></div>`;
+}
+function rFreq() {
+  const g = SR.lead === "45" || SR.lead > 3 && SR.lead < 6 ? "45" : "13", ds = LEADS[g], ss = seasons(), w = ss.map(q => ds.reduce((n, d) => n + SR.R.maps[`${d}|${q}`], 0)), W = w.reduce((a, b) => a + b, 0);
+  const X = ss.map(q => SR.R.freq[`${g}|${q}`].map(unb)); SR.F = [0, 1, 2, 3].map(k => Float32Array.from(X[0][k], (_, i) => X.reduce((n, x, j) => n + x[k][i] * w[j], 0) / W / 5));
+  const all = SR.F.flatMap(f => [...f]).sort((a, b) => a - b); SR.ftop = Math.max(1, all[Math.floor(all.length * .99)]);
+  return `<div class="card wide"><h3>Do we draw Slights where they belong?</h3><p class="sub">How often each place was in a Slight or higher, ${g === "13" ? "Days 1\u20133" : "Days 4\u20135"}, next to how often it should have been (PP) and how often it flooded. Compare the shapes: dark in ours but pale in the last two means we draw there too often.</p>
+    <div class="four">${["First guess", "WPC", "PP", "Observed flooding"].map((n, k) => `<div><h4>${n}</h4><canvas class="cm" data-f="${k}" role="img" aria-label="How often: ${n}"></canvas></div>`).join("")}</div>${ramp("never", `${SR.ftop.toFixed(SR.ftop < 10 ? 1 : 0)}% of days or more`)}</div>`;
+}
+function paint(cv, color, label) {              // the 0.5-degree cells on a canvas, with state lines
+  const w = cv.clientWidth, dpr = devicePixelRatio || 1, KX = .78, sc = w / (59.5 * KX), h = Math.round(sc * 26), X = lo => (lo + 125.6) * KX * sc, Y = la => (49.8 - la) * sc, G = SR.G, c = cv.getContext("2d");
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + "px"; c.scale(dpr, dpr);
+  for (let i = 0, n = 0; i < 6307; i++) if (G[i] !== 255) { const la = 50 - .5 * Math.floor(i / 119), lo = -125 + .5 * (i % 119), x = Math.floor(X(lo - .25)), y = Math.floor(Y(la + .25)); c.fillStyle = color(n, G[i]); c.fillRect(x, y, Math.ceil(X(lo + .25)) - x, Math.ceil(Y(la - .25)) - y); n++; }
+  if (SR.B) { c.strokeStyle = document.documentElement.dataset.theme === "dark" ? "rgba(255,255,255,.28)" : "rgba(20,24,28,.32)"; c.lineWidth = .7; c.beginPath(); for (const f of SR.B.states.features) for (const l of f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.coordinates) l.forEach(([lo, la], i) => i ? c.lineTo(X(lo), Y(la)) : c.moveTo(X(lo), Y(la))); c.stroke(); }
+  if (label) label(c, X, Y, w);
+  cv._at = e => { const b = cv.getBoundingClientRect(), lo = (e.clientX - b.left) / b.width * 59.5 - 125.6, la = 49.8 - (e.clientY - b.top) / b.width * 59.5 * KX, i = Math.round((50 - la) * 2) * 119 + Math.round((lo + 125) * 2); if (i < 0 || i >= 6307 || G[i] === 255 || G[i] === undefined) return null; return [SR.N[i], G[i]]; };
+}
+function paintAll() {
+  const v = SR.A.map((n, i) => ts(box(LEADS[SR.lead], i)[SR.who], SR.yard === "pp")), col = v.map(x => x == null ? scCss(rgb("--none")) : scCss(mix(x / .5))), m = $("rmap");
+  const at = [[-120.4, 41.9], [-110.6, 36.6], [-110.6, 45.4], [-95.4, 43.4], [-97.4, 33.6], [-84.2, 34], [-77.6, 41.4]], sel = SR.area === "all" ? null : +SR.area < SR.A.length ? +SR.area : 0;
+  paint(m, (n, a) => sel != null && sel !== a ? scCss(mix((v[a] || 0) / .5).map((q, i) => Math.round(q * .45 + rgb("--panel")[i] * .55))) : col[a], (c, X, Y, w) => at.forEach(([lo, la], i) => { const t = S2(v[i]), k = v[i] == null || sel != null && sel !== i ? null : mix(v[i] / .5); c.font = `600 ${w < 420 ? 12 : 15}px system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = k ? ink(k) : getComputedStyle($("v-scores")).color; c.fillText(t, X(lo), Y(la)); }));
+  m._tip = e => { const q = m._at(e); return q ? `${SR.A[q[1]]}\n${WHO[SR.who]}: threat score ${S2(v[q[1]])}` : ""; };
+  m.onclick = e => { const q = m._at(e); if (!q) return; SR.area = SR.area === String(q[1]) ? "all" : String(q[1]); $("sarea").value = SR.area; charts(); };
+  const lut = Array.from({ length: 101 }, (_, i) => scCss(mix(i / 100)));
+  document.querySelectorAll("#regrid canvas[data-f]").forEach(cv => { const f = SR.F[+cv.dataset.f]; paint(cv, n => lut[Math.round(Math.min(1, f[n] / SR.ftop) * 100)]); cv._tip = e => { const q = cv._at(e); return q ? `${SR.A[q[1]]}\n${["In our Slight or higher", "In WPC's Slight or higher", "PP Slight or higher", "Flooded"][+cv.dataset.f]}: ${f[q[0]].toFixed(1)}% of days` : ""; }; });
+}
+function charts() {
+  $("recgrid").innerHTML = cFlood() + cOutcome() + cMissed() + cLead() + cCount();
+  $("regrid").innerHTML = rMap() + rDots() + rMod() + `<div>${cSize()}<div style="height:14px"></div>${rHeat()}</div>` + rFreq();
+  $("daygrid").innerHTML = cCal();
+  for (const [k, at] of [["yard", "y"], ["who", "w"]]) $("regrid").querySelectorAll(`.seg[data-${at}] button`).forEach(b => { const v = k === "who" ? +b.dataset.v : b.dataset.v; b.classList.toggle("on", SR[k] === v); b.setAttribute("aria-pressed", SR[k] === v); b.onclick = () => { SR[k] = v; charts(); }; });
+  const b = $("calmore"); if (b) b.onclick = () => { SR.all = !SR.all; charts(); };
+  paintAll();
+}
+async function drawRecord() {
+  try { SR.R = await getJ("score_record.json"); } catch (e) { return false; }
+  try { SR.B = await getJ("bounds.json"); } catch (e) { SR.B = null; }
+  SR.A = SR.R.regions.map(a => a[0]); SR.NM = [...SR.R.regions, ...SR.R.parts].map(a => a[0]); SR.PC = [...SR.R.regions, ...SR.R.parts].map(a => a[1]);
+  SR.G = unb(SR.R.area).map(p => p === 255 ? 255 : SR.R.regions.findIndex(a => a[1].includes(p))); SR.N = new Int16Array(6307); for (let i = 0, n = 0; i < 6307; i++) if (SR.G[i] !== 255) SR.N[i] = n++;
+  const R = SR.R, day = v => new Date(Date.UTC(+String(v).slice(0, 4), +String(v).slice(4, 6) - 1, +String(v).slice(6))).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const seg = (k, o) => `<div class="seg" data-k="${k}">${o.map(([v, t]) => `<button data-v="${v}" class="${SR[k] === v ? "on" : ""}" aria-pressed="${SR[k] === v}">${t}</button>`).join("")}</div>`;
+  $("recbox").innerHTML = `<p class="lead">How the first guess has done, next to WPC's outlook on the same days: ${Object.keys(R.days).length} days from ${day(R.first)} to ${day(R.last)}. No single score covers it, because the categories answer two different questions. So there are two yardsticks.</p>
+    <div class="yard"><div class="card"><h3>Did it flood?</h3><p>Observed flooding from WPC's verification system: rain above flash flood guidance or a 5-year amount, plus flood reports. This is what a Marginal or Slight is about.</p></div>
+    <div class="card"><h3>Was it serious?</h3><p>Our practically perfect outlook (PP): the map we would have drawn knowing the warnings, the reports and what the water did. This is what a Moderate or High is about.</p></div></div>
+    <div class="sfil"><div><label>Lead time</label>${seg("lead", [["13", "Days 1&ndash;3"], ["45", "Days 4&ndash;5"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"]])}</div><div><label>Season</label>${seg("season", [["all", "All year"], ["0", "October&ndash;May"], ["1", "June&ndash;September"]])}</div>
+    <div><label for="sarea">Part of the country</label><select id="sarea"><option value="all">Whole country</option>${SR.A.map((a, i) => `<option value="${i}">${a}</option>`).join("")}<optgroup label="Within the West Coast">${R.parts.map((a, i) => `<option value="${i + R.regions.length}">${a[0]}</option>`).join("")}</optgroup></select></div></div>
+    <div class="sgrid" id="recgrid"></div>
+    <h3 class="sec">By part of the country</h3><p class="lead">These are the regions used in ERO verification. The lead time and season above apply here too.</p><div class="sgrid" id="regrid"></div>
+    <h3 class="sec">Day by day</h3><div class="sgrid" id="daygrid"></div>
+    <div class="card" style="margin-top:14px"><h3>Before you compare</h3><p style="margin:4px 0 6px">Both are compared by category with the same cutoffs (5, 15, 40 and 70%). Our exact percentages give us no credit. WPC is here for context, not as a contest. Our map is built and tuned toward these two yardsticks; WPC's forecasters are not drawing to match them, and they weigh things no yardstick sees.</p>
+    <p style="margin:0 0 6px">Maps before ${day(R.live_from)} are past days rerun with today's rules, and some of those rules were chosen by looking at these same days. Expect somewhat lower scores on new days. After that they are the maps on the Map tab. Most of those from before November 30 were finished after the fact, when the step that weighs flood impacts was added.</p>
+    <p style="margin:0">PP is our own product (version ${R.pp}), not an official one. A cell is about 30 miles across. Anything with under ${FEW} cells is left out. Small groups can still come from only a few storms. Updated ${day(R.built.replace(/-/g, ""))}, by hand, once a day's observations are final.</p></div>`;
+  $("recbox").querySelectorAll(".seg button").forEach(b => b.onclick = () => { const k = b.parentNode.dataset.k; SR[k] = b.dataset.v; b.parentNode.querySelectorAll("button").forEach(q => { q.classList.toggle("on", q === b); q.setAttribute("aria-pressed", q === b); }); charts(); });
+  $("sarea").onchange = e => { SR.area = e.target.value; charts(); };
+  const t = $("sctip"); $("v-scores").addEventListener("pointermove", e => { const q = e.target.closest("[data-tip], canvas.cm"), m = q && (q._tip ? q._tip(e) : q.dataset.tip); if (!m) { t.style.display = "none"; return; } t.textContent = m; t.style.display = "block"; const r = t.getBoundingClientRect(); t.style.left = Math.min(e.clientX + 14, innerWidth - r.width - 8) + "px"; t.style.top = (e.clientY + r.height + 24 > innerHeight ? e.clientY - r.height - 12 : e.clientY + 16) + "px"; });
+  $("v-scores").addEventListener("pointerleave", () => { t.style.display = "none"; });
+  charts();
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => S.tab === "scores" && charts(), 200); });
+  new MutationObserver(() => S.tab === "scores" && charts()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return true;
 }
 
 // ---------- views, controls, keyboard ----------

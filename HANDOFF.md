@@ -38,6 +38,8 @@ low-instability rule held at Slight stay Slight, Days 1-3, all year, not in the 
 312: storm regimes instead of areas for the East cool-season Moderates: the regime is real (at the same rain, unstable air floods 2 to 4 times as often), but separate models or
 lines by regime or by area gain nothing, the one model already uses it. 313, Days 4-5: halfway between WPC and PP is far too many there (47% right, 37% in the cool season); the AIFS
 ensemble helps only in summer 2026. Nothing to turn on this winter. June 2027 lead: three times as many Moderates on Days 4-5 (73% right), needs a yes.
+Scores page (2026-12-27, forecaster's yes): new charts, `scripts/score_record.py` -> `scripts/map_assets/score_record.json`, page code between `// the charts` and `// views` in `map_page.html`. Update by hand:
+`V2A_TAG=2run python -m scripts.score_record` (20 s, laptop), commit the json; it goes live with the next run. Regions are the seven ERO verification boxes, not the case archive's nine areas.
 314 (reading): on the West Coast, October-May, the UFVS target is mostly rain above a 5-year amount, two thirds of it inside Marginals without a report or gauge, so a UFVS-trained model reads
 ordinary atmospheric rivers as Moderates. First place to look in the planned weighted target test.
 
