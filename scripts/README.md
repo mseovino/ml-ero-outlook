@@ -571,6 +571,8 @@ Groups:
 | `s303_wn2_pull` | 303 | Downloads past WeatherNext 2 rain (Google AI ensemble, 32 members, 18Z runs) through dynamical.org. Past data only; nothing live reads it. |
 | `s303_tomorrows` | 303 | The chance of a PP Moderate given the rain of a day (learned 2007 to June 2025), used on every member of WeatherNext 2. |
 | `s303_score` | 303 | Scores of section 303: rain known, rain of the ensembles, and the candidates for the Moderates. |
+| `s304_wn3_pull` | 304 | Downloads a sample of past WeatherNext 3 rain (hourly, 0.1 degree, mean and 90th percentile, 150 nights) through dynamical.org. Past data only; nothing live reads it. |
+| `s304_score` | 304 | Is the rain of WeatherNext 3 better placed than that of the other ensembles, for heavy rain and for PP Moderates. |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
