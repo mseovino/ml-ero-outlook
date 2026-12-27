@@ -14426,3 +14426,23 @@ Question from the forecaster, on the new regional charts: from October to May fl
 - What this does not say: the present maps are already pulled down there (impact step, West Coast rule 251). From October to May 94% of our California Moderate boxes were at least a PP Slight, half a PP Moderate.
 - Few cases: WPC had a Slight or higher in California on 43 of these days.
 - **Use:** in the planned test of a weighted flood target, rain above a 5-year amount alone should count less than a report, and the West Coast is the first place to look.
+
+## 315. Do offices warn and report differently at the same rain? (2026-12-27; a reading, no test, nothing live changed)
+The forecaster's thought after 314: part of the difference may be which kind of report and which kind of alert an office uses. `scripts/s315_offices.py`, `s315b_borders.py`; the table by office is kept local.
+**Method.** 125,835 boxes with real rain (0.75 in or more and at least 0.3 of a 2-year amount, little snow), 1,472 days from 2021-09 to 2026-09. The expected rate of each kind of evidence comes from observed 6-hour and daily rain, rain over FFG and over a 5-year amount, wetness, instability, season, terrain and population, from a model that never saw the office (six groups of offices). Then the ground against the office: the jump in observed / expected between two strips of two boxes across an office border, against the same step inside one office.
+| Kind of evidence | spread between offices, x or / | jump across a border | same step inside an office |
+|---|---|---|---|
+| flash flood warning | 2.28 | 1.77 | 1.14 |
+| areal flood warning | 2.04 | 2.26 | 1.37 |
+| either warning | 1.72 | 1.61 | 1.19 |
+| report labeled flash flood | 2.13 | 1.77 | 1.31 |
+| report labeled flood | 1.95 | 2.58 | 1.69 |
+| either report | 1.66 | 1.70 | 1.40 |
+| any of the four | 1.66 | 1.49 | 1.24 |
+| PP Slight or higher | 1.69 | 1.26 | 1.18 |
+| PP Moderate or higher | 2.73 | 1.66 | 1.32 |
+- **Yes, and much of it is the office, not the ground:** the jumps at office borders are clearly larger than the same step inside an office, for every kind of warning and report.
+- **The label is the least stable part.** Among the six offices that cover California, from October to May, the share of boxes with a rain flood report where one is labeled "flash flood" runs from 1% to 67%. Observed / expected differs 42-fold between the highest and the lowest office for flash flood reports, 19-fold for flash flood warnings, but 2.8-fold for either report and 2.4-fold for any of the four.
+- **PP Slight holds up well** (1.26 at borders, 1.18 inside), because it adds the kinds up and smooths. **PP Moderate does not** (1.66 against 1.32; 18-fold among the six California offices, on few cases).
+- Limits: rain estimates are poor in the western mountains; burn scars and steep towns are real and only partly in the terrain and population inputs; areal warnings can last for days.
+- **Use:** (1) in the weighted target, a flash flood report and a rain-caused flood report count the same, as do the two warnings; severity, not the label, should raise the weight. (2) A PP rule that lets California "flood" reports support only a Slight would treat the same flooding differently from one office to the next: to be settled with the forecaster before it is built.
