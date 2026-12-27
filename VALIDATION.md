@@ -14537,3 +14537,14 @@ The forecaster's question after 318: if the yardstick is off, is the model not a
 - **Marks, Days 2 and 3 together, in both scored sets:** (1) share of boxes right (in or next to a PP Moderate) higher than live; (2) right minus wrong boxes higher than live; (3) at most one map-day fewer, in total over both sets, on which a PP Moderate of 4 or more boxes in the region is caught by a box in or next to it; (4) size at most 1.25x PP.
 - **If it passes:** final delta from all three sets together, unit tests, replay, then to the forecaster. Nothing goes live without that yes.
 - **Limits known now:** these days were looked at in 251 and 294; PP has a Moderate there on about ten days in the three seasons. The REFS step of 301b, live from tonight, also acts here and can only be judged on this fall.
+
+### 320 Result (run 2026-12-27; scripts/s320_north_bar.py; output/s320.txt) - a higher bar fails
+- Trained on C, scored on W + F: 207 -> 32 boxes, right 56% -> 53%, PP Moderate map-days caught 10 of 10 -> 3 of 10. Trained on W + F, scored on C: 275 -> 131 boxes, right 31% -> 41%, caught 5 -> 4 of 8. Marks 1 and 2 fail on W + F, mark 3 fails (8 map-days lost, 1 allowed), mark 4 passes.
+- **What it shows:** on Days 2-3 of the two recent seasons no PP Moderate day in the region was missed. What is wrong is the size of the area (1.75x PP) and the days without any PP Moderate (12/25/2025, 1/3 and 2/16/2026; 11/20, 11/22 and 11/26/2024), and the live score does not separate those from the right ones.
+
+### 320b. The same Moderates with a smaller area, by place (plan written 2026-12-27, after the 320 result and before any 320b number)
+- **Idea:** keep the day, shrink the area. On a map with more than K Moderate boxes in areas 2 and 3 (Days 2-3) only the best K stay Moderate, the others become Slights.
+- **K and the places come only from years before the scored seasons** (PP 2007-2019 and 9/2021-9/2024, October-May, days with 4 or more PP Moderate boxes in the region): K = the 75th percentile of the number of PP Moderate boxes on those days; the place value of a box = the share of those days on which it was a PP Moderate, averaged over the box and its neighbours in the region.
+- **Three ways to rank, all reported:** A by the live score, B by the place value, C by the mean of both ranks. Reference: a random choice of K boxes (expected value).
+- **Marks, on W + F and on C (the 2024-25 copy) separately:** (1) share right (in or next to a PP Moderate) higher than live; (2) right minus wrong higher than live; (3) at most one PP Moderate map-day lost over both; (4) more right than the random choice in both. If more than one passes, the one with the higher right minus wrong over all three sets.
+- The days are the same as in 320 and have been looked at; only K and the places are new and independent. Nothing goes live without the forecaster's yes.
