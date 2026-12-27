@@ -14152,3 +14152,10 @@ Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-
 - **Passes if** (1) under a third of the boxes it takes out are a PP Moderate or High; (2) areas right not lower, PP areas touched at least 95% of now, area threat not lower, October-May, Days 1-3. Counts by storm are shown, because a few storms can hold most boxes. No other cutoff is tried.
 - Valid 12/18-12/26 stays out; on 12/28/2026 it is only shown.
 - It is a repair (one rule undoing another), but it changes the live map, so it goes to the forecaster.
+
+### 305 Result (run 2026-12-27; `scripts/s305_capped.py`, `output/s305.txt`) - rule C PASSES on few cases; nothing live until the forecaster says so
+- **The boxes it takes out are wrong:** 6 in October-May on 3 maps, 1 right; 39 in June-September on 6 maps, 1 right. Together 2 of 45.
+- **Areas do not change:** October-May 57 areas, 46% right, 26 of 100 PP areas touched, .198 with and without; June-September the same (.350). So it is a repair with little weight on past days, not a gain in skill. The case behind it is larger than all past October-May cases together. The inputs reach from valid 2025-07-02 to 2026-09-30, so the fall is not in it; the copy maps of 273 were not looked at.
+- **Seen in the same count:** the other East Moderates of October-May, Days 1-3, on our maps were right in 19 of 352 boxes. The 12/24/2026 storm (33 of 46 on Day 2, preliminary) is the exception so far.
+- **The Day 2 map for 12/28 (00Z run), Northeast:** 54 Moderate boxes, 2 of them High. With the REFS rule on tonight 41 and 2 (17 of them capped boxes, some raised by REFS); with rule C also after REFS 24 and 2; with part H of 297 (High to Moderate) 24 and 0. REFS had no guidance on 45% of the land in that run, so tonight will differ.
+- For use: rule C has to act after the REFS step as well, otherwise REFS lifts the same boxes again.
