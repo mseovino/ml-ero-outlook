@@ -14323,3 +14323,26 @@ A first run (`output/s309d_first.txt`) let patches under 10 boxes catch a Modera
 - **Read** as 309d (areas of 10 or more boxes; only these can catch), the line per arm so that the number of areas is halfway between WPC and PP (75% of PP) on these days, and at WPC's number (50%).
 - **H counts as better only if** at the halfway number it catches 5 points more of the PP areas than G, with no lower share of areas right and of boxes right, more in 80% of whole-week resamples, and X gains less than a third of it. Shown: the catch among Moderates with and without a GEFS storm; our own Day 1 maps on their days.
 - A pass is a lead for Day 1 and needs its own test on our finished map before anything goes to the forecaster as a change.
+
+### 310 Result (run 2026-12-27; `scripts/s310_hrrr.py`, `output/s310.txt`) - misses the marks by a hair, but a clear gain: a lead for Day 1
+1,226 days (10/2021-10/10/2026), 73 PP Moderate areas of 10 or more boxes; each winter from the others:
+
+| number of areas | | G GEFS | H + HRRR | X week off | K known rain |
+|---|---|---|---|---|---|
+| as WPC (36) | caught | 27% | **36%** | 23% | 36% |
+| | boxes right | 34% | **51%** | 31% | 63% |
+| halfway (55) | caught | 41% | **45%** | 38% | 48% |
+| | areas right | 60% | 61% | 57% | 69% |
+| | boxes right | 30% | **40%** | 30% | 51% |
+| as PP (73) | caught | 45% | **53%** | 47% | 58% |
+- AUC per box .881 -> .933 (known rain .943, week off .880).
+- **Marks:** at the halfway number 4.1 points more (5 needed), more in 79% of resamples (80% needed): not met. Everything else is met, and the gain is larger at the two other numbers (96% and 97%), which were not the planned read.
+- **The HRRR takes most of what daily rain can give.** Even known daily rain catches only 48% at the halfway number. The 82% of 309c was at a fixed number of boxes, in many more areas, and counted a single box as caught: it must not be used as "what better rain would give" for a number of Moderates like this.
+- The Moderates without a GEFS storm stay mostly missed (3 of 20; known rain 4 of 20). Winter 2025-26: 0 of 7 with any forecast, 1 with known rain.
+- Our live map already uses the HRRR on Day 1, but not for this question; whether it adds there is 310b.
+
+### 310b The same on finished maps, Day 1 (plan committed before its numbers)
+- **Maps:** East, October-May, Day 1: the fresh copies 2021-24, the 273 copy 2024-25, our own maps from 10/2025 to 12/17/2026 (HRRR of November-December from `hrrr_s212`). The score H of 310, each winter from the others.
+- **Arms, per sample the same number of areas (10 or more boxes) as the finished map draws:** **N** the finished map; **H** the HRRR score alone; **B** both, half and half (standardised log-odds, boxes that have an H score).
+- **Better if** B (first) or H, on the older maps together, catches more PP areas with no lower share of areas and boxes right, more in 80% of whole-week resamples, and on our own maps neither catches fewer nor has a lower share right. Shown beside: the map with 301b for this fall.
+- These days have been used often. A pass goes to the forecaster as a proposal, not as proof.
