@@ -581,6 +581,8 @@ Groups:
 | `s309_catch` | 309 | Which East cool-season PP Moderates are missed; storms drawn from forecast coverage; the fair comparison at the same number of boxes (`fair`). |
 | `s309_levels` | 309c | What a perfect daily rain forecast could catch, and a second (hatched) level. |
 | `s309_between` | 309d | Moderates drawn as often as halfway between WPC and PP; WPC sets the number only. |
+| `s310_hrrr` | 310 | HRRR on Day 1 for the East cool-season Moderates, against the GEFS alone and known rain. |
+| `s310_maps` | 310b | The HRRR score on finished Day 1 maps, at the present and the wished number of Moderates. |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |

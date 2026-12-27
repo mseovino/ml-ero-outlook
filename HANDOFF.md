@@ -30,6 +30,9 @@ Moderates (308) it fails on our own maps, which hold one large storm that verifi
 309: over all PP Moderates in the East in the cool season the 40% line catches about 35% (the 52-59% of 307 left out those with little forecast rain). Known
 daily rain would catch about 80%, so most misses are rain forecast misses. The forecaster wants the number of Moderates between WPC (5.9 a winter and day)
 and PP (11.8): 8.8, where 59% are right and 36% caught. Our own maps already draw near that share (12 against 19), on the wrong days.
+310: the HRRR finds more of them on Day 1 than the GEFS (boxes right 40% against 30%), but our Day 1 map already uses it. Exploratory lead: map and HRRR score
+together, at the wished number, caught 51% with 74% right on 2021-25 copies, nothing on our own maps. Score once on storms from 12/20 on with final PP.
+The 40% rule is no longer advised on top of 301b. Do not quote "80% with known rain" for a fixed number of Moderates: there it is 48%.
 
 **Update 2026-12-27 (303, 304; nothing live changed):** Google WeatherNext 2 (members) and WeatherNext 3 (hourly, 150 sample nights) were tested on past days for the Moderates, Marginals and Slights: all failed. WeatherNext 2 places heavy rain better than the GEFS and AIGEFS but only level with the AIFS-ENS, which our map already has. With the rain known, October-May has much room left, June-September little. Do not compare arms by area threat at different numbers of boxes. Data kept in `data/processed/wn2`, `wn3`.
 

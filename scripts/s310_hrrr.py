@@ -28,8 +28,8 @@ def around(a, peak=None):
 
 
 def hrrr(t):
-    p = S.PR / "hrrr" / f"hrrr_d1_{t}.npz"
-    if not p.exists():
+    p = next((q for q in (S.PR / n / f"hrrr_d1_{t}.npz" for n in ("hrrr", "hrrr_s212", "hrrr_live")) if q.exists()), None)
+    if p is None:
         return t, None
     f = []
     with np.load(p) as z:

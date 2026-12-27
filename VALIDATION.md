@@ -14346,3 +14346,20 @@ A first run (`output/s309d_first.txt`) let patches under 10 boxes catch a Modera
 - **Arms, per sample the same number of areas (10 or more boxes) as the finished map draws:** **N** the finished map; **H** the HRRR score alone; **B** both, half and half (standardised log-odds, boxes that have an H score).
 - **Better if** B (first) or H, on the older maps together, catches more PP areas with no lower share of areas and boxes right, more in 80% of whole-week resamples, and on our own maps neither catches fewer nor has a lower share right. Shown beside: the map with 301b for this fall.
 - These days have been used often. A pass goes to the forecaster as a proposal, not as proof.
+
+### 310b Result (run 2026-12-27; `scripts/s310_maps.py`, `output/s310b.txt`) - FAILS at the size the maps have now: our Day 1 map already uses the HRRR
+- Older maps together (968 days, 65 PP areas): finished map 18 areas, 15 right, 15 caught (23%); H 19, 15, 16 (25%), more in 56% of resamples; B 18, 13, 13 (20%), 15%. Our own maps (245 days, 10 PP areas): 1 caught by each.
+- With 301b (fall 2026, 62 days) one area of 10 or more boxes is left on Day 1, and it is right (12/6).
+
+**Looked at afterwards (exploratory; the lines are set on the days they are read on):** the older Day 1 maps draw far fewer Moderates than the forecaster wants (18 against 65 of PP). At halfway between WPC and PP (75% of PP):
+
+| older maps | areas | right | caught |
+|---|---|---|---|
+| finished map, lower line | 41 | 76% | 40% |
+| H | 49 | 65% | 48% |
+| **B, map and HRRR score** | **50** | **74%** | **51%** |
+
+- The finished map does not reach the wished number (a lower line joins its areas), so the first row is not at the same size.
+- **On our own maps the same step shows nothing:** B 8 areas, 2 right, 2 of 10 caught; the finished map 7, 2, 2. The older maps are copies and stand-ins, not the live map.
+- **Lead, not a change:** Day 1 Moderates from map and HRRR score at the wished number. To be fixed with its line from the older maps and scored once on the storms from 12/20/2026 on, with final PP, together with 264 and 301b. Not live before that and the forecaster's yes.
+- The 40% rule of 307 is no longer advised on top of 301b: it would leave 3 areas this fall against 5 of PP, below the wished number.
