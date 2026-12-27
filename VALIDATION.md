@@ -14463,3 +14463,17 @@ The forecaster's thought after 314: part of the difference may be which kind of 
 - **Shown without a mark:** step 1 alone, area against PP by region: does the West Coast come down to the right level without a rule of its own?
 - **Expected:** the level in the West should improve in step 1. In step 2 the gain may be small, because the PP step already learns from warnings and reports.
 - **A pass** means: retrain the real base model with that target and test it in the live chain. Nothing goes live from here.
+
+## 317. California flood reports in PP: by label or by severity? (2026-12-27; a reading for a PP decision, nothing changed yet)
+The rule talked about on 12-27 was: in California, reports labeled "flood" support only a Marginal or a Slight, except in the Bay Area. 315 showed that the label is mostly an office's habit, and the forecaster then preferred to go by how bad the flooding was. `scripts/s317_ca_label.py`, `s317b_timing.py`; lists by day and office stay local.
+**How PP v5.6 works today:** a report is serious by what it describes, whatever its label. The label counts in one place only: the western rule for very widespread days (60% of the boxes around warned or with a flash flood report).
+**Three versions**, 215 days with a rain-caused flood report in California, valid 2021-09-01..2026-10-13 (the rebuild equals the official PP in every box):
+| California | days with a Moderate | Moderate boxes |
+|---|---|---|
+| PP as it is | 52 | 785 |
+| "flood" reports support only a Slight, except in the Bay Area | 39 | 479 |
+| label ignored everywhere (flood reports also count for very widespread days) | 55 | 891 |
+- **The label rule would take away real events:** 13 days lose their whole Moderate, among them water rescues from homes and cars, evacuations and a death.
+- **Ignoring the label adds three days** (2021-10-24, 2023-01-04, 2024-11-22) and removes none. WPC had a Moderate or High in California on Day 1 on all three (context, not a criterion).
+- **Timing** (hourly Stage IV, two cool seasons): in the office with the most reports nearly all are labeled "flood", yet the wettest hour of the six before the report has a median of 0.52 in, about two hours earlier. The "flash flood" reports of the office that uses that label most: 0.56 in, also about two hours. What they describe differs more: 11% against 27% go beyond water on a road.
+- **Proposal to the forecaster:** drop the label rule, keep severity as it is, and count flood reports in the rule for very widespread days. To settle first: the rest of the West was not looked at here, and the days after 2026-10-13 are not in it.

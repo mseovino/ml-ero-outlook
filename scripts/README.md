@@ -590,6 +590,8 @@ Groups:
 | `s314_flood_parts` | Section 314, reading only: which part of the observed flooding makes the flood rate so high on the West Coast, by region. |
 | `s315_offices` | Section 315, reading only: warnings and reports by office at the same rain (the table by office stays local). |
 | `s315b_borders` | Section 315b, reading only: jumps at office borders against the same step inside an office. |
+| `s317_ca_label` | Section 317, reading: California in PP by report label or by severity, three versions (days and offices stay local). |
+| `s317b_timing` | Section 317, reading: how soon after the heavy rain the California flood reports came. |
 | `final_checks` | 311 | LIVE, last step: no High in the Northeast, October-May, Days 1-3; boxes held at Slight by the low-instability rule stay Slight (311b). |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
