@@ -13942,3 +13942,14 @@ East, October-May, Days 1-2, boxes at .40 or more (right, PP v5.5 Moderate or Hi
   - **B:** highest hourly rain = PWAT x (0.20 + 0.175 for each 100 J/kg of CAPE), at most PWAT itself. Shown at 0.5 and 1.0 in.
 - **Data:** the boxes of 297 (our winter Moderates, East, Days 1-2, right or wrong by PP v5.5) and the same for the West Coast areas; the GEFS control values of 251 / 282 (largest of two times a day). Nothing is tuned.
 - **Read as useful** only if boxes that meet a rule are right at least 10 points more often than those that do not, on the winters 2021-25 **and** on our own maps. Then a proper test with its own plan follows; nothing goes live from here.
+
+### 298 Result (run 2026-12-27; scripts/s298_rate_rules.py; output/s298.txt) - neither rule is useful for our Moderates; no further test
+East only, 3,415 boxes; the West Coast part of the plan was not run (the stored inputs of 282 hold the East only, and the live West Coast rule already uses wind, moisture and CAPE). Right boxes that meet the rule / that do not:
+
+| | winters 2021-25 | our own maps |
+|---|---|---|
+| A, wind with CAPE | 629 of 1,379 (46%) / 585 of 1,540 (38%) | 12 of 196 (6%) / 42 of 300 (14%) |
+| B, 0.5 in an hour | 904 of 2,216 (41%) / 310 of 703 (44%) | 48 of 403 (12%) / 6 of 93 (6%) |
+| B, 1.0 in an hour | 797 of 1,862 (43%) / 417 of 1,057 (39%) | 33 of 328 (10%) / 21 of 168 (12%) |
+- 10 points on both samples were needed; no rule reaches that on either one, and A turns around on our own maps.
+- **Limits:** one GEFS member, two times a day, half-degree boxes, October to May. It says nothing about the rules at the desk with soundings and hourly data.

@@ -558,6 +558,7 @@ Groups:
 | `s295_dry_day` | 295, 295b (`higher`, `replay` of the live step): no Day 1 Marginal or Slight where no model has rain in or next to the box, 2021-2026 by region and season |
 | `s296_yesterday` | 296: flash floods by today's and yesterday's rain against our Day 1 map; `more` = 296b, more weight on yesterday where real rain is coming (fails) |
 | `s297_east_rain` | 297: East winter Moderates on Days 1-2 only with enough GEFS rain (fails) |
+| `s298_rate_rules` | 298: two rules of thumb for hourly rain rates against our winter Moderates (not useful) |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |
