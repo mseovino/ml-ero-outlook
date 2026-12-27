@@ -35,6 +35,9 @@ together, at the wished number, caught 51% with 74% right on 2021-25 copies, not
 The 40% rule is no longer advised on top of 301b. Do not quote "80% with known rain" for a fixed number of Moderates: there it is 48%.
 311: **live from the 12/28 04:50Z run**: no High in the Northeast, October-May, Days 1-3 (forecaster's decision). 311b: **live from the same run**: boxes the
 low-instability rule held at Slight stay Slight, Days 1-3, all year, not in the West Coast areas (forecaster's yes; thin evidence, a repair). `HOLD` in the same file.
+312: storm regimes instead of areas for the East cool-season Moderates: the regime is real (at the same rain, unstable air floods 2 to 4 times as often), but separate models or
+lines by regime or by area gain nothing, the one model already uses it. 313, Days 4-5: halfway between WPC and PP is far too many there (47% right, 37% in the cool season); the AIFS
+ensemble helps only in summer 2026. Nothing to turn on this winter. June 2027 lead: three times as many Moderates on Days 4-5 (73% right), needs a yes.
 
 **Update 2026-12-27 (303, 304; nothing live changed):** Google WeatherNext 2 (members) and WeatherNext 3 (hourly, 150 sample nights) were tested on past days for the Moderates, Marginals and Slights: all failed. WeatherNext 2 places heavy rain better than the GEFS and AIGEFS but only level with the AIFS-ENS, which our map already has. With the rain known, October-May has much room left, June-September little. Do not compare arms by area threat at different numbers of boxes. Data kept in `data/processed/wn2`, `wn3`.
 
