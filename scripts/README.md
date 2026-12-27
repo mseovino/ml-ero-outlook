@@ -576,6 +576,8 @@ Groups:
 | `s305_capped` | 305 | Boxes the low-instability rule holds at Slight that the impact calibration lifts back to Moderate: how often they were right. |
 | `s306_storms` | 306 | East cool-season storms back to 2007: which inputs separate those that verified as a PP Moderate from those that did not. |
 | `s306b_map` | 306b | The storm's own chance as a condition for East Oct-May Moderates on Days 1-2, on past maps. |
+| `s307_coverage` | 307 | Forecast of how widespread East cool-season flooding gets (box models since 2007, smoothed as in PP) and the chance that a storm becomes a PP Moderate. |
+| `s308_place` | 308 | East Oct-May Days 1-2 Moderates placed by that forecast, same number of boxes. |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |

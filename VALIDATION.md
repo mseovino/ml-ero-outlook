@@ -14232,3 +14232,21 @@ Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-
 - **Arms:** **N** our map as it is; **R** the boxes with the highest score, one line for all days, as many boxes per sample as N has; **M** the mean of the standardised score and our own value (log-odds), same number, among boxes that are in a storm or .25 and up on our map; **R-** and **M-** the same at half the number. The control for the halves is our own map at half the number (highest values).
 - **Maps and truth** as 306b. **Passes if**, for one of R, M (M first), on our own maps the share right and the PP areas touched are both higher than N at the same number of boxes, on the older maps together the score (right minus half of the wrong) is higher in 80% of whole-week resamples, and no fewer PP areas are touched there.
 - A line per sample is set by the count of N, so size is given and only the placement is tested. 12/24 and 12/28/2026 only shown. A pass goes to the forecaster.
+
+### 308 Result (run 2026-12-27; `scripts/s308_place.py`, `output/s308.txt`) - FAILS on our own maps, clear gain on the older ones; nothing live changes
+Same number of boxes for all arms; boxes right, PP areas touched:
+
+| | our map | R, coverage forecast alone | M, half and half |
+|---|---|---|---|
+| fresh 2021-24 (624 boxes) | 14%, 25 | 36%, 15 | 21%, 20 |
+| 273 copy 2024-25 (1,511) | 54%, 39 | 64%, 18 | 66%, 25 |
+| our own maps (322) | 13%, 5 of 36 | 5%, 2 | 15%, 3 |
+- M: score better on the older maps in 92% of resampled weeks, but fewer PP areas touched there and on our own maps, where it draws 48 instead of 43 right boxes. R is worse on our own maps. Both arms put their boxes into fewer, larger storms.
+- Our own maps hold one large storm that verified (12/6/2026), so they cannot settle this.
+
+### 307 / 308, looked at afterwards (exploratory)
+- **12/24 against 12/28 (Day 2, the same saved inputs for both, the missing ones at their usual value):** expected highest density .67 against .39, chance of a Moderate 76% against 21%. With all inputs 12/24 has 73% on Day 2 and 79% on Day 1. Past Moderates have a median of .64, past Slights .36. The outcome of 12/28 is not known yet.
+- **12/23/2026 (preliminary PP) is a miss:** 58% on Day 2, 11% on Day 1, where our map had 18 Moderate boxes around Dothan, all right. The model is weak where a few convective cells do it.
+- **On top of 301b** (valid 10/1-12/17/2026, Days 1-2, East, line .40): Moderate areas 6 (3 right) -> 3 (2 right). Goes: 11/26 and 12/12 (wrong), 11/1 (6 boxes, right). Stays: 12/6 Days 1 and 2 (right), 12/14 (wrong, 65%).
+- **How far this can go:** with the 24-h rain known, the same kind of model gets .816 since 2021 against .726 with the forecast; density known .95. So a better rain forecast is about 40% of what is missing; the rest is not in daily rain, soil and place.
+- **For the forecaster, as a display choice:** East, October-May, Days 1-2: a Moderate is drawn solid only where the storm's chance is 40% or more, else as a Slight with the possible Moderate hatched, with the percentage given. It replaces the 60% line offered after 306b.

@@ -24,6 +24,9 @@ through the impact calibration (12 of 54 on the Day 2 map for 12/28); right 2 of
 storms that verify as Moderate can be told apart by moisture transport, size and wet ground, not only rain (AUC .83 against .69, 19 winters). As an on/off
 rule on the map it fails (306b). Offered: Moderate drawn only at a storm chance of 60% and up in the East, October-May, Days 1-2, below that a hatched
 Slight. Waits for a yes; needs live code and tests on copies.
+307: what makes a PP Moderate in the East is how widespread the flooding is (40 of 42), not how serious. A forecast of that coverage tells Moderate from
+Slight storms better than 306 (AUC .726 against .692 since 2021; rain .634) and gives 12/24 73-79% and 12/28 21%. As an on/off rule (307) and for placing
+Moderates (308) it fails on our own maps, which hold one large storm that verified. The offer is now: solid Moderate at 40% and up, else a hatched Slight.
 
 **Update 2026-12-27 (303, 304; nothing live changed):** Google WeatherNext 2 (members) and WeatherNext 3 (hourly, 150 sample nights) were tested on past days for the Moderates, Marginals and Slights: all failed. WeatherNext 2 places heavy rain better than the GEFS and AIGEFS but only level with the AIFS-ENS, which our map already has. With the rain known, October-May has much room left, June-September little. Do not compare arms by area threat at different numbers of boxes. Data kept in `data/processed/wn2`, `wn3`.
 
