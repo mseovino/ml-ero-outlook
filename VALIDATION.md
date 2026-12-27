@@ -14118,7 +14118,7 @@ Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-
 
 ### 303 results: WeatherNext 2 (run 2026-12-27, valid 2025-07-02 to 2026-12-17; `output/s303_rain.txt`, `s303_arms.txt`, `s303_beside.txt`, `s303_slights_*.txt`, `s303_double.txt`)
 **No arm passes; nothing changes on the live maps, and the older years are not fetched.**
-- **Rain (part A, second half):** same number of boxes, 1, 2 and 3 in. WeatherNext 2 is ahead of the GEFS on every day and season (98-100% of resamples) and of the AIGEFS nearly everywhere. Against the AIFS-ENS it is about level at 1 and 2 in (a little better at 1 in on Days 2-5, behind on Day 1 October-May) and mostly behind at 3 in. Its run is six hours older than theirs.
+- **Rain (part A, second half):** same number of boxes, 1, 2 and 3 in. WeatherNext 2 is ahead of the GEFS on every day and season (98-100% of resamples) and of the AIGEFS nearly everywhere. Against the AIFS-ENS it is about level at 1 and 2 in (at 1 in level to a little better on Days 2-5, a little behind on Day 1) and mostly behind at 3 in. Its run is six hours older than theirs.
 - **Moderates, Days 1-3:** now 61% of 346 areas right, 243 of 624 PP areas touched, area threat .320 (size rule .321). W: 63%, 230, .309 (better than now in 12%). E: 64%, 230, .312 (26%). T with the new columns: 66%, 208, .291; without them 64%, 200, .278. **All fail.**
 - By season: October-May now .220, W .231, E .240, T .239 (better than now in 64-71%); with the rain known .380. June-September every arm is below now (.350).
 - **Days 4-5:** W .025, E .037 against .030 now; fail. E with twice the boxes touches 24 PP areas instead of 12 at .058, but the share right falls from 87% to 76%, so it fails by the marks.

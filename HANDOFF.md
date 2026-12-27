@@ -1,4 +1,4 @@
-# Handoff: state of the ML ERO project (first written 2026-10-07; current state updated 2026-12-24)
+# Handoff: state of the ML ERO project (first written 2026-10-07; current state updated 2026-12-27)
 
 For a new Claude Code session: read "Direction" and "Current state" below first, then DOCTRINE.md (decisions and
 their status), VALIDATION.md (pre-registered tests and outcomes), AUDIT_CASES.md (live cases) and README.md. Dated
@@ -18,6 +18,8 @@ record (it shows correct execution and publication, not better forecasts that da
 | 3 | Consequence axis, Stage A (VALIDATION.md section 88): does observed overshoot R_d = Stage IV / FFG over d = 1, 3, 6 h show a dose-response with impacts (reports and damage primary; FFWs secondary, QPE / FFG-dependent)? Storm systems are the sampling unit. Order: archive feasibility -> exposure definition -> Stage A -> Stage B (forecast conditional overshoot) only if Stage A supports it. **A negative Stage A ends the line** | Can overshoot explain impact severity? |
 | 4 | Section 81 continues prospectively; rules, sample and endpoint frozen (>= 60 final-UFVS days or 2027-03-01, whichever is later); no early promotion or extension; not altered by T1+Q or by the consequence work | Should FFG-based categories ever be promoted? |
 | 5 | Collect cases only: CAPE-conditional calibration of low-rate cells (independent Plains / upper-Midwest cases, replicate on post-10/04 data before pre-registering; section 84), ensemble threshold-exceedance inputs, Moderate-footprint analysis (peripheral area vs real risk WPC does not outline) | Future improvements, none live now |
+
+**Update 2026-12-27 (303, 304; nothing live changed):** Google WeatherNext 2 (members) and WeatherNext 3 (hourly, 150 sample nights) were tested on past days for the Moderates, Marginals and Slights: all failed. WeatherNext 2 places heavy rain better than the GEFS and AIGEFS but only level with the AIFS-ENS, which our map already has. With the rain known, October-May has much room left, June-September little. Do not compare arms by area threat at different numbers of boxes. Data kept in `data/processed/wn2`, `wn3`.
 
 **Update 2026-12-23 (site redesign and REFS viewer; display only, no forecast change):**
 - **Site:** `scripts/map_page.html` rewritten as one page with four views (Map, Side by side, Scores, About). The site root redirects to `map/`; the old image viewer is `classic.html`. Basemap is our own (`scripts/map_assets/base.json`, `counties.json`; built by `python -m scripts.map_assets_build base`). Scores come from `map/scores.json`, written by `scripts/viewer.py`.
