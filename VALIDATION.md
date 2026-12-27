@@ -14513,3 +14513,18 @@ The forecaster's question about the California chart of the Scores page: Margina
 - California still runs above the rest of the country on both counts; part of that is how much its offices report (315).
 - **Scores page:** the chart shows both counts now, a small dot for seen flooding and a large one for the full yardstick; the sentence says a category fits when the line between them touches its bar. That is a lenient test where the dots are far apart.
 - Limits: the own report file ends 2026-11-29; after it only the reports in the UFVS file count (no flash flood reports). Reports depend on people and offices, so "seen" is a lower bound.
+
+## 319. Where in the chain does the West Coast go wrong? (2026-12-27; a reading, nothing live changed)
+The forecaster's question after 318: if the yardstick is off, is the model not affected by it? `scripts/s319_steps.py`, `s319b_days45.py`. Winter backtest of the live chain, 191 days 2025-10-01..2026-05-31. Drawn over PP boxes, and threat score against PP:
+| Slight or higher | base model | after the impact step | finished map |
+|---|---|---|---|
+| California, Days 1-3 | 1.60x, .480 | 0.72x, .438 | 0.80x, .454 |
+| Oregon / Washington, Days 1-3 | 2.61x, .173 | 0.75x, .190 | 0.75x, .199 |
+| **California, Days 4-5** | **1.03x, .353** | **0.41x, .250** | **0.33x, .234** |
+| rest of the country, Days 4-5 | 1.97x, .197 | 0.42x, .142 | 0.33x, .125 |
+- **Days 1-3:** yes, the base model is too large there, as its target says (California Moderates 4.42x), and the later steps take most of it out (Moderates 1.47x at the end).
+- **Days 4-5 in California: the later steps take out too much.** The base model has about the right size and the finished map a third of it, with a lower score. Other winters agree on the size of the base model (GEFS only, out of sample): 1.07x, 0.85x, 1.21x and 0.74x in 2021-22 to 2024-25, threat score .28 to .37.
+- A smaller area at longer lead is partly honest (less certain), but in 318 the Slights of Days 4-5 there flooded more often than a Slight promises even on seen flooding (44%).
+- **The parked raise (194, 294 C), northern and central California only,** x1.5 inside .05-.39, no new Marginal and no Moderate: threat .187 -> .266 last winter, .218 -> .336 this fall; both seasons together .195 -> .284, better in all whole-week resamples (2.5% bound +.052). Size 0.29x -> 0.56x and 0.24x -> 0.63x. Added boxes: 46% and 48% PP Slight, 27% and 31% with reported or measured flooding (a Slight stands for 15-40%). Map-days better / worse 23 / 5 and 12 / 1.
+- **Southern California and Los Angeles: no.** Fall size 0.69x -> 1.63x, threat .520 -> .399, 7% of the added boxes with seen flooding.
+- **Standing:** in 294 this area missed one mark by little (fall bound -.004). Taking both seasons together was decided after seeing that, on days looked at several times. So this is a recommendation to the forecaster, not a pass.

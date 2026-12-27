@@ -593,6 +593,8 @@ Groups:
 | `s317_ca_label` | Section 317, reading: California in PP by report label or by severity, three versions (days and offices stay local). |
 | `s317b_timing` | Section 317, reading: how soon after the heavy rain the California flood reports came. |
 | `s318_seen` | Section 318, reading: how often the categories flood when only reported or measured flooding counts. |
+| `s319_steps` | Section 319, reading: size and score of the West Coast outlooks after each step of the chain. |
+| `s319b_days45` | Section 319, reading: California Days 4-5 in other winters, and what the parked raise adds. |
 | `s316_target` | Section 316: four flood targets on the long test set, small model and PP step (failed, nothing retrained). |
 | `s316b_score` | Section 316: scoring of the four targets, written before any score. |
 | `final_checks` | 311 | LIVE, last step: no High in the Northeast, October-May, Days 1-3; boxes held at Slight by the low-instability rule stay Slight (311b). |
