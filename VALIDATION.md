@@ -14211,3 +14211,24 @@ Converter fed with the Stage IV rain that fell, Days 1-3, valid 2025-07 to 2026-
 - 42 Moderate, 83 Slight. Highest density of impacts (warnings and rain-driven reports, smoothed as in PP): Moderate .64 (10-90% .50-.82), Slight .36 (.24-.48), AUC .97. Evidence of severity .88, boxes with a serious report .83, with a considerable warning .71.
 - 40 of the 42 have 10 or more boxes through density; 74 of the 83 Slights lack density, only 5 had the density and no evidence.
 - **Added to part B because of this, before any number of part B:** arm **D**, the highest density of a storm (0 to 1) as the target instead of yes / no, on all storms, with ridge regression and small trees; impacts for 2007-2019 are those of the older PP. The box model of group W is trained on these impacts.
+
+### 307 Part B result (run 2026-12-27; `scripts/s307_coverage.py`, `output/s307.txt`) - PASSES as a forecast of the storm: Moderate and Slight storms are told apart better than in 306
+921 flooding storms (332 Moderate). AUC, Moderate against Slight, each winter from the others:
+
+| | winters to 2019 (choice) | since 2021 (check) |
+|---|---|---|
+| rain | .628 | .634 |
+| M0, model of 306 | .733 | .692 |
+| **chosen: density as target, all groups, small trees** | **.777** | **.726** |
+| density known | .95 | .95 |
+- +.034 since 2021, better in 99% of resampled winters (marks: .03 and 80%). Against all storms .853 against .820. What helps is soil moisture (S), forecast coverage (W) and the box chance of a Moderate (Y); exposure, volume and anomalies add little; training on flooding storms only does not help.
+- There is still a long way to .95: much of what decides it is not in these inputs.
+
+**On the map as an on/off rule at .40 (one run, marks of 306b; `output/s307_map.txt`): FAILS.** Our own maps 322 (43 right, 13%) -> 139 (32, 23%), control 139 (18, 13%); 74% of the right boxes kept (80% needed); older maps better in 72% of resamples (80% needed), above the control in 84%; PP areas touched 69 -> 39. It empties 10 of the 13 map-days with 5 or more boxes and none right.
+- **Seen here and more important:** our own maps touch only 5 of the 36 PP Moderate areas (3 or more boxes) of East October-May Days 1-2. Removing boxes cannot help with that.
+
+## 308 Moderates placed by the coverage forecast instead of only removed (plan committed before any 308 number)
+- **Score of a box:** log-odds of the storm's chance (307, chosen model) plus log-odds of the box's own chance of PP Moderate (box model Y of 307), both from the other winters. Boxes outside a storm of 306 get none.
+- **Arms:** **N** our map as it is; **R** the boxes with the highest score, one line for all days, as many boxes per sample as N has; **M** the mean of the standardised score and our own value (log-odds), same number, among boxes that are in a storm or .25 and up on our map; **R-** and **M-** the same at half the number. The control for the halves is our own map at half the number (highest values).
+- **Maps and truth** as 306b. **Passes if**, for one of R, M (M first), on our own maps the share right and the PP areas touched are both higher than N at the same number of boxes, on the older maps together the score (right minus half of the wrong) is higher in 80% of whole-week resamples, and no fewer PP areas are touched there.
+- A line per sample is set by the count of N, so size is given and only the placement is tested. 12/24 and 12/28/2026 only shown. A pass goes to the forecaster.

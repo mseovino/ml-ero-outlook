@@ -53,15 +53,15 @@ def areas(P):
     return [q for h in range(1, n + 1) if (q := (lab == h) & P).sum() >= 3]
 
 
-def main():
+def main(H=None, name="s306b"):
     from scripts.s253_ne_moderates import full_truth
     from scripts.s279_east_options import samples
     out = []
     def say(s=""):
         out.append(s)
         print(s, flush=True)
-        (C.OUTPUT / "s306b.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
-    T, H = full_truth(), chances()
+        (C.OUTPUT / f"{name}.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+    T, H = full_truth(), H or chances()
     R = []   # sample, valid, lead, value, right, kept, no table
     touched = {}
     G = {}
