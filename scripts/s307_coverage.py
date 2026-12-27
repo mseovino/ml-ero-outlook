@@ -110,12 +110,12 @@ def boxes():
 GROUPS = {}
 
 
-def storm_table():
-    """(rows, names): one row per storm of 306 with truth, all groups of inputs."""
+def storm_table(region=None):
+    """(rows, names): one row per storm with truth, all groups of inputs. region(GEFS mean rain, forecast coverage) gives the boxes a storm is made of; default 306."""
     from scripts.s253_ne_moderates import full_truth
     P, z = full_truth(), np.load(D / "impacts.npz")
     at, IM = {int(v): j for j, v in enumerate(z["v"])}, z["I"]
-    st, rows, soil = static(), [], {}
+    st, rows, soil, where = static(), [], {}, {}
     for f in ("fields_old_1", "fields_old_2"):
         q = np.load(PR / "s279" / f"{f}.npz")
         for v, a in zip(q["v"], q["soil"]):
@@ -154,13 +154,14 @@ def storm_table():
             g = np.full((L.size, X.shape[1]), np.nan)
             g[i[a:c]] = X[a:c]
             m0 = np.nan_to_num(g[:, 0]).reshape(L.shape)
-            lab, k = ndi.label(REG & (m0 >= RAINY), N8)
-            if not k:
-                continue
             q0, q1 = be[t]
             E, M = np.zeros(L.size), np.zeros(L.size)
             E[bi[q0:q1]], M[bi[q0:q1]] = bp[0, q0:q1], bp[1, q0:q1]
-            GE, GI, SO = gauss(E.reshape(L.shape)), gauss(IM[at[t]]), sl(t)
+            GE = gauss(E.reshape(L.shape))
+            lab, k = ndi.label(REG & (m0 >= RAINY if region is None else region(m0, GE)), N8)
+            if not k:
+                continue
+            GI, SO = gauss(IM[at[t]]), sl(t)
             M = M.reshape(L.shape)
             for j in range(1, k + 1):
                 q = lab == j
@@ -172,6 +173,9 @@ def storm_table():
                 near, w = ndi.binary_dilation(q, N8) & L, m0[q] / m0[q].sum()
                 mo = 2 * np.pi * (t // 100 % 100) / 12
                 rm = g[f, F.index("rmax24")]
+                if region is not None:
+                    where.setdefault((t, d), []).append((len(rows), np.flatnonzero(near)))
+                    rm = np.nan_to_num(rm)
                 srt = np.sort(GE[near])[::-1]
                 row = dict(valid=t, lead=d, season=yr(t), pp3=int((P[t][near] >= 3).sum()), pp2=int((P[t][near] >= 2).sum()), dens=GI[near].max(), n40=int((GI[near] >= .4).sum()))
                 row |= {n: TR.get(n, lambda x: x)(np.array([x[h]]))[0] for h, n in enumerate(F)}
@@ -193,7 +197,7 @@ def storm_table():
     for n in ("A_pwat", "A_ivt"):
         y = np.log(np.maximum(A[:, N.index(n)], 1e-3))
         A[:, N.index(n)] = y - LinearRegression().fit(G, y).predict(G)
-    return A, N
+    return (A, N) if region is None else (A, N, where)
 
 
 def fit_predict(X, y, s, kind, form, on):

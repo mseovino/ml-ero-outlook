@@ -14256,3 +14256,16 @@ Same number of boxes for all arms; boxes right, PP areas touched:
 - **Part A, the real count.** 307 counts only Moderates inside a storm of 306 (GEFS mean 1.25 in on 15 boxes). Here every PP Moderate area of 10 or more boxes (joined where boxes touch or are one apart), East of 95W, October-May, all winters: caught = a storm with 40% or more in it or next to it. Misses split into: no storm drawn; storm under 40%. Shown for both: CAPE, GEFS rain, IVT, size, season, place, against the caught ones.
 - **Part B, catching more.** Measure: share of all these PP areas caught at the share right that 307 has at 40% (so more is not simply a lower line), and at the size of 307 at 30%. Ideas, chosen by what part A shows, each fitted on the other winters: (1) storms drawn from the forecast coverage itself (307 W) instead of from rain alone, so that small or convective cases can be storms; (2) a separate model for storms with instability (CAPE 250 J/kg and up) and without; (3) both.
 - **Choice on the winters 2007-2019. Better only if** since 2021 it catches at least 5 points more of the PP areas at the same share right, and more in 80% of resampled winters. Nothing live from this without the forecaster.
+
+### 309 Part A result (2026-12-27, outcome known) - it catches about 35% of the PP Moderates, not 56%
+- 299 PP Moderate areas of 10 or more boxes per lead day. Caught at 40% and up: Day 1 35%, Day 2 34% (since 2021 37% and 36%); at 30% and up 43% and 40%. The 55% to 57% of 307 counted only those inside a storm of 306.
+- **No storm drawn, 36%:** little GEFS rain (median .62 in), CAPE 663, small (18 boxes), half of them in May. **Storm under 40%, 30%:** more rain (1.13 in) but less moisture transport and little CAPE (101).
+
+### 309 Part B, first reading (run 2026-12-27; `scripts/s309_catch.py`, `output/s309.txt`) - meets the marks as written, but the marks were too kind
+- Storms drawn from forecast coverage of .07 and up, two models: since 2021 55.9% of the PP Moderates caught against 36.2% at the same share right (52%), more in 100% of resampled winters. With the line from the winters to 2019: 55% right, 51.3% caught.
+- **Its storms are 256 boxes on average, those of 307 107.** A larger area touches more and is right more easily, so this comparison is not fair.
+
+### 309b The same number of boxes for all (written after the reading above, before its numbers)
+- Drawn: the boxes with the highest score, one line for all days, so many that every arm has the same number: (a) 9,100, the size of 307 since 2021, (b) as many as PP has, on the winters to 2019 and since 2021 apart. Score = log-odds of the storm's chance + log-odds of the box's own chance of a PP Moderate (as 308).
+- Arms: **rain** (GEFS mean, highest first), **box** (box chance alone), **307** storms, **new** storms (coverage .07, two models), also **.14** (smallest storms).
+- Read: PP Moderate areas caught (a drawn box in or next to it), share of boxes right, share of drawn areas right (3 or more boxes, PP Moderate in or next to it). **The new one counts as better only if** since 2021 it catches 5 points more than 307 at both sizes with no lower share of boxes right.
