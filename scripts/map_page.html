@@ -1180,25 +1180,36 @@ function stack(parts, what, label) {           // parts: boxes by category
 const svgW = () => innerWidth < 700 ? 350 : 520, inThe = a => a === "West Coast" ? "on the West Coast" : `in ${/^(California|Oregon)/.test(a) ? "" : "the "}${a}`;
 const leadName = () => ({ 13: "Days 1\u20133", 45: "Days 4\u20135" })[SR.lead] || `Day ${SR.lead}`, place = () => SR.area === "all" ? "" : ` ${inThe(SR.NM[SR.area])}`;
 
+function seenBox(ds, area = SR.area) {          // cells by category where somebody reported the flooding or a gauge measured it
+  const o = [0, 1].map(() => [0, 0, 0, 0, 0]);
+  for (const d of ds) for (const s of seasons()) for (const a of area === "all" ? SR.R.pieces.keys() : SR.PC[area]) {
+    const c = SR.R.seen[`${d}|${s}|${a}`]; if (c) for (let w = 0; w < 2; w++) for (let i = 0; i < 5; i++) o[w][i] += c[w][i];
+  }
+  return o;
+}
 function cFlood() {
-  const X = box(LEADS[SR.lead]), W = svgW(), x0 = 72, x1 = W - 16, x = v => x0 + (x1 - x0) * v / 100, rows = [], say = { ok: [], lo: [], hi: [], both: [] };
-  let g = [0, 20, 40, 60, 80, 100].map(v => `<line class="ax" x1="${x(v)}" x2="${x(v)}" y1="6" y2="170"/><text x="${x(v)}" y="186" text-anchor="middle">${v}%</text>`).join("");
+  const X = box(LEADS[SR.lead]), Z = seenBox(LEADS[SR.lead]), W = svgW(), x0 = 72, x1 = W - 16, x = v => x0 + (x1 - x0) * v / 100, rows = [], say = { ok: [], lo: [], hi: [] };
+  let g = [0, 20, 40, 60, 80, 100].map(v => `<line class="ax" x1="${x(v)}" x2="${x(v)}" y1="4" y2="184"/><text x="${x(v)}" y="200" text-anchor="middle">${v}%</text>`).join("");
   [1, 2, 3, 4].forEach((c, i) => {
-    const y = 26 + i * 40, [a, b] = RNG[c];
-    g += `<text x="0" y="${y + 4}" style="fill:var(--text)">${SCN[c]}</text><rect x="${x(a)}" y="${y - 11}" width="${x(b) - x(a)}" height="22" rx="4" fill="${SCC[c]}" fill-opacity=".32"${tip(`${SCN[c]}: should flood ${a}\u2013${b}% of the time`)}/>`;
-    const v = X.map(q => { const n = tot(q, [c], ALL); return { n, p: n >= FEW ? pct(tot(q, [c], ALL, [1]), n) : null }; });
-    [1, 0].forEach(w => { if (v[w].p != null) g += mark(w, x(v[w].p), y + (v[0].p != null && v[1].p != null && Math.abs(v[0].p - v[1].p) < 2.6 ? (w ? 5 : -5) : 0), `${WHO[w]}, ${SCN[c]}\nFlooding followed ${P0(v[w].p)} of the time (${num(v[w].n)} cells)`); });
-    if (v[0].p != null) say[v[0].p < a - .5 ? "lo" : v[0].p > b + .5 ? (v[1].p > b + .5 ? "both" : "hi") : "ok"].push(SCN[c]);
-    rows.push([SCN[c], `${a}\u2013${b}%`, ...v.flatMap(q => [q.n >= FEW ? P0(q.p) : "too few", num(q.n)])]);
+    const y = 27 + i * 45, [a, b] = RNG[c];
+    g += `<text x="0" y="${y + 4}" style="fill:var(--text)">${SCN[c]}</text><rect x="${x(a)}" y="${y - 17}" width="${x(b) - x(a)}" height="34" rx="4" fill="${SCC[c]}" fill-opacity=".32"${tip(`${SCN[c]}: should flood ${a}\u2013${b}% of the time`)}/>`;
+    const v = X.map((q, w) => { const n = tot(q, [c], ALL); return { n, s: n >= FEW ? pct(Z[w][c], n) : null, p: n >= FEW ? pct(tot(q, [c], ALL, [1]), n) : null }; });
+    [1, 0].forEach(w => {
+      if (v[w].p == null) return;
+      const u = y + (w ? 8 : -8), col = `var(${w ? "--s2" : "--s1"})`, m = `${WHO[w]}, ${SCN[c]} (${num(v[w].n)} cells)\nReported or measured flooding ${P0(v[w].s)} of the time\nCounting heavy rain too ${P0(v[w].p)}`;
+      g += `<line x1="${x(v[w].s)}" x2="${x(v[w].p)}" y1="${u}" y2="${u}" stroke="${col}" stroke-width="2"/><circle cx="${x(v[w].s)}" cy="${u}" r="3.6" fill="${col}"/>` + mark(w, x(v[w].p), u, m).replace('r="13"', 'r="8"') + `<rect x="${Math.min(x(v[w].s), x(v[w].p)) - 8}" y="${u - 8}" width="${Math.abs(x(v[w].p) - x(v[w].s)) + 16}" height="16" fill="transparent"${tip(m)}/>`;
+    });
+    if (v[0].p != null) say[v[0].p < a - .5 ? "lo" : v[0].s > b + .5 ? "hi" : "ok"].push(SCN[c]);
+    rows.push([SCN[c], `${a}\u2013${b}%`, ...v.flatMap(q => q.n >= FEW ? [P0(q.s), P0(q.p), num(q.n)] : ["too few", "too few", num(q.n)])]);
   });
-  const L_ = a => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0], T = [];
-  if (say.ok.length) T.push(`${L_(say.ok)} flood${say.ok.length > 1 ? "" : "s"} about as often as ${say.ok.length > 1 ? "they" : "it"} should`);
-  if (say.lo.length) T.push(`${L_(say.lo)} flood${say.lo.length > 1 ? "" : "s"} less often than promised, so we draw ${say.lo.length > 1 ? "them" : "it"} too easily`);
-  const west = ["0", "7", "8"].includes(SR.area) && SR.season !== "1" ? `<p class="sub">On the West Coast this yardstick runs high from October to May. Most of what it counts is rain above a 5-year amount, often with no report of flooding.</p>` : "";
-  if (say.hi.length) T.push(`${L_(say.hi)} flood${say.hi.length > 1 ? "" : "s"} more often than promised${west ? "" : ", so we could draw more"}`);
-  if (say.both.length) T.push(`${L_(say.both)} flood${say.both.length > 1 ? "" : "s"} more often than promised, and so ${say.both.length > 1 ? "do" : "does"} WPC's`);
-  return `<div class="card"><h3>Did it flood as often as each category says?</h3><p class="sub">Yardstick: observed flooding. The shaded bar is the category's own meaning, the chance of flooding within 25 miles of a point.</p><p class="take">${T.length ? `<b>First guess, ${leadName()}${place()}:</b> ${T.join("; ")}.` : "Too few cases to judge."}</p>${west}${dots}
-    <svg viewBox="0 0 ${W} 192" role="img" aria-label="How often flooding followed each category, first guess and WPC">${g}</svg>${table(["Category", "Should be", "First guess", "Cells", "WPC", "Cells"], rows)}</div>`;
+  const L_ = a => a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0], T = [], pl = a => a.length > 1;
+  if (say.ok.length) T.push(`${L_(say.ok)} ${pl(say.ok) ? "fit" : "fits"} the chance ${pl(say.ok) ? "they stand" : "it stands"} for (the line between the dots touches the bar)`);
+  if (say.lo.length) T.push(`${L_(say.lo)} flood${pl(say.lo) ? "" : "s"} less often than promised on both counts, so we draw ${pl(say.lo) ? "them" : "it"} too easily`);
+  if (say.hi.length) T.push(`${L_(say.hi)} flood${pl(say.hi) ? "" : "s"} more often than promised on both counts, so we could draw more`);
+  const west = ["0", "7", "8"].includes(SR.area) && SR.season !== "1" ? " On the West Coast from October to May, most of the gap is rain above a 5-year amount that nobody reported as flooding." : "";
+  return `<div class="card"><h3>Did it flood as often as each category says?</h3><p class="sub">Yardstick: observed flooding. The shaded bar is the category's own meaning, the chance of flooding within 25 miles of a point.</p><p class="take">${T.length ? `<b>First guess, ${leadName()}${place()}:</b> ${T.join("; ")}.` : "Too few cases to judge."}</p>
+    <p class="sub"><b>Small dot:</b> flooding that was reported or measured by a gauge. <b>Large dot:</b> heavy rain counts too, even without a report. The truth is somewhere between them: not every flood gets reported, and heavy rain does not always flood.${west}</p>${dots}
+    <svg viewBox="0 0 ${W} 206" role="img" aria-label="How often flooding followed each category, first guess and WPC, counted two ways">${g}</svg>${table(["Category", "Should be", "First guess, reported", "With heavy rain", "Cells", "WPC, reported", "With heavy rain", "Cells"], rows)}</div>`;
 }
 function cOutcome() {
   const X = box(LEADS[SR.lead]), rows = [], G = [[1], [2], [3, 4]], N = ["Marginal", "Slight", "Moderate or High"];

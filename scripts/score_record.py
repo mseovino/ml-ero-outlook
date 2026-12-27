@@ -83,6 +83,41 @@ def maps():
     return O, W
 
 
+def _seen(v):
+    """UFVS flood reports and gauges of one day (both already spread to 40 km)."""
+    from ero import ufvs
+    o = np.zeros(L.shape, bool)
+    for q in ("LSRREG", "USGS"):
+        try:
+            g = ufvs._rasterize_day(dt.date(v // 10000, v // 100 % 100, v % 100), [q])
+        except Exception:      # a day without that layer
+            g = None
+        if g is not None:
+            o |= np.asarray(g) > 0
+    return v, o & L
+
+
+def seen(vs):
+    """{valid: flooding that somebody saw or a gauge measured, within 40 km}: rain-caused flood and flash flood reports, or gauges (section 318)."""
+    from concurrent.futures import ProcessPoolExecutor
+    import pandas as pd
+    from ero import grid
+    f = KEEP.parent / "seen_ufvs.npz"
+    G = {}
+    if f.exists():
+        with np.load(f) as z:
+            G = dict(zip(z["v"].tolist(), z["g"]))
+    new = [v for v in vs if v not in G]
+    if new:
+        with ProcessPoolExecutor(4) as ex:
+            G.update(ex.map(_seen, new, chunksize=8))
+        np.savez_compressed(f, v=np.array(sorted(G)), g=np.array([G[v] for v in sorted(G)]))
+    r = pd.read_parquet(C.PROCESSED / "iem_lsr_reports.parquet", columns=["eroday", "lat", "lon", "cause"])
+    r = r[r.cause.isin(["flash_rain", "flood_rain"]) & r.eroday.isin(vs)]
+    I = {int(v): grid.points_within(g.lat.to_numpy(float), g.lon.to_numpy(float)) for v, g in r.groupby("eroday")}
+    return {v: (G[v] | I[v]) & L if v in I else G[v] for v in vs}
+
+
 def main():
     from scripts.pp_live import PP_VERSION
     from scripts.s200_score import truth
@@ -92,6 +127,7 @@ def main():
     U = truth()[0]
     area = pieces()
     ks = sorted(k for k in O if k in W and k[0] in P and k[0] in U)
+    S, Z = seen(sorted({v for v, _ in ks})), {}      # Z: boxes by category (5) where the flooding was seen
     N = {}                                  # {"lead|season|area": [ours 50, WPC 50]}, season 0 = October-May, 1 = June-September
     for v, d in ks:
         f, w, p, u = T.cats(O[v, d]), np.where(L, np.minimum(W[v, d], 4), 0), np.where(L, np.minimum(P[v], 4), 0), (U[v] & L).astype(int)
@@ -100,6 +136,9 @@ def main():
             r = N.setdefault(f"{d}|{s}|{i}", [np.zeros(50, int), np.zeros(50, int)])
             r[0] += counts(f, p, u, area == i)
             r[1] += counts(w, p, u, area == i)
+            q, m = Z.setdefault(f"{d}|{s}|{i}", [np.zeros(5, int), np.zeros(5, int)]), (area == i) & S[v]
+            q[0] += np.bincount(f[m].astype(int), minlength=5)
+            q[1] += np.bincount(w[m].astype(int), minlength=5)
     # share of forecasts with a Slight or higher at each cell, in steps of 0.2%: "lead group|season": first guess, WPC, PP, observed flooding
     freq = {}
     for g, ds in (("13", (1, 2, 3)), ("45", (4, 5))):
@@ -114,7 +153,7 @@ def main():
         r[0][d - 1], r[1][d - 1] = str(top(T.cats(O[v, d]))), str(top(np.where(L, W[v, d], 0)))
     nmaps = {f"{d}|{s}": sum(1 for v, e in ks if e == d and int(v // 100 % 100 in (6, 7, 8, 9)) == s) for d in range(1, 6) for s in (0, 1)}
     out = {"built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"), "first": ks[0][0], "last": ks[-1][0], "pp": PP_VERSION, "live_from": LIVE, "pieces": PIECES, "regions": [[r[0], [0, 1] if i == 0 else [i + 1]] for i, r in enumerate(REGIONS)], "parts": [[PIECES[0], [0]], [PIECES[1], [1]]], "maps": nmaps, "area": b64(area), "freq": freq,
-           "counts": {k: [x.tolist() for x in r] for k, r in N.items()}, "days": {str(v): ["".join(r[0]), "".join(r[1]), r[2]] for v, r in days.items()}}
+           "counts": {k: [x.tolist() for x in r] for k, r in N.items()}, "seen": {k: [x.tolist() for x in r] for k, r in Z.items()}, "days": {str(v): ["".join(r[0]), "".join(r[1]), r[2]] for v, r in days.items()}}
     OUT.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
     print(OUT, OUT.stat().st_size, "bytes;", len(ks), "maps,", len(days), "days", ks[0][0], ks[-1][0])
     return out

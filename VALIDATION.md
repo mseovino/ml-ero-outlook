@@ -14497,3 +14497,19 @@ Chosen on 2021-09..2024-08: V (by severity, blind to the label). Final part, 202
 - **Why nothing is left at the end:** the PP step already sets the level by place, with or without the new forecast (N is as good as U). So the target is not what holds the West Coast back; the outlook is limited by the forecast rain and by what decides whether that rain does harm.
 - Limits: a small model on GEFS and HRRR, not the live chain; the base prediction learned from today's target stays an input in every arm; the step 1 forecasts used to train step 2 come from models that had seen the test year, alike for all arms; the October-May Moderate scores of the final part rest on few events and scatter (.183 to .258).
 - **Closed:** no weighted target for the base model. The severity weights remain a reasonable way to *verify*, which is a separate question.
+
+## 318. Do the categories flood as often as they say when only reported or measured flooding counts? (2026-12-27; a reading, no map changed; shown on the Scores page)
+The forecaster's question about the California chart of the Scores page: Marginal, Slight and Moderate flood far more often than they promise there. `scripts/s318_seen.py` (output/s318.txt), October-May, 234 days 2025-10-01..2026-12-19, Days 1-3, the days and maps of the page. "Any" = the UFVS yardstick; "seen" = a rain-caused flood or flash flood report, or a gauge, within 40 km.
+| | first guess, any | seen | WPC, any | seen |
+|---|---|---|---|---|
+| California Marginal | 38% | 13% | 46% | 20% |
+| California Slight | 67% | 36% | 74% | 47% |
+| California Moderate | 91% | 64% | 87% | 61% |
+| Everywhere Marginal | 15% | 5% | 14% | 5% |
+| Everywhere Slight | 35% | 16% | 29% | 12% |
+| Everywhere Moderate | 67% | 37% | 68% | 43% |
+- **On seen flooding, the three California categories of the first guess fall inside what they promise** (5-15, 15-40, 40-70%). In the more populated half of the California boxes, where little goes unseen: 16, 41 and 72%, at the upper edge.
+- **Why the two counts differ:** of the California boxes with rain above a 5-year amount (October-May since 2024-10), 26% had flooding that somebody saw or a gauge measured (37% in the more populated half); Oregon and Washington 6%.
+- California still runs above the rest of the country on both counts; part of that is how much its offices report (315).
+- **Scores page:** the chart shows both counts now, a small dot for seen flooding and a large one for the full yardstick; the sentence says a category fits when the line between them touches its bar. That is a lenient test where the dots are far apart.
+- Limits: the own report file ends 2026-11-29; after it only the reports in the UFVS file count (no flash flood reports). Reports depend on people and offices, so "seen" is a lower bound.
