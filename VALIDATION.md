@@ -13953,3 +13953,10 @@ East only, 3,415 boxes; the West Coast part of the plan was not run (the stored 
 | B, 1.0 in an hour | 797 of 1,862 (43%) / 417 of 1,057 (39%) | 33 of 328 (10%) / 21 of 168 (12%) |
 - 10 points on both samples were needed; no rule reaches that on either one, and A turns around on our own maps.
 - **Limits:** one GEFS member, two times a day, half-degree boxes, October to May. It says nothing about the rules at the desk with soundings and hourly data.
+
+## 299 PP v5.6: a High needs more than many considerable warnings (rule written 2026-12-27 08:40Z, before it was built; forecaster decision)
+- **Why:** the preliminary PP for valid 12/24/2026 has a High near New York that comes from dense warnings, ordinary flood reports and considerable tags alone. Forecaster decision: no High that day; the High of 12/23/2026 (flash flood emergency in southeast Alabama) and the North Carolina Moderate of 12/24 stay as they are.
+- **Rule:** after the v5.5 steps a High area stays only with a serious report **inside** it, or an emergency (CATASTROPHIC tag) **inside it or in a box next to it**. Otherwise all of it becomes a Moderate, and the Moderate ring that was only there because of the High goes too. Whole country, all seasons.
+- **Already seen (12/27, read-only count on the finished v5.5 maps, valid 2021-09 to 2026-10-13):** 48 High areas; 2 fail the rule (3/10/2023 central California, 6/18/2024 Minnesota). With the serious report allowed in the next box as well, none fails, and 12/24/2026 would keep its High: two rescues lie just outside it. So "inside" was picked knowing the one case it has to remove; it is a judgment, not a fitted or tested value.
+- **Checks before it is used:** (1) exactly the areas above change in the archive and nothing else does; (2) `PP_TRUTH=v55` and calls without the western evidence give the old maps, box for box; (3) every High since 10/14/2026 listed with what keeps it; (4) maps before and after for each changed day go to the forecaster. No forecast score is used.
+- **Not touched:** the size of the 12/24 Northeast Moderate, flood reports in California, the cool-season Moderate rules. They wait for the final data.
