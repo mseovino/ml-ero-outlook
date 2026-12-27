@@ -14003,3 +14003,28 @@ East only, 3,415 boxes; the West Coast part of the plan was not run (the stored 
   (5) the threat score for Moderates is not lower; (6) marks 2 and 4 also hold in October-May and in June-September alone, and on our own maps. The largest N that passes is taken; between S and Sh the one with the higher share right, and S(N)h if they are within 1 point (the forecaster wants to keep the ability to draw a High).
 - **REFS (part R, description only):** the areas of 264's arms A, B and C, with and without the rule, on the days of 264. The decision on B stays with the unseen days 12/20-12/26 and final PP, as registered.
 - Nothing goes live without the forecaster's yes.
+
+### 301 Result (run 2026-12-27; scripts/s301_trust.py; output/s301.txt) - the size rule by itself FAILS for every N; nothing live
+| Days 1-3 | areas | right | no PP Slight near | right boxes kept | touched PP areas kept |
+|---|---|---|---|---|---|
+| 273 copies, as they are / S(4) / S(8) / S(15) | 917 / 532 / 409 / 294 | 29 / 39 / 45 / 51% | 31 / 21 / 14 / 10% | 99 / 98 / 95% | **87 / 78 / 66%** |
+| our own maps, the same | 486 / 337 / 306 / 276 | 50 / 62 / 66 / 70% | 16 / 8 / 5 / 3% | 99 / 99 / 97% | **89 / 86 / 83%** |
+- **Mark 3 is missed by all six** (95% needed), mark 6 too: in the cool season of the copies the small areas are right 37 to 44% of the time. Marks 1, 2, 4 and 5 are met. So it is a trade-off, about 4 wrong small areas gone for each right one, not a free gain. Keeping areas with a High changes next to nothing.
+- Days 4-5: 15 areas, 87% right, none small; the rule does nothing there.
+
+**Part R, REFS (264b maps, seen days, chosen after looking; exploratory).** B4 = arm B of 264, then S(4):
+| Oct-Dec 2026, Days 1-3 | areas | right | boxes (right) | PP areas touched, of 47 |
+|---|---|---|---|---|
+| map now | 48 | 52% | 819 (270) | 23 |
+| B | 52 | 58% | 821 (391) | 28 |
+| **B4** | 35 | **71%** | 795 (386) | **25** |
+| B8 | 23 | 78% | 731 (352) | 18 |
+| size rule 4 alone | 34 | 56% | 794 (264) | 20 |
+- The share right of B4 is above the map now in 99% of whole-week resamples, by 13 to 24 points with any one week left out. By region and day 29 better, 8 worse. Gone: 10/29 Plains, 11/06 Northeast, 11/25; 11/26 Northeast 67 -> 8 boxes. New and right: 11/01-11/02 and 12/06 Southeast, 11/19 California. New and wrong: 10/21 California Day 3 (10 boxes), 12/05 (5), 12/12 (7); 12/01 Southwest larger than PP.
+- **August-September: no gain** (68% now, 55% B4, 69% B8). So for October-May only.
+- **Weak points:** eight variants in two seasons were compared on days already used for 264, one fall, no day from January to May; the overnight run only (265 failed for the updates). 12/14 Southeast stays wrong on Day 3 (28 -> 20 boxes).
+
+## 301b REFS on cool-season Moderates, areas of 4 boxes or more (written 2026-12-27, before any score of an unseen day)
+- **Candidate B4:** overnight run, Days 1-3, valid October-May. Which boxes are Moderate comes from arm B of 264 (tables from all days up to 12/19 on the base with 251), Highs of the base kept, no new High, then S(4); an area with a High is never taken out. **Marginals and Slights stay exactly as the live step makes them**; a Moderate that goes becomes a Slight (.399).
+- **Unseen days:** valid 12/20-12/26 with final PP (about 1/1), scored once together with B as registered in 264. B4 holds if right minus wrong Moderate boxes is better than the live map in total and the share of areas that are right is not lower. After that every new storm counts, looked at again at the end of March 2027 (no table day is from January on).
+- **Whether it goes live before that score is the forecaster's choice.** Until then it is built with its switch off.
