@@ -744,7 +744,7 @@ function notes(D) {
   if (hot) n.push(["Moderate at this range", D45NOTE]);
   if (S.base === "fg_imp" && D.hiend) n.push(["Higher-end potential, hatched", HIEND]);
   if (D.refs && D.refs[S.base]) n.push(["REFS adjustment", /^not applied/.test(D.refs[S.base]) ? `REFS guidance was not used here: ${D.refs[S.base].replace(/^not applied \(?|\)$/g, "")}.`
-    : `Marginal and Slight areas are adjusted by the chance of rain above flash flood guidance (${D.refs[S.base]}). Moderate and High are not changed.`]);
+    : `Marginal and Slight areas are adjusted by the chance of rain above flash flood guidance (${D.refs[S.base]}). From October to May they also decide where a Moderate is shown in the overnight run (Days 1-3). High is never changed.`]);
   if (D.upd_late && /^fg_(imp_upd|u20)/.test(S.base)) n.push(["Older inputs", D.upd_late.map(x => { const m = /^(\w+)_06z: lagged (\d+) h/.exec(x); return m ? `The 06Z ${({ aigefs: "AIGEFS", aifsens_ep: "AIFS ensemble", aifs_single: "AIFS" })[m[1]] || m[1]} was not in, so this update used the run from ${m[2]} hours earlier.` : x; }).join(" ")]);
   if (S.base === "refs") {
     const F = refsNow(), g = F && F.gap[S.rkey];

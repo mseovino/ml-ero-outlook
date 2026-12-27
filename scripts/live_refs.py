@@ -150,6 +150,24 @@ def _saved(out, run):
         return z[f"{run}_signal"].astype(float), str(z[f"{run}_source"]), z[f"{run}_fill"].astype(float) if f"{run}_fill" in z.files else None, str(z[f"{run}_label"])
 
 
+def moderates(d, valid, old, new, sig, src, fill):
+    """Section 301b, overnight only: (map, record). Any problem, or the switch off, leaves the map of the REFS step."""
+    from scripts import refs_moderates as RM
+    if not RM.ON:
+        return new, {}
+    try:
+        x = RM.step(d, valid, old, new, sig, src, fill)
+        if x is None:
+            return new, {}
+        a, b = np.nan_to_num(new), np.nan_to_num(x)
+        low = (a < .40) & (b < .40)
+        if x.shape != new.shape or (np.isfinite(x) != np.isfinite(new)).any() or b.min() < 0 or not np.array_equal(a[low], b[low]) or not np.array_equal(b[a >= .70], a[a >= .70]) or (b[a < .70] >= .70).any():
+            return new, {"moderates": "safety check failed; Moderates unchanged"}
+        return x, {"moderates": {"before": int((a >= .40).sum()), "after": int((b >= .40).sum()), "new": int(((a < .40) & (b >= .40)).sum())}}
+    except Exception as e:
+        return new, {"moderates": f"error: {str(e)[:150]}"}
+
+
 def step(init, sh, valid, kind=None, out=None, budget=BUDGET):
     """(final grids, the grids before the step for the days it changed, meta record). Any problem on a day leaves that day unchanged."""
     if init < START or OFF.exists() or not R.MODEL.exists():
@@ -175,6 +193,9 @@ def step(init, sh, valid, kind=None, out=None, budget=BUDGET):
             pre[d], sh[d] = old, new
             c = lambda g: [int((g >= t).sum()) for t in (.05, .15, .40)]
             rec[str(d)] = {"applied": True, "source": label, "cells_before": c(a), "cells_after": c(b)}
+            if kind is None:
+                sh[d], m = moderates(d, valid[d], old, new, sig, src, fill)
+                rec[str(d)].update(m)
             keep.update({f"{run}_signal": sig, f"{run}_source": np.array(src), f"{run}_label": np.array(label), **({f"{run}_fill": fill} if fill is not None else {})})
         except Exception as e:
             sh[d] = pre.pop(d, sh[d])

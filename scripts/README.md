@@ -563,7 +563,11 @@ Groups:
 | `case_table` | 300 | Section 300: past maps with today's rules (`rerun`), the fixed list of cases (`pick`, once), new labels after a change (`refresh`). |
 | `case_archive` | 300 | Section 300: the case archive as one HTML file, `output/case_archive.html`; `update` does everything (page: `case_page.html`). |
 | `s301_trust` | 301 | Section 301: how many Moderate areas verify, and what a minimum size does. |
-| `refs_moderates` | 301 | Section 301b: REFS decides which boxes are Moderate, October-May overnight, areas of 4 boxes or more. Switched off (`ON`). |
+| `refs_moderates` | 301 | Section 301b: REFS decides which boxes are Moderate, October-May overnight, areas of 4 boxes or more. LIVE since the 12/28/2026 00Z run (switch `ON`). |
+| `s302_moderate_model` | 302 | Section 302, rounds one and two: models trained on PP Moderates only, Days 1-5. Nothing holds. |
+| `s302c_more_storms` | 302 | Round three: the same with four more years of storms, and summers year against year. |
+| `s302d_category_check` | 302 | Round four: PP as a category check on whole areas. No mark met. |
+| `s302e_regions` | 302 | Round five: the West Coast recipe with one bar in every region. Does not carry over. |
 | `s260_midday_no_aigefs` | 260: the Days 2-3 midday update with every AIGEFS input blank, against the overnight map. FAIL. `fit 2`, `fit 3`, `score` |
 | `s88/brute_busy` | Brute-force connectivity check of section 88 A2 on each duration's busiest ERO days (chunked all-pairs). |
 | `s88/exposure` | Section 88 step 2: gridded exposure fields per ERO day (12Z D -> 12Z D+1), rainfall and FFG only - no impact data is read here (rules: |

@@ -129,11 +129,15 @@ practically perfect ERO (section 128).
   Values before the step: `pre_wa`. Rollback: `ENABLED = False`.
 - **REFS step, Days 1-3** (from the 2026-12-24 00Z run, `VALIDATION.md` 227-237; `scripts/live_refs.py`, `scripts/refs_last.py`): the last step but one.
   Marginal and Slight cells are re-ranked by the REFS chance of rain above flash flood guidance (cells where REFS shows more than is usual at that
-  level go up, less go down; the number of cells drawn stays about the same over a season). **Moderate and High are never changed or added.** Overnight Days 1-2 use the
+  level go up, less go down; the number of cells drawn stays about the same over a season). High is never changed or added; Moderates only as in the next point. Overnight Days 1-2 use the
   00Z REFS (gaps filled from the RRFS), overnight Day 3 the 00Z RRFS, the Day 1 update the 12Z REFS if posted (else 00Z), the Days 2-3 update the
   12Z REFS. RRFS is the stand-in when REFS is missing; with neither the map stays as it was. The map without the step is kept as `pre_refs` and shown
   as its own comparison layer; the signal is kept in `refs_signal.npz`. To be scored once at the end of January 2027. Rollback: create `models/REFS_LAST_OFF`, then `run_health write`
   and re-upload the static bundle.
+- **REFS on Moderates, October-May, overnight Days 1-3** (from the 2026-12-28 00Z run, `VALIDATION.md` 301b, 302; `scripts/refs_moderates.py`): the same REFS / RRFS odds decide which boxes are
+  Moderate, up or down, and Moderate areas under 4 boxes are shown as Slight. Highs stay and none are added; Marginals and Slights stay as the step above leaves them. On October-December 2026
+  (days already seen, one fall) 71% of Moderate areas were near a practically perfect Moderate, against 52% without it, with about as many real ones found (25 against 23 of 47). Not in the
+  daytime updates (failed there), so the two maps can differ more on Moderates. Record in `meta_impactov.json` (`moderates`). Rollback: `ON = False`.
 - **Dry-day step, Day 1** (from the 2026-12-26 00Z run, `VALIDATION.md` 295, 295b; `scripts/dry_day.py`): after the REFS step. October-April, east of 95W, a Marginal or Slight box is taken off
   when the GEFS mean, the HRRR and the AIFS all have less than 0.30 in in the box and its eight neighbors (5 of 482 such boxes had a flash flood warning or report, 2021-2026).
   The model learned from the rain of the day before and has no check of its own that it will rain. Values before the step: `pre_dry`. Rollback: `START` in the future.

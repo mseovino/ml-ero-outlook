@@ -11,7 +11,7 @@ from scipy import ndimage as ndi
 from ero import config as C, grid
 from scripts import refs_last as R
 
-ON = False                                                    # goes on only with the forecaster's yes
+ON = True                                                     # since 2026-12-27, forecaster's decision (VALIDATION 302); False = the map of the live step
 TABLES, LEAST, KM, E6 = C.ROOT / "scripts" / "refs_moderates.npz", 4, 60.0, 1e-6
 RUN = {1: "d1", 2: "o2", 3: "o3"}
 L = R.L

@@ -14080,3 +14080,8 @@ East only, 3,415 boxes; the West Coast part of the plan was not run (the stored 
 - **Verdict on 302: nothing found that beats 301b,** in five rounds (box models with 2 kinds of fit, 2 targets and 4 more years of storms; size rules; a category check on whole areas; one bar per region). As the forecaster asked for that case, **301b goes on** (see below).
 - **Summer lead, for June 2027, not switched on:** a smallest area of 15 boxes in June-September. Days 1-2: 2025 right 33 -> 64%, PP areas touched 31 -> 25 of 77; 2026 55 -> 67%, 129 -> 108 of 256. It costs about one real area in six, so it is the forecaster's choice. With the REFS step (Aug-Sep 2026): 68 -> 75%, 44 -> 43 of 125.
 - **Days 4-5:** 15 Moderate areas in a year and a half, 13 of them right. Wrong Moderates are not the problem there; missed ones are, and no arm fixes that reliably.
+
+### 301b Switched on (2026-12-27, forecaster's decision)
+- **What:** `ON = True` in `scripts/refs_moderates.py`, first run 2026-12-28 04:50Z (early) and 07:05Z. Overnight Days 1-3, October-May. The decision was given in advance: look for something better, and switch this one on if several tries find nothing (302).
+- **Known limits:** chosen on days already seen, one fall, no January-May days in its tables; not in the daytime updates, so their Moderates can differ more from the overnight ones.
+- **Still to come, unchanged:** the one score on valid 12/20-12/26 with final PP, about 1/1, and a second look end of March. If the 1/1 score misses its marks, that goes to the forecaster with the advice to switch it off.
