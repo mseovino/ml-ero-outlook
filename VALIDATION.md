@@ -14548,3 +14548,17 @@ The forecaster's question after 318: if the yardstick is off, is the model not a
 - **Three ways to rank, all reported:** A by the live score, B by the place value, C by the mean of both ranks. Reference: a random choice of K boxes (expected value).
 - **Marks, on W + F and on C (the 2024-25 copy) separately:** (1) share right (in or next to a PP Moderate) higher than live; (2) right minus wrong higher than live; (3) at most one PP Moderate map-day lost over both; (4) more right than the random choice in both. If more than one passes, the one with the higher right minus wrong over all three sets.
 - The days are the same as in 320 and have been looked at; only K and the places are new and independent. Nothing goes live without the forecaster's yes.
+
+### 320b Result (run 2026-12-27; `s320_north_bar trim`; output/s320b.txt) - passes with the places (B); not live, waiting for the forecaster
+30 older days; K = 18 of the 92 boxes. Place values: San Jose .43, San Francisco .42, Santa Cruz .41, Stockton .39, Sacramento and Santa Rosa .37, Chico .24, Redding .13, Eureka .03.
+| Days 2-3 | boxes, size over PP | right or next to it | right minus wrong | threat | PP Moderate map-days caught |
+|---|---|---|---|---|---|
+| W + F live | 207, 1.75x | 56% | +25 | .270 | 10 of 10 |
+| W + F, 18 by place | 183, 1.55x | 57% | +27 | .297 | 10 of 10 |
+| C live | 275, 2.08x | 31% | -107 | .140 | 5 of 8 |
+| C, 18 by place | 166, 1.26x | 43% | -22 | .192 | 5 of 8 |
+- B passes all four marks. C (both ranks) misses mark 2 on W + F (equal to live), A (live score) misses marks 1 and 2 there.
+- **Limits:** in the two recent seasons only three maps change (11/13/2025 on Days 2 and 3, one box on 12/25/2025), so the gain there is within chance; most of it comes from four large maps of the 2024-25 copy. K read afterwards (exploratory): 12 to 22 all give the same picture.
+- **What it does not fix:** the days with a Moderate and none in PP. Over the three seasons ours had one there on 15 days, 8 with a PP Moderate in or next to it, and caught 8 of the 9 PP Moderate days. On two of the seven wrong days (11/20 and 11/22/2024) WPC had a Moderate there too.
+- On the map of the 12/27 run for 12/29 it would take the region from 36 to 18 Moderate boxes: Redding, Chico and Modesto become Slights; the Bay Area, Santa Rosa, Sacramento and Stockton stay.
+- If switched on it has to run after the REFS step, which redraws Moderates; that order is not tested in California beyond this fall.

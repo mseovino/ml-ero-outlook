@@ -48,6 +48,7 @@ the kinds up evens part of it out (any of the four: 1.66). In a target or a PP r
 316 FAILED: a weighted flood target (by kind, by severity, evened out by office) fixes the level on the West Coast before the PP step, but the finished outlook is no better: the PP step already does it. Do not retrain the base model for this.
 318 (reading): counted on reported or measured flooding only, the California categories of the first guess flood as often as they promise (13 / 36 / 64%). The first chart of the Scores page shows both counts (`seen` in score_record.json).
 319 (reading, waiting for the forecaster): on Days 4-5 in California the impact step shrinks the Slights to a third of PP's. Recommended: the parked raise (x1.5 inside .05-.39) in northern and central California only.
+320b (passed, waiting for the forecaster): Moderates in the Bay Area + rest of N California on Days 2-3 limited to the 18 best boxes by place. Not built into the live step yet.
 
 **Update 2026-12-27 (303, 304; nothing live changed):** Google WeatherNext 2 (members) and WeatherNext 3 (hourly, 150 sample nights) were tested on past days for the Moderates, Marginals and Slights: all failed. WeatherNext 2 places heavy rain better than the GEFS and AIGEFS but only level with the AIFS-ENS, which our map already has. With the rain known, October-May has much room left, June-September little. Do not compare arms by area threat at different numbers of boxes. Data kept in `data/processed/wn2`, `wn3`.
 
