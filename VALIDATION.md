@@ -14063,3 +14063,14 @@ East only, 3,415 boxes; the West Coast part of the plan was not run (the stored 
 - **U, raise:** boxes at Slight or higher where T2, the chance of a PP Moderate within two boxes, is 50% or more become Moderate, if the new area has 4 boxes (Oct-May) or 15 (Jun-Sep). Shown as K and K+U.
 - **Controls:** the map now, and the plain size rule (4 / 15 boxes). **With REFS** (valid 8/14 to 12/17/2026): the same K on the areas of 301b, next to 301b itself.
 - **Beats 301b if:** on those days Oct-Dec the share right is not more than 3 points lower with a higher area threat, or the reverse. **Useful where 301b does nothing** if, for that season and lead group, the share right is at least 10 points above now, PP areas touched at least 95% of now, and area threat above the size rule; in summer in 2025 and 2026 each, trained on the other year.
+
+### 302 Fourth round, result (run 2026-12-27; scripts/s302d_category_check.py; output/s302d.txt) - no mark met
+- **The check ranks areas no better than their size does** (.772 against .781 over 499 areas), though its chances are honest (areas given 50-70% are right 63% of the time, 70% and more: 82%).
+- **Next to 301b, Oct-Dec:** 301b 71% right, 25 of 47 PP areas touched, area threat .439. With the check on top 82%, 18, .353; the check without REFS 80%, 17, .333. Fewer wrong ones, but too many real ones go. Not better by the mark.
+- **Elsewhere:** Oct-May Days 1-2 35 -> 68% right, but 29 -> 19 of 83 touched (K+U 62%, 25: 86% kept, 95% needed). Summer Days 1-2 49 -> 69%, 160 -> 125 (the plain 15-box rule: 67%, 133). Day 3 the same trade. Days 4-5 no gain; K+U in summer finds 18 PP areas instead of 5 at 73% right (now 86%), but that vanishes when trained on the other year.
+- **By region, Oct-May Days 1-3 now:** Southeast 0 of 20 areas right, Northeast 0 of 5, Plains 3 of 15, Midwest 6 of 15, Pacific Northwest 4 of 11, rest of the Pacific coast 23 of 37, interior West 9 of 13.
+
+### 302 Fifth round: the California recipe in every region (plan committed 2026-12-27, before its numbers; forecaster asked)
+- The recipe of 251 as it stands: half our value, half the long record trained on PP Moderates 2007-2019 (arm L), and **one bar per region**, season and lead group that keeps 80% of today's Moderate boxes there (bars from valid to 2026-09-30). Smallest area 4 (Oct-May) / 15 (Jun-Sep). Nothing is chosen after seeing scores. Seven regions; the west coast already has it live, so there it is a check.
+- **Read by region against the map now and the size rule.** A region passes with a share right at least 10 points above now, PP areas touched at least 95% of now, area threat above the size rule, and 10 or more areas now. 301b by region on its own days is printed next to it, without a mark.
+- This is the last round on these days. If no arm beats 301b, 301b goes on as the forecaster asked.
