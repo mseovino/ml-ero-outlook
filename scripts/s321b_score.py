@@ -1,7 +1,8 @@
-"""Section 321b: the REFS step with the members' rain share against live (VALIDATION.md 321b, pre-registered).
-    V2A_TAG=2run python -m scripts.s321b_score      -> output/s321b.txt"""
+"""Sections 321b / 321c: the REFS step with the members' rain share against live (VALIDATION.md, pre-registered).
+    V2A_TAG=2run python -m scripts.s321b_score [own]      -> output/s321b.txt; own = 321c, the box's own share after the smoothing -> output/s321c.txt"""
 import datetime as dt
 import os
+import sys
 
 os.environ.setdefault("V2A_TAG", "2run")
 import numpy as np
@@ -18,6 +19,22 @@ cat = lambda x: (x >= .05 - E6).astype(int) + (x >= .15 - E6)
 csi = lambda t: t[0] / max(t.sum(), 1)
 
 
+def share(raw, rain, snow):
+    """Rain share of the box itself (321c)."""
+    raw, ok = np.nan_to_num(raw), np.isfinite(raw) & (np.nan_to_num(raw) >= .02)
+    return np.where(ok, np.clip(np.nan_to_num(rain) / np.maximum(raw, .02), 0, 1), np.clip(1 - np.nan_to_num(snow), 0, 1))
+
+
+def own(*a, w, **k):
+    """refs_last.apply with the smoothed signal times w."""
+    f = R._smooth
+    R._smooth = lambda g: f(g) * w[L]
+    try:
+        return R.apply(*a, **k)
+    finally:
+        R._smooth = f
+
+
 def fields(r, v):
     _, h, k = RUNS[r]
     f = D / f"{dt.datetime.strptime(str(v), '%Y%m%d') - dt.timedelta(days=k):%Y%m%d}{h:02d}.npz"
@@ -27,7 +44,7 @@ def fields(r, v):
         return tuple(z[f"{r}_{n}"].astype(float) for n in ("raw", "rain", "snow"))
 
 
-def main():
+def main(mine=False):
     out, (_, UR, W), P, M = [], truth(), full_truth(), np.load(R.MODEL)
     low, same, worst, fz = np.zeros(4), np.zeros(3), 0.0, {}
     for r, (lab, *_) in RUNS.items():
@@ -41,11 +58,11 @@ def main():
             n += 1
             p, f = (np.zeros(L.shape) for _ in range(2))
             p[L], f[L] = x, y
-            raw, rain, _ = q
+            raw, rain, snow = q
             ok = np.isfinite(raw) & (raw > .005)
             gap.append(np.abs(raw - f)[ok & L].max() if (ok & L).any() else 0)
             g = f * np.where(ok, np.clip(rain / np.maximum(raw, .005), 0, 1), 1)      # boxes filled from the RRFS keep their signal
-            a, b = R.apply(r, p, f, v, model=M), R.apply(r, p, g, v, model=M)
+            a, b = R.apply(r, p, f, v, model=M), own(r, p, f, v, model=M, w=share(raw, rain, snow)) if mine else R.apply(r, p, g, v, model=M)
             u, w = UR[v].astype(bool), W[v].astype(bool)
             if v not in fz:
                 fz[v] = np.nan_to_num(cell_frozen(dt.datetime.strptime(str(v), "%Y%m%d").date()))
@@ -67,9 +84,9 @@ def main():
     out += [f"lowered boxes: {low[0]:.0f}; flooded or reported {low[1] / k:.0%}, warned {low[2] / k:.0%}, radar mostly rain {low[3] / k:.0%} ({low[3]:.0f})",
             f"boxes left alone (Marginal+): {same[0]:.0f}; flooded or reported {same[1] / same[0]:.0%}, warned {same[2] / same[0]:.0%}",
             f"mark 1 (largest loss {-worst:.4f} <= .003): {worst >= -.003}", f"mark 2: {bool(low[1] / k < same[1] / same[0] and low[2] / k < same[2] / same[0])}", f"mark 3: {bool(low[3] / k <= 1 / 3)}"]
-    (C.OUTPUT / "s321b.txt").write_text("\n".join(out), encoding="utf-8")
+    (C.OUTPUT / ("s321c.txt" if mine else "s321b.txt")).write_text("\n".join(out), encoding="utf-8")
     print("\n".join(out))
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:] == ["own"])

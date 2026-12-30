@@ -14593,3 +14593,9 @@ The forecaster's question after 318: if the yardstick is off, is the model not a
 ### 321c. The rain share of the box itself, after the smoothing (plan written 2026-12-30, after the 321b result and before any 321c number)
 - **Arm:** the smoothed signal of a box x its own rain share: largest window value with the rain share over the largest without it (as in 321b), or 1 - the box's mean snow share where REFS has under 2% there. Nothing spreads to other boxes. Tables, strength, runs, days and the three marks as in 321b.
 - Same looked-at days, second try: a pass means "does what it should and does no harm", not a gain. No third version on these days.
+
+### 321c Result (run 2026-12-30; `s321b_score own`; output/s321c.txt) - marks 1 and 2 pass, mark 3 FAILS; parked, nothing live
+- 26 boxes lowered over the four runs; 8% flooded or were reported (the others 24%), none warned (10%). Largest loss .0004. The radar saw mostly rain in 11 of the 26 (42%, allowed one third).
+- **On the maps since 12/26 (listed, not scored):** 46 boxes lowered, 22 of them on the 12/28 Day 1 map in New York and New England. In the Sierra it takes 1 to 5 snowy boxes per map from Slight to Marginal or lower.
+- **What it does not touch:** Moderates. At least half snow in 4 Moderate boxes of the 12/30 Day 1 map and 6 of the 12/29 run's Day 2 map.
+- **Next:** 321c unchanged, scored once on the storms from 12/20 on when their final data are in (with their planned one-time checks, about 1/4/2027); Moderates in snow looked at then with the same days. No third version on the fall days.
