@@ -14571,3 +14571,10 @@ The forecaster's question after 318: if the yardstick is off, is the model not a
 - **Count:** boxes the step lifts into Marginal or Slight, by observed frozen share (under 25%, 25-50%, 50-90%, 90%+), and how many flooded (UFVS or report) or were warned. UFVS already drops Stage IV where it is mostly frozen, so warnings and reports are the fairer check there.
 - **One arm, fixed now:** signal x (1 - frozen share), same tables and strength. Compared with live on Marginal+ and Slight+ threat scores, only Marginal / Slight. No other cutoffs will be tried on these days.
 - **What it can lead to:** at most a forecast version (REFS members with snow), tested on downloaded REFS snow fields, then new days. Nothing live changes from this reading.
+
+### 321 Result (run 2026-12-30; scripts/s321_refs_snow.py; output/s321.txt) - it happens, but rarely; nothing changed
+- **Boxes the step lifts into Marginal or Slight** (four runs, 37-64 days each, October 14 - December 19): 889, of which 25 (2.8%) were mostly snow. None of those 25 flooded, was reported or was warned; of the 852 with under 25% snow, 39% flooded or were reported.
+- **The arm (signal x rain share, observed)** puts 16 of the 25 back. Threat scores do not move (largest change .003, both ways).
+- **Whole map after the step (exploratory, counted after the first result):** mostly snow in 128 of 19,479 Marginal-or-higher boxes (0.7%), one of them flooded; rain boxes 20-26%. A Slight in mostly snow on 1 to 4 days per run.
+- **Limits:** this is mostly before the mountain season (nothing after December 19, so none of the Christmas or New Year storms); the radar sees little of the Sierra; the snow is observed, not forecast; a half-degree box can be half valley rain, half mountain snow.
+- **Reading:** a snow adjustment is right for the map's looks and for the Sierra, and does no harm, but it will not raise the scores. The next step is the forecast version (REFS members with snow, scaled, never a hard cut), on downloaded REFS snow fields including the storms since December 20. It needs the forecaster's OK before it goes live.
