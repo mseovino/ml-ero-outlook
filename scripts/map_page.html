@@ -18,13 +18,13 @@
 :root {
   --bg: #f4f5f7; --panel: #ffffff; --raise: #f1f3f6; --text: #171a1f; --muted: #57606b; --faint: #7d8691; --line: #dfe3e8;
   --accent: #2557d6; --accent-soft: #e9effd; --good: #1a7f4b; --warn: #8a5a00; --warn-bg: #fdf3d7; --bad: #b3261e; --bad-bg: #fdeceb;
-  --hatch: #2a46c8; --hiend: #a3123a; --edge: rgba(20,24,28,.45); --sea: #dde5ec; --land: #f3f3f0; --us: #ffffff; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.12);
+  --hatch: #2a46c8; --hiend: #a3123a; --snow: #7a2fa0; --edge: rgba(20,24,28,.45); --sea: #dde5ec; --land: #f3f3f0; --us: #ffffff; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.12);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #101317; --panel: #171b20; --raise: #20262d; --text: #e8ebef; --muted: #a7b0bb; --faint: #808a96; --line: #2b323a;
   --accent: #8cadff; --accent-soft: #1f2a44; --good: #5cc48d; --warn: #f0cf82; --warn-bg: #352b16; --bad: #ff9c94; --bad-bg: #3d1e1c;
-  --hatch: #a9b9ff; --hiend: #ff6f95; --edge: rgba(10,12,15,.55); --sea: #11151a; --land: #1c2127; --us: #2a3139; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.45);
+  --hatch: #a9b9ff; --hiend: #ff6f95; --snow: #e3a6ff; --edge: rgba(10,12,15,.55); --sea: #11151a; --land: #1c2127; --us: #2a3139; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 20px rgba(0,0,0,.45);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -273,6 +273,8 @@ canvas.cm { display: block; width: 100%; } canvas.pick { cursor: pointer; } .fou
       <div class="seg" id="panes"><button data-p="layers">Layers</button><button data-p="point">Point details</button></div>
       <div class="pane" id="p-layers">
         <div id="laylist"></div>
+        <h3>Overlay</h3>
+        <label class="sw" id="o-snow"><span class="switch"><input type="checkbox" id="snow"><i></i></span><span class="lbl">Where REFS has snow</span><span class="n" id="n-snow"></span></label>
         <h3>Compare with</h3>
         <label class="sw" id="o-wpc"><span class="switch"><input type="checkbox" id="wpc"><i></i></span><span class="lbl">WPC outlook</span></label>
         <div class="cyc" id="cyc"></div>
@@ -308,12 +310,13 @@ canvas.cm { display: block; width: 100%; } canvas.pick { cursor: pointer; } .fou
     <dl id="glossary"></dl>
     <h3>REFS</h3>
     <p>REFS layers show the newest run of NOAA's high-resolution ensemble as soon as it is in, even when our outlook used an earlier one. REFS runs every six hours and reaches 60 hours, so it covers Days 1 and 2. The table gives the chance of rain over flash flood guidance (FFG), of set rain amounts, and of rare rain, such as an amount expected once in 10 years. Hatched areas have no data.</p>
+    <p>These chances count all precipitation, so snow counts as rain. The snow overlay marks where at least half of the precipitation falls as snow across the members, and where 90% or more does. It works over any layer on Days 1 and 2 and follows the slider. It changes no values.</p>
     <p>Values are for the highest window of the day at each spot. For 3 inches in 3 hours, that is the best of eight 3-hour windows, so neighboring spots can peak at different times. The slider above the map steps through the windows one by one.</p>
     <h3>Comparisons after the event</h3>
     <dl><dt>Observed flooding</dt><dd>Points where rain exceeded flash flood guidance or flooding was reported within about 25 miles. A radar estimate fills in for the first day or so. It runs low, most of all in the West.</dd>
     <dt>Practically perfect</dt><dd>The outlook that would have been ideal in hindsight, drawn from flash flood warnings, damage tags and flood reports (in the Pacific Northwest also areal flood warnings). Provisional about a day after the event, final after about six days.</dd></dl>
     <h3>Keyboard shortcuts</h3>
-    <dl><dt><kbd>1</kbd> to <kbd>5</kbd></dt><dd>Forecast day</dd><dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Previous or next day</dd><dt><kbd>&uarr;</kbd> <kbd>&darr;</kbd></dt><dd>Newer or older run for the same valid date. <kbd>L</kbd> switches to keeping the day number instead.</dd><dt><kbd>F</kbd></dt><dd>Next outlook layer (<kbd>Shift</kbd> for the previous one)</dd><dt><kbd>R</kbd></dt><dd>REFS and back. <kbd>,</kbd> <kbd>.</kbd> step through the day.</dd><dt><kbd>W</kbd> <kbd>O</kbd> <kbd>P</kbd></dt><dd>WPC outlook, observed flooding, practically perfect</dd><dt><kbd>C</kbd> <kbd>E</kbd></dt><dd>NWS offices, raw grid cells</dd></dl>
+    <dl><dt><kbd>1</kbd> to <kbd>5</kbd></dt><dd>Forecast day</dd><dt><kbd>&larr;</kbd> <kbd>&rarr;</kbd></dt><dd>Previous or next day</dd><dt><kbd>&uarr;</kbd> <kbd>&darr;</kbd></dt><dd>Newer or older run for the same valid date. <kbd>L</kbd> switches to keeping the day number instead.</dd><dt><kbd>F</kbd></dt><dd>Next outlook layer (<kbd>Shift</kbd> for the previous one)</dd><dt><kbd>R</kbd></dt><dd>REFS and back. <kbd>,</kbd> <kbd>.</kbd> step through the day.</dd><dt><kbd>W</kbd> <kbd>O</kbd> <kbd>P</kbd></dt><dd>WPC outlook, observed flooding, practically perfect</dd><dt><kbd>S</kbd></dt><dd>Where REFS has snow</dd><dt><kbd>C</kbd> <kbd>E</kbd></dt><dd>NWS offices, raw grid cells</dd></dl>
     <h3>More</h3>
     <p><a href="https://github.com/mseovino/ml-ero-outlook/blob/master/MODEL_CARD.md">Model card</a>: inputs, training and known limits.<br><a href="../classic.html">Older viewer</a>: map images of the coverage-scale model and earlier versions.</p>
   </div></section>
@@ -377,9 +380,9 @@ const INK = DARK ? "#f2f2f2" : "#16191d", HALO = DARK ? "#0f1215" : "#ffffff";
 // ---------- state ----------
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const S = { tab: "map", run: null, day: 1, base: "fg_imp", want: "fg_imp", last: "fg_imp", capped: false, sup: false, fgl: false, wpc: true, cyc: null, obs: true, sm: false, cwa: false, pp: false, op: 0.9,
+const S = { tab: "map", run: null, day: 1, base: "fg_imp", want: "fg_imp", last: "fg_imp", capped: false, sup: false, fgl: false, wpc: true, cyc: null, obs: true, sm: false, cwa: false, pp: false, snow: false, op: 0.9,
             lock: true, mode: "run", vdate: null, rkey: "ffg_any", rc: "", rw: 0, pane: "layers", pt: null };
-const FLAGS = ["capped", "sup", "fgl", "wpc", "obs", "sm", "cwa", "pp"];
+const FLAGS = ["capped", "sup", "fgl", "wpc", "obs", "sm", "cwa", "pp", "snow"];
 let RUNS = [], BUILT = "", DATA = null, grids = {}, layers = [], CITIES = [];
 const isMobile = () => matchMedia("(max-width: 760px)").matches;
 
@@ -579,10 +582,10 @@ map.on("moveend", () => { if (DATA) writeHash(); });
 const svgR = L.svg({ padding: 0.5 }).addTo(map);
 (() => {  // hatch patterns: low-instability cells; higher-end potential (VALIDATION 187)
   const NS = "http://www.w3.org/2000/svg", defs = document.createElementNS(NS, "defs");
-  for (const [id, rot, col, sz] of [["hatch", 45, "--hatch", 6], ["hatch2", -45, "--hiend", 7]]) {
+  for (const [id, rot, col, sz, lw = 2] of [["hatch", 45, "--hatch", 6], ["hatch2", -45, "--hiend", 7], ["snow0", 0, "--snow", 9, 1.6], ["snow1", 0, "--snow", 4.5, 2.4]]) {
     const pat = document.createElementNS(NS, "pattern"), ln = document.createElementNS(NS, "line");
     for (const [a, v] of [["id", id], ["width", sz], ["height", sz], ["patternUnits", "userSpaceOnUse"], ["patternTransform", `rotate(${rot})`]]) pat.setAttribute(a, v);
-    for (const [a, v] of [["x1", 0], ["y1", 0], ["x2", 0], ["y2", sz], ["stroke-width", 2], ["stroke", css(col)]]) ln.setAttribute(a, v);
+    for (const [a, v] of [["x1", 0], ["y1", 0], ["x2", 0], ["y2", sz], ["stroke-width", lw], ["stroke", css(col)]]) ln.setAttribute(a, v);
     pat.appendChild(ln); defs.appendChild(pat);
   }
   svgR._container.insertBefore(defs, svgR._container.firstChild);
@@ -711,6 +714,7 @@ function draw() {
   $("maptitle").innerHTML = `<b>Day ${S.day}${S.base === "none" ? "" : " " + (/^(First|Midday|Change|Peak|Coverage|Precip|Chance|Flood|Impact)/.test(nameOf(S.base)) ? nameOf(S.base).charAt(0).toLowerCase() + nameOf(S.base).slice(1) : nameOf(S.base))}</b><span>${S.base === "refs" && winNow() ? `${span(winNow())} ${fmtD(winStart(D), { weekday: "short", month: "short", day: "numeric" })}` : `${S.base === "refs" && partDay(cycNow(D.valid), D.valid) ? cycName(cycNow(D.valid)) : `12Z ${dLong(D.valid)}`} to 12Z ${dLong(addDays(D.valid, 1))}`}${S.base === "refs" ? `, ${cycName(cycNow(D.valid))} REFS run` : ""}</span>`;
   const setOpt = (id, ok) => { $(id).disabled = !ok; $("o-" + id).classList.toggle("dis", !ok); $(id).checked = ok && S[id]; };
   setOpt("fgl", true); setOpt("sm", true);
+  setOpt("snow", cycOf(D.valid).length > 0); $("n-snow").textContent = cycOf(D.valid).length ? "" : "Days 1–2";
   setOpt("wpc", cycs.length > 0); setOpt("obs", !!D.obs); setOpt("pp", !!D.pp);
   $("hide").checked = S.base === "none";
   const done = Date.now() > at(D.valid).getTime() + 864e5, wait = done ? "being scored" : "after the event";
@@ -734,6 +738,8 @@ function draw() {
   }
   const R = S.base === "refs" ? refsNow() : null, nd = R && R.f[S.rkey] && R.f[S.rkey].nd;
   if (nd != null) add([{ type: "Feature", properties: {}, geometry: rings(R.nd[nd]) }], { fillColor: "url(#hatch)", fillOpacity: .55, weight: 0, color: "transparent" });
+  const SN = snowNow(D);
+  if (SN) add(SN.feats ||= feats(SN.b), f => ({ fillColor: `url(#snow${f.properties.band})`, fillOpacity: 1, color: css("--snow"), weight: 1, opacity: .8 }));
   if (S.capped && D.capped) add(D.capped.cells, { fillColor: "url(#hatch)", fillOpacity: 1, color: css("--hatch"), weight: 1 });
   if (S.base === "fg_imp" && D.hiend) add(D.hiend.cells, { fillColor: "url(#hatch2)", fillOpacity: 1, color: css("--hiend"), weight: 1 });
   if (S.sup && D.support && D.support.n) add(D.support.cells, { fill: false, color: css("--text"), weight: 2, dashArray: "5 4" });
@@ -778,6 +784,7 @@ function notes(D) {
     n.push([isRain(S.rkey) ? "REFS rain" : "REFS chances", S.rkey === "mean" ? "The plain average of all members, with the 6-hour totals added up. The heaviest spots are smoothed out where members put them in different places." : S.rkey === "qpf" ? "The probability-matched mean: the average pattern with the members' heavier amounts put back. Each 6-hour block is matched and then added up, so the highest spots run well above the plain mean." : "The ensemble's own neighborhood chances. Whole day shows the highest window at each spot, so neighboring spots can peak at different times. The slider steps through the day."]);
     if (g) n.push(["No data, hatched", `This run has no ${/^ffg/.test(S.rkey) ? "flash flood guidance" : "values"} over ${Math.round(g * 100)}% of the country. That is a gap, not a low chance.`]);
   }
+  if (S.snow && cycOf(D.valid).length) { const F = refsNow(); if (F) n.push(["Snow overlay", snowNow(D) ? `Striped where at least half of the precipitation is snow across the REFS members, denser from 90% (${cycName(F.cycle)} run). The colors underneath do not change, and the flash flood guidance chances count snow as rain. REFS terrain is smooth, so a narrow valley can show snow when the valley floor gets rain.` : winNow() && !winFile(F) ? "Loading." : `The ${cycName(F.cycle)} run has no snow data on file.`]); }
   if (D.capped && D.capped.n) n.push(["Low instability", `${D.capped.n} grid cell${D.capped.n > 1 ? "s were" : " was"} ${D.capped.rule === "d2b" ? "held at Slight in the underlying model" : "capped at 14% in the underlying model"} because instability is low.`, "capped"]);
   if (D.support && D.support.n) n.push(["Little history", `${D.support.n} cells have few similar recent cases behind their calibration. The values are unchanged. Select one of them for details.`, "sup"]);
   if (D.obs) n.push(["Observed flooding", /MRMS/.test(D.obs.source) ? "This is a radar estimate until the official data are posted. It runs low, most of all in the West." : /provisional/.test(D.obs.source) ? "Provisional until the final posting, about five days after the event." : "Final."]);
@@ -812,6 +819,7 @@ function legend(D) {
   if (S.base === "fg_imp" && D.hiend) k.push(`<span class="k"><span class="sq" style="background:repeating-linear-gradient(-45deg,var(--hiend) 0 2px,transparent 2px 6px);border:1px solid var(--hiend)"></span>Higher-end potential</span>`);
   const RF = S.base === "refs" ? refsNow() : null;
   if (RF && RF.f[S.rkey] && RF.f[S.rkey].nd != null) k.push(`<span class="k"><span class="sq" style="background:repeating-linear-gradient(45deg,var(--hatch) 0 2px,transparent 2px 5px);border:1px solid var(--hatch)"></span>No data</span>`);
+  if (snowNow(D)) k.push(...[["At least half snow", 7, 1.4], ["At least 90% snow", 3.6, 2]].map(([t, a, b]) => `<span class="k"><span class="sq" style="width:22px;background:repeating-linear-gradient(90deg,var(--snow) 0 ${b}px,transparent ${b}px ${a}px);border:1px solid var(--snow)"></span>${t}</span>`));
   if (S.capped && D.capped && D.capped.n) k.push(`<span class="k"><span class="sq" style="background:repeating-linear-gradient(45deg,var(--hatch) 0 2px,transparent 2px 5px);border:1px solid var(--hatch)"></span>Low instability</span>`);
   if (S.sup && D.support && D.support.n) k.push(`<span class="k"><span class="sq" style="border:1.5px dashed var(--text)"></span>Little history</span>`);
   if (S.obs && D.obs) k.push(dotKey(INK, "Observed flooding", 9));
@@ -842,6 +850,7 @@ map.on("mousemove", e => {
   if (!c) { t.style.display = "none"; return; }
   const D = DATA.days[S.day], key = S.base === "none" ? mainKey(D) : S.base, v = key === "refs" ? null : valueAt(key, c.k), rows = [];
   if (key === "refs") { const F = refsNow(), w = winNow(), x = F && (w ? winAt(w, e.latlng.lat, e.latlng.lng) : refsAt(F, S.rkey, e.latlng.lat, e.latlng.lng)); if (F && x !== undefined) { rows.push([nameOf(key) + (w ? `, ${span(w)}` : ""), x ? refsTxt(S.rkey, x) : "no data"]); const p = !w && x && refsPeak(F, S.rkey, x); if (p) rows.push(["Highest chance", p]); } }
+  const sn = snowAt(D, e.latlng.lat, e.latlng.lng); if (sn) rows.push(["Snow share (REFS)", `${Math.round(sn.v)}%`]);
   if (v != null) rows.push([nameOf(key), v + (isProb(key) && catOf(pctAt(key, c.k)) ? ` ${CATN[catOf(pctAt(key, c.k))]}` : "")]);
   if (S.wpc && S.cyc) rows.push([`WPC ${S.cyc}`, CATN[grids.wpc[S.cyc][c.k]]]);
   if (S.obs && grids.obs) rows.push(["Observed flooding", grids.obs[c.k] ? "yes" : "no"]);
@@ -952,6 +961,13 @@ function winsOf(F) { const v = DATA.days[S.day].valid; return F && F.win && F.wi
 function winNow() { if (!S.rw || S.base !== "refs") return 0; const ws = winsOf(refsNow()); return ws.length ? ws.reduce((a, b) => Math.abs(b - S.rw) < Math.abs(a - S.rw) ? b : a) : 0; }
 const winFile = F => refsFile(`refsw_${F.valid.replace(/-/g, "")}_${F.cycle}_${durOf(S.rkey)}.json`);
 function winLayer(w) { const F = refsNow(), W = F && winFile(F); return W ? W.f[S.rkey].find(x => x[0] === w) : null; }
+// The snow overlay (S.snow), over any layer: share of the precipitation that falls as snow, for the whole day or the window on the slider
+function snowNow(D) {
+  const F = S.snow && cycOf(D.valid).length ? refsNow() : null, w = F ? winNow() : 0; if (!F) return null;
+  if (!w) return F.snow || null;
+  const W = winFile(F), x = W && (W.snow || []).find(x => x[0] === w); return x ? x.o ||= { b: x[1], g: x[2] } : null;
+}
+function snowAt(D, lat, lng) { const x = snowNow(D); return x ? refsVal(x, refsNow().grid, "snow", lat, lng) : null; }
 function winAt(w, lat, lng) { const x = winLayer(w), F = refsNow(); return x ? refsVal(x.e ||= { g: x[2] }, F.grid, S.rkey, lat, lng) : undefined; }
 const winStart = D => new Date(at(D.valid).getTime() + (winNow() - durOf(S.rkey)) * 36e5);
 let playT = null;
@@ -1029,9 +1045,9 @@ function refsPoint(D) {   // the block in Point details
   const c = cycNow(D.valid); if (!c) return "";
   const F = refsNow(), [la, lo] = S.pt;
   if (!F) return `<h3>REFS, ${cycName(c)} run</h3><p class="sub">Loading</p>`;
-  const q = refsAt(F, "mean", la, lo), pm = refsAt(F, "qpf", la, lo), pk = ["1", "3", "6"].map(h => [h, refsAt(F, `ffg_${h}`, la, lo)]).filter(x => x[1] && x[1].v >= 5).map(([h, x]) => `${h} h ${refsPeak(F, `ffg_${h}`, x)}`);
+  const sn = F.snow && refsVal(F.snow, F.grid, "snow", la, lo), q = refsAt(F, "mean", la, lo), pm = refsAt(F, "qpf", la, lo), pk = ["1", "3", "6"].map(h => [h, refsAt(F, `ffg_${h}`, la, lo)]).filter(x => x[1] && x[1].v >= 5).map(([h, x]) => `${h} h ${refsPeak(F, `ffg_${h}`, x)}`);
   return `<h3>REFS chances, ${cycName(c)} run${partDay(c, D.valid) ? " (rest of the day)" : ""}</h3>${refsTable(F, k => { const x = refsAt(F, k, la, lo); return x ? x.v : null; })}
-    <div class="sub" style="margin-top:5px">${q ? `Mean rain ${q.v.toFixed(1)}". ` : ""}${pm ? `Probability-matched mean ${pm.v.toFixed(1)}". ` : ""}${pk.length ? `Flash flood guidance is most at risk ${pk.join(", ")}. ` : ""}Each value is the highest window of the day. Select one to map it.</div>${refsHours(la, lo)}`;
+    <div class="sub" style="margin-top:5px">${q ? `Mean rain ${q.v.toFixed(1)}". ` : ""}${pm ? `Probability-matched mean ${pm.v.toFixed(1)}". ` : ""}${sn && sn.v >= 5 ? `About ${Math.round(sn.v)}% of the precipitation falls as snow, which these chances count as rain. ` : ""}${pk.length ? `Flash flood guidance is most at risk ${pk.join(", ")}. ` : ""}Each value is the highest window of the day. Select one to map it.</div>${refsHours(la, lo)}`;
 }
 async function refreshRefs(first) {
   let d; try { d = await fetch("refs.json", { cache: "no-store" }).then(r => { if (!r.ok) throw 0; return r.json(); }); } catch (e) { return; }
@@ -1409,7 +1425,7 @@ $("vdate").onchange = e => { S.vdate = e.target.value; drawCompare(); };
 const stepDate = k => { const s = $("vdate"), i = s.selectedIndex + k; if (i >= 0 && i < s.options.length) { S.vdate = s.options[i].value; drawCompare(); } };
 $("dolder").onclick = () => stepDate(1); $("dnewer").onclick = () => stepDate(-1);
 $("days").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) { S.day = +b.dataset.d; draw(); } };
-for (const k of ["fgl", "wpc", "obs", "sm", "pp"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
+for (const k of ["fgl", "wpc", "obs", "sm", "pp", "snow"]) $(k).onchange = e => { S[k] = e.target.checked; draw(); };
 $("cwa").checked = S.cwa; $("cwa").onchange = e => { S.cwa = e.target.checked; drawCwa(); if (DATA) writeHash(); };
 $("hide").onchange = e => setBase(e.target.checked ? "none" : S.last);
 $("op").value = S.op; $("op").oninput = e => { S.op = +e.target.value; draw(); };
@@ -1469,6 +1485,7 @@ document.addEventListener("keydown", e => {
   else if (k === "o" || k === "O") toggle("obs", "Observed flooding");
   else if (k === "p" || k === "P") toggle("pp", "Practically perfect");
   else if (k === "c" || k === "C") toggle("cwa", "NWS offices");
+  else if (k === "s" || k === "S") toggle("snow", "Snow overlay");
   else if (k === "e" || k === "E") toggle("sm", "Raw grid cells");
   else if (k === "?" || k === "/") setTab("about");
   else done = false;

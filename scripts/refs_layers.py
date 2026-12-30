@@ -7,6 +7,9 @@ plus the 18Z and 00Z cycles during the day ("rest of the day"):
   ari_<h>_<yr>   chance that rain tops the <yr>-year amount (2 to 100) in any 6-hour window or over the 24 hours
   mean           plain ensemble-mean rain, the 6-hour totals added up (inches); what most other viewers show (forecaster 2026-12-26)
   qpf            local probability-matched mean rain, the 6-hour totals added up (inches); peaks run above the plain mean
+  snow           share of the precipitation that falls as snow, for the overlay (forecaster 2026-12-30): members with snow among the members with any
+                 precipitation, hour by hour, weighted by the hour's mean amount; shaded from half and from 90%. It changes no other layer: the
+                 flash flood guidance chances count snow as rain. Left out when its fields are missing.
 The chances are REFS's own neighborhood probabilities, averaged to a 0.1-degree grid (contours) and sampled every 0.2 degrees (readout). The
 window with the highest chance counts at each point. For the time slider, refsw_<day>_<cycle>_<h>.json holds every single <h>-hour window (1, 3,
 6 or 12; the page loads them on demand; kept WIN days). -10 means NO DATA there (often a gap in the flash flood guidance), not zero.
@@ -39,6 +42,8 @@ IN = {12.7: "0.5", 25.4: "1", 50.8: "2", 76.2: "3", 127.0: "5", 203.2: "8"}
 RAIN = {1: (12.7, 25.4, 50.8, 76.2), 3: (12.7, 25.4, 50.8, 76.2, 127.0), 6: (12.7, 25.4, 50.8, 76.2, 127.0),   # everything the prob file has
         12: tuple(IN), 24: tuple(IN)}
 YEARS = (2, 5, 10, 25, 50, 100)
+TYPES = ("CSNOW", "CRAIN", "CFRZR", "CICEP")           # member odds of each precipitation type at the hour (prob files)
+SNOW, WET = (.5, .9, 1.01), .02                       # overlay levels; inches of mean precipitation a window needs
 PROB = (.05, .10, .20, .30, .50, .70, .90, 1.01)
 QPF = (.1, .25, .5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 1e9)     # as RQ in map_page.html
 LAT0, LON0, FD, NY, NX = 50.0, -125.0, 0.1, 261, 591  # drawing grid, north to south; the readout grid is every 2nd point
@@ -70,6 +75,9 @@ def _records(ses, t, p, f, lo, hi):
     ln, out = [q.split(":") for q in x.decode().strip().splitlines()], []
     for i, q in enumerate(ln):
         w, u = (q[5].split() + ["", ""])[:2]
+        if p == "prob" and q[3] in TYPES and q[5] == f"{f} hour fcst":
+            out.append(((q[3], f), int(q[1]), int(ln[i + 1][1]) - 1 if i + 1 < len(ln) else None))
+            continue
         if q[3] not in ("APCP", "PPFFG") or "-" not in w:
             continue
         a, z = (int(v) * (24 if u == "day" else 1) for v in w.split("-"))
@@ -81,7 +89,7 @@ def _records(ses, t, p, f, lo, hi):
         elif p == "prob":
             key = f"rain_{n}_{IN[th]}" if n in RAIN and th in RAIN[n] else None
         else:
-            key = RAINS[p] if q[3] == "APCP" and n == 6 and (hi - z) % 6 == 0 else None
+            key = RAINS[p] if q[3] == "APCP" and n == 6 and (hi - z) % 6 == 0 else "hour" if p == "mean" and q[3] == "APCP" and n == 1 else None
         if key:
             out.append(((key, z), int(q[1]), int(ln[i + 1][1]) - 1 if i + 1 < len(ln) else None))
     parts, k = [], 0
@@ -127,20 +135,24 @@ def _decode(b):
 
 def fields(t, valid):
     """({key: grid (chance 0-1, qpf in inches)}, {key: hours after 12Z at which the window with the highest chance ends}, {key: {end hour: grid}}
-    of the single windows) of REFS cycle t for the 12Z-12Z day `valid`, or None when it is not fully posted."""
+    of the single windows, {key: {hour: grid}} of the precipitation types and the hourly mean amount) of REFS cycle t for the 12Z-12Z day `valid`, or None when it is not fully posted."""
     h0 = int((dt.datetime.combine(valid, dt.time(12)) - t).total_seconds() // 3600)
     lo, hi = max(h0, 0), h0 + 24
     ses = requests.Session()
     ses.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=8))
-    jobs = [("ffri", f) for f in range(lo + 1, hi + 1)] + [("prob", f) for f in range(lo + 1, hi + 1)] + [(p, f) for p in RAINS for f in range(hi, lo, -6)]
-    X, W, Z, bad = {}, {}, {}, 0
+    must = [("ffri", f) for f in range(lo + 1, hi + 1)] + [("prob", f) for f in range(lo + 1, hi + 1)] + [(p, f) for p in RAINS for f in range(hi, lo, -6)]
+    jobs = must + [("mean", f) for f in range(lo + 1, hi + 1) if ("mean", f) not in must]      # the last ones only weight the snow overlay
+    X, W, Z, T, bad = {}, {}, {}, {}, 0
     with ThreadPoolExecutor(8) as ex:
-        for rec in ex.map(lambda j: _records(ses, t, j[0], j[1], lo, hi), jobs):
+        for k, rec in enumerate(ex.map(lambda j: _records(ses, t, j[0], j[1], lo, hi), jobs)):
             if rec is None:
-                bad += 1
+                bad += k < len(must)
                 continue
             for (key, z), b in rec:                       # decoded here, one at a time: eccodes is not used from several threads
                 v = _decode(b)
+                if key in TYPES or key == "hour":
+                    T.setdefault(key, {})[z - h0] = v
+                    continue
                 if key in RAINS.values():
                     Z.setdefault(key, {})[z - h0] = v / 25.4
                     continue
@@ -155,7 +167,25 @@ def fields(t, valid):
     for k in RAINS.values():
         X[k] = np.sum(list(Z[k].values()), 0)
     X["ffg_any"] = np.fmax(np.fmax(X["ffg_1"], X["ffg_3"]), X["ffg_6"])
-    return X, {k: w for k, w in W.items() if k.split("_")[1] != "24"}, Z
+    return X, {k: w for k, w in W.items() if k.split("_")[1] != "24"}, Z, T
+
+
+def snow(T, hours):
+    """Share of the precipitation of these hours that falls as snow (0-1), NaN where it is nearly dry; None when an hour's fields are missing."""
+    if any(h not in T.get(k, {}) for k in (*TYPES, "hour") for h in hours):
+        return None
+    num, den = 0.0, 0.0
+    for h in hours:
+        a = np.sum([np.nan_to_num(T[k][h]) for k in TYPES], 0)
+        w = np.where(a >= 5, np.nan_to_num(T["hour"][h]) / 25.4, 0)          # hours with almost no member wet do not count
+        num, den = num + w * np.nan_to_num(T["CSNOW"][h]) / np.maximum(a, 5), den + w
+    with np.errstate(all="ignore"):
+        return np.where(den >= WET, num / den, np.nan).astype(np.float32)
+
+
+def _snow_layer(a, near):
+    a = _smooth(a)
+    return [[i, _delta(g)] for i, g in _bands(a, SNOW)], _code(_bytes(a, False, near))
 
 
 def _us():
@@ -239,7 +269,7 @@ def _near():
     return ndi.binary_dilation(_land(), iterations=4)[::2, ::2]
 
 
-def pack_windows(Z, t, valid):
+def pack_windows(Z, t, valid, T=None):
     """{hours: file} with every single window: f[key] = [[end hour after 12Z, [[band, rings]...], readout grid], ...]."""
     near, out = _near(), {}
     for k, ws in Z.items():
@@ -247,10 +277,11 @@ def pack_windows(Z, t, valid):
         for z in sorted(ws):
             a = _smooth(np.asarray(ws[z], float))
             out.setdefault("6" if q else k.split("_")[1], {}).setdefault(k, []).append([z, [[i, _delta(g)] for i, g in _bands(a, QPF if q else PROB)], _code(_bytes(a, q, near))])
-    return {h: {"valid": f"{valid:%Y-%m-%d}", "cycle": f"{t:%Y%m%d%H}", "grid": [LAT0, LON0, 2 * FD, (NY + 1) // 2, (NX + 1) // 2], "f": f} for h, f in out.items()}
+    sn = {h: [[z, *_snow_layer(a, near)] for z in sorted({x[0] for ws in f.values() for x in ws}) if (a := snow(T or {}, range(z - int(h) + 1, z + 1))) is not None] for h, f in out.items()}
+    return {h: {"valid": f"{valid:%Y-%m-%d}", "cycle": f"{t:%Y%m%d%H}", "grid": [LAT0, LON0, 2 * FD, (NY + 1) // 2, (NX + 1) // 2], "f": f, "snow": sn[h]} for h, f in out.items()}
 
 
-def pack(X, W, Z, t, valid):
+def pack(X, W, Z, t, valid, T=None):
     """The site's file for one cycle and day."""
     h0 = int((dt.datetime.combine(valid, dt.time(12)) - t).total_seconds() // 3600)
     land, near = _land(), _near()
@@ -274,7 +305,9 @@ def pack(X, W, Z, t, valid):
             f[k]["nd"] = shape
         if k in W:                                     # only where there is a chance worth timing
             f[k]["w"] = _code(np.where((e >= 5) & (e < 255), W[k][::2, ::2], 0).astype(np.uint8))
-    return {"valid": f"{valid:%Y-%m-%d}", "cycle": f"{t:%Y%m%d%H}", "from": max(h0, 0) - h0, "grid": [LAT0, LON0, 2 * FD, (NY + 1) // 2, (NX + 1) // 2],
+    a = snow(T or {}, range(max(h0, 0) - h0 + 1, 25))
+    sn = {} if a is None else {"snow": dict(zip("bg", _snow_layer(a, near)))}
+    return {**sn, "valid": f"{valid:%Y-%m-%d}", "cycle": f"{t:%Y%m%d%H}", "from": max(h0, 0) - h0, "grid": [LAT0, LON0, 2 * FD, (NY + 1) // 2, (NX + 1) // 2],
             "gap": gap, "nd": nd, "win": {k: sorted(v) for k, v in Z.items()}, "f": f}
 
 
@@ -360,13 +393,14 @@ def _one(job, out, stop):
         if r is None:
             print(f"{name(c, v)}: not fully posted", flush=True)
             return []
-        fs = {name(c, v): pack(*r, c, v)}
+        X, W, Z, T = r
+        fs = {name(c, v): pack(X, W, Z, c, v, T)}
         if kept(names(c, v)[0], dt.datetime.now(dt.timezone.utc).date()):
-            fs |= {f"refsw_{v:%Y%m%d}_{c:%Y%m%d%H}_{h}.json": d for h, d in pack_windows(r[2], c, v).items()}
+            fs |= {f"refsw_{v:%Y%m%d}_{c:%Y%m%d%H}_{h}.json": d for h, d in pack_windows(Z, c, v, T).items()}
         size = 0
         for n, d in fs.items():
             size += (Path(out) / n).write_text(json.dumps(d, separators=(",", ":")), encoding="utf-8")
-        print(f"{name(c, v)}: {len(r[0])} layers, {len(fs)} files, {size / 1e6:.1f} MB, max P(FFG) {np.nanmax(r[0]['ffg_any']):.0%}, {time.monotonic() - t1:.0f} s", flush=True)
+        print(f"{name(c, v)}: {len(X)} layers{'' if 'snow' in fs[name(c, v)] else ' (no snow overlay)'}, {len(fs)} files, {size / 1e6:.1f} MB, max P(FFG) {np.nanmax(X['ffg_any']):.0%}, {time.monotonic() - t1:.0f} s", flush=True)
         return list(fs)
     except Exception as e:
         print(f"{name(c, v)}: failed, {str(e)[:200]}", flush=True)

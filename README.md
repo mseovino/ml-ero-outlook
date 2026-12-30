@@ -224,7 +224,7 @@ Case-by-case notes are in `AUDIT_CASES.md`.
 - **Results:** mirrored to the `results` branch; run reports on `status`.
 - **Laptop:** development, refits and backtests; deploys go through git only (see `HANDOFF.md`, cloud pipeline).
 - **REFS layers:** their own small job (`.github/workflows/refs.yml`, `scripts/refs_layers.py`), four times a day; display only,
-  and it cannot delay or change a forecast run.
+  and it cannot delay or change a forecast run. A snow overlay marks where the members have snow; the chances themselves count snow as rain.
 - **Front-end-only changes** (map page, viewer text): `git push origin master:refs/heads/run/viewer` rebuilds and
   republishes the site in minutes without a model run.
 
