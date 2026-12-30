@@ -14585,3 +14585,11 @@ The forecaster's question after 318: if the yardstick is off, is the model not a
 - **Scored set:** the days of 321 (to valid 12/19). These days have been looked at often; the only question is harm. **Marks, all four runs together:** (1) no threat score (Marginal+, Slight+; UFVS + reports, warnings, PP) lower by more than .003 in any run; (2) boxes lowered by the arm flooded or were warned less often than the boxes left at the same level; (3) boxes lowered although the radar saw mostly rain are at most one third of all lowered boxes.
 - **Storms since 12/20:** NOT scored here (kept for their planned one-time checks). Only listed: which boxes change on 12/20-12/30, with the REFS snow share.
 - **If it passes:** to the forecaster. Nothing goes live without that yes.
+
+### 321b Result (run 2026-12-30; scripts/s321b_pull.py, s321b_score.py; output/s321b.txt) - FAILS marks 2 and 3
+- 32 boxes lowered over the four runs. Mark 1 passes (largest loss .0016). Mark 2 fails: 25% of the lowered boxes flooded or were reported against 24% of the others (warned 6% against 10%). Mark 3 fails: the radar saw mostly rain in 21 of the 32.
+- **Why:** the signal is smoothed over about two boxes after the rain share is applied, so snow on a ridge also lowers the rainy boxes next to it. On the 12/28 Day 1 map (listed, not scored) it would lower 25 boxes in New York and New England, many with 1-25% snow.
+
+### 321c. The rain share of the box itself, after the smoothing (plan written 2026-12-30, after the 321b result and before any 321c number)
+- **Arm:** the smoothed signal of a box x its own rain share: largest window value with the rain share over the largest without it (as in 321b), or 1 - the box's mean snow share where REFS has under 2% there. Nothing spreads to other boxes. Tables, strength, runs, days and the three marks as in 321b.
+- Same looked-at days, second try: a pass means "does what it should and does no harm", not a gain. No third version on these days.
