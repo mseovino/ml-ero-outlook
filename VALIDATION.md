@@ -14628,3 +14628,17 @@ The forecaster's question after 318: if the yardstick is off, is the model not a
 - **A. Is the rate better known?** Storm days as in 322 (25 or more East boxes with 1.25 in in the GEFS mean): rank correlation of forecast and observed mean 6-hour rate over those boxes, for the GEFS's own rate, R, M, X. **Marks:** M at least .10 above the GEFS's own rate and .05 above R on Days 2 and 3 together, more than R in 80% of whole-week resamples, and X without that gain.
 - **B. Does it mark false Moderates?** The map test of 322 unchanged, with M's rate for all three leads and the 18th percentile of its storm days as the cutoff: marks 1-4 and the controls as there.
 - **Limits known now:** the 322 days are used a second time, about 140 storm days per lead, 6-hour rates because hourly observed rain on disk starts 10/2024. A passes and B fails = useful to know, not a rule. Nothing goes live from this.
+
+### 323 Result (run 2026-12-31; `scripts/s323_rate_model.py`, `output/s323.txt`) - A FAILS by a small margin but the signal is real; B FAILS; nothing changes
+Rank correlation of forecast and observed 6-hour rate over the storm days:
+
+| | days | GEFS's own rate | R rain only | **M with the ingredients** | X ingredients a week off |
+|---|---|---|---|---|---|
+| Day 1 | 153 | .29 | .35 | **.48** | .27 |
+| Day 2 | 143 | .34 | .18 | **.37** | .17 |
+| Day 3 | 132 | .33 | .29 | **.45** | .17 |
+| Days 2-3 | | .34 | .23 | **.41** | .17 |
+- **A:** M is .18 above R (in 100% of resampled weeks) and the week-off arm gains nothing, so the ingredients do tell something about the rate. Against the GEFS's own rate it is .07 better (87% of resamples); .10 was needed. On Day 1 the HRRR's own rate (.64, 322b, on its own storm days) is still better.
+- **B:** on the finished maps the low-rate rule drops 7 of 142 Moderate areas, 4 of them right (57% against 48% of those kept). Marks 1 to 4 all missed.
+- **Why it does not help the Moderates:** at the higher rates only 29% of the storm days have a PP Moderate, and even with the observed rate 31 to 32% (322b, Days 1-3). The rate can take out a few steady-rain days; it does not say which of the others get serious.
+- **Reading:** no more rate cutoffs for the East cool season. The rate model is worth another look only as an input next to an hourly model with a long record.
