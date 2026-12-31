@@ -31,7 +31,7 @@ def rows(d):
     at, pos = {int(t): n for n, t in enumerate(r["v"])}, np.full(L.size, -1)
     pos[reg] = np.arange(len(reg))
     g = r[f"g{d}"][np.array([at[int(t)] for t in v]), :, pos[i]]
-    o = np.load(PR / "s268" / "table.npz")
+    o = np.load(PR / "s324" / "obs6.npz")             # table 268 plus the missing days of 2026 (324 correction)
     ov, q = {int(t): n for n, t in enumerate(o["v"])}, o["q6"]
     back = np.full(L.size, -1)
     back[IY * L.shape[1] + IX] = np.arange(len(IY))
