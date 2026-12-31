@@ -14655,3 +14655,23 @@ Rank correlation of forecast and observed 6-hour rate over the storm days:
 - **Fault:** table 268 has no days from 1/1 to 9/27/2026 (its radar inputs are missing there), not "9/2021-9/2026" as 322b, 323 and 324 say. The 324 script counted those days as zero observed rain in the known-rate arm K, so K came out worse than the map, which cannot be right and gave the fault away. The rate models of 323 and 324 were not given wrong values there, only fewer days; two days of 9/2026 with zero 6-hour rain were wrong in the training of 324.
 - **First run (void as a test of K; the other arms for the record):** Days 4-5 index N .1938, G .1911, M .1915, X .1915.
 - **Fix:** `scripts/s324_obs6.py` adds the 2026 days from the daily Stage IV files (284 days; identical to the table on 27 days checked) and leaves out 68 days without complete 6-hour rain, almost all from 10/2026 on. K is fitted and read only on days with observed rain, beside N and M on the same days. 322b and 323 are run again with the same file; their first results stay above.
+
+### 324 Result (rerun 2026-12-31 with the complete rain; `scripts/s324_rate_everywhere.py`, `output/s324.txt`) - FAILS on Days 4-5 and on Days 1-3; nothing changes
+Index = mean of four threat scores (Marginal+ and Slight+, UFVS and PP) at the map's own number of boxes:
+
+| | maps | N map as it is | G GEFS rate | M rate from the ingredients | X ingredients a week off |
+|---|---|---|---|---|---|
+| Days 4-5 | 796 | **.1938** | .1911 | .1914 | .1914 |
+| Days 1-3 | 1,263 | **.2639** | .2600 | .2612 | .2614 |
+| Days with observed 6-hour rain | | N | | M | **K known rate** |
+| Days 4-5 | | .1919 | | .1899 | .2245 |
+| Days 1-3 | | .2619 | | .2595 | .2732 |
+- **M is below the map** on both, in October-May and in June-September; above it in 2% and 0% of resampled weeks. It is no better than with ingredients of the wrong week. Slight+ against UFVS alone is a little higher (.0987 -> .0997), but so it is with the week-off arm.
+- **The known rate does help** (Days 4-5 +.033, Days 1-3 +.011), so the way of adding it works; the rate forecast is what is missing.
+- **Reading:** the rate can be predicted a little from the ingredients (boxes with 0.5 in or more: Day 4 .36, Day 5 .32, the wrong week .27 on both days, so most of it is place and season). Our maps already hold what is useful in it. No further rate tests from the GEFS.
+- The five large input tables of 324 were removed afterwards (`pull` rebuilds them in about 5 minutes).
+
+### 323 again with the complete rain (`output/s323.txt`; first run `output/s323_first.txt`) - same verdict, closer
+- Days 2-3 together: GEFS's own rate .35, R .26, **M .44**, X .21 (first run .34, .23, .41, .17); M is .09 above the GEFS (.10 needed), in 94% of resampled weeks. By day M .47 / .43 / .46.
+- B still fails: 8 of 142 areas dropped, 4 right; marks 1 to 3 missed, mark 4 met.
+- 322b was not run again; its storm days with observed rain end 12/2025.

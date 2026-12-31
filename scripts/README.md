@@ -602,6 +602,8 @@ Groups:
 | `s322_steady_rain` | 322: a low forecast 6-hour rate (HRRR, GEFS) as a sign that an East cool-season Moderate is only a Slight; fails. `pull` builds the rain table |
 | `s322b_rate_skill` | 322b: how well that 6-hour rate is forecast (reading) |
 | `s323_rate_model` | 323: the 6-hour rain rate of East cool-season storms from the ingredients; real signal, too small, does not pick out false Moderates |
+| `s324_obs6` | 324: observed 6-hour rain with the days of 2026 that table 268 lacks |
+| `s324_rate_everywhere` | 324: that rate as an extra step for Marginals and Slights, Days 1-5, whole country; fails |
 | `s316_target` | Section 316: four flood targets on the long test set, small model and PP step (failed, nothing retrained). |
 | `s316b_score` | Section 316: scoring of the four targets, written before any score. |
 | `final_checks` | 311 | LIVE, last step: no High in the Northeast, October-May, Days 1-3; boxes held at Slight by the low-instability rule stay Slight (311b); at most 18 Moderate boxes in northern California on Days 2-3 (320b). |
