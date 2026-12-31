@@ -14683,3 +14683,24 @@ Index = mean of four threat scores (Marginal+ and Slight+, UFVS and PP) at the m
 - **B. Does it help the map?** As 324 (same maps, same index, same four marks), with one change: the step is fitted per category line on both truths together (UFVS, and PP at that category), since the index weighs both. Its inputs: the map's log-odds and the log-odds of the three chances. K = known rate. The Moderate line (fitted on PP Moderates) is shown for the whole country and for the East in October-April, not judged.
 - **This is the last try on rates from the GEFS.** The same map days for the third time; a pass is a lead and goes to the forecaster, nothing goes live from it.
 - **Added before any 325 number (the forecaster's idea):** the rules of thumb of the training note of 298 as numbers, from the ensemble mean fields: (1) highest hourly rain from PWAT and CAPE, with PWAT raised for elevation (up to double at 1,500 m) and doubled where the 850 wind is stronger than the 850-300 mean wind or blows against the 500 wind; (2) 850 wind over the wind the note asks for at that CAPE (70 kt at none, 50 at 100 J/kg, 35 at 500); (3) 850 wind minus the mean wind; (4) angle between 850 and 500 wind; (5) 850-500 shear; (6) K index; (7) turning from 850 to 700; (8) fall of PWAT after its peak in the day. They go into **M** (and, a week off, into X). New arm **D** = G + place + these eight alone, shown in A and B, not judged.
+
+### 325 Result (run 2026-12-31; `scripts/s325_rate_chance.py`, `output/s325.txt`) - the rate is clearly better known, the map is not; A misses one mark, B FAILS; nothing changes
+**A. Average precision for 2 in or more in 6 hours** (map days with observed rain):
+
+| | base rate | G rain only | O one member (324) | D rain + the note's rules | **M everything** | X weather a week off |
+|---|---|---|---|---|---|---|
+| Days 1-3 | 6.3% | .166 | .213 | .256 | **.262** | .236 |
+| Days 4-5 | 5.3% | .122 | .143 | .190 | **.196** | .174 |
+- M is above G and O in 100% of resamples (40 resamples). **The mark on the week-off arm is not met:** most of the gain over rain alone is place and season, which that arm also has. The day's own weather adds 11% to 13% on top of it.
+- **The training note's eight rules do nearly all of it:** D reaches .256 / .190. Its rate from PWAT and CAPE is the third most used weather input for 3 in on every day, after PWAT itself; frontogenesis and convergence are not among the first eight.
+- A limit: G and D differ in place and season too, so the note's own share is not split off.
+
+**B. The maps,** index as in 324:
+
+| | N map | G | M | X | D | days with observed rain: N / M / K known rate |
+|---|---|---|---|---|---|---|
+| Days 4-5 | **.1938** | .1923 | .1915 | .1920 | .1921 | .1919 / .1896 / .2458 |
+| Days 1-3 | **.2639** | .2630 | .2627 | .2631 | .2630 | .2619 / .2607 / .2925 |
+- M is above the map in 3% and 1% of resampled weeks, lower in both seasons. The Moderate line does not gain either (Days 1-3 .152 -> .138; East October-April .075 -> .055).
+- **Reading:** the base model already uses PWAT, CAPE, cloud-layer wind, Corfidi motion and warm cloud depth of the same ensemble, so this rate brings the map nothing new. The gap to the known rate is where and when the heavy rain falls, which the GEFS does not know. As written in the plan, no more rate tests from the GEFS.
+- The chance itself could be of use to a forecaster as its own field (Days 4-5 above all); that needs a check of its percentages and the forecaster's yes.
