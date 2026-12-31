@@ -14609,3 +14609,15 @@ The forecaster's question after 318: if the yardstick is off, is the model not a
 - **Marks, three leads together:** (1) dropped areas are right (touch a PP Moderate) at most half as often as the kept ones; (2) at least 15% of the wrong Moderate boxes go and at most 5% of the right ones; (3) right minus wrong boxes improves more than with each control; (4) no lead loses more right than wrong boxes.
 - **Not scored:** 12/20/2026 and later, 12/27 and 12/28 included. These map days have been used often, so a pass is a proposal to the forecaster, not proof. Nothing goes live from this.
 - **Corrected 2026-12-31, still before any 322 number:** `rmax6` is a ratio to a climatological amount, not inches. GEFS rate = the 5 common members' own largest 6-hour rain in the day, averaged over the members (in); 24-hour rain = the mean of the same members. GEFS days therefore start 10/2021, like the HRRR. Related: 297 (a limit on 24-hour rain) and 298 (rules of thumb from wind, moisture and CAPE) both failed; neither used a model's own 6-hour rain.
+
+### 322 Result (run 2026-12-31; `scripts/s322_steady_rain.py`, `output/s322.txt`) - FAILS marks 1, 2 and 3; nothing changes
+- **A, storm days:** with a low forecast 6-hour rate (lowest 18%) a PP Moderate came less often, but not rarely: HRRR Day 1 6 of 50 against 55 of 228; GEFS Days 1-3 11-17% against 28-29%. A low forecast **24-hour** amount separates better in every row (4-10% against 26-31%).
+- **B, finished maps:** of 138 Moderate areas the rule drops 15. They were right almost as often as the kept ones (40% against 50%; half was allowed). It removes 6% of the wrong boxes (15% needed) and 6% of the right ones (at most 5%).
+- **Controls:** wrong minus right boxes removed: rate 78, lowest 24-hour rain 159, lowest map probability 97, areas picked at random 170 on average. The rule is no better than chance.
+- **On Day 1 it drops nothing:** the finished maps draw no Moderate area where the HRRR rate is under the cutoff.
+- **Limits:** 15 dropped areas; the map sets are copies before the live checks of 301b and 311, not the live map.
+
+### 322b How well is that rate forecast (exploratory, after the result; `scripts/s322b_rate_skill.py`, `output/s322b.txt`)
+- Rank correlation of forecast and observed over the storm days: HRRR Day 1 .64 (24-hour rain .67); GEFS Days 1-3 .29 to .34 (.23 to .26). Of the HRRR's lowest forecast rates 54% were also among the lowest observed.
+- Same HRRR days: a low **observed** rate had a PP Moderate on 2 of 41 days, a low **forecast** one on 5 of 41. Observed 24-hour rain does as well as the observed rate (0 of 41).
+- **Reading:** the signal in the observed rate is real, but much of it is the rain amount again, and at Days 2-3 the GEFS does not know it. An hourly model reaching Days 2-3 (REFS / RRFS with a long record) is the open route, not another cutoff.
