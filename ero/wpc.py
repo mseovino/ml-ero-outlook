@@ -59,6 +59,20 @@ def load(path=None):
     return {(int(v), int(d)): g for v, d, g in zip(z["valid"], z["day"], z["cat"])}, set(z["years"].tolist())
 
 
+def boxes_of(geom):
+    """Boxes whose center is in the outlook area. A separate piece so small that it holds no center at all marks the land box
+    nearest to its middle (at most half a degree away); the small High of 2026-12-31 was missing on the site without this."""
+    g = make_valid(geom)
+    inside = contains_xy(g, grid.LON2D, grid.LAT2D)
+    for part in getattr(g, "geoms", [g]):
+        if part.area > 0 and not contains_xy(part, grid.LON2D, grid.LAT2D).any():
+            c = part.centroid
+            far = np.where(grid.land_mask(), np.hypot(grid.LON2D - c.x, grid.LAT2D - c.y), np.inf)
+            if far.min() <= 0.5:
+                inside.flat[far.argmin()] = True
+    return inside
+
+
 def issued_all(init_date):
     """{(cycle, day): category grid} for every WPC issuance (08Z, 16Z, 20Z, 01Z, ... as IEM has them) dated init_date;
     the latest version of each (cycle, day) when WPC reissued it."""
@@ -86,7 +100,7 @@ def issued_all(init_date):
             continue
         g = out.setdefault(key, np.zeros((grid.NY, grid.NX), np.uint8))
         if rec["THRESHOLD"] in C.ERO_LEVELS:
-            inside = contains_xy(make_valid(shape(sr.shape.__geo_interface__)), grid.LON2D, grid.LAT2D)
+            inside = boxes_of(shape(sr.shape.__geo_interface__))
             g[inside] = np.maximum(g[inside], C.ERO_LEVELS[rec["THRESHOLD"]])
     return out
 

@@ -607,6 +607,7 @@ Groups:
 | `s325_rate_chance` | 325: chance of 1, 2 and 3 in in 6 hours from the 31-member GEFS with lift, storm motion and a training note's rules; better rate, no better map |
 | `s326_high_d45` | 326: a High on Days 4-5 for large atmospheric rivers in Los Angeles / San Diego, 19 winters; too few at the live 80% line |
 | `s326b_high_bar` | 326b: the same judged by the forecaster's bar (High by Day 1 or PP High); 8 of 11 good, misses by one; timing is the problem |
+| `s326c_day_or_flag` | 326c: pick the day of a Day 4-5 High better (no) or flag the storm (passes: 7 of 8 flags right); not live |
 | `s316_target` | Section 316: four flood targets on the long test set, small model and PP step (failed, nothing retrained). |
 | `s316b_score` | Section 316: scoring of the four targets, written before any score. |
 | `final_checks` | 311 | LIVE, last step: no High in the Northeast, October-May, Days 1-3; boxes held at Slight by the low-instability rule stay Slight (311b); at most 18 Moderate boxes in northern California on Days 2-3 (320b). |

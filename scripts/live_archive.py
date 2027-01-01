@@ -251,9 +251,9 @@ def main():
         failed("impact layer", e)
     finalize(init, tmp, out, attempt, comp, ai_status, probs)
     print(f"archived {out}")
-    try:  # archive every WPC issuance (08Z, 16Z, 20Z, 01Z) for yesterday and today, for later fair comparisons
+    try:  # archive every WPC issuance (08Z, 16Z, 20Z, 01Z) for the last two days and today, for later fair comparisons
         from ero.wpc import archive_cycles
-        for dd in (init.date() - dt.timedelta(days=1), init.date()):
+        for dd in (init.date() - dt.timedelta(days=2), init.date() - dt.timedelta(days=1), init.date()):
             print(f"WPC cycles {dd}: {archive_cycles(dd)}")
     except Exception as e:
         print(f"WPC cycle archive failed: {e}")

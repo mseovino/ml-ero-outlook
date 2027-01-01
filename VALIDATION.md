@@ -14752,3 +14752,16 @@ WPC did issue a High for valid 12/31/2026, from the 16Z update on (Moderate at 0
 - **Marks (Days 4 and 5 together), against A (11 Highs, 8 good, 3 false, 0 bad, 4 of 5 PP High days):** (1) at most 1 false in 4 and at most 1 bad; (2) good days not fewer than 8; (3) PP High days not fewer than 4. If more than one passes: fewest false, then most good.
 - **W, the storm flag:** per run, on when Day 4 or Day 5 reaches the line of arm A (left-out winters). Runs on up to three days in a row are one flag. Right when a good day falls on Days 3 to 6 of one of its runs. **Marks:** at least 80% of the flags right; at least 4 of the 5 PP High days covered; at most one false flag in 4 winters on average.
 - **Shown, not judged:** all arms on the runs of 12/27 to 12/29/2026. A pass goes to the forecaster; nothing goes live from it. No further arms on these storms after this.
+
+### 326c Result (run 2027-01-01; `scripts/s326c_day_or_flag.py`, `output/s326c.txt`) - no better way to pick the day; the storm flag W passes all three marks; not live, the forecaster decides
+| arm (Days 4 + 5, left-out winters) | Highs | good | false | of these bad | PP High days | marks |
+|---|---|---|---|---|---|---|
+| A (326b) | 11 | 8 | 3 | 0 | 4 of 5 | 1 missed |
+| P and A | 11 | 8 | 3 | 0 | 4 of 5 | 1 missed |
+| T | 4 | 1 | 3 | 0 | 1 of 5 | all missed |
+| B | 8 | 5 | 3 | 0 | 2 of 5 | all missed |
+| TB | 2 | 0 | 2 | 1 | 0 of 5 | all missed |
+- TP, BP and TBP equal T, B and TB: on the 19 winters the P rule drops nothing. It would have dropped only the High for 12/30 this week, which was known before the plan and is no evidence.
+- **W, the storm flag: 8 flags in 19 winters, 7 right (88%), 4 of 5 PP High days and 8 of 11 good days covered, one false flag (run of 1/17/2010, with PP Moderates on two days of its window): all three marks met.**
+- **Limits:** eight storms; the flag uses the lines of arm A, whose Highs were known; its window is four days wide (Days 3 to 6), so it says that a High is likely, not when. This week it would have been on in the runs of 12/27, 12/28 and 12/29 (WPC Highs for 12/31 and 1/1).
+- **Site error found on the way:** the WPC High of 12/31 (16Z and 01Z) was missing on the site because it lay between the centers of our half-degree boxes. `ero.wpc.issued_all` now marks the nearest land box for a piece that holds no center (`tests/test_wpc_boxes.py`), and the run saves the WPC issuances of the last three days. Since 2021 this lost 1 of 34 Day 1 Highs of 08Z and 2 of 300 Moderates; the archive used for scores keeps the box-center rule. No first guess changes.
