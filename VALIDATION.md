@@ -14738,3 +14738,17 @@ Index = mean of four threat scores (Marginal+ and Slight+, UFVS and PP) at the m
 - **Our own finished maps of the last two winters (also a Moderate in the box):** Highs for 12/24/2025 (Day 5) and 12/1/2026 (Days 4 and 5), no false one.
 - **This week, one look (same lines, models fitted on all days to 12/2026; the High needs 4 boxes that are also Moderate on our map; not final):** valid 12/30 Day 4 High (4 boxes; provisional PP Slight there, no Moderate), valid 12/31 Days 4 and 5 High (no High was issued by WPC or by us on Day 1; PP not built yet), valid 1/1 Day 4 High (7 boxes; WPC and our map have a High), Day 5 none (3 boxes). One of four Highs on a day with an issued High. **The storm was seen, the day was not.**
 - **Reading:** a High drawn on one day at Days 4-5 does not meet the bar because of timing. A flag for the storm ("High possible in this window") is the natural next candidate; its window and its count need their own plan. Score 12/30 to 1/1 again with final PP.
+
+### 326b Correction (2027-01-01)
+WPC did issue a High for valid 12/31/2026, from the 16Z update on (Moderate at 08Z). The site's copy of the 16Z and 01Z maps of that day shows no High (being looked into). By the bar of 326b the two Highs for 12/31 are good days: **3 of the 4 Highs of this week, not 1 of 4.** The false one is 12/30 (Day 4, exactly 4 boxes).
+
+## 326c. Can the day be picked better, or the storm flagged? (plan written 2027-01-01 after 326b, before any 326c number)
+- **Known before:** the false days of arm A (1/20/2010, 12/21/2010 twice) and this week's numbers, including that the run of 12/27 had a higher chance for 12/31 (.77) than for 12/30 (.75). So this week is no evidence for arm P, and no arm is blind to the winters. Few storms: a small gain proves little.
+- **Same data, left-out winters, 4-box rule, good / false / bad days and line choice as 326b. Arms:**
+  - **P** arm A, and a Day 4 High is dropped when the same run has a higher chance (4th highest box) for Day 5: not yet the storm's day.
+  - **T** the model also sees the days next to it in the same run: log of the GEFS mean rain in and around the box one day before and (Day 4) one day after, and the difference to the day itself.
+  - **B** the model is fitted on big days only (PP Moderate in or next to the box on a day with PP Moderates in 7 or more boxes). Lines from .30.
+  - **TB** both, and **TBP** both with P.
+- **Marks (Days 4 and 5 together), against A (11 Highs, 8 good, 3 false, 0 bad, 4 of 5 PP High days):** (1) at most 1 false in 4 and at most 1 bad; (2) good days not fewer than 8; (3) PP High days not fewer than 4. If more than one passes: fewest false, then most good.
+- **W, the storm flag:** per run, on when Day 4 or Day 5 reaches the line of arm A (left-out winters). Runs on up to three days in a row are one flag. Right when a good day falls on Days 3 to 6 of one of its runs. **Marks:** at least 80% of the flags right; at least 4 of the 5 PP High days covered; at most one false flag in 4 winters on average.
+- **Shown, not judged:** all arms on the runs of 12/27 to 12/29/2026. A pass goes to the forecaster; nothing goes live from it. No further arms on these storms after this.
