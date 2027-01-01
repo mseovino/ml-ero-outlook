@@ -14725,3 +14725,16 @@ Index = mean of four threat scores (Marginal+ and Slight+, UFVS and PP) at the m
 - **Arms:** **A** the chance of the lead itself. **C** Day 4 only: mean log-odds of the Day 4 and the Day 5 run for the same day (two runs in a row must agree). High day as in 326 (4 boxes).
 - **Marks, Days 4 and 5 together, left-out winters:** (1) no more than 1 false day in 4 and no more than 1 bad day; (2) at least 2 of the 5 PP High days have a High on Day 4 or 5; (3) more good days than rain alone at the same number of days.
 - **Then:** one look at valid 1/1/2027 (runs of 12/28 and 12/29), and at our own finished maps of the last two winters (the rule also needs a Moderate on the map in the box, as live). A pass goes to the forecaster; nothing goes live from it.
+
+### 326b Result (run 2027-01-01; `scripts/s326b_high_bar.py`, `output/s326b.txt`) - mark 1 just missed on 19 winters, and the storm of this week shows why: the day; nothing changes
+| left-out winters | Highs | good | false | of these bad | PP High days caught |
+|---|---|---|---|---|---|
+| A, Day 4 (line .72 to .74) | 6 | 4 | 2 | 0 | 1 of 5 |
+| A, Day 5 (line .70) | 5 | 4 | 1 | 0 | 3 of 5 |
+| **A together** | **11** | **8** | **3** | **0** | **4 of 5** |
+| A together, since 2021 | 4 | 4 | 0 | 0 | 3 of 3 |
+| C (two runs in a row) + A on Day 5 | 8 | 4 | 4 | 0 | 3 of 5 |
+- **Arm A: mark 1 NOT met (3 false of 11, 2 allowed), marks 2 and 3 met** (8 good days against 4 for rain alone). The false ones are 1/20/2010 (Day 4) and 12/21/2010 (Days 4 and 5), all three with a PP Moderate over a third of the area or more; 12/21/2010 is the day before a PP High. Eight storms in 19 winters. Arm C is worse. The marks are not blind to the first look of 326.
+- **Our own finished maps of the last two winters (also a Moderate in the box):** Highs for 12/24/2025 (Day 5) and 12/1/2026 (Days 4 and 5), no false one.
+- **This week, one look (same lines, models fitted on all days to 12/2026; the High needs 4 boxes that are also Moderate on our map; not final):** valid 12/30 Day 4 High (4 boxes; provisional PP Slight there, no Moderate), valid 12/31 Days 4 and 5 High (no High was issued by WPC or by us on Day 1; PP not built yet), valid 1/1 Day 4 High (7 boxes; WPC and our map have a High), Day 5 none (3 boxes). One of four Highs on a day with an issued High. **The storm was seen, the day was not.**
+- **Reading:** a High drawn on one day at Days 4-5 does not meet the bar because of timing. A flag for the storm ("High possible in this window") is the natural next candidate; its window and its count need their own plan. Score 12/30 to 1/1 again with final PP.
