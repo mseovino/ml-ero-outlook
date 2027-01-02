@@ -1,0 +1,12 @@
+IEM LSR 2026-12-29 attempt 0: HTTPSConnectionPool(host='mesonet.agron.iastate.edu', port=443): Max retries exceeded with url: /geojson/lsr.geojson?sts=202612291200&ets=202612301200 (Caused by NewConnectionError("HTTPSConnection(host='mesonet.agron.iastate.edu', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable"))
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:153: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[ff] = np.where(df.remark[ff].str.contains(NONRAIN), "flash_nonrain", "flash_rain")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:155: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  cause[fl] = np.where(df.remark[fl].str.contains(RIVER), "river", "flood_check")
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/s124_lsr.py:125: UserWarning: This pattern is interpreted as a regular expression, and has match groups. To actually get the groups, use str.extract.
+  return np.where(s2, 2, np.where(df.remark.str.contains(S1) | df.typetext.eq("DEBRIS FLOW"), 1, 0))
+pp_live 2026-12-26: provisional (final); MRGL/SLGT/MDT/HIGH cells 57/47/0/0
+pp_live 2026-12-27: provisional (final); MRGL/SLGT/MDT/HIGH cells 36/0/0/0
+pp_live 2026-12-28: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 167/136/0/0
+pp_live 2026-12-29: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 59/63/9/0
+pp_live 2026-12-30: provisional (prelim); MRGL/SLGT/MDT/HIGH cells 66/83/1/0

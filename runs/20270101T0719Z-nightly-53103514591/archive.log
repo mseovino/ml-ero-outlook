@@ -1,0 +1,19 @@
+Days 4-5 written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20270101.partial-20270101T065801Z: day4 max 0.10, day5 max 0.33
+v1.2 written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20270101.partial-20270101T065801Z: day1 max 1.00, day2 max 0.47, day3 max 0.57, day4 max 0.43, day5 max 1.00
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/build_v14_inputs.py:35: RuntimeWarning: Mean of empty slice
+  f"{prefix}_p6gt2": (peak > 50.8).mean(0), f"{prefix}_conc": np.nanmean(conc, 0),
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/scripts/build_sev_inputs.py:48: RuntimeWarning: All-NaN slice encountered
+  f"{prefix}_rmax24": np.nanmax(r24, 0), f"{prefix}_rmax6": np.nanmax(r6, 0),
+v2.0 (2run) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20270101.partial-20270101T065801Z: day1 max 0.85, day2 max 0.53, day3 max 0.75
+Model B (v2.0 (Days 4-5: v1.2)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20270101.partial-20270101T065801Z: day1 sev max 0.774 HIGH 44 (base 70%+: 42); day2 sev max 0.017 HIGH 0 (base 70%+: 0); day3 sev max 0.008 HIGH 0 (base 70%+: 5); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 40)
+Model B (v2.0 HFA + urban + CPC S2E shadow (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20270101.partial-20270101T065801Z: day1 sev max 0.774 HIGH 44 (base 70%+: 54); day2 sev max 0.017 HIGH 0 (base 70%+: 0); day3 sev max 0.008 HIGH 0 (base 70%+: 5); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 40)
+Model B (v2.0 HFA + urban + CPC S1E shadow (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20270101.partial-20270101T065801Z: day1 sev max 0.774 HIGH 44 (base 70%+: 56); day2 sev max 0.017 HIGH 0 (base 70%+: 0); day3 sev max 0.008 HIGH 0 (base 70%+: 1); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 40)
+Model B (section 113 shadow: .25 P(impact) + .75 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20270101.partial-20270101T065801Z: day1 sev max 0.774 HIGH 35 (base 70%+: 32); day2 sev max 0.017 HIGH 0 (base 70%+: 0); day3 sev max 0.008 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 40)
+Model B (section 113 shadow: .50 P(impact) + .50 P(impact or FFG exceedance), no low-rate maps (Days 4-5: as live)) written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20270101.partial-20270101T065801Z: day1 sev max 0.774 HIGH 32 (base 70%+: 22); day2 sev max 0.017 HIGH 0 (base 70%+: 0); day3 sev max 0.008 HIGH 0 (base 70%+: 0); day4 sev max - HIGH 0 (base 70%+: 1); day5 sev max - HIGH 0 (base 70%+: 40)
+impact layer written to /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/.20270101.partial-20270101T065801Z: max {1: 0.61, 2: 0.12, 3: 0.3}
+run health: DEGRADED {'Days 4-5': 'ok', 'v1.2': 'ok', 'v2.0': 'ok', 'Model B (v2.0 base)': 'ok', 'impact layer': 'ok'} ['aigefs: lagged 6 h (only 0 complete AIGEFS members)']
+archived /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live/20270101
+WPC cycles 2026-12-31: [1, 8, 16, 20]
+WPC cycles 2027-01-01: [1]
+/home/runner/work/ml-ero-outlook/ml-ero-outlook/output/live_internal/20270101
+viewer: 7 inits -> /home/runner/work/ml-ero-outlook/ml-ero-outlook/output/viewer/classic.html
